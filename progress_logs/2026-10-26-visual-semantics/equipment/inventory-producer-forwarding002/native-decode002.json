@@ -1,0 +1,8664 @@
+{
+  "id": "inventory-producer-forwarding-native-decode002",
+  "source": "Independent pristine native descriptor reader; no server item or reference decoder.",
+  "pristine_elf_sha256_from_existing_pin": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "complete_bodies": 125,
+  "records_with_native_bodies": 27,
+  "findings": [
+    "All20 actual demo items preserve their exact seed key/kind/slot/count/order and equipped-membership role.",
+    "Valid selected_slot3 and Locked true/false reach native reference3 flags1/0.",
+    "Six known quest selectors produce byte-identical ordinary native output at279; ItemOrder41 survives.",
+    "Quest request Meta0=4 normalizes to granted stack1; Meta2=1 persists as stored reference metadata but canonical Locked=false publishes flags0. Neither is qualified as a native override.",
+    "Terminal next_step removes the final step and does not consume NewRuntimeKeyHex; the separate declared98b9\u219298ba step does consume the new instance key.",
+    "Actual debug equip/move and authenticated API Store/Take retain exact instance identity and move membership between selected and account Vault tables.",
+    "The committed old instance gets its exact empty runtime-child tombstone; the replacement key appears in current membership.",
+    "Actual generated0321 node15 request changes Nodes[15]0\u21921 and selects ability15/0/0.",
+    "Imported PrimaryStat100/200 persists as API PowerLevel100/200. The four complete retained native child bodies are byte-identical, with native ItemLevel48,Grid326,Progression228 held. These are separate owned identities: parent headers and account child key differ, so no whole-payload invariance or PrimaryStat\u2192native Attack claim."
+  ],
+  "records": [
+    {
+      "case": "demo_constructor",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 0,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "60000019d42416a6": {
+          "kind": 32968,
+          "item_level": 1,
+          "grid": 21,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416af": {
+          "kind": 37238,
+          "item_level": 0,
+          "grid": 136,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d4579a7f": {
+          "kind": 38219,
+          "item_level": 0,
+          "grid": 1086,
+          "progression": 8,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d4579372": {
+          "kind": 36366,
+          "item_level": 1,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d45798ec": {
+          "kind": 38747,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d457a51a": {
+          "kind": 38771,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416aa": {
+          "kind": 33479,
+          "item_level": 0,
+          "grid": 133,
+          "progression": 111,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              21,
+              0,
+              0
+            ]
+          ]
+        },
+        "60000019d457a789": {
+          "kind": 32979,
+          "item_level": 3,
+          "grid": 26,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416a8": {
+          "kind": 32970,
+          "item_level": 1,
+          "grid": 22,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416ad": {
+          "kind": 33594,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d457b32e": {
+          "kind": 38330,
+          "item_level": 0,
+          "grid": 136,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416a5": {
+          "kind": 32966,
+          "item_level": 1,
+          "grid": 20,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416ab": {
+          "kind": 33630,
+          "item_level": 1,
+          "grid": 136,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416a4": {
+          "kind": 32972,
+          "item_level": 1,
+          "grid": 23,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d424127f": {
+          "kind": 38133,
+          "item_level": 0,
+          "grid": 136,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416a7": {
+          "kind": 32974,
+          "item_level": 1,
+          "grid": 24,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d4484597": {
+          "kind": 36375,
+          "item_level": 2,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416ae": {
+          "kind": 36208,
+          "item_level": 0,
+          "grid": 136,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d4579597": {
+          "kind": 36285,
+          "item_level": 0,
+          "grid": 136,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "60000019d42416a9": {
+          "kind": 33478,
+          "item_level": 0,
+          "grid": 132,
+          "progression": 109,
+          "xp": [
+            3210,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              15,
+              0,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              9,
+              0,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              12,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "e74aa56a0d12418839e81a16c1ffe06e341fc1f026d691b43b02eb7873923184",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416a6",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "fd6b223e7635ad46de27baeb904a81cd5d40d8aae8b88e493e09a5a5a4c5177f",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416af",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "79521f420c912c801359872277e6ab761f45e09f5fdf7050b777944e9a0e1f5a",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d4579a7f",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "ddc531ba96fdc69d1cf05f11f9ddec20e1146adfda242c37d1d9d2398c928283",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d4579372",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d45798ec",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "06c3f7bea59ff2d7ecaa14aa33f880d6ed5b92ee6f6bd9725549ac4d1c487836",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d457a51a",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "21c2d435f346698023b254127bd5c29c88cd64484d356496775c8e7f70fad02e",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416aa",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "da8415ea08ce05e585936ddebb39ae49c517ab71653fbe1b5622a2eb4a0d9b71",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d457a789",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "3bb7ec64764ef6d99e40499af5672a425abfc6169400c89d4b9e870204a36bf5",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416a8",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "7d0c455effa9114de959d31e1d5c53dd1de2691d0e71c98eb44a818f9a4fc2ca",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416ad",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "ee7501e03a65c4e68b95cd6c1bef1a4492963389122ac4981cc7e26fc396d813",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d457b32e",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "187be15661835c6ee19708c891ef1a1d545abf388bb072a46cf979c81ad629df",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416a5",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "30ee761c5004adc19a8b0e18aab3d2b4a4f3e5cfe2445d5d5f738712ee1ca298",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416ab",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "8dd7cefd0dc0da8e4a9532d3beca88ac5d314abb9fa0f8f0da9eae0690a2ec7f",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416a4",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "ff9e04a694231135def99c43b9c72ae8b7e1ac929a885c8ae9b06724abb7e3bb",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d424127f",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "2f6ae000866543d7ac2a20d3e181d25c0ff175263be8afd17dc7177772da95d7",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416a7",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "0602a386ba5c9117976eb21c8d719d8ad8643886f56507677bdc5f9cb0837503",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d4484597",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "9630c9dcfa101f301a535e9dfda982e89ff2881045ee0a7a81d50b8c06a6cf4c",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416ae",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "6359cc527ba3a34101881047e73bc818d30a24d73185d0f2cc592965164d9834",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d4579597",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "3e4f03086e1003f96f1460893d740e75caeda3e2aa6d5576c5226184837845b4",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801732",
+          "key": "60000019d42416a9",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "1ee0dd22171b23661131362f4a351f4f9e2d632a98b05d66e21e9785e66ea2f9",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "received_material_locked",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 1,
+      "references": {
+        "600000000000b211": {
+          "slot": 3,
+          "kind": 34372,
+          "count": 2,
+          "order": 33,
+          "flags": 1
+        },
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b211": {
+          "kind": 34372,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "ce42af28eddd176006b52952cd1d12b6ae59e1655b3eb9e88721e212260e15ef",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b211",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "97e1cd066db025de66c43be3d17ed50a6f38de45f2f39f71b982e1a257fb7867",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "received_material_unlocked",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 2,
+      "references": {
+        "600000000000b211": {
+          "slot": 3,
+          "kind": 34372,
+          "count": 2,
+          "order": 33,
+          "flags": 0
+        },
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b211": {
+          "kind": 34372,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "b8a5f29904bf88afc4ef8585172b63b6241a50f7e6d988a8735adedd41a9295a",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b211",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "97e1cd066db025de66c43be3d17ed50a6f38de45f2f39f71b982e1a257fb7867",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_alias_0",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 3,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "600000000000b221": {
+          "slot": 279,
+          "kind": 38747,
+          "count": 1,
+          "order": 41,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b221": {
+          "kind": 38747,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "2b6f5a2d0c5331850336e55122d3541864fd333c4fefd4f74cb38cf5407a3cc3",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b221",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "25d661175b9186d81b1a776767bcda1f5b9f50098b12fdcee49219b25c07adc2",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_terminal_step",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 4,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {},
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "22b8ab688b4c17b5ba1c5b2b23ea9ce79a81f0d7c6fa9f8387f056fac0c7167b",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_alias_1",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 5,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "600000000000b221": {
+          "slot": 279,
+          "kind": 38747,
+          "count": 1,
+          "order": 41,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b221": {
+          "kind": 38747,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "2b6f5a2d0c5331850336e55122d3541864fd333c4fefd4f74cb38cf5407a3cc3",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b221",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "25d661175b9186d81b1a776767bcda1f5b9f50098b12fdcee49219b25c07adc2",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_alias_2",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 6,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "600000000000b221": {
+          "slot": 279,
+          "kind": 38747,
+          "count": 1,
+          "order": 41,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b221": {
+          "kind": 38747,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "2b6f5a2d0c5331850336e55122d3541864fd333c4fefd4f74cb38cf5407a3cc3",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b221",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "25d661175b9186d81b1a776767bcda1f5b9f50098b12fdcee49219b25c07adc2",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_alias_3",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 7,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "600000000000b221": {
+          "slot": 279,
+          "kind": 38747,
+          "count": 1,
+          "order": 41,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b221": {
+          "kind": 38747,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "2b6f5a2d0c5331850336e55122d3541864fd333c4fefd4f74cb38cf5407a3cc3",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b221",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "25d661175b9186d81b1a776767bcda1f5b9f50098b12fdcee49219b25c07adc2",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_alias_4",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 8,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "600000000000b221": {
+          "slot": 279,
+          "kind": 38747,
+          "count": 1,
+          "order": 41,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b221": {
+          "kind": 38747,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "2b6f5a2d0c5331850336e55122d3541864fd333c4fefd4f74cb38cf5407a3cc3",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b221",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "25d661175b9186d81b1a776767bcda1f5b9f50098b12fdcee49219b25c07adc2",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_alias_5",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 9,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "600000000000b221": {
+          "slot": 279,
+          "kind": 38747,
+          "count": 1,
+          "order": 41,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b221": {
+          "kind": 38747,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "2b6f5a2d0c5331850336e55122d3541864fd333c4fefd4f74cb38cf5407a3cc3",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b221",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "25d661175b9186d81b1a776767bcda1f5b9f50098b12fdcee49219b25c07adc2",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "quest_declared_successor",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 10,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        },
+        "600000000000b224": {
+          "slot": 281,
+          "kind": 39098,
+          "count": 1,
+          "order": 34,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b224": {
+          "kind": 39098,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "2f28a641f7b895589d8f270b4f3ab180e6a7778da6eebb494cf7202d071ed84e",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b224",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "65f36b487a38332bd45f3220223d1373bf82301722b10b543200408e292e1f38",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "debug_equip",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 11,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "600000000000b231": {
+          "slot": 95,
+          "kind": 36375,
+          "count": 1,
+          "order": 33,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "600000000000b231",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b231": {
+          "kind": 36375,
+          "item_level": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "97b412206276ce464e6f8868a82ba5b6ba1a29b0766d9b1817ce96137fb40296",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "5b52c425e28502639c794f82b7bb21332e91221b28c8b7ea98e123c703e5d117",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b231",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "ea69313ca05b75c23ef98fea8031ba9c4fa69d3bbdb39b33fc7996c3ce509b3a",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "debug_equip_original",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 12,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "600000000000b231": {
+          "slot": 95,
+          "kind": 36375,
+          "count": 1,
+          "order": 33,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b231": {
+          "kind": 36375,
+          "item_level": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "97b412206276ce464e6f8868a82ba5b6ba1a29b0766d9b1817ce96137fb40296",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b231",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "ea69313ca05b75c23ef98fea8031ba9c4fa69d3bbdb39b33fc7996c3ce509b3a",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "debug_vault",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 13,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {
+        "600000000000b231": {
+          "slot": 200,
+          "kind": 36375,
+          "count": 1,
+          "order": 201,
+          "flags": 0
+        }
+      },
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b231": {
+          "kind": 36375,
+          "item_level": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "0c6124e01b73dfd44b24702b4a393ab1c34e25a8b4759f1cf2dea65d6603b955",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b231",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "ea69313ca05b75c23ef98fea8031ba9c4fa69d3bbdb39b33fc7996c3ce509b3a",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "eeb8e8d6daba257c5c0f74fc0d03a43366b8be066d0eb9181c7303e1f05e758b",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "debug_backpack",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 14,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "600000000000b231": {
+          "slot": 95,
+          "kind": 36375,
+          "count": 1,
+          "order": 34,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b231": {
+          "kind": 36375,
+          "item_level": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "cc21ca2c1a55c953f6725a80dda9cdd57b9407b2bc2a284c2120233f23643b60",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b231",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "ea69313ca05b75c23ef98fea8031ba9c4fa69d3bbdb39b33fc7996c3ce509b3a",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "bounty_before_remove",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 15,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "600000000000b231": {
+          "slot": 95,
+          "kind": 36375,
+          "count": 1,
+          "order": 34,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "600000000000b241": {
+          "slot": 250,
+          "kind": 38439,
+          "count": 1,
+          "order": 35,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b241": {
+          "kind": 38439,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "4f6aefacf7d4c4918112ac9257eecc6c65c6cb4f1d61df6404b2ea048e2e0ed0",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b241",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "b00bcff9a835f6916d51b2ce5a0db768703f088bef2587631b159041d7992d87",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "bounty_removed",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 16,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "600000000000b231": {
+          "slot": 95,
+          "kind": 36375,
+          "count": 1,
+          "order": 34,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {},
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "ecdf1d87f09d2ac70d8e2822f485779ba125aff42cfa35e8c6e09a4ef0a2149e",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "committed_identity_replacement",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 17,
+      "references": {
+        "60000019d42416a9": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "60000019d42416aa": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "60000019d42416a4": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "60000019d42416a5": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "60000019d4579a7f": {
+          "slot": 54,
+          "kind": 38219,
+          "count": 1,
+          "order": 23,
+          "flags": 0
+        },
+        "60000019d42416a6": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 22,
+          "flags": 0
+        },
+        "60000019d457a789": {
+          "slot": 64,
+          "kind": 32979,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "60000019d42416a7": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "60000019d42416a8": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "60000019d4579372": {
+          "slot": 93,
+          "kind": 36366,
+          "count": 1,
+          "order": 30,
+          "flags": 0
+        },
+        "60000019d4484597": {
+          "slot": 94,
+          "kind": 36375,
+          "count": 1,
+          "order": 14,
+          "flags": 0
+        },
+        "600000000000b232": {
+          "slot": 95,
+          "kind": 36375,
+          "count": 1,
+          "order": 36,
+          "flags": 0
+        },
+        "60000019d4579597": {
+          "slot": 123,
+          "kind": 36285,
+          "count": 1,
+          "order": 16,
+          "flags": 0
+        },
+        "60000019d42416ab": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "60000019d42416ad": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "60000019d42416ae": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "60000019d42416af": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 32,
+          "flags": 0
+        },
+        "60000019d457b32e": {
+          "slot": 231,
+          "kind": 38330,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "60000019d424127f": {
+          "slot": 240,
+          "kind": 38133,
+          "count": 1,
+          "order": 13,
+          "flags": 0
+        },
+        "60000019d45798ec": {
+          "slot": 278,
+          "kind": 38747,
+          "count": 1,
+          "order": 31,
+          "flags": 0
+        },
+        "60000019d457a51a": {
+          "slot": 279,
+          "kind": 38771,
+          "count": 1,
+          "order": 20,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "60000019d42416a9",
+        "1": "60000019d42416a4",
+        "2": "60000019d42416a5",
+        "3": "60000019d457a789",
+        "4": "60000019d42416a7",
+        "5": "60000019d42416a8",
+        "6": "60000019d4484597",
+        "9": "60000019d4579597",
+        "11": "60000019d42416ab",
+        "12": "60000019d42416ad",
+        "13": "60000019d42416ae",
+        "14": "60000019d457b32e",
+        "15": "60000019d424127f"
+      },
+      "runtime_items": {
+        "600000000000b232": {
+          "kind": 36375,
+          "item_level": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "b139fb8d488f0a246ce4c48158372838f7531fa3e98ab8b0060b2de2642e8502",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b232",
+          "token": "0eb6ac38",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "2938fdf170e9bf71d84c2a57a9ae26c23cb337f40f90dbc827bc9e19df97d7fb",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4000000007bad13f",
+          "token": "b5df2907",
+          "parent_key": "4000000007bad13f",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "provider_primary_100",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 18,
+      "references": {
+        "600100000000000c": {
+          "slot": 93,
+          "kind": 34963,
+          "count": 1,
+          "order": 12,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {},
+      "runtime_items": {
+        "600100000000000c": {
+          "kind": 34963,
+          "item_level": 48,
+          "grid": 326,
+          "progression": 228,
+          "xp": [
+            180,
+            0,
+            180
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4d4ddf512c0c7cdb",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "ee2c48a6a519d92045401264c2a8be0c9aa96f692a44e00e7e47df2dd6917bea",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4d4ddf512c0c7cdb",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "acbf76e053f47c8a0d82bc7659a1af153b39b3c12a88a6c2625d5b4ef4edde27",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600100000000000c",
+          "token": "0eb6ac38",
+          "parent_key": "4d4ddf512c0c7cdb",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "fb1aac92ea8d1f57d60999a1c1ded4e7f28c615a85735a26f7deaf6ef56c11cb",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4d4ddf512c0c7cdb",
+          "token": "b5df2907",
+          "parent_key": "4d4ddf512c0c7cdb",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "3f0f37c59dc9a24e952689b6f5c76ccd968aca6c0e68a963fb88e835dbf18269",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "provider_primary_200",
+      "source": "debugapi-records002.jsonl",
+      "row_index": 19,
+      "references": {
+        "600100000000000c": {
+          "slot": 93,
+          "kind": 34963,
+          "count": 1,
+          "order": 12,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {},
+      "runtime_items": {
+        "600100000000000c": {
+          "kind": 34963,
+          "item_level": 48,
+          "grid": 326,
+          "progression": 228,
+          "xp": [
+            180,
+            0,
+            180
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4121c23eb2d9ff14",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "ee2c48a6a519d92045401264c2a8be0c9aa96f692a44e00e7e47df2dd6917bea",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4121c23eb2d9ff14",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "acbf76e053f47c8a0d82bc7659a1af153b39b3c12a88a6c2625d5b4ef4edde27",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600100000000000c",
+          "token": "0eb6ac38",
+          "parent_key": "4121c23eb2d9ff14",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "fb1aac92ea8d1f57d60999a1c1ded4e7f28c615a85735a26f7deaf6ef56c11cb",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4121c23eb2d9ff14",
+          "token": "b5df2907",
+          "parent_key": "4121c23eb2d9ff14",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "3f0f37c59dc9a24e952689b6f5c76ccd968aca6c0e68a963fb88e835dbf18269",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "api_material_before",
+      "source": "destinyapi-records002.jsonl",
+      "row_index": 0,
+      "references": {
+        "600000000000b251": {
+          "slot": 0,
+          "kind": 34372,
+          "count": 5,
+          "order": 12,
+          "flags": 0
+        },
+        "6001000000000000": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 0,
+          "flags": 0
+        },
+        "6001000000000001": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "6001000000000002": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "6001000000000003": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "6001000000000004": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "6001000000000005": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "6001000000000006": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "6001000000000007": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "6001000000000008": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "6001000000000009": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "600100000000000a": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "600100000000000b": {
+          "slot": 278,
+          "kind": 38741,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "6001000000000000",
+        "1": "6001000000000002",
+        "2": "6001000000000003",
+        "3": "6001000000000004",
+        "4": "6001000000000005",
+        "5": "6001000000000006",
+        "11": "6001000000000007",
+        "12": "6001000000000008",
+        "13": "6001000000000009",
+        "14": "600100000000000a"
+      },
+      "runtime_items": {
+        "600000000000b251": {
+          "kind": 34372,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "78c758d153c2621552da0f6d825e4329b6495079d99c86c24366313d1a38d2a8",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "e1d68e739ec80f45e8d2f70502ff8a2571e7783aff836bf8a4f42642abed1479",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b251",
+          "token": "0eb6ac38",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "592cb4337b6dd2272c97de50938bf46a31302e6825df947b85059e79f016cf23",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4e80d713452ed085",
+          "token": "b5df2907",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "3f0f37c59dc9a24e952689b6f5c76ccd968aca6c0e68a963fb88e835dbf18269",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "api_lock",
+      "source": "destinyapi-records002.jsonl",
+      "row_index": 1,
+      "references": {
+        "600000000000b251": {
+          "slot": 0,
+          "kind": 34372,
+          "count": 5,
+          "order": 12,
+          "flags": 1
+        },
+        "6001000000000000": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 0,
+          "flags": 0
+        },
+        "6001000000000001": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "6001000000000002": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "6001000000000003": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "6001000000000004": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "6001000000000005": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "6001000000000006": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "6001000000000007": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "6001000000000008": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "6001000000000009": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "600100000000000a": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "600100000000000b": {
+          "slot": 278,
+          "kind": 38741,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "6001000000000000",
+        "1": "6001000000000002",
+        "2": "6001000000000003",
+        "3": "6001000000000004",
+        "4": "6001000000000005",
+        "5": "6001000000000006",
+        "11": "6001000000000007",
+        "12": "6001000000000008",
+        "13": "6001000000000009",
+        "14": "600100000000000a"
+      },
+      "runtime_items": {
+        "600000000000b251": {
+          "kind": 34372,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "956090c5b3a2a1acb11b8b618c7a090959c1badf8a3e2179c6a9d8b41ee305f8",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "e1d68e739ec80f45e8d2f70502ff8a2571e7783aff836bf8a4f42642abed1479",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b251",
+          "token": "0eb6ac38",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "592cb4337b6dd2272c97de50938bf46a31302e6825df947b85059e79f016cf23",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4e80d713452ed085",
+          "token": "b5df2907",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "3f0f37c59dc9a24e952689b6f5c76ccd968aca6c0e68a963fb88e835dbf18269",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "api_unlock",
+      "source": "destinyapi-records002.jsonl",
+      "row_index": 2,
+      "references": {
+        "600000000000b251": {
+          "slot": 0,
+          "kind": 34372,
+          "count": 5,
+          "order": 12,
+          "flags": 0
+        },
+        "6001000000000000": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 0,
+          "flags": 0
+        },
+        "6001000000000001": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "6001000000000002": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "6001000000000003": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "6001000000000004": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "6001000000000005": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "6001000000000006": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "6001000000000007": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "6001000000000008": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "6001000000000009": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "600100000000000a": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "600100000000000b": {
+          "slot": 278,
+          "kind": 38741,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "6001000000000000",
+        "1": "6001000000000002",
+        "2": "6001000000000003",
+        "3": "6001000000000004",
+        "4": "6001000000000005",
+        "5": "6001000000000006",
+        "11": "6001000000000007",
+        "12": "6001000000000008",
+        "13": "6001000000000009",
+        "14": "600100000000000a"
+      },
+      "runtime_items": {
+        "600000000000b251": {
+          "kind": 34372,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "78c758d153c2621552da0f6d825e4329b6495079d99c86c24366313d1a38d2a8",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "e1d68e739ec80f45e8d2f70502ff8a2571e7783aff836bf8a4f42642abed1479",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b251",
+          "token": "0eb6ac38",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "592cb4337b6dd2272c97de50938bf46a31302e6825df947b85059e79f016cf23",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4e80d713452ed085",
+          "token": "b5df2907",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "3f0f37c59dc9a24e952689b6f5c76ccd968aca6c0e68a963fb88e835dbf18269",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "api_store",
+      "source": "destinyapi-records002.jsonl",
+      "row_index": 3,
+      "references": {
+        "6001000000000000": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 0,
+          "flags": 0
+        },
+        "6001000000000001": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "6001000000000002": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "6001000000000003": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "6001000000000004": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "6001000000000005": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "6001000000000006": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "6001000000000007": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "6001000000000008": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "6001000000000009": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "600100000000000a": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "600100000000000b": {
+          "slot": 278,
+          "kind": 38741,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        }
+      },
+      "vault": {
+        "600000000000b251": {
+          "slot": 128,
+          "kind": 34372,
+          "count": 5,
+          "order": 129,
+          "flags": 0
+        }
+      },
+      "equipment": {
+        "0": "6001000000000000",
+        "1": "6001000000000002",
+        "2": "6001000000000003",
+        "3": "6001000000000004",
+        "4": "6001000000000005",
+        "5": "6001000000000006",
+        "11": "6001000000000007",
+        "12": "6001000000000008",
+        "13": "6001000000000009",
+        "14": "600100000000000a"
+      },
+      "runtime_items": {
+        "600000000000b251": {
+          "kind": 34372,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "d65b72328fcd632a12764ebef9c7fe2ed83de05e97f46b15c5a09c51e7f331a3",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "e1d68e739ec80f45e8d2f70502ff8a2571e7783aff836bf8a4f42642abed1479",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b251",
+          "token": "0eb6ac38",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "592cb4337b6dd2272c97de50938bf46a31302e6825df947b85059e79f016cf23",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4e80d713452ed085",
+          "token": "b5df2907",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "861acb243351c5b19df437d7d456393b040c5cac86ae0cc0a021de8e3ec9e5ff",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "api_take",
+      "source": "destinyapi-records002.jsonl",
+      "row_index": 4,
+      "references": {
+        "600000000000b251": {
+          "slot": 0,
+          "kind": 34372,
+          "count": 5,
+          "order": 13,
+          "flags": 0
+        },
+        "6001000000000000": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 0,
+          "flags": 0
+        },
+        "6001000000000001": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "6001000000000002": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "6001000000000003": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "6001000000000004": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "6001000000000005": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "6001000000000006": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "6001000000000007": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "6001000000000008": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "6001000000000009": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "600100000000000a": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "600100000000000b": {
+          "slot": 278,
+          "kind": 38741,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "6001000000000000",
+        "1": "6001000000000002",
+        "2": "6001000000000003",
+        "3": "6001000000000004",
+        "4": "6001000000000005",
+        "5": "6001000000000006",
+        "11": "6001000000000007",
+        "12": "6001000000000008",
+        "13": "6001000000000009",
+        "14": "600100000000000a"
+      },
+      "runtime_items": {
+        "600000000000b251": {
+          "kind": 34372,
+          "item_level": 0,
+          "grid": -1,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "9f093e7ceccc3d18577fe9eea911f5ecf71597f04b8989ce00794a766957d9c8",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "e1d68e739ec80f45e8d2f70502ff8a2571e7783aff836bf8a4f42642abed1479",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "600000000000b251",
+          "token": "0eb6ac38",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "592cb4337b6dd2272c97de50938bf46a31302e6825df947b85059e79f016cf23",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "808018c7",
+          "key": "4e80d713452ed085",
+          "token": "b5df2907",
+          "parent_key": "4e80d713452ed085",
+          "sequence": 47,
+          "bytes": 7384,
+          "sha256": "3f0f37c59dc9a24e952689b6f5c76ccd968aca6c0e68a963fb88e835dbf18269",
+          "consumed_bits": 59066,
+          "zero_padding_bits": 6
+        }
+      ]
+    },
+    {
+      "case": "native_node_before",
+      "source": "bap-records002.jsonl",
+      "row_index": 0,
+      "references": {
+        "6001000000000000": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 0,
+          "flags": 0
+        },
+        "6001000000000001": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "6001000000000002": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "6001000000000003": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "6001000000000004": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "6001000000000005": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "6001000000000006": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "6001000000000007": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "6001000000000008": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "6001000000000009": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "600100000000000a": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "600100000000000b": {
+          "slot": 278,
+          "kind": 38741,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "6001000000000000",
+        "1": "6001000000000002",
+        "2": "6001000000000003",
+        "3": "6001000000000004",
+        "4": "6001000000000005",
+        "5": "6001000000000006",
+        "11": "6001000000000007",
+        "12": "6001000000000008",
+        "13": "6001000000000009",
+        "14": "600100000000000a"
+      },
+      "runtime_items": {
+        "6001000000000000": {
+          "kind": 33478,
+          "item_level": 0,
+          "grid": 132,
+          "progression": 109,
+          "xp": [
+            10000,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              9,
+              0,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              12,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 47,
+          "bytes": 7247,
+          "sha256": "9b54193d13d8948d44e8256c716f644239911357e6fd732170b9bc038f084a47",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 47,
+          "bytes": 163,
+          "sha256": "e1d68e739ec80f45e8d2f70502ff8a2571e7783aff836bf8a4f42642abed1479",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "6001000000000000",
+          "token": "0eb6ac38",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 47,
+          "bytes": 155,
+          "sha256": "eee0ddaea773fff30478908a0fc6cf261ff03ef6a687937c8708bcb91029b88e",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        }
+      ]
+    },
+    {
+      "case": "native_node_after",
+      "source": "bap-records002.jsonl",
+      "row_index": 2,
+      "references": {
+        "6001000000000000": {
+          "slot": 40,
+          "kind": 33478,
+          "count": 1,
+          "order": 0,
+          "flags": 0
+        },
+        "6001000000000001": {
+          "slot": 41,
+          "kind": 33479,
+          "count": 1,
+          "order": 1,
+          "flags": 0
+        },
+        "6001000000000002": {
+          "slot": 43,
+          "kind": 32972,
+          "count": 1,
+          "order": 2,
+          "flags": 0
+        },
+        "6001000000000003": {
+          "slot": 53,
+          "kind": 32966,
+          "count": 1,
+          "order": 3,
+          "flags": 0
+        },
+        "6001000000000004": {
+          "slot": 63,
+          "kind": 32968,
+          "count": 1,
+          "order": 4,
+          "flags": 0
+        },
+        "6001000000000005": {
+          "slot": 73,
+          "kind": 32974,
+          "count": 1,
+          "order": 5,
+          "flags": 0
+        },
+        "6001000000000006": {
+          "slot": 83,
+          "kind": 32970,
+          "count": 1,
+          "order": 6,
+          "flags": 0
+        },
+        "6001000000000007": {
+          "slot": 153,
+          "kind": 33630,
+          "count": 1,
+          "order": 7,
+          "flags": 0
+        },
+        "6001000000000008": {
+          "slot": 210,
+          "kind": 33594,
+          "count": 1,
+          "order": 8,
+          "flags": 0
+        },
+        "6001000000000009": {
+          "slot": 220,
+          "kind": 36208,
+          "count": 1,
+          "order": 9,
+          "flags": 0
+        },
+        "600100000000000a": {
+          "slot": 230,
+          "kind": 37238,
+          "count": 1,
+          "order": 10,
+          "flags": 0
+        },
+        "600100000000000b": {
+          "slot": 278,
+          "kind": 38741,
+          "count": 1,
+          "order": 11,
+          "flags": 0
+        },
+        "600100000000000c": {
+          "slot": 279,
+          "kind": 38849,
+          "count": 1,
+          "order": 12,
+          "flags": 0
+        }
+      },
+      "vault": {},
+      "equipment": {
+        "0": "6001000000000000",
+        "1": "6001000000000002",
+        "2": "6001000000000003",
+        "3": "6001000000000004",
+        "4": "6001000000000005",
+        "5": "6001000000000006",
+        "11": "6001000000000007",
+        "12": "6001000000000008",
+        "13": "6001000000000009",
+        "14": "600100000000000a"
+      },
+      "runtime_items": {
+        "6001000000000000": {
+          "kind": 33478,
+          "item_level": 0,
+          "grid": 132,
+          "progression": 109,
+          "xp": [
+            10000,
+            0,
+            0
+          ],
+          "nodes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              15,
+              0,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              9,
+              0,
+              0
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              12,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 1,
+          "bytes": 7247,
+          "sha256": "9bdece05dfc5f6ab53f469e7fbc17956fcd1d1ce7dc35aeca328c4f64f47b3f5",
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 1,
+          "bytes": 163,
+          "sha256": "e1d68e739ec80f45e8d2f70502ff8a2571e7783aff836bf8a4f42642abed1479",
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801732",
+          "key": "6001000000000000",
+          "token": "0eb6ac38",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 1,
+          "bytes": 155,
+          "sha256": "70f8c67936fe1d46fe9f117029008c95ffacbb1fb661a8e8337f6fa44ed93977",
+          "consumed_bits": 1238,
+          "zero_padding_bits": 2
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 1,
+          "bytes": 771,
+          "sha256": "91e47d4fbc53097e410f5564da77b420738c19fa2c225aa5c1b3a3c0e1e42e5f",
+          "consumed_bits": 6162,
+          "zero_padding_bits": 6
+        },
+        {
+          "schema": "80801714",
+          "key": "200000000ef38648",
+          "token": "eb4b8439",
+          "parent_key": "4eb38ac01ad6acf4",
+          "sequence": 1,
+          "bytes": 4099,
+          "sha256": "bab8e547a0b6f055bff4c71ac48e54e8417b0e1bc5f18b482e8fd11f0ae1f554",
+          "consumed_bits": 32786,
+          "zero_padding_bits": 6
+        }
+      ]
+    }
+  ],
+  "raw_record_pins": {
+    "debugapi-records002.jsonl": "84c0afd6e85cd20636310a0750cb479bf2dd817702b7d43f29f1c5347ce844b8",
+    "destinyapi-records002.jsonl": "5e9da880aba2af4ad31e6dc4a77bb304433663e9db953f94f8dcd37c39d5bd33",
+    "bap-records002.jsonl": "339e274447c2c05d546176a932da9fc267d56f41e0842f088c2184fbbe97ba31"
+  },
+  "limits": [
+    "No new live client/controller/image or gameplay experiment.",
+    "No NextItemOrder, Tracked, Dye or provider ObjectiveSelectors transport acceptance.",
+    "No all-kind/all-slot/all-operation or split-stack behavior claim.",
+    "Source-only metadata/format findings must not become native visual acceptance."
+  ]
+}

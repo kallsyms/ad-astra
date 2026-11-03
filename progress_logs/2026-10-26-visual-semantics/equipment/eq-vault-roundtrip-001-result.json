@@ -1,0 +1,663 @@
+{
+  "experiment_id": "eq-vault-roundtrip-001",
+  "result": "qualified_primary_and_chest_native_roundtrips_with_unsupported_special_route",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.vault.deposit_primary_weapon",
+      "source_ids": [
+        "sym_f9adc77d3932b3262f9df4a3"
+      ],
+      "result": "qualified_causal_native_action_consumer_scoped",
+      "claim": "Actual native Cross on carried Khvostov in the Vault context sends 0195 operation 9a82, key 60000019d4579372 and amount 1. The selected reference at slot 93 is removed and the same key appears at account vault reference slot 200; the refreshed native weapon vault shows Khvostov at 1/108.",
+      "limit": "One existing Primary weapon and one existing Chest Armor instance at legal quantity 1, in the qualified Tower vault context. No generic every-weapon/armor mapping, arbitrary amount/capacity/policy, public API delivery, stat or asset effect is claimed. Native purchase tutorials obscure Store action text; actual requests and refreshed membership are the action evidence. Immediate post-Take count labels remain cached until menu refresh.",
+      "experiment_id": "eq-vault-roundtrip-001",
+      "evidence": "eq-vault-roundtrip-001-result.json"
+    },
+    {
+      "id": "equipment.native.vault.withdraw_primary_weapon",
+      "source_ids": [
+        "sym_3baeeda13612a0e42c4ac961"
+      ],
+      "result": "qualified_causal_native_action_consumer_scoped",
+      "claim": "Actual native Cross on that vault Khvostov sends operation 9a98. The same instance returns to the Titan backpack with count 1, account reference 200 empties and selected reference 93 returns. Native acquisition appears and a later refreshed weapon vault shows 0/108. Its selected order changes from 30 to 57.",
+      "limit": "One existing Primary weapon and one existing Chest Armor instance at legal quantity 1, in the qualified Tower vault context. No generic every-weapon/armor mapping, arbitrary amount/capacity/policy, public API delivery, stat or asset effect is claimed. Native purchase tutorials obscure Store action text; actual requests and refreshed membership are the action evidence. Immediate post-Take count labels remain cached until menu refresh.",
+      "experiment_id": "eq-vault-roundtrip-001",
+      "evidence": "eq-vault-roundtrip-001-result.json"
+    },
+    {
+      "id": "equipment.native.vault.deposit_chest_armor",
+      "source_ids": [
+        "sym_ed077d1b459776d0a2e4d648"
+      ],
+      "result": "qualified_causal_native_action_consumer_scoped",
+      "claim": "Actual native Cross on carried Lightmail Chest Armor sends operation 9a89, key 60000019d42416a6 and amount 1. The selected reference at slot 63 is removed and the same key appears at account vault reference slot 20. The refreshed armor vault visibly shows Lightmail at 1/108.",
+      "limit": "One existing Primary weapon and one existing Chest Armor instance at legal quantity 1, in the qualified Tower vault context. No generic every-weapon/armor mapping, arbitrary amount/capacity/policy, public API delivery, stat or asset effect is claimed. Native purchase tutorials obscure Store action text; actual requests and refreshed membership are the action evidence. Immediate post-Take count labels remain cached until menu refresh.",
+      "experiment_id": "eq-vault-roundtrip-001",
+      "evidence": "eq-vault-roundtrip-001-result.json"
+    },
+    {
+      "id": "equipment.native.vault.withdraw_chest_armor",
+      "source_ids": [
+        "sym_26177ea7b0679bb3bbe75bec"
+      ],
+      "result": "qualified_causal_native_action_consumer_scoped",
+      "claim": "The native Lightmail vault tooltip visibly offers Take. Actual Cross sends operation 9a96. The same instance returns to the Titan backpack with count 1, account reference 20 empties and selected reference 63 returns. Native acquisition, carried Lightmail and refreshed armor vault 0/108 are visible. Its selected order changes from 22 to 58.",
+      "limit": "One existing Primary weapon and one existing Chest Armor instance at legal quantity 1, in the qualified Tower vault context. No generic every-weapon/armor mapping, arbitrary amount/capacity/policy, public API delivery, stat or asset effect is claimed. Native purchase tutorials obscure Store action text; actual requests and refreshed membership are the action evidence. Immediate post-Take count labels remain cached until menu refresh.",
+      "experiment_id": "eq-vault-roundtrip-001",
+      "evidence": "eq-vault-roundtrip-001-result.json"
+    },
+    {
+      "id": "equipment.native.vault.direction_membership",
+      "source_ids": [
+        "sym_49c4b5007836a62b813d7799",
+        "sym_68c3558969d7ad5ac1f708d8",
+        "sym_49aa69da31ccc50578dbff3d"
+      ],
+      "result": "qualified_observational_joined_native_transfer_contract",
+      "claim": "The exact 19-byte native 0195 requests encode the four observed operation selectors, item key, raw kind, legal signed-biased Amount 1 and trailing zero. The unchanged handler maps deposit to ToVault true and withdrawal to false, commits the existing instance and publishes native character/account inventory before success. Native Vault and character membership agree with those requests and persisted ownership/location.",
+      "limit": "One existing Primary weapon and one existing Chest Armor instance at legal quantity 1, in the qualified Tower vault context. No generic every-weapon/armor mapping, arbitrary amount/capacity/policy, public API delivery, stat or asset effect is claimed. Native purchase tutorials obscure Store action text; actual requests and refreshed membership are the action evidence. Immediate post-Take count labels remain cached until menu refresh. Amount is held at legal 1; independent quantity scaling and all request/DB branch combinations are untested. Operation, Amount and ToVault are a joined request-to-membership contract, not separately mutable wire scalars.",
+      "experiment_id": "eq-vault-roundtrip-001",
+      "evidence": "eq-vault-roundtrip-001-result.json"
+    }
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "successful_client_pid": 192723,
+    "main_session": "main-440b133e-7c6b-4bef-892a-48461cefcd58",
+    "main_conn_index": 11,
+    "activity_session": "activity-3f356f71-37a7-4927-aa43-29c18df89168",
+    "activity_conn_index": 12,
+    "configuration": "Unchanged custom RPCS3, Vulkan, LLVM PPU/SPU, quoted string Null audio. Exact runtime/server hashes and profile remain the prior qualified values.",
+    "route": "Existing Tower vault route, selector 08fbf5a0f90d10c8cb80f605 and matching UUID. Owned local Docker transport retains existing checks. route-003 passed fresh Current, ownership, stationary physics, planned journal/write/readback and native approach/Square/OCR Vaults.",
+    "assists": "Guarded known travel only; no health/combat/progress assistance."
+  },
+  "source_contract": {
+    "original": "vault-source-contract.json",
+    "token_correction": "vault-token-correction-20261027.json",
+    "correct_token": "0195",
+    "request_bytes": 19,
+    "selectors": [
+      {
+        "name_before_audit": "InventoryDepositWeapon",
+        "value": "9a82",
+        "actual_context": "Primary Khvostov Store"
+      },
+      {
+        "name_before_audit": "InventoryWithdrawWeapon",
+        "value": "9a98",
+        "actual_context": "Primary Khvostov Take"
+      },
+      {
+        "name_before_audit": "InventoryDepositArmor",
+        "value": "9a89",
+        "actual_context": "Chest Lightmail Store"
+      },
+      {
+        "name_before_audit": "InventoryWithdrawArmor",
+        "value": "9a96",
+        "actual_context": "Chest Lightmail Take"
+      }
+    ],
+    "scope_change": "The original planned Special Preacher request used a distinct unsupported native operation. It was not rewritten. The existing carried Primary Khvostov was chosen for the declared selector pair before any successful transfer, with no grant or purchase.",
+    "action_label_limit": "Purchase tutorial banners obscure the Store row. Exact item tooltip, open vault context, original native request and refreshed recipient membership establish actual Store. Chest Take text is independently visible in original 851.",
+    "consumer": "bap.handleInventoryAction parses operation/key/kind/biased amount/tail, calls account-scoped db.APIMutate TransferItem and pushes native inventory before response."
+  },
+  "actions": [
+    {
+      "name": "special_rejected",
+      "operation": "9a83",
+      "item_key": "60000019d457b342",
+      "raw_kind": 34786,
+      "amount": 1,
+      "tail": 0,
+      "table_changes": {
+        "account_references": [],
+        "selected_references": [],
+        "selected_equipment": [],
+        "world_equipment": []
+      },
+      "request": 9256,
+      "response": 9257,
+      "publication_frames": []
+    },
+    {
+      "name": "primary_store",
+      "operation": "9a82",
+      "item_key": "60000019d4579372",
+      "raw_kind": 36366,
+      "amount": 1,
+      "tail": 0,
+      "table_changes": {
+        "account_references": [
+          {
+            "path": "/200/0/0",
+            "before": 32767,
+            "after": 36366
+          },
+          {
+            "path": "/200/0/1",
+            "before": 0,
+            "after": 6917529138577773426
+          },
+          {
+            "path": "/200/0/2",
+            "before": 2147483648,
+            "after": 2147483649
+          },
+          {
+            "path": "/200/0/3",
+            "before": 2147483648,
+            "after": 2147483849
+          }
+        ],
+        "selected_references": [
+          {
+            "path": "/93/0/0",
+            "before": 36366,
+            "after": 32767
+          },
+          {
+            "path": "/93/0/1",
+            "before": 6917529138577773426,
+            "after": 0
+          },
+          {
+            "path": "/93/0/2",
+            "before": 2147483649,
+            "after": 2147483648
+          },
+          {
+            "path": "/93/0/3",
+            "before": 2147483678,
+            "after": 2147483648
+          }
+        ],
+        "selected_equipment": [],
+        "world_equipment": []
+      },
+      "request": 9381,
+      "response": 9384,
+      "publication_frames": [
+        9382,
+        9383
+      ]
+    },
+    {
+      "name": "primary_take",
+      "operation": "9a98",
+      "item_key": "60000019d4579372",
+      "raw_kind": 36366,
+      "amount": 1,
+      "tail": 0,
+      "table_changes": {
+        "account_references": [
+          {
+            "path": "/200/0/0",
+            "before": 36366,
+            "after": 32767
+          },
+          {
+            "path": "/200/0/1",
+            "before": 6917529138577773426,
+            "after": 0
+          },
+          {
+            "path": "/200/0/2",
+            "before": 2147483649,
+            "after": 2147483648
+          },
+          {
+            "path": "/200/0/3",
+            "before": 2147483849,
+            "after": 2147483648
+          }
+        ],
+        "selected_references": [
+          {
+            "path": "/93/0/0",
+            "before": 32767,
+            "after": 36366
+          },
+          {
+            "path": "/93/0/1",
+            "before": 0,
+            "after": 6917529138577773426
+          },
+          {
+            "path": "/93/0/2",
+            "before": 2147483648,
+            "after": 2147483649
+          },
+          {
+            "path": "/93/0/3",
+            "before": 2147483648,
+            "after": 2147483705
+          }
+        ],
+        "selected_equipment": [],
+        "world_equipment": []
+      },
+      "request": 9443,
+      "response": 9446,
+      "publication_frames": [
+        9444,
+        9445
+      ]
+    },
+    {
+      "name": "chest_store",
+      "operation": "9a89",
+      "item_key": "60000019d42416a6",
+      "raw_kind": 32968,
+      "amount": 1,
+      "tail": 0,
+      "table_changes": {
+        "account_references": [
+          {
+            "path": "/20/0/0",
+            "before": 32767,
+            "after": 32968
+          },
+          {
+            "path": "/20/0/1",
+            "before": 0,
+            "after": 6917529138574399142
+          },
+          {
+            "path": "/20/0/2",
+            "before": 2147483648,
+            "after": 2147483649
+          },
+          {
+            "path": "/20/0/3",
+            "before": 2147483648,
+            "after": 2147483669
+          }
+        ],
+        "selected_references": [
+          {
+            "path": "/63/0/0",
+            "before": 32968,
+            "after": 32767
+          },
+          {
+            "path": "/63/0/1",
+            "before": 6917529138574399142,
+            "after": 0
+          },
+          {
+            "path": "/63/0/2",
+            "before": 2147483649,
+            "after": 2147483648
+          },
+          {
+            "path": "/63/0/3",
+            "before": 2147483670,
+            "after": 2147483648
+          }
+        ],
+        "selected_equipment": [],
+        "world_equipment": []
+      },
+      "request": 9546,
+      "response": 9549,
+      "publication_frames": [
+        9547,
+        9548
+      ]
+    },
+    {
+      "name": "chest_take",
+      "operation": "9a96",
+      "item_key": "60000019d42416a6",
+      "raw_kind": 32968,
+      "amount": 1,
+      "tail": 0,
+      "table_changes": {
+        "account_references": [
+          {
+            "path": "/20/0/0",
+            "before": 32968,
+            "after": 32767
+          },
+          {
+            "path": "/20/0/1",
+            "before": 6917529138574399142,
+            "after": 0
+          },
+          {
+            "path": "/20/0/2",
+            "before": 2147483649,
+            "after": 2147483648
+          },
+          {
+            "path": "/20/0/3",
+            "before": 2147483669,
+            "after": 2147483648
+          }
+        ],
+        "selected_references": [
+          {
+            "path": "/63/0/0",
+            "before": 32767,
+            "after": 32968
+          },
+          {
+            "path": "/63/0/1",
+            "before": 0,
+            "after": 6917529138574399142
+          },
+          {
+            "path": "/63/0/2",
+            "before": 2147483648,
+            "after": 2147483649
+          },
+          {
+            "path": "/63/0/3",
+            "before": 2147483648,
+            "after": 2147483706
+          }
+        ],
+        "selected_equipment": [],
+        "world_equipment": []
+      },
+      "request": 9622,
+      "response": 9625,
+      "publication_frames": [
+        9623,
+        9624
+      ]
+    }
+  ],
+  "database_pairs": [
+    {
+      "name": "primary",
+      "item_key": "60000019d4579372",
+      "snapshots": [
+        {
+          "path": "cases/eq-vault-roundtrip-001/primary-A.json",
+          "sha256": "5a4549f20920b74bdd0f20a46079110a1ef185f4c0095e82b2f73896286ad0f5",
+          "state_sha256": "21ea84e8060d43f4f0603d272018422dd557ec7f245700ac7a96dbbc879923f2"
+        },
+        {
+          "path": "cases/eq-vault-roundtrip-001/primary-B.json",
+          "sha256": "ae748abf7b99d2e46abcb12de8dbd4d86d6651e9639f5e954cf67814a19d7003",
+          "state_sha256": "83dc3632a5f65eb4948ffa51016595e4970d9c40d54f5e92bb7d67702f636e6a"
+        },
+        {
+          "path": "cases/eq-vault-roundtrip-001/primary-A2.json",
+          "sha256": "686e730334b268c39cf101c5deb45aa72f3e8095fe4c64daed495b398deb2806",
+          "state_sha256": "c9793f726313cada41a5c9fa4b1864af4d1fe4ce972c84d3890ba09a7b5d2ac5"
+        }
+      ],
+      "keyed_non_timestamp_A_to_B": [
+        {
+          "path": "/items/60000019d4579372/character_id",
+          "before": "titan-light8",
+          "after": null
+        },
+        {
+          "path": "/items/60000019d4579372/container",
+          "before": "backpack",
+          "after": "vault"
+        },
+        {
+          "path": "/selected_item_references/60000019d4579372",
+          "before": {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d4579372",
+            "raw_bap_kind": 36366,
+            "slot": 93,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 30,
+            "meta2": 0,
+            "source": "explicit-demo-seed"
+          },
+          "after": null
+        }
+      ],
+      "keyed_non_timestamp_A_to_A2": [
+        {
+          "path": "/character_inventory_state/titan-light8/next_item_order",
+          "before": 57,
+          "after": 58
+        },
+        {
+          "path": "/selected_item_references/60000019d4579372/meta1",
+          "before": 30,
+          "after": 57
+        },
+        {
+          "path": "/selected_item_references/60000019d4579372/source",
+          "before": "explicit-demo-seed",
+          "after": "stored-inventory"
+        }
+      ],
+      "item_rows": [
+        {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": 0,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T01:47:30.889947141Z"
+        },
+        {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": null,
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "vault",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": 0,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T09:30:01.919776392Z"
+        },
+        {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": 0,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T09:30:45.756633682Z"
+        }
+      ],
+      "equipment_exact_held": true,
+      "talents_exact_held": true
+    },
+    {
+      "name": "chest",
+      "item_key": "60000019d42416a6",
+      "snapshots": [
+        {
+          "path": "cases/eq-vault-roundtrip-001/chest-A.json",
+          "sha256": "5e3b334ebd469d8e30ba0094dedfdeac58610c949014862846aef2cbd7b7035f",
+          "state_sha256": "c9793f726313cada41a5c9fa4b1864af4d1fe4ce972c84d3890ba09a7b5d2ac5"
+        },
+        {
+          "path": "cases/eq-vault-roundtrip-001/chest-B.json",
+          "sha256": "ff529af114c4af38ee338b9128be06427176e36915fbb84916b8e5e2a7e16843",
+          "state_sha256": "d9b415b39898f6d3a47d94a883a7530e19ba95abaf6b50361dda205b07e579c4"
+        },
+        {
+          "path": "cases/eq-vault-roundtrip-001/chest-A2.json",
+          "sha256": "186f3c90b0afb16bbf3faccb11518ac1157f8d32f794aa547618b1b616c7e745",
+          "state_sha256": "bdc08b4d12bfe0aa695e09c1e5c46fdbcac6edfdaebfc6d3e9792c9610f30b1a"
+        }
+      ],
+      "keyed_non_timestamp_A_to_B": [
+        {
+          "path": "/items/60000019d42416a6/character_id",
+          "before": "titan-light8",
+          "after": null
+        },
+        {
+          "path": "/items/60000019d42416a6/container",
+          "before": "backpack",
+          "after": "vault"
+        },
+        {
+          "path": "/selected_item_references/60000019d42416a6",
+          "before": {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d42416a6",
+            "raw_bap_kind": 32968,
+            "slot": 63,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 22,
+            "meta2": 0,
+            "source": "explicit-demo-seed"
+          },
+          "after": null
+        }
+      ],
+      "keyed_non_timestamp_A_to_A2": [
+        {
+          "path": "/character_inventory_state/titan-light8/next_item_order",
+          "before": 58,
+          "after": 59
+        },
+        {
+          "path": "/selected_item_references/60000019d42416a6/meta1",
+          "before": 22,
+          "after": 58
+        },
+        {
+          "path": "/selected_item_references/60000019d42416a6/source",
+          "before": "explicit-demo-seed",
+          "after": "stored-inventory"
+        }
+      ],
+      "item_rows": [
+        {
+          "id": "60000019d42416a6",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d42416a6",
+          "public_hash": 2310156732,
+          "raw_bap_kind": 32968,
+          "name": "Lightmail",
+          "bucket": "chest",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": 0,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T07:21:00.002070409Z"
+        },
+        {
+          "id": "60000019d42416a6",
+          "owner_account_id": "local-account",
+          "character_id": null,
+          "runtime_key_hex": "60000019d42416a6",
+          "public_hash": 2310156732,
+          "raw_bap_kind": 32968,
+          "name": "Lightmail",
+          "bucket": "chest",
+          "container": "vault",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": 0,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T09:32:05.203778483Z"
+        },
+        {
+          "id": "60000019d42416a6",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d42416a6",
+          "public_hash": 2310156732,
+          "raw_bap_kind": 32968,
+          "name": "Lightmail",
+          "bucket": "chest",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": 0,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T09:33:01.871321691Z"
+        }
+      ],
+      "equipment_exact_held": true,
+      "talents_exact_held": true
+    }
+  ],
+  "restoration": {
+    "membership": "Both original keys return to their original character backpack at count 1; final vault is empty. All exact equipment and talent rows are held through each pair. Currency/rank/item visual/plugs and unrelated item state are held.",
+    "reference_order": "Primary ItemOrder 30 becomes 57, with next_item_order 57 to 58; chest ItemOrder 22 becomes 58, with next_item_order 58 to 59. Both selected references retain their prior slots (93 and 63) but source changes from explicit-demo-seed to stored-inventory. Reference/item timestamps change as ordinary lifecycle metadata.",
+    "native_tables": "Only the target selected and account reference entries change in the decoded membership tables. Selected equipment and world equipment tables remain identical. Empty account vault entries restore exactly; selected entries restore key/kind/count while retaining new ItemOrder. No full selected-body or complete DB equality claim.",
+    "profile_sha256": "a7ba75d397698008845b286ff017f827844fc258394c18647e5da0e091ac90fd"
+  },
+  "unsupported_finding": {
+    "id": "equipment.finding.special_vault_store_unsupported",
+    "native_request_frame": 9256,
+    "failure_frame": 9257,
+    "context": 93,
+    "payload": "01959a8360000019d457b34287e28000000100",
+    "operation": "9a83",
+    "item": "Preacher Mk. 11 / Special / 60000019d457b342",
+    "server_reason": "unmapped container action selector",
+    "result": "Explicit native failure, no inventory publications and complete pre/post inventory snapshots exact equal.",
+    "implication": "The name InventoryDepositWeapon is broader than its verified native 9a82 Primary consumer. Special Store requires a distinct currently unsupported selector. This is a follow-up behavior defect; no operation mapping or transfer behavior is changed in this audit."
+  },
+  "preflight_limit": {
+    "first_client_pid": 191076,
+    "route": "route-002 passed. route-001 failed exclusive journal open because /run/shots was missing, before any memory write; independent source/readback prove no write.",
+    "stall": "After tutorial navigation, three original images 808/809/810 are pixel-identical despite Circle, Start and bounded stick. Correct focus/no native dialog/helper and PINE running recorded; exact inventory unchanged. Initial attempt is inconclusive, with no transfer semantic claim.",
+    "recovery": "One unchanged owned client restart. The fresh block remained responsive and completed both pairs. No tutorial, audio or server cause is inferred. Circle hold in the fresh world crouched the player and did not dismiss the tutorial; normal Circle restored standing before the guarded route."
+  },
+  "evidence": {
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/vault-roundtrip-001",
+    "manifest": "cases/eq-vault-roundtrip-001/manifest.json",
+    "original_pngs": 155,
+    "files": 318,
+    "frozen_trace": {
+      "path": "/run/evidence/cases/eq-vault-roundtrip-001/decrypted_bap.frozen.jsonl",
+      "bytes": 9682679,
+      "sha256": "bc4fb2f0aae7cf12e20f3dfd214dc07e72458d26cdc68c9dbcf1b5540ddd8b1c"
+    },
+    "full_native_decode": "cases/eq-vault-roundtrip-001/vault-evidence.json",
+    "compact_native_decode": "eq-vault-roundtrip-001-wire-summary.json",
+    "main_screenshots": [
+      "834-vault-restart-Preacher-hover/002-wait.png",
+      "835-vault-Preacher-Store/002-wait.png",
+      "838-vault-Khv-hover/002-wait.png",
+      "840-vault-return-after-Store/002-wait.png",
+      "841-vault-Khv-Take/002-wait.png",
+      "846-vault-Lightmail-correct/002-wait.png",
+      "848-vault-return-after-chest-Store/002-wait.png",
+      "849-vault-armor-tab/002-wait.png",
+      "851-vault-Lightmail-Take-correct/002-wait.png",
+      "852-vault-Lightmail-Take/002-wait.png",
+      "860-vault-restored-Lightmail-final/002-wait.png",
+      "861-vault-final-empty-refresh/002-wait.png"
+    ],
+    "owned_logs": "Large runtime logs stay on a7950x; original evidence trace and all media are frozen on NAS."
+  },
+  "review_status": "Root independently accepted the four native action cases causal and the joined direction/legal Amount 1 contract observational in reviews130\u2013134. Unsupported Special refusal accepted as a defect."
+}

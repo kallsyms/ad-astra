@@ -20,7 +20,7 @@ func importDyes(src []identity.Dye) ([]ItemDye, error) {
 			return nil, fmt.Errorf("unknown or duplicate PS3 dye channel/color %d/%d", d.ChannelHash, d.DyeHash)
 		}
 		seen[channel] = true
-		out = append(out, ItemDye{Channel: channel, Color: color})
+		out = append(out, ItemDye{PaletteLookupIndex: channel, Color: color})
 	}
 	return out, nil
 }

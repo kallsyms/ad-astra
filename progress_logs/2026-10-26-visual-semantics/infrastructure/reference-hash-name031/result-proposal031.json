@@ -1,0 +1,155 @@
+{
+  "id": "reference-hash-name031-result-and-source-proposal",
+  "exact_case": {
+    "owner": "environment",
+    "row": 7,
+    "frozen_case_id": "environment::ENV.FIELD.GlobalActivityState.SpawnHash",
+    "frozen_source_id": "sym_a16087601c82c78495326255",
+    "current_source_symbol": "v2/internal/bap.GlobalActivityState.ReferenceHash",
+    "legacy_json_key": "SpawnHash"
+  },
+  "change": "Replace the spawn-specific Go field name with ReferenceHash and update only its typed callers/exact local hash aliases; preserve legacy JSON SpawnHash and serialized bytes.",
+  "native_role": "S01 native+58 seeds an independent hash in the initial pending world-controller reference. The reference can become active, and normal C15 snapshots current/requested reference hash+4. The server also echoes later Current.Hash into this field.",
+  "naming_rationale": "ReferenceHash covers the actual initial and later server reference roles. InitialReferenceHash would imply an initial-only lifetime. A native spawn-selection relationship remains unresolved rather than disproved.",
+  "adjacent_field": "InsertionPoint unchanged. The bootstrap setter copies its supplied value into both reference ordinal/index; no general C15 Ordinal==Index equivalence is inferred.",
+  "changes": {
+    "existing_go_files": 14,
+    "new_compatibility_test_files": 1,
+    "mechanical_preimages_recovered": 14,
+    "policy_InitialSpawnHash_renamed": false,
+    "native_or_go_field_types_changed": false,
+    "json_or_wire_changed": false,
+    "private_hooks": false
+  },
+  "validation": {
+    "focused_top_level_pass": 10,
+    "focused_including_subtests_pass": 32,
+    "failed": 0,
+    "pinned_staticcheck": "v0.8.1 ./v2/internal/bap PASS",
+    "gofmt": "PASS15paths",
+    "diff_check": "PASS",
+    "physical_source_files": 2567,
+    "source_bytes_held_before_and_after": true,
+    "server_build": false,
+    "runtime_replay": false,
+    "limits": [
+      "These are focused checks, not a new full-suite pass.",
+      "Base339 plus18 current deltas are explicit in source-input031.json; three unrelated prior comment/provenance deltas are disclosed, not attributed to this patch."
+    ]
+  },
+  "retained_cold_reference_observation": {
+    "source": "progress_logs/2026-10-26-visual-semantics/infrastructure/environment-consumer-batch006/actual-native-proof017.json",
+    "sha256": "98840f31278473a69b17ac11f32c2a89aeb82f6145170d40169ffcf9685c8e46",
+    "records": [
+      {
+        "phase": "A",
+        "S01_frame": 341,
+        "S01_ordinal": 24,
+        "S01_reference_hash": "811c9dc5",
+        "first_C15_frame": 367,
+        "first_C15_body_hex": "a83302393b8b00000030c40560",
+        "first_C15_requested_prefix": {
+          "requested": {
+            "ordinal": 24,
+            "hash": 2166136261,
+            "index": 24,
+            "kind": 0,
+            "mode": 1
+          },
+          "flags": 1,
+          "state": 2,
+          "unparsed_tail_bit": 99
+        }
+      },
+      {
+        "phase": "B",
+        "S01_frame": 127,
+        "S01_ordinal": 24,
+        "S01_reference_hash": "811c9dc5",
+        "first_C15_frame": 155,
+        "first_C15_body_hex": "a83302393b8b00000030c40560",
+        "first_C15_requested_prefix": {
+          "requested": {
+            "ordinal": 24,
+            "hash": 2166136261,
+            "index": 24,
+            "kind": 0,
+            "mode": 1
+          },
+          "flags": 1,
+          "state": 2,
+          "unparsed_tail_bit": 99
+        }
+      },
+      {
+        "phase": "A2",
+        "S01_frame": 115,
+        "S01_ordinal": 24,
+        "S01_reference_hash": "811c9dc5",
+        "first_C15_frame": 141,
+        "first_C15_body_hex": "a83302393b8b00000030c40560",
+        "first_C15_requested_prefix": {
+          "requested": {
+            "ordinal": 24,
+            "hash": 2166136261,
+            "index": 24,
+            "kind": 0,
+            "mode": 1
+          },
+          "flags": 1,
+          "state": 2,
+          "unparsed_tail_bit": 99
+        }
+      }
+    ],
+    "scope": "Existing root379 cold Tower records only. Reuses independently decoded S01 and the already-qualified C15 requested prefix; the latter has an explicitly unparsed tail.",
+    "limits": [
+      "All three hashes are the same EmptyDefinitionHash; this is observational reference-role correspondence, not an isolated hash contrast.",
+      "Optional native bootstrap override paths are not excluded by the matching values alone.",
+      "No native grade, new experiment or denominator increase is proposed from this correspondence."
+    ]
+  },
+  "proposed_owner_metadata": {
+    "current_source_symbol": "GlobalActivityState.ReferenceHash",
+    "legacy_json_key": "SpawnHash",
+    "source_role": "initial and retained current-reference hash operand; exact spawn-selection relationship unresolved",
+    "frozen_identity_policy": "Keep historical field label/caseID/sourceID. Add an explicit current-symbol mapping; do not recensus.",
+    "runtime_and_lane": "unchanged/N-held; no C/O/I change requested"
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/reference-hash031.patch",
+      "sha256": "04625d1ef7750d7fe52eab9b3776338058010b78831f47455c67178a18e77a07"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/source-input031.json",
+      "sha256": "b68c0c764568fc5e28f4d335ce375f65f0bbd601e780e2ecf115aa1c79de0537"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/mechanical-equivalence031.json",
+      "sha256": "f32c493c853b41d102c5e7408733a62ac417cf9971726ba5e8a0945735e90a79"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/native-role031.json",
+      "sha256": "3286fef4f1acbe6253d71b5f9303ebf3ad1514cdaff919a83440328197f1f81f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/validation031.json",
+      "sha256": "26ee444c1bde65927d23ae41574f08c46a607ad4afb3de4c3597200689ef1f01"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/staging031.json",
+      "sha256": "b438d797b4eadf0e398c05ae3dc2211c85b4f49f8863895ec9863ca768c30bbe"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/focused031.log",
+      "sha256": "c4f43b8a3cbeff03a23c169015f5e7ae1b94b94a86f7328919c94a49dc1caff5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/staticcheck031.log",
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "no_inventory_ledger_master_changes": true,
+  "no_commit_or_push": true
+}

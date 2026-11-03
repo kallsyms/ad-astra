@@ -1,0 +1,146 @@
+{
+  "review_number": 243,
+  "created_utc": "2026-10-29T13:53:41.058337+00:00",
+  "decision": "accept-scoped-observational-association",
+  "review": {
+    "reviewer": "root",
+    "lane": "equipment",
+    "review_id": "root-equipment-default-dyes-existing001",
+    "case_ids": [
+      "equipment::sym_b1399e5a905b7bf45ec82dfc"
+    ],
+    "covered_source_ids": [
+      "sym_b1399e5a905b7bf45ec82dfc"
+    ],
+    "status": "verified-observational",
+    "acceptance_scope": "ItemVisualDefinition.DefaultDyes supplies the held Scoutmail default palettes in the observed Default Shader states. Empty shader dye lists, no instance overrides and no locked dyes leave the definition palettes567/568/569; ordinary Chatterwhite selection replaces them and Default Shader restores the original visible armor colors.",
+    "independent_review": [
+      "Root fetched, SHA256-checked and viewed original201,215,218 images: original dark-green/brown chest, white Chatterwhite chest, then restored original colors. The reversal image uses the shader panel; no pixel-identical pose claim.",
+      "Root inspected resolvedEquipmentDyes precedence. Independent snapshot/source/native checks prove empty instance and locked overrides, empty Default Shader lists and the exact Scoutmail default supplier."
+    ],
+    "not_claimed": [
+      "Source/default supplier association under an ordinary shader identity change; no isolated DefaultDyes intervention or universal material/default-list claim.",
+      "Root139 explicit equal-default overrides are not used as fallback proof.",
+      "No ItemDye.Channel, palette interchangeability, new Color or sibling field promotion. The full World is decoded but whole World A/A2 equality is not claimed."
+    ],
+    "evidence": [
+      "equipment/default-dyes-existing-root-review001.json",
+      "infrastructure/talent-dye-existing-independent-review001.json",
+      "equipment/next-batch-after-root241-source001.json",
+      "equipment/eq-shader-001-result.json",
+      "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/shader-block-001/cases/eq-shader-001/shader-evidence.json"
+    ]
+  },
+  "independent_receipt_sha256": "22c8dfb450d98596538d7fb92f973fa6634375a5a2ecda8679c5e3d0cb0b6287",
+  "proposal_sha256": "f5a42e039423e439c26e0339f760d74da91e92ca80a8ddea5b937a5e256cad56",
+  "exact_checks": {
+    "same_chest": {
+      "key": "60000019d457a789",
+      "raw_kind": 32979,
+      "public_hash": 248874959,
+      "name": "Scoutmail",
+      "arrangement": 197
+    },
+    "snapshots": [
+      "A20.json",
+      "B20.json",
+      "A2-qualified-20.json"
+    ],
+    "instance_overrides_empty_all_three": true,
+    "Scoutmail_locked_and_custom_dyes_empty": true,
+    "Default_Shader36208_all_three_dye_lists_empty": true,
+    "actual_supplier": "resolvedEquipmentDyes starts with Scoutmail DefaultDyes; empty Default Shader, absent item overrides and absent locked palettes leave those exact defaults for A/A2. Chatterwhite overwrites existing channels for B.",
+    "definition_hashes_and_native_pairs": [
+      {
+        "channel_hash": 662199250,
+        "dye_hash": 2549587629,
+        "channel": 0,
+        "palette": 567
+      },
+      {
+        "channel_hash": 1367384683,
+        "dye_hash": 1494434220,
+        "channel": 1,
+        "palette": 568
+      },
+      {
+        "channel_hash": 218592586,
+        "dye_hash": 2209987377,
+        "channel": 2,
+        "palette": 569
+      }
+    ],
+    "original_World_frames": [
+      1396,
+      1899,
+      1957
+    ],
+    "complete_World_records": [
+      {
+        "frame": 1396,
+        "bytes": 1616,
+        "bits": 12927,
+        "zero_padding": 1
+      },
+      {
+        "frame": 1899,
+        "bytes": 1576,
+        "bits": 12602,
+        "zero_padding": 6
+      },
+      {
+        "frame": 1957,
+        "bytes": 1576,
+        "bits": 12602,
+        "zero_padding": 6
+      }
+    ],
+    "chest_palettes": [
+      [
+        567,
+        568,
+        569
+      ],
+      [
+        3805,
+        3806,
+        3807
+      ],
+      [
+        567,
+        568,
+        569
+      ]
+    ],
+    "all_six_pairs_checked": true,
+    "entire_native_chest_A_equals_A2": true,
+    "ordinary_requests_ACKs": [
+      [
+        1898,
+        1901
+      ],
+      [
+        1956,
+        1959
+      ]
+    ],
+    "API_source_sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+    "customization_source_sha256": "4d7acad8520e70363f230db7854b0779c4fd1966cee3e123d08d7d59d810bb32"
+  },
+  "prior_results_preserved": true,
+  "new_runtime": false,
+  "root_originals": [
+    {
+      "path": "client/201-shader-Character-open/002-wait.png",
+      "sha256": "3b486e469ac6807cdfd404d31543966e1087a507dfcfaa67245530bd61dc56a9"
+    },
+    {
+      "path": "client/215-shader-B-refresh-open/002-wait.png",
+      "sha256": "11200f4a1fd7d576d672d3313eedfd9eb7e325571bfd3973e8928397911cbeac"
+    },
+    {
+      "path": "client/218-DefaultShader-native-reversal/002-wait.png",
+      "sha256": "cb1f4b72c8351c4dc3fde71c7ddce187b2c9f39cff9ddd5003864fd01d719c0f"
+    }
+  ]
+}

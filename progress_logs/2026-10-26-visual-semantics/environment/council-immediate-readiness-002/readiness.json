@@ -1,0 +1,363 @@
+{
+  "started_unix": 1793166773.1179335,
+  "process": [
+    176888,
+    1083160375
+  ],
+  "guardian": 1476100096,
+  "player_before": {
+    "address": 1613423504,
+    "position": [
+      -727.0421752929688,
+      785.4962158203125,
+      -1146.8095703125
+    ],
+    "head_position": [
+      -727.0421752929688,
+      785.4962158203125,
+      -1145.1595458984375
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.03828895092010498,
+      0.9992666840553284
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -727.0421752929688,
+        785.4962158203125,
+        -1145.1595458984375
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.9970678687095642,
+        0.07652173936367035,
+        0.0
+      ],
+      "up": [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      0.07659666985273361,
+      0.0
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  },
+  "video_command": [
+    "ffmpeg",
+    "-nostdin",
+    "-n",
+    "-f",
+    "x11grab",
+    "-framerate",
+    "60",
+    "-video_size",
+    "1280x720",
+    "-use_wallclock_as_timestamps",
+    "1",
+    "-i",
+    ":99.0",
+    "-an",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "ultrafast",
+    "-crf",
+    "18",
+    "-fps_mode",
+    "passthrough",
+    "/run/evidence/council-immediate-readiness-002/client/readiness-original.mkv"
+  ],
+  "guest_writes": 0,
+  "semantic_publications": 0,
+  "inputs_sent": 0,
+  "tick_before": {
+    "before_unix": 1793166773.5794537,
+    "after_unix": 1793166773.5800304,
+    "pointer": 1610636544,
+    "raw": [
+      1023969417,
+      945
+    ],
+    "seconds_per_tick": 0.03333333507180214,
+    "ticks_signed": 945
+  },
+  "native": {
+    "timestamp": 1793166774.7494395,
+    "qualified": true,
+    "pid": 176888,
+    "start_ticks": 1083160375,
+    "guardian": 1476100096,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "activity_registry": 147,
+    "sensor": {
+      "key": "f8b8a075",
+      "variant": 4,
+      "index": 8,
+      "sensor_address": 1621758160,
+      "resource_address": 1618730576,
+      "resource_handle": 1476010011,
+      "sense_schema": "80800387",
+      "auth_schema": "808007d9",
+      "activity": 4,
+      "initial_pending": false,
+      "update_pending": false
+    },
+    "resource": {
+      "resource_header": [
+        2164843409,
+        820,
+        2155874269
+      ],
+      "sensor_header": [
+        4172849269,
+        67108872,
+        2155873159,
+        2155874265
+      ],
+      "sensor_handle": 1374953498,
+      "activity": 4,
+      "auth_generation": 1,
+      "enabled": 1,
+      "sensed": [
+        1,
+        16777216,
+        0,
+        1,
+        0
+      ],
+      "entity_reference": [
+        1008349743,
+        402358995
+      ],
+      "initial_pending": 0,
+      "update_pending": 0
+    },
+    "target": {
+      "key": "f8b8a075",
+      "variant": 4,
+      "index": 8,
+      "definition": "8108e391",
+      "resource_address": 1618730576,
+      "sensor_address": 1621758160,
+      "entity_handle": "17fb82d3",
+      "entity_address": 1613562176,
+      "entity_flags": "0009c020",
+      "position": [
+        -695.875732421875,
+        784.1276245117188,
+        -1122.767578125
+      ],
+      "rotation_quaternion": [
+        1.9860605959820532e-07,
+        8.118583139093971e-08,
+        0.7071069478988647,
+        -0.7071065902709961
+      ],
+      "safe_player_landing": false,
+      "sensed_generation": 1,
+      "sensed_has_live_entity": true,
+      "sensed_selected_placement": 0,
+      "sensed_used_placements": [
+        1,
+        0
+      ],
+      "combat_destruction_proven": false
+    },
+    "device_address": 1615113616,
+    "device_handle": 2012924525,
+    "observations": [
+      {
+        "channels": [
+          {
+            "current": 1.0,
+            "target": 1.0,
+            "revision_raw": 1,
+            "immediate_revision_raw": 0
+          },
+          {
+            "current": 0.0,
+            "target": 0.0,
+            "revision_raw": 0,
+            "immediate_revision_raw": 0
+          },
+          {
+            "current": 1.0,
+            "target": 1.0,
+            "revision_raw": 1,
+            "immediate_revision_raw": 0
+          }
+        ],
+        "group_handle_raw": 4294967295,
+        "group_handle_present": false,
+        "first_update_raw": 1,
+        "motion_dirty_raw": 0,
+        "pending_delay_raw": 0,
+        "motion_wrapper_raw": [
+          0,
+          0,
+          0,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "motion_wrapper_ready": false,
+        "header_words": [
+          2164985981,
+          1204,
+          2155881955,
+          0,
+          4294443008,
+          2012924525,
+          4294967295,
+          402358995
+        ]
+      },
+      {
+        "channels": [
+          {
+            "current": 1.0,
+            "target": 1.0,
+            "revision_raw": 1,
+            "immediate_revision_raw": 0
+          },
+          {
+            "current": 0.0,
+            "target": 0.0,
+            "revision_raw": 0,
+            "immediate_revision_raw": 0
+          },
+          {
+            "current": 1.0,
+            "target": 1.0,
+            "revision_raw": 1,
+            "immediate_revision_raw": 0
+          }
+        ],
+        "group_handle_raw": 4294967295,
+        "group_handle_present": false,
+        "first_update_raw": 1,
+        "motion_dirty_raw": 0,
+        "pending_delay_raw": 0,
+        "motion_wrapper_raw": [
+          0,
+          0,
+          0,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "motion_wrapper_ready": false,
+        "header_words": [
+          2164985981,
+          1204,
+          2155881955,
+          0,
+          4294443008,
+          2012924525,
+          4294967295,
+          402358995
+        ]
+      }
+    ],
+    "device_state_stable": true,
+    "bound_entity_present": true,
+    "memory_writes": 0,
+    "inputs_sent": 0,
+    "limits": [
+      "Two read-only observations are not an atomic native tick snapshot.",
+      "Current/target evolution is allowed; identity replacement is rejected.",
+      "Group/wrapper fields are raw handles; no handle is followed.",
+      "Resource activity/wire SIM do not establish the native activity-side predicate.",
+      "F4 Enabled does not measure the separate entity device-path authority bit.",
+      "Caller must bracket actual Current32 and own fresh live F12 separately."
+    ]
+  },
+  "tick_after": {
+    "before_unix": 1793166774.7496672,
+    "after_unix": 1793166774.749898,
+    "pointer": 1610636544,
+    "raw": [
+      1023969417,
+      974
+    ],
+    "seconds_per_tick": 0.03333333507180214,
+    "ticks_signed": 974
+  },
+  "player_after": {
+    "address": 1613423504,
+    "position": [
+      -727.0421752929688,
+      785.4962158203125,
+      -1146.8095703125
+    ],
+    "head_position": [
+      -727.0421752929688,
+      785.4962158203125,
+      -1145.1595458984375
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.03828895092010498,
+      0.9992666840553284
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -727.0421752929688,
+        785.4962158203125,
+        -1145.1595458984375
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.9970678687095642,
+        0.07652173936367035,
+        0.0
+      ],
+      "up": [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      0.07659666985273361,
+      0.0
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  },
+  "qualified_identity": true,
+  "active_group": false,
+  "active_motion_wrapper": false,
+  "settled": true,
+  "gate_passed": false,
+  "decision": "STOP: missing group/motion wrapper; no transition or Immediate publication",
+  "video_returncode": 255,
+  "finished_unix": 1793166776.3889773
+}

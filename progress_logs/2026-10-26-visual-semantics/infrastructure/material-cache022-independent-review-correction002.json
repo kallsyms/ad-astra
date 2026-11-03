@@ -1,0 +1,65 @@
+{
+  "id": "material-cache022-independent-review-correction002",
+  "reviewer": "visual_identity_completion",
+  "corrects": {
+    "path": "infrastructure/material-cache022-independent-review001.json",
+    "sha256": "f2bf408a002d599db84296f459c52cf2adf062f6de6674249e3e74f09ce55a8f",
+    "original_preserved": true,
+    "error": "The initial review matched raw source spans but missed that the helper wrapper-global address failed to sign-extend the PPC lwz displacement. Its blanket no-blocker conclusion did not qualify this lookup. The actual022 read safely refused; no visual or absence claim follows."
+  },
+  "verdict": "PASS for exact022a arithmetic correction and unchanged bounded read-only diagnostic scope",
+  "changed_reader_bytes": "Exactly one address token changes from 0x0190E440 to 0x018FE440; every other reader byte is identical.",
+  "frozen_inputs": [
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/read_material_cache022a.py",
+      "sha256": "e78cd586b3725686114b4ca650d138e2bf6491e5eb3fb1c64620773b518415fb"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/check_material_cache022a.py",
+      "sha256": "45697d3b5badb15f4706b284337f3c521044d0a7f14a02b57e9ac9a5a525e23d"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/signed-global-correction022a.json",
+      "sha256": "ea3832ced93bf9a9726c6aea41ba28329298d1c8e7f1b44bff952e8eed851123"
+    }
+  ],
+  "independent_actual_ELF_arithmetic": [
+    {
+      "name": "wrapper",
+      "lis_address": "00e4b4e4",
+      "load_address": "00e4b4ec",
+      "actual_native_words": [
+        "3c600190",
+        "8063e440"
+      ],
+      "signed_displacement": -7104,
+      "effective_address": "018fe440"
+    },
+    {
+      "name": "palette",
+      "lis_address": "00e4b59c",
+      "load_address": "00e4b5a4",
+      "actual_native_words": [
+        "3c60018f",
+        "8063efc8"
+      ],
+      "signed_displacement": -4152,
+      "effective_address": "018eefc8"
+    }
+  ],
+  "retained_limits": [
+    "Reference-cell, prefix, own19-entry pool and generation source contracts remain unchanged.",
+    "No new runtime action or source hunt by reviewer; no writes, guest calls or controls.",
+    "Prior022 safe refusal and original source/review remain historical records.",
+    "No avatar/part/final draw or Channel visual scope; this read is diagnostic, not a new projector gate."
+  ],
+  "offline_controls": {
+    "command": "python3 -m unittest discover -s progress_logs/2026-10-26-visual-semantics/equipment/re-item-dye-channel-001/material-consumer004 -p check_material_cache022a.py",
+    "tests": 8,
+    "errors": 0,
+    "failures": 0,
+    "exit_code": 0,
+    "reviewer_runtime_actions": 0
+  },
+  "new_visual_experiments": 0
+}

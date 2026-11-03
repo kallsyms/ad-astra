@@ -1,0 +1,52 @@
+{
+  "review_date": "2026-10-26 America/Los_Angeles",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "readonly_ghidra_program_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "disassembler": "tools/disasm_ppc_elf.py, Capstone 4.0.2 in owned Docker client layer",
+  "ghidra": "Official 12.0.4 Linux; existing byte-exact program clone; -readOnly -noanalysis; shared flock; no program mutation APIs",
+  "runtime_actions": "No guest function invocation, clock memory write, server timestamp override or further daylight trial for this finding",
+  "remote_bulk_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/tower-f40-004/native-clock-reader",
+  "artifacts": [
+    {
+      "name": "caller-disassembly.txt",
+      "bytes": 1873,
+      "sha256": "33859f9854cb5c2f17cfa91975a6e0e6300d284b92200c56c7c9c213839ac55a"
+    },
+    {
+      "name": "getter-query.json",
+      "bytes": 869,
+      "sha256": "669abe6d84d7f1ac3f57c1e579519f50301e94c35fcd6f7e21dbee745b81179c"
+    },
+    {
+      "name": "periodic-caller.json",
+      "bytes": 379,
+      "sha256": "f946c313dbb4c75adfc01000f4186aefe018804926824de64df18441c5291d0d"
+    },
+    {
+      "name": "reader-constants.json",
+      "bytes": 416,
+      "sha256": "6b25152676ab1f6f521a7bf80afbd650d1010898d4f42ef39feadcfc162d3a11"
+    },
+    {
+      "name": "reader-disassembly.txt",
+      "bytes": 1741,
+      "sha256": "28b8d53f26f644b2cbd7813025854825ac4b9d1380aa9be949839d31bccda0e2"
+    },
+    {
+      "name": "remainder-helper-query.json",
+      "bytes": 2210,
+      "sha256": "75fda71371e9ad2a3ade405c343fc81772961c99c0026f4d29e9b9eb42b3b3c5"
+    },
+    {
+      "name": "tick-getter-disassembly.txt",
+      "bytes": 2962,
+      "sha256": "2416085e3ffb95455dd7aeed4ea0b68528b94e26a04ac7e0fd1541b2a06e1341"
+    },
+    {
+      "name": "consumer-proof.md",
+      "bytes": 4608,
+      "sha256": "d7a513394e2cc952613369b247ccf4a6668e21a84e38cf66a1888f14ab7ada80"
+    }
+  ]
+}

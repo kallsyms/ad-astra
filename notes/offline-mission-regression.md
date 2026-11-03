@@ -1,6 +1,47 @@
 # Offline strike and main-story regression pass
 
-October 16, 2026. The requested **50 activities** have canonical cold script
+## Current pass: October 23, 2026
+
+The current [regression report](../progress_logs/2026-10-23-solvability-regression/README.md)
+covers **53 gameplay activities plus six film handoffs** using the current
+serving definitions. The 52 ordinary/special gameplay scripts issue completion;
+A Guardian Rises reaches script postgame, with its completion checked separately
+in the BAP adapter. Five scripted films reach postgame; City Arrival's inert VM
+definition is explicitly adapter-owned and has separate lifecycle controls.
+
+The fresh, untruncated collection contains 1,354 opens and 42,090 events. Across
+72 registered policies, 142 baselines and 1,119 bounded replay trials execute
+52,780 dispatches with no baseline/property mismatches or unexpected errors.
+These totals include variant and raid rows outside the 53 gameplay activities;
+the unsupported hard-Crota strike-retry diagnostic is not a mission pass.
+
+Format 2 observes original `Drain` and `Reload` operations as well as dispatches,
+including partial delivery failures, exact snapshots, command timestamps and
+reload source identity. The old collector limitation below applies only to the
+historical October 16 result. Mandatory retransmit/reopen equality is distinct
+from diagnostic recovery: fixed input suffixes can become stale or incomplete
+after a reset. The current report preserves those cases, producer reviews and
+separately executed legal domain continuations; it does not relabel every
+unfinished suffix as a deadlock or as a successful recovery.
+
+The [assumed-door audit](assumed-door-audit.md) selectively ports the reviewed
+`script-verification` branch tooling to current sources. Its current sampled
+routes have 106 assumed-open checks and no ordering candidates. Coverage remains
+partial: 65 catalogued gates are unexercised and 25 reset scopes are incomplete.
+Warmind and Shrine completion fixtures now include independently grounded
+upstream events previously omitted; their omission controls remain negative.
+Controller intent still does not prove actual native publication or passage.
+
+Producer review found and fixed an unearned-core reconnect recovery defect in
+The Dreadnaught. The actual admitted getter and writer now publish one guarded
+replacement, without granting destruction credit. Offline controls cover failed
+writes, backtracking, newer constructors and two receivers with colliding join
+counters. See [the current core recovery model](the-dreadnaught.md) and the
+regression report for exact validation and native-allocation limits.
+
+## Historical baseline: October 16, 2026
+
+The earlier requested **50 activities** had canonical cold script
 coverage: all 14 ordinary strikes and 35 main-story replays issue a verified
 synthetic `activity.complete`; A Guardian Rises reaches its canonical script
 postgame through `guardian.effect`. Guardian completion continues in the BAP
@@ -77,7 +118,7 @@ are diagnostic branches under declared input assumptions. Later events continue
 after terminal state so repeated completion and cleared terminal flags remain
 visible.
 
-The collector does not observe original command `Drain` or script `Reload`
+The October 16 collector did not observe original command `Drain` or script `Reload`
 operations. Emitted vectors are compared per dispatch, and variant pending
 outboxes against the same deliberately undrained baseline. This does not prove
 serving-projector whole writes, BAP ownership/admission, DB rewards, quest credit,

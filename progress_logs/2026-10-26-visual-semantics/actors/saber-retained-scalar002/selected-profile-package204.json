@@ -1,0 +1,167 @@
+{
+  "id": "saber-direct-selected-profile-package204",
+  "date": "2026-11-01",
+  "status": "PASS26 actual-e88 CPU-only controls; no native or field action",
+  "source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/direct-selected-profile-source203.json",
+    "bytes": 18282,
+    "sha256": "17679cc0c3794f9a82191e8ebedd6d20d161621c249b569a14ceb543ed10cad2"
+  },
+  "type_index": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/direct-CE-type-index203.json",
+    "bytes": 4819,
+    "sha256": "121b1161630b928e5cc80b2c6bc6da76d7bd5ee741db9e1e577f69d320808a19"
+  },
+  "local_stage": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/selected-profile-stage203.json",
+    "bytes": 2037,
+    "sha256": "398fc8f0047d05721db7981a2dc4348c1123e898d2135ab439f62fb82357d937"
+  },
+  "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "command": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-selected203-command.json",
+    "bytes": 1091,
+    "sha256": "2ef455143d8530df09d0085c154c559dfded554eea618bd88ce810686162c2d0"
+  },
+  "logs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-selected203.stdout",
+      "bytes": 1014,
+      "sha256": "8b6717267f5f115f806817f7ebf751a7c248da7c8efcfe75aaaef1e75247d427"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-selected203.stderr",
+      "bytes": 3019,
+      "sha256": "5af3cfe50860e08983874ecc4b1f9ada52e28ce7cb79190ee2f0dd327da3ca85"
+    }
+  ],
+  "checks": {
+    "tests": 26,
+    "reader_tests": 18,
+    "actual_main_tests": 7,
+    "actual_native_decoder_tests": 1,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "live_native_actions": 0
+  },
+  "pins": {
+    "inputs": [
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/read_selected_profile201.py",
+        "bytes": 10528,
+        "sha256": "d0a8d02fe429dd57f881f92d22ad62fa04ba71a1d04d8e3a88b7362cdaa10d13"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/native_selected_profile201.py",
+        "bytes": 16181,
+        "sha256": "4e66b2ec0664fd87f3a9a582fc8925303c44e384079a74e26cf0dfea5f3ef96b"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/call_selected_profile202.py",
+        "bytes": 12216,
+        "sha256": "a4781d74842e74a1216adc9e7e76aa7f271837995f891d96055fafef787ded9e"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/test_selected_profile201.py",
+        "bytes": 9927,
+        "sha256": "d95882a3f6ef255f7e873cd0ca29900cd4a549d39f06ee6f66fd076615d8195b"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/test_call_selected_profile202.py",
+        "bytes": 10125,
+        "sha256": "d53cfe24c095f18173c1644fcce9100578a6ef52cfc480e0dcdedd99ff55edcb"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/read_scalar002.py",
+        "bytes": 4747,
+        "sha256": "897de6496fee226d68f6aaec7170a39a3832f48e68316a40b74dc8488148ea33"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/read_command_buffer078.py",
+        "bytes": 11041,
+        "sha256": "646eadbda7b4a463ae8ac281a29207faf197d8070b775fcffd319521269284d0"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/call_scalar002.py",
+        "bytes": 12824,
+        "sha256": "c6f0b28ad129a02e0b8e4da730f4dbf26daf74708ec29ae9cc4789da0c095f75"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/call_scalar001.py",
+        "bytes": 12541,
+        "sha256": "db2dec505ec2955e683d3512a7e7277b89be8ded0d48705620193dbc517e79b4"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/test_call_scalar001.py",
+        "bytes": 13678,
+        "sha256": "e18520e2c6379007b3e61a28cdcc47cbb07e173d0630220c803c0687c6cf2b37"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/decode_profile_record118.py",
+        "bytes": 2943,
+        "sha256": "4fc758af57180b5ea9e86505533e562bc52ec92e19aa128b0b45394945226358"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006-prep/local-tools/native-decoder-fixture118.json",
+        "bytes": 2812,
+        "sha256": "aedb9bbc96927a2f39362471665640bd5cd62946e4205fff63566ff4d044af11"
+      }
+    ],
+    "tools": [
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/offline_schema_record.py",
+        "bytes": 3678,
+        "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/resolve_bap7b_descriptors.py",
+        "bytes": 34771,
+        "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/verify_bubble_roundtrip.py",
+        "bytes": 18053,
+        "sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/analyze_story_sensors.py",
+        "bytes": 6680,
+        "sha256": "61fd886edc3ba0b2d5abf249fda65b3b8a42287488fbb6872b4803985c2e01c7"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/rpcs3_mission_target.py",
+        "bytes": 6984,
+        "sha256": "75c1a9a80a857cd83b814d99eadc03aa44c694da0d1470e03cbe663120b48eef"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/rpcs3_assist_probe.py",
+        "bytes": 10285,
+        "sha256": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/rpcs3_vitality_assist.py",
+        "bytes": 18987,
+        "sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/tools/rpcs3ctl.py",
+        "bytes": 110712,
+        "sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e"
+      }
+    ],
+    "image_id": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "fixture": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-phase005/offline-fixtures/independent-intro-kills-and-boss-publication.json",
+      "bytes": 38606,
+      "sha256": "6c8d4f5402502908c73d067c7183404bd253e0599ffea3099f1d2d3e09bd41a2"
+    },
+    "elf": {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+      "bytes": 26181096,
+      "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+    }
+  },
+  "limits": "Pool/child bytes and tool adapters are explicitly synthetic; actual canonical descriptor decoder independently replays six retained096 delta/full records. No live CE binding/profile or gameplay result is asserted.",
+  "implementation": "read_selected_profile201.py/native_selected_profile201.py pluscall_selected_profile202.py, unchanged118 native decoder/scalar dispatch/publisher. No requested-hash or engine-cUnit read."
+}

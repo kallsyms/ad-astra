@@ -1,0 +1,131 @@
+{
+  "id": "participation-final-byte-name006",
+  "status": "root-approved-narrow-neutral-migration-not-yet-edited",
+  "frozen_sources": [
+    {
+      "id": "sym_d82bf9ea499862065f9ce6f1",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/bapwire/resource_lifecycle.go",
+        "line": 235,
+        "column": 2,
+        "end_line": 235
+      },
+      "package": "bapwire",
+      "owner": "ParticipationRoster",
+      "name": "Ready",
+      "type": "*int8",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_52fa2f41f949f9081be48b31",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/activity_participation.go",
+        "line": 34,
+        "column": 2,
+        "end_line": 34
+      },
+      "package": "bap",
+      "owner": "ActivityParticipationReport",
+      "name": "Ready",
+      "type": "bool",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12107,
+      "sha256": "0667450a18b6e102b886be7e98af078d570249f2b285c8779509bdcf405af872"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "bytes": 4022,
+      "sha256": "7a37a6b0ae0102a878572516b8650078eca233557c97d1abeb70418108078563"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "bytes": 16670,
+      "sha256": "28b1690f637668fa422241643f5f668a1443bf224d52241c2cb8d443d9109145"
+    },
+    {
+      "path": "v2/internal/bap/activity_participation.go",
+      "bytes": 2412,
+      "sha256": "072b5e397a51e3ca009e566d417aa1ae7a9a1eda08ab7b1a06c7998e9b7c0a21"
+    },
+    {
+      "path": "v2/internal/bap/activity_participation_test.go",
+      "bytes": 1970,
+      "sha256": "387e4e97487e3e5dd32e9d7ecb8664207e0d7536f67635e8250b9ece1cc15602"
+    },
+    {
+      "path": "v2/internal/bap/activity_completion_publication_test.go",
+      "bytes": 9669,
+      "sha256": "0a6557d3b0a7bd29ac35860ddcc05d4ae93a1e2cdbd6a3d1d5d4080034c47178"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle_test.go",
+      "bytes": 14548,
+      "sha256": "10e5652914f57410c74dc96375c77044953624072d33067a14497be9011249e0"
+    }
+  ],
+  "findings": [
+    {
+      "evidence": "progress_logs/2026-09-15-server-state-audit.md:259",
+      "statement": "The first specific naming rationale found is temporal: root.1.1.6 becomes1 after retail preparation529, while the private candidate still stalls before player-ready. Its sibling phase/state labels were later corrected to capacities/flags. This establishes neither a readiness producer nor a semantic Boolean."
+    },
+    {
+      "evidence": "notes/packet-structs/0x7b-resource-list.md:688",
+      "statement": "Current notes explicitly call Ready provisional;004/005 retain the exact missing predicate and invalid offset-gate attribution limits."
+    },
+    {
+      "evidence": "v2/internal/bap/participation_state.go",
+      "statement": "Production decoder preserves optional signed8, owned roster replaces only trusted membership rows, output echoes scalar. No Ready-based admission branch. Two reset sites clear the stored pointer on new activity admission/withdrawal."
+    },
+    {
+      "evidence": "v2/internal/bap/activity_participation.go",
+      "statement": "Standalone diagnostic projection accepts only wire128/129 and maps them to false/true. DecodeActivityParticipation has no production callsite; only its two test calls. The API remains, with an explicit supported0/1 subset and no nativeBoolean interpretation."
+    }
+  ],
+  "prior_source_scopes": {
+    "source_association": "root-scope-adjudications.jsonl:2196 accepted source association only, not readiness/UI semantics",
+    "preparation_audit281": "readiness281-presentation-source-audit001 calls this forwarding to an existing primary Ready report; that is the same unproven diagnostic label, not independent predicate evidence"
+  },
+  "preserved_prior_limits": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/peer-reader001/participation-ready-precision-correction004.json",
+      "bytes": 4166,
+      "sha256": "dc16ada8ef10377bea184214184a55a5c63a300ac8f9a23e04cdf83cb24ac119"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/peer-reader001/participation-ready-local-refresh005.json",
+      "bytes": 2894,
+      "sha256": "c18ea04a0475620c0a783ab313ba2311e1c8c99f131a8a5904c74fb6157cf906"
+    }
+  ],
+  "proposed_names": [
+    {
+      "prior": "bapwire.ParticipationRoster.Ready",
+      "current": "bapwire.ParticipationRoster.Unknown3D9",
+      "type": "*int8",
+      "json": "Ready"
+    },
+    {
+      "prior": "bap.ActivityParticipationReport.Ready",
+      "current": "bap.ActivityParticipationReport.Unknown3D9",
+      "type": "bool",
+      "json": "Ready",
+      "limits": "Existing diagnostic0/1 subset only; no domain expansion, widening or nativeBoolean claim."
+    }
+  ],
+  "limits": [
+    "No new native predicate/receiver sweep, runtime or visual result.",
+    "Preserve all wire values/biases, omission/reset behavior, current guard subset, frozenIDs and legacyJSON.",
+    "This correction withdraws unsupported readiness semantics, not an independently established native readiness role."
+  ]
+}

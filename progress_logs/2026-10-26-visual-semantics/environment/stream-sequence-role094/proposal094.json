@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-02",
+  "status": "source-only exact pending Sequence synchronization-role proposal; N held",
+  "target": {
+    "owner": "environment",
+    "owner_path": "environment/wire-source-case-definitions.json#/cases/2",
+    "case_id": "environment::ENV.FIELD.SensorStreamHeader.Sequence",
+    "source_id": "sym_01ae45533c556106cc39e07e",
+    "declaring_file": "v2/internal/bap/sensor_stream_header.go"
+  },
+  "recommendation": {
+    "classification": "supporting-world-clock-synchronization",
+    "runtime_status": "not-run",
+    "dynamic_status": "not-run",
+    "grade": "N",
+    "native_experiment_required_for_current_name": false
+  },
+  "source_role": "The exact required32-bit stream Sequence value supplies the selected-world synchronization clock anchor under initialized-world/epoch-match conditions before records. It is not a direct renderer, UI timer, daylight scalar or independent cadence setter.",
+  "current_producer": "The current server advances its100ms source clock and reserves command ticks, then explicitly copies the chosen b.sensorSequence into SensorStreamHeader.Sequence before writing32bits after ownership. The100ms cadence is policy, not a universal meaning inferred from the member name.",
+  "native_consumer": "Reused058 canonical spans:1d9650 reads32bits,1d9658 sign-extends to the clock-call argument;1d9654..670 checks active byte+10 and epoch+11,1d9678 calls1da358 before records1df644.1da358 stores anchor+38 plus monotonic/frame samples without changing interval+14. Same installer asS04 anchor058, but the declaration and conditions are established independently.",
+  "why_source_scope": "This corrects the pending generic visual/isolated-sequence obligation to the concrete synchronization context already admitted for theS04 seed. It preserves allN statuses/history and does not claim a runtime clock value or transfer theS04 classification/grade by name.",
+  "proposed_consumer": "Under active-world and matching-epoch conditions, nativeS05 reads this exact32-bit header value and calls the selected-world clock-anchor installer before records. The call sign-extends the wire value; interval/cadence, wrap and cache behavior remain contextual/unmeasured. No isolated visual scheduling or render claim.",
+  "limits": [
+    "No actual live clock value/receiver acceptance or field intervention; no O/C grade, additional experiment or all-sequence-values validation.",
+    "No scheduling/order/wrap/backward synchronization, timing/UI/daylight/animation or simulation-rate contrast from the generic name.",
+    "Current100ms source cadence/command reservation is documented server policy; it does not recover the original server dispatch scheduler.",
+    "S04ClockAnchorTicks, WorldServerTime, ActivityTimes, authored timers and per-record sequence fields remain independent; no alias grade transfer.",
+    "No owner definition edit, aggregate build, Go/native/GPU/control/DB/profile/cache change."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/stream-sequence-role094/verify094.py",
+      "sha256": "ad77dae2e0c686ee63e2e880f13de6cf575f5852ae046df6a4ae3ee6527eac99",
+      "bytes": 4902
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/stream-sequence-role094/source-role094.json",
+      "sha256": "238afa6e3d4125f5f4675ef5b0e5b568ca9469e89e2a26fe7298e4d0eeb8238f",
+      "bytes": 3633
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/clock-anchor058/proposal058.json",
+      "sha256": "115e39ddd1f641253d9617adfb99282450cf34f68a35b25d8f78a1ee8d688079",
+      "bytes": 18879
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/wire-source-case-definitions.json",
+      "sha256": "efa0ca74dbcd1825ba87d392831f550f38ff4018fbf5a516504ad517a6869dd9",
+      "bytes": 11644
+    },
+    {
+      "path": "v2/internal/bap/sensor_stream_header.go",
+      "sha256": "d65a590462be65d35e7fc2849fc285214f31eb94f4656554e25a55ff281ad320",
+      "bytes": 2051
+    },
+    {
+      "path": "v2/internal/bap/sensor_initialization_records.go",
+      "sha256": "a00eb147dc220bcc22d4ce0d90ed5fb281818dabaccf82486f54aa3d9bbab981",
+      "bytes": 5576
+    },
+    {
+      "path": "v2/internal/bap/bubble_sensors.go",
+      "sha256": "78b23c70074830bc0e5981e8fb485208bc4c31144d096b9303891d32b01acd2a",
+      "bytes": 3427
+    },
+    {
+      "path": "tools/elf_ppc_refs.py",
+      "sha256": "e9d757b9211f58b0e89d05ca862d38d362db6f55fb51eb1110c854433fa488b0",
+      "bytes": 6535
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "Boolean-linked-receiver061-independent-review040",
+  "created_utc": "2026-11-02T02:04:21.447953+00:00",
+  "assessment": "CLEAR for bounded read-only prerequisite sampling; no runtime/visual result",
+  "reviewer": "visual_performance_finish",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/finder-source060.json",
+      "sha256": "fe34e8796cc6c771bb72f7c5cb05fcf58bbb3472bac246806a925ac14edba073",
+      "bytes": 12858
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/read_receiver060.py",
+      "sha256": "3198427d5e32d5d1f6fd5ffdd5ab98097cdae144c09b730a541b8d55ccacb187",
+      "bytes": 16889
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/finder-source061.json",
+      "sha256": "33cc60c508ac318184139870de9779a79afc2ce77d76e5fb8806e29b1b4661e8",
+      "bytes": 15190
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/read_receiver061.py",
+      "sha256": "a29bb3d05f59e157d5a20007ed33f59da84233bd866cb5cae290770bbc405af3",
+      "bytes": 18776
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/test_reader061.py",
+      "sha256": "103b6072b152008ba88cc96978d614018abba4b192a9f00c70c9a90ae7dbd7e2",
+      "bytes": 11278
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/finder-correction061.json",
+      "sha256": "e0279157f052f9ec5c1cb932e7fc2ac0e7e76a1f6de16730b2a4804ed412d9cf",
+      "bytes": 4457
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/finder-validation060.json",
+      "sha256": "301f2b2ff655709c667b16688f7bdc7b80a07bc89da1f9c1656a3526e414c8fa",
+      "bytes": 3606
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/read_binding001.py",
+      "sha256": "5ddbee24d3b6c07bb3497e8b18edf37cdbe28984d83c090d6f2e1130fb72d2cc",
+      "bytes": 6295
+    }
+  ],
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_verification": {
+    "all_25_final_source_spans_byte_and_hash_equal": true,
+    "controls": "Inspected the ten-method final source and actual-image PASS receipt; did not rerun or duplicate controls."
+  },
+  "findings_resolved": [
+    "060 conflated authored group configuration with runtime arena; final061 permits file-backed domain only for group+4 configuration and its typed records. Runtime entity/group/component and both F12 references retain runtime arena.",
+    "Preliminary061 definition interpretation of158110 references was incorrect. Native5819e0 constructs primary F12+13c/+140 to its own runtime+180. Final061 requires class/definition/full resource/full logical-player generation and exact same-resource location.",
+    "Native1362d4..13636c confirms flag-dependent full logical-player handle calculation and low slot index. Active logical-slot bitmap/current generation are rechecked.",
+    "TypeID0 refusal addresses indistinguishability from pre-initialized registry0. It does not assert zero is invalid in the native type domain."
+  ],
+  "materialization": "1fbaf4 passes current group handle and selected typed record to204754; record+4 is runtime component-relative offset, not an arbitrary view. ConstructorC8fefc also uses component+14 as its resource handle.",
+  "selected_raw_spans": [
+    {
+      "start": "00c8fefc",
+      "end_exclusive": "00c8ff64",
+      "role": "Interaction constructor resolves component+14 using native resource table; distinct component layout from HUD/F12",
+      "raw_hex": "80fe00147ca628147ce96e7078a50020552a74be614a03ff816500307d4948387d0859d6814500105529303280a500347d0a4014819e00047cc64814790a002078c6002054eb04fe814a000883a600307fabe9d67d452838814600107ca540107d0ae81483ff01c8",
+      "sha256": "eb0766c1ccb147b59f04f839903895d7af402ba6ffe91216e38f01a6a3bfd946"
+    },
+    {
+      "start": "001362d4",
+      "end_exclusive": "0013636c",
+      "role": "Current logical-player full handle composition",
+      "raw_hex": "5486043e7c06280080a100884182008c608300008085001c7cc431d680e50018810500087cc730148085003080a500207cc830145487004278c900203d004000546604fe7d083810806900007c6528382c080000408200283c608000390000007ce31b785103004250a3d888608500006064000050a469644800001854e3007e50a3b850608500006064000050a46a64549f00247fff3378",
+      "sha256": "6fdedf2f0e2eaf3dd48d711e2b4cc7bd6e980c441d9ceeea874b6f323580db6c"
+    },
+    {
+      "start": "005819e0",
+      "end_exclusive": "00581a6c",
+      "role": "Primary F12 received record same-resource+180 initializer",
+      "raw_hex": "7c0802a64881703df821ff61f80100b0607f00003061007063e400004bc8da6d80a100703fc001897ca36e70546474be80de6d50608403ff7c83183854633032808600007c64181454a404fe7863002080c300307c8431d680c3001080e300347c862014306100747886002080c6000890bf013c7cc638387cc6201063e400007cc6f81030a6018090bf0140",
+      "sha256": "45fd7f192d49abbdcccc03d88dccb7030867b8a482bfb6d2a2b1720ebf7392dc"
+    },
+    {
+      "start": "001fbaf4",
+      "end_exclusive": "001fbb20",
+      "role": "Current group interface record materialization",
+      "raw_hex": "f821ff917c0802a6f801008080c3000c8063000860c5000048008c49e80100807c0803a6382100704e800020",
+      "sha256": "9d9961606235b44f011708c1fb232304dae4ec869864ccf6c70cf5ec8de4f64d"
+    },
+    {
+      "start": "00204754",
+      "end_exclusive": "00204784",
+      "role": "Materialized current-group handle and record-relative runtime offset",
+      "raw_hex": "80c3001090c4000080c3001490c4000480c3001890c4000880c300048063000c90a4000c9064001490c400104e800020",
+      "sha256": "f8b4d5f7d4daab95ad4521efd5e5925843ea8ecfc241a4421df9538125a0720d"
+    }
+  ],
+  "limits": [
+    "No PINE connection, pair boot, guest call, memory write, new test run or runtime-grade change.",
+    "Requires independently qualified paired admission and current target/observer identity, actual absent target body, alive owned observer and same Current.",
+    "Reader establishes numeric relationship1 only for equal non-special codes; unequal matrix remains refused. No retail revive/action/glyph label.",
+    "Actual cached Boolean/current typed-map match does not establish S01 ownership or absence of higher overrides. Constructor-cached cold treatment and actual wire provenance remain separate prerequisites."
+  ]
+}

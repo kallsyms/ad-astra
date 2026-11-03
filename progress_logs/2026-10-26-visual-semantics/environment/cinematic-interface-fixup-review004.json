@@ -1,0 +1,126 @@
+{
+  "date": "2026-10-28",
+  "status": "source-only; exact placed interface request/pending callbacks resolved",
+  "canonical_case_ids": [
+    "ENV.ENUM.CinematicPhase.CinematicStopping",
+    "ENV.FIELD.CinematicSensorState.Phase",
+    "ENV.FIELD.CinematicSensorState.Unknown08",
+    "ENV.FIELD.CinematicSensorState.Unknown09"
+  ],
+  "source_ids": [
+    "sym_206a4c8ed8ec727b8fdd9182",
+    "sym_af98ef02db303ee152b98662",
+    "sym_26cf74f1230175a765f73203",
+    "sym_accdf1521d5e9798fbfe6dcc"
+  ],
+  "previous_reviews": [
+    "cinematic-stopping-consumer-review-002.json",
+    "cinematic-stopping-consumer-review-003.json"
+  ],
+  "artifact_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-interface-fixup-004",
+  "local_small_evidence": "environment/cinematic-interface-fixup-004",
+  "sealed_manifest": {
+    "file": "cinematic-interface-fixup-004/sealed-manifest.json",
+    "sha256": "541a9c894ca95e21732334ea5413c2a518f14cd8284642c5b7b941cafb567d76",
+    "files": 20,
+    "bytes": 55501
+  },
+  "native_source": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "runtime": "No process attach, guest read/write/call, build, package extraction or Ghidra query in this follow-up. Newly exported windows are pristine-source proof, not a fresh boot equivalence assertion."
+  },
+  "placed_identity": {
+    "context": "A Hero's Return203, cine_end, map2/state1/slice17",
+    "source_contract": "captures/ps3/analysis/20261014-heroes-return203-source/source-contract.json",
+    "source_contract_sha256": "61b1a132963f8fec534ddbe41ff2b6c4173aafd02183324831a0cab404a3ba9a",
+    "film_sensor": "5c6751f4:F6:0",
+    "film_definition_word": "99e41606",
+    "placement": "80c3e01a -> entity80c3e01c, export193/raw6812, interface GUIDed2196ff",
+    "selected_export": {
+      "component_resource": "80c3e02e",
+      "native_class": "80802b63",
+      "runtime_offset": 0,
+      "definition_view_offset": 25440,
+      "interface_metadata": "80aa9a07",
+      "scope": "Runtime offset0 is the selected export's receiver adjustment. Component-payload raw offset80 is a separate serialized layout fact."
+    },
+    "interface_metadata_sha256": "3746faaab904526000ab8b5c72df117e44e453b2d95387c61048592c1aa0b782",
+    "limit": "This is not the first Guardian placement. No provider or callback is substituted into Guardian006."
+  },
+  "materialized_receiver_proof": {
+    "enumeration": "00147340 selects interface GUIDed2196ff;001fc408/001fb910 enumerate the owning entity's concrete export/component datum.",
+    "copy": "001fbaf4 passes export pointer record+8 and component datum record+c to00204754. Output24 words are export+10,+14,+18,componentdatum,export+4,export+c.",
+    "film_registration": "00425278 zeroes/output-initializes stack+74, passes that output to00147340, and004255dc..00425608 stores its six words in film entry+8..+1c (entry base is manager+1354+index*32).",
+    "entry_word_roles": {
+      "+08": "component resource80c3e02e",
+      "+0c": "definition view offset25440",
+      "+10": "interface metadata handle80aa9a07",
+      "+14": "selected live component datum",
+      "+18": "selected export runtime offset0",
+      "+1c": "native class80802b63"
+    },
+    "dispatch": "004257b0 resolves entry+10 as the wrapper's metadata base; it resolves component datum+14 and adds runtime offset+18 for the receiver. It calls00291aa0.00425c00 constructs the same view before002920a8.",
+    "evidence": [
+      "film-register-prefix-425278.txt",
+      "interface-enumeration-1fc408.txt",
+      "interface-record-1fb910.txt",
+      "prior003/interface-export-resolver-147340.txt",
+      "prior003/interface-view-materializer-1fbaf4.txt",
+      "prior003/interface-output-base-204754.txt",
+      "prior003/film-entry-register-tail-42531c.txt",
+      "prior002/film-callee-4257b0.txt",
+      "prior002/film-callee-425c00.txt"
+    ]
+  },
+  "qualified_metadata_loader": {
+    "reused_independent_source": "identity/hair-material-source-followup-007.json",
+    "reused_independent_source_sha256": "efe77baf06d07e38780a55e716f9f1921124924abd4b2bca2fdfba81873f0c8b",
+    "registration": "External8080058a/GUID5476f97e is independently bound for this asset;00294270 stores018de468 at typeobject01aa9a40+0c, and00c27690 registers OPD018841c0/code00c27990 for that type. Palette ordinals from the independent receipt are not reused.",
+    "loader": "00c27990(state1) ->002596a4: count=read32(base+c), relative=read32(base+10), row0=base+relative+20, stride16.",
+    "fixup": "0019a630 validates the configured class and calls0012acc8; it writes resolved OPD and receiver adjustment to each row+8/+c. It does not rewrite the relative+10 field.",
+    "arithmetic": "Wrapper pair(base+relative+offset) selects i=(offset-20-8)/10 in hexadecimal. The common relocated metadata base/relative cancel; no raw-base/header guess is used."
+  },
+  "selected_callbacks": [
+    {
+      "wrapper": "00291aa0",
+      "pair_offset_hex": "48",
+      "array_index": 2,
+      "configured_method": 9,
+      "class": "80802b63",
+      "registry_row": "01366920",
+      "opd": "01857c20",
+      "receiver_adjustment": 0,
+      "callback": "0042ae44",
+      "source_behavior": "For an active row(+28!=-1), calls0042acf4 and00429028, optional005f342c(handle,0), then00428e38.00428e38 sets+28=-1, clears+22/+24, resets+21=-1 and disposes ancillary handles. The no-active pending branch also clears+21/+22/+24.",
+      "return": "Returns1 only when an active row existed; no-active cleanup returns0.",
+      "limit": "A concrete active/pending cleanup callback, not independently timed picture/audio/child completion or a global stop semantic."
+    },
+    {
+      "wrapper": "002920a8",
+      "pair_offset_hex": "98",
+      "array_index": 7,
+      "configured_method": 11,
+      "class": "80802b63",
+      "registry_row": "01366940",
+      "opd": "01857c58",
+      "receiver_adjustment": 0,
+      "callback": "0042c530",
+      "source_behavior": "Returns true iff+28!=-1 OR signedbyte+21 is0/1 OR byte+22!=0. This is an exact active/pending predicate.00425c00 permits registry/resource cleanup only when that predicate returns false.",
+      "limit": "No elapsed drain duration, callback event identity or visible finish is inferred from the predicate alone."
+    }
+  ],
+  "phase_boolean_conjunction": {
+    "authority": "8080254d retained at F6 component+108; Phase+10c, Unknown08+110, Unknown09+111; local flag+1dc lies outside authority.",
+    "first_gate": "00580ab4..00580ac4 saves old Phase, copies212bytes, then skips the apply-side transitions if Phase is unchanged. Unknown08-only changes do not execute this specific callback's side effects.",
+    "second_gate": "After a Phase change,00580ac8..00580adc compares Unknown08 to local+1dc. Equality skips its start/stop edge. A false incoming value with a true local flag reaches either a configured transition route or004257b0, then clears+1dc.",
+    "separate_cleanup": "Unknown09 true with local+1dc clear reaches00425c00. It is held false in Guardian006; its general field name remains unresolved.",
+    "producer": "Current start sets Playing2/Unknown08true. Current Ended feedback sets Stopping3/Unknown08false; Retired4 clears the state. The literal Phase value3 is not compared as a stop opcode in this native callback.",
+    "prior_runtime": "Guardian006 changed only Phase2→3 while Unknown08true/Unknown09false and activation were held; imagery continued. Preserve that exact inconclusive result. It did not exercise the paired false edge now traced for203.",
+    "naming": "Retain Unknown08/Unknown09 and existing lifecycle enum names. No global Boolean rename, Phase-only stop claim or new visual pass."
+  },
+  "correction_to_prior003": "The earlier raw-asset/header arithmetic proposing methods8/12 was explicitly unqualified. The actual loader-relative formula selects methods9/11. Prior003 and all runtime originals remain immutable; only that proposal is superseded.",
+  "runtime_plan": null,
+  "next_context_check": "Assess the retained completed201 Results→ordinary Continue→203 fixture, existing positive film/camera evidence and safe owned cleanup. No direct category mutation, Guardian substitution or full Black Garden replay. A separate conditional fixture plan will state any remaining owner/publisher prerequisites.",
+  "classification_and_status_changes": "None. No canonical edits, ledger entry or visual promotion."
+}

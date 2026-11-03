@@ -1,0 +1,235 @@
+package bap
+
+import (
+	"context"
+	"fmt"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// This is a decoder-boundary source-policy witness, not recorded gameplay.
+// Native-shaped player observations feed the existing decoder. The real JS
+// handler and existing publication writer decide whether the cue can be sent.
+func scopeTrial1623(t *testing.T, owner string) presentationServingTrial {
+	t.Helper()
+	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	_, _ = main.resourceActivity.selectActivity(darkWithinActivity)
+	policy := activityDefinitions[darkWithinActivity]
+	policy.Mission = scopeAdapter1623()
+	activity := &activityInstance{kind: "dark-within", id: t.Name(), policy: &policy}
+	main.activity = activity
+	session, join := admitGeneratedMissionForTest(t, main, "scope-primary", darkWithinActivity)
+	if err := session.attachGeneratedMission("dark-within"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.publishSelectedAccountCore(join); err != nil {
+		t.Fatal(err)
+	}
+	core, wire := session.selectedCore, session.restorationWire()
+	core.Publication.stop()
+	core.Published, core.ClientSceneInitialized, core.Story.Started, core.Story.Ready = true, true, true, true
+	core.PendingMissionSceneLoad, core.Load.GoalPhase = nil, 0
+	wire.current = &bubbleReference{Ordinal: 56, Index: 56}
+	wire.active, wire.handoff, wire.pendingScene = true, false, nil
+	core.PhaseScenes.observeCurrent(*wire.current)
+	_, world := core.publicationGameplayClock()
+	clock, err := newGameplayClock(world, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core.commitGameplayClock(clock)
+	wire.restoreSensorClock(sensorClockState{Sequence: 500, Frame: 500, At: time.Now()})
+	connection := &storyPartialWriteConn{}
+	session.conn, session.cryptoReady = connection, true
+	session.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+	session.outbound = make(chan outboundBatch, 4)
+	activity.sockets[0] = session
+	activity.game, err = game.OpenDefinition(t.Context(), activity.id, "scope-owner", scopeDefinition1623(owner), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, event := range []game.Event{
+		{ID: "created", Type: "activity.created"},
+		{ID: "old-source", Type: "strike.scene.ready", Data: map[string]any{
+			"id": "route-7-0", "epoch": 0, "observationEpoch": 0, "index": 56}},
+	} {
+		if err := activity.game.Dispatch(t.Context(), event); err != nil {
+			t.Fatal(err)
+		}
+	}
+	trial := presentationServingTrial{activity: activity, session: session, join: join, conn: connection}
+	trial.player(t, 1, true, true)
+	return trial
+}
+
+func scopeCross1623(t *testing.T, trial presentationServingTrial) error {
+	t.Helper()
+	core, wire := trial.session.selectedCore, trial.session.restorationWire()
+	wire.current = &bubbleReference{Ordinal: 48, Index: 48}
+	core.PhaseScenes.observeCurrent(*wire.current)
+	request := startupPlayerSensorRequest(t, trial.join, core.primaryPlayerSensorKey(), 6, 2, true, true)
+	decoded, err := DecodeStorySense(request.Body)
+	if err != nil || len(decoded.Records) != 1 {
+		t.Fatal("new-source player input did not decode", err)
+	}
+	record := decoded.Records[0]
+	record.LoadEpoch = wire.sensorEpoch
+	core.Senses[record.Sensor] = record
+	return trial.activity.game.Dispatch(t.Context(), game.Event{ID: "cross", Type: "strike.scene.ready",
+		Data: map[string]any{"id": "route-6-0", "epoch": 1, "observationEpoch": 0, "index": 48}})
+}
+
+func scopeCommand1623(t *testing.T, trial presentationServingTrial) game.Command {
+	t.Helper()
+	snapshot := trial.activity.game.Snapshot()
+	if len(snapshot.Pending) != 1 || snapshot.Pending[0].Objective != "presentation/scope-proof" {
+		t.Fatal("diagnostic handler did not emit exactly one ordinary capability", snapshot.Pending)
+	}
+	diagnostic := snapshot.State["scopeDiagnostic1623"].(map[string]any)
+	if diagnostic["first"] != true || diagnostic["duplicate"] != false {
+		t.Fatal("real helper lost duplicate-intent suppression", diagnostic)
+	}
+	if snapshot.State["scene"] != "route-6-0" || snapshot.State["sceneEpoch"] != float64(2) {
+		t.Fatal("ordinary handler did not retain the new source", snapshot.State)
+	}
+	return snapshot.Pending[0]
+}
+
+func TestScope1623RealHandlerAndWriter(t *testing.T) {
+	for _, owner := range []string{"scene", "activity"} {
+		t.Run(owner, func(t *testing.T) {
+			trial := scopeTrial1623(t, owner)
+			if err := scopeCross1623(t, trial); err != nil {
+				t.Fatal(err)
+			}
+			command := scopeCommand1623(t, trial)
+			state := trial.activity.game.Snapshot().State
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			project := func() error { return trial.activity.missionAdapter().Project(ctx, trial.activity, command, state) }
+			id := command.Type + "/" + command.Objective + "/" + command.ID
+			if owner == "scene" {
+				if err := project(); err != nil || len(trial.session.outbound) != 0 || trial.conn.writes != 0 ||
+					!trial.activity.presentationRetired[id] || trial.activity.storyApplied[id] {
+					t.Fatal("superseded scene intent did not retire without writing", err)
+				}
+				t.Log("real handler: source56/epoch1 -> source48/epoch2; retired, zero writes")
+				return
+			}
+			done := make(chan error, 1)
+			go func() { done <- project() }()
+			batch := nextStoryBatch(t, ctx, trial.session)
+			rows := feedbackBatchRows(t, batch)
+			if err := finishStoryBatch(trial.session, batch); err != nil {
+				t.Fatal(err)
+			}
+			if err := <-done; err != nil || !trial.activity.storyApplied[id] || trial.activity.presentationRetired[id] {
+				t.Fatal("activity intent did not pass the real writer", err)
+			}
+			targets := 0
+			for _, row := range rows {
+				stream, err := parseSensorInitializationRecords(row.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, part := range stream.Records {
+					if part.Key != (StorySensorKey{0x8bd80dbe, 5, 9}) {
+						continue
+					}
+					decoded, err := decodeRetailPresentationSequence(part.initialSensorRecord)
+					if err != nil || decoded.Marker != 0 || decoded.StartTick < 500 || len(decoded.Arguments) != 0 || decoded.Source != nullSensorReference() {
+						t.Fatal("activity writer did not emit the exact authored cue", decoded, err)
+					}
+					targets++
+				}
+			}
+			if targets != 1 || trial.conn.writes == 0 {
+				t.Fatal("activity proof lacks one actual writer target", targets, trial.conn.writes)
+			}
+			t.Log("real handler + normal writer: one F5:9 Marker0 in compatible Current48")
+		})
+	}
+}
+
+func TestScope1623RejectsInvalidSourceAndOwner(t *testing.T) {
+	t.Run("invalid-helper-owner", func(t *testing.T) {
+		trial := scopeTrial1623(t, "foreign")
+		if err := scopeCross1623(t, trial); err == nil || len(trial.activity.game.Snapshot().Pending) != 0 || trial.conn.writes != 0 {
+			t.Fatal("unknown helper owner was accepted", err)
+		}
+	})
+	t.Run("unmapped-source", func(t *testing.T) {
+		trial := scopeTrial1623(t, "scene")
+		state := map[string]any{"scene": "unmapped", "sceneEpoch": float64(1), "presentationCues": map[string]any{
+			"presentation/scope-proof": map[string]any{"owner": "scene", "scene": "unmapped", "epoch": float64(1)},
+		}}
+		command := game.Command{ID: "invalid/0", Type: "encounter.activate", Objective: "presentation/scope-proof"}
+		if err := trial.activity.missionAdapter().Project(t.Context(), trial.activity, command, state); err == nil ||
+			len(trial.session.outbound) != 0 || trial.conn.writes != 0 {
+			t.Fatal("unmapped source was published", err)
+		}
+	})
+	t.Run("queued-writer-owner-replaced", func(t *testing.T) {
+		trial := scopeTrial1623(t, "activity")
+		if err := scopeCross1623(t, trial); err != nil {
+			t.Fatal(err)
+		}
+		command := scopeCommand1623(t, trial)
+		state := trial.activity.game.Snapshot().State
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+		done := make(chan error, 1)
+		go func() { done <- trial.activity.missionAdapter().Project(ctx, trial.activity, command, state) }()
+		batch := nextStoryBatch(t, ctx, trial.session)
+		receipt := batch.messages[0].missionPublication
+		trial.session.mu.Lock()
+		trial.session.resourceJoinGeneration++
+		trial.session.mu.Unlock()
+		writeError := finishStoryBatch(trial.session, batch)
+		projectError := <-done
+		if writeError == nil || trial.conn.writes != 0 || receipt.written.Load() {
+			t.Fatal("replaced writer owner accepted queued bytes", writeError, projectError)
+		}
+		t.Logf("real queued writer refused replaced owner: %v", writeError)
+	})
+}
+
+func TestScope1623StartupIntervalAndUnchangedControl(t *testing.T) {
+	for index, interval := range []uint32{25, 45, 25} {
+		t.Run(fmt.Sprintf("%d-ticks-leg%d", interval, index), func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				original := activityDefinitions[restorationActivity]
+				changed := original
+				adapter, policy := *original.Mission, *original.Mission.StartupPresentation
+				policy.AfterPlayingTicks = interval
+				adapter.StartupPresentation = &policy
+				changed.Mission = &adapter
+				activityDefinitions[restorationActivity] = changed
+				t.Cleanup(func() { activityDefinitions[restorationActivity] = original })
+				trial, landing, intro := newStartupPresentationRecoveryTrial(t, 0)
+				deadline, mark := startupPresentationDeadline(t, trial), trial.Mark()
+				time.Sleep(time.Until(deadline) - time.Nanosecond)
+				trial.AssertNone(t, mark, landing.Resource.key(t))
+				time.Sleep(time.Nanosecond)
+				synctest.Wait()
+				found := 0
+				for _, observation := range trial.Observations()[mark:] {
+					if observation.Key != landing.Resource.key(t) {
+						continue
+					}
+					if observation.State.StartTick-intro.State.StartTick != int32(interval) {
+						t.Fatal("actual writer lost configured interval", observation, intro)
+					}
+					found++
+				}
+				if found != 1 {
+					t.Fatal("startup did not produce one exact landing write", found)
+				}
+				t.Logf("real startup helper/timer/writer: interval%d, unchanged control retained", interval)
+			})
+		})
+	}
+}

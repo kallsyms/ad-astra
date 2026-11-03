@@ -1,0 +1,122 @@
+--- Identifier helper002 (symbol-normalized)
++++ Operation helper001
+@@ -1,8 +1,8 @@
+ package bap
+ 
+-// Private Identifier-only experiment. Appending the fixed third predicate is
+-// disclosed setup; measured writes change only its Identifier. Production never
+-// loads this file. Native marker/absent-control proof is a separate host gate.
++// Private Operation-only experiment. Appending a fixed third predicate with
++// Identifier e40065e2 is disclosed setup; measured writes change only Operation.
++// Production never loads this file. Native marker proof is a separate host gate.
+ import (
+ 	"bytes"
+ 	"context"
+@@ -21,22 +21,23 @@
+ var visualEffectDarknessFilterKey = StorySensorKey{Key: 0xf72adf7f, Variant: 33, Index: 93}
+ 
+ type visualEffectOperationSnapshot struct {
+-	Retained       PlayerSensorState `json:"retained"`
+-	Effective      PlayerSensorState `json:"effective"`
+-	Holder         HolderSensorState `json:"holder"`
+-	DarknessHolder HolderSensorState `json:"darkness_holder"`
+-	DarknessFilter json.RawMessage   `json:"darkness_filter"`
+-	Lifetime       json.RawMessage   `json:"lifetime"`
+-	Filter         json.RawMessage   `json:"filter"`
+-	HasEffect      bool              `json:"has_effect"`
+-	Identifier     uint32            `json:"identifier"`
+-}
+-
+-func visualEffectOperationState(appendEffect bool, identifier uint32) ObjectFilterState {
++	Retained       PlayerSensorState     `json:"retained"`
++	Effective      PlayerSensorState     `json:"effective"`
++	Holder         HolderSensorState     `json:"holder"`
++	DarknessHolder HolderSensorState     `json:"darkness_holder"`
++	DarknessFilter json.RawMessage       `json:"darkness_filter"`
++	Lifetime       json.RawMessage       `json:"lifetime"`
++	Filter         json.RawMessage       `json:"filter"`
++	HasEffect      bool                  `json:"has_effect"`
++	Identifier     uint32                `json:"identifier"`
++	Operation      ObjectFilterOperation `json:"operation"`
++}
++
++func visualEffectOperationState(appendEffect bool, operation ObjectFilterOperation) ObjectFilterState {
+ 	state := visualVolumeInsideState(false)
+ 	if appendEffect {
+ 		state.Predicates = append(state.Predicates, PlayerEffectFilterPredicate{
+-			Operation: ObjectFilterExclude, Identifier: identifier,
++			Operation: operation, Identifier: visualEffectDarknessIdentifier,
+ 		})
+ 	}
+ 	return state
+@@ -86,10 +87,10 @@
+ 	}
+ 	if len(filter.Predicates) == 3 {
+ 		effect, ok := filter.Predicates[2].(PlayerEffectFilterPredicate)
+-		if !ok || effect.Operation != ObjectFilterExclude || (effect.Identifier != 0 && effect.Identifier != visualEffectDarknessIdentifier) {
++		if !ok || (effect.Operation != ObjectFilterInclude && effect.Operation != ObjectFilterExclude) || effect.Identifier != visualEffectDarknessIdentifier {
+ 			return snapshot, fmt.Errorf("effect Operation third predicate outside fixed domain")
+ 		}
+-		snapshot.HasEffect, snapshot.Identifier = true, effect.Identifier
++		snapshot.HasEffect, snapshot.Identifier, snapshot.Operation = true, effect.Identifier, effect.Operation
+ 	}
+ 	snapshot.Holder, snapshot.DarknessHolder = holder, darkness
+ 	for _, item := range []struct {
+@@ -120,25 +121,25 @@
+ 		return storySensorCommand{}, err
+ 	}
+ 	held := current
+-	held.Filter, held.HasEffect, held.Identifier = original, false, 0
+-	if captured.HasEffect || captured.Identifier != 0 || !bytes.Equal(captured.Filter, original) ||
++	held.Filter, held.HasEffect, held.Identifier, held.Operation = original, false, 0, ObjectFilterInclude
++	if captured.HasEffect || captured.Identifier != 0 || captured.Operation != ObjectFilterInclude || !bytes.Equal(captured.Filter, original) ||
+ 		!reflect.DeepEqual(held, captured) || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+ 		return storySensorCommand{}, fmt.Errorf("effect Operation drifted from complete original siblings or player")
+ 	}
+-	appendEffect, identifier := false, uint32(0)
++	appendEffect, operation := false, ObjectFilterInclude
+ 	switch request.Action {
+ 	case "setup":
+ 		if current.HasEffect || request.Field != "" || len(request.Value) != 0 {
+-			return storySensorCommand{}, fmt.Errorf("effect setup only appends fixed Exclude/absent0 to original")
++			return storySensorCommand{}, fmt.Errorf("effect setup only appends fixed Include/e40065e2 to original")
+ 		}
+ 		appendEffect = true
+ 	case "publish":
+-		var value *uint32
+-		if !current.HasEffect || request.Field != "/Identifier" || visualProbeDecode(request.Value, &value) != nil || value == nil ||
+-			(*value != 0 && *value != visualEffectDarknessIdentifier) {
+-			return storySensorCommand{}, fmt.Errorf("effect publish accepts only0/e40065e2 after fixed setup")
+-		}
+-		appendEffect, identifier = true, *value
++		var value *ObjectFilterOperation
++		if !current.HasEffect || request.Field != "/Operation" || visualProbeDecode(request.Value, &value) != nil || value == nil ||
++			(*value != ObjectFilterInclude && *value != ObjectFilterExclude) {
++			return storySensorCommand{}, fmt.Errorf("effect publish accepts only Operation0/1 after fixed setup")
++		}
++		appendEffect, operation = true, *value
+ 	case "restore":
+ 		if request.Field != "" || len(request.Value) != 0 {
+ 			return storySensorCommand{}, fmt.Errorf("effect restore accepts only full authored original")
+@@ -146,14 +147,19 @@
+ 	default:
+ 		return storySensorCommand{}, fmt.Errorf("effect Operation supports setup, publish and authored restore")
+ 	}
+-	state := visualEffectOperationState(appendEffect, identifier)
++	state := visualEffectOperationState(appendEffect, operation)
+ 	before := current
+ 	before.Retained, before.Effective = captured.Retained, captured.Effective
+ 	before.Filter = append(json.RawMessage(nil), current.Filter...)
+ 	before.DarknessFilter = append(json.RawMessage(nil), current.DarknessFilter...)
+ 	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
+ 	after := before
+-	after.HasEffect, after.Identifier = appendEffect, identifier
++	after.HasEffect, after.Operation = appendEffect, operation
++	if appendEffect {
++		after.Identifier = visualEffectDarknessIdentifier
++	} else {
++		after.Identifier = 0
++	}
+ 	after.Filter, err = json.Marshal(state)
+ 	if err != nil {
+ 		return storySensorCommand{}, err

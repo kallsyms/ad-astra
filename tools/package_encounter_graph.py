@@ -381,7 +381,10 @@ def parse_pattern(blob):
             item = dict(name_hash=hex32(package.word(blob, row)),
                         schema=hex32(cls), offset=target)
             if cls == 0x80802a17:
-                mode = package.word(blob, target + 8)
+                # 005dd100 passes definition+4 to 00c0d92c, which reads a
+                # signed byte at list+4. Neighboring bytes+9..+b have no
+                # established meaning; they are not part of the operator.
+                mode = struct.unpack_from(">b", blob, target + 8)[0]
                 predicates = []
                 for p in package.array(blob, target + 12, 0x808003ae, 8):
                     value = relative(blob, p + 4)

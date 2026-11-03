@@ -178,7 +178,7 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 			initialGoal := core.Load.Goal
 			if startup.CinematicKey != nil {
 				startupPlayer(t, s, req, 1, true, true)
-				if startup.Lifetime.Phase != ActivityLifetimeReady || startup.Cinematic.Phase != CinematicIdle {
+				if startup.Lifetime.Phase != ActivityLifetimeReady || startup.Cinematic.Revision != cinematicInitialRevision {
 					t.Fatal("readiness did not preserve the pending cinematic load")
 				}
 				startupLoad(t, s, req, ctx, 0, initialGoal)
@@ -195,7 +195,7 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 			}
 			startupPlayer(t, s, req, 2, true, true)
 			if startup.CinematicKey != nil {
-				if startup.Lifetime.Phase != ActivityLifetimeCinematic || startup.Cinematic.Phase != CinematicPlaying {
+				if startup.Lifetime.Phase != ActivityLifetimeCinematic || startup.Cinematic.Revision != cinematicStartRevision {
 					t.Fatal("cinematic did not start")
 				}
 				key := *startup.CinematicKey
@@ -229,7 +229,7 @@ func TestDestinationStartupFromAdmissionToFirstObjective(t *testing.T) {
 				if err != nil {
 					t.Fatal("retirement did not publish playable load", err)
 				}
-				if core.Load.GoalPhase != 2 || core.Globals.InsertionPoint != startup.Playable.Index {
+				if core.Load.GoalPhase != 2 || core.Globals.ReferenceIndex != startup.Playable.Index {
 					t.Fatal("playable global/membership load disagrees")
 				}
 				startupLoad(t, s, req, ctx, 3, initialGoal)

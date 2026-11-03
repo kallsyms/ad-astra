@@ -1,0 +1,202 @@
+{
+  "id": "infrastructure.passive277.case002.completed-run-independent-review001",
+  "date": "2026-10-29",
+  "classification": "independent completed-run review; scoped observational association supported; root decides acceptance",
+  "primary": {
+    "canonical_id": "equipment::sym_98940946e6db1dd4fd133d1e",
+    "source_id": "sym_98940946e6db1dd4fd133d1e",
+    "field": "investment.TalentStep.PassivePerks"
+  },
+  "originals": {
+    "host": "a7950x",
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime002",
+    "trace": "evidence/server/case002/traces/decrypted_bap.jsonl",
+    "trace_sha256": "0b0decd87e67a45c0ee908e3601de14ecf8991cba3092efa5f646184eb8b9eb8",
+    "trace_bytes": 170864,
+    "trace_records": 217,
+    "archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-033/passive-perks277001",
+    "archive_manifest": "source-file-manifest.json",
+    "archive_manifest_sha256": "1c29405590479bb175b93cdb8a14e8c1ed18b3a9a5024d2eed64fe40a7e1df35",
+    "owner_source_manifest": "owner-source/manifest002.json",
+    "owner_source_manifest_sha256": "db1c77c10c153661a78fa63f295ac5a911d300a090f4510f12eafb1d6a55e394",
+    "archive_scope": "Existing worker copy/hash verification reused; no repeated whole-media or whole-archive hashing."
+  },
+  "native_wire": {
+    "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "resource_envelopes_fully_parsed": 14,
+    "item": {
+      "frame": 52,
+      "token": "0eb6ac38",
+      "schema": "80801732",
+      "key": "6001ea0000000001",
+      "bytes": 155,
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2,
+      "raw_kind": 33832,
+      "talent_state": "Entire independently decoded native talent state equals prepared/closed/backup SQLite state: level20, Grid178, progression5, XP[60000,0,0], nodes0/3/5=1 and all other nodes0, rolls0, abilities[0]=[0,0,0] and four[-1,-1,-1]."
+    },
+    "selected": {
+      "frame": 52,
+      "token": "eb4b8439",
+      "schema": "80801743",
+      "bytes": 12901,
+      "consumed_bits": 103202,
+      "zero_padding_bits": 6,
+      "slot": 65,
+      "kind": 33832,
+      "key": "6001ea0000000001",
+      "meta": [
+        1,
+        62,
+        0
+      ],
+      "parent_next_item_order_header": 63,
+      "DB_reference_selected_count": 0,
+      "namespace_limit": "The DB row selected_count0 is not the parent header63."
+    },
+    "later_selected_complete_records": [
+      {
+        "frame": 59,
+        "bits": 1437,
+        "padding": 3
+      },
+      {
+        "frame": 65,
+        "bits": 1437,
+        "padding": 3
+      },
+      {
+        "frame": 77,
+        "bits": 220,
+        "padding": 4
+      },
+      {
+        "frame": 82,
+        "bits": 1437,
+        "padding": 3
+      },
+      {
+        "frame": 98,
+        "bits": 1441,
+        "padding": 7
+      }
+    ],
+    "interpretation": "Normal item wire carries the talent selection. The native client resolves compact277 from installed selected property data; no literal277 transmission is claimed."
+  },
+  "installed_source": {
+    "item": {
+      "name": "The Armamentarium",
+      "public_hash": 2272644375,
+      "raw_kind_hex": "8428",
+      "grid": 178,
+      "node": 0,
+      "step": 0,
+      "property": 0,
+      "passive_index": 277
+    },
+    "independently_rehashed_payloads": [
+      {
+        "tag": "80a63063",
+        "bytes": 2696,
+        "sha256": "e46ee592ddee92d7aa243702c153080a0381b9592707844ac81051810231b10b"
+      },
+      {
+        "tag": "80a5f22e",
+        "bytes": 24912,
+        "sha256": "086b1918ecea019a8f78989af039c45b83d9ff7fd9c26ea768e80ed3322b368e"
+      },
+      {
+        "tag": "80a58483",
+        "bytes": 224,
+        "sha256": "282aa720b1141084a5f77bda9b2a89b04d0641afea288bebc029d858cb6f23bf"
+      },
+      {
+        "tag": "80a5e5a9",
+        "bytes": 2320,
+        "sha256": "51069f466ceda722d2a8acef4c8976704542569dee680b6eb850e088e147e408"
+      }
+    ],
+    "raw_checks": {
+      "grid_property_passive_index": "Grid178 node0/step0/property0 selection has one80804628 list entry; exact installed compact index277 at raw640.",
+      "perk_row277": "raw2264=811c9dc500002414; inline descriptor raw11504 gives bank128/title153b0846/descriptione1a96759.",
+      "independent_native_English_decode": {
+        "153b0846": "Quite a Handful",
+        "e1a96759": "Carry an additional grenade."
+      }
+    },
+    "client_route": "007c47e4 widget model+140 ->007bb8ac/007b7a74 -> native item talent/Grid selection ->002a6290 and005b1914/005b19c8 -> signed16 property list via002a6954 ->72-byte perk-info entries committed to model+53c. Registered cui::c_investment_item_widget data field22/model field11 exposes this list.",
+    "pristine_source_checks": {
+      "constants": 8,
+      "bounded_windows": 12,
+      "proof": "equipment/re-passive-perks277-001/source-joined-native-proof003.json",
+      "proof_sha256": "a09622598d6f1a5575db5e4f4f622c69b473b9758418837f14cabe809d4a1925"
+    },
+    "source_receipt": "equipment/re-passive-perks277-001/presentation-widget-followup003.json",
+    "remaining_limit": "No particular compiled Character UI program instance or native widget-memory contents were sampled; source list route plus exact delivered item and original tooltip support the observational association."
+  },
+  "fixture_and_DB": {
+    "preparation": "Disclosed fixed Store-helper creation of one carried Y1 item, with selected reference and talents. Not an earned drop or scalar causal contrast. Prior failed UI case001 remains separate.",
+    "ordinary_server_sha256_from_prestart": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+    "prepared_sha256": "1b00a0305cac8723ef8a59b9dce0fa27ec6db7a988f9ecf5624285847333737a",
+    "closed_sha256": "bdb88496b252b3c0b21f863b4236963bb7b03ed3e4482c506e50c4ce44fb6581",
+    "backup_sha256": "139c44dc5d05643f5b607d7194cca1e8b1dfe960f7f337f966822b17cf956735",
+    "tables_compared": 59,
+    "closed_backup_schema_and_rows_equal": true,
+    "quick_check_and_FK": "all three databases pass",
+    "runtime_changed_tables": [
+      "accounts",
+      "activity_sessions",
+      "login_session_keys",
+      "login_sessions",
+      "resource_sequences"
+    ],
+    "all_other_tables_held": true,
+    "target_item_talent_reference_equal": true,
+    "target_closure_receipt": "evidence/preflight/case002-target-state001.json",
+    "target_closure_sha256": "189cefdce76429d34b7ba0afbec833f9796a4c750ea9932567179624c40bfa41",
+    "DB_closure_receipt": "evidence/preflight/case002-DB-wire-closure001.json",
+    "DB_closure_sha256": "2674ce32d7d32060af2eae53902e22dcecf2aa97f215c221965b19511aeda84f"
+  },
+  "visible_oracle": {
+    "reviewer": "Root independently fetched/rehashed/viewed originals; pixel review reused.",
+    "originals": [
+      {
+        "path": "evidence/client/case002/015-armamentarium-tooltip.png",
+        "sha256": "833799e66a2ad57ab7b90021a29657713c2ac16758a5d2f6b6be99094febebe9"
+      },
+      {
+        "path": "evidence/client/case002/016-armamentarium-settled.png",
+        "sha256": "2b843d22760338b93e86923566051bd6440b8e5be73336a64f80eb6739f9f4de"
+      }
+    ],
+    "observation": "Carried THE ARMAMENTARIUM tooltip shows the active white Carry an additional grenade line; grey Heavy/Special ammo lines and Equip option remain visible."
+  },
+  "closure": {
+    "native_processes": [],
+    "server_running": false,
+    "server_pid": 0,
+    "row1_GPU_controller_released": true,
+    "no_assist_or_probe": true,
+    "source": "evidence/preflight/case002-runtime-handback.json; independently read alongside post-native-status"
+  },
+  "independent_proof": {
+    "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/passive277-independent-review001",
+    "manifest": "proof-manifest001.json",
+    "manifest_sha256": "f162927c145cc6a04de82a018edf1af3a4e4e3859a6faa18cec87871d4525b08",
+    "decoded_gzip_sha256": "306d32c55567c8af156c019ce29e6aeaa12c0398a208fcf6c89f1e49b1b69e2f",
+    "decoded_exact_bytes": 1312106,
+    "decoded_sha256": "e0263d27445389d13e14f990fe28e1d7506f95e5849654628aeddb371a6e8e58",
+    "semantic_join_sha256": "8b5edf48ecb7c63d05ca4787caba570b616190374ad4dc8a07bb30cbb43fd7db",
+    "reader": "infrastructure/passive277-independent-reader001.py.txt",
+    "reader_sha256": "140fa28a51ff0a5d5515837e6145344c8ee132227028e05ff96fdcd247409cac",
+    "verification": "Three exact proof files copied to NAS and rehashed; gzip decompression exact original hash; files0444/directory0555."
+  },
+  "justified_scope": "Descriptive catalog/source PassivePerks list interpretation in an ordinary carried-item tooltip. Exact277 source property is associated with the active displayed line.",
+  "excluded": [
+    "No isolated PassivePerks mutation or scalar-causal A/B.",
+    "No equip, grenade throw, additional charge/capacity or World passive-output consumption proof.",
+    "No transmitted literal277 or independent acceptance of Grid/curve/XP/nodes/abilities.",
+    "No new field/enum/alias promotion or master refresh by this review."
+  ],
+  "material_exceptions": []
+}

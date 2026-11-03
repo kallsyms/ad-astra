@@ -1,0 +1,136 @@
+package bap
+
+import (
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This disposable witness exercises the actual roster/C01f8 queue path from
+// the final privately aligned fixture. It does not simulate a native login.
+func TestPrivateXPFinalFixtureBootstrap1419(t *testing.T) {
+	input, output := os.Getenv("D1_XP1419_INPUT"), os.Getenv("D1_XP1419_OUTPUT")
+	if input == "" || output == "" {
+		t.Fatal("final immutable fixture and private output directory required")
+	}
+	working := filepath.Join(output, "bootstrap-working.sqlite")
+	code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nd=sqlite3.connect(sys.argv[2])\ntry:s.backup(d)\nfinally:d.close();s.close()\n"
+	if raw, err := exec.CommandContext(t.Context(), "python3", "-c", code, input, working).CombinedOutput(); err != nil {
+		t.Fatal(err, string(raw))
+	}
+	root, err := db.Open(t.Context(), working, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(t.Context(), "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	session := &Session{id: "xp-bootstrap1419", role: "main", authenticatedAccountID: "local-account",
+		server: &Server{Store: store, Registry: registry}, outbound: make(chan outboundBatch, 64)}
+	registry.register(session)
+	_, character, err := session.accountProjectionState(t.Context())
+	if err != nil || character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" || character.Level != 39 {
+		t.Fatal("final fixture selected character differs", character, err)
+	}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+		ID: session.id, AccountID: "local-account", CharacterID: character.ID, Kind: "main",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for _, token := range []uint16{GeneratedTokenCharacterRoster, GeneratedTokenSelectCharacter} {
+		payload := binary.BigEndian.AppendUint16(nil, token)
+		context := uint32(70)
+		if token == GeneratedTokenSelectCharacter {
+			payload = binary.BigEndian.AppendUint64(payload, 0x200000000ef35ec8)
+			payload = append(payload, 0)
+			context = 71
+		}
+		if err := session.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: context, Payload: payload}); err != nil {
+			t.Fatalf("real generated handler token%04x refused: %v", token, err)
+		}
+	}
+	var messages []map[string]any
+	items := make(map[uint64]bool)
+	investment, world, selected, completion := 0, 0, 0, 0
+	for len(session.outbound) > 0 {
+		for _, message := range (<-session.outbound).messages {
+			messages = append(messages, map[string]any{"id": message.msgID, "context": message.context, "payload_hex": hex.EncodeToString(message.payload)})
+			if message.msgID == MsgGeneratedResponse && message.context == 71 {
+				completion++
+			}
+			if message.msgID != MsgResourceList {
+				continue
+			}
+			list, err := ParseResourceListPayload(message.payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, parent := range list.Parents {
+				if parent.Type == ResourceParentInvestment {
+					investment++
+				}
+				for _, child := range parent.Children {
+					switch child.Token {
+					case BAP7BTokenRuntimeItem:
+						decoded, err := DecodeRuntimeItemState(child.Body)
+						if err != nil || decoded.Key != child.Key || items[child.Key] {
+							t.Fatal("actual item projection invalid/duplicated", child.Key, err)
+						}
+						items[child.Key] = true
+					case BAP7BTokenSelectedActivity:
+						fields, err := selectedFieldSpans(child.Body)
+						if err != nil || child.Key != 0x200000000ef35ec8 || !fields[7].Present {
+							t.Fatal("selected bootstrap body/participation differs", err)
+						}
+						selected++
+					case BAP7BTokenCharacterState:
+						if child.Key != 0x200000000ef35ec8 || parent.Type != ResourceParentWorld {
+							t.Fatal("World bootstrap ownership differs")
+						}
+						world++
+					}
+				}
+			}
+		}
+	}
+	if investment != 1 || selected != 1 || world != 0 || completion != 1 || len(items) != 43 {
+		t.Fatal("incomplete real bootstrap", investment, selected, world, completion, len(items))
+	}
+	// This existing, non-intro fixture publishes World on the normal later
+	// participation/subscription path, not on C01f8. Check the exact followup
+	// World producer separately without claiming a C0c ACK or native receipt.
+	followupWorld, err := BuildWorldCharacterResource(t.Context(), store, character.ID)
+	if err != nil || followupWorld.Key != 0x200000000ef35ec8 || followupWorld.Token != BAP7BTokenCharacterState || len(followupWorld.Body) == 0 {
+		t.Fatal("followup World projection differs", err)
+	}
+	progressions, err := store.ListRewardProgressions(t.Context(), character.ID)
+	if err != nil || len(progressions) != 2 {
+		t.Fatal("fixture counters differ", progressions, err)
+	}
+	for _, progression := range progressions {
+		if (progression.Slot != 3 && progression.Slot != 5) || progression.Values != [3]int32{345985, 0, 0} {
+			t.Fatal("bootstrap changed near-cap XP", progression)
+		}
+	}
+	data, err := json.MarshalIndent(map[string]any{
+		"messages": messages, "items": len(items), "world": world, "selected": selected,
+		"completion": completion, "progressions": progressions,
+		"followup_world_producer": map[string]any{"origin": "BuildWorldCharacterResource; separate from actual C01f8 queue", "key": followupWorld.Key, "token": followupWorld.Token, "body_hex": hex.EncodeToString(followupWorld.Body)},
+		"limit":                   "Actual handler/projection queue only; no socket/native login or pixel acceptance.",
+	}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "bootstrap1419.private.json"), append(data, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,295 @@
+{
+  "id": "player-monitor-effective-mask-native055",
+  "status": "bounded native/source prerequisite; dynamic statuses unchanged",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_windows": [
+    {
+      "start": "00c132b8",
+      "end_exclusive": "00c13308",
+      "bytes": 80,
+      "sha256": "2abc29414bdb5721b5593fbd7ac73d546aaacfe0717ff1eb0bcf6e52f47a0358",
+      "raw_hex": "7c0802a648185769f821ff81f80100903ca0018e80c40000607f0000808400043061007080a5f09090c1007090810074808500004b3ff62160640000307f010838a0000c4bd8b0853821008048185784",
+      "role": "Authority copies the complete 12-byte Filter/Unknown08 record into runtime+108."
+    },
+    {
+      "start": "00c13308",
+      "end_exclusive": "00c13604",
+      "bytes": 764,
+      "sha256": "1c4e5be17774bf7795a9c5305121cdb4ed72d3b767d3013dfaa176e63f6f4fdb",
+      "raw_hex": "7c0802a648185705f821fb11f8010500607e00003c600189609f000080be000080636d507ca66e7054a504fe54c774be60e703ff806300007ce6303854c630327c63301480de0004786300203ba0000080e300307ca539d680e30010806300347ca7281478a70020808700087c8318387c6328107c633014786400203061009080a4004490a1009088a4004898a10094a084004ab08100964b542bc12c0300004182045488a1009463bc00007ca507743065ffc92c0300004182043c3065fffc2c030000418200103065fffe2c0300004082010430810090306100744b5fdd21808100742c04ffff4182040c3c6001a2548404fe3063d9e080a3000c7c8429d6806300087c832014788400202c040000418203e438a0ffff3061008c90a1008c48211a1d8361008c2c1bffff418203c8334100b0634300004b40b3fd3c8001897f636e70546574be80846d5060a503ff7ca31838576504fe54633032808400007c64181478630020808300307c8521d680a3001080c300347c852014634300007885002080a500087ca530387c852010788400204b544921306100b04b544afd2c03000041820158336100b030610078636400004b544b1580610078906100704b544ed57f9c1b78636300004b544aed4bffffc83065ffc62c0300004182001c3065ffcd2c030000418200103065ffce2c03000040820300308100a4306100904b5fd1b93f8001892c030000839c6d50418202e4806100a480bc00007c646e70546304fe548674be60c603ff7cc4203880c100a8548430327c8520147884002080e400307c6339d680e40010808400347c6718147867002080e700087ce420387c6418107f8330147b9c0020807c000c7c646e70546304fe548674be60c603ff7cc42038548430327c85201480bc00107884002080c400307c6331d680c40010808400347c6618147866002080c600087cc420387c6418107c632814787b0020837b00102c9b00802c1b000041800228408402243341007c4b537f8160640000634300004b53a7098061007c7c7b18102c03000040820200839c0008",
+      "role": "Valid authored source resolves its entity/volume participant occupancy mask in r28. Unsupported/missing source paths return before writing a new report."
+    },
+    {
+      "start": "00c13604",
+      "end_exclusive": "00c136e0",
+      "bytes": 220,
+      "sha256": "69494ef2bb8485eef8e4d83f8a13eeae0bbcd7e7ffc785a40ee04fcb9f0cae9e",
+      "raw_hex": "335e010863bb0000634300004b5429512c0300004182009c63430000308100984b5fd09d2c030000418200683c600189808100983ba000017c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a1009c7863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107f6328147b7b002063a300003ba0ffff2c03000041820020636300004b602b75607d000048000010306100804b523bd583a1008063c300004b5fc3fd2c03000040820014306100844b523be1806100847fbd1838",
+      "role": "Filter validity/resolution, null participant-mask path, nonnull unresolved all-bits fallback, then an additional conditional mask restriction."
+    },
+    {
+      "start": "00c136e0",
+      "end_exclusive": "00c13784",
+      "bytes": 164,
+      "sha256": "8ff4d8df3c517206b363e36c5c4f39ac975135e80847cbec51225b598eedb022",
+      "raw_hex": "7f83e8383c8055555465f87e608455553cc033337ca520387c64203860c633337c8520147c6500347c8730385484f0be7c7d18107c8430383d000f0f54a5dffe7c8438147c6300345486e13e61070f0f68a500015463dffe7cc638387c8438383d0000ff98be01147c862014987e0115610500ff5483c23e7c8428387c63283880be01107c83201490be011c5486843e5484043e306100887ca6201463c4000090be0118",
+      "role": "Intersection/nonzero/equality and SWAR popcount write native+114/+115/+118; Unknown08 echoes at+11c."
+    },
+    {
+      "start": "00c13784",
+      "end_exclusive": "00c13804",
+      "bytes": 128,
+      "sha256": "e62f2c326ee68d515134f17703efdb077d0da84d957d19590fe1ae0508f47438",
+      "raw_hex": "4b5fbce5806100883c8001897c656e7054a674be80846d5060c603ff7cc528383cc0018e54a53032808400007c842814546504fe7884002080e400307ca539d680e40010808400347ca7281480c6f09478a7002080e7000880c600007ce4203890df00087c842810907f00007c84f01030640114907f0004382104f048185260",
+      "role": "Returns the sensed record descriptor and relative payload pointer; no direct HUD setter/event invocation in this span."
+    },
+    {
+      "start": "00155f60",
+      "end_exclusive": "00155f94",
+      "bytes": 52,
+      "sha256": "ec8e3e6fc1a6d84cbe98e63778531b850c2d45fa5e50ca9d90571865556ed0a5",
+      "raw_hex": "a0a30006388000007ca507342c05ffff4182001c886300047c630774306300012c0300004182000838800001608300004e800020",
+      "role": "Reference is nonnull-shaped only when both signed family and signed index differ from-1; does not prove successful registry resolution."
+    },
+    {
+      "start": "0021621c",
+      "end_exclusive": "00216364",
+      "bytes": 328,
+      "sha256": "ac770eb59363177088b011961a0f1d6961be7e3914a2ae26d2077c896683c238",
+      "raw_hex": "7c0802a648b827f9f821fee1f801013038800000607d0000609c000033e100789081007463be000090810078807d01107c1c180040800020307e012063e400004807051d8081007833de0030339c00014bffffdc3860ffff30dffffc6065000060c3000030a500017c05200090a10074408000206067000030c6000460a3000080e7000830e700012c0700004182ffd03fc001a23ba0000033ded7207c0520004080009c54a4103a306100707c9f201478840020808400044bf20b8580a100702c05ffff4182003054a304fe809e000c38a000017c6321d6809e00087c64181478630020806300447ca318307fbd1b787bbd002080a100748081007830a500017c05200090a100744080002c54a3103a7c7f18147863002080630004306300012c0300004182ffd07c0520004180ff784800000c7c0520004180ff6c63a300003821012048b82708",
+      "role": "Resolves the selected filter entity set and ORs native player-slot bits after entity/player-controller lookup. An empty resolved set returns0."
+    },
+    {
+      "start": "0013728c",
+      "end_exclusive": "001372b4",
+      "bytes": 40,
+      "sha256": "e849e4b1085c664d4640511971830221d48126e3a57c377aea4a4b43012a8319",
+      "raw_hex": "7c0802a648c61795f821ff81f8010090607f00004bffe13180630004907f00003821008048c617d8",
+      "role": "Null Filter loads the participant base mask through1353d0+4."
+    },
+    {
+      "start": "0020fac0",
+      "end_exclusive": "0020fb58",
+      "bytes": 152,
+      "sha256": "4098952444ce864caca938e2b577e639edc1a6f89244e8816302bd8f8ed68bd5",
+      "raw_hex": "7c0802a648b88f61f821ff81f80100903c80018980a300003be0ffff7ca66e7054a504fe54c774be80846d5060e703ff7ce630388084000054c63032806300047c8430147884002080c400307ca531d680c40010808400347ca6281478a6002080c600087cc420387c8428107c64181430630024786300204bf462f12c0300004182000c83e30b707fff07b463e300003821008048b88f34",
+      "role": "Returns attached component field+b70 or-1; c136c4 tests zero before applying the extra mask. Its broader gameplay meaning is not assigned."
+    }
+  ],
+  "native_schemas": {
+    "808006eb": [
+      {
+        "index": 0,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155873457,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      }
+    ],
+    "808005c3": [
+      {
+        "index": 0,
+        "type_id": 2,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 2,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 1,
+        "bit_or_hash": 1,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      },
+      {
+        "index": 3,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      }
+    ]
+  },
+  "equations": {
+    "source_mask": "S: mask supplied by the valid authored source, computed before c13604",
+    "selected_mask": "M0: resolved Filter entity-set\u2192player-slot mask; null-shaped Filter uses native participant base mask; a nonnull-shaped lookup failure retains0xffffffff before the later restriction.",
+    "effective_mask": "M=M0, except c136c4 helper result0 applies M &= mask_from_001372b4. The extra mask/attached+b70 broader gameplay name remains unqualified.",
+    "intersection": "I=S&M",
+    "AnyMatched": "I != 0",
+    "AllMatched": "I == M",
+    "MatchedCount": "popcount32(I)"
+  },
+  "empty_semantics": [
+    "M=0 gives I=0, AnyMatched=false, AllMatched=true and MatchedCount0 for every valid source mask.",
+    "A resolved empty filter set supplies0 before the extra restriction. An extra eligibility restriction can also make the effective mask empty.",
+    "Null-shaped Filter is distinct from a resolved empty set: it loads participant base mask, while a nonnull-shaped unresolved lookup takes a separate all-bits fallback branch.",
+    "PlayerInclude0 means Include operation0 on the player enumerator, not an empty selection. Raw enum value0 is not interpreted as a zero participant mask."
+  ],
+  "arithmetic_examples": [
+    {
+      "source_mask": "00000000",
+      "effective_mask": "00000000",
+      "intersection": "00000000",
+      "AnyMatched": false,
+      "AllMatched": true,
+      "MatchedCount": 0
+    },
+    {
+      "source_mask": "00000003",
+      "effective_mask": "00000000",
+      "intersection": "00000000",
+      "AnyMatched": false,
+      "AllMatched": true,
+      "MatchedCount": 0
+    },
+    {
+      "source_mask": "00000000",
+      "effective_mask": "00000003",
+      "intersection": "00000000",
+      "AnyMatched": false,
+      "AllMatched": false,
+      "MatchedCount": 0
+    },
+    {
+      "source_mask": "00000001",
+      "effective_mask": "00000003",
+      "intersection": "00000001",
+      "AnyMatched": true,
+      "AllMatched": false,
+      "MatchedCount": 1
+    },
+    {
+      "source_mask": "00000003",
+      "effective_mask": "00000003",
+      "intersection": "00000003",
+      "AnyMatched": true,
+      "AllMatched": true,
+      "MatchedCount": 2
+    },
+    {
+      "source_mask": "00000007",
+      "effective_mask": "00000003",
+      "intersection": "00000003",
+      "AnyMatched": true,
+      "AllMatched": true,
+      "MatchedCount": 2
+    },
+    {
+      "source_mask": "00000004",
+      "effective_mask": "00000003",
+      "intersection": "00000000",
+      "AnyMatched": false,
+      "AllMatched": false,
+      "MatchedCount": 0
+    },
+    {
+      "source_mask": "80000000",
+      "effective_mask": "80000000",
+      "intersection": "80000000",
+      "AnyMatched": true,
+      "AllMatched": true,
+      "MatchedCount": 1
+    },
+    {
+      "source_mask": "00000001",
+      "effective_mask": "ffffffff",
+      "intersection": "00000001",
+      "AnyMatched": true,
+      "AllMatched": false,
+      "MatchedCount": 1
+    }
+  ],
+  "examples_limit": "Algebraic examples explain the exact instructions; they are not native executions, emitted reports, visual trials or a full player-domain test.",
+  "source_validity_limit": "Predicates apply when the valid source branch reaches c136e0. Missing/unsupported authored sources can return without a new report; old cached state must not be called a fresh empty result.",
+  "source_refs": {
+    "player_reference_to_mask": "21621c expands the ordered entity set and resolves each selected entity to a player-controller slot bit. No arbitrary-family reference safety or all-filter behavior is claimed.",
+    "payload": "Output+114 is schema808005c3 native+0; +115 is native+1; +118 is native+4; +11c echoes authority+08 and is not given a new global revision name."
+  },
+  "actual_current_consumers": [
+    {
+      "file": "v2/internal/bap/public_events.go",
+      "functions": [
+        "monitorObservation",
+        "applyMonitorPresence"
+      ],
+      "role": "Fresh own F28 validates AnyMatched==(MatchedCount>0); AnyMatched supplies ringPresent and phase-gated occupied state. AllMatched is not used there.",
+      "limit": "Server public-event policy, not a recovered retail HUD Boolean setter. Prior negative proves F28 report/count does not directly set GuardiansLinked."
+    },
+    {
+      "file": "v2/internal/bap/crotas_end_bridge.go",
+      "functions": [
+        "crotasEndBridgeSense"
+      ],
+      "next_file": "v2/internal/game/scripts/crotas_end.js",
+      "event": "raid.bridge.crossing",
+      "role": "Current qualified bridge monitor85 forwards AllMatched as event.all with count/sequence/epoch; script requires all==true AND count>0 before startBridgeDefense(0), subject to bridge/phase/lifecycle guards.",
+      "limit": "Actual current reconstructed policy source edge only; no new gameplay execution, native retail script predicate or AllMatched-only sufficiency."
+    },
+    {
+      "file": "v2/internal/bap/warmind_pipe_encounters.go",
+      "next_file": "v2/internal/game/scripts/warmind.js",
+      "event": "warmind.pipe.monitor",
+      "role": "Qualified monitor49 requires AnyMatched && AllMatched && MatchedCount==1 && Unknown08==0; phase/fresh-sequence/latch guards precede encounter.activate warmind_pipe_room02.",
+      "limit": "Explicit capture-supported reconstructed policy; source note says it is not a recovered retail predicate. One-player requirements do not discriminate the two Booleans."
+    }
+  ],
+  "prior_dynamic_review": {
+    "root": 223,
+    "review_id": "root-actors-monitor-matched-count-reuse001",
+    "only_case": "actors::go.bap.PlayerMonitorSense.MatchedCount",
+    "boolean_exclusions_preserved": true
+  },
+  "native_downstream_limit": "The native producer exposes the sensed descriptor/payload and the original C06 serializes both Booleans. A separate retail authored event/UI consumer distinguishing them is not established by this finite walk.",
+  "no_source_owner_ledger_or_runtime_edits": true,
+  "new_visual_experiments": 0
+}

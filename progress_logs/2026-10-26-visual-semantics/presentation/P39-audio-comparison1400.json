@@ -1,0 +1,2631 @@
+{
+  "id": "P39-audio-whitened-comparison1400",
+  "started_unix": 1793625407.8672898,
+  "finished_unix": 1793625424.239802,
+  "method": "Stationary-noise-whitened normalized waveform cross-correlation; channel-specific and mono; full-reference valid-lag comparisons plus four-quarter support.",
+  "parameters": {
+    "sample_rate": 12000,
+    "playback_rates": [
+      0.995,
+      1.0,
+      1.005
+    ],
+    "PSD": "actual1383 medianWelch2048, Gaussian3bins, relativefloor0.001; fixed across all cases",
+    "peak_threshold": 0.1,
+    "quarter_threshold": 0.05,
+    "quarters_required": 3,
+    "candidate_peaks_per_channel_template": 3,
+    "offset_seconds": 2.25
+  },
+  "controls": {
+    "positive_count": 6,
+    "positive_detected": 6,
+    "negative_case_count": 3,
+    "negative_false_positive_cases": []
+  },
+  "results": [
+    {
+      "name": "actual1383",
+      "query": "/run/user/1000/d1-source-audio1388/natural1388.wav",
+      "sha256": "5acbb8f5feeba696979586ba966cfdec43b400adc31baff23d154ca589863e1c",
+      "injected_positive": false,
+      "expected": null,
+      "positive_detected": false,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4358000486395791,
+          "absolute_score": 0.4358000486395791,
+          "quarter_scores": [
+            0.5145672964851202,
+            0.39837536089311054,
+            0.5545879155234359,
+            0.09936705292791882
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.43553244515433104,
+          "absolute_score": 0.43553244515433104,
+          "quarter_scores": [
+            0.5145346701884826,
+            0.40029721621814757,
+            0.5546366321875629,
+            0.09974465631627326
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.28129000085508926,
+          "absolute_score": 0.28129000085508926,
+          "quarter_scores": [
+            0.44985083332653203,
+            0.3285010324688546,
+            0.3171097906098013,
+            0.04061294966159512
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.06612345949499208,
+          "absolute_score": 0.06612345949499208,
+          "quarter_scores": [
+            0.03513903270230594,
+            0.20983686653634318,
+            0.11192692509196943,
+            0.003260813627731997
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.06478147815507165,
+          "absolute_score": 0.06478147815507165,
+          "quarter_scores": [
+            0.03225621469359845,
+            0.2098176710224614,
+            0.11197771069996348,
+            0.0032005210003772967
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 5.2861666666666665,
+          "correlation": 0.04304778695612342,
+          "absolute_score": 0.04304778695612342,
+          "quarter_scores": [
+            0.024404234601535946,
+            0.11802458237149652,
+            0.044836683992029086,
+            0.00653833496597088
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 5.2861666666666665,
+          "correlation": 0.04183792763288024,
+          "absolute_score": 0.04183792763288024,
+          "quarter_scores": [
+            0.022516518650474028,
+            0.11773654184474763,
+            0.044685760344942406,
+            0.0062612658960214725
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.04159051271259482,
+          "absolute_score": 0.04159051271259482,
+          "quarter_scores": [
+            0.029766837644958553,
+            0.1500990853526738,
+            0.057034162359573155,
+            -0.001058276205881661
+          ],
+          "passes_rule": false
+        }
+      ],
+      "passing": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4358000486395791,
+          "absolute_score": 0.4358000486395791,
+          "quarter_scores": [
+            0.5145672964851202,
+            0.39837536089311054,
+            0.5545879155234359,
+            0.09936705292791882
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.43553244515433104,
+          "absolute_score": 0.43553244515433104,
+          "quarter_scores": [
+            0.5145346701884826,
+            0.40029721621814757,
+            0.5546366321875629,
+            0.09974465631627326
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.28129000085508926,
+          "absolute_score": 0.28129000085508926,
+          "quarter_scores": [
+            0.44985083332653203,
+            0.3285010324688546,
+            0.3171097906098013,
+            0.04061294966159512
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "CLEAN877_minus11",
+      "query": "/run/user/1000/d1-source-audio1400/CLEAN877_minus11.wav",
+      "sha256": "841a9c20a4d242d504d2b8d792230edda1374321ca1d944a377e9c63cf85dc00",
+      "injected_positive": true,
+      "expected": {
+        "reference": "877433003",
+        "playback_rate": 1
+      },
+      "positive_detected": true,
+      "top": [
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.9999999686178331,
+          "absolute_score": 0.9999999686178331,
+          "quarter_scores": [
+            0.9999999901984596,
+            0.9999999504559942,
+            0.999999837918114,
+            0.9999825593934558
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.9999999679127335,
+          "absolute_score": 0.9999999679127335,
+          "quarter_scores": [
+            0.9999999899972349,
+            0.9999999525810901,
+            0.9999998400663628,
+            0.999982967705139
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.9999999528031507,
+          "absolute_score": 0.9999999528031507,
+          "quarter_scores": [
+            0.9999999849809413,
+            0.9999999285223394,
+            0.999999757370074,
+            0.9999741614528853
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.8950835094530243,
+          "absolute_score": 0.8950835094530243,
+          "quarter_scores": [
+            0.8764155173026439,
+            0.9543879523874664,
+            0.9986629468602061,
+            0.9992181110780322
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.8950835030564751,
+          "absolute_score": 0.8950835030564751,
+          "quarter_scores": [
+            0.8764155557167003,
+            0.9543878934393459,
+            0.9986626302065357,
+            0.9991831772487072
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 0.9158333333333334,
+          "correlation": 0.1124564412627778,
+          "absolute_score": 0.1124564412627778,
+          "quarter_scores": [
+            0.07659372263830744,
+            0.16010125895950347,
+            0.24808736464531816,
+            0.1799199586342707
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 0.9158333333333334,
+          "correlation": 0.1090595431958326,
+          "absolute_score": 0.1090595431958326,
+          "quarter_scores": [
+            0.06670976011751936,
+            0.16263572486918798,
+            0.24874078805908145,
+            0.18023408356945095
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 0.9158333333333334,
+          "correlation": 0.10434381266930971,
+          "absolute_score": 0.10434381266930971,
+          "quarter_scores": [
+            0.06528946259278036,
+            0.1525092214822506,
+            0.2485681320184986,
+            0.1805772908103663
+          ],
+          "passes_rule": true
+        }
+      ],
+      "passing": [
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.9999999686178331,
+          "absolute_score": 0.9999999686178331,
+          "quarter_scores": [
+            0.9999999901984596,
+            0.9999999504559942,
+            0.999999837918114,
+            0.9999825593934558
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.9999999679127335,
+          "absolute_score": 0.9999999679127335,
+          "quarter_scores": [
+            0.9999999899972349,
+            0.9999999525810901,
+            0.9999998400663628,
+            0.999982967705139
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.9999999528031507,
+          "absolute_score": 0.9999999528031507,
+          "quarter_scores": [
+            0.9999999849809413,
+            0.9999999285223394,
+            0.999999757370074,
+            0.9999741614528853
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.8950835094530243,
+          "absolute_score": 0.8950835094530243,
+          "quarter_scores": [
+            0.8764155173026439,
+            0.9543879523874664,
+            0.9986629468602061,
+            0.9992181110780322
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.8950835030564751,
+          "absolute_score": 0.8950835030564751,
+          "quarter_scores": [
+            0.8764155557167003,
+            0.9543878934393459,
+            0.9986626302065357,
+            0.9991831772487072
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 0.9158333333333334,
+          "correlation": 0.1124564412627778,
+          "absolute_score": 0.1124564412627778,
+          "quarter_scores": [
+            0.07659372263830744,
+            0.16010125895950347,
+            0.24808736464531816,
+            0.1799199586342707
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 0.9158333333333334,
+          "correlation": 0.1090595431958326,
+          "absolute_score": 0.1090595431958326,
+          "quarter_scores": [
+            0.06670976011751936,
+            0.16263572486918798,
+            0.24874078805908145,
+            0.18023408356945095
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 0.9158333333333334,
+          "correlation": 0.10434381266930971,
+          "absolute_score": 0.10434381266930971,
+          "quarter_scores": [
+            0.06528946259278036,
+            0.1525092214822506,
+            0.2485681320184986,
+            0.1805772908103663
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "MIX877_minus11",
+      "query": "/run/user/1000/d1-source-audio1400/MIX877_minus11.wav",
+      "sha256": "1f219487a995a00af806a17c79489269fadfdd0c186a70f7ea5d4a04f800c340",
+      "injected_positive": true,
+      "expected": {
+        "reference": "877433003",
+        "playback_rate": 1
+      },
+      "positive_detected": true,
+      "top": [
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.43032334066407735,
+          "absolute_score": 0.43032334066407735,
+          "quarter_scores": [
+            0.7056988744673924,
+            0.40766606468083993,
+            0.2011253796554792,
+            0.0155188520235163
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4034980119423256,
+          "absolute_score": 0.4034980119423256,
+          "quarter_scores": [
+            0.4407269741884973,
+            0.3816816539439462,
+            0.545782831299299,
+            0.09865121239300959
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4023321588163273,
+          "absolute_score": 0.4023321588163273,
+          "quarter_scores": [
+            0.43861006971791644,
+            0.385060392422283,
+            0.5457667939599888,
+            0.09904312307436668
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.37685348187155226,
+          "absolute_score": 0.37685348187155226,
+          "quarter_scores": [
+            0.5167678020764236,
+            0.29589642090414914,
+            0.1982452185880038,
+            0.018014374464886733
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3751071436489975,
+          "absolute_score": 0.3751071436489975,
+          "quarter_scores": [
+            0.8489457348202355,
+            0.4821437579519084,
+            0.1437074362590115,
+            0.011741212563880176
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.33611745033305906,
+          "absolute_score": 0.33611745033305906,
+          "quarter_scores": [
+            0.7444901118486076,
+            0.46143357837251997,
+            0.14341639353319763,
+            0.011688413065641357
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3353407085010144,
+          "absolute_score": 0.3353407085010144,
+          "quarter_scores": [
+            0.4500940954579275,
+            0.28008100109250555,
+            0.19795885225018717,
+            0.018007541210844125
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.25345044898354574,
+          "absolute_score": 0.25345044898354574,
+          "quarter_scores": [
+            0.3185013806990295,
+            0.3027908879981869,
+            0.31285884057090196,
+            0.040063404486252285
+          ],
+          "passes_rule": true
+        }
+      ],
+      "passing": [
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.43032334066407735,
+          "absolute_score": 0.43032334066407735,
+          "quarter_scores": [
+            0.7056988744673924,
+            0.40766606468083993,
+            0.2011253796554792,
+            0.0155188520235163
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4034980119423256,
+          "absolute_score": 0.4034980119423256,
+          "quarter_scores": [
+            0.4407269741884973,
+            0.3816816539439462,
+            0.545782831299299,
+            0.09865121239300959
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4023321588163273,
+          "absolute_score": 0.4023321588163273,
+          "quarter_scores": [
+            0.43861006971791644,
+            0.385060392422283,
+            0.5457667939599888,
+            0.09904312307436668
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.37685348187155226,
+          "absolute_score": 0.37685348187155226,
+          "quarter_scores": [
+            0.5167678020764236,
+            0.29589642090414914,
+            0.1982452185880038,
+            0.018014374464886733
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3751071436489975,
+          "absolute_score": 0.3751071436489975,
+          "quarter_scores": [
+            0.8489457348202355,
+            0.4821437579519084,
+            0.1437074362590115,
+            0.011741212563880176
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.33611745033305906,
+          "absolute_score": 0.33611745033305906,
+          "quarter_scores": [
+            0.7444901118486076,
+            0.46143357837251997,
+            0.14341639353319763,
+            0.011688413065641357
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3353407085010144,
+          "absolute_score": 0.3353407085010144,
+          "quarter_scores": [
+            0.4500940954579275,
+            0.28008100109250555,
+            0.19795885225018717,
+            0.018007541210844125
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.25345044898354574,
+          "absolute_score": 0.25345044898354574,
+          "quarter_scores": [
+            0.3185013806990295,
+            0.3027908879981869,
+            0.31285884057090196,
+            0.040063404486252285
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "MIX877_minus17",
+      "query": "/run/user/1000/d1-source-audio1400/MIX877_minus17.wav",
+      "sha256": "fcbf45cc8ab97ab0cf49f27652861177f4c69d1a427f8f90fc1df28b28ae201d",
+      "injected_positive": true,
+      "expected": {
+        "reference": "877433003",
+        "playback_rate": 1
+      },
+      "positive_detected": true,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4270301969032876,
+          "absolute_score": 0.4270301969032876,
+          "quarter_scores": [
+            0.4927419776568995,
+            0.39404518117868215,
+            0.552842016472044,
+            0.09901492380363704
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.42628089159305266,
+          "absolute_score": 0.42628089159305266,
+          "quarter_scores": [
+            0.4915410581645037,
+            0.39674276577644946,
+            0.5528580434914642,
+            0.09939972186025706
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.27343684499833043,
+          "absolute_score": 0.27343684499833043,
+          "quarter_scores": [
+            0.40256743359793035,
+            0.3217669134752509,
+            0.3165559005345488,
+            0.04033921166245999
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.23202047266147127,
+          "absolute_score": 0.23202047266147127,
+          "quarter_scores": [
+            0.44450859333270615,
+            0.22193306975665095,
+            0.10251363455226382,
+            0.006673801132843324
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.19955379982175306,
+          "absolute_score": 0.19955379982175306,
+          "quarter_scores": [
+            0.287609985246908,
+            0.15716014938191186,
+            0.10156713076838354,
+            0.006696636578674356
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.1987959541815495,
+          "absolute_score": 0.1987959541815495,
+          "quarter_scores": [
+            0.6263605830741216,
+            0.2688419536281755,
+            0.07230907694858016,
+            0.005627706858686217
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.17832509226671037,
+          "absolute_score": 0.17832509226671037,
+          "quarter_scores": [
+            0.5496319252924251,
+            0.2579881802643976,
+            0.07211272235198675,
+            0.005579799939812647
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.17652835573593473,
+          "absolute_score": 0.17652835573593473,
+          "quarter_scores": [
+            0.24892314612462194,
+            0.14759414174380292,
+            0.10140969645574154,
+            0.006698351278786575
+          ],
+          "passes_rule": true
+        }
+      ],
+      "passing": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4270301969032876,
+          "absolute_score": 0.4270301969032876,
+          "quarter_scores": [
+            0.4927419776568995,
+            0.39404518117868215,
+            0.552842016472044,
+            0.09901492380363704
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.42628089159305266,
+          "absolute_score": 0.42628089159305266,
+          "quarter_scores": [
+            0.4915410581645037,
+            0.39674276577644946,
+            0.5528580434914642,
+            0.09939972186025706
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.27343684499833043,
+          "absolute_score": 0.27343684499833043,
+          "quarter_scores": [
+            0.40256743359793035,
+            0.3217669134752509,
+            0.3165559005345488,
+            0.04033921166245999
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.23202047266147127,
+          "absolute_score": 0.23202047266147127,
+          "quarter_scores": [
+            0.44450859333270615,
+            0.22193306975665095,
+            0.10251363455226382,
+            0.006673801132843324
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.19955379982175306,
+          "absolute_score": 0.19955379982175306,
+          "quarter_scores": [
+            0.287609985246908,
+            0.15716014938191186,
+            0.10156713076838354,
+            0.006696636578674356
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.1987959541815495,
+          "absolute_score": 0.1987959541815495,
+          "quarter_scores": [
+            0.6263605830741216,
+            0.2688419536281755,
+            0.07230907694858016,
+            0.005627706858686217
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.17832509226671037,
+          "absolute_score": 0.17832509226671037,
+          "quarter_scores": [
+            0.5496319252924251,
+            0.2579881802643976,
+            0.07211272235198675,
+            0.005579799939812647
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.17652835573593473,
+          "absolute_score": 0.17652835573593473,
+          "quarter_scores": [
+            0.24892314612462194,
+            0.14759414174380292,
+            0.10140969645574154,
+            0.006698351278786575
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "MIX576_minus11",
+      "query": "/run/user/1000/d1-source-audio1400/MIX576_minus11.wav",
+      "sha256": "cad3243e8d754379c722a9d4d63ace6868e92075fe979eca01e1e921a0dac283",
+      "injected_positive": true,
+      "expected": {
+        "reference": "576847367",
+        "playback_rate": 1
+      },
+      "positive_detected": true,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4073812632486401,
+          "absolute_score": 0.4073812632486401,
+          "quarter_scores": [
+            0.45628387810549487,
+            0.3771817863534732,
+            0.5472846196157579,
+            0.09889228324610388
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4072015532202999,
+          "absolute_score": 0.4072015532202999,
+          "quarter_scores": [
+            0.45640541481393326,
+            0.3789655083362426,
+            0.5473252786496552,
+            0.09926281868900931
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.3915547207252179,
+          "absolute_score": 0.3915547207252179,
+          "quarter_scores": [
+            0.6381593707112899,
+            0.46330504191410077,
+            0.1157500418679495,
+            0.00926648703838329
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.342292062436212,
+          "absolute_score": 0.342292062436212,
+          "quarter_scores": [
+            0.4481323287960127,
+            0.340048369519479,
+            0.11354480035995021,
+            0.01187310496410008
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3383521401107405,
+          "absolute_score": 0.3383521401107405,
+          "quarter_scores": [
+            0.8020921788841645,
+            0.5228729494488493,
+            0.08396560288262914,
+            0.006472910099642618
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3104199144865199,
+          "absolute_score": 0.3104199144865199,
+          "quarter_scores": [
+            0.38838429255787743,
+            0.3388776503870411,
+            0.11339348878522947,
+            0.011972840611155375
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.30366895835898555,
+          "absolute_score": 0.30366895835898555,
+          "quarter_scores": [
+            0.68498570820003,
+            0.5214983651535405,
+            0.08411218180439915,
+            0.00645476472120851
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.25669270244355613,
+          "absolute_score": 0.25669270244355613,
+          "quarter_scores": [
+            0.3422394216388617,
+            0.2949638872606006,
+            0.31166369478033656,
+            0.0402401847295146
+          ],
+          "passes_rule": true
+        }
+      ],
+      "passing": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4073812632486401,
+          "absolute_score": 0.4073812632486401,
+          "quarter_scores": [
+            0.45628387810549487,
+            0.3771817863534732,
+            0.5472846196157579,
+            0.09889228324610388
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4072015532202999,
+          "absolute_score": 0.4072015532202999,
+          "quarter_scores": [
+            0.45640541481393326,
+            0.3789655083362426,
+            0.5473252786496552,
+            0.09926281868900931
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.3915547207252179,
+          "absolute_score": 0.3915547207252179,
+          "quarter_scores": [
+            0.6381593707112899,
+            0.46330504191410077,
+            0.1157500418679495,
+            0.00926648703838329
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.342292062436212,
+          "absolute_score": 0.342292062436212,
+          "quarter_scores": [
+            0.4481323287960127,
+            0.340048369519479,
+            0.11354480035995021,
+            0.01187310496410008
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3383521401107405,
+          "absolute_score": 0.3383521401107405,
+          "quarter_scores": [
+            0.8020921788841645,
+            0.5228729494488493,
+            0.08396560288262914,
+            0.006472910099642618
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.3104199144865199,
+          "absolute_score": 0.3104199144865199,
+          "quarter_scores": [
+            0.38838429255787743,
+            0.3388776503870411,
+            0.11339348878522947,
+            0.011972840611155375
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.30366895835898555,
+          "absolute_score": 0.30366895835898555,
+          "quarter_scores": [
+            0.68498570820003,
+            0.5214983651535405,
+            0.08411218180439915,
+            0.00645476472120851
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.25669270244355613,
+          "absolute_score": 0.25669270244355613,
+          "quarter_scores": [
+            0.3422394216388617,
+            0.2949638872606006,
+            0.31166369478033656,
+            0.0402401847295146
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "MIX885_minus11",
+      "query": "/run/user/1000/d1-source-audio1400/MIX885_minus11.wav",
+      "sha256": "81840bc1cda03753495cb314feb9f17e14d0688966ddee2cd36cec31500a7d0f",
+      "injected_positive": true,
+      "expected": {
+        "reference": "885424416",
+        "playback_rate": 1
+      },
+      "positive_detected": true,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.481649678271681,
+          "absolute_score": 0.481649678271681,
+          "quarter_scores": [
+            0.7428058210983595,
+            0.39107066079618197,
+            0.3712503510496798,
+            0.06035477273358909
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.43071999456310084,
+          "absolute_score": 0.43071999456310084,
+          "quarter_scores": [
+            0.8770194118316991,
+            0.4770511061565257,
+            0.277452185281924,
+            0.0413743938284485
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.42275318239422494,
+          "absolute_score": 0.42275318239422494,
+          "quarter_scores": [
+            0.563123597281621,
+            0.28924514755735237,
+            0.35384600273786715,
+            0.07669323170482478
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.3950841037312648,
+          "absolute_score": 0.3950841037312648,
+          "quarter_scores": [
+            0.4274833359107475,
+            0.38797880105225857,
+            0.518713085889594,
+            0.09861363478473714
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.37649706523598603,
+          "absolute_score": 0.37649706523598603,
+          "quarter_scores": [
+            0.7416069916154437,
+            0.42973448043366524,
+            0.2771081437654765,
+            0.04127108858293074
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.06344443716224904,
+          "absolute_score": 0.06344443716224904,
+          "quarter_scores": [
+            0.033959839579121985,
+            0.20024584100936801,
+            0.10205383293276654,
+            0.0035613451310177397
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.062369351599484986,
+          "absolute_score": 0.062369351599484986,
+          "quarter_scores": [
+            0.03161524711374575,
+            0.20055068367197712,
+            0.10196727625398419,
+            0.003497382835687777
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 3.5841666666666665,
+          "correlation": 0.05268376268909428,
+          "absolute_score": 0.05268376268909428,
+          "quarter_scores": [
+            0.04491416068464334,
+            0.15856599224263498,
+            0.05447885472223968,
+            0.00038201917423382945
+          ],
+          "passes_rule": false
+        }
+      ],
+      "passing": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.481649678271681,
+          "absolute_score": 0.481649678271681,
+          "quarter_scores": [
+            0.7428058210983595,
+            0.39107066079618197,
+            0.3712503510496798,
+            0.06035477273358909
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.43071999456310084,
+          "absolute_score": 0.43071999456310084,
+          "quarter_scores": [
+            0.8770194118316991,
+            0.4770511061565257,
+            0.277452185281924,
+            0.0413743938284485
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.42275318239422494,
+          "absolute_score": 0.42275318239422494,
+          "quarter_scores": [
+            0.563123597281621,
+            0.28924514755735237,
+            0.35384600273786715,
+            0.07669323170482478
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.3950841037312648,
+          "absolute_score": 0.3950841037312648,
+          "quarter_scores": [
+            0.4274833359107475,
+            0.38797880105225857,
+            0.518713085889594,
+            0.09861363478473714
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.37649706523598603,
+          "absolute_score": 0.37649706523598603,
+          "quarter_scores": [
+            0.7416069916154437,
+            0.42973448043366524,
+            0.2771081437654765,
+            0.04127108858293074
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "MIX877_minus11_rate0995",
+      "query": "/run/user/1000/d1-source-audio1400/MIX877_minus11_rate0995.wav",
+      "sha256": "e2e2cf97bead35116b8ac3d7960fa2e31d7bf775730e233e8ac19f52ea3f02d9",
+      "injected_positive": true,
+      "expected": {
+        "reference": "877433003",
+        "playback_rate": 0.995
+      },
+      "positive_detected": true,
+      "top": [
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.4325223890926128,
+          "absolute_score": 0.4325223890926128,
+          "quarter_scores": [
+            0.7120535559808728,
+            0.3932886080275748,
+            0.19614306006397597,
+            0.018183565402508275
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.40786280075904685,
+          "absolute_score": 0.40786280075904685,
+          "quarter_scores": [
+            0.4497254762408052,
+            0.3800817181518049,
+            0.5424553197232047,
+            0.09974421736743035
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4061434355144822,
+          "absolute_score": 0.4061434355144822,
+          "quarter_scores": [
+            0.4465557289424825,
+            0.3774635554854346,
+            0.542424124709448,
+            0.09936477235401175
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.37996761756639685,
+          "absolute_score": 0.37996761756639685,
+          "quarter_scores": [
+            0.5255548916081221,
+            0.28200839962539387,
+            0.19180929690263,
+            0.022719252123455304
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.37534827188693165,
+          "absolute_score": 0.37534827188693165,
+          "quarter_scores": [
+            0.850367252446186,
+            0.4693394023975251,
+            0.14158253301763946,
+            0.012935886402775964
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.34026183995835624,
+          "absolute_score": 0.34026183995835624,
+          "quarter_scores": [
+            0.462501708773882,
+            0.2657870653689782,
+            0.19174589451925725,
+            0.02281237472220314
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.3360004134633572,
+          "absolute_score": 0.3360004134633572,
+          "quarter_scores": [
+            0.7456610641240737,
+            0.4484930462621423,
+            0.141448720927471,
+            0.012792573838035868
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.2580057423885119,
+          "absolute_score": 0.2580057423885119,
+          "quarter_scores": [
+            0.33031799623360564,
+            0.29586034554876456,
+            0.3091259719602609,
+            0.04062970460389535
+          ],
+          "passes_rule": true
+        }
+      ],
+      "passing": [
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.4325223890926128,
+          "absolute_score": 0.4325223890926128,
+          "quarter_scores": [
+            0.7120535559808728,
+            0.3932886080275748,
+            0.19614306006397597,
+            0.018183565402508275
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.40786280075904685,
+          "absolute_score": 0.40786280075904685,
+          "quarter_scores": [
+            0.4497254762408052,
+            0.3800817181518049,
+            0.5424553197232047,
+            0.09974421736743035
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.4061434355144822,
+          "absolute_score": 0.4061434355144822,
+          "quarter_scores": [
+            0.4465557289424825,
+            0.3774635554854346,
+            0.542424124709448,
+            0.09936477235401175
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.37996761756639685,
+          "absolute_score": 0.37996761756639685,
+          "quarter_scores": [
+            0.5255548916081221,
+            0.28200839962539387,
+            0.19180929690263,
+            0.022719252123455304
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.37534827188693165,
+          "absolute_score": 0.37534827188693165,
+          "quarter_scores": [
+            0.850367252446186,
+            0.4693394023975251,
+            0.14158253301763946,
+            0.012935886402775964
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.34026183995835624,
+          "absolute_score": 0.34026183995835624,
+          "quarter_scores": [
+            0.462501708773882,
+            0.2657870653689782,
+            0.19174589451925725,
+            0.02281237472220314
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 2.25,
+          "correlation": 0.3360004134633572,
+          "absolute_score": 0.3360004134633572,
+          "quarter_scores": [
+            0.7456610641240737,
+            0.4484930462621423,
+            0.141448720927471,
+            0.012792573838035868
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.2580057423885119,
+          "absolute_score": 0.2580057423885119,
+          "quarter_scores": [
+            0.33031799623360564,
+            0.29586034554876456,
+            0.3091259719602609,
+            0.04062970460389535
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "BACKGROUND_shuffled877_minus11",
+      "query": "/run/user/1000/d1-source-audio1400/BACKGROUND_shuffled877_minus11.wav",
+      "sha256": "1691bb3de2cbfd8c65ef3e39a3922b7bd96ddf7cec4795620ebc880876320427",
+      "injected_positive": false,
+      "expected": {
+        "reference": null,
+        "playback_rate": null
+      },
+      "positive_detected": false,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.40591352274550024,
+          "absolute_score": 0.40591352274550024,
+          "quarter_scores": [
+            0.467561493983717,
+            0.3694076600433699,
+            0.5291412977973912,
+            0.09805933924313663
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.40523595648085464,
+          "absolute_score": 0.40523595648085464,
+          "quarter_scores": [
+            0.46758797368517746,
+            0.3687547197303433,
+            0.5291513530404974,
+            0.09842272687071857
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.2556278804606518,
+          "absolute_score": 0.2556278804606518,
+          "quarter_scores": [
+            0.35829859073878706,
+            0.28348950097706865,
+            0.30197756165940065,
+            0.040581719937974645
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 3.25,
+          "correlation": 0.07697293046213576,
+          "absolute_score": 0.07697293046213576,
+          "quarter_scores": [
+            0.16525034433235208,
+            0.010382102545168782,
+            0.005519959201916645,
+            0.00023620024080778885
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 0.75,
+          "correlation": 0.07243983091403736,
+          "absolute_score": 0.07243983091403736,
+          "quarter_scores": [
+            0.21031265019677253,
+            -0.0008000427978043717,
+            0.0010880608792630938,
+            0.003924162917103252
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 3.25,
+          "correlation": 0.07217634893436567,
+          "absolute_score": 0.07217634893436567,
+          "quarter_scores": [
+            0.11570571345880709,
+            0.012072488313826941,
+            0.005066910228033226,
+            0.0040676733752604164
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.07092457748917061,
+          "absolute_score": 0.07092457748917061,
+          "quarter_scores": [
+            0.04583045163962184,
+            0.19255124289001788,
+            0.11052701896825134,
+            0.004556538916214107
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.07054464752088864,
+          "absolute_score": 0.07054464752088864,
+          "quarter_scores": [
+            0.04485682873443072,
+            0.19179937893505278,
+            0.11069826386175641,
+            0.004492103470282459
+          ],
+          "passes_rule": false
+        }
+      ],
+      "passing": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.40591352274550024,
+          "absolute_score": 0.40591352274550024,
+          "quarter_scores": [
+            0.467561493983717,
+            0.3694076600433699,
+            0.5291412977973912,
+            0.09805933924313663
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.40523595648085464,
+          "absolute_score": 0.40523595648085464,
+          "quarter_scores": [
+            0.46758797368517746,
+            0.3687547197303433,
+            0.5291513530404974,
+            0.09842272687071857
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.2556278804606518,
+          "absolute_score": 0.2556278804606518,
+          "quarter_scores": [
+            0.35829859073878706,
+            0.28348950097706865,
+            0.30197756165940065,
+            0.040581719937974645
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "BACKGROUND_unrelated107dc991_minus11",
+      "query": "/run/user/1000/d1-source-audio1400/BACKGROUND_unrelated107dc991_minus11.wav",
+      "sha256": "1e0fea6eb12fc1ccbfe8cac70b3c89de60152c919b963118b4a99d9cfc9d7514",
+      "injected_positive": false,
+      "expected": {
+        "reference": null,
+        "playback_rate": null
+      },
+      "positive_detected": false,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.3925280526184398,
+          "absolute_score": 0.3925280526184398,
+          "quarter_scores": [
+            0.4842504661948688,
+            0.36526498126222395,
+            0.4816200652973725,
+            0.08275581123782004
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.3920522355844781,
+          "absolute_score": 0.3920522355844781,
+          "quarter_scores": [
+            0.4840886958781756,
+            0.3662666714526284,
+            0.4815301497335118,
+            0.08277647216759891
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.25490420334501357,
+          "absolute_score": 0.25490420334501357,
+          "quarter_scores": [
+            0.4017388706935001,
+            0.29375453861086837,
+            0.28714545156557775,
+            0.03658253967981081
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.05945124927348462,
+          "absolute_score": 0.05945124927348462,
+          "quarter_scores": [
+            0.031746086586244,
+            0.18069728260927706,
+            0.09870227393175403,
+            0.0034360782923013684
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.058550111757441535,
+          "absolute_score": 0.058550111757441535,
+          "quarter_scores": [
+            0.029512060765727627,
+            0.18081911846314347,
+            0.09885045545798991,
+            0.003503198767673941
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 5.2861666666666665,
+          "correlation": 0.03899554228699664,
+          "absolute_score": 0.03899554228699664,
+          "quarter_scores": [
+            0.021135854729574573,
+            0.10339639317727473,
+            0.0380412617952022,
+            0.0056513310346179586
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 3.8385833333333332,
+          "correlation": 0.03795918551112259,
+          "absolute_score": 0.03795918551112259,
+          "quarter_scores": [
+            0.02737657914486353,
+            0.12781406404087184,
+            0.05057110595759892,
+            -0.001110305500717457
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 5.2861666666666665,
+          "correlation": 0.03782293973604113,
+          "absolute_score": 0.03782293973604113,
+          "quarter_scores": [
+            0.01921970685482229,
+            0.10321389923605942,
+            0.037967963135444205,
+            0.005391605903285373
+          ],
+          "passes_rule": false
+        }
+      ],
+      "passing": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 2.5045,
+          "correlation": 0.3925280526184398,
+          "absolute_score": 0.3925280526184398,
+          "quarter_scores": [
+            0.4842504661948688,
+            0.36526498126222395,
+            0.4816200652973725,
+            0.08275581123782004
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 2.5045,
+          "correlation": 0.3920522355844781,
+          "absolute_score": 0.3920522355844781,
+          "quarter_scores": [
+            0.4840886958781756,
+            0.3662666714526284,
+            0.4815301497335118,
+            0.08277647216759891
+          ],
+          "passes_rule": true
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.5045,
+          "correlation": 0.25490420334501357,
+          "absolute_score": 0.25490420334501357,
+          "quarter_scores": [
+            0.4017388706935001,
+            0.29375453861086837,
+            0.28714545156557775,
+            0.03658253967981081
+          ],
+          "passes_rule": true
+        }
+      ]
+    },
+    {
+      "name": "NEGATIVE_time_shuffled_actual1383",
+      "query": "/run/user/1000/d1-source-audio1400/NEGATIVE_time_shuffled_actual1383.wav",
+      "sha256": "289ec63c0d7d76ef81fa59ba94413313581d6da7f451616b97eb2a4ee1932dea",
+      "injected_positive": false,
+      "expected": {
+        "reference": null,
+        "playback_rate": null
+      },
+      "positive_detected": false,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 6.0045,
+          "correlation": 0.09313081741278394,
+          "absolute_score": 0.09313081741278394,
+          "quarter_scores": [
+            0.2002804869049132,
+            -0.005274918035758419,
+            -0.009113308635589613,
+            0.001838272057843763
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 6.0045,
+          "correlation": 0.09082018063585347,
+          "absolute_score": 0.09082018063585347,
+          "quarter_scores": [
+            0.196054711709721,
+            -0.004562672288254712,
+            -0.009801477686227366,
+            0.0017220558283096363
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 6.0045,
+          "correlation": 0.05474687569355492,
+          "absolute_score": 0.05474687569355492,
+          "quarter_scores": [
+            0.14109977444534633,
+            -0.006832368917292345,
+            -0.01194064794500764,
+            0.002516672950857416
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 3.5045,
+          "correlation": 0.026678593814325722,
+          "absolute_score": 0.026678593814325722,
+          "quarter_scores": [
+            0.0007736416094385784,
+            0.13896617601700806,
+            0.004525600510423905,
+            -0.0007156159401002961
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 3.5045,
+          "correlation": 0.02598389377470456,
+          "absolute_score": 0.02598389377470456,
+          "quarter_scores": [
+            2.7619466442949302e-05,
+            0.13601761807749077,
+            0.0042090669700657925,
+            -0.0006439760444800716
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 3.5045,
+          "correlation": 0.02097451419605719,
+          "absolute_score": 0.02097451419605719,
+          "quarter_scores": [
+            0.002473718567406255,
+            0.10652314615759115,
+            0.006670059449075849,
+            -0.0009531431058437482
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 5.3220833333333335,
+          "correlation": 0.017856795163093873,
+          "absolute_score": 0.017856795163093873,
+          "quarter_scores": [
+            0.029859293357687746,
+            0.008014408559197444,
+            0.011990144534042898,
+            -0.0037715375146333717
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.005,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 6.511166666666667,
+          "correlation": 0.017346998909943265,
+          "absolute_score": 0.017346998909943265,
+          "quarter_scores": [
+            0.023909331593293344,
+            0.012823124630167928,
+            0.02323333734226894,
+            -0.0008068660503431377
+          ],
+          "passes_rule": false
+        }
+      ],
+      "passing": []
+    },
+    {
+      "name": "NEGATIVE_unrelated_only107dc991",
+      "query": "/run/user/1000/d1-source-audio1400/NEGATIVE_unrelated_only107dc991.wav",
+      "sha256": "fc300fc3d23c9cde7f80f8885ea6259054a7c59de1709ad983b152f1ab57fe1d",
+      "injected_positive": false,
+      "expected": {
+        "reference": null,
+        "playback_rate": null
+      },
+      "positive_detected": false,
+      "top": [
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 7.685083333333333,
+          "correlation": -0.009254726588642744,
+          "absolute_score": 0.009254726588642744,
+          "quarter_scores": [
+            0.010574116284991126,
+            0.015355240161174889,
+            -0.0007069822811079665,
+            -0.0072210211262872335
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 7.685083333333333,
+          "correlation": -0.009112130942960244,
+          "absolute_score": 0.009112130942960244,
+          "quarter_scores": [
+            0.010012469893017512,
+            0.015642271731100284,
+            -0.0008705192017773876,
+            -0.006806630798071928
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 7.685083333333333,
+          "correlation": -0.00850718831807207,
+          "absolute_score": 0.00850718831807207,
+          "quarter_scores": [
+            0.010772670272466412,
+            0.011603684319092995,
+            0.0025462402850972695,
+            -0.0025750466722881077
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 8.4755,
+          "correlation": 0.008298845994086656,
+          "absolute_score": 0.008298845994086656,
+          "quarter_scores": [
+            0.013478302366797678,
+            0.005317806650265244,
+            0.004202684000515537,
+            -0.002357466713846069
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.005,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 7.384083333333334,
+          "correlation": 0.008259929319813479,
+          "absolute_score": 0.008259929319813479,
+          "quarter_scores": [
+            0.007965768907549855,
+            0.01557802830637882,
+            0.0009405134279251318,
+            0.0009334846975852301
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "576847367",
+          "playback_rate": 1.005,
+          "query_channel": 0,
+          "reference_channel": 1,
+          "offset_seconds": 7.335,
+          "correlation": -0.008239522111854717,
+          "absolute_score": 0.008239522111854717,
+          "quarter_scores": [
+            0.008834826906257504,
+            0.01415042616791904,
+            0.0018040993633009282,
+            -0.000449097612847928
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 8.56925,
+          "correlation": 0.008169184488909308,
+          "absolute_score": 0.008169184488909308,
+          "quarter_scores": [
+            0.012941353144331908,
+            0.005626082227702064,
+            0.0032368762392908394,
+            -0.0011771944466023808
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.005,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 1.2371666666666667,
+          "correlation": -0.008058144222985269,
+          "absolute_score": 0.008058144222985269,
+          "quarter_scores": [
+            0.013399225744496987,
+            0.012080308369506168,
+            0.007773759680179769,
+            0.002670747707077115
+          ],
+          "passes_rule": false
+        }
+      ],
+      "passing": []
+    },
+    {
+      "name": "NEGATIVE_shuffled877_into_shuffled_actual",
+      "query": "/run/user/1000/d1-source-audio1400/NEGATIVE_shuffled877_into_shuffled_actual.wav",
+      "sha256": "91cdd4fd5cf8fdc7d310d21e5454ae04fa75e3a52c13602835d713bc9003dea8",
+      "injected_positive": false,
+      "expected": {
+        "reference": null,
+        "playback_rate": null
+      },
+      "positive_detected": false,
+      "top": [
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 6.0045,
+          "correlation": 0.08940423551856864,
+          "absolute_score": 0.08940423551856864,
+          "quarter_scores": [
+            0.18433894119409575,
+            -0.006962311439762553,
+            -0.008939158292627654,
+            0.0018346595664345785
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 6.0045,
+          "correlation": 0.08715289417944629,
+          "absolute_score": 0.08715289417944629,
+          "quarter_scores": [
+            0.18045800661230563,
+            -0.006448312132785725,
+            -0.009588441339130784,
+            0.0017168877734642996
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 3.25,
+          "correlation": 0.07299409792841037,
+          "absolute_score": 0.07299409792841037,
+          "quarter_scores": [
+            0.13614930654753934,
+            0.008423081734757157,
+            -0.00195570710415489,
+            -0.005462911104879695
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 3.25,
+          "correlation": 0.06966146720243736,
+          "absolute_score": 0.06966146720243736,
+          "quarter_scores": [
+            0.12130890714508875,
+            0.007080067283224481,
+            0.0015055786680543937,
+            -0.0009760114616456504
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 0.75,
+          "correlation": 0.0666301374974415,
+          "absolute_score": 0.0666301374974415,
+          "quarter_scores": [
+            0.13508409177007147,
+            -0.002113532122268834,
+            0.006198358846285119,
+            -0.005051437832104625
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 3.25,
+          "correlation": 0.06465787234978104,
+          "absolute_score": 0.06465787234978104,
+          "quarter_scores": [
+            0.13693050031737866,
+            0.009172352100204308,
+            -0.004513230702875574,
+            -0.007612372109599022
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 1,
+          "offset_seconds": 0.75,
+          "correlation": 0.06396296817382056,
+          "absolute_score": 0.06396296817382056,
+          "quarter_scores": [
+            0.14081137039547492,
+            0.0006581475313349926,
+            0.005798284879608425,
+            -0.005200924230812519
+          ],
+          "passes_rule": false
+        },
+        {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 3.75,
+          "correlation": 0.06181186750852877,
+          "absolute_score": 0.06181186750852877,
+          "quarter_scores": [
+            0.11313269557539665,
+            0.0012887962560556691,
+            0.0001518562671143581,
+            0.001125136441501814
+          ],
+          "passes_rule": false
+        }
+      ],
+      "passing": []
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/run/user/1000/d1-source-audio1388/natural1388.wav",
+      "sha256": "5acbb8f5feeba696979586ba966cfdec43b400adc31baff23d154ca589863e1c"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/source225-789/reference-audio/576847367.wav",
+      "sha256": "ed73e2cf0600678d0c266a2740ac6217b5dba6e6effb563c93b098df78d7e678"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/source225-789/reference-audio/877433003.wav",
+      "sha256": "4cd15567f6a920980c1ea1872700c1e7b84c3bbbc62a7bc5835e7f218da378a7"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/source225-789/reference-audio/885424416.wav",
+      "sha256": "03fbb55f2e227c0b5395ba5dc4253d6f5e5d681a73c02306dba35a4cf5c24d25"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dark-within/audio/wav/276679057.wav",
+      "sha256": "e4d949224865b60e641cae38e6250bac670b8d3df878153dc1f91b6846a651cc"
+    }
+  ],
+  "limits": [
+    "Synthetic controls are explicitly derived mixtures, not observations of game gain or occurrence.",
+    "Fixed thresholds/quarter checks are an empirical rule, not calibrated statistical significance or independent tests.",
+    "Rate tolerance is a synthetic sensitivity test, not evidence that actual playback changed rate.",
+    "Waveform/approximatelylinear filtering assumptions remain; spatial DSP, pitch, nonlinear mixing and differing media may defeat identification.",
+    "An actual match would be occurrence association only. Zero or inconclusive match never proves silence, absence, Source effect or no effect."
+  ]
+}

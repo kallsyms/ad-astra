@@ -1,0 +1,29 @@
+{
+  "status": "exact-current declaration/decoder and lease-guard execution passed",
+  "files": {
+    "v2/internal/bap/global_activity_state.go": {
+      "frozen019_sha256": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+      "current_sha256": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+      "same": true
+    },
+    "v2/internal/bap/service_select_request.go": {
+      "frozen019_sha256": "fabb6d7011040f55529835f02209f7d22092f15ddfdc01529ff217a85fee05bf",
+      "current_sha256": "fabb6d7011040f55529835f02209f7d22092f15ddfdc01529ff217a85fee05bf",
+      "same": true
+    },
+    "v2/internal/bap/activity_service_lease.go": {
+      "frozen019_sha256": "36f51bf90fe5e2ce9dc3576cf7ff133a7b5b3d434792d2ea9e4b119fe5d63cfd",
+      "current_sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159",
+      "same": false
+    }
+  },
+  "no_source_mutations": true,
+  "current_guard_execution": "test-current044.log and actual-current-descriptor044.json; current activity_service_lease.go overlaid unchanged",
+  "frozen_difference": "Only the captured private019 lease adapter call differs. The ordinary current guard was executed separately; the old serving binary/source pins are preserved.",
+  "frozen_private_adapter": {
+    "file": "v2/internal/bap/environment_hero_return_entry.go",
+    "sha256": "d6f72731a321bf2d00745dd820caf3e4d06096559b27ec41e8abbd7d0d8f4363",
+    "line": 186,
+    "relevant_branch": "Returns original unchanged unless selected activity is Hero Return and original ResolvedIndex is1. The retained Dread descriptor272 and mismatch273 take this unchanged branch."
+  }
+}

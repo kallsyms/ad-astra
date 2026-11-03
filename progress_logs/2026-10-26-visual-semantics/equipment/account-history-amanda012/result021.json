@@ -1,0 +1,254 @@
+{
+  "id": "equipment-account-history-amanda012",
+  "status": "complete_for_root_review",
+  "case_id": "equipment::sym_8bd3408193c8cfb7c85391dc",
+  "source_id": "sym_8bd3408193c8cfb7c85391dc",
+  "owner_pointer": "equipment/inventory.json#/declarations/138",
+  "name": "bap.AccountInvestmentState.History",
+  "proposed_grade": "C",
+  "supported_scope": "Owned account808018c7 root10 source705/runtime1167 raw1/3/1 controls whether the Jolly Holliday acquisition offer appears on the first ordinary Amanda/Shipwright opening, with the real remaining prerequisites held.",
+  "observed_sequence": [
+    {
+      "phase": "A",
+      "raw705": 1,
+      "native_decoded": 0,
+      "first_offer": "Make the Vanguard Smile",
+      "after_NotNow": "normal Shipwright stock; no Jolly offer in this sequence"
+    },
+    {
+      "phase": "B",
+      "raw705": 3,
+      "native_decoded": 2,
+      "first_offer": "Jolly Holliday",
+      "no_acceptance": true
+    },
+    {
+      "phase": "A2",
+      "raw705": 1,
+      "native_decoded": 0,
+      "first_offer": "Make the Vanguard Smile",
+      "after_NotNow": "normal Shipwright stock; no Jolly offer in this sequence"
+    }
+  ],
+  "isolation": {
+    "method": "Three fresh matched native lifetimes, same pure006 binary, row4 profile clones, private serial warm cache clone, prepared stopped DBs.",
+    "prepared_58_tables": "A=A2 byte-identical; A/B only account_history changes.",
+    "actual_account_bodies": "All three complete9558B children decoded; A=A2 and A/B sole bit70113=root10[705], all2559 companions and other account fields identical.",
+    "actual_selected_bodies": "All three complete12901B selected children byte-identical; includes all progression/history/native-values inputs.",
+    "cold_initial_selection": "SelectedCharacter0 in complete account; later ordinary01f8/selflookup binds exact target keys.",
+    "target_account_key": "400000001abad13f",
+    "target_character_key": "2000000021f35ec8"
+  },
+  "native_recipient": {
+    "vendor": 22,
+    "event": 15,
+    "package": "80a633c9",
+    "quest": "Jolly Holliday",
+    "quest_hash": 868815953,
+    "start_kind": "9844",
+    "expression_pairs_fingerprint": "fdbe7bd2ede35cc8feeef83fdb9bc934ea2061dff87cc75586041ee8fa953a21",
+    "mapping": "2352 active mappings, source705\u2192runtime1167; distinct fixed storage/wirecapacity2560"
+  },
+  "disclosed_setup": [
+    "Original closed007 donor preserved. Private target display name aligned to released row4 profile before measured clones; no credentials exported.",
+    "Existing typed initializer adds missing Crucible progression18 with6000 total/0daily/0weekly, representing rank3; existing level progression5 XP348500/2500/2500 stays level40. Synthetic access, not earned reputation.",
+    "Held source57=-1/source65=0 and false character history1570 via typed APIs.",
+    "Already-owned RetrieveYourShip38747 completed offline through existing exact22/1/0/68 policy before baseline freeze; existing ship reward/receipt/native source32=-1 retained. Not an earned intro or live turn-in claim."
+  ],
+  "ordinary_runtime": "Normal title/email/character/Orbit/Tower. Existing measured Plaza24\u2192Hangar16 floor and ordinary boundary input, then guarded owned-player relocation to measured Amanda interaction floor; normal Square Approach. No palette/equipment/quest acceptance or history mutation in live client.",
+  "source_bridge": {
+    "serving_binary": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/bounty-rank006/bin/server006",
+    "binary_sha256": "a2368af0c9b5839ccb623a119e41ce1b21f0bec82b938036497f4a67d92e2130",
+    "source_base": "epyc2:/tmp/d1-member-unknown20-name001/plain006",
+    "current_field_dependencies_byte_equal_to_served": [
+      {
+        "path": "v2/internal/bap/resource_state.go",
+        "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+        "served_source_byte_equal": true
+      },
+      {
+        "path": "v2/internal/bap/account_history.go",
+        "sha256": "ac0120d51fa6a2c9043bb4edaba331dd43a1d4e2a3b5ad33e5704030e8e16671",
+        "served_source_byte_equal": true
+      },
+      {
+        "path": "v2/internal/db/account_history.go",
+        "sha256": "987f5ac6635952fec5848a07665c4fd3e517a05c54df622f1011b99bc3da7321",
+        "served_source_byte_equal": true
+      },
+      {
+        "path": "v2/internal/db/account_enum_state.go",
+        "sha256": "ea966892b159324585c22e76db36dfb5d8d1be3065396894c836d3380d56391a",
+        "served_source_byte_equal": true
+      },
+      {
+        "path": "v2/internal/db/quest_vendor_actions.go",
+        "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+        "served_source_byte_equal": true
+      },
+      {
+        "path": "v2/internal/db/quest_eligibility.go",
+        "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5",
+        "served_source_byte_equal": true
+      },
+      {
+        "path": "v2/internal/investment/quest_native_sources.json",
+        "sha256": "b0fda2e8bc988eda728fe95d8e0c2b7ebc28af3a4e2ce1331d1a4e3a9d28902e",
+        "served_source_byte_equal": true
+      },
+      {
+        "path": "v2/internal/investment/quest_progression_policies.json",
+        "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+        "served_source_byte_equal": true
+      }
+    ],
+    "whole_current_server_validation_claimed": false
+  },
+  "proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/native-source001.json",
+      "bytes": 3201,
+      "sha256": "57c5e2ddb626b5e9df0e703cf7b112cca6b1cdfeac0243d2d72f39a317edf0d9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/installed-recipient020.json",
+      "bytes": 2075,
+      "sha256": "0d94a3738f2ef81d1a10935784d39a19992a1b4d13c2d27e963609de4827f97e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/producer001.json",
+      "bytes": 218748,
+      "sha256": "3a1748f14051700c7b4e75fb509bae96c3c3a31fe3cc107b82a8f9a3c480b8ce"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/offline-wire001.json",
+      "bytes": 1530,
+      "sha256": "210cc7d1b7b6a8adb2479ba9fbc4271bea12c291e68da1c51a370b9bcc55ec17"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/native-proof019.json",
+      "bytes": 5552,
+      "sha256": "7e4a3e18dbe5beb4763443e3772219b6b874f4b9aa289c7bdd5fb022f4b8c1c7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/actual-records-and-closure018.json",
+      "bytes": 137874,
+      "sha256": "d2120c1c7da1764d5ae05003035f967857a73f32280d13d61aabaa34374ae8b8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/decode_actual019.py",
+      "bytes": 5833,
+      "sha256": "ae4fa10241f36d9028e4a15649cc20617b928083513275c5c324d1ccda8e36eb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/originals020.json",
+      "bytes": 3030,
+      "sha256": "5440018a51b91bdd35df38659534f9774fe9015ef0eb8930d9ac9385eeb5725d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/offline-readiness001.json",
+      "bytes": 6080,
+      "sha256": "62dab037775397455de160110b70859a2ba6f23841f76279ac0e0f9047f33c1d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/focused001.log",
+      "bytes": 160,
+      "sha256": "4c1eb1fabd88b2448cf4a3b9cb11fea18e7bb835dc0587f4250c87b56a40a817"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/fixture_witness001_test.go.txt",
+      "bytes": 5871,
+      "sha256": "3866dc392be349b2d630d157b69e20937d17ab63e6f397eb3197fe9dc02f57bb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/source-stage001.json",
+      "bytes": 609,
+      "sha256": "b26cb1e85b19377f1ec2edf2dcd286be6cd023dc4155d3adaafa75e7568453c0"
+    }
+  ],
+  "originals": [
+    {
+      "phase": "A",
+      "meaning": "first unrelated Make the Vanguard Smile offer",
+      "original_host": "a7950x",
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/equipment/account-history-amanda012/A/shots/vendor-A036.png",
+      "canonical_host": "a3950x",
+      "canonical_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/account-history-amanda012/originals/vendor-A036.png",
+      "bytes": 468164,
+      "sha256": "85df25da0ec37733cda430c59edf58e49f12b701617339563a9516f5c719295e",
+      "unmodified": true,
+      "NAS_reread_verified": true
+    },
+    {
+      "phase": "A",
+      "meaning": "ordinary stock after Not Now",
+      "original_host": "a7950x",
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/equipment/account-history-amanda012/A/shots/vendor-A037.png",
+      "canonical_host": "a3950x",
+      "canonical_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/account-history-amanda012/originals/vendor-A037.png",
+      "bytes": 500131,
+      "sha256": "e27dc81644010fa655b5dfa24923ffdc9674c23bbbede76923b28838301aafe0",
+      "unmodified": true,
+      "NAS_reread_verified": true
+    },
+    {
+      "phase": "B",
+      "meaning": "Jolly Holliday first offer",
+      "original_host": "a7950x",
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/equipment/account-history-amanda012/B/shots/vendor-B016.png",
+      "canonical_host": "a3950x",
+      "canonical_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/account-history-amanda012/originals/vendor-B016.png",
+      "bytes": 449826,
+      "sha256": "6dc89572b16f6fc20fa10b300044cd1dad184bbb24bd3d236cea90901602be30",
+      "unmodified": true,
+      "NAS_reread_verified": true
+    },
+    {
+      "phase": "A2",
+      "meaning": "restored first unrelated Make the Vanguard Smile offer",
+      "original_host": "a7950x",
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/equipment/account-history-amanda012/A2/shots/vendor-A2015.png",
+      "canonical_host": "a3950x",
+      "canonical_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/account-history-amanda012/originals/vendor-A2015.png",
+      "bytes": 468733,
+      "sha256": "21ad68c724a29b606a0ad587b09d2d85d566612ece3cd17ec988f5dd5b744a9a",
+      "unmodified": true,
+      "NAS_reread_verified": true
+    },
+    {
+      "phase": "A2",
+      "meaning": "restored ordinary stock after Not Now",
+      "original_host": "a7950x",
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/equipment/account-history-amanda012/A2/shots/vendor-A2016.png",
+      "canonical_host": "a3950x",
+      "canonical_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/account-history-amanda012/originals/vendor-A2016.png",
+      "bytes": 504637,
+      "sha256": "ebb9de7be9ce07ba2974c033f92136abce9a08b608fe234a13b0b2ef80f8633a",
+      "unmodified": true,
+      "NAS_reread_verified": true
+    }
+  ],
+  "closure": {
+    "all_three_native_processes_standard_stopped": true,
+    "all_six_containers_PID0": true,
+    "no_0388_claim_requests": true,
+    "no_Jolly_item_acquired": true,
+    "host_Left_Return_released": true,
+    "no_assists_helpers_controllers_or_Go_job": true,
+    "254_row4_GPU_released": true,
+    "source_profiles_original_DBs_and_foreign234_cache_untouched": true
+  },
+  "preserved_diagnostics": [
+    "A warning-window BadWindow interrupted Return key-up: XQueryKeymap confirmed Return held, then exact global release restored normal Character/Orbit input on the same native. B/A2 warning dismissal released keys in finally.",
+    "A selection flow first refused absent --full-screen, then failed its cursor gate; subsequent bounded actual-screen input reached visible Log In. No guard bypass or restart.",
+    "The generic route wrapper could not SSH localhost before any write; direct standard guarded actor commands reused the same measured route. World rendering artifacts and Level Up footer remain separate from this field result."
+  ],
+  "limits": [
+    "This is one source705/runtime1167 availability gate and one native Amanda offer context, not all account-history entries, enum values, quests or vendor order semantics.",
+    "Three matched lifetimes, not an in-place ABA.",
+    "No license/purchase/earned progression/acceptance/completion/world reward claim. No underlying predicate leaf, capacity constant or sibling case promotion.",
+    "A/A2 show the other first offer then stock after Not Now; no universal absence assertion across every vendor interaction or hidden page.",
+    "Tutorial footer obscures action-button text; no button-legibility assertion. World-rendering defects are not a rendering pass.",
+    "No direct account-memory/cache snapshot was performed or needed; actual complete wire records and native UI provide the association."
+  ]
+}

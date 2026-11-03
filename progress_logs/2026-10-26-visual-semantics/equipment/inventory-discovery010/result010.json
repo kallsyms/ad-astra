@@ -1,0 +1,78 @@
+{
+  "id": "inventory-discovery010-production-fix",
+  "status": "verified-scoped-runtime",
+  "problem": "Ordinary first weapon was equipped and usable but Primary remained locked in009. Delivery failed to complete discovery and API inventory deltas omitted history; stale mission receipt profile also needed a current-profile merge.",
+  "before": "../power-origin001/result009.json",
+  "changes": "Shared qualified acquisition/delivery discovery transaction plus sparse positive history publication; authored/import baseline, pending rewards, vault-only and Postmaster ownership do not discover carried equipment.",
+  "patch": "production010.patch",
+  "source_manifest": "current-production-manifest011.json",
+  "source_after": "source-after011.json",
+  "focused_tests": {
+    "receipt": "execution011.json",
+    "top_level": 23,
+    "including_subtests": 51,
+    "result": "pass",
+    "initial_compile_failure_retained": "execution010.json"
+  },
+  "build": "server-build010.json",
+  "runtime": {
+    "host": "a3950x",
+    "subject_namespace": 252,
+    "rpcn_row": 1,
+    "client_container": "1971b641bfa94a3a562105233aa39086c467c3bec481cdda512c51d82d5040cf",
+    "native_pid": 15462,
+    "native_startticks": 502552689,
+    "server_container": "c6d73d717ea972deae8c322642b786fc585a326c8391f6019bbbe5bf9712711d",
+    "server_binary_sha256": "1c8ecf37a16dd3635084d5f75543dec86d9bc5d51bb96f8afd20a50c3921b4f0",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/inventory-discovery010/runtime010",
+    "fixture": "Fresh guardian-intro seed once,13items/noPrimary; only private account display_name aligned before first client connection. No discovery override or native history write.",
+    "route": {
+      "path": "tools/input_examples/routes/guardian_first_weapon.json",
+      "hops": 24,
+      "status": "route_passed",
+      "elapsed_seconds": 357.5244517326355,
+      "assistance": "Guarded measured travel hops with ordinary movement/physical pickup and R1 fire; no health/enemy/completion writes."
+    }
+  },
+  "wire": {
+    "pickup_frame": 1309,
+    "publication_frame": 1311,
+    "native_proof": "native-proof010.json",
+    "native_proof_sha256": "e690f8bd56ba9c4b463651a98f88b50f1d7ff1701ee1f26808fc3764207ff5d0",
+    "sparse_history": {
+      "615": 3
+    },
+    "shader609": "Absent from pickup delta; stored false1 remains.",
+    "native_item_levels": [
+      1,
+      1,
+      0
+    ],
+    "stored_power": 5,
+    "complete_identity_normalized_body_matches_retail": true
+  },
+  "visual": {
+    "unlocked_primary": "206-discovery010-primary-hover.png",
+    "tooltip": [
+      "KHVOSTOV7G-02",
+      "RequiresLevel1",
+      "5ATTACK",
+      "Magazine25"
+    ],
+    "ammo": "Route originals25before/24after actualR1",
+    "original_manifest": "selected-originals010.json"
+  },
+  "preservation": {
+    "008_original_fixture": "Preserved unchanged from its closed baseline",
+    "009_negative_fixture": "Closed DB backup retained; separate source/lifetime",
+    "010_current": "Healthy owned native retained; ordinary return to Orbit follows separately"
+  },
+  "limits": [
+    "SQLite focused tests; PostgreSQL service not run",
+    "No full CI or push claim",
+    "No whole-mission completion",
+    "Tooltip is this captured recipe context, not an isolated storedPower-to-Attack formula",
+    "No claim for arbitrary item creation defaults or earned reward beyond ordinary first pickup",
+    "Original intro cursor refusal and deliberate controller handoff retained; no failed native guard bypass"
+  ]
+}

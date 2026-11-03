@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Prepare one stopped owned baseline copy; never start a process on failure."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+
+payload = json.loads(Path(sys.argv[1]).read_text())
+leg = sys.argv[2]
+seconds = {'A1': 3, 'B7': 7, 'A2': 3}[leg]
+label = 'personal-respawn-cold012-' + leg
+case_id = 'ENV-NORMAL-RESPAWN-COLD012-' + leg
+base = Path('/home/nickgregory/d1-visual-semantics-20261026/environment')
+root = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001') / label
+source = base / 'server/p08-sequence-001.closed.sqlite'
+target = base / ('server/server-' + label + '.sqlite')
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+assert not root.exists() and not target.exists(), 'fresh namespace required'
+state = json.loads(subprocess.check_output(['docker', 'inspect', 'd1-visual-semantics-environment-20261026-server', '--format', '{{json .State}}'], text=True))
+assert not state['Running'], 'owned server must be stopped'
+status = json.loads(subprocess.check_output(['docker', 'exec', '-e', 'XDG_CONFIG_HOME=/run/client', 'd1-visual-semantics-environment-20261026-client', 'python3', '/run/tools/rpcs3ctl.py', 'status'], text=True))
+assert not status['processes'] and status['tracked_pid'] is None, 'owned native game must be stopped'
+expected = {
+ 'start-server.sh': 'a9ea1686e5b596c39cb818e90cb8ba1d31e22e82cbb0082bf13003dff3d7c10c',
+ 'start-game.sh': '7c2f62d8a4a19aba0fea09bdd7b229041a02c339578575b1592920218d44f9cc',
+ 'bin/d1-v2-server': 'dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f',
+ 'client/rpcs3/config.yml': 'a2619d4a7d1ef095c972aed2da553934beb7e3c4aa962a13d90b790f52325dcc',
+ 'client/rpcs3/rpcn.yml': 'd3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51'}
+for relative, digest in expected.items():
+    assert sha(base / relative) == digest, relative
+assert sha(source) == '0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d'
+wal = Path(str(source) + '-wal')
+assert not wal.exists() or wal.stat().st_size == 0, 'nonempty WAL requires a consistent backup'
+for name in ('environment-probe-request.json', 'environment-world-time.json', 'environment-personal-respawn-initial.json', 'environment-cold-clock.json'):
+    assert not (base / 'server' / name).exists(), 'old private request present'
+server = (base / 'start-server.sh').read_text()
+selected = server.replace('spawn-group-a2', label).replace('server-environment-spawn-a2.sqlite', 'server-' + label + '.sqlite')
+assert selected.count('/run/bin/d1-v2-server serve') == 1
+selected = selected.replace('/run/bin/d1-v2-server serve', '/run/bin/d1-v2-server-environment-personal-respawn012 serve')
+build_path = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012-002/receipt.json')
+build = json.loads(build_path.read_text())
+assert build['status'] == 'PASS'
+assert sha(base / 'bin/d1-v2-server-environment-personal-respawn012') == build['binary_sha256']
+game = (base / 'start-game.sh').read_text()
+private_game = game.replace('/run/evidence/spawn-group-a2/', '/run/evidence/' + label + '/')
+assert selected != server and 'spawn-group-a2' not in selected and private_game != game
+private_path = base / ('start-game-' + label + '.sh')
+assert not private_path.exists(), 'fresh private launcher required'
+for name, item in payload.items():
+    assert hashlib.sha256(item['text'].encode()).hexdigest() == item['sha256'], name
+root.mkdir(mode=0o777)
+root.chmod(0o777)
+for folder in ('setup', 'client', 'server', 'native'):
+    (root / folder).mkdir(mode=0o777)
+    (root / folder).chmod(0o777)
+shutil.copyfile(source, target)
+target.chmod(0o666)
+assert sha(target) == sha(source)
+db = sqlite3.connect(f'file:{target}?mode=ro&immutable=1', uri=True)
+assert db.execute('pragma integrity_check').fetchone()[0] == 'ok'
+assert not db.execute('pragma foreign_key_check').fetchall()
+characters = db.execute('select id,account_id,runtime_key_hex,level from characters').fetchall()
+db.close()
+assert characters == [('titan-light8', 'local-account', '200000000ef35ec8', 2)]
+for name, item in payload.items():
+    text = item['text'].replace('personal-respawn-cold012-LEG', label)
+    (root / 'setup' / name).write_text(text)
+(root / 'setup/start-server.sh.original').write_text(server)
+(root / 'setup/start-game.sh.original').write_text(game)
+(root / 'setup/start-server.selected.sh').write_text(selected)
+private_path.write_text(private_game)
+(base / 'start-server.sh').write_text(selected)
+receipt = dict(status='fresh stopped clone prepared; no launch', root=str(root), source=str(source), source_sha256=sha(source), db=str(target), db_sha256=sha(target), characters=characters, integrity='ok', foreign_keys=[], preserved_original_hashes=expected, selected_server_sha256=sha(base/'start-server.sh'), private_game_sha256=sha(private_path), inputs=status, experimental_writes=0)
+now = int(time.time())
+control = dict(case_id=case_id, seconds=seconds, min_original_time=now-30, max_original_time=now+1170)
+control_path = base / 'server/environment-personal-respawn-initial.json'
+with control_path.open('x') as output:
+    json.dump(control, output, indent=2)
+    output.write('\n')
+(root / 'setup/initial-control.json').write_bytes(control_path.read_bytes())
+receipt.update(case_id=case_id, seconds=seconds, initial_control=control, initial_control_sha256=sha(control_path), build_receipt_sha256=sha(build_path), binary_sha256=build['binary_sha256'])
+(root / 'setup/preparation.json').write_text(json.dumps(receipt, indent=2)+'\n')
+print(json.dumps(receipt))

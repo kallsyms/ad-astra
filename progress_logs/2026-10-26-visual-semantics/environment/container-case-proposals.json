@@ -1,0 +1,422 @@
+{
+  "version": 1,
+  "status": "root-source-reviewed; no visual result or automatic field exclusion",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "source_provenance": [
+    {
+      "file": "v2/internal/bap/global_activity_state.go",
+      "local_sha256": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+      "frozen_private_copy_sha256": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+      "matches_pinned_source": true
+    },
+    {
+      "file": "v2/internal/bap/activity_global_definition.go",
+      "local_sha256": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+      "frozen_private_copy_sha256": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+      "matches_pinned_source": true
+    },
+    {
+      "file": "v2/internal/bap/activity_global_variables.go",
+      "local_sha256": "224e23104b4fa9a73c84e678a9a05b061cd5868a18c73dc344f1e24ca3369087",
+      "frozen_private_copy_sha256": "224e23104b4fa9a73c84e678a9a05b061cd5868a18c73dc344f1e24ca3369087",
+      "matches_pinned_source": true
+    },
+    {
+      "file": "v2/internal/bap/installed_strikes.go",
+      "local_sha256": "94407fbf5ac2ac7dbff643f41b9470dbdd42b8d46d819da5002d195cf3932556",
+      "frozen_private_copy_sha256": "94407fbf5ac2ac7dbff643f41b9470dbdd42b8d46d819da5002d195cf3932556",
+      "matches_pinned_source": true
+    },
+    {
+      "file": "v2/internal/bap/activity_definitions.go",
+      "local_sha256": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f",
+      "frozen_private_copy_sha256": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f",
+      "matches_pinned_source": true
+    },
+    {
+      "file": "v2/internal/bap/bubble.go",
+      "local_sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "frozen_private_copy_sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "matches_pinned_source": true
+    },
+    {
+      "file": "v2/internal/bap/selected_account_core.go",
+      "local_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "frozen_private_copy_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "matches_pinned_source": true
+    }
+  ],
+  "scope_count": {
+    "proposal_groups": 7,
+    "named_field_occurrences": 21
+  },
+  "case_definitions": [
+    {
+      "case_definition": "environment::proposal.global_bubble_map",
+      "fields": [
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.BubbleCount",
+          "ast_id": "sym_bd18c2ff59bb18fbadf974d7",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 118
+        },
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.BubbleStates",
+          "ast_id": "sym_fd6b05735b34e5bc42eae2a7",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 119
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityGlobalDefinition.BubbleCount",
+          "ast_id": "sym_e0dd08852b0441ae1132d9db",
+          "source": "v2/internal/bap/activity_global_definition.go",
+          "line": 23
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityGlobalDefinition.DisabledBubbles",
+          "ast_id": "sym_6086ba6cd76821ba60db3d9b",
+          "source": "v2/internal/bap/activity_global_definition.go",
+          "line": 24
+        }
+      ],
+      "classification_proposal": "Resource-indexed selection map with admission and scene eligibility effects; keep an explicit structural case rather than treating each raw array element as a different named visual feature.",
+      "encoding": "Required biased s32 count0..64, followed by all64 required biased s8 selectors. Producer writes0 for declared bubbles and-1 elsewhere, then writes-1 for authored DisabledBubbles; wire does not truncate the array to count.",
+      "producer_consumer": [
+        "activity_global_definition.go:42-59 builds the complete map from the activity definition.",
+        "global_activity_state.go:137-148 validates count and serializes all64 entries; parser202-208 mirrors capacity.",
+        "selected_account_core.go:356,402 uses Definition.BubbleCount for sensor ownership independently of S01 map bytes.",
+        "notes/global-activity-state.md:104-144 records native001d8470 count equality against the resolved activity resource, selector-1 absent,0 first resource state and positive rejection, installing resource references; failure prevents later00335dac world notification.",
+        "notes/client-world-architecture-static-re.md:525-555 distinguishes the resulting per-bubble authority masks/domain bit from this selection array."
+      ],
+      "meaning_domains": [
+        {
+          "value": -1,
+          "meaning": "No selected state for this resource-defined bubble in the reviewed native path."
+        },
+        {
+          "value": 0,
+          "meaning": "Select its first state definition in the reviewed path."
+        },
+        {
+          "domain": "positive signed bytes",
+          "meaning": "Rejected by the reviewed path; these are not recovered visual enum variants."
+        },
+        {
+          "domain": "-128..-2",
+          "meaning": "Wire-representable but no meaning established here."
+        }
+      ],
+      "experiment_proposal": "Keep exact resource identity/count and admission lifetime. Select one package-qualified optional bubble with a known safe floor/visible scene, compare authored0 and-1 on separate cold admissions with matching seed/time/Current controls and exact native map entries, then restore. A count mismatch or invalid-selector rejection is a separate contract diagnostic, not a daylight/scene-label proof. Do not disable an occupied scene in the shared pair.",
+      "gap": "No isolated map intervention is qualified by prior Tower Current travel. Content bubble IDs remain distinct from selector meaning; no all-content-ID coverage claimed."
+    },
+    {
+      "case_definition": "environment::proposal.global_variable_map_container",
+      "fields": [
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.Variables",
+          "ast_id": "sym_f851d506df7f9d2b920f5035",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 124
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityGlobalDefinition.InitialVariables",
+          "ast_id": "sym_72474ef9366a6156efe396fb",
+          "source": "v2/internal/bap/activity_global_definition.go",
+          "line": 29
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariable.Key",
+          "ast_id": "sym_bcfefd9cc43ffdd71d00fc2f",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 38
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariable.Value",
+          "ast_id": "sym_b6a70200e620373eed72fcc2",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 39
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariableValue.Schema",
+          "ast_id": "sym_1d9b439dfcc0671bfb27ee5a",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 11
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariableValue.Boolean",
+          "ast_id": "sym_9b772710b4ce021e5c93e886",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 12
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariableValue.Real",
+          "ast_id": "sym_9ece03a97abc0b07cc9294d0",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 13
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariableValue.Integer",
+          "ast_id": "sym_61380f6b8e7f5720c5b2ce5d",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 14
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariableValue.Enum",
+          "ast_id": "sym_da055a855468b73d1282b1b1",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 15
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityVariableValue.Bytes",
+          "ast_id": "sym_6fdcfba0a4d2e691129a9df3",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 16
+        }
+      ],
+      "classification_proposal": "Typed assignment container and tagged-value representation. Join visual cases to each recovered named key/consumer instead of inventing a standalone feature called Variables or Boolean. Keep all fields listed and retain unresolved consumers.",
+      "encoding": "Required u6 list count<=50, then keyu32 and optional tagged value. A present value includes u32 schema plus bool1, binary32, biased s32, one of two biased2-bit enums[-1,0,1,2], or fixed16 biased s8 values. Variables nil and empty serialize the same zero count. A nil Value emits absent dynamic value and is distinct from Boolean=false. Schema is a type selector, not a visual parameter or map key.",
+      "producer_consumer": [
+        "activity_global_definition.go:60-64 composes primary stream authored InitialVariables and character-history exports; auxiliary stream receives no variables.",
+        "activity_global_variables.go:15-46 retains owned nullable inputs;64-130 samples the four history exports at admission; absence does not manufacture false.",
+        "installed_strikes.go:16-65 applies installed lists, replacing an existing hash in place, appending new hashes and copying value objects; the raw wire serializer itself does not deduplicate arbitrary input.",
+        "global_activity_state.go:37-101 selects scalar representation;153-159 emits map;214-219 decodes it.",
+        "notes/global-activity-state.md:148-279 records installed initializer/tag/hash evidence and exact recovered names.",
+        "notes/global-activity-state.md:497-540 records native001da7b0 replacement of the entire658-byte snapshot and initialized50-entry storage. It recovers no map-lookup/render consumer; that is an unresolved generic/script boundary, not proof of inert fields."
+      ],
+      "experiment_proposal": "One named key, one value, one eligible visible consumer per A/B/revert, with all other map entries, schemas, order, checksum and lifetime fixed. Retain exact whole native map plus selected value; full snapshot omission is not a sparse S05 retention assumption. Generic encoding fixtures can verify representation separately without counting as visual semantics.",
+      "gap": "No generic map container visual effect is independently qualified. Named timers, idle/first-play behavior and objective arrays remain separate candidates; native lookup/consumer lifetime must be established before a negative result is interpreted."
+    },
+    {
+      "case_definition": "environment::proposal.global_resource_checksum",
+      "fields": [
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.ResourceChecksum",
+          "ast_id": "sym_fa1105ba60a0ac7114adf52d",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 122
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityGlobalDefinition.PrimaryChecksum",
+          "ast_id": "sym_6183f73b0353999e619f74e0",
+          "source": "v2/internal/bap/activity_global_definition.go",
+          "line": 28
+        },
+        {
+          "semantic_id": "ENV.FIELD.ActivityGlobalDefinition.WorldChecksum",
+          "ast_id": "sym_7dc606b881419376785415be",
+          "source": "v2/internal/bap/activity_global_definition.go",
+          "line": 28
+        }
+      ],
+      "classification_proposal": "Authored activity-resource identity/integrity candidate, with primary/world stream producer aliases. Do not classify as an arbitrary visual tuning scalar or call its algorithm proven.",
+      "encoding": "Required u32 at native global+0x5c, immediately before tail+0x60; it is not SpawnHash at+0x58. Definition aliases have no separate wire field.",
+      "producer_consumer": [
+        "activity_global_definition.go:46 initializes PrimaryChecksum;64 selects WorldChecksum for auxiliary role.",
+        "global_activity_state.go:151,211 transports/parses it.",
+        "activity_definitions.go:138-145 Tower has equaldf967705 values;154-157 Reef has different14ad9cc0/462d39c3 lanes.",
+        "bubble.go:234 uses ActiveActivityIndex1 plus checksumdf967705 as a server Tower classifier; this is a serving context consumer, not native visual semantics.",
+        "notes/global-activity-state.md:1253-1261 distinguishes scenario ordinal72, SpawnHash811c9dc5 and Plains checksum3997675b, and explicitly rejects writing the FNV slice-name hash299009a8 into this field."
+      ],
+      "experiment_proposal": "First join a concrete native validation/load comparison to this exact field, retaining resolved resource/header identity and role. If qualified, compare matching versus intentionally mismatched checksum on a disposable cold admission, preserving error/status plus native loader state and restored baseline. A failure image alone does not prove checksum algorithm or resource meaning.",
+      "gap": "No native checksum comparison or algorithm was newly recovered in this review. Role-dependent identity is source-supported; independent visible field meaning is not."
+    },
+    {
+      "case_definition": "environment::proposal.global_valid",
+      "fields": [
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.Valid",
+          "ast_id": "sym_1f2371ad7d63565fab02c7ab",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 123
+        }
+      ],
+      "classification_proposal": "Named validity bit with native application semantics still unresolved; keep explicit pending rather than blanket nonvisual exclusion.",
+      "encoding": "Required1-bit bool, decoded native global+0x60. Producer always sets true.",
+      "producer_consumer": [
+        "activity_global_definition.go:46 sets true on constructed state.",
+        "global_activity_state.go:152,212 writes/reads exactly one bit.",
+        "notes/global-activity-state.md:30-38 records tail valid/padding and fixed native layout.",
+        "Native001da7b0 copies it as part of the whole snapshot; distinct core+0x50a8 marks snapshot availability and is not this Valid field."
+      ],
+      "experiment_proposal": "Recover its actual native predicate before selecting a stable cold/hot control. Then true/false/true must hold snapshot availability, owning core and content constant and measure the specific accepted/rejected consumer state plus visible consequence. Do not reinterpret unknown prefix flags or snapshot-availability state as this bit.",
+      "gap": "No qualified native reader or direct visible effect; not dynamically tested."
+    },
+    {
+      "case_definition": "environment::proposal.global_variable_state_hash",
+      "fields": [
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.VariableStateHash",
+          "ast_id": "sym_28e52471475b322641df5a52",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 125
+        }
+      ],
+      "classification_proposal": "Named hash/identity candidate with actual semantic reader unresolved. Keep pending, not excluded solely because hash appears in its name.",
+      "encoding": "Required u32 after the variable map at native global+0x518. Producer uses EmptyDefinitionHash811c9dc5.",
+      "producer_consumer": [
+        "activity_global_definition.go:46 sets EmptyDefinitionHash.",
+        "global_activity_state.go:160,220 writes/reads it.",
+        "notes/global-activity-state.md:30-39 records variableMapStateHash adjacent to the typed-map storage.",
+        "Native001da7b0 copies the whole snapshot; no direct hash consumer is established by this review."
+      ],
+      "experiment_proposal": "Locate native hash equality/lookup or versioning role and its lifetime before a differential; hold every map entry fixed. A wire hash change with no effect cannot decide whether the field is a map identity, resource binding, cache/version hint or inactive input.",
+      "gap": "Neither a checksum derivation rule nor visual meaning is established. No safe meaning-specific contrast is ready."
+    },
+    {
+      "case_definition": "environment::proposal.global_optional_indices_container",
+      "fields": [
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.OptionalIndices",
+          "ast_id": "sym_7d82ada00989af089e67910f",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 128
+        }
+      ],
+      "classification_proposal": "Explicit capacity-limited container with unnamed child fields, not a recovered scene-selector feature. Retain the container and both child representation domains as unresolved.",
+      "encoding": "Required u6 count<=50; each element has optional biased s16 Unknown00 and optional2-bit Unknown02 with raw meaning domain[-1,0,1,2]. Nil and empty list both count0.",
+      "producer_consumer": [
+        "global_activity_state.go:137,163-178 checks/serializes;223-240 parses.",
+        "activity_global_definition.go:46-71 leaves the collection empty for generated definitions.",
+        "notes/global-activity-state.md:96-102 reports zero count in examined captures; native four-byte record shape is established, names not recovered."
+      ],
+      "experiment_proposal": "Find an independently authored/captured nonempty element and concrete consumer before selecting an A/B. Do not fabricate index values and label an admission failure as visual meaning.",
+      "gap": "No semantic names for element fields or enum variants, no nonempty current generated producer, no visible consumer. Container review does not erase its unknown children."
+    },
+    {
+      "case_definition": "environment::proposal.global_descriptor_wrapper",
+      "fields": [
+        {
+          "semantic_id": "ENV.FIELD.GlobalActivityState.Descriptor",
+          "ast_id": "sym_c997565e1c784877ee73a604",
+          "source": "v2/internal/bap/global_activity_state.go",
+          "line": 129
+        }
+      ],
+      "classification_proposal": "Nested descriptor wrapper whose named child fields own the meaningful cases. Keep an explicit alias link rather than a second all-at-once visual treatment.",
+      "encoding": "Required schema8080198e; resolver control3 bits+bias1, signed16 activity node index, signed8 checkpoint ordinal, fixed40 biased bytes identifier and u32 identifier hash.",
+      "producer_consumer": [
+        "global_activity_state.go:102-109 and181-187 describe/serialize exact nested fields.",
+        "activity_global_definition.go:46 initializes from authored activity index/resolver, checkpoint-1 and empty identifier hash.",
+        "notes/crotas-end.md and global_activity_state.go:105-109 tie checkpoint ordinal to native00c3d6fc and Director00797868/0079c2cc."
+      ],
+      "experiment_proposal": "Join this wrapper to existing exact child cases for ResolvedIndex, CheckpointOrdinal, Identifier and IdentifierHash. Change one child while preserving other descriptor fields, resource identity and admission generation; do not infer identifier/hash equivalence from spelling alone.",
+      "gap": "Wrapper membership/representation is established statically; it does not verify all child values or every content ID."
+    }
+  ],
+  "named_variable_keys_and_schema_selectors": [
+    {
+      "name": "activityVariableBoolean",
+      "ast_id": "sym_0b8c829c634fbc7bd22ae1d9",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 20,
+      "value": "2155872260",
+      "kind": "schema-selector"
+    },
+    {
+      "name": "activityVariableInteger",
+      "ast_id": "sym_b364b1f49c18c300c179bca8",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 21,
+      "value": "2155872263",
+      "kind": "schema-selector"
+    },
+    {
+      "name": "activityVariableReal",
+      "ast_id": "sym_f208de41f07395eca96a9c35",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 22,
+      "value": "2155872271",
+      "kind": "schema-selector"
+    },
+    {
+      "name": "activityVariableBytes16",
+      "ast_id": "sym_17b55aa4660e6030ce47f4e4",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 23,
+      "value": "2155889526",
+      "kind": "schema-selector"
+    },
+    {
+      "name": "activityVariableTier",
+      "ast_id": "sym_c20eb5858357d41b77636c10",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 26,
+      "value": "2155889727",
+      "kind": "schema-selector"
+    },
+    {
+      "name": "activityVariableAIAggression",
+      "ast_id": "sym_4dbb1ae6b35ebce9849ca8e8",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 27,
+      "value": "2155890198",
+      "kind": "schema-selector"
+    },
+    {
+      "name": "activityVariableFirstPlay",
+      "ast_id": "sym_b901ea3235383a0680bab72e",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 28,
+      "value": "115931282",
+      "kind": "script-variable-key"
+    },
+    {
+      "name": "activityVariableAllowIdleControllers",
+      "ast_id": "sym_baedf334484d156936cd7ccd",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 29,
+      "value": "3017819063",
+      "kind": "script-variable-key"
+    },
+    {
+      "name": "activityVariableObjectiveType",
+      "ast_id": "sym_c90a33c1a9b668901455316b",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 30,
+      "value": "1722323855",
+      "kind": "script-variable-key"
+    },
+    {
+      "name": "activityVariableObjectiveParameter",
+      "ast_id": "sym_91bbae35fc041065e8dca27c",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 31,
+      "value": "4027313824",
+      "kind": "script-variable-key"
+    },
+    {
+      "name": "activityVariableCompleteTimer",
+      "ast_id": "sym_275f2f33a6dcefc2beef3406",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 32,
+      "value": "760984430",
+      "kind": "script-variable-key"
+    },
+    {
+      "name": "activityVariablePostgameTimer",
+      "ast_id": "sym_671dc400226a1a10e9774eda",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 33,
+      "value": "694086275",
+      "kind": "script-variable-key"
+    },
+    {
+      "name": "activityVariableDarknessRespawnTime",
+      "ast_id": "sym_22ddd0028b0425a035a369d3",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 34,
+      "value": "301909544",
+      "kind": "script-variable-key"
+    }
+  ],
+  "ownership_notes": [
+    "Actors owns independent Tier/AIAggression values-1,0,1,2; the schema selector is not a map key.",
+    "Presentation timer/HUD cases remain separate from activity complete/postgame script-variable timers unless a concrete join is recovered.",
+    "No live trial, guest write, build or shared-network change ran for these proposals.",
+    "No field is declared nonvisual because its name is a container/hash/checksum/validity label; unresolved actual consumers remain explicit."
+  ],
+  "root_review": {
+    "date": "2026-10-26",
+    "scope": "Source associations and container distinctions accepted. Valid/VariableStateHash/native checksum meaning remain pending. Bubble count/selector behavior is separate from observed Tower travel. Descriptor wrapper links named child cases without an all-at-once experiment."
+  }
+}

@@ -68,6 +68,10 @@ def catalog(client):
                 resource_handle=handle,
                 sense_schema=None if sense == 0xffffffff else f'{sense:08x}',
                 auth_schema=None if auth == 0xffffffff else f'{auth:08x}',
+                # Legacy key: map slice-set association, not Director activity ID.
+                # 001df644 compares the signed word with the current map;
+                # negative or >127 values bypass that filter. Keep the raw word.
+                # Not every constructor or possible association value is known.
                 activity=u(sensor+0x3c),
                 # 1df358 gates application while any applicable initial
                 # record is missing; 1e0a94 clears dirty after dispatch.

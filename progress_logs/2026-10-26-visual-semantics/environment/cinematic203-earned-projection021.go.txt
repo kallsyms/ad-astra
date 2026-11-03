@@ -1,0 +1,86 @@
+// Offline projection of an inherited earned fixture on a disposable copy.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func require(ok bool, message string) {
+	if !ok {
+		panic(message)
+	}
+}
+func main() {
+	require(len(os.Args) == 2, "expected disposable database")
+	ctx := context.Background()
+	root, err := db.Open(ctx, os.Args[1], "none")
+	if err != nil {
+		panic(err)
+	}
+	defer root.Close()
+	accounts, err := root.ListAccounts(ctx)
+	if err != nil {
+		panic(err)
+	}
+	require(len(accounts) == 1, "projected tenant set changed")
+	store, err := root.WithAccount(ctx, "generated-destination")
+	if err != nil {
+		panic(err)
+	}
+	account, err := store.Account(ctx, "generated-destination")
+	if err != nil {
+		panic(err)
+	}
+	characters, err := store.ListCharacters(ctx)
+	if err != nil {
+		panic(err)
+	}
+	items, err := store.ListItems(ctx)
+	if err != nil {
+		panic(err)
+	}
+	require(account.ParentKeyHex == "400000000abad13f" && account.SelectedCharacterID == "generated-destination:titan-light8", "account binding changed")
+	require(len(characters) == 1, "scoped store has foreign/missing characters")
+	character := characters[0]
+	require(character.ID == account.SelectedCharacterID && character.AccountID == account.ID && character.RuntimeKeyHex == "2000000011f35ec8" && character.Level == 40 && character.Light == 300, "selected earned character changed")
+	roster, err := bap.BuildCharacterRoster(account, characters, 0, items...)
+	if err != nil {
+		panic(err)
+	}
+	parsed, err := bap.ParseCharacterRoster(roster)
+	if err != nil {
+		panic(err)
+	}
+	require(len(parsed.Parents) == 1 && parsed.Parents[0].Key == 0x400000000abad13f && len(parsed.Parents[0].Children) == 2 && parsed.Parents[0].Children[1].Key == 0x2000000011f35ec8, "roster owner/card projection changed")
+	resources, err := bap.BuildCharacterSessionResources(ctx, store, character.ID, bap.CharacterSessionState{})
+	if err != nil {
+		panic(err)
+	}
+	require(len(resources.Parents) == 2, "missing compact/full-world projection")
+	var sessionRows []map[string]any
+	for _, p := range resources.Parents {
+		require(p.Key == 0x400000000abad13f && len(p.Children) == 2 && p.Children[1].Key == 0x2000000011f35ec8, "session resources cross owner")
+		sessionRows = append(sessionRows, map[string]any{"parent_type": p.Type, "children": len(p.Children), "character_body_sha256": fmt.Sprintf("%x", sha256.Sum256(p.Children[1].Body))})
+	}
+	inventory, err := bap.ProjectCharacterInventory(ctx, store, character.ID, 1)
+	if err != nil {
+		panic(err)
+	}
+	_, err = bap.ParseResourceListPayload(inventory)
+	if err != nil {
+		panic(err)
+	}
+	result := map[string]any{"scope": "current-source typed projection; no native access or playback claim", "passed": true, "accounts_preserved": len(accounts), "account": account.ID, "character": character.ID, "parent_key": account.ParentKeyHex, "character_key": character.RuntimeKeyHex, "level": character.Level, "light": character.Light, "owned_items": len(items), "progression_sha256": fmt.Sprintf("%x", sha256.Sum256([]byte(character.ProgressionJSON))), "roster_sha256": fmt.Sprintf("%x", sha256.Sum256(roster)), "session_resources": sessionRows, "inventory_sha256": fmt.Sprintf("%x", sha256.Sum256(inventory))}
+	out := json.NewEncoder(os.Stdout)
+	out.SetIndent("", "  ")
+	if err := out.Encode(result); err != nil {
+		panic(err)
+	}
+}

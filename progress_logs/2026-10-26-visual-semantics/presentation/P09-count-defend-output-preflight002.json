@@ -1,0 +1,23 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "2",
+    "--memory",
+    "256m",
+    "--entrypoint",
+    "python3",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run003,dst=/run/evidence/count-run003",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "-c",
+    "from pathlib import Path\nimport os,json\nr=Path('/run/evidence/count-run003')\nassert os.getuid()==0\nfor name in ['client','native','preflight']:\n p=r/name;p.mkdir(exist_ok=True)\n proof=p/'.owned-output-proof';assert not proof.exists()\n with proof.open('xb') as f:f.write(b'owned-output-proof')\n assert proof.read_bytes()==b'owned-output-proof';proof.unlink()\nprint(json.dumps(dict(uid=os.getuid(),directories=['client','native','preflight'],write_read_pass=True)))\n"
+  ],
+  "exit": 0,
+  "stdout": "{\"uid\": 0, \"directories\": [\"client\", \"native\", \"preflight\"], \"write_read_pass\": true}\n",
+  "stderr": ""
+}

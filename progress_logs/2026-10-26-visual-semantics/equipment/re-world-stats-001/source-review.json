@@ -1,0 +1,212 @@
+{
+  "reviewed_utc": "2026-10-27T10:46:18.202113+00:00",
+  "status": "source_qualified_no_new_visual_result",
+  "source_ids": [
+    "sym_740f0587d487b8f58b0bee47",
+    "sym_4862a155f727049fb7c7572a",
+    "sym_59512c22bbdc830d1c547b71",
+    "sym_36ee15f22b9b20ae7093b56e"
+  ],
+  "claim": "Native stat index11 identifies the installed Attack/STAT_DAMAGE stat. A native materialization path converts its raw signed32 Attack-points input through an installed inverse curve into an internal floating rating. This is distinct from native talent creation/quality, tooltip Attack derivation and saved mixed-origin PowerLevel.",
+  "source_artifacts": [
+    "re-world-stats-001/installed-stat-source.json",
+    "re-world-stats-001/disassembly-manifest.json",
+    "infrastructure/equipment-inner-globals-receipt.json"
+  ],
+  "native_schema": {
+    "world": "808017fd field3, native+0x30",
+    "loadout": "80801855",
+    "stat_fields": {
+      "13": "native+0x748 Primary",
+      "14": "native+0x7c8 Special",
+      "15": "native+0x848 Heavy"
+    },
+    "vector_schema": "80804703",
+    "capacity": 16,
+    "entry_schema": "808017e3",
+    "entry_stride": 8,
+    "entry_fields": [
+      {
+        "index": 0,
+        "native_offset": 0,
+        "meaning": "Native signed8 stat index, encoded with bias0x80."
+      },
+      {
+        "index": 1,
+        "native_offset": 4,
+        "meaning": "Signed32 raw stat value, encoded with bias0x80000000. Per-stat interpretation is definition-dependent."
+      }
+    ]
+  },
+  "root_binding": {
+    "wrapper": "80a58000 named investment_globals, SHA340be30a996eb64cab73cbc9ff4f44fd4e14b4a54597d0ecc53011d25743195d",
+    "wrapper_to_inner": "Native002a2a1c explicitly loads wrapper raw+8, then001ced44 stores it at manager+8. Virtual+4 getter001cedcc resolves that inner root80a58001.",
+    "inner": "80a58001 SHAceedf8ac2e084ab103791cf37fcfd617c534c48aa706f99fafc9dc82a5be91df",
+    "global_stat_config": "Inner raw+0x54\u219280a5f237. Manager+0x34 getter001cf50c returns child raw+8; its native+C4 (raw+CC) is index11. This +8 adjustment is explicitly present at001cf5a8, not an assumed generic child offset.",
+    "stat_definitions": "Inner raw+0x20c\u219280a5e209. Manager+0x114 getter001d1c78 returns child raw+4. +0x24c getter001cd374 indexes 36 12-byte records beginning raw+0x20."
+  },
+  "index_name_bindings": [
+    {
+      "native_index": 0,
+      "public_hash": 2391494160,
+      "name": "Light",
+      "identifier": "STAT_LIGHT",
+      "serving_scope": "BaseWeaponStats explicitly removes index0 from weapon vectors. The aggregate character stats separately emit literal index0 from Character.Light; ordinary character-Light evidence does not independently qualify this per-weapon route."
+    },
+    {
+      "native_index": 11,
+      "public_hash": 368428387,
+      "name": "Attack",
+      "identifier": "STAT_DAMAGE",
+      "serving_scope": "BaseWeaponStats replaces installed index11 with saved Item.PowerLevel; it does not convert or infer the native inverse curve."
+    }
+  ],
+  "value_path": [
+    {
+      "address": "00c58d4c",
+      "meaning": "Clear 64 signed32 cache words, then read 16 eight-byte index/value pairs. For index != -1 write value at cache[index]. This routine assumes a valid native index; invalid index behavior is not tested."
+    },
+    {
+      "address": "0071e2a0 / 0071e460",
+      "meaning": "Materialize a per-weapon 0x320-byte cache; convert the input vector through00c58d4c."
+    },
+    {
+      "address": "0071e4cc",
+      "meaning": "Read the stat selected by the global+C4 byte (11), load cache[11], call00c50ca0 with that value/index, then store the resulting float at materialized object+0x318."
+    },
+    {
+      "address": "00c50ca0",
+      "meaning": "Resolve indexed stat definition via manager+0x24c. If its +8 relative curve exists, evaluate0109dbd8; otherwise use raw integer converted to float. Then clamp at a static lower bound."
+    },
+    {
+      "address": "0109dbd8 / 00bf2020",
+      "meaning": "The curve takes each pair second word as input coordinate and first word as output; clamp endpoints and linearly interpolate. Raw stored pairs are output/input, not input/output."
+    },
+    {
+      "address": "002e48e0 / 00305b00",
+      "meaning": "Additional readers load an accessor-returned object+0x318, convert/propagate the float into other metadata fields. Their concrete object-type and final display/damage binding remain unqualified; matching offsets alone is not used as proof."
+    }
+  ],
+  "curve": {
+    "native_type": "8080173d",
+    "raw_offset": 2064,
+    "point_type": "808046ea",
+    "pairs_output_then_input": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        20,
+        100
+      ],
+      [
+        40,
+        200
+      ],
+      [
+        45,
+        250
+      ],
+      [
+        50,
+        300
+      ],
+      [
+        60,
+        400
+      ],
+      [
+        70,
+        550
+      ],
+      [
+        80,
+        700
+      ]
+    ],
+    "array_header_raw_offset": 2096,
+    "first_element_raw_offset": 2112,
+    "header_words": [
+      9,
+      "808046ea",
+      0,
+      0
+    ],
+    "element_stride_bytes": 8
+  },
+  "derived_examples": [
+    {
+      "raw_attack_input": 1,
+      "internal_curve_output": 0.0,
+      "materialized_output_after_outer_clamp": 9.999999747378752e-05
+    },
+    {
+      "raw_attack_input": 3,
+      "internal_curve_output": 0.0,
+      "materialized_output_after_outer_clamp": 9.999999747378752e-05
+    },
+    {
+      "raw_attack_input": 5,
+      "internal_curve_output": 1.0,
+      "materialized_output_after_outer_clamp": 1.0
+    },
+    {
+      "raw_attack_input": 100,
+      "internal_curve_output": 20.0,
+      "materialized_output_after_outer_clamp": 20.0
+    },
+    {
+      "raw_attack_input": 200,
+      "internal_curve_output": 40.0,
+      "materialized_output_after_outer_clamp": 40.0
+    },
+    {
+      "raw_attack_input": 335,
+      "internal_curve_output": 53.5,
+      "materialized_output_after_outer_clamp": 53.5
+    },
+    {
+      "raw_attack_input": 700,
+      "internal_curve_output": 80.0,
+      "materialized_output_after_outer_clamp": 80.0
+    }
+  ],
+  "orientation_correction": "Earlier progress listed raw pairs as 0\u21923,1\u21925,20\u2192100 etc. That was stored pair order and must not be interpreted as evaluator input\u2192output. Exact native evaluator instead maps raw Attack5\u2192internal1,100\u219220,200\u219240,335\u219253.5,700\u219280; input<=3 yields0.",
+  "remaining_binding": "Native0071fb08/48/88 supplies slot vectors from another context+B50/+BD0/+C50. Their full relation to served world arrays and local own-loadout recomputation/precedence has not been established. A shared vector shape or float at+318 alone does not prove an own-player visible damage effect.",
+  "power_level_origin_boundary": "Imported primaryStat values and creation-level-based seed/grant values share saved PowerLevel. Saved item talents override native creation/required/quality at runtime, while world weapon stat11 uses Item.PowerLevel directly. No global rename, policy or unit conversion is applied.",
+  "runtime": "Both owned containers remain stopped; no new fixture, publication, mutation, native input or gameplay result.",
+  "current_source_sha256": {
+    "v2/internal/investment/weapon_stats.go": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb",
+    "v2/internal/bap/stored_metadata.go": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+    "v2/internal/bap/stored_inventory.go": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c",
+    "v2/internal/db/api.go": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131",
+    "v2/internal/db/store.go": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+  },
+  "bounded_precedence_review": {
+    "status": "unresolved_no_runtime_plan_released",
+    "source_scope": "25 bounded native windows; no whole-program meaning inferred.",
+    "cached_builder": "00c57b98 copies a cached0x8c8-byte loadout into its output at00c57dac, then later rebuilds Primary/Special/Heavy vectors through00c57a58. Sole direct caller0046f300.",
+    "materializer": "0072027c passes an object+0x840 to0071f86c. The latter passes context+B50/BD0/C50 vectors to0071e2a0 for the three per-weapon caches. It also passes context+0x408 to0046cb74, which reads+8 through00c389e8.",
+    "unresolved_join": "The numerical offset+0x408 aligns those vectors with80801855 field offsets, but no exact served-world-to-owned-context copy/admission/precedence has been recovered. Treating that arithmetic alignment as type/ownership proof would overstate the evidence.",
+    "conclusion": "Keep native index11 Attack label and inverse-curve input units as source findings. Own-player visible sensitivity and actual damage formula remain unverified. The proposed contrast is stopped before launch."
+  },
+  "outer_stat_curve_clamp": {
+    "function": "00c50ca0",
+    "default_constant": {
+      "address": "002dc6f0",
+      "bits": "00000000",
+      "value": 0.0
+    },
+    "minimum_constant": {
+      "address": "002dc6f4",
+      "bits": "38d1b717",
+      "value": 9.999999747378752e-05
+    },
+    "stage": "0109dbd8 curve output is clamped to this outer minimum before storage at materialized object+318. Curve output0 is distinct from post-clamp output\u22480.0001."
+  }
+}

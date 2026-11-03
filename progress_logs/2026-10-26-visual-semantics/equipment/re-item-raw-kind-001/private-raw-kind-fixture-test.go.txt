@@ -1,0 +1,138 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// Complete independent carried Khvostov body from closed Grid trial frame26.
+// No baseline item/talent mutation is part of this diagnostic.
+const visualRawKindNativeBodyHex = "b000000cea2bc9b940000000000000001e00000007000000038000c707780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc08bc040000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
+
+func TestVisualRawKindOriginalBodyControl(t *testing.T) {
+	original, err := hex.DecodeString(visualRawKindNativeBodyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum := sha256.Sum256(original); hex.EncodeToString(sum[:]) != "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a" {
+		t.Fatal("complete independent original fixture changed")
+	}
+	state, err := DecodeRuntimeItemState(original)
+	if err != nil || state.Key != 0x60000019d4579372 || state.RawKind != 0x8e0e ||
+		state.Talents.Grid != 279 || state.Talents.Progression != -1 || state.MaterialVariant != 0 {
+		t.Fatal("independent native fixture differs", err)
+	}
+	if !bytes.Equal(BuildRuntimeItemState(state), original) {
+		t.Fatal("complete original body does not round-trip")
+	}
+	a := BuildRuntimeItemState(state)
+	state.RawKind = 0x8e17
+	b := BuildRuntimeItemState(state)
+	if len(a) != 155 || len(b) != len(a) {
+		t.Fatal("selector treatment changed complete body extent")
+	}
+	if bytes.Equal(a, b) {
+		t.Fatal("child RawKind treatment did not change the complete original body")
+	}
+	decoded, err := DecodeRuntimeItemState(b)
+	if err != nil || decoded != state {
+		t.Fatal("complete B does not decode exactly", err)
+	}
+	state.RawKind = 0x8e0e
+	a2 := BuildRuntimeItemState(state)
+	if !bytes.Equal(a, a2) {
+		t.Fatal("complete A2 differs from A")
+	}
+	// Test-only artifacts for the independent pristine-schema decoder. This
+	// environment variable is never read by the server or private handler.
+	if directory := os.Getenv("D1_RAW_KIND_ORACLE_DIR"); directory != "" {
+		if err := os.Mkdir(directory, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		for name, body := range map[string][]byte{"A": a, "B": b, "A2": a2} {
+			if err := os.WriteFile(filepath.Join(directory, name+".item.bin"), body, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+
+func TestVisualRawKindInputsRequireExactPublishControl(t *testing.T) {
+	values := map[string]any{
+		"anchor_node": 0, "anchor_step": 0,
+		"expected_last_published_raw_kind": 0x8e0e, "next_raw_kind": 0x8e17,
+		"expected_last_published_body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+	}
+	request := func(changes map[string]any) visualSemanticsProbeRequest {
+		copy := make(map[string]any)
+		for key, value := range values {
+			copy[key] = value
+		}
+		for key, value := range changes {
+			copy[key] = value
+		}
+		body, err := json.Marshal(copy)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return visualSemanticsProbeRequest{Domain: visualRawKindDomain, Action: "publish",
+			Field: "/RawKind", BaselineID: "raw-kind-review", Value: body}
+	}
+	if _, err := visualRawKindInputs(request(nil)); err != nil {
+		t.Fatal(err)
+	}
+	for _, trial := range []map[string]any{
+		{"anchor_node": 2}, {"anchor_step": 1}, {"anchor_node": nil},
+		{"expected_last_published_raw_kind": 0}, {"next_raw_kind": -1},
+		{"next_raw_kind": 0x10000}, {"next_raw_kind": nil},
+		{"expected_last_published_body_sha256": "bad"},
+	} {
+		if _, err := visualRawKindInputs(request(trial)); err == nil {
+			t.Fatal("unreviewed control accepted", trial)
+		}
+	}
+	for _, action := range []string{"inspect", "capture", "restore", "unknown", ""} {
+		r := request(nil)
+		r.Action = action
+		if _, err := visualRawKindInputs(r); err == nil {
+			t.Fatal("non-publish action accepted", action)
+		}
+	}
+	r := request(nil)
+	r.Field = "/Talents/XP/0"
+	if _, err := visualRawKindInputs(r); err == nil {
+		t.Fatal("unrelated field accepted")
+	}
+}
+
+func TestVisualRawKindSourceFixtureHashes(t *testing.T) {
+	var item db.Item
+	if err := json.Unmarshal([]byte(`{"id":"60000019d4579372","owner_account_id":"local-account","character_id":"titan-light8","runtime_key_hex":"60000019d4579372","public_hash":481987224,"raw_bap_kind":36366,"name":"Khvostov 7G-02","bucket":"primary","container":"backpack","power_level":1,"stack_count":1,"locked":false,"created_at":"2026-10-26T23:51:46.610866144Z","updated_at":"2026-10-27T09:30:45.756633682Z"}`), &item); err != nil {
+		t.Fatal(err)
+	}
+	if visualEquipmentSHA(item) != "ae4ea95780efc5390796d53c26c9c369c7dd2c70b8ef3eb929178a8d2d56e4b7" {
+		t.Fatal("exact independent item fixture JSON differs")
+	}
+	var reference db.SelectedItemReference
+	if err := json.Unmarshal([]byte(`{"character_id":"titan-light8","runtime_key_hex":"60000019d4579372","raw_bap_kind":36366,"slot":93,"selected_count":0,"meta0":1,"meta1":57,"meta2":0,"source":"stored-inventory","created_at":"2026-10-28T17:27:23.058112665Z","updated_at":"2026-10-28T17:27:23.058112665Z"}`), &reference); err != nil {
+		t.Fatal(err)
+	}
+	if visualEquipmentSHA(reference) != "41c58ec5e2d1e66e4c3c0d7a084e4457d15619457283b1c02b254248c64beb60" {
+		t.Fatal("exact independent reference fixture JSON differs")
+	}
+	var talents investment.TalentState
+	if err := json.Unmarshal([]byte(`{"itemLevel":1,"requiredLevel":1,"qualityLevel":0,"grid":279,"progression":-1,"xp":[0,0,0],"nodes":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rolls":[0,0,0,0,0,0,0,0],"abilities":[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]]}`), &talents); err != nil {
+		t.Fatal(err)
+	}
+	if visualEquipmentSHA(talents) != "91cee4dd39948ef48916dd91def4270879c954a97e6ed24f475d22869447bde1" {
+		t.Fatal("exact independent talents fixture JSON differs")
+	}
+}

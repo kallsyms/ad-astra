@@ -1,0 +1,65 @@
+{
+  "id": "artifact-locked-category-name-review001",
+  "case_id": "equipment::eqenum_4cf2b7d9bcea3ec481cc",
+  "owner_pointer": "/supplement/83",
+  "dimension": "BucketHash",
+  "name": "artifact",
+  "value": 434908299,
+  "proposed_status": "verified-observational",
+  "scope": "Named locked Artifact category surface in the ordinary level2 Character menu, joined to the exact installed bucket UI row; no owned artifact membership or equip claim.",
+  "source_path": "infrastructure/artifact-bucket-source-prerequisites001.json",
+  "source_sha256": "5c96194abac54b17d3bc7a59e2737ee639ac6e2e6ccda48ceb6dff10d9aff6e6",
+  "installed_native_path": {
+    "table": "ps3_investment_globals_012f_4 /80a5f21e /80803480",
+    "sha256": "590d60d54322d9f72c85c2b01f7a11ef074a745401549bd52fc16ad35b928985",
+    "row_index": 29,
+    "row_offset_hex": "604",
+    "row_raw_hex": "19ec2c8b01cd00008a71f1ec01cd0000dbde2de700000000ffffffff00000001000003fc1374000001cd0000085e541510000000",
+    "bucket_hash": 434908299,
+    "title_hash": "8a71f1ec",
+    "description_hash": "dbde2de7",
+    "runtime_flag": 4980,
+    "locked_message_hash": "085e5415",
+    "equipment_slot": 16
+  },
+  "independent_label_bank": {
+    "tool": "tools/client_error_catalog.py::decode_bank",
+    "container": "80a5e97f",
+    "english": "80a621e3",
+    "container_sha256": "ab51e171d59bb3ce16637d9be05aed5a1e38a3940611c64a535467bb088cbebe",
+    "english_sha256": "65d201620c57ac2f3f22aca5cc52656c9856f93a7639f3124f4ee669351a10ef",
+    "selected_texts": {
+      "8a71f1ec": "Artifacts",
+      "dbde2de7": "Remnants of lost histories, imbued with rare power.",
+      "085e5415": "Artifacts are available at Level 40."
+    }
+  },
+  "observed_context": {
+    "original": {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/053-artifact-locked-tooltip.png",
+      "bytes": 455513,
+      "sha256": "6c05bfad5c198e24bdf027a428b6e8bb14498c0e551cce4164b73d2caa227699",
+      "mtime_unix": 1793471993.8942668
+    },
+    "character_key": "200000000ef35ec8",
+    "level": 2,
+    "light": 8,
+    "owned_artifact_count": 0,
+    "native_pid": 61,
+    "artifact_fixture_or_flag_writes": false
+  },
+  "observed_text": "ARTIFACTS; ordinary pad hover over locked icon beneath Class Item",
+  "limits": [
+    "Only the category-name / locked-slot association is observed; no artifact item was present, granted or equipped.",
+    "The actual Level40 text is obscured by the existing tutorial banner; its text is source-decoded, not claimed visibly read.",
+    "Discovery flag4980 behavior and complete native level predicate remain unverified.",
+    "No slot16 equipment projection was exercised; rosterEquipmentSlots omission remains a potential prerequisite, not an observed defect.",
+    "No other category or alias promotion."
+  ],
+  "remaining_obligations": [
+    "Owned artifact carried268..277 membership and item tooltip when needed",
+    "Successful eligible artifact equip/projection16 behavior when needed"
+  ],
+  "new_fixture_changes": false,
+  "new_production_changes": false
+}

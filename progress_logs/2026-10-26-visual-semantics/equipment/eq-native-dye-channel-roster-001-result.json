@@ -1,0 +1,150 @@
+{
+  "experiment_id": "eq-native-dye-channel-roster-001",
+  "result": "not_run_measured_channel_control_A_sensitivity_gate_unqualified",
+  "review_status": "Closed setup finding; no Channel visual acceptance requested.",
+  "source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "planned_semantic_case": "equipment.native.item.dye_channel.roster",
+  "claim": "The typed private adapter successfully published only its prepared A roster card. The clean native preview did not show the required white upper plate, including after one bounded neutral settle. The measured Channel permutation was never sent; B/A2 were never activated.",
+  "pre_baseline_setup": "The native-only prepared A vector was (0,3805),(1,567),(2,569). It replaced the ordinary cloth palette 568 with armor palette 567, in addition to selecting the known white palette 3805 on Channel 0. No DB item/visual/talent/progression row was changed.",
+  "context": {
+    "character": "titan-light8 / 200000000ef35ec8, Titan Exo Male, level 20 / Light 1",
+    "item": "Scoutmail 60000019d457a789 / raw 32979 / public 248874959 / arrangement 197",
+    "shader": "Default Shader; exact native shader record held relative to accepted white witness.",
+    "preview": "Sole native roster key is the target Titan. Original tile and hover identify Titan / Exo Male / level 20 / Light 1 with Select Character / Log In and its armed model. No Log In/native selected-player action or memory-level render-object binding is claimed.",
+    "main_session": "main-8dfca632-4772-4e61-b453-9aceb599bbb0",
+    "connection_index": 0,
+    "client_pid": 104,
+    "server_sha256": "6417bd28337b23adc492f90e1446e6eac05bcddcda13980e7ecc5ff00f985e59",
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "configuration": "Vulkan RTX 3060 Ti, LLVM PPU/SPU and quoted Null with actual Backend: Null. Actual config lines are preserved; no audio or stall-cause claim."
+  },
+  "actual_publication": {
+    "request_frame": 10,
+    "response_frame": 11,
+    "response_context": 5,
+    "body_bytes": 950,
+    "body_sha256": "a1e51f938a2a2e8f6519ceb497eb2cca62917ac435cec6f8d4c60566b439c5c1",
+    "dye_pairs": [
+      [
+        0,
+        3805
+      ],
+      [
+        1,
+        567
+      ],
+      [
+        2,
+        569
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "whole_response_write_completed": true,
+    "item_database_commit": false
+  },
+  "accepted_white_comparison": [
+    {
+      "token": "a2ac2c74",
+      "key": "4000000007bad13f",
+      "reference_body_sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd",
+      "actual_body_sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd",
+      "full_body_equal": true,
+      "native_changes": []
+    },
+    {
+      "token": "7d473c17",
+      "key": "200000000ef35ec8",
+      "reference_body_sha256": "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf",
+      "actual_body_sha256": "a1e51f938a2a2e8f6519ceb497eb2cca62917ac435cec6f8d4c60566b439c5c1",
+      "full_body_equal": false,
+      "native_changes": [
+        {
+          "path": "/4/value/6/value/3/0/value/5/value/1/0/value/1/value",
+          "before": 33336,
+          "after": 33335
+        }
+      ]
+    }
+  ],
+  "comparison_scope": "Against the root-139 accepted white case, the full native account roster row is identical and the complete target card differs only at the second chest palette Color, 568 to 567. All Channel ordinals, key/kind/arrangement, appearance, shader and other gear fields match. This cross-run association does not prove the replacement caused the dark plate.",
+  "overwrite_comparison": "The complete current A and accepted-white traces both publish roster frame 11, then only one ordinary resource frame 14: an identical 9558-byte b5df2907/schema 80801803 account body with SHA 7f022d4822325059bd2ddc2e9b68fbf4e169a8fd6d54405bb721dbd042702425. Neither trace includes a selected/world/runtime-item child; the target item key appears only in the roster response. No different later keyed item-palette publication is present. Final internal native cache/material precedence remains outside this exclusion.",
+  "evidence": {
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-007/native-dye-channel-roster-001",
+    "archive": {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-007/native-dye-channel-roster-001",
+      "files_verified": 68,
+      "bytes": 10242131,
+      "original_pngs": 10,
+      "manifest_sha256": "50bba760c8b73a9823a0297d22ca33ec9dcec7709513470c717bba62ff80d7fc",
+      "readonly_originals": true
+    },
+    "frozen_trace": {
+      "path": "decrypted_bap.frozen.jsonl",
+      "sha256": "2275709ab61b3f218fcee50694a6748842234965ae0f199fe731817253d22b25",
+      "bytes": 46504
+    },
+    "originals": [
+      {
+        "path": "client/911-channel-A-Titan-hover/002-wait.png",
+        "sha256": "d3bcc3c44d324a58d24d3e3babf9f8450073f2d6bec8db5e1da7bb9bfc2d5890",
+        "bytes": 705405,
+        "mtime_epoch": 1793114877.3341038,
+        "observation": "Clean armed Titan roster preview; upper chest plate remains dark."
+      },
+      {
+        "path": "cases/eq-native-dye-channel-roster-001/phase-A/wait-material-settle/001-wait.png",
+        "sha256": "61103f922ad9279566529c326f2bc9cc766ca7ba9883b52ae1e35fa795477c3c",
+        "bytes": 706480,
+        "mtime_epoch": 1793114962.8109303,
+        "observation": "Clean armed Titan roster preview; upper chest plate remains dark."
+      }
+    ],
+    "wire_evidence": "re-item-dye-channel-001/unqualified-A-native-evidence.json",
+    "ordering_evidence": "re-item-dye-channel-001/original-traffic-ordering.json",
+    "accepted_white_reference": "re-item-dye-channel-001/accepted-white-reference.json",
+    "build": "re-item-dye-channel-001/build-receipt.json"
+  },
+  "database_control": {
+    "changed_tables": [
+      "activity_sessions",
+      "login_session_keys",
+      "login_sessions",
+      "resource_sequences"
+    ],
+    "all_other_tables_exactly_held": true,
+    "unused_B_A2": {
+      "B": {
+        "never_activated": true,
+        "no_native_trace": true,
+        "prepared_db_exactly_held": true
+      },
+      "A2": {
+        "never_activated": true,
+        "no_native_trace": true,
+        "prepared_db_exactly_held": true
+      }
+    }
+  },
+  "restoration": "Both owned containers stopped. Original global DB, config, server/game launchers and expired private request hashes restored exactly; new request/journal sealed and removed from active paths.",
+  "restoration_receipt": "re-item-dye-channel-001/restoration-receipt.json",
+  "limits": [
+    "No Channel value was varied during this attempt. It is neither a negative field effect nor a naming correction.",
+    "Source-valid palette lookup/layout compatibility did not ensure the prepared A retained the known visible white surface. Final palette role/cache behavior is unresolved.",
+    "Do not infer a cause from the added 568 to 567 preparation or from cache compatibility. No palette/channel sweep or retry was performed."
+  ],
+  "next_source_proposal": "re-item-dye-channel-001/revised-white-baseline-plan-002.json",
+  "completed_utc": "2026-10-27T15:48:42.939826+00:00"
+}

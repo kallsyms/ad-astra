@@ -1,0 +1,112 @@
+{
+  "id": "ai-objective-target-image-controls009",
+  "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "started_unix": 1793596739.1892889,
+  "finished_unix": 1793596739.7150512,
+  "create_command": [
+    "docker",
+    "create",
+    "--name",
+    "d1-aiobjective-target-controls009",
+    "--network",
+    "none",
+    "--runtime",
+    "runc",
+    "--cpus",
+    "2",
+    "--memory",
+    "1g",
+    "--read-only",
+    "--user",
+    "0:0",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges:true",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=67108864",
+    "-e",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "-e",
+    "PYTHONPATH=/source/tools:/source/progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003",
+    "-e",
+    "SABER_NATIVE_ELF=/canonical/EBOOT.elf",
+    "--mount",
+    "type=bind,src=/tmp/d1-aiobjective-target009,dst=/source/progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/squad-objective-assignment002/tools,dst=/source/tools,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf,dst=/canonical/EBOOT.elf,readonly",
+    "--entrypoint",
+    "python3",
+    "95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "/source/progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/check_reference_block009.py"
+  ],
+  "returncode": 0,
+  "stdout": "{\"output\": \"/tmp/tmp6h828bub/evidence/reference-control\", \"status\": \"uncertain_write_no_retry\", \"accepted_step\": 0, \"uncertain\": true}\n{\"output\": \"/tmp/tmp2y8p3dce/evidence/reference-control\", \"status\": \"uncertain_write_no_retry\", \"accepted_step\": 0, \"uncertain\": true}\n",
+  "stderr": "test_binding_snapshot_without_selected_assignment_is_not_sensitive (__main__.BlockControls) ... ok\ntest_incomplete_candidate_owner_list_refuses (__main__.BlockControls) ... ok\ntest_malformed_written_receipt_through_actual_main_never_restores_or_retries (__main__.BlockControls) ... ok\ntest_nonfinite_member_position_refuses_before_any_request (__main__.BlockControls) ... ok\ntest_one_offscreen_outside_candidate_does_not_make_other_members_sensitive (__main__.BlockControls) ... ok\ntest_original_native_record_decoder_fixtures (__main__.BlockControls) ... ok\ntest_pre_B_geometry_refuses_a_member_that_moved_into_the_new_region (__main__.BlockControls) ... ok\ntest_sampler_discards_only_exact_bracket_and_propagates_owner_loss (__main__.BlockControls) ... ok\ntest_sampler_ninth_consecutive_coherence_miss_exceeds_bound (__main__.BlockControls) ... ok\ntest_stop_marker_failure_does_not_skip_owned_sampler_or_recorder_cleanup (__main__.BlockControls) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.319s\n\nOK\n",
+  "checks": 10,
+  "previous_unchanged_reader_checks": 20,
+  "previous_receipt": "/tmp/d1-aiobjective-target006/target-image006.json",
+  "container_removed": true,
+  "no_gpu": true,
+  "no_network": true,
+  "no_profile_mounts": true,
+  "input_files": [
+    {
+      "name": "call_reference009.py",
+      "bytes": 14205,
+      "sha256": "dc5c19069c3a2b243f5112ceb915a787b3e29d368e92d187a1ab6e4570d5e4dc"
+    },
+    {
+      "name": "call_support009.py",
+      "bytes": 5170,
+      "sha256": "dc50478af2cc864a5b8bc8be7d025ee95f973d7f10984a264bfcc73258f14697"
+    },
+    {
+      "name": "bounded_recording009.py",
+      "bytes": 3819,
+      "sha256": "046b861aca98190e3df441c39d6b2274d8420e3bdbfabb543cc7e8c78406c13a"
+    },
+    {
+      "name": "read_reference005.py",
+      "bytes": 24072,
+      "sha256": "485dc038b42c5e8b20e5de0be6831859730c3dc959b881f53e8379c812cd481f"
+    },
+    {
+      "name": "decode_assignment005.py",
+      "bytes": 2555,
+      "sha256": "025c1933ad96bc0921dbdd32ebd2eac7db7df8e64d35f6b0a61be93df9856116"
+    },
+    {
+      "name": "check_reference_block009.py",
+      "bytes": 10683,
+      "sha256": "9ccf466b9118a55875f97b431440bcfe1bdfac8f96a959393ee249f0d8d2bd53"
+    },
+    {
+      "name": "sample_reference005.py",
+      "bytes": 4026,
+      "sha256": "fc095007bc3ac16cfe874b97fd44e3007a707a856d76ea3e689bbce83f0d1058"
+    },
+    {
+      "name": "source001.json",
+      "bytes": 9695,
+      "sha256": "a7a8028cfcfc8cd668a95c6e5294fcaa8f2883a71150e6d1cacdbcb355b413bc"
+    },
+    {
+      "name": "check_reference005.py",
+      "bytes": 17693,
+      "sha256": "ba169a22c09adf0c23970f628b7d321c192db85db5b15ac826b660113cb2ce6e"
+    },
+    {
+      "name": "object-timer-reader010.py",
+      "bytes": 18778,
+      "sha256": "ba2130337c9e48aab44208880edcae48e9b7dda1f576295e1bdcf3d1c9581f1f"
+    },
+    {
+      "name": "native-decoder-fixture005.json",
+      "bytes": 1437,
+      "sha256": "2218c430d19658d7715b66b5d6f491b3c608781802bcb8cc1e536747cfe44286"
+    }
+  ]
+}

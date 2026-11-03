@@ -1,0 +1,69 @@
+{
+  "historical_source_root": "/home/nickgregory/d1-talent-prerequisite-20261014-sol/source-final",
+  "frozen_source_root": "/tmp/d1-visual-semantics-20261026/source",
+  "historical_manifest_raw_sha256": "f28e022d3f44ab11bd3ad6c514a02096cc5b110dd4da98100156b24f1f766cb7",
+  "files": [
+    {
+      "file": "v2/internal/bap/talent_upgrade.go",
+      "archived_sha256": "f517f0ab1f688ffcc66215ace4ebce70a8b16ce18c9b46958771eb524a1fd007",
+      "frozen_sha256": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+      "archived_matches_original_manifest": true,
+      "changed_functions": [
+        {
+          "function": "ParseTalentNodeUpgradeRequest",
+          "old_sha256": "cab4c6b5600fd0da4e028c522bddb031ede6bbabfc80423f89c5a72a6aa35b92",
+          "frozen_sha256": "389bf6704fd44579783510fa78bf48b177cba29ad1b24844ad8278864bfbdea4"
+        },
+        {
+          "function": "handleTalentNodeUpgrade",
+          "old_sha256": "8173763b9786cabcbd259a8aa0a6f65c76cec89cc48940437e36cef55f37edcc",
+          "frozen_sha256": "7c0947afe043215650c94e238978aefdee7e71d174a7862edc743130a7d6650b"
+        },
+        {
+          "function": "parseTalentNodeRequest",
+          "old_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "frozen_sha256": "bb6776d7a36daa1e8c3b9a5f143d9bd2a1e2ef60f6db14d69138a70edb27ffdc"
+        }
+      ]
+    },
+    {
+      "file": "v2/internal/bap/bounties.go",
+      "archived_sha256": "26802967cf5c068ea3f7ab40f50a49b3818777755ae7344fd7f8ec00cb3c77f0",
+      "frozen_sha256": "91c0611f9c42ebf948b90d3c33b77161cc1615b81600bbbb39bc6b85cb9edf33",
+      "archived_matches_original_manifest": true,
+      "changed_functions": [
+        {
+          "function": "handlePatrolBountyIncident",
+          "old_sha256": "ebe0adb64567ee7549cda2e3d58e99af1b0f002117ccd3e858a16bedf76c99e4",
+          "frozen_sha256": "7aaffe800844f712e193613b01d3e236aa71cf968f7e99ec1ceb0553d565749f"
+        },
+        {
+          "function": "handleRewardPackageUse",
+          "old_sha256": "2078ce44c8a348c9bc4e9170c4a5aa0d63d9b2b57c38278d5863ee529adc6f8a",
+          "frozen_sha256": "5cf35cfb4a264798046886944a6b35b323137672da115b7fc522d8fc750e1e6e"
+        }
+      ]
+    },
+    {
+      "file": "v2/internal/db/talent_upgrades.go",
+      "archived_sha256": "5af03a44fe69b9cbef8ab2de6dbc8c7cc7638cda080682c0da28ec8973be91bb",
+      "frozen_sha256": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093",
+      "archived_matches_original_manifest": true,
+      "changed_functions": [
+        {
+          "function": "UpgradeItemTalent",
+          "old_sha256": "519937934fa514840fe504c90a2bbf5b7e51c54ee33edee983890342ccff14fe",
+          "frozen_sha256": "2f41103825b2dc9ea7e25c185cd7553b00ba7379c9499ff1143823f612249148"
+        },
+        {
+          "function": "finishTalentUpgradeTx",
+          "old_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "frozen_sha256": "a669dfca7b3f3f208eccaac8d4214f03e9fb36917f969836f2e36d91e12d9e4e"
+        }
+      ]
+    }
+  ],
+  "patch_sha256": "93110b7e45c615e29238097ca32eb50a6b3fb27914df80528d0fc1a243f94749",
+  "patch_bytes": 12257,
+  "policy": "Read-only source comparison; no old sources, trials or frozen baseline modified."
+}

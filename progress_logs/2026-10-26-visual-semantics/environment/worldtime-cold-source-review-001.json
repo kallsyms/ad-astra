@@ -1,0 +1,43 @@
+{
+  "created_utc": "2026-10-27T15:51:36.686858+00:00",
+  "source": "/tmp/d1-visual-semantics-20261026/environment-cold-clock-source",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_files": 3489,
+  "changed_files": [
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "before_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "sha256": "7f1dd2f1a540a4e02e67c3bf925a144145325be0d028ea9cf99cca35d153cecb"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "v2/internal/bap/environment_cold_clock_fixture.go",
+      "bytes": 6432,
+      "sha256": "a4c37039106c80860a8da44560004623255c5b15bf11a6de5d37321cfacb6003"
+    },
+    {
+      "path": "v2/internal/bap/environment_cold_clock_fixture_test.go",
+      "bytes": 9710,
+      "sha256": "2cd8ede9a005bf4b1ea2b03e398314aec19f85b8a0d654de0b64f60f72129660"
+    }
+  ],
+  "all_other_baseline_files_unchanged": 3488,
+  "diff": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-cold-source-review-001/private-cold-clock.diff",
+    "sha256": "d13c30aceec883dbc25f4a7c30c4aa68af3d8a53b23295f88332844c89c5952f"
+  },
+  "status": "source review requested; gofmt applied; no tests/build/runtime yet",
+  "proposed_checks": [
+    "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run '^TestEnvironmentColdClock' -count=1",
+    "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run '^Test(GeneratedTowerAdmissionOwnsIdentityAndLifetime|TowerRefreshRetainsObservedPlayerWithoutReset|OwnedTowerTelemetryAndDepartureDoNotReplay|SharedTowerRefreshUsesCurrentMembersAndSenses|Generated.*Global|GlobalActivityState)' -count=1",
+    "GOMAXPROCS=2 go build -p 2 -o /home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cold-clock ./v2/cmd/d1-v2-server"
+  ],
+  "output_binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cold-clock",
+  "review_limits": [
+    "Private startup fixture only; field identity is WorldServerTime, visual daylight effect unproven",
+    "Fixture is deliberately restricted to exact captured Tower body after zeroing timestamp; future drift refuses admission",
+    "Native random-seed equality is measured per leg, not forced by this adapter",
+    "Other files/serving binaries/profiles/fixtures untouched"
+  ]
+}

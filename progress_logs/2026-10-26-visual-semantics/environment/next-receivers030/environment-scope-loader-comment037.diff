@@ -1,0 +1,53 @@
+--- v2/internal/bap/sensor_commands.go
++++ v2/internal/bap/sensor_commands.go
+@@ -56,8 +56,9 @@
+ 	Unknown04 uint32
+ }
+ 
+-// PerformanceSensorState is family40/schema80800556. Absent fields retain
+-// existing state; an explicit empty Arguments vector clears it. Native
++// PerformanceSensorState is family40/schema80800556. The server composer keeps
++// omitted Command/Arguments and replaces explicit Arguments[] with an empty
++// vector. The writer emits only present fields. Native
+ // 0021e664 emits pairs through AI policy input84 outside the newer-Generation
+ // Task branch; this does not establish their graph or rendered effects.
+ // Guardian captures append argument pairs while retaining earlier pairs.
+
+--- progress_logs/2026-10-26-visual-semantics/infrastructure/current_obligation_relations.py
++++ progress_logs/2026-10-26-visual-semantics/infrastructure/current_obligation_relations.py
+@@ -10,6 +10,7 @@
+     "presentation/runtime-semantic-cases.json": ("cases",),
+     "actors/runtime-semantic-cases.json": ("cases",),
+     "equipment/runtime-semantic-cases.json": ("cases",),
++    "environment/runtime-semantic-cases.json": ("cases",),
+ }
+ 
+ 
+
+--- progress_logs/2026-10-26-visual-semantics/infrastructure/test_remaining_native_consumers.py
++++ progress_logs/2026-10-26-visual-semantics/infrastructure/test_remaining_native_consumers.py
+@@ -52,6 +52,7 @@
+             },
+             "actors/runtime-semantic-cases.json": {"cases": []},
+             "equipment/runtime-semantic-cases.json": {"cases": []},
++            "environment/runtime-semantic-cases.json": {"cases": []},
+         }
+         old_documents = copy.deepcopy(documents)
+         with tempfile.TemporaryDirectory() as directory:
+@@ -61,7 +62,7 @@
+                 path.parent.mkdir(parents=True, exist_ok=True)
+                 path.write_text(json.dumps(document))
+             links, inputs = load_current_obligation_relations(root, cases)
+-            self.assertEqual(len(inputs), 4)
++            self.assertEqual(len(inputs), 5)
+             self.assertTrue(all(len(item["sha256"]) == 64 for item in inputs))
+ 
+         old_view = {"case_id": historical, "status": "not-run", "classification": "lane"}
+@@ -157,6 +158,7 @@
+                         "cases": [{"current_obligation_relation": item} for item in relations],
+                     },
+                     "equipment/runtime-semantic-cases.json": {"cases": []},
++                    "environment/runtime-semantic-cases.json": {"cases": []},
+                 }
+                 for relative, document in documents.items():
+                     path = root / relative

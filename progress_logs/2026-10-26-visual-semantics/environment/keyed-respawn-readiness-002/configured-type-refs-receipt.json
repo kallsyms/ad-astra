@@ -1,0 +1,29 @@
+{
+  "command": [
+    "flock",
+    "-n",
+    "/tmp/d1-visual-semantics-20261026/re/query.lock",
+    "/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/support/analyzeHeadless",
+    "/tmp/d1-visual-semantics-20261026/re/project",
+    "destiny",
+    "-readOnly",
+    "-noanalysis",
+    "-process",
+    "EBOOT.1.24.elf",
+    "-max-cpu",
+    "2",
+    "-scriptPath",
+    "/tmp/d1-visual-semantics-20261026/re/scripts",
+    "-postScript",
+    "GhidraReadOnlyQuery.java",
+    "refs",
+    "01ab39e0",
+    "018df374",
+    "0072a72c"
+  ],
+  "begin": 1793190225.982854,
+  "end": 1793190232.0838552,
+  "returncode": 0,
+  "log_path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-type-refs.log",
+  "log_sha256": "4c63573da3d8f06f71a8dd55936015954ba29ab22f90a5f4f6ac046a99c7e587"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "equipment-actor-loot-source-native043",
+  "scope": "Exact canonical native optional-reference production gate; source only, no runtime, candidate field value or visual semantics.",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "mapping": "Shared load_elf_lookup checked against unique full file-backed PT_LOAD for each range. Canonical big-endian PPC disassembled with existing disasm_ppc_elf.py/Capstone; no Ghidra project used.",
+  "spans": [
+    {
+      "label": "whole_authority_cache_copy",
+      "start": "00c8bc20",
+      "end_exclusive": "00c8bc8c",
+      "file_offset": 13089824,
+      "bytes": 108,
+      "sha256": "ab2efade0712f74854f9a960220be6b5ddd4db30753e0bf4d8c35af6c0a80b5d",
+      "hex": "7c0802a64810ce01f821ff81f80100903ca0018f80c40000607f0000808400043061007080a51ec490c1007090810074808500004b386cb960640000307f019838a000104bd1271d809f01a4807f01a87c0418004081001063e30000909f01a84bfffe79382100804810ce00"
+    },
+    {
+      "label": "enabled_and_optional_reference_gate",
+      "start": "00c8c270",
+      "end_exclusive": "00c8c34c",
+      "file_offset": 13091440,
+      "bytes": 220,
+      "sha256": "db2a99eb86d395250e6393aa97564566dc07dbf3850c084ccf6bfee45ca0690d",
+      "hex": "7c0802a63181ffe04810c84d4810c8a1f821dad1f8012540607b000060bd0000887b01982c030000418208c4306100904b4aa8c9806100902c03ffff418208b033fb019c63e300004b4c9ca92c0300004182008c63e30000308100d04b5843f5808100902c030000418200643c60018980a100d07ca66e7054a504fe54c774be80636d5060e703ff7ce630388063000054c630327c63301480c100d47863002080e300307ca539d680e30010806300347ca7281478a7002080e700087ce318387c6328107fe330147bff002063e300004b589e852c03000041820814"
+    },
+    {
+      "label": "reference_syntactic_presence",
+      "start": "00155f60",
+      "end_exclusive": "00155f94",
+      "file_offset": 1335136,
+      "bytes": 52,
+      "sha256": "ec8e3e6fc1a6d84cbe98e63778531b850c2d45fa5e50ca9d90571865556ed0a5",
+      "hex": "a0a30006388000007ca507342c05ffff4182001c886300047c630774306300012c0300004182000838800001608300004e800020"
+    },
+    {
+      "label": "reference_resolution",
+      "start": "002106c0",
+      "end_exclusive": "0021074c",
+      "file_offset": 2098880,
+      "bytes": 140,
+      "sha256": "7c7eca2e4a93ccacda29becd2f9703c23586ce632976cb0b2b591f1bec509c04",
+      "hex": "7c0802a648b8835df821ff81f801009088a30004609e00007ca507743be000002c85002a2c0500294c423382418200242c05002d4182001c2c05002c418200142c0500394182000c2c05003a408200143880000163c500004bf45539480000103880000063c500004bf455292c030000408200143880ffff909e000093fe0004909e00083821008048b8833c"
+    },
+    {
+      "label": "recipient_backing_handle",
+      "start": "002161c4",
+      "end_exclusive": "0021621c",
+      "file_offset": 2122180,
+      "bytes": 88,
+      "sha256": "424c0fed8dbed9a16e822542aedaf94f5a6a90e9e5bbf73191dd4cea900d3119",
+      "hex": "f821ff917c0802a6f80100803ca001a2548404fe30c5d72038a0000080e6000c7c8439d680c600087c86201478840020808400542c04ffff4182000c4bfffead6065000060a30000e80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "recipient_membership_walk",
+      "start": "002160ac",
+      "end_exclusive": "002161c4",
+      "file_offset": 2121900,
+      "bytes": 280,
+      "sha256": "41a4aee4913fc21d78fcadafb2595907d8045b8b1031ee005cf0caa04acc02f3",
+      "hex": "7c0802a648b82965f821fee1f801013038a00000607c000060bb0000609e000090a1007033e1007490a10074639d0000807c01107c1b180040800020307d012063e400004807068933bd003080a10074337b00014bffffdc3860ffff30fffffc6066000060e3000030c600017c06280090c10070408000206064000030e7000460c3000080840008308400012c0400004182ffd0386000007c0628004080007460c300005464103a5466103a7c9f20147ce6f8147884002078e70020808400047c9e20102c0400004082000c38600001480000406066000060e3000030c600017c06280090c10070408000246064000030e7000460c3000080840008308400012c0400004182ffd04bffff8c4bffff883821012048b828a4"
+    }
+  ],
+  "dataflow": [
+    "00c8bc20 resolves the typed authority and copies exactly16B to component+198. Source/native+4 is therefore component+19c; the following signed authority word is+1a4.",
+    "00c8c270 first tests Enabled atcomponent+198. It then obtains the current recipient handle through00136b68.",
+    "00c8c2b0..c0 passes component+19c to00155f60. That helper tests signed family byte+4 and signed index halfword+6 against-1; it does not validate Registry. Null Source skips this optional branch.",
+    "For the present-reference route002106c0 selects one of two registry resolution paths using the family and calls00155c50. On successful resolution c8c2dc..c338 resolves the returned asset pair to the referenced component.",
+    "00c8c33c..c348 calls002161c4 with that referenced component and the previously obtained recipient handle. A false result exits at00c8cb5c before later loot production.",
+    "002161c4 takes the supplied handle low13bits into metadata table01a1d720, reads its+54 backing handle, rejectsFFFFFFFF and delegates to002160ac. That helper enumerates entries from its first argument+110/+120 and compares resulting words with the supplied backing handle."
+  ],
+  "limits": [
+    "No independent semantic type/name is assigned to the00136b68 recipient, metadata+54 handle or002160ac member list from these ranges alone. Membership describes the observed comparison, not a recovered native symbol.",
+    "Successful nonnull Source resolution is the qualified source branch. No promise about malformed or unresolved references, foreign controller families, stale handles or fallback safety; no invalid-reference trial is proposed.",
+    "This is not source-trigger/drop probability/loot victim selection semantics, actual callback invocation or a native visual result. Root234 Enabled does not qualify Source."
+  ]
+}

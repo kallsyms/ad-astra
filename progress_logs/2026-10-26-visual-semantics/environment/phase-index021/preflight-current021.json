@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "-e",
+    "PYTHONPATH=/repo/tools:/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021",
+    "-v",
+    "/tmp/d1-visual-semantics-20261026/source/tools:/repo/tools:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/environment/phase-index021/tools:/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021:ro",
+    "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "python3",
+    "/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021/test_eligibility021.py"
+  ],
+  "returncode": 0,
+  "stdout": "{\n  \"status\": \"PASS\",\n  \"count\": 19,\n  \"controls\": [\n    \"alive subject; last matching Boolean true; avatar still present\",\n    \"same logical full-generation player after death; no retired body requirement\",\n    \"refuses wrong-generation\",\n    \"refuses wrong-character\",\n    \"refuses wrong-hardware\",\n    \"refuses changed-datum\",\n    \"refuses changed-handle\",\n    \"refuses wrong-source\",\n    \"refuses wrong-process\",\n    \"refuses wrong-peer\",\n    \"refuses wrong-uuid\",\n    \"refuses rebuilding-map\",\n    \"refuses wrong-pool-stride\",\n    \"refuses wrong-current\",\n    \"legitimate skip: absent\",\n    \"legitimate skip: last-false\",\n    \"legitimate skip: wrong-type\",\n    \"legitimate skip: blocked\",\n    \"refusal retains exact failing schema word/stage; read-only facade\"\n  ],\n  \"guest_connections_calls_writes\": 0\n}\n",
+  "stderr": "",
+  "reader_sha256": "d05ab2d0c2624b00fb25b61d3a70fa937350695974befc9f21ba10fbaf88f45f",
+  "change": "Added held nativeCurrent to existing logical player bracket before firstboot."
+}

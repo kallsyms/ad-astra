@@ -1,0 +1,193 @@
+// This offline command prepares one disclosed incomplete Titan weapon-choice
+// step in a disposable database. It is never linked into the serving binary.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const (
+	fixtureDB   = "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/preparation/prepared.sqlite"
+	accountID   = "local-account"
+	characterID = "titan-light8"
+	oldKey      = "60000019d45798ec"
+	newKey      = "6001e90000000001"
+)
+
+func main() {
+	database := flag.String("db", "", "exact disposable fixture path")
+	expected := flag.String("expected-sha256", "", "verified pre-preparation SQLite snapshot hash")
+	flag.Parse()
+	if flag.NArg() != 0 || *database != fixtureDB || len(*expected) != 64 {
+		log.Fatal("refuse non-exact fixture path/hash")
+	}
+	resolved, err := filepath.EvalSymlinks(*database)
+	if err != nil || resolved != fixtureDB {
+		log.Fatal("refuse absent or symlink fixture database")
+	}
+	raw, err := os.ReadFile(*database)
+	if err != nil {
+		log.Fatal(err)
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != *expected {
+		log.Fatal("pre-preparation database hash mismatch")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *database, "none")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer store.Close()
+	owned, err := store.WithAccount(ctx, accountID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	character, err := owned.Character(ctx, characterID)
+	if err != nil || character.AccountID != accountID || character.RuntimeKeyHex != "200000000ef35ec8" || character.Class != "titan" || character.Level != 20 || character.Light != 1 {
+		log.Fatal("exact owner/character baseline mismatch")
+	}
+	definition, known := investment.APIItemByRawKind(0x9759)
+	quest, questKnown := investment.QuestByRawKind(0x9759)
+	stage, stageKnown := investment.QuestStageByKind(0x9759)
+	transition, transitionKnown := investment.QuestStepTransitionByKind(0x9759)
+	if !known || !questKnown || !stageKnown || !transitionKnown ||
+		definition.Hash != 244570843 || definition.QuestlineHash != 2843507888 ||
+		quest.PublicHash != definition.Hash || len(quest.Objectives) != 1 || quest.Objectives[0].Hash != 1137213224 || quest.Objectives[0].Target != 1 ||
+		stage.RuntimeID != 481 || stage.SourceSlot != 32 || stage.Value != 500 ||
+		transition.StepHash != definition.Hash || transition.QuestHash != definition.QuestlineHash || transition.SuccessorHash != 2804855770 || len(transition.VendorBindings) != 4 {
+		log.Fatal("fixed installed Titan quest definition differs")
+	}
+	binding := transition.VendorBindings[0]
+	if binding.VendorIndex != 25 || binding.EventIndex != 19 || binding.ActionIndex != 0 || binding.SaleIndex != 249 || binding.ChoiceHash != 727840013 {
+		log.Fatal("fixed Banshee weapon choice binding differs")
+	}
+	flagDefinition, flagKnown := investment.QuestNativeFlagDefinitionByRuntimeID(5938)
+	if !flagKnown || flagDefinition.Scope != "character_history" || flagDefinition.SourceSlot != 1537 {
+		log.Fatal("fixed incomplete-parent flag source differs")
+	}
+	history, err := investment.StoredCharacterHistory(character.ProgressionJSON)
+	if err != nil || len(history) != investment.HistoryEntryCount || history[1537] != investment.HistoryFalse {
+		log.Fatal("existing known-false parent flag differs; no history change is allowed")
+	}
+	values, err := investment.CharacterNativeValues(character.ProgressionJSON)
+	if err != nil || len(values) != investment.NativeValueEntryCount || values[32] != 700 {
+		log.Fatal("trusted complete parent-stage baseline differs")
+	}
+	items, err := owned.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var old db.Item
+	parentCount := 0
+	heldItems := map[string]db.Item{}
+	for _, item := range items {
+		if item.RuntimeKeyHex == newKey || item.RawBAPKind == 0x9759 {
+			log.Fatal("prepared item already exists; do not replay preparation")
+		}
+		itemDefinition, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind))
+		if ok && itemDefinition.QuestlineHash == definition.QuestlineHash && item.Bucket == "quest" {
+			parentCount++
+			if item.RuntimeKeyHex != oldKey || item.RawBAPKind != 0x975b || item.PublicHash != 386582621 || item.Container != "backpack" {
+				log.Fatal("same-parent item baseline differs")
+			}
+			old = item
+		} else {
+			heldItems[item.RuntimeKeyHex] = item
+		}
+	}
+	if parentCount != 1 || old.RuntimeKeyHex != oldKey {
+		log.Fatal("exact single existing parent step required")
+	}
+	oldReference, err := owned.SelectedItemReference(ctx, characterID, oldKey)
+	if err != nil || oldReference.RawBAPKind != 0x975b || oldReference.Slot != 278 || oldReference.Meta0 == nil || *oldReference.Meta0 != 1 {
+		log.Fatal("existing same-parent selected reference differs")
+	}
+	log.Print("Fixed guards passed: replacing only the same-parent diagnostic quest step")
+	item, err := owned.ReplaceDebugItem(ctx, characterID, oldKey, &db.GrantItemInput{
+		OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: newKey,
+		RawBAPKind: 0x9759, PublicHash: int64(definition.Hash), Name: definition.Name,
+		Bucket: "quest", Container: "inventory", StackCount: 1,
+	})
+	if err != nil {
+		log.Fatal("replacement failed; preserve this disposable copy without retry: ", err)
+	}
+	log.Print("Replacement committed; initializing its incomplete zero objective")
+	progress, applied, err := owned.ApplyQuestProgress(ctx, db.QuestProgressMutation{
+		CharacterID: characterID, RuntimeKeyHex: newKey, EventID: "visual-choicehash-baseline/9759", Mode: "set",
+		Objectives: []db.QuestObjectiveChange{{Hash: 1137213224, Value: 0}},
+	})
+	if err != nil || !applied || progress.Values != [8]int32{} || progress.ObjectivesComplete {
+		log.Fatal("incomplete progress initialization failed; preserve copy without retry: ", err)
+	}
+	nextValues := slices.Clone(values)
+	nextValues[32] = stage.Value
+	log.Print("Zero objective initialized; assigning only source-qualified parent stage700->500")
+	after, err := owned.UpdateCharacterProgression(ctx, characterID, map[string]any{investment.NativeValuesProgressionKey: nextValues})
+	if err != nil {
+		log.Fatal("stage update failed; preserve copy without retry: ", err)
+	}
+	afterHistory, err := investment.StoredCharacterHistory(after.ProgressionJSON)
+	if err != nil || !slices.Equal(history, afterHistory) {
+		log.Fatal("history changed during preparation")
+	}
+	afterItems, err := owned.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	afterHeld := map[string]db.Item{}
+	for _, held := range afterItems {
+		if held.RuntimeKeyHex != newKey {
+			afterHeld[held.RuntimeKeyHex] = held
+		}
+	}
+	if !reflect.DeepEqual(heldItems, afterHeld) {
+		log.Fatal("unrelated item rows changed")
+	}
+	reference, err := owned.SelectedItemReference(ctx, characterID, newKey)
+	if err != nil || reference.RawBAPKind != 0x9759 || reference.Meta0 == nil || *reference.Meta0 != 1 {
+		log.Fatal("prepared native selected membership mismatch")
+	}
+	actions, err := owned.ListQuestVendorActions(ctx, accountID, characterID, 25)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var choices []db.QuestVendorActionEligibility
+	for _, action := range actions {
+		if action.RawKind == 0x9759 {
+			if action.Vendor != 25 || action.Event != 19 || action.Action != 0 || action.Sale < 249 || action.Sale > 252 || !action.Eligible {
+				log.Fatal("prepared native weapon-choice action is not eligible: ", action)
+			}
+			choices = append(choices, action)
+		}
+	}
+	if len(choices) != 4 {
+		log.Fatal("four source-qualified weapon choices required")
+	}
+	receipt := map[string]any{
+		"status":   "disclosed incomplete Titan9759 fixture prepared; no vendor action or reward performed",
+		"old_item": old, "old_reference": oldReference, "prepared_item": item, "prepared_reference": reference,
+		"progress": progress, "eligible_choices": choices, "binding": binding,
+		"parent_stage":           map[string]any{"runtime_id": 481, "source_slot": 32, "before": values[32], "after": nextValues[32]},
+		"character_history_held": true, "unrelated_items_held": true,
+		"limit": "Unearned baseline preparation only. No purchase, claim, completion, history unlock or serving hook. Any failed step requires preserving the copy before a fresh attempt.",
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(receipt); err != nil {
+		log.Fatal(fmt.Errorf("receipt output failed after preparation: %w", err))
+	}
+}

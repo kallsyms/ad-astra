@@ -1,0 +1,197 @@
+{
+  "id": "S01-typed-map-source-bridge083",
+  "case_id": "environment::ENV.FIELD.ActivityVariableValue.Boolean",
+  "source_id": "sym_9b772710b4ce021e5c93e886",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_spans": [
+    {
+      "start": "00337540",
+      "end_exclusive": "003375b4",
+      "role": "Stored S01 tail accessor forwarding, scoped activity-client state6",
+      "raw_hex": "7c0802a648a614ddf821ff81f801009048008ca13bc000003880000038a000004bffdbc5607f000048008c892c030000418200443c8001ac8084c79c8084000078853e24788426e47cc528147ca530147c8428107c63201478630020806304e02c0300064082001063e300004bf3c859607e0000",
+      "sha256": "025a3c0d0670fa90d45de4c0a9b8f79fd990b96a039aecf8bde93cd2ac86f4dd"
+    },
+    {
+      "start": "00273e04",
+      "end_exclusive": "00273e5c",
+      "role": "Typed global-tail accessor from persistent received S01 storage",
+      "raw_hex": "f821ff917c0802a6f8010080a0a301283880000054a506722c0500004182001480630df44bf651e94bf664153083006060830000e80100807c0803a6382100704e800020306369004e8000207c0802a648b24bcdf821ff71",
+      "sha256": "510808a298753616bcbb734b84e9df3da06253a2e33f3fc391e0a88895db2a5a"
+    },
+    {
+      "start": "0036eaa4",
+      "end_exclusive": "0036eacc",
+      "role": "Copy received tail5f8 into world-configuration object+30",
+      "raw_hex": "4bfc8a9d2c03000041820024888305d02c0400004182001860640000307f003038a005f84862f8b9",
+      "sha256": "4eb414153b2eb6831b00098dc5acc615c7e847fcbd1939ed684b345c1590bbff"
+    },
+    {
+      "start": "0036e404",
+      "end_exclusive": "0036e444",
+      "role": "Copy that configuration+30 into simulation message+8, size17b8",
+      "raw_hex": "4bfc9f45607e00004bd37e15607d000030611828309906004bfc685538a017b88b81182830990030306100782c04000090a100704182001038a005f84862ff41",
+      "sha256": "0c29d5be5423a059a15f96b02d46c74e6d7928d609222aff5c69cf7d5af6ada6"
+    },
+    {
+      "start": "0036e5fc",
+      "end_exclusive": "0036e63c",
+      "role": "Preserved sibling options and enqueue simulation opcode3, not C03 packet kind",
+      "raw_hex": "38600001986106f19b4106f29b4106f39bc106f49ba106f59b8106f692e106f8986106fcfac10700986107089b4118214bdb801d30a10070388000034bdb829d",
+      "sha256": "a92d1466bb3949cb47eeeb55ad48f4bb4e52d8cd54fb4322a29fa2a295d5bdd6"
+    },
+    {
+      "start": "00333300",
+      "end_exclusive": "00333324",
+      "role": "Explicit opcode3 registration with OPD01854ea0",
+      "raw_hex": "3ca001853cc0018530a54ea030c64f1863e30000388000033900000138e000004bdf34a5",
+      "sha256": "d28c6b4529bd7c0806c6e3f89cff9c80d592fae2950f0350affc4011048c33ea"
+    },
+    {
+      "start": "01854ea0",
+      "end_exclusive": "01854ea8",
+      "role": "Registered OPD code3338a0 andTOC01891798",
+      "raw_hex": "003338a001891798",
+      "sha256": "af22af081119da9835d233d2e2d390e5dcd9e18a4acf756eac0e055817857ec9"
+    },
+    {
+      "start": "001267d4",
+      "end_exclusive": "00126804",
+      "role": "Register handler at dispatcher+80+opcode*4",
+      "raw_hex": "788717643108ffff7ce338147c892e7078eb00202c08000079281764548a06fe3920000190ab00807d03401490cb00cc",
+      "sha256": "460a13fde200edb16d0e04683f498aca2b9556f83c3e667676b06d05482f2bd2"
+    },
+    {
+      "start": "001268d4",
+      "end_exclusive": "00126944",
+      "role": "Enqueue copies exact payload size from message word0",
+      "raw_hex": "7c0802a648c72141f821ff71f80100a0609d000060a400007ba617647ca3301433e5011c7c2004ac7bff002038a000012c84000038c000007cdf30282c060000408200dc38c000007cbf312d4082ffe81fbd18044186001c7c63e81480a40000306301687863002048877a454800008c",
+      "sha256": "42c77d6b9f0e2df79c762189491dffd9f93b18685e5e9af0f12cf5edf32d436b"
+    },
+    {
+      "start": "001269cc",
+      "end_exclusive": "001269f8",
+      "role": "Publish queued slot state2",
+      "raw_hex": "7c2004ac38600002388000007c9f20282c04000140820010388000007c7f212d4082ffe83821009048c72074",
+      "sha256": "6390f9e67ec71ed945520e07643f310a65049699ed8e047cfef075dfdd948ecc"
+    },
+    {
+      "start": "00126b10",
+      "end_exclusive": "00126b6c",
+      "role": "Consume matching slot, invoke registered+80 handler then clear slot",
+      "raw_hex": "807e00802c03000041820050807e011c7c2004ac2c030002408200407c2004ac337e011c386000037c9bf8287c7bf92d4082fff4809e0080307d0168808400007c8903a64e9e04217c2004ac7c7bf8287ffbf92d4082fff8339c0001",
+      "sha256": "47898c97c4c703ab7f76097b2e531d6f60fe10c2f554541521946fa09fdf15c8"
+    },
+    {
+      "start": "003338a0",
+      "end_exclusive": "00333930",
+      "role": "Validate17b8 and allocate temporary options2970;012f4180 is allocator label",
+      "raw_hex": "7c0802a648a6515df821ff31f80100e0607d00003be000003cc0012f306100703880297038a0003263fa000030c64180488d025d807d00003bc0000163db00002c0317b8408202b863bf0000838100746383000048b1a07963830000483e6b09887f17b12c03000040820288887f06812c0300004182020c887f06982c0300004182000ce87f0690f87c0008887f068c",
+      "sha256": "654a15cc8f3a34a0eb520dac49fa903821e1d9f6973ace4ccc6a9196e83f4188"
+    },
+    {
+      "start": "012f4180",
+      "end_exclusive": "012f4198",
+      "role": "Literal change_world_options allocator label, not a schema/type descriptor",
+      "raw_hex": "6368616e67655f776f726c645f6f7074696f6e7300000000",
+      "sha256": "44bb33a2c8ac118a155bba1cfa1d0f4fab25a5e0f36658b157a82e18a1e6a75a"
+    },
+    {
+      "start": "00333b28",
+      "end_exclusive": "00333b60",
+      "role": "Copy message+8 tail5f8 into temporaryoptions+1258",
+      "raw_hex": "307c125048432b29887f0683309f0008987c1250887f0684987c125188bf0685307c125898bc125288df068638a005f898dc12534866a825",
+      "sha256": "46d39a4f918682f6df8d331aa9f259af256e953cd066ccab3a62cf7acb2db7cd"
+    },
+    {
+      "start": "00333d38",
+      "end_exclusive": "00333d68",
+      "role": "Conditional successful path handing exact2970 temporary to48c654",
+      "raw_hex": "4bde1f592c030000418200d82c1e000041820120887f06802c030000418200c43860297080810074481588f53c6001c6",
+      "sha256": "6e9ab582e4c54f8bd899cea32d9f8b472f51a4427cf9b1fcfcf8baa0335dce13"
+    },
+    {
+      "start": "003ad704",
+      "end_exclusive": "003ad748",
+      "role": "Effective-map rebuild clears count and inserts installed configuration",
+      "raw_hex": "7c0802a63181fff8489eb3b1489eb419f821fef1f8010120607e00004836cc19607f00004bfe791983de00043b800000607d000063c40000307d00b4939e00004bed8ca1",
+      "sha256": "852cf5a9b7f857bac54961d9d316163d5bbb868fba12cf898bf3b3fe1befeaa1"
+    },
+    {
+      "start": "003ad838",
+      "end_exclusive": "003ad864",
+      "role": "Live simulation options count125c/entry1260 inserted as24-byte map entries",
+      "raw_hex": "639d000063f90000807f125c7c1d18004080001c3099126063c300004bed8b713339001833bd00014bffffe0",
+      "sha256": "860579c1aa5a92d39777d182d94426e4135cf1654b91170eba73ea0761d89365"
+    },
+    {
+      "start": "003ad8cc",
+      "end_exclusive": "003ad924",
+      "role": "F16 Parameters inserted later and may override same key",
+      "raw_hex": "32f8011833b805f07af700207bbd00207b1800202c1700004182004063990000807801187c191800408000304bda88758083000080840020808400007c8903a64e9e0421309700044bed8ab132f70018333900014bffffcc",
+      "sha256": "d249b09d700d18348b116e76c99405e4097dc63562b4f8f82c7046b4ca3d092a"
+    },
+    {
+      "start": "003ad924",
+      "end_exclusive": "003ad9ec",
+      "role": "Subsequent modifier/definition map insertion",
+      "raw_hex": "2c1d0000418200c463b90000639d0000807805f07c1d1800408000b080b90004306100b4308100a890a100a84885ac41806100b42c03ffff418200847c646e7080da6d50546304fe548574be60a503ff7ca4203880a60000548430327c85201480a100b87884002080c400307c6331d680c40010808400347c6618147866002080c600087cc420387c6418107c63281430630024787700204bda87b18083000080840020808400007c8903a64e9e04216064000062e300004bed8a093339000433bd00014bffff4c",
+      "sha256": "1de712098a54efa4200b0bf1e566ce47adc38400f9a6e6622fce31cfbdb2a797"
+    },
+    {
+      "start": "003ad9ec",
+      "end_exclusive": "003adb74",
+      "role": "Final conditional runtime entries after earlier layers",
+      "raw_hex": "4bd792d9a3ff17ee607900003301009032e100987fff0734633a0000639d0000571807be56f707be8079000c7c1f1800408201302c180000936100904182001838600000f8610090f8610098f86100a04800001c38600006602400007c6903a693840090308400044200fff83860ffff936100902c1700009061009441820018938100989381009c938100a0938100a44800001c38600004308100987c6903a693840000308400044200fff8887a002c2c030000418200343c6001ab3ca0018f3081009080c3957480a50b7088fa003463c3000090c1009080a5000098e1009890a100944bed88f5887a003c2c030000418200343ca001ab3cc0018f3081009063c3000080a5957880c60b7088fa004490a1009080a6000098e1009890a100944bed88b9887a004c2c030000418200343c6001ab3ca0018f3081009080c3957c80a50b7088fa005463c3000090c1009080a5000098e1009890a100944bed887d33bd000133390004335a00012c1d00084180feb84bfe8631382101103181fff8489eafed489eb068",
+      "sha256": "338e7171bae23ecb0248c1fba8f77314819e6cfc829b46ec3f94454d36d821d6"
+    }
+  ],
+  "reused": [
+    {
+      "path": "notes/global-activity-state.md",
+      "sha256": "ee1f4276c178ab9477c2f077072c190fff01d1ae7893e1b55ea86e7f1a74ab7e"
+    },
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "37e91217ec96de0ff406a65d4e704729839a6365a16f6cadc987c90c38b6569a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/global-options-bridge060/native-proof060.json",
+      "sha256": "b6a8dd69d7ccdd9987fb6f4dd82b1f1592d3242bb88b42eed056a4fec5ca07b9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/source027.json",
+      "sha256": "a61601939c00deafba8b65713ac4f1b32cf46b8393afe9eb43b40b0403e5d799"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/eligibility-source021.json",
+      "sha256": "b94b4ac301ba344ec125b36dcaec28d5b431f9bb9676bfd333b6136bb4d309d0"
+    }
+  ],
+  "copy_chain": [
+    "S01 native80800b8f Variables count+64/entry+68, tail+60, stored activitycore+50b0",
+    "273e04/337540 typed tail accessor \u219236eaa4 copy5f8 to configuration+30",
+    "36e384 copies configuration+30 to17b8-byte simulationmessage+8; enqueues opcode3",
+    "Opcode3 registered333300..3320 to01854ea0\u21923338a0;126b44..54 consumes actual registered handler",
+    "3338a0 copies message+8 into temporaryoptions+1258; temporary is not live allocation",
+    "Independent060: success333d58\u219248c654 copies2970 bytes tostaticdispatchobject+8; registeredvtable+8\u2192E5F3B0\u219271A120 copies2960 prefix into live*01b28860+8",
+    "71A338 livegetter then3ad840 reads count125c and3ad84c entries1260; no extra8 shift"
+  ],
+  "precedence": [
+    "Installed configuration first, then received S01-derived map.",
+    "F16Parameters and modifier/definition/runtime layers follow; S01 presence alone cannot establish final effective value.",
+    "Candidate6fe14f01 must be absent from later layers or, at minimum, actual fully decoded last-match map must retain the intended exact typed Boolean at every measured bracket."
+  ],
+  "candidate": {
+    "key": "6fe14f01",
+    "label": null,
+    "schema": "80800004",
+    "context": "Same qualified Crota personal respawn consumer used by027, with actual cold S01 origin rather than F16.Boolean125",
+    "next": "Cold S01-only false/true/false or true/false/true with F16Parameters held; same later typed PhaseIndex0\u21921 stimulus after real death; actual native final-map/type/value +condition/body/pixels required"
+  },
+  "limits": [
+    "Conditional source/copy bridge only; no actual S01 Boolean field effect, callback execution or native grade claimed.",
+    "No transfer from accepted F16.Boolean125/root409.",
+    "Separate paired key7ea192d2 revive/interaction recipient remains unmeasured.",
+    "No unknown key name, default correctness, unusedness or broad Boolean-context inference."
+  ]
+}

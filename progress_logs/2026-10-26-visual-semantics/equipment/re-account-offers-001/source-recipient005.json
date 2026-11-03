@@ -1,0 +1,524 @@
+{
+  "date": "2026-10-31",
+  "source_field": {
+    "owner": "AccountInvestmentState",
+    "name": "Offers",
+    "owner_row": 137,
+    "source_id": "sym_325c2188a7430c19254dc0ff"
+  },
+  "status": "Source-qualified prerequisite failure descriptors and UI queue; no actual eligible UI invocation or acceptance proposed.",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "source_mapping": {
+    "tag": "80a5f249",
+    "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+    "count": 253,
+    "entries": [
+      {
+        "runtime": "0a6e",
+        "scope": "account_offer",
+        "slot": 221,
+        "public_hash": "78e1f4b0",
+        "source_row_raw8": "78e1f4b00a6e0000"
+      },
+      {
+        "runtime": "138b",
+        "scope": "account_offer",
+        "slot": 248,
+        "public_hash": "78e1f4b5",
+        "source_row_raw8": "78e1f4b5138b0000"
+      }
+    ]
+  },
+  "conditional_group": {
+    "tag": "80a5f256",
+    "sha256": "58ce58d9a7f4ff6e531cb7b6ec06097d6f5c8640cbf5beed0adbbeb1160e54cb",
+    "raw144": "0000009000000002000000088080018400000002808019bb0000000000000000000000020000001c80a5e24b000000020000004080a5e24e0000000080800184000000028080177600000000000000000100000000000a6e02000000000000000000000000000000000000008080018400000002808017760000000000000000010000000000138b0200000000000000",
+    "children": [
+      {
+        "index": 0,
+        "record_offset": "20",
+        "tag": "80a5e24b",
+        "expression_steps": [
+          [
+            1,
+            2670
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 1,
+        "record_offset": "2c",
+        "tag": "80a5e24e",
+        "expression_steps": [
+          [
+            1,
+            5003
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "conditional_cases_source_only": [
+    {
+      "wire221": 3,
+      "wire248": 2,
+      "decoded221": 2,
+      "decoded248": 1,
+      "selected": "80a5e24e"
+    },
+    {
+      "wire221": 3,
+      "wire248": 3,
+      "decoded221": 2,
+      "decoded248": 2,
+      "selected": "ffffffff"
+    },
+    {
+      "wire221": 2,
+      "wire248": 3,
+      "decoded221": 1,
+      "decoded248": 2,
+      "selected": "80a5e24b"
+    }
+  ],
+  "descriptors": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source/account-offers005/raw/80a5e24b_ref-808022ff_type-10_subtype-00.bin",
+      "tag": "80a5e24b",
+      "hex": "0000002816899c72a4ef216428b2427b80a5e18580a5e9782c52ef5d907671b002fc26d6bdd53eda",
+      "sha256": "e6dff9515002afa41cad678d2f26eed989e4926ce104c26a39a2c79e46c49f02",
+      "text_fields": {
+        "18": {
+          "hash": "2c52ef5d",
+          "text": "Earth's Dark Reckoning Has Arrived"
+        },
+        "1c": {
+          "hash": "907671b0",
+          "text": "The Taken King"
+        },
+        "20": {
+          "hash": "02fc26d6",
+          "text": "Oryx, the Taken King, comes to avenge his son Crota's death at the hands of Earth's Guardians.\n\nx2022 All-new story missions, combatants and locations.\n \u2022 New Hive-themed Raid \n \u2022 Three new subclasses, plus tons of new weapons and armor"
+        },
+        "24": {
+          "hash": "bdd53eda",
+          "text": null
+        }
+      }
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source/account-offers005/raw/80a5e24e_ref-808022ff_type-10_subtype-00.bin",
+      "tag": "80a5e24e",
+      "hex": "00000028b8e49d5ea9b7a1f8ce64062780a5e18580a5e9782c52ef5d907671b002fc26d6bdd53eda",
+      "sha256": "faebca714cafacb8b90cd8ee54389e3012b6d53c21f2bc916969d58dc3ec7385",
+      "text_fields": {
+        "18": {
+          "hash": "2c52ef5d",
+          "text": "Earth's Dark Reckoning Has Arrived"
+        },
+        "1c": {
+          "hash": "907671b0",
+          "text": "The Taken King"
+        },
+        "20": {
+          "hash": "02fc26d6",
+          "text": "Oryx, the Taken King, comes to avenge his son Crota's death at the hands of Earth's Guardians.\n\nx2022 All-new story missions, combatants and locations.\n \u2022 New Hive-themed Raid \n \u2022 Three new subclasses, plus tons of new weapons and armor"
+        },
+        "24": {
+          "hash": "bdd53eda",
+          "text": null
+        }
+      }
+    }
+  ],
+  "bank": {
+    "container": "80a5e978",
+    "container_sha256": "dc9bea416ef19786d1909500a02615149affa4b460873213f76fb1b05cc82924",
+    "english": "80a621b1",
+    "english_sha256": "035da8a6e43b2ce50e17213c32c7d1502e0c013e7b809d759f1de70b1a2662e1",
+    "decoder": "tools/client_error_catalog.py::decode_bank"
+  },
+  "parent_references": {
+    "tag": "80a5f219",
+    "sha256": "cf85c5f7e09e25f6d975d7b4df2e48337c27fd60780dd771febe8fa9394952d6",
+    "field_offset": "24",
+    "type": "808036d8",
+    "pair_count": 25,
+    "pair_stride": 16,
+    "nested_type": "80803aaf",
+    "nested_entry_stride": 20,
+    "failure_companion_offset": "10",
+    "references": [
+      {
+        "pair_index": 1,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "34c0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 1,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "34f0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 3,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "35a0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 3,
+        "list_bank": 0,
+        "entry_index": 1,
+        "file_offset": "35b4",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 3,
+        "list_bank": 0,
+        "entry_index": 2,
+        "file_offset": "35c8",
+        "raw20": "00000000ffffffff0235000073fcaca380a5f256"
+      },
+      {
+        "pair_index": 3,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "35f0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 3,
+        "list_bank": 1,
+        "entry_index": 1,
+        "file_offset": "3604",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 3,
+        "list_bank": 1,
+        "entry_index": 2,
+        "file_offset": "3618",
+        "raw20": "00000000ffffffff0235000073fcaca380a5f256"
+      },
+      {
+        "pair_index": 6,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "3780",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 6,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "37b0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 7,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "37e0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 7,
+        "list_bank": 0,
+        "entry_index": 1,
+        "file_offset": "37f4",
+        "raw20": "00000000ffffffff0235000073fcaca580a5f256"
+      },
+      {
+        "pair_index": 7,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "3820",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 7,
+        "list_bank": 1,
+        "entry_index": 1,
+        "file_offset": "3834",
+        "raw20": "00000000ffffffff0235000073fcaca580a5f256"
+      },
+      {
+        "pair_index": 8,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "3860",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 8,
+        "list_bank": 0,
+        "entry_index": 1,
+        "file_offset": "3874",
+        "raw20": "00000000ffffffff0144000078e1f4b280a5f256"
+      },
+      {
+        "pair_index": 8,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "38a0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 8,
+        "list_bank": 1,
+        "entry_index": 1,
+        "file_offset": "38b4",
+        "raw20": "00000000ffffffff0144000078e1f4b280a5f256"
+      },
+      {
+        "pair_index": 11,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "39c0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 11,
+        "list_bank": 0,
+        "entry_index": 1,
+        "file_offset": "39d4",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 11,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "3a00",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 11,
+        "list_bank": 1,
+        "entry_index": 1,
+        "file_offset": "3a14",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 13,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "3ae0",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 13,
+        "list_bank": 0,
+        "entry_index": 1,
+        "file_offset": "3af4",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 13,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "3b20",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 13,
+        "list_bank": 1,
+        "entry_index": 1,
+        "file_offset": "3b34",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 22,
+        "list_bank": 0,
+        "entry_index": 1,
+        "file_offset": "3ed4",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 22,
+        "list_bank": 1,
+        "entry_index": 1,
+        "file_offset": "3f14",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 23,
+        "list_bank": 0,
+        "entry_index": 0,
+        "file_offset": "3f40",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      },
+      {
+        "pair_index": 23,
+        "list_bank": 1,
+        "entry_index": 0,
+        "file_offset": "3f70",
+        "raw20": "00000000ffffffffffff0000811c9dc580a5f256"
+      }
+    ]
+  },
+  "native_edges": [
+    "Account source3 copies account+4f80 decoded statuses to merged runtime slots;00c5be74 tests decoded2 (wire3) as true.",
+    "00c5c780 resolves a conditional-resource tag, walks12B children in order, evaluates via00c5cfd0 and returns the first matching child tag orFFFFFFFF.",
+    "0046a434 gets80a5f219+4 through002a33e8 and stores returned+20=file+24 as its25-pair source. Derived wrapper callbacks return the first list or add8 for the second list.",
+    "0046a5c4 fetches a20B prerequisite entry's companion at entry+10 and invokes00c5c780. Its load+24 is relative to the array-header-adjusted base, not entry+24.",
+    "0046d7dc iterates the two wrapper types; after a failed requirement expression it invokes0046a5c4 and returns a nonempty companion descriptor.",
+    "0079c3c0 invokes0046d7dc for the current signed-short activity selector. A returned descriptor is submitted to00753430 at0079c458; successful queueing stores the descriptor at caller+348.",
+    "Separately, generic Director conditional-popup route007a345c uses0046ba10/00c5c780, resolves its descriptor, calls007528d8, then builds CUI through00752a14. This exact route's input list being80a5f256 is not yet joined.",
+    "007528d8 reads descriptor+10 reference,+14 string bank,+18/+1c/+20 text hashes,+24 auxiliary value and stores bank/hash pairs in output+848..86c. Descriptor+4/+8/+c are unnamed here."
+  ],
+  "next_finite_step": "Use a normal eligible Director selection and read the actual current selector/prerequisite pair/failed entry/selected descriptor. A source-qualified soleOffers248 wire3\u21922\u21923 contrast must hold221wire3 and all other account/character history, activity and identity companions. Capture native account+4f80/source248 and actual queued descriptor/UI; do not test a missing/wrong node.",
+  "limits": [
+    "Cached offers are not original platform purchase/license authority; no entitlement claim.",
+    "No live invocation, snapshot, controller, GPU, server or DB change occurred. No field status promoted.",
+    "Exact eligible activity selector and prerequisite pair still need an owned runtime join before a sensitive trial.",
+    "Both descriptors share localized expansion text; different selection does not imply different title text.",
+    "Sep17 individual offer/history trials had mismatched self identity; no necessity or no-effect result is reused.",
+    "Optional timestamp is not read in this merge/check path; no global refresh/expiry assertion."
+  ],
+  "raw_native_spans": [
+    {
+      "name": "account_offer_source_merge",
+      "start": "00c5b11c",
+      "bytes": 156,
+      "sha256": "85def019b4cd1f2ac1615a491a0b1971e53f33ea10a1d1093d0bb2caa369d613",
+      "hex": "418600744b5707018083000080840140808400007c8903a64e9e04212c0300004182085480c30000634400002c0600004081084480a30004335a000188f94f807ca32814333900017ca520143084000878a500207c1a3000a0a500187ca507347cbf281478a5002098e500004180ffc848000804419a08009b4b0000480007f8419e004ca09d29a26363000063e500007c8407344bfffaa1a09d29a2"
+    },
+    {
+      "name": "runtime_true_comparison",
+      "start": "00c5be74",
+      "bytes": 24,
+      "sha256": "a55451d5756d2b21f4eb0c4c20f0353a5f4bd839fb468ed2d1e4d32da44275b7",
+      "hex": "f821ff81f8010090609f00004bfd87fd7fe4073460650000"
+    },
+    {
+      "name": "conditional_descriptor_selector",
+      "start": "00c5c780",
+      "bytes": 240,
+      "sha256": "28a053b4896a0ff4f608cf73a5efd0793ac25ed395e20679bd75857e4c1e973b",
+      "hex": "7c0802a64813c285f821ff51f80100c0609e00002c05ffff2c9e00004c423382607d00003b40ffff418200bc3c8001897ca36e7054a504fe546674be80846d5060c603ff7cc3183854633032808400003b8000007c64181478630020639f0000808300307c8521d680a30010806300347c8520147885002080a500087ca318387f6320107b7b0020807b00047c1c180040800054807b00087f3b18147f39f814331900187b1800206303000048000cd12c0300004182001863c3000063040000480007912c030000418200107b230020834300204800001033ff000c339c00014bffffa8935d0000382100b04813c1ec"
+    },
+    {
+      "name": "matching_condition_descriptor",
+      "start": "0046ba10",
+      "bytes": 216,
+      "sha256": "2749e3ae84b78539ba57d459c9a5ffb458d0f24a2ebf36870d0234dd947ad4eb",
+      "hex": "7c0802a64892cfedf821ff31f80100e03ae0000060dd000062ff000060bc0000609b0000607a00003ac0ffff63fe0000807c00007c17180040800094807c000463f900007c7c18147c63f014330300147b18002063030000487f1a952c030000418200186363000063040000487f15552c030000418200083b2000017f23ea785463063e2c030000408200387c77b814809c00047c7718147c9c201478651764306100707c842814788500206364000080a5001c487f0cbd82c100704800001033de000c32f700014bffff6892da0000382100d04892cf6c"
+    },
+    {
+      "name": "global_requirement_accessor",
+      "start": "002a33e8",
+      "bytes": 220,
+      "sha256": "8784f06a4d5526383bae0d14fadd80daceeddb8dff845934c85056e63adb1397",
+      "hex": "3c8001ab3ca0018980c4515080a56d502c060000408200588063000080e500007c666e70546304fe54c874be610803ff7d06303854c630327cc7301478c6002080e600307c6339d680e6001080c600347c6718147867002080e700087ce630387cc6181078c6002090c4515030645150808300142c040000408200588086001880a500007c866e70548404fe54c774be60e703ff7ce6303854c630327ca5301478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c8520107884002090830014386000002c04000041820008"
+    },
+    {
+      "name": "requirement_wrapper_constructor",
+      "start": "0046a434",
+      "bytes": 236,
+      "sha256": "c9d2c1bd96cc8ea49cb395a3249e8d60c087e57169859bd99f8f95d96be985b9",
+      "hex": "7c0802a64892e5e1f821ff51f80100c03cc0000060bc000038a000f0609f00007c812814607e0000fb8400004bd613c18083000080840014808400007c8903a64e9e042133a300184be384b54be38f697b86002238e0000060e50000810600202c0800004182000c7ce6401430e7002078ca002060a80000808100f480ca00082c060000812400187d24481431290018418200107c8a301431040008310800103880ffff814a00043063002093be00043cc0013f911e000c915e0008909e001030c699f8909e001498be0018909e001c90fe0020907e0024913e002890de000093fe002c382100b04892e54c"
+    },
+    {
+      "name": "requirement_descriptor_fetch",
+      "start": "0046a5c4",
+      "bytes": 192,
+      "sha256": "7e76f0a2a71078ebdea850b2bef26b014a28a27997513625c8646ec758ed69ec",
+      "hex": "7c0802a64892e455f821ff71f80100a0609f0000607e000080bf001483bf002c2c05ffff4182003c54a4203680bf002463e3000080df000080e5000480c600107ca538147c85201480a60000308400147ca903a6788400204e9e042148000008807f002880bf00006064000063e3000080a5001480a500007ca903a64e9e0421809f001c80a30004788626e4788417647ca328147c862014306100747c8520147885002063a4000080a50024487f211180610074907e0000382100904892e3ec"
+    },
+    {
+      "name": "two_requirement_wrapper_types",
+      "start": "0046a684",
+      "bytes": 128,
+      "sha256": "da703cc9ffb85ad7e961417e016bdc21d114e5fcfeaf001292b395781b02d129",
+      "hex": "7c0802a64892e39df821ff81f801009078a60022607f000090c1004090a10044e8a100404bfffd8d3c60013f30639a18907f0000382100804892e3cc7c0802a64892e361f821ff81f801009078a60022607f000090c1004090a10044e8a100404bfffd513c60013f30639a38907f0000382100804892e390306400084e800020"
+    },
+    {
+      "name": "requirement_failure_companion",
+      "start": "0046d7dc",
+      "bytes": 400,
+      "sha256": "642752e54b25158e4b57d5ebd8aa406c5e43fde094acbf007cbec0bed2354463",
+      "hex": "7c0802a64892b231f821fee1f8010130609f0000607e000063e3000060bc00003ba0ffff809f00008084002c808400007c8903a64e9e04212c03000041820028809f000063e3000080840008808400007c8903a64e9e042188636b8c2c03000040820124336100744be350ed606400007f850734636300004be35775838100742c1c000041820100836100782c1b0000418200f433410084938100409361004463e4000063430000e8a100404bffce3980610074338100b4906100408061007863e4000090610044e8a10040638300004bffcdd99341007c3b60000093810080603c0000281b00024080009c835c007c63430000809a000080840000808400007c8903a64e9e04212c1dffff40820068887a00182c0300004182005c63430000489edeb96064000063e30000487ef6c92c0300004082002030610070634400004bffcca980a100702c05ffff4182000860bd0000809a00006343000080840004808400007c8903a64e9e04212c1dffff4182ffa02c1dffff339c0004337b00014182ff6493be0000382101204892b0f8"
+    },
+    {
+      "name": "director_selected_failure_queue",
+      "start": "0079c3b0",
+      "bytes": 196,
+      "sha256": "9bf358263ae0892375d6d5ad760347a2ef82b12c87de115f578f2772d17525d7",
+      "hex": "7e950734306100e463e4000062a500004bcd141d806100e42c03ffff418200a84bfb7579607f00002c1f00004182050c306100c84bfb6af162a300004bccf6fd2c03000041820050606600003c60811c3880ffff60679dc531010100e86600009081010030a100fcf86100d03086000890e101046103000080c6000c90c100fc480960518061010080810104906100c8908100cc63e3000030c100c8808100e438a0000138e000004bfb6fd92c0300004182000c806100e4907803483860000148000488"
+    },
+    {
+      "name": "generic_director_conditional_popup",
+      "start": "007a33ec",
+      "bytes": 340,
+      "sha256": "983b25fb9c22b233c6c0f1a5b5cd843c17fdedb38d13dd90ae3fbb901294e609",
+      "hex": "4baff545a0bf006a607c0000306100cc7ca50734638400004baffbc580a100cc2c05000041820130806100d02c0300004182012488a5005a306100d4638400007ca507744bafff25806100d42c0300004182010480a100d82c050000418200f863c40000306100c430a5003838c000014bcc85b583c100c42c1effff418200d84bb0c6596065000030610098388000014bfb544933e1095463e300004bfaf3d53c8001897fc36e70546574be80846d5060a503ff7ca3183857c504fe54633032808400007c64181478630020808300307c8521d680a3001080c300347c852014306100c87885002080a500087ca530387ca5201063e4000078bc002080bc000490a100c84bfaf7fd607b000063e30000638400004bfaf3d92c1b00004182004c4bfb20d16064000063a3000030a1009830c109544bfaf4f52c0300004182002c4bfab70530631d7863c40000480c79c148000018"
+    },
+    {
+      "name": "conditional_popup_record_copy",
+      "start": "007528d8",
+      "bytes": 252,
+      "sha256": "1f4fb93f46e7bf3c312e485263b9784bc80dc808fbc744044a963f3b9a8a028c",
+      "hex": "7c0802a648646149f821f751f80108c03ca0811c38c0000060a59dc538e0ffff607f000090c1087090a1087890a1088090a1088890e1087490a1089090e1087c8064001090e1088490a1089890e1088c80a40014906108942c05ffff418200308064001c80c4001890a10874906108788064002090a1087c90c108808084002490a10884906108889081089830810072307f00443084ffff5485003c60a400004874154980610874907f0848806108788081087c909f08508081088080a10884907f084c90bf08588061088880a1088c909f085490bf08608081089080a10894907f085c90bf0868909f086480610898907f086c382108b0486460b8"
+    },
+    {
+      "name": "descriptor_queue_entry",
+      "start": "00753430",
+      "bytes": 100,
+      "sha256": "7cc11e4cc9c83fb8bf396e6463670e10d54ee5ddaeaf571bb619de3b2fa975b7",
+      "hex": "7c0802a6486455bdf821ff01f801011081830088394000002c0c00044182028081030098614b00002c08ffff418200147d0440102c0800004082000839600001312300077ce80774552900382c0b00004082024c2c0c000041820130559f28347fe9f814"
+    },
+    {
+      "name": "wrapper_identity_vtable_slot",
+      "start": "013e9a2c",
+      "bytes": 4,
+      "sha256": "6ad0368082540be9aacda3ec65e3dc94e5a7385cbe25896fce6d102ea41b598d",
+      "hex": "01858a20"
+    },
+    {
+      "name": "wrapper_second_list_vtable_slot",
+      "start": "013e9a4c",
+      "bytes": 4,
+      "sha256": "b2196760b568b2fa0039f1c650ec664e74266d3cb101160ad65be6f639859e32",
+      "hex": "01858a30"
+    },
+    {
+      "name": "wrapper_identity_opd",
+      "start": "01858a20",
+      "bytes": 8,
+      "sha256": "b475b9e55801febc38ed129912a8267a89aa3e338236fd96bb274e5b49ac2846",
+      "hex": "00d9901401891798"
+    },
+    {
+      "name": "wrapper_second_list_opd",
+      "start": "01858a30",
+      "bytes": 8,
+      "sha256": "ad990003569dc2f13380c3b24b2a5fa6ec62c9fd0c5267d59af5357e1e79ba8a",
+      "hex": "0046a6fc01891798"
+    },
+    {
+      "name": "wrapper_identity",
+      "start": "00d99014",
+      "bytes": 8,
+      "sha256": "83972749d44d98f47e244b2a772bc1261bb010da6c18f8251d57368e7a3474a0",
+      "hex": "608300004e800020"
+    }
+  ],
+  "extraction_receipts": [
+    "extraction005.json",
+    "qualified-extraction005.json"
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "status": "actual_Source1_Value_fixed433_200_0_200_dialogue_restoration_complete_pending_root_review",
+  "proposed_grade": "C",
+  "case_id": "equipment::sym_9730439ce05ca15b3a9ed33c",
+  "canonical_source_id": "sym_9730439ce05ca15b3a9ed33c",
+  "canonical_owner": "equipment/inventory.json#/declarations/11",
+  "current_symbol": "bapwire.RuntimeUnlockValue.Value (int32)",
+  "supported_meaning": "The numeric input carried for fixed runtime scalar433 in the full summary Source1 vector changes the native Xander event0 dialogue condition. Values200/0/200 give Talk to Xander / Complete a bounty / Talk to Xander in matched fresh lifetimes.",
+  "wire_route": {
+    "requests": [
+      "C0a token01f7/profile\u2192S0b status00c8+token01f7",
+      "C0a token00cd/summary\u2192S0b status00c8+token00cd"
+    ],
+    "schema_paths": [
+      "80801825\u219280801941\u219280801a3c.Value",
+      "80801827\u219280801941\u219280801a3c.Value"
+    ],
+    "status_prefix": "00c8 + two-byte response token, followed by complete descriptor body",
+    "actual_reply_sizes_bytes": {
+      "01f7": 69,
+      "00cd": 49
+    },
+    "native_chain": "dispatch source1\u219200c5b914 counted ID/value copy\u2192temporary presence/value table\u219200c5bd44 compaction\u219200c5c014 scalar lookup/opcode10\u2192installed80a633ba vendor7 event0",
+    "predicate": "scalar433==200 AND scalar435==0 AND NOT flag5931",
+    "context": "Xander99-40 / Bounty Tracker, TowerCurrent24",
+    "precedence": "Default12/3/1/0; Source1 writes explicit presence for zero. Selected Source0 overrides may win later; all actual selected root15 absent. No direct cache read claimed.",
+    "actual_request_bridge": "request-bridge019.json: all6unique actual C0a token/context\u2192S0b same token/context joins"
+  },
+  "intervention": {
+    "method": "Private typed generated reply projection; no DB or guest scalar write",
+    "fixed_ID": 433,
+    "values": [
+      200,
+      0,
+      200
+    ],
+    "normal_pair_retained": [
+      37,
+      2
+    ],
+    "summary_time_held": 1793567000,
+    "source25_held": 200,
+    "native_history1530_held": 1,
+    "target_CID": "pair-leader:generated-destination:titan-light8",
+    "character_key": "2000000021f35ec8",
+    "account_key": "400000001abad13f",
+    "owned_item": "972d / 60000021f000b008 / public2186866175",
+    "no_accept_claim_turnin_or_reward": true
+  },
+  "observations": [
+    {
+      "phase": "A1",
+      "value": 200,
+      "dialogue": "Bounty Hunter \u2014 Talk to Xander99-40",
+      "native_lifetime": {
+        "process": [
+          840,
+          174749146
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 335249408
+      }
+    },
+    {
+      "phase": "B",
+      "value": 0,
+      "dialogue": "Bounty Hunter \u2014 Complete a bounty given out from Xander99-40 at the Tower.",
+      "native_lifetime": {
+        "process": [
+          825,
+          174785526
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1341882368
+      }
+    },
+    {
+      "phase": "A2",
+      "value": 200,
+      "dialogue": "Bounty Hunter \u2014 Talk to Xander99-40",
+      "native_lifetime": {
+        "process": [
+          825,
+          174828054
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1425768448
+      }
+    }
+  ],
+  "whole_output_controls": {
+    "actual_complete_replies_decoded": 6,
+    "actual_complete_selected_account_children_decoded": 129,
+    "sole_generated_leaf_difference": "RuntimeUnlockValue.Value of held entry433; each A/B reply has3 changed bits",
+    "A1_equals_A2": true,
+    "complete_selected_publication_bytes_held": 19810,
+    "complete_initial_account_publication_bytes_held": 9599,
+    "selected_character_child_bytes_held": 12901,
+    "all1024_final_stored_native_values_held": true,
+    "all_three_level_light": [
+      40,
+      269
+    ],
+    "actual_0192_requests": 0,
+    "actual_0388_requests": 0,
+    "all_three_actual_self_lookup_target_selection_own_pages_qualified": true
+  },
+  "fixture": {
+    "source": "epyc2:/tmp/d1-bounty-completion007/output002/awaiting-xander.sqlite",
+    "source_sha256": "4923a3deabb8200dd890c896ac1851afb9fae8191c3259649bb3fe7989c24db5",
+    "preparation": "Previously disclosed synthetic bounty progress and actual typed claim retained; target display name aligned to private row4 profile only. SQLite backup API plus explicit closes produces common and all three phase DBs, logically equal and profile/key/held-state checked.",
+    "all_three_corrected_input_sha256": "1833e58a48ffd534ddac0558c66f9ad147d63b3a998c0e2de945d2880d4f7d54",
+    "A0": "Preserved invalid setup: main-file copy omitted committed name alignment in WAL, causing0/0 Orbit/self-lookup refusal. No Tower/vendor observation and no semantic negative. staging004 copy claim superseded by recovery010.",
+    "donor_and_original_profiles_preserved": true
+  },
+  "runtime": {
+    "host": "a7950x",
+    "namespace": 254,
+    "RPCN_row": 4,
+    "tools": "tools/rpcs3ctl.py, frozen719-file runtime bundle",
+    "server_binary_sha256": "cd21a3b2006ee4cf0c1394f726d9f7607264b9ae9bba0c274fc3a6dad3e7c6b9",
+    "source": "epyc2:/tmp/d1-source1-scalar013/source; immutable production034 plus exact4 private files pinned in validation003",
+    "rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "ELF_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_provenance": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "renderer": "Vulkan/RTX3060Ti; PPU and SPU LLVM",
+    "navigation": "Ordinary title/roster/Orbit/Tower; fresh guarded known Xander pose; Square interaction only. No vitality/combat assist or scalar memory write.",
+    "cache": "Serial own stopped account-history-amanda012/compiled-cache/{client,xdg};234/foreign active caches untouched",
+    "closure": "closure016.json: all8 owned containersPID0/noOOM; all4 natives stopped;254 endpoints0; pad and global Left/Return released; projection inactive"
+  },
+  "current_source_pins": [
+    {
+      "path": "internal/bapwire/generated_profile.go",
+      "sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+    },
+    {
+      "path": "v2/internal/bap/generated_responses.go",
+      "sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee"
+    }
+  ],
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/source-prerequisites001.json",
+      "sha256": "32f966a091b7ab77a05c6da671c6977498bece5bfd98579bbaa6bb57078d1d71"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/native-oracle002.json",
+      "sha256": "bf3d5ff783b1f632f366a332b53dfcac44273a9f0512953f55acf74daf8d5726"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/validation003.json",
+      "sha256": "d56072a063e62590a8479e8fac449f2799ee9988876fae882b54762516f00854"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/recovery010.json",
+      "sha256": "e6f2d00e531aaba514b796ab6232a7677ec656fa35cb27dc0a7d3558490966f7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/actual-A1-records014.json",
+      "sha256": "deca98921927b6dc50b72f9499385396eed069dfa83d111dab8fe8c4a814ed72"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/actual-B-records014.json",
+      "sha256": "01a736e690907507d1e533b572153cd4f2332a4788602f1be502f995ded51921"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/actual-A2-records014.json",
+      "sha256": "36308ad978325fb519f90f130a59dafe3d67919fcaafceddfccf81e0ba333d94"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/collect_actual014.py",
+      "sha256": "a1032566f49bd878fe9cbdb012b64576f364b414d5bb5f5c8532ff4d81b16d32"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/decode_actual015.py",
+      "sha256": "ee9e5a2f940fbc1fcb5dbb90c6c55ee47670f30e51af3293db6c20e6389ad88a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/wire-native-proof015.json",
+      "sha256": "28a728825b15f3d273e3b21f003fb6dbd9604edefd5d15b06c5695a3cd025724"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/closure016.json",
+      "sha256": "c27ad1ddbd55efb3d1c527a9a92d06ffdbcd3aba15fe7ec08196489594da12bb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/originals017.json",
+      "sha256": "2c8bd8d6387250273b9e72239f40aa74729b06c0240ed3fe7d5134824f2d85de"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/request-bridge019.json",
+      "sha256": "f9e52ad24d7b1e1f81955e6e55e6654f9856168daacb85ee38375bbd4db36ee0"
+    }
+  ],
+  "limits": [
+    "Three matched fresh native lifetimes, not sole in-place ABA; process/owner identities differ and are disclosed.",
+    "Only fixed-ID433 Value input role in this native Xander condition. ID intervention, normal37/2 meaning, all2048 runtime scalars, sign/units and arbitrary scalar policy remain unqualified.",
+    "No Source1/Source7 namespace equivalence, Source4 account-history forwarding or source0 cache completeness inference.",
+    "No earned bounty progress, quest state transition, acquisition, completion, reward or server authority result; all stored values and owned972d held.",
+    "LevelUp overlay obscures action buttons; no button text/state grade. World marker failed to restore and is expressly excluded.",
+    "Model/lighting artifacts are outside scope; no overall rendering pass."
+  ],
+  "historical_planning_alias": "equipment.generated.summary.scalar_value (source-prerequisites001 only; no new runtime case)"
+}

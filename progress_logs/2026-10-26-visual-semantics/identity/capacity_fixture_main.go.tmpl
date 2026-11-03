@@ -1,0 +1,130 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func main() {
+	if len(os.Args) != 2 || os.Args[1] != "apply-owned-capacity-fixture" {
+		fmt.Fprintln(os.Stderr, "explicit apply-owned-capacity-fixture action required")
+		os.Exit(2)
+	}
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	const original = "/home/nickgregory/d1-visual-semantics-20261026/identity/server/server.sqlite"
+	const target = "/home/nickgregory/d1-visual-semantics-20261026/identity/server/capacity-two-character-001.sqlite"
+	const expectedSHA = "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b"
+	originalInfo, err := os.Stat(original)
+	if err != nil {
+		return err
+	}
+	targetInfo, err := os.Stat(target)
+	if err != nil {
+		return err
+	}
+	if os.SameFile(originalInfo, targetInfo) {
+		return fmt.Errorf("fixture copy aliases the retained baseline")
+	}
+	for _, path := range []string{original, target} {
+		if err := requireClosedSQLite(path); err != nil {
+			return err
+		}
+		resolved, err := filepath.EvalSymlinks(path)
+		if err != nil || resolved != path {
+			return fmt.Errorf("fixture path is missing or aliased: %s", path)
+		}
+		blob, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		digest := sha256.Sum256(blob)
+		if hex.EncodeToString(digest[:]) != expectedSHA {
+			return fmt.Errorf("fixture preimage hash differs: %s", path)
+		}
+	}
+	claim, err := os.OpenFile(target+".setup-started", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return fmt.Errorf("fixture setup is one-shot: %w", err)
+	}
+	if err := claim.Close(); err != nil {
+		return err
+	}
+	completed := false
+	defer func() {
+		if !completed {
+			_ = os.WriteFile(target+".invalid", []byte("Setup failed; discard this clone and do not resume it.\n"), 0600)
+		}
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, target, "none")
+	if err != nil {
+		return err
+	}
+	scoped, err := store.WithAccount(ctx, "local-account")
+	if err != nil {
+		_ = store.Close()
+		return err
+	}
+	receipt, setupErr := scoped.RemoveUnselectedCharacterForCapacityFixture(ctx)
+	closeErr := store.Close()
+	if setupErr == nil {
+		setupErr = closeErr
+	}
+	if setupErr == nil {
+		setupErr = requireClosedSQLite(target)
+	}
+	if setupErr == nil {
+		setupErr = requireClosedSQLite(original)
+	}
+	if setupErr == nil {
+		blob, err := os.ReadFile(original)
+		if err != nil {
+			setupErr = err
+		} else {
+			digest := sha256.Sum256(blob)
+			if hex.EncodeToString(digest[:]) != expectedSHA {
+				setupErr = fmt.Errorf("retained baseline changed during fixture setup")
+			}
+		}
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(map[string]any{
+		"scope": "Disposable copied DB only; no earned progression or native deletion claim",
+		"result": receipt,
+		"completed": setupErr == nil,
+	}); err != nil {
+		return err
+	}
+	completed = setupErr == nil
+	return setupErr
+}
+
+func requireClosedSQLite(path string) error {
+	for _, suffix := range []string{"-wal", "-journal"} {
+		info, err := os.Stat(path + suffix)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if info.Size() != 0 {
+			return fmt.Errorf("fixture requires no live WAL/journal: %s", path+suffix)
+		}
+	}
+	return nil
+}

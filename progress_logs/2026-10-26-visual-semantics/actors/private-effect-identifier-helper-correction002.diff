@@ -1,0 +1,10 @@
+--- private-effect-identifier-helper001.go.txt
++++ private-effect-identifier-helper002.go.txt
+@@ -148,6 +148,7 @@
+ 	}
+ 	state := visualEffectIdentifierState(appendEffect, identifier)
+ 	before := current
++	before.Retained, before.Effective = captured.Retained, captured.Effective
+ 	before.Filter = append(json.RawMessage(nil), current.Filter...)
+ 	before.DarknessFilter = append(json.RawMessage(nil), current.DarknessFilter...)
+ 	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)

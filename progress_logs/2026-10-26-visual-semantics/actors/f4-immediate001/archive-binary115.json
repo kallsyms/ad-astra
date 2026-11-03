@@ -1,0 +1,27 @@
+{
+  "id": "f4-immediate-inactive-binary-archive115",
+  "date": "2026-11-01",
+  "authorization": "Root explicitly requested exact closed116 server binary archive to real verified NAS and duplicate removal after no active dependencies, preserving profiles/cache/DB/evidence.",
+  "source_host": "a7950x",
+  "destination_host": "epyc2",
+  "transfer": {
+    "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/f4-immediate001/closed113/d1-v2-server-f4-immediate009",
+    "bytes": 162794164,
+    "sha256": "1814d4f044844de0ac90d3403b26bffe38f9e88bb347504683309c320843456f",
+    "actual_NFS_mount_verified": true,
+    "reread_verified": true
+  },
+  "unlink": {
+    "unix": 1793585796.4692342,
+    "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/f4-immediate001/bin/d1-v2-server-f4-immediate009",
+    "pre_unlink_sha256": "1814d4f044844de0ac90d3403b26bffe38f9e88bb347504683309c320843456f",
+    "active_mounts": [],
+    "open_handles": [],
+    "unlinked_exact_inactive_duplicate": true,
+    "allocated_bytes": 162799616,
+    "free_before": 245133312,
+    "free_after": 407932928,
+    "profiles_caches_DB_evidence_touched": false
+  },
+  "scope": "Exactly one inactive binary. Closed113 selected runtime/source archives and all originals except this reread-verified binary duplicate remain. Staging headroom guard still holds; 407932928B is below1.5GiB."
+}

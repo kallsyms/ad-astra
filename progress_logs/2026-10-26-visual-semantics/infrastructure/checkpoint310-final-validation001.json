@@ -1,0 +1,99 @@
+{
+  "id": "checkpoint310-final-validation001",
+  "created_utc": "2026-10-31T22:48:05.811653+00:00",
+  "status": "passed",
+  "builders": [
+    {
+      "command": [
+        "python3",
+        "tools/merge_visual_semantics_inventory.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.831
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_trial_families.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.225
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_next_consumer_queue.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.214
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_remaining_native_consumers.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.108
+    }
+  ],
+  "affected_derived_rebuild_after_scope_fix": [
+    {
+      "command": [
+        "python3",
+        "tools/merge_visual_semantics_inventory.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.607
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_trial_families.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.216
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_next_consumer_queue.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.206
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_remaining_native_consumers.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.105
+    }
+  ],
+  "focused_merger_tests": 37,
+  "focused_parser_tests": 25,
+  "focused_test_commands": [
+    "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+    "python3 -m unittest tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays"
+  ],
+  "source_inputs": 61,
+  "owner_readers": 5,
+  "immutable_prior_pins": 112,
+  "case_counts": {
+    "verified-observational": 296,
+    "inconclusive": 30,
+    "verified-causal": 238,
+    "not-run": 2671
+  },
+  "pending_eligible_cases": 373,
+  "planning_groups": 254,
+  "warnings": 0,
+  "conflicts": 0,
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-310.json",
+    "bytes": 48598,
+    "sha256": "c504fb67d14229c6a44569191cd896c74a0b26beff7de4f4ec03add7872565ec"
+  },
+  "preserved297_and_prior_inputs": true,
+  "full_Go_CI_claimed": false
+}

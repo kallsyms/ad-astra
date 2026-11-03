@@ -1,0 +1,201 @@
+{
+  "id": "actors.crota_shield_visible001",
+  "status": "pending_root_review",
+  "proposed_grade": "observational",
+  "canonical_case_id": "actors::dynamic.actor.shieldVitality",
+  "runtime_case_id": "actors::runtime.f2.crota_shield_ordinary_damage_recovery",
+  "semantic_ids": [
+    "dynamic.actor.shieldVitality"
+  ],
+  "source_ids": [],
+  "primary_source": {
+    "path": "v2/internal/bap/crotas_end_boss.go",
+    "member": "actorVitalityData field9\u2192shieldVitality",
+    "sha256": "5af08fdcfb7d4f033616bae79095b0b04ee452cad756e630ad2c292ec58fe0b4",
+    "schema": "808005d9",
+    "native_field": 9,
+    "wire_width_bits": 4,
+    "native_storage": "controller+0x148 / sensed+0x40"
+  },
+  "observation": "Ordinary shots shorten the visible white shield overlay above a held full yellow body bar; native Shield1\u21920.889847517\u21921 and visible white width recover after firing stops. This is an output/native/visible association, not isolated field causality.",
+  "content_ids_separate": {
+    "config": "8108e2d9",
+    "template": "8108e353",
+    "entity": "8108e476",
+    "damage": "8108e4b8",
+    "body_kind_pool": [
+      0,
+      0
+    ],
+    "shield_kind_pool": [
+      1,
+      1
+    ]
+  },
+  "identity": {
+    "host": "a7950x",
+    "namespace": 235,
+    "rpcn_row": 4,
+    "pid": 52,
+    "start_ticks": 163861528,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "current": 32,
+    "connection": 1,
+    "scene_epoch": 2,
+    "account_key": "400000001abad13f",
+    "character_key": "2000000021f35ec8",
+    "group": 0,
+    "hardware_sha256": "ad42c6fa57e8450c200a1522138fdd1b55c8e9d5b51202780b7a4fb8d46e182e",
+    "player_full_owner": 805011457,
+    "actor_full_handle": "26f5801a",
+    "actor_entity_owner": "4afb804f",
+    "generation": 1,
+    "controller_resource_handle": 49946786,
+    "sensor_handle": 32776431
+  },
+  "fixture": {
+    "sha256": "ce5f75f65a929c4bd3c0e45dc99602d802a8d60d354ca7e44525083ba64bd631",
+    "synthetic_checkpoint": 5,
+    "earned_claim": false,
+    "normal_initializer": true,
+    "admission": "Normal Crota card launched; actual Current32 and measured crystal spawn. Literal Resume UI label is not separately claimed.",
+    "account_exact_name_preflight": true,
+    "binary_sha256": "f1d4f4833279bccc6af05da194557caa18a57339545675623a5dd46754e39dc0",
+    "source_tar_sha256": "665681c61aee75ac35c3793f83657f6e447ae65be439905c29dd7af1f2a9896f",
+    "manifest_files": 2520,
+    "AppleDouble": 0
+  },
+  "weapon_and_assists": {
+    "weapon": "Existing Arminius-D, actual tooltip700Attack/72mag. Prepared ItemLevel300 is not Attack300. No retail/stat validity claim.",
+    "grant_equip_ammo_writes": false,
+    "heavy": "Existing Thunderlord0ammo, unused.",
+    "player_only": "Same-owner100x limit maintenance65/65/85/85\u21926500/6500/8500/8500 plus damage refresh; measured player travel/camera aim. Full journal retained remotely.",
+    "enemy_sensed_mission_writes": false
+  },
+  "ordinary_input": {
+    "buttons": [
+      "l1",
+      "r1"
+    ],
+    "requested_seconds": 0.8,
+    "loaded_before": 72,
+    "loaded_after": 59,
+    "shots": 13,
+    "visible_damage_numbers": 118,
+    "controller_unix": 1793470103.8572307,
+    "camera_controller_receipt": "crota-shield-visible001/ordinary-controller-camera053.jsonl"
+  },
+  "native": {
+    "full_samples": 83,
+    "first_sample_unix": 1793470086.962006,
+    "last_sample_unix": 1793470147.627858,
+    "shield_sequence": [
+      1,
+      0.8898475170135498,
+      1
+    ],
+    "body_both_pools": 1,
+    "other_three_pools_both_copies": 1,
+    "retired": 0,
+    "identity_held": true,
+    "non_atomic": true,
+    "records": "crota-shield-visible001/all-native-samples051.jsonl",
+    "binding": "crota-shield-visible001/binding051.json"
+  },
+  "wire": {
+    "trace_sha256": "874a5bf9fb659a7cb00701796606c8f632deccd983c515342f48a4ac39e959d8",
+    "complete_C06_frames_parsed": 1512,
+    "complete_target_S05_records_parsed": 13,
+    "measured_field9_transitions": [
+      {
+        "frame": 2568,
+        "unix": 1793470104.350608,
+        "field9": 14,
+        "sequence": 13,
+        "body_field8_present": false
+      },
+      {
+        "frame": 2575,
+        "unix": 1793470104.7009203,
+        "field9": 13,
+        "sequence": 14,
+        "body_field8_present": false
+      },
+      {
+        "frame": 2579,
+        "unix": 1793470106.1648533,
+        "field9": 15,
+        "sequence": 15,
+        "body_field8_present": false
+      }
+    ],
+    "body_delta_omission": "Body omitted from these three deltas; Body1 comes independently from all83 full native pool reads.",
+    "full_record_proof": "crota-shield-visible001/full-wire-proof059.json",
+    "authority_decoder": "Existing lossless offline_actor_record native-validated actor/type38 inspector. NativeSchemaReader intentionally refuses type38.",
+    "C06_decoder": "Pristine ELF NativeSchemaReader for every record, full bit extents and zero padding checked.",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "visual": {
+    "video": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/crota001/videos/ordinary-shield005.mp4",
+    "video_bytes": 65667181,
+    "video_sha256": "abd7fe94ce3ec35662c7b96d20abe359cb30138e5eb1b81bf4d9da0be95f2f7a",
+    "fps": 15,
+    "input_start_unix_from_original_ffmpeg_log": 1793470086.680276,
+    "selected_unmodified_decoded_frames": [
+      {
+        "zero_based_frame": 258,
+        "pts_seconds": 17.2,
+        "approximate_wall_unix": 1793470103.880276,
+        "path": ".d1/runlogs/P14-crota-shield001/original-video005-frame258.png",
+        "bytes": 545533,
+        "sha256": "5bd7f3dd57be6495c48094a72f5194a40322299b5ed5153e7de3bc2246fe8426"
+      },
+      {
+        "zero_based_frame": 279,
+        "pts_seconds": 18.6,
+        "approximate_wall_unix": 1793470105.2802758,
+        "path": ".d1/runlogs/P14-crota-shield001/original-video005-frame279.png",
+        "bytes": 425839,
+        "sha256": "5e16fc3aa27ff889723899541fbf4a3a8620f6a9d55e5d075d59120f48f9a22c"
+      },
+      {
+        "zero_based_frame": 292,
+        "pts_seconds": 19.466666666666665,
+        "approximate_wall_unix": 1793470106.1469426,
+        "path": ".d1/runlogs/P14-crota-shield001/original-video005-frame292.png",
+        "bytes": 382282,
+        "sha256": "4ae9fffa9e53ad203c943fed35ffa297ff083cddf0615d95f44f80152547cc7d"
+      }
+    ],
+    "visible_readback": "Frame279 white overlay is shorter than the held full yellow body bar; frame292 white extends across the full yellow width immediately before label fade. Frame258 preburst/ammo72; frames279/292 ammo59.",
+    "limits": "Bracketed frame/native association, not atomic.15fps video, ~0.7s native samples, overlay interpolation/fade and ordinary incoming effects; no exact pixel/value ratio."
+  },
+  "clock": {
+    "native_hz": 30,
+    "tick_delta": 1717,
+    "wall_seconds": 60.20549035072327,
+    "median_sample_seconds": 0.4808182716369629,
+    "source": "Every sample retains native clock pointer/hz/reciprocal/tick before existing late ownership guards. No deadline adjustment."
+  },
+  "history_preserved": {
+    "previous_visual_inconclusive": "f2-shield-root-independent-review003.json",
+    "current_setup_refusals": "031 stale-owner after ordinary death;036 unbound; upper-platform043/044 camera/lifetime refusal;046 fire refused before input. Final measurement is a different ordinarily respawned lifetime, with no merged samples.",
+    "ambient_prior_life_feedback": "Full trace also preserves prior-lifetime field9 changes without a qualified shot association; excluded from the final measured witness."
+  },
+  "not_claimed": [
+    "Shield-zero, kneel/stun/Toggle, immunity, sword/body damage, capacity, exact recovery duration, balance, death/retirement meaning, boss completion/rewards",
+    "Other entities or all four-bit values/vitality roles",
+    "Publishing field9 causes the HUD; this is ordinary output/native/visible association"
+  ],
+  "closure": {
+    "native52_stopped": true,
+    "server_stopped": true,
+    "owned_client_container_stopped": true,
+    "helpers_recorders_stopped": true,
+    "local_trace_tail_stopped": true,
+    "player_memory": "Discarded with stopped native; not persisted in DB.",
+    "receipt": "crota-shield-visible001/closed-owned057.json"
+  },
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "archive": "Routine verified NAS export in parallel; no review dependency."
+}

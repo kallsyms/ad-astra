@@ -1,0 +1,54 @@
+{
+  "native_access": false,
+  "counter_or_pool_writes": false,
+  "original_reader_bound": true,
+  "original_reader_explicit_unbound": true,
+  "unbound_path_did_not_read_actor_or_entity_tables": true,
+  "retired_not_automatically_death": true,
+  "rejected": [
+    "bound_actor_handle",
+    "entity_owner",
+    "native_generation",
+    "stale allocation in original reader"
+  ],
+  "reader_sha256": "b8d4c9aa28fbc57cb86281241ee2b33736034714a9f6c69040f8b98ec96ce6d0",
+  "host_window": [
+    {
+      "case": "one-burst-then-explicit-unbinding",
+      "passed": true,
+      "observations": 9,
+      "shots": 1,
+      "inspections": 2
+    },
+    {
+      "case": "body-zero",
+      "passed": true,
+      "observations": 1,
+      "shots": 0,
+      "inspections": 1
+    },
+    {
+      "case": "policy",
+      "passed": true,
+      "observations": 0,
+      "shots": 0,
+      "inspections": 1
+    },
+    {
+      "case": "replacement",
+      "passed": true,
+      "observations": 2,
+      "shots": 1,
+      "inspections": 2
+    },
+    {
+      "case": "admission",
+      "passed": true,
+      "observations": 0,
+      "shots": 0,
+      "inspections": 1
+    }
+  ],
+  "host_script_sha256": "5ef92d4d721a3a8c7fdae52a8031497562e5e7fe2a314863f363fbaf87bffe95",
+  "preflight_script_sha256": "8e0c09827a48d9d63bc89bcee7cec1ba6905f7bec2f8b1f289bcc0e63463c1a5"
+}

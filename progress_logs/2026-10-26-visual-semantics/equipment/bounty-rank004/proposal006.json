@@ -1,0 +1,70 @@
+{
+  "status": "root_review_requested",
+  "primary_result": "result006.json",
+  "requests": [
+    {
+      "case_id": "equipment::sym_8d3165d6550d4f47ecfa3957",
+      "source_id": "sym_8d3165d6550d4f47ecfa3957",
+      "owner": "equipment/inventory.json#/declarations/127",
+      "symbol": "bap.CharacterProgression.Values",
+      "requested": "verified-causal",
+      "scope": "Component0 of native selected progression slot5, fixed definition117, supplies the XP total used to compute CharacterLevel rank and the Bounty Hunter rank5 vendor/dialog gate."
+    },
+    {
+      "case_id": "equipment::sym_91bf3ef2d6511864bbb28dbb",
+      "source_id": "sym_91bf3ef2d6511864bbb28dbb",
+      "owner": "equipment/inventory.json#/declarations/128",
+      "symbol": "bap.CharacterProgression.DefinitionIndex",
+      "requested": "verified-observational input role",
+      "scope": "Held native signed16 index117 selects the authored CharacterLevel definition/curve used by this exact demonstrated vendor gate; actual field read at record+c resolves through service+228 to table80a60da5. No selector intervention, other definitions or generic index behavior."
+    }
+  ],
+  "source_only_policy_batch": [
+    {
+      "source_id": "sym_c3cc31925dd6941eb3e0ec85",
+      "owner": "equipment/inventory.json#/declarations/1312",
+      "symbol": "QuestEligibility.Progressions",
+      "contract": "Conjunctive server-authoring requirements over the computed stored rank of each specified public progression. Each rank must be known and at least its required MinRank; this does not publish a progression widget.",
+      "classification": "supporting-server-policy",
+      "native_status": "N",
+      "execution": "actual declared Bounty Hunter predicate false/true/false; ordinary B acquisition committed; no native policy-field serialization or direct visual grade"
+    },
+    {
+      "source_id": "sym_04b09ece281faeae9ebf48e5",
+      "owner": "equipment/inventory.json#/declarations/1300",
+      "symbol": "QuestProgressionRequirement.Hash",
+      "contract": "Public progression-definition lookup key for this eligibility prerequisite. The actual reader resolves the definition and its storage Slot before computing rank from the owned character progression total; not a native compact index or item talent-grid hash.",
+      "classification": "supporting-server-policy",
+      "native_status": "N",
+      "execution": "actual declared Bounty Hunter predicate false/true/false; ordinary B acquisition committed; no native policy-field serialization or direct visual grade"
+    },
+    {
+      "source_id": "sym_a38a23ad512bc18822b8bc8c",
+      "owner": "equipment/inventory.json#/declarations/1301",
+      "symbol": "QuestProgressionRequirement.MinRank",
+      "contract": "Inclusive lower bound on the computed progression rank; questEligibilityTx compares rank >= MinRank with known baseline required. Distinct from QuestEligibility.MinLevel and cached Character.Level.",
+      "classification": "supporting-server-policy",
+      "native_status": "N",
+      "execution": "actual declared Bounty Hunter predicate false/true/false; ordinary B acquisition committed; no native policy-field serialization or direct visual grade"
+    }
+  ],
+  "preserve": "Root220 Rahool limits, components1/2, earned/completion and all unrelated rows/cases held; no new case/enum census.",
+  "evidence": [
+    "actual-initial-resources006.json",
+    "actual-full-initial-ABA006.json",
+    "actual-full-initial-A-B006.json",
+    "selected-native-records006.json",
+    "actual-acquisition-B006.json",
+    "native-source006.json",
+    "current-served-bridge006.json",
+    "runtime-provenance006.json",
+    "native-proof006.json",
+    "execution006.json",
+    "source-input006.json",
+    "originals006.json",
+    "closure006.json",
+    "approach-A-observation006.json",
+    "approach-B-replay006.json",
+    "approach-A2-replay006.json"
+  ]
+}

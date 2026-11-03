@@ -1,0 +1,79 @@
+{
+  "id": "P09-count-successor-caller002",
+  "created": 1793297663.202699,
+  "status": "PASS",
+  "files": [
+    {
+      "path": "P09-count-chain002.py",
+      "bytes": 7203,
+      "sha256": "a46631a45d41b8e4459348fcd4e45e935b88d763a948c69f315598b15887a843"
+    },
+    {
+      "path": "P09-count-batch002.py",
+      "bytes": 8217,
+      "sha256": "13c537a0974dd9561a9ad369c4c162206395dc6f5fd4d46dafb12d85e3cee9ca"
+    },
+    {
+      "path": "P09-count-chain001-to-002.diff",
+      "bytes": 10050,
+      "sha256": "18f156d3881f39514ea920c5566de13395c72c0311ce74d6e97e07473f43a271"
+    },
+    {
+      "path": "P09-count-batch001-to-002.diff",
+      "bytes": 3679,
+      "sha256": "50391aebcaad77d9d1497da75b02913ca7f99d5eb7c3f6697877277eb4c7bc6a"
+    },
+    {
+      "path": "P09-count-scope002.py",
+      "bytes": 5732,
+      "sha256": "7aaf360c1bd76669709f4c10e35915a1bd213e3a8c9cb4279138791cbc94dc75"
+    }
+  ],
+  "checks": [
+    "actual_retained_entry_positive",
+    "margin_below30_refused",
+    "foreign_instance_refused",
+    "changed_occurrence_refused",
+    "changed_deadline_refused",
+    "natural_defend_refused",
+    "progress_changed_refused",
+    "actual_prior_image_limits_interpreter_and_scope002_selected"
+  ],
+  "actual_retained_event_sha256": "7605d47015cdf1a67b87bb8127d9c9fc3d1ea78c0f94de02ce875162fd226566",
+  "actual_decoder_argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "2",
+    "--memory",
+    "1g",
+    "--name",
+    "d1-objective-count-scope-run002",
+    "--entrypoint",
+    "python3",
+    "-e",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/count-offline-scope001/tools,dst=/tmp/d1-visual-semantics-20261026/source/tools,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/count-offline-scope001/stage,dst=/tmp/d1-visual-semantics-20261026/presentation-objective-count-stage001,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/count-offline-scope001/elf/EBOOT.1.24.ca.elf,dst=/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/scope003,dst=/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P09-count-scope003",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "/tmp/d1-visual-semantics-20261026/presentation-objective-count-stage001/P09-count-scope002.py",
+    "--input",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P09-count-scope003",
+    "--output",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P09-count-scope003/context.json"
+  ],
+  "existing_full_replay": "P09-count-scope-replay002.json",
+  "sealed_replay_outputs": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P09-count-runtime001/offline-scope001/input",
+  "preserves_failed001": true,
+  "readable_A_required_before_B": true,
+  "no_new_native_or_gameplay": true
+}

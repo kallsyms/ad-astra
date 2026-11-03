@@ -1,0 +1,246 @@
+{
+  "case_id": "ENV-WORLD-CLOCK026-TickIntervalMilliseconds",
+  "source_id": "sym_475a7925abd5d75c810542e8",
+  "canonical": "environment::ENV.FIELD.WorldGlobalsState.TickIntervalMilliseconds",
+  "status": "completed_causal_candidate_pending_root_review",
+  "source_scope": "S02-only wire conversion in prepared Results7 Restoration Mission Summary; ordinary server10Hz/F15ticks held",
+  "binary_sha256": "940cb1abdd9fcc53840eff8e1c81b58eeb25da9e6c260e2bc14bff0c7f11cb73",
+  "helper_sha256": "af4ed3d6016760f1c8f0db4425581c86f67d71697577b322ae6098593c4800a9",
+  "decoder": "Exact17-byte SelectedAccountResponse header/declared body length/RowKind2, followed by33 MSB-first world bits plus7 zero padding bits; matched actual trace context and requested body independently of acknowledgement",
+  "trace_sha256": "705df4abbe0b4c2b496c067899097b14d2c5907cea885d6c3ccbe0193e586e6e",
+  "wire_rows_in_control_through_restore_window": 6,
+  "legs": [
+    {
+      "label": "control100",
+      "target_interval": 100.0,
+      "wire": {
+        "frame_order": 599,
+        "context": 78,
+        "conn_index": 1,
+        "frame_ts": 1793474244.199303,
+        "body_hex": "a164000000",
+        "body_bits": 33,
+        "zero_padding_bits": 7,
+        "unknown00": true,
+        "interval": 100.0,
+        "payload_sha256": "907372640e11bd357d48affec0a7f892dfb8559e5b65018bcfd9514f09a4a32e"
+      },
+      "request_sha256": "40eff160aeed6c16cc1916e7207467db4eea1238f173eabff3121cae8503b1b3",
+      "whole_write_acknowledged": true,
+      "source_world100_held": true,
+      "server_clock_held": true,
+      "ticks_before": 788,
+      "ticks_after": 788,
+      "expected_seconds": 78.8,
+      "observed_TIME": "1:18",
+      "image_sha256": "2df2469227c66e502ee7a177b7761c0da233216835d68e607dd0361d6ef6ceee",
+      "image_started_unix": 1793474245.555813,
+      "image_finished_unix": 1793474246.3571808,
+      "native_period_before_after_held": true,
+      "original_image": "captures/rpcs3/analysis/20261031-visual-semantics-world-interval026/control100-023.png"
+    },
+    {
+      "label": "b200",
+      "target_interval": 200.0,
+      "wire": {
+        "frame_order": 607,
+        "context": 80,
+        "conn_index": 1,
+        "frame_ts": 1793474246.9497714,
+        "body_hex": "a1a4000000",
+        "body_bits": 33,
+        "zero_padding_bits": 7,
+        "unknown00": true,
+        "interval": 200.0,
+        "payload_sha256": "e06d13e5385eaf9e96245365458089356fedea7fdbe483cd2bcece20c9493c47"
+      },
+      "request_sha256": "f29857450e25a9cce09c1a819f487619b2cffa6ee7293484cfc1f15e83a50f90",
+      "whole_write_acknowledged": true,
+      "source_world100_held": true,
+      "server_clock_held": true,
+      "ticks_before": 818,
+      "ticks_after": 818,
+      "expected_seconds": 163.6,
+      "observed_TIME": "2:43",
+      "image_sha256": "618c3f36147d2582f6482681576e2dadb1f440155b691c7fb938d1d936ab9e2d",
+      "image_started_unix": 1793474248.3253589,
+      "image_finished_unix": 1793474249.127771,
+      "native_period_before_after_held": true,
+      "original_image": "captures/rpcs3/analysis/20261031-visual-semantics-world-interval026/b200-023.png"
+    },
+    {
+      "label": "a2100",
+      "target_interval": 100.0,
+      "wire": {
+        "frame_order": 617,
+        "context": 82,
+        "conn_index": 1,
+        "frame_ts": 1793474249.6997716,
+        "body_hex": "a164000000",
+        "body_bits": 33,
+        "zero_padding_bits": 7,
+        "unknown00": true,
+        "interval": 100.0,
+        "payload_sha256": "907372640e11bd357d48affec0a7f892dfb8559e5b65018bcfd9514f09a4a32e"
+      },
+      "request_sha256": "e76f466f1e7cb6ac987c3b178933f117475330c4a350906b3141e3800af12d1e",
+      "whole_write_acknowledged": true,
+      "source_world100_held": true,
+      "server_clock_held": true,
+      "ticks_before": 848,
+      "ticks_after": 848,
+      "expected_seconds": 84.8,
+      "observed_TIME": "1:24",
+      "image_sha256": "ab71ecb4f282de2f7f00883c37083de238589c9c28577a3866635eeb54cae55a",
+      "image_started_unix": 1793474251.5527883,
+      "image_finished_unix": 1793474252.3457265,
+      "native_period_before_after_held": true,
+      "original_image": "captures/rpcs3/analysis/20261031-visual-semantics-world-interval026/a2100-023.png"
+    },
+    {
+      "label": "c50",
+      "target_interval": 50.0,
+      "wire": {
+        "frame_order": 624,
+        "context": 84,
+        "conn_index": 1,
+        "frame_ts": 1793474252.9495907,
+        "body_hex": "a124000000",
+        "body_bits": 33,
+        "zero_padding_bits": 7,
+        "unknown00": true,
+        "interval": 50.0,
+        "payload_sha256": "5aee17bea3684d96b238bdd5d7a4b53c960594250d222714d0f5bd0862d93e9c"
+      },
+      "request_sha256": "e221bb080e3df44801e757c89d27dc7a73af24ba584a08de796502514d0bda7c",
+      "whole_write_acknowledged": true,
+      "source_world100_held": true,
+      "server_clock_held": true,
+      "ticks_before": 878,
+      "ticks_after": 878,
+      "expected_seconds": 43.9,
+      "observed_TIME": "0:43",
+      "image_sha256": "7f2dc9eec60cfa75803fd6b746168a34e451bd7a32e339402b5e1c5345f77038",
+      "image_started_unix": 1793474254.330193,
+      "image_finished_unix": 1793474255.1206093,
+      "native_period_before_after_held": true,
+      "original_image": "captures/rpcs3/analysis/20261031-visual-semantics-world-interval026/c50-023.png"
+    },
+    {
+      "label": "a3100",
+      "target_interval": 100.0,
+      "wire": {
+        "frame_order": 634,
+        "context": 86,
+        "conn_index": 1,
+        "frame_ts": 1793474255.6998956,
+        "body_hex": "a164000000",
+        "body_bits": 33,
+        "zero_padding_bits": 7,
+        "unknown00": true,
+        "interval": 100.0,
+        "payload_sha256": "907372640e11bd357d48affec0a7f892dfb8559e5b65018bcfd9514f09a4a32e"
+      },
+      "request_sha256": "4fa9a4fc5560f33bccc32c9b69f0ce2e25e07e792b99c38f933c5eba9820f4ec",
+      "whole_write_acknowledged": true,
+      "source_world100_held": true,
+      "server_clock_held": true,
+      "ticks_before": 908,
+      "ticks_after": 908,
+      "expected_seconds": 90.8,
+      "observed_TIME": "1:30",
+      "image_sha256": "ea77826464e91fe5cfcea87aa2862717d21f36ae762f95fc389fbe90709a7c5a",
+      "image_started_unix": 1793474257.596049,
+      "image_finished_unix": 1793474258.4371202,
+      "native_period_before_after_held": true,
+      "original_image": "captures/rpcs3/analysis/20261031-visual-semantics-world-interval026/a3100-023.png"
+    },
+    {
+      "label": "restore",
+      "target_interval": 100.0,
+      "wire": {
+        "frame_order": 646,
+        "context": 88,
+        "conn_index": 1,
+        "frame_ts": 1793474258.9492018,
+        "body_hex": "a164000000",
+        "body_bits": 33,
+        "zero_padding_bits": 7,
+        "unknown00": true,
+        "interval": 100.0,
+        "payload_sha256": "907372640e11bd357d48affec0a7f892dfb8559e5b65018bcfd9514f09a4a32e"
+      },
+      "request_sha256": "f1511da51cacf0705c6704bd24631bc1637f7aca615433eca74dda2d71e37fd7",
+      "whole_write_acknowledged": true,
+      "source_world100_held": true,
+      "server_clock_held": true
+    }
+  ],
+  "native_guarded_samples": 23,
+  "scoreboard_non_tick_held": true,
+  "full_frame_formula_matches": true,
+  "recorder_native_clock": {
+    "before": {
+      "time": 1650057.669854087,
+      "tick": 3102
+    },
+    "after": {
+      "time": 1650058.670017367,
+      "tick": 3132
+    },
+    "ticks_per_wall_second": 29.9951024014963
+  },
+  "interval_restored": true,
+  "lifetime_restoration_acknowledged": true,
+  "ordinary_input_before_after_passed": true,
+  "container_states": [
+    {
+      "container": "d1-env-interval023-client",
+      "status": "exited",
+      "pid": 0
+    },
+    {
+      "container": "d1-env-interval023-server",
+      "status": "exited",
+      "pid": 0
+    }
+  ],
+  "native_processes_empty": true,
+  "recorder_closed": true,
+  "limits": [
+    "Synthetic Phase7 Results fixture; no earned mission-completion claim",
+    "Wire-only interval conversion contrast; source cached World100 and actual server10Hz/F15 progression held",
+    "No coherent production cadence, physics, daylight, global unit, Unknown00 name, or ActivityClockReference.WorldID acceptance"
+  ],
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/environment-interval023/world-clock019/evidence/world-clock019",
+  "source_references": {
+    "wire_codec": "v2/internal/bap/world_globals_state.go:WorldGlobalsState.Marshal/ParseWorldGlobalsState",
+    "selected_response": "v2/internal/bap/packets.go:ParseSelectedAccountResponse",
+    "private_guarded_writer": "progress_logs/2026-10-26-visual-semantics/environment/world-clock019/environment_world_clock019.go.txt",
+    "native_Summary_consumer": "progress_logs/2026-10-26-visual-semantics/presentation/P11-scoreboard-time-source-review001.json",
+    "native_world_predicate": "progress_logs/2026-10-26-visual-semantics/infrastructure/world-ref-registry-predicate-source019.json",
+    "exact_client_bundle": "progress_logs/2026-10-26-visual-semantics/environment/world-clock019/bundle-manifest026.json",
+    "ELF_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "native_consumer": "S02 schema80800d68/wrapper80800dc1 \u2192002fce04/event18\u2192001da7e0 installs world+0x14. Summary003a4f10\u2192003a543c\u219200c17200 resolves F15component+4578 WorldID and converts component+4570 ticks using ticks/(1000/interval). Results7 excludes Playing3 engine extrapolation.",
+  "durable_archive": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/world-clock026",
+    "contents": "Exact actual bundle, journal/requests, full decrypted BAP trace, native samples and binding, recorder/movie, original screenshots, setup and closure receipts"
+  },
+  "originals_directory": "captures/rpcs3/analysis/20261031-visual-semantics-world-interval026",
+  "tooling_failures_preserved": [
+    {
+      "attempt": "EPYC022",
+      "result": "inactivity while caller preparation, no S02 interval action; not field evidence"
+    },
+    {
+      "attempt": "7950navigation023",
+      "result": "Tower selected by short down-stick, Current56 guard refused, no Results/S02 action"
+    },
+    {
+      "attempt": "7950caller025",
+      "result": "qualified100/Results; local load shadow raised before interval request; exact original source and evidence retained"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "levelmetric060-context-serialization-source009",
+  "scope": "Finite CPU continuation of the exact context slot8 path; no dynamic result, source classification or grade change",
+  "actual_path": [
+    "00270634 retains input r5 as r29;00270804..18 calls that supplied context vtable slot8.",
+    "0027081c passes the returned pointer as r6 to001db730;001db730 saves it as r31 and forwards it as r8 through0027824c\u219200278120 to generic schema iteration.",
+    "The sole direct caller of00270634 is00949180 in00949164; it copies its own supplied r4 to r5 at00949170. This preserves a caller-supplied context, not a statically constructed player context.",
+    "00949164 is OPD0187b3d8, vtable013fc940 slot30. Initializer00949198..0094920c pairs that vtable with the literal native type label incident at012dc1f8, stored in the same registration tuple01bb7630/+8. Other tuple words remain uninterpreted."
+  ],
+  "player_context_limit": "The separately proven player context013e70e0 slot8\u219200270c28\u219200158234 returns selected F12 full state. No constructor/argument link from that player context to this generic incident serializer caller was established. Matching virtual slot8 is insufficient.",
+  "current_missing_edge": "An actual full-state getter caller or an exact static caller argument/type binding is still needed before following a semantic +34 reader. A future piggyback observation may briefly pause/resume at an approved quiet owner boundary, with effective static decoder and mandatory exact identity guards. No extra boot is requested.",
+  "source_spans": [
+    {
+      "label": "input context retained",
+      "address": "00270634",
+      "bytes": 40,
+      "raw_hex": "7c0802a648b283d9f821fa01f801061060dc0000609f000060fe000060bd0000607b0000835c0004",
+      "sha256": "d137177889a9cbc716d6f761d13889ec08e95f66ea283d685833715303fa7d09"
+    },
+    {
+      "label": "context slot8 returned as serializer arg6",
+      "address": "00270804",
+      "bytes": 44,
+      "raw_hex": "809d000063a3000080840008808400007c8903a64e9e04216066000063e3000063840000636500004bf6af05",
+      "sha256": "c8cc86374d9b2cdeca5cfd3ba84a2b1a7fc01e71fbc16d4358fa51654fa61cb8"
+    },
+    {
+      "label": "serializer retains arg6",
+      "address": "001db740",
+      "bytes": 16,
+      "raw_hex": "607c00003c6001897f876e7060df0000",
+      "sha256": "a1294dba1cc1a9b97735227d631bcee7a071eafcd071a7904fbcfde87e2092ff"
+    },
+    {
+      "label": "generic iterator receives retained pointer",
+      "address": "001db8dc",
+      "bytes": 32,
+      "raw_hex": "336100706383000063c700006364000038a0000063a6000063e800004809c955",
+      "sha256": "04cc819ffcabe8c3058e1fffbe994787951da5521d49b03a306fb3cb3049019f"
+    },
+    {
+      "label": "sole generic serializer caller",
+      "address": "00949164",
+      "bytes": 52,
+      "raw_hex": "f821ff917c0802a6f8010080608500003860000160e60000388000014b9274b538600001e80100807c0803a6382100704e800020",
+      "sha256": "9efe5327b934b3b68141772151400612c049fe7810fc7fe3b34366a33d580b8a"
+    },
+    {
+      "label": "incident vtable",
+      "address": "013fc940",
+      "bytes": 60,
+      "raw_hex": "0187b3e00187b3e80187b3980187b3f00187b3f80187b4000187b4080187b3a00187b3a80187b3b00187b3b80187b3c00187b3d80187b3c80187b3d0",
+      "sha256": "ecfb5c5d6366cb5a2c06307faacb6f9d6c6ac1fc8f0a3d5615fadda54c830f19"
+    },
+    {
+      "label": "caller OPD",
+      "address": "0187b3d8",
+      "bytes": 8,
+      "raw_hex": "0094916401891798",
+      "sha256": "c8f92b3377194009fcb38841490c0a5a829547ae125bd948916ca65329fd2508"
+    },
+    {
+      "label": "registration signed label/vtable address construction",
+      "address": "009491e0",
+      "bytes": 44,
+      "raw_hex": "90ab76183ce0012e30ac7630910a76243d00014030e7c1f8b0c476283088c9409065000490e50008908c7630",
+      "sha256": "819e295ecd5b8dc668d2da478245cf34d2e90c1fac9581b8c02c7a29f46781e8"
+    },
+    {
+      "label": "literal incident label",
+      "address": "012dc1f8",
+      "bytes": 9,
+      "raw_hex": "696e636964656e7400",
+      "sha256": "f6f24c1cd29c0cb1ce9fcfa79fa36c26b710f65a7d1e1ff3ca1d1f911b5e7385"
+    }
+  ],
+  "direct_xrefs": [
+    {
+      "address": "00949180",
+      "word": "4b9274b5"
+    }
+  ],
+  "preserved": "No generic incident serialization consumer is promoted to a player/LevelMetric visual role; no global-unusedness claim. Producer correction008 and row42 pending final consumer remain separate."
+}

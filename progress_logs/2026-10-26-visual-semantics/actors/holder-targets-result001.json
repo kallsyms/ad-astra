@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "status": "verified-causal",
+  "canonical_case": "actors::go.bap.HolderSensorState.Targets",
+  "covered_source_ids": [
+    "sym_10c1fb22f4b4325ceedd90cb"
+  ],
+  "owner_lane": "actors",
+  "executor_lane": "equipment",
+  "runtime_case": "actors::runtime.f24.holder_targets_shielded",
+  "root_review": 225,
+  "review_receipt": "holder-targets-root-independent-review001.json",
+  "review_sha256": "930077e00c31153af597a18d6104d2f1034fd01eb7695da7af80e8b6a3dd0dfc",
+  "scope": "Root225: with canonical-null Filter held, typed player Targets/absent/player Targets show/remove/restore the owned solo Abyss Shielded label. Only Targets changes; F33/F12, source/member/pose and sibling holder fields hold. Separate cleanup restores absent Targets and authored Filter. No independent AllPlayers type/name, multiplayer, universal collection, immunity/damage or earned raid claim; B rendering artifact excluded.",
+  "executor_result": "../equipment/eq-holder-targets-001-result.json",
+  "executor_result_sha256": "9368980754d9a6cccbfa8c8dd7a3d08b4989ef8a33cdb8a39eff4933b9827138",
+  "archive": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-031/holder-targets001",
+    "manifest": "manifest.json",
+    "manifest_sha256": "9cb638dc0c1cf41d18f4536b70403b05db7a70c5b2faa6bc63ef9d2085660164"
+  },
+  "measured_frames": [
+    550,
+    580,
+    601
+  ],
+  "native_observations": 29,
+  "closure": "Executor original profile restored, native/server/recorder/display stopped; no actor runtime replay."
+}

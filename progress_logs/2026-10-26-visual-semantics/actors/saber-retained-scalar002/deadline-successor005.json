@@ -1,0 +1,101 @@
+{
+  "id": "saber-scalar-deadline-successor005",
+  "created_utc": "2026-11-01T09:46:59.262708+00:00",
+  "status": "private deadline guard tests/race/build pass; no runtime lease or field action",
+  "supersedes_runtime_binary": "input002 build003: its parse-time deadline did not constrain frozen writer scope; prior tests/results retained",
+  "inputs": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/inputs003.json",
+    "bytes": 2821,
+    "sha256": "e22c621a93452a99d38bbe82139a716be5e614f57579439d57853fa034c02362"
+  },
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/private-deadline003.patch",
+    "bytes": 6798,
+    "sha256": "611cf0e5a28f26fe32dcd9b17ec9c7e3840cf61554021281541f1f9597df084a"
+  },
+  "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+  "private_change": "Deadline=min(request expiry,existing5s projector budget) is immutable in saberScalarGuard; common missionPublicationReceipt retains it through projection, before-encryption write validation and frozen recovery. Same context deadline. All exact predecessor/prepared/owner/lifetime guards held.",
+  "real_path_regression": "Normal admitted source fixture -> real scalar producer -> intentional partial-write frozen batch -> expiry -> exact real writeMessages and deliverStoryPlan refuse. Encryption nonce, TCP write count, unwritten receipt and applied/pending identity are checked; fresh CaseID/deadline does not release ScalarBlocked.",
+  "checks": [
+    {
+      "label": "focused",
+      "top_level_passes": 9,
+      "subtest_passes": 7,
+      "package_pass": true,
+      "data_race_warnings": false,
+      "log": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/remote-focused003.log",
+        "bytes": 47987,
+        "sha256": "0e88891094efc4939194b050b38382f5e29e3a9f3032a064339c53387018c475"
+      },
+      "execution": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/remote-focused003-execution.json",
+        "bytes": 877,
+        "sha256": "4d2557172d9b92eefca4e1f1e5040034cb2d3bd56de46aed500a7b3b09654ee9"
+      }
+    },
+    {
+      "label": "race",
+      "top_level_passes": 9,
+      "subtest_passes": 7,
+      "package_pass": true,
+      "data_race_warnings": false,
+      "log": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/remote-race004.log",
+        "bytes": 47983,
+        "sha256": "c3477de6fc63b7756db5ab4deb73a10b7ddd0e1248ff1e3ba5022d69c02d18d3"
+      },
+      "execution": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/remote-race004-execution.json",
+        "bytes": 889,
+        "sha256": "4a80cd82da0129e077a013a7d1ae305353070af05894031722b14d5bf7e514aa"
+      }
+    }
+  ],
+  "build": {
+    "argv": [
+      "/usr/bin/go",
+      "build",
+      "-p",
+      "2",
+      "-overlay",
+      "/tmp/d1-saber-scalar002/input003/overlay003.json",
+      "-o",
+      "/tmp/d1-saber-scalar002/input003/d1-v2-server-saber-scalar004",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "cwd": "/tmp/d1-presentation-resource-details032/production073",
+    "environment": {
+      "GOMAXPROCS": "2",
+      "GOFLAGS": "-p=2",
+      "SABER_SCALAR_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+    },
+    "started_unix": 1793526316.151663,
+    "finished_unix": 1793526332.019964,
+    "exit_code": 0,
+    "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "binary_sha256": "ad646c23a39f6d230e1c4d016a66c26ca679d4feb647cc585fb66ddb19de07e3",
+    "binary_bytes": 162774153
+  },
+  "python_preflight_unchanged": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-preflight004.json",
+    "bytes": 2117,
+    "sha256": "85eac9793a9973c8cb9c95b81d1ef49e6931fb852bf63f77ad92ba17a22ebd70"
+  },
+  "disposable_eligibility": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/fixture-preparation003.json",
+    "bytes": 3488,
+    "sha256": "3746fd40d3b73a9804d3f73541e031c30ab480b48a5b5dc4975cff13c5ad9cad"
+  },
+  "normal_helper_build": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/quest-helper-build003.json",
+    "bytes": 706,
+    "sha256": "4668eb25f1930ccb3ac9cd5ddd3b5683999b1c287222c47cdde8a710f5f379a9"
+  },
+  "limits": [
+    "No production changes, new whole-source copy, native process, field update, receiver application or visual claim.",
+    "Parent authorization/ENV final trial and explicit233row2 release still govern runtime start.",
+    "Actual-image client/read-only binding/identity/physics canaries remain required before the bounded scalar sequence."
+  ]
+}

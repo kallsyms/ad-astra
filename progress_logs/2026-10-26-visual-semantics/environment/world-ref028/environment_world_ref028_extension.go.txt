@@ -1,0 +1,169 @@
+// Appended to the exact private world-clock019 helper, before hashing/building.
+// Caller holds the primary Session.mu. All other locks are nonblocking: this
+// diagnostic refuses contention rather than reversing the live lock order.
+type environmentWorldRefAlternate struct {
+	Session    *Session
+	Core       *selectedAccountCore
+	Main       *Session
+	Token      uint64
+	Identity   SelectedAccountJoinIdentity
+	Generation uint64
+	Selection  DirectorSelection
+	Catalog    string
+	Role       SelectedAccountStreamRole
+	World      WorldGlobalsState
+	WorldBody  string
+	Goal       WorldLoadReference
+	Epoch      byte
+}
+
+func environmentWorldRefSnapshot(primary *Session) (*environmentWorldRefAlternate, error) {
+	registry := primary.server.Registry
+	if registry == nil || !registry.mu.TryRLock() {
+		return nil, fmt.Errorf("owned world registry busy")
+	}
+	defer registry.mu.RUnlock()
+	var main *Session
+	for _, candidate := range registry.sessions {
+		if candidate.role == "main" && !candidate.closed.Load() {
+			if main != nil || !environmentWorldClockLocal(candidate) {
+				return nil, fmt.Errorf("exact single local investment owner required")
+			}
+			main = candidate
+		}
+	}
+	if main == nil || !main.mu.TryLock() {
+		return nil, fmt.Errorf("owned investment lease source busy or absent")
+	}
+	defer main.mu.Unlock()
+	primaryLease, exists := main.activityServiceLeases[primary.id]
+	if !exists || primaryLease.Session != primary || primaryLease.Role != SelectedAccountPrimaryStream ||
+		primaryLease.Token != primary.serviceToken || primaryLease.Generation != primary.resourceJoinGeneration ||
+		main.resourceActivity.Generation != primary.resourceJoinGeneration || main.resourceActivity.Selection != primary.selectedCore.Selection {
+		return nil, fmt.Errorf("primary resource lease is not current")
+	}
+	var result *environmentWorldRefAlternate
+	for _, candidate := range registry.sessions {
+		if candidate == primary || candidate.role != "activity" || candidate.closed.Load() || !environmentWorldClockLocal(candidate) {
+			continue
+		}
+		lease, exists := main.activityServiceLeases[candidate.id]
+		if !exists || lease.Session != candidate || lease.Role != SelectedAccountCurrentWorldStream || lease.Generation != primaryLease.Generation {
+			continue
+		}
+		if !candidate.mu.TryLock() {
+			return nil, fmt.Errorf("other own world source busy")
+		}
+		core := candidate.selectedCore
+		valid := core != nil && candidate.selectedCoreOwned && core.Published && core.Role == SelectedAccountCurrentWorldStream &&
+			core.Catalog == "patrol_world" && core.Selection == primary.selectedCore.Selection && candidate.resourceServiceOwned &&
+			candidate.resourceJoinRole == core.Role && candidate.resourceJoinGeneration == lease.Generation &&
+			candidate.serviceToken == lease.Token && candidate.resourceJoin != nil &&
+			candidate.resourceJoin.Identity == core.Join.Identity && candidate.resourceJoin.ServiceToken == core.Join.ServiceToken &&
+			binary.BigEndian.Uint64(candidate.serviceToken[:]) == core.Join.ServiceToken &&
+			core.Join.Identity.AccountKey == primary.selectedCore.Join.Identity.AccountKey &&
+			core.Join.Identity.CharacterKey == environmentWorldClockCharacter && core.Join.ServiceToken != primary.selectedCore.Join.ServiceToken &&
+			core.World == initialWorldGlobalsState() && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
+		if !valid {
+			candidate.mu.Unlock()
+			return nil, fmt.Errorf("other current-world core/identity/publication/lease not qualified")
+		}
+		wire := candidate.restorationWire()
+		if !bytes.Equal(wire.world, core.World.Marshal()) {
+			candidate.mu.Unlock()
+			return nil, fmt.Errorf("other world source and cached S02 differ")
+		}
+		value := &environmentWorldRefAlternate{Session: candidate, Core: core, Main: main, Token: core.Join.ServiceToken,
+			Identity: core.Join.Identity, Generation: lease.Generation, Selection: core.Selection,
+			Catalog: core.Catalog, Role: core.Role, World: core.World, WorldBody: string(wire.world), Goal: core.Load.Goal, Epoch: wire.sensorEpoch}
+		candidate.mu.Unlock()
+		if result != nil {
+			return nil, fmt.Errorf("multiple other own current-world references")
+		}
+		result = value
+	}
+	if result == nil {
+		return nil, fmt.Errorf("other own admitted current-world reference absent")
+	}
+	return result, nil
+}
+
+// Only the emitted F15 WorldID changes. The retained board and gameplay clock
+// continue to name the primary world; ordinary clock-only updates omit WorldID.
+func (fixture *visualProbeFixture) applyEnvironmentWorldReference(request visualSemanticsProbeRequest, session *Session,
+	core *selectedAccountCore, trial *environmentWorldClockTrial, result map[string]any) (any, error) {
+	if trial.Stage != 3 || trial.Alternate == nil || trial.ReferenceStage == 4 || trial.ReferenceStage == 255 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("reference trial requires acknowledged primary200 setup")
+	}
+	target, next := trial.WorldID, trial.ReferenceStage+1
+	switch {
+	case request.Action == "ref-a" && trial.ReferenceStage == 0:
+	case request.Action == "ref-b" && trial.ReferenceStage == 1:
+		target = trial.Alternate.Token
+	case request.Action == "ref-a2" && trial.ReferenceStage == 2:
+	case request.Action == "ref-restore" && trial.ReferenceStage >= 1 && trial.ReferenceStage <= 3:
+		next = 4
+	default:
+		session.mu.Unlock()
+		return nil, fmt.Errorf("reference action/stage mismatch; no replay")
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	deadline := min(request.DeadlineUnixMilli, trial.Bound.UnixMilli())
+	guard := environmentWorldClockGuard{Trial: trial, Permit: permit, Deadline: deadline}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		permit.Store(false)
+		session.mu.Unlock()
+		return nil, err
+	}
+	board := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
+	reference := *board.ClockReference
+	reference.WorldID = &target
+	delta := ActivityScoreboard{ClockReference: &reference}
+	record, err := delta.record(false)
+	if err != nil {
+		permit.Store(false)
+		session.mu.Unlock()
+		return nil, err
+	}
+	body, err := buildMissionRecordBody(core.scoreboardSensorKey(), record.Data, record.Bits)
+	if err != nil {
+		permit.Store(false)
+		session.mu.Unlock()
+		return nil, err
+	}
+	row := session.restorationWire().sensorResponse(session.serviceToken, body)
+	receipt := &missionPublicationReceipt{core: core, generation: trial.Baseline.Generation, guards: []storyPublicationGuard{guard}}
+	row.missionPublication = receipt
+	result["requested_world_id"], result["requested_ticks"] = fmt.Sprintf("%016x", target), reference.Ticks
+	result["response_context"], result["requested_body_hex"] = row.Context, hex.EncodeToString(body)
+	result["reference_record_bits"], result["source_clock_world_changed"] = record.Bits, false
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"result": result, "planned_unix_milli": time.Now().UnixMilli()})
+	ctx, cancel := context.WithDeadline(context.Background(), time.UnixMilli(deadline))
+	defer cancel()
+	defer permit.Store(false)
+	if err := session.enqueueSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}, false); err != nil {
+		permit.Store(false)
+		receipt.retired.Store(true)
+		trial.Stage, trial.ReferenceStage = 255, 255
+		return result, err
+	}
+	session.mu.Lock()
+	if !receipt.written.Load() {
+		trial.Stage, trial.ReferenceStage = 255, 255
+		session.mu.Unlock()
+		return result, fmt.Errorf("reference whole-write receipt missing")
+	}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		trial.Stage, trial.ReferenceStage = 255, 255
+		session.mu.Unlock()
+		return result, err
+	}
+	trial.ReferenceStage = next
+	result["actual_whole_write_acknowledged"], result["reference_stage_after"] = true, next
+	session.mu.Unlock()
+	return result, nil
+}

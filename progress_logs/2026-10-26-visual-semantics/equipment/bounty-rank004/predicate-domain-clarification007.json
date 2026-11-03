@@ -1,0 +1,46 @@
+{
+  "status": "append_only_predicate_domain_clarification",
+  "original_evidence_unchanged": [
+    "result006.json",
+    "actual-initial-resources006.json",
+    "selected-native-records006.json"
+  ],
+  "clarification": "The word true in result006 native_chain means the required native multistate history value3, not numeric1 or a Boolean encoding. Both observed raw history values1 therefore satisfy the two NOT predicates.",
+  "exact_declared_predicates": [
+    {
+      "runtime_flag": 75,
+      "scope": "character_history",
+      "source_slot": 18,
+      "positive_required_value": 3,
+      "predicate": "NOT(history[18] == 3)",
+      "actual_initial_native_value": 1,
+      "result": true
+    },
+    {
+      "runtime_flag": 5931,
+      "scope": "character_history",
+      "source_slot": 1530,
+      "positive_required_value": 3,
+      "predicate": "NOT(history[1530] == 3)",
+      "actual_initial_native_value": 1,
+      "result": true
+    }
+  ],
+  "distinct_rank_gate": {
+    "runtime_flag": 2569,
+    "hex": "0a09",
+    "source": "authored CharacterLevel progression fifth step, native unlock source8",
+    "predicate": "computed rank >= 5",
+    "values": "rank4/5/4 from XP10000/16000/10000",
+    "not_a_history_write": "No history slot2569 or value1=true assumption."
+  },
+  "wire_domain": "Selected80801714 root11 carries2048 optional native2-bit history values. Slots18/1530 are both raw1 in all complete initial projections.",
+  "storage_domain": "Original native_history values are1; no legacy unlock_flags override was added for these slots. Legacy flags are a separate representation and are not interchanged with native history values.",
+  "scope_limit": "No universal label or meaning for native history value1 is promoted; only its inequality to required3 in these exact predicates is used.",
+  "source_evidence": [
+    "../quest-history-policy001/active-progression003.json",
+    "native-source006.json",
+    "current-served-bridge006.json",
+    "actual-full-initial-ABA006.json"
+  ]
+}

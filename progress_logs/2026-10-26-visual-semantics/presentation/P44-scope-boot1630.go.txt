@@ -1,0 +1,36 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"strconv"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// This file exists only in the isolated diagnostic build. It changes neither
+// the installed catalog nor the real helper/projector/writer implementation.
+func init() {
+	owner := os.Getenv("D1_P44_OWNER")
+	if owner == "" {
+		return
+	}
+	if owner != "scene" && owner != "activity" {
+		panic("D1_P44_OWNER must be scene or activity")
+	}
+	interval, err := strconv.ParseUint(os.Getenv("D1_P44_STARTUP_TICKS"), 10, 32)
+	if err != nil || interval != 25 && interval != 45 && interval != 200 {
+		panic("D1_P44_STARTUP_TICKS must be25,45 or200")
+	}
+	definition := activityDefinitions[darkWithinActivity]
+	adapter := scopeAdapter1623()
+	adapter.Definition = func() game.Definition { return scopeDefinition1623(owner) }
+	startup := *adapter.StartupPresentation
+	startup.AfterPlayingTicks = uint32(interval)
+	adapter.StartupPresentation = &startup
+	definition.Mission = adapter
+	activityDefinitions[darkWithinActivity] = definition
+	source := adapter.Definition().Source
+	fmt.Fprintf(os.Stderr, "PRIVATE-P44 owner=%s startup_ticks=%d script_sha256=%x\n", owner, interval, sha256.Sum256([]byte(source)))
+}

@@ -1,0 +1,80 @@
+{
+  "status": "passed",
+  "old_sha256": "a5f3dc5a2ad9389381d48b914c76fe482a2450161d2fdc24ec2df623cb135384",
+  "new_sha256": "d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315",
+  "tables_compared": 59,
+  "differences": [
+    {
+      "table": "activity_awards",
+      "key": [
+        "environment-spawn-council-offline-fixture",
+        "spawn-fixture-0",
+        "titan-light8"
+      ],
+      "column": "receipt_json",
+      "difference": "completed/launch timestamps only",
+      "completed_time": {
+        "completed_at_unix_milli": [
+          1793089513670,
+          1793091776992
+        ]
+      }
+    },
+    {
+      "table": "activity_awards",
+      "key": [
+        "environment-spawn-council-offline-fixture",
+        "spawn-fixture-1",
+        "titan-light8"
+      ],
+      "column": "receipt_json",
+      "difference": "completed/launch timestamps only",
+      "completed_time": {
+        "completed_at_unix_milli": [
+          1793089513670,
+          1793091776992
+        ]
+      }
+    },
+    {
+      "table": "activity_checkpoints",
+      "key": [
+        "titan-light8",
+        "crotas-end"
+      ],
+      "column": "period_start",
+      "old": 1792486800,
+      "new": 1793091600
+    },
+    {
+      "table": "activity_checkpoints",
+      "key": [
+        "titan-light8",
+        "crotas-end"
+      ],
+      "column": "launch_started_at",
+      "old": 1793089513670284406,
+      "new": 1793091776992129690
+    },
+    {
+      "table": "characters",
+      "key": [
+        "titan-light8"
+      ],
+      "column": "updated_at",
+      "old": "2026-10-27T08:25:13.636328451Z",
+      "new": "2026-10-27T09:02:56.930305179Z"
+    },
+    {
+      "table": "game_instances",
+      "key": [
+        "environment-spawn-council-offline-fixture"
+      ],
+      "column": "updated_at",
+      "old": "2026-10-27T08:25:13.669Z",
+      "new": "2026-10-27T09:02:56.991Z"
+    }
+  ],
+  "relevant_mission_and_account_character_equipment_history_ordinal_equal": true,
+  "limit": "Root-approved A2 current-week metadata rebase; source DB bytes are not identical. Actual effective native launch/lifetime still must match independently."
+}

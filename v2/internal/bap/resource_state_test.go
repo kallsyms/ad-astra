@@ -2,11 +2,33 @@ package bap
 
 import (
 	"context"
+	"encoding/json"
 	"path/filepath"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
+
+func TestAccountUnknown60PreservesLegacyJSON(t *testing.T) {
+	var state AccountInvestmentState
+	if err := json.Unmarshal([]byte(`{"CharacterCapacity":3}`), &state); err != nil {
+		t.Fatal(err)
+	}
+	if state.Unknown60 != 3 {
+		t.Fatalf("legacy field decoded as %d", state.Unknown60)
+	}
+	data, err := json.Marshal(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if string(fields["CharacterCapacity"]) != "3" || fields["Unknown60"] != nil {
+		t.Fatalf("legacy JSON spelling changed: %s", data)
+	}
+}
 
 func TestOwnedResourceSnapshotsWithoutCaptures(t *testing.T) {
 	ctx := context.Background()
@@ -42,6 +64,9 @@ func TestOwnedResourceSnapshotsWithoutCaptures(t *testing.T) {
 	spans, err := scanSelectedSchemaState(newBubbleReader(list.Parents[0].Children[0].Body), SchemaAccountInvestment, -1, 0, true)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !spans[2].Present || spans[2].Value != 3 {
+		t.Fatal("native account field2 default changed")
 	}
 	if spans[0].Value != accountKey || spans[1].Children[0].Value != 0 || spans[3].Value != 0 || spans[5].Present {
 		t.Fatal("fresh account inherited membership, selection or settings")

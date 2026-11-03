@@ -1,0 +1,140 @@
+--- progress_logs/2026-10-26-visual-semantics/actors/moon_capture_filter_context-before-map-association004.py.txt
++++ moon_capture_filter_context.py
+@@ -5,6 +5,15 @@
+ 
+ REGISTRY = 0x25211ADD
+ INDICES = (222, 226)
++EXPECTED_MAP = 1
++
++
++def map_applies(raw, current_map=EXPECTED_MAP):
++    """001df644: signed association equals current map or bypasses the filter."""
++    if not isinstance(raw, int) or not 0 <= raw <= 0xFFFFFFFF:
++        return False
++    signed = raw if raw < 0x80000000 else raw - 0x100000000
++    return signed == current_map or signed < 0 or signed > 127
+ 
+ 
+ class FilterContextRejected(RuntimeError):
+@@ -64,11 +73,11 @@
+         sensor_handle = client.read("read32", receiver + 0x104)
+         sensor = pointer(resolve(client, sensor_handle)["address"])
+         if (entry["resource_handle"] != pair[0] or entry["resource_address"] != receiver or
+-                entry["sensor_address"] != sensor or entry["activity"] != 1 or
++                entry["sensor_address"] != sensor or not map_applies(entry["activity"]) or
+                 entry["auth_schema"] != "80800750" or entry["sense_schema"] is not None):
+             raise FilterContextRejected("catalog differs from exact resolved Moon source", dict(entry=entry, pair=pair, allocation=allocation, receiver=receiver, sensor=sensor))
+         result["bindings"][str(index)] = dict(entry=copy.deepcopy(entry), pair_address=pair_address,
+-            pair=pair, resource_header=words(client, receiver, 3), sensor_handle=sensor_handle,
++            pair=pair, map_slice=entry["activity"], resource_header=words(client, receiver, 3), sensor_handle=sensor_handle,
+             sensor_header=words(client, sensor, 4))
+     observe(client, result, resolve)
+     return result
+@@ -105,7 +114,7 @@
+                 header[2] != 0x80802750 or sensor_handle != original["sensor_handle"] or
+                 sensor_header != original["sensor_header"] or
+                 sensor_header != [REGISTRY, (33 << 24) | index, 0xFFFFFFFF, 0x80800750] or
+-                map_slice != 1 or any(flag not in (0, 1) for flag in flags)):
++                map_slice != original["map_slice"] or not map_applies(map_slice) or any(flag not in (0, 1) for flag in flags)):
+             raise FilterContextRejected("Moon Filter source/full reference changed", result)
+         tail = dict(pair=words(client, original["pair_address"], 3),
+                     allocation=resolve(client, pair[0]), linked=resolve(client, sensor_handle),
+--- progress_logs/2026-10-26-visual-semantics/actors/read_moon_capture_filter-before-map-association004.py.txt
++++ read_moon_capture_filter.py
+@@ -5,6 +5,8 @@
+ from pathlib import Path
+ import sys
+ import time
++
++from moon_capture_filter_context import map_applies
+ 
+ sys.path.insert(0, "/run/tools")
+ from rpcs3_assist_probe import player_snapshot, process_identity, resolve_component
+@@ -215,7 +217,7 @@
+     for index, count in ((222, 1), (226, 2)):
+         entry, = [entry for entry in entries if
+                   (entry["key"], entry["variant"], entry["index"]) == ("25211add", 33, index)]
+-        if (entry["activity"], entry["auth_schema"], entry["sense_schema"]) != (1, "80800750", None):
++        if (entry["auth_schema"], entry["sense_schema"]) != ("80800750", None) or not map_applies(entry["activity"]):
+             raise CaptureObservationRejected("F33 pair has a different source/schema/map", dict(entry=entry))
+         resource, sensor = entry["resource_address"], entry["sensor_address"]
+         if any(address % 4 or not 0x10000 <= address < 0x80000000 - 0x180 for address in (resource, sensor)):
+@@ -238,7 +240,7 @@
+         sample = dict(entry=entry, header=header, sensor_header=sensor_header, link=link,
+                       linked=linked, cache_words=cache, pending_before=before, pending_after=after, tail=tail)
+         result[str(index)] = sample
+-        if tail["header"] != header or tail["sensor_header"] != sensor_header or tail["link"] != link or tail["map"] != 1 or tail["linked"] != linked:
++        if tail["header"] != header or tail["sensor_header"] != sensor_header or tail["link"] != link or tail["map"] != entry["activity"] or tail["linked"] != linked:
+             raise CaptureObservationRejected("F33 pair identity changed within read", dict(filters=result))
+         if any(value not in (0, 1) for value in before + after + tail["pending"]):
+             raise CaptureObservationRejected("F33 pending flag outside Boolean domain", dict(filters=result))
+--- progress_logs/2026-10-26-visual-semantics/actors/qualify_moon_capture_filter-before-map-association004.py.txt
++++ qualify_moon_capture_filter.py
+@@ -35,7 +35,15 @@
+     sensors = catalog(client)
+     entry, = [entry for entry in sensors["sensors"]
+               if (entry["key"], entry["variant"], entry["index"]) == ("25211add", 4, 41)]
+-    filter_bindings = filter_context.qualify(client, sensors["sensors"], resources.resource)
++    selected = [row for row in sensors["sensors"] if
++                (row["key"], row["variant"], row["index"]) in
++                (("25211add", 33, 222), ("25211add", 33, 226))]
++    retain("before-filter-context", entries=selected)
++    try:
++        filter_bindings = filter_context.qualify(client, sensors["sensors"], resources.resource)
++    except filter_context.FilterContextRejected as error:
++        retain("filter-context-rejected", refusal=str(error), sample=error.sample)
++        raise
+     candidate = players.read_player_candidates(client, guardian, args.character)
+     selectors = players.read_selectors(client)
+     with (args.output_dir / "filter-context.json").open("x") as out:
+--- progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_filter_context001-before-map-association004.py.txt
++++ preflight_moon_filter_context001.py
+@@ -43,6 +43,37 @@
+     memory, entries, allocations, resolve = fixture()
+     baseline = context.qualify(memory, entries, resolve)
+     first = context.observe(memory, baseline, resolve)
++    # Global placement and resource group are distinct from the native map word.
++    # Pin the exact observed association, including a legitimate global value.
++    for raw in (0xFFFFFFFF, 1, 128):
++        m, e, a, resolve_map = fixture()
++        for row in e:
++            row["activity"] = raw
++            m.put(row["sensor_address"] + 0x3C, raw)
++        qualified = context.qualify(m, e, resolve_map)
++        observed = context.observe(m, qualified, resolve_map)
++        assert all(row["map_slice"] == raw for row in observed["bindings"].values())
++        cases.append(dict(case="qualified-pinned-map-%08x" % raw, qualified=True))
++        # A different still-eligible value is nevertheless held-identity drift.
++        m.put(e[1]["sensor_address"] + 0x3C, 1 if raw != 1 else 0xFFFFFFFF)
++        try:
++            context.observe(m, qualified, resolve_map)
++        except context.FilterContextRejected as error:
++            assert error.sample
++            cases.append(dict(case="changed-eligible-map-%08x" % raw, qualified=False))
++        else:
++            raise AssertionError("accepted association changed after qualification")
++    for raw in (0, 2, 127):
++        m, e, a, resolve_map = fixture()
++        e[1]["activity"] = raw
++        m.put(e[1]["sensor_address"] + 0x3C, raw)
++        try:
++            context.qualify(m, e, resolve_map)
++        except context.FilterContextRejected as error:
++            assert error.sample
++            cases.append(dict(case="ineligible-map-%08x" % raw, qualified=False))
++        else:
++            raise AssertionError("accepted association ineligible for held map1")
+     # Coherent relocation preserves full source and controller handles.
+     for handle, allocation in allocations.items():
+         old, new = allocation["address"], allocation["address"] + 0x10000
+--- progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_capture_filter_reader001-before-map-association004.py.txt
++++ preflight_moon_capture_filter_reader001.py
+@@ -124,6 +124,8 @@
+ 
+     for name, outcome, edit in (
+         ("pair-ready", "ready", lambda m, e, p: None),
++        ("pair-global-map-ready", "ready", lambda m, e, p: [(row.update(activity=0xFFFFFFFF), m.put(row["sensor_address"] + 0x3C, 0xFFFFFFFF)) for row in e]),
++        ("pair-eligible-map-changed", "rejected", lambda m, e, p: m.put(e[1]["sensor_address"] + 0x3C, 0xFFFFFFFF)),
+         ("pair-not-initialized", "unready", lambda m, e, p: m.put(e[1]["sensor_address"] + 0x15, 1, 1)),
+         ("pair-wrong-controller-link", "rejected", lambda m, e, p: p[0x50000022].update(address=0x63300000)),
+         ("pair-wrong-map", "rejected", lambda m, e, p: m.put(e[1]["sensor_address"] + 0x3C, 2)),

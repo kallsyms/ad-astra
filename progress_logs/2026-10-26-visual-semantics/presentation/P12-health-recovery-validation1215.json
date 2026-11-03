@@ -1,0 +1,44 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1213/inputs:/new:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1213/control1215:/out",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063:/priorA:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/p12-wrapper192:/p12:ro",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "/new/P12-health-recovery-validation1215.py"
+  ],
+  "started_unix": 1793612384.5427904,
+  "finished_unix": 1793612385.7616875,
+  "returncode": 0,
+  "stdout": "PASS 13 full-CLI outcomes; measured A authorizes fresh B and original restore\n",
+  "stderr": "",
+  "inputs": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1213/inputs/P12-health-recovery-controls1214.py",
+      "sha256": "652f0313d1660f3277b4da8ce299d39f9b3937cd4e0b7407d0c0a3516fc8ac3e"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1213/inputs/P12-health-recovery1213.py",
+      "sha256": "c5357acd9dad223cf96ec4221851786a31e8fea3f9be4ea8b16e8a37253dd263"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1213/inputs/P12-health-recovery-validation1215.py",
+      "sha256": "5b791fa3e457a6afe01345e233cfb53a94914ee3b42552f068e08c1dc20828d7"
+    }
+  ]
+}

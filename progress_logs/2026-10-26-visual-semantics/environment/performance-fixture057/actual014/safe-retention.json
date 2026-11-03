@@ -1,0 +1,25 @@
+{
+  "status": "full login/session trace moved outside durable proof; exact selected record bits plus frame hashes retained",
+  "full_trace": {
+    "bytes": 600787,
+    "sha256": "6c45f76d3dbd050f48048a76d64a2ac77cb6dc2309a55b6879bc44ba68cda568",
+    "local_ignored": ".d1/performance057/full-trace-actual014.jsonl",
+    "nas": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/performance-fixture057/actual014-runtime/evidence/server013/traces/decrypted_bap.jsonl"
+  },
+  "durable_selected_originals": [
+    {
+      "path": "wire-original014.json",
+      "records": 4,
+      "only": "8a595800:F40:91",
+      "retained": "exact original bit payload, bit count, source frame metadata/full-frame payload hash, independent decoded values"
+    },
+    {
+      "path": "actor-wire-original014.json",
+      "only": "8a595800:F2:21",
+      "retained": "exact selected actor record bit payloads and independent authority decode"
+    }
+  ],
+  "standalone_record_decode_verified": true,
+  "no_login_or_auth_frames_retained": true,
+  "limits": "Published S05 also carries unrelated records; complete frame was not retained or reencoded. Historical decoder input paths refer to the archived full source, resolved by this index."
+}

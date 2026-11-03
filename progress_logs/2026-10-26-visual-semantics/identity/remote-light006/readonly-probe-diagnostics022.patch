@@ -1,0 +1,74 @@
+--- probe021/read_received_compact017.py
++++ probe022/read_received_compact022.py
+@@ -31,11 +31,18 @@
+     return value
+ 
+ 
++class CacheReadRefusal(RuntimeError):
++    def __init__(self, cause, diagnostics):
++        super().__init__(str(cause))
++        self.diagnostics = diagnostics
++
++
+ class Reader:
+     def __init__(self, client, seconds=2):
+         self.client = client
+         self.deadline = time.monotonic() + seconds
+         self.bytes = 0
++        self.descriptor_observations = []
+ 
+     def many(self, requests):
+         sizes = {"read32": 4, "read64": 8}
+@@ -77,6 +84,11 @@
+     header = reader.many(locations)
+     offset, count_word, stride, opaque = header
+     count = struct.unpack(">h", struct.pack(">H", count_word & 0xFFFF))[0]
++    # Preserve only words already read under the initial owner/source guards.
++    # These are refusal diagnostics, not a qualified received-cache observation.
++    reader.descriptor_observations.append(dict(
++        manager=manager, descriptor=descriptor, descriptor_words=list(header),
++        relative_offset_raw=offset, count_signed16=count, stride_raw=stride))
+     if offset == 0xFFFFFFFF or not 1 <= count <= 64 or stride != 0x30:
+         raise RuntimeError("unsupported compact descriptor offset/count/stride")
+     # Match native 32-bit addition, including a negative relative offset.
+@@ -114,12 +126,25 @@
+     ownership()
+     reader = Reader(client)
+     verify_source(reader, source)
+-    first = snapshot(reader)
+-    second = snapshot(reader)
+-    verify_source(reader, source)
+-    ownership()
+-    if first != second:
+-        raise RuntimeError("received compact row changed across observations")
++    checks = dict(initial_owner=True, initial_source=True,
++                  final_source=False, final_owner=False)
++    try:
++        first = snapshot(reader)
++        second = snapshot(reader)
++        verify_source(reader, source)
++        checks["final_source"] = True
++        ownership()
++        checks["final_owner"] = True
++        if first != second:
++            raise RuntimeError("received compact row changed across observations")
++    except Exception as error:
++        diagnostics = dict(
++            checks_completed=checks,
++            descriptor_observations=reader.descriptor_observations,
++            guest_read_bytes=reader.bytes,
++            cause_type=type(error).__name__,
++            limits="Already-read words only; final guards may be incomplete; no received-cache or UI qualification")
++        raise CacheReadRefusal(error, diagnostics) from error
+     return dict(status="observed", native=second, guest_read_bytes=reader.bytes,
+                 limits="Read-only received-cache candidate, not a tooltip or gameplay effect witness")
+ 
+@@ -164,6 +189,8 @@
+         except Exception as error:
+             result = dict(status="refused", error_type=type(error).__name__, error=str(error),
+                           limits="No native calls, writes, input, retry or semantic promotion")
++            if isinstance(error, CacheReadRefusal):
++                result["refusal_diagnostics"] = error.diagnostics
+         result.update(started=started, finished=time.time(), pid=args.pid,
+                       start_ticks=args.start_ticks, source_fixture_sha256=FIXTURE_SHA256)
+         json.dump(result, output, indent=2)

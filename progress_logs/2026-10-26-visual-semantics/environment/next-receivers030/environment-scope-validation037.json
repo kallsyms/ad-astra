@@ -1,0 +1,69 @@
+{
+  "id": "environment-scope-five-input-validation037",
+  "created_unix": 1793579917,
+  "integration": "environment/next-receivers030/environment-scope-integration037.json",
+  "integration_sha256": "16d9ca2fe192770b432f69278bb63ba5cb5721cefdd2da836f27ca428d0802eb",
+  "input_pins": [
+    {
+      "path": "presentation/inventory.json",
+      "sha256": "4d30bb1c00449cbf9e64e2ada658d2dced6fd32eebab3ace890db26f71b3d071"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "sha256": "6d17f322f086dcd1bd13dc71f5f665eb0fcb166a08c6d49a156588bb1a6e8753"
+    },
+    {
+      "path": "actors/runtime-semantic-cases.json",
+      "sha256": "bfb3c081cbaba104afa77feeffdc6082ab99feeefe464ce5e485d0442ac7cc27"
+    },
+    {
+      "path": "equipment/runtime-semantic-cases.json",
+      "sha256": "b9bf998ae2bf793e907e2f1222b0207cdead379c61db93aade9d67aa1bfa1749"
+    },
+    {
+      "path": "environment/runtime-semantic-cases.json",
+      "sha256": "e54a94cb642f7a2c86ee5883bb1741389a36d4ea192968762c228820eb4ef50d"
+    }
+  ],
+  "loader_sha256": "e323bf53887a0568a49790d4339a2600feeac8ec41930ccba81bf510c58445f9",
+  "loaded_current_relation_count": 22,
+  "new036_historical_links": [
+    {
+      "case_id": "environment::runtime.WorldServerTime.hot_retained_copy",
+      "canonical_case": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+      "original_status_held": "inconclusive",
+      "canonical_status_held": "verified-observational",
+      "current_source": "environment/runtime-semantic-cases.json#/cases/0",
+      "recognized_historical": true
+    },
+    {
+      "case_id": "environment::runtime.PerformanceSensorState.Command.tower_optional",
+      "canonical_case": "environment::ENV.FIELD.PerformanceSensorState.Command",
+      "original_status_held": "inconclusive",
+      "canonical_status_held": "verified-observational",
+      "current_source": "environment/runtime-semantic-cases.json#/cases/4",
+      "recognized_historical": true
+    },
+    {
+      "case_id": "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3",
+      "canonical_case": "environment::ENV.FIELD.CinematicSensorState.Phase",
+      "original_status_held": "inconclusive",
+      "canonical_status_held": "verified-causal",
+      "current_source": "environment/runtime-semantic-cases.json#/cases/7",
+      "recognized_historical": true
+    }
+  ],
+  "count_definition": "Unique metadata relations read from explicit current owner rows; not the pending-case count, dynamic accepted-case count or experiment count.",
+  "master_case_count_held": 3235,
+  "master_ID_status_digest_before": "d8d72f25bbe0fd08c975dbdd55c24329aa37fe9e2cbea8e7a3ccfed44b41b43e",
+  "master_ID_status_digest_after": "d8d72f25bbe0fd08c975dbdd55c24329aa37fe9e2cbea8e7a3ccfed44b41b43e",
+  "master_file_sha256_held": "1bf6e9c7668b93b57f49a1eb7aa5a5223748855c59faa6e12443b59d0188ac36",
+  "strict_no_status_transfer_and_existing_IDs": true,
+  "all_case_objects_deep_equal": true,
+  "aggregate_rebuild_run": false,
+  "behavior_test_path": "progress_logs/2026-10-26-visual-semantics/infrastructure/test_remaining_native_consumers.py",
+  "behavior_test_sha256": "7eaae70be5f7b963444df3851183fadb4fb2f5e1d859874a020c46cc67817a83",
+  "behavior_test_command": "python3 -m unittest -v test_remaining_native_consumers.py",
+  "behavior_test_workdir": "progress_logs/2026-10-26-visual-semantics/infrastructure",
+  "limits": "All old inconclusive context effects remain unresolved; this source-only metadata does not transfer a canonical grade, remove historical pending rows or resolve hot rendering/optional native clear/old Guardian stop."
+}

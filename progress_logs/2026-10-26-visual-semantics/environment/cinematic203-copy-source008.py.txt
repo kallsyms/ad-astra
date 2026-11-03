@@ -1,0 +1,102 @@
+"""Copy the already approved exact v5 manifest into this lane's absent tree."""
+
+import hashlib
+import json
+import shutil
+import time
+from pathlib import Path, PurePosixPath
+
+
+SOURCE = Path("/tmp/d1-visual-semantics-20261026/environment-source")
+DESTINATION = Path("/tmp/d1-visual-semantics-20261026/environment-cinematic203-source")
+MANIFEST = Path(
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/"
+    "cinematic-v5-build/source-manifest.json"
+)
+OUTPUT = Path(
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/"
+    "cinematic203-source-copy008.json"
+)
+EXPECTED_MANIFEST = "5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc"
+ALLOWED_CACHES = {
+    f"tools/__pycache__/{name}.cpython-312.pyc"
+    for name in [
+        "analyze_bap7b_capture", "analyze_story_sensors", "decode_bap_schema_bits",
+        "offline_schema_record", "resolve_bap7b_descriptors", "rpcs3ctl",
+        "verify_bubble_roundtrip",
+    ]
+}
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def main():
+    started = time.time()
+    assert not DESTINATION.exists() and not DESTINATION.is_symlink()
+    assert not OUTPUT.exists()
+    assert digest(MANIFEST) == EXPECTED_MANIFEST
+    rows = json.loads(MANIFEST.read_text())
+    assert len(rows) == 3499 and sum(row["bytes"] for row in rows) == 193806878
+    expected = {}
+    for row in rows:
+        relative = PurePosixPath(row["path"])
+        assert not relative.is_absolute() and ".." not in relative.parts and str(relative) == row["path"]
+        assert row["path"] not in expected
+        expected[row["path"]] = row
+    assert shutil.disk_usage(DESTINATION.parent).free > 193806878 + 100000000
+
+    def inspect_source():
+        actual = set()
+        for path in SOURCE.rglob("*"):
+            assert not path.is_symlink(), str(path)
+            if path.is_file():
+                actual.add(path.relative_to(SOURCE).as_posix())
+        extras = actual - expected.keys()
+        assert extras <= ALLOWED_CACHES, sorted(extras)
+        assert expected.keys() <= actual
+        receipts = {}
+        for relative, row in expected.items():
+            path = SOURCE / relative
+            stat = path.stat()
+            assert stat.st_size == row["bytes"] and digest(path) == row["sha256"], relative
+            receipts[relative] = (stat.st_size, stat.st_mtime_ns, stat.st_mode)
+        return receipts, sorted(extras)
+
+    before, excluded = inspect_source()
+    DESTINATION.mkdir()
+    for relative in expected:
+        source, target = SOURCE / relative, DESTINATION / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    after, excluded_after = inspect_source()
+    assert before == after and excluded == excluded_after
+    actual = set()
+    for target in DESTINATION.rglob("*"):
+        assert not target.is_symlink()
+        if target.is_file():
+            actual.add(target.relative_to(DESTINATION).as_posix())
+    assert actual == expected.keys()
+    for relative, row in expected.items():
+        source, target = SOURCE / relative, DESTINATION / relative
+        stat = target.stat()
+        assert stat.st_nlink == 1 and stat.st_ino != source.stat().st_ino
+        assert stat.st_size == row["bytes"] and digest(target) == row["sha256"], relative
+    result = {
+        "started": started, "finished": time.time(), "source": str(SOURCE),
+        "destination": str(DESTINATION), "manifest": str(MANIFEST),
+        "manifest_sha256": EXPECTED_MANIFEST, "files": len(expected), "bytes": 193806878,
+        "source_unchanged": True, "excluded_generated_caches": excluded,
+        "mismatches": 0, "extras": 0, "links_or_shared_inodes": 0,
+        "Go_checks": False, "build": False, "runtime": False,
+    }
+    with OUTPUT.open("x") as stream:
+        json.dump(result, stream, indent=2)
+        stream.write("\n")
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

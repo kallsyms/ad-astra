@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "reconnect-tests",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-count=1",
+        "-json",
+        "-run",
+        "^(TestActivityReconnectReusesOnlyClosedAdmission|TestMissionReconnectPublishesWithoutWorldHeartbeat|TestCheckpointQueenCapturedAcquisitionStates|TestLairGlobalRegistrationSurvivesAdmissionFailureAndLocalTravel)$"
+      ],
+      "source": "/tmp/d1-membership-control-name105b/source-after",
+      "exit": 0,
+      "seconds": 46.52270460501313,
+      "log": "/tmp/d1-membership-control-name105b/evidence/reconnect-tests105b.log",
+      "log_sha256": "7350e90fcc572099cbc34edbbe9020a33c762aca77036a8fcc46452267d4aba6"
+    },
+    {
+      "name": "staticcheck",
+      "command": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "source": "/tmp/d1-membership-control-name105b/source-after",
+      "exit": 0,
+      "seconds": 93.68083539046347,
+      "log": "/tmp/d1-membership-control-name105b/evidence/staticcheck105b.log",
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "serialization_sha256": "cfbec23ca73a82227c92c5849828152d740abf78c3b69d1e122fc979e839c549",
+  "serialization_output_sha256": "5137798ced87016ec649fff925357abd26baf85ac05336e89a2d66b619170f80",
+  "exact_source_manifests_unchanged": true,
+  "no_runtime_or_new_mirrored_name_tests": true,
+  "failures_preserved": [
+    "105 compile identified two additional existing test callers; fixed mechanically in105b.",
+    "105b runner read105 log basename after both105b serialization commands succeeded; this continuation corrects metadata paths only."
+  ],
+  "validation_limit": "Qualified pure101 plus exact five-file field/caller/test rename. Other current drafts excluded; no full current-tree suite/runtime claim."
+}

@@ -1,0 +1,126 @@
+# github.com/kallsyms/ad-astra/v2/internal/db [github.com/kallsyms/ad-astra/v2/internal/db.test]
+/tmp/d1-inventory-discovery010/files/v2/internal/db/inventory_discovery_test.go:159:15: assignment mismatch: 2 variables but store.UpdateCharacterUnlockFlag returns 3 values
+/tmp/d1-inventory-discovery010/files/v2/internal/db/inventory_discovery_test.go:213:15: assignment mismatch: 2 variables but store.UpdateCharacterUnlockFlag returns 3 values
+/tmp/d1-inventory-discovery010/files/v2/internal/db/inventory_discovery_test.go:232:15: assignment mismatch: 2 variables but store.UpdateCharacterUnlockFlag returns 3 values
+FAIL	github.com/kallsyms/ad-astra/v2/internal/db [build failed]
+=== RUN   TestAPIInventoryPublishesCurrentBucketDiscoveryOnly
+--- PASS: TestAPIInventoryPublishesCurrentBucketDiscoveryOnly (0.07s)
+=== RUN   TestAPIInventoryProjectsLock
+--- PASS: TestAPIInventoryProjectsLock (0.07s)
+=== RUN   TestGuardianFirstWeaponPowerOrigin001
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=4 parent_key=0x4492ecfef1580ec9 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=0 parent_key=0x4492ecfef1580ec9 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 WARN guardian inventory delivery failed session_id=weapon-delivery err="injected investment write failure"
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=4 parent_key=0x4492ecfef1580ec9 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=0 parent_key=0x4492ecfef1580ec9 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 INFO Guardian command effect delivered effect=weapon-acquired
+2026/11/01 00:14:27 INFO guardian first weapon granted character=character-200000000ef38648 new_item=false
+--- PASS: TestGuardianFirstWeaponPowerOrigin001 (1.42s)
+=== RUN   TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=4 parent_key=0x429e0dae4146a21f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=0 parent_key=0x429e0dae4146a21f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 WARN guardian inventory delivery failed session_id=weapon-delivery err="injected investment write failure"
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=4 parent_key=0x429e0dae4146a21f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=0 parent_key=0x429e0dae4146a21f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/11/01 00:14:27 INFO Guardian command effect delivered effect=weapon-acquired
+2026/11/01 00:14:27 INFO guardian first weapon granted character=character-200000000ef38648 new_item=false
+--- PASS: TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication (0.15s)
+=== RUN   TestNativeGeneralVaultTakeMovesOwnedMaterialAndPublishesMembership
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=general-vault-take parent_type=4 parent_key=0x4a31f454afd055a3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap typed resource sequence persistence failed session_id=general-vault-take parent_type=0 parent_key=0x4a31f454afd055a3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=general-vault-take err="sql: no rows in result set"
+2026/11/01 00:14:27 WARN v2 bap app sequence persistence failed session_id=general-vault-take err="sql: no rows in result set"
+--- PASS: TestNativeGeneralVaultTakeMovesOwnedMaterialAndPublishesMembership (0.08s)
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/already_carried
+2026/11/01 00:14:27 INFO inventory action rejected token=0195 reason="item is not in the vault"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/zero_amount
+2026/11/01 00:14:27 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/negative_amount
+2026/11/01 00:14:27 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/more_than_stack
+2026/11/01 00:14:27 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/weapon_category
+2026/11/01 00:14:27 INFO inventory action rejected token=0195 reason="item is not in the General Vault category"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/wrong_item_kind
+2026/11/01 00:14:27 INFO inventory action rejected token=0195 reason="item kind mismatch"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_already_vaulted
+2026/11/01 00:14:27 INFO inventory action rejected token=0195 reason="item is not in source character inventory"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_zero_amount
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_negative_amount
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_more_than_stack
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_weapon_category
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="item is not in the General Vault category"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_wrong_item_kind
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="item kind mismatch"
+=== RUN   TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/unmapped_selector
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="unmapped container action selector"
+--- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount (0.49s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/already_carried (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/zero_amount (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/negative_amount (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/more_than_stack (0.03s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/weapon_category (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/wrong_item_kind (0.05s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_already_vaulted (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_zero_amount (0.03s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_negative_amount (0.03s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_more_than_stack (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_weapon_category (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/Store_wrong_item_kind (0.04s)
+    --- PASS: TestNativeGeneralVaultTransfersRefuseInvalidSourceAndAmount/unmapped_selector (0.04s)
+=== RUN   TestNativeGeneralVaultStorePublishesRemovalAndDoesNotReverseOnRetry
+2026/11/01 00:14:28 WARN v2 bap typed resource sequence persistence failed session_id=general-vault-store parent_type=4 parent_key=0x49a4dba5765d0b5c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:28 WARN v2 bap typed resource sequence persistence failed session_id=general-vault-store parent_type=0 parent_key=0x49a4dba5765d0b5c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:28 WARN v2 bap app sequence persistence failed session_id=general-vault-store err="sql: no rows in result set"
+2026/11/01 00:14:28 WARN v2 bap app sequence persistence failed session_id=general-vault-store err="sql: no rows in result set"
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="item is not in source character inventory"
+--- PASS: TestNativeGeneralVaultStorePublishesRemovalAndDoesNotReverseOnRetry (0.09s)
+=== RUN   TestNativeSpecialVaultRoundTripUsesCapturedSelectors
+2026/11/01 00:14:28 WARN v2 bap typed resource sequence persistence failed session_id=special-vault-store parent_type=4 parent_key=0x4aa14b5503cb4349 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:28 WARN v2 bap typed resource sequence persistence failed session_id=special-vault-store parent_type=0 parent_key=0x4aa14b5503cb4349 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:28 WARN v2 bap app sequence persistence failed session_id=special-vault-store err="sql: no rows in result set"
+2026/11/01 00:14:28 WARN v2 bap app sequence persistence failed session_id=special-vault-store err="sql: no rows in result set"
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="item is not in source character inventory"
+2026/11/01 00:14:28 WARN v2 bap typed resource sequence persistence failed session_id=special-vault-store parent_type=4 parent_key=0x4aa14b5503cb4349 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:28 WARN v2 bap typed resource sequence persistence failed session_id=special-vault-store parent_type=0 parent_key=0x4aa14b5503cb4349 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 00:14:28 WARN v2 bap app sequence persistence failed session_id=special-vault-store err="sql: no rows in result set"
+2026/11/01 00:14:28 WARN v2 bap app sequence persistence failed session_id=special-vault-store err="sql: no rows in result set"
+--- PASS: TestNativeSpecialVaultRoundTripUsesCapturedSelectors (0.12s)
+=== RUN   TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount
+=== RUN   TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/Primary_category
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="item is not a Special weapon"
+=== RUN   TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/General_category
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="item is not a Special weapon"
+=== RUN   TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/zero_amount
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/negative_amount
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="invalid stack size"
+=== RUN   TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/more_than_stack
+2026/11/01 00:14:28 INFO inventory action rejected token=0195 reason="invalid stack size"
+--- PASS: TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount (0.19s)
+    --- PASS: TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/Primary_category (0.04s)
+    --- PASS: TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/General_category (0.04s)
+    --- PASS: TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/zero_amount (0.03s)
+    --- PASS: TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/negative_amount (0.04s)
+    --- PASS: TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount/more_than_stack (0.04s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	3.345s
+=== RUN   TestInitialAbilityPatterns
+--- PASS: TestInitialAbilityPatterns (0.00s)
+=== RUN   TestActiveNativePassivePerks
+--- PASS: TestActiveNativePassivePerks (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/investment	0.234s
+FAIL

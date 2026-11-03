@@ -1,0 +1,48 @@
+{
+  "id": "actors-enabled-retention-owner-integration031",
+  "created_unix": 1793577956,
+  "root_review": "root-actor-enabled-retention-obligation031",
+  "root_review_location": "inventory/root-scope-adjudications.jsonl:2589",
+  "root_review_raw_line_sha256": "237ee9aa5eea8285f9434fcd70321803cd29883a821500c09dcfc970f5bcec57",
+  "path": "actors/runtime-semantic-cases.json",
+  "before_sha256": "ae433a7b1634185e10370f5cf2839bf1248b5a1c2c1bd6bef53e2c33a58969e4",
+  "after_sha256": "794bfa80f092ef9f3f5c241725864c8badab890626911f91c0b0bc0d17fe4ec1",
+  "changed_path": "/cases/9/current_obligation_relation",
+  "original_case9": {
+    "id": "actors::runtime.f2.enabled_same_generation_retention",
+    "experiment_id": "actors.refinery.f2-enabled-001",
+    "result": "controlled_negative_pending_root_review",
+    "evidence": "f2-enabled-negative-manifest.json",
+    "host_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "source_ids": [
+      "sym_525a9aef529e3497cc5e9827"
+    ],
+    "semantic_ids": [
+      "go.bap.ActorSensorState.Enabled"
+    ],
+    "parent_scenario": "actor_allocation",
+    "claim": "One warm source-qualified Shank binding retained its exact actor and entity handles across Enabled true \u2192 false \u2192 true at generation 1. All 24 original views retain a Shank cohort in the selected region; the 48 bracketing native reads retain that binding.",
+    "limit": "This rejects same-generation binding withdrawal in this context. It does not prove an allocation-only gate, visibility or AI behavior, individual bar identity, death, or a Generation effect.",
+    "image_paths": [
+      "probe/b6-shank28-enabled-A001",
+      "probe/b6-shank28-enabled-B001",
+      "probe/b6-shank28-enabled-Arestore001"
+    ],
+    "wire_paths": [
+      "bundles/b6-f2-enabled-body-early002/joined-publications.json",
+      "bundles/b6-f2-enabled-body-early002/original-c06.json"
+    ]
+  },
+  "deep_checks": {
+    "only_one_added_property": true,
+    "original_case9_properties_unchanged": true,
+    "all_sibling_cases_and_top_sections_unchanged": true,
+    "case_count_51_unchanged": true,
+    "original_result_preserved": true,
+    "source_ids_and_semantic_ids_unchanged": true,
+    "native_grade_changed": false,
+    "new_experiments": 0,
+    "new_cases": 0
+  },
+  "lease": "Exact case9 metadata-only actor registry lease confirmed by actor owner; released after this write."
+}

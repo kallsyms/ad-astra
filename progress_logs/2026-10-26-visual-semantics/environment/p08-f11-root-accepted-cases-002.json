@@ -1,0 +1,69 @@
+{
+  "review_id": "environment-p08-f11-root-accepted-002",
+  "date_utc": "2026-10-27",
+  "owner": "presentation",
+  "executor": "environment",
+  "policy": "Acceptance companion only. The original sealed bundle and proposed result receipt remain byte-identical; canonical source IDs and case counts are unchanged.",
+  "sealed_bundle": "p08-f11-root-review-bundle-002.json",
+  "sealed_bundle_sha256": "fb079ae3fc85b54f2336902ac1542cd870f0679b67f56184f870b3c4a07f8e90",
+  "root_independent_receipt": "p08-f11-root-independent-review.json",
+  "cases": [
+    {
+      "id": "presentation::MusicSensorState.Arguments",
+      "source_ids": [
+        "sym_268d77ae7a2c3ccc4152b72f"
+      ],
+      "dynamic_status": "verified-causal",
+      "scope": "SABER Shore43d0e587:11:45: one-word mask4 starts the pinned row2 intro/loop; zero releases its contribution toward ambient;4 restarts that material and final0 releases again.",
+      "root_review_ids": [
+        "root-presentation-music-mask-start-release002",
+        "root-presentation-music-identical-retention002"
+      ],
+      "runtime_result_ids": [
+        "ENV.P08.Music.SABER.Mask4StartReleaseRestart.002",
+        "ENV.P08.Music.SABER.Identical4Retention.002"
+      ],
+      "remaining": "Only mask4/zero on this authored row. Other allowed choices, vector cardinality, gameplay trigger policy and universal release timing remain unverified."
+    }
+  ],
+  "runtime_results": [
+    {
+      "runtime_id": "ENV.P08.Music.SABER.Mask4StartReleaseRestart.002",
+      "root_review_id": "root-presentation-music-mask-start-release002",
+      "root_review_ordinal": 145,
+      "status": "verified-causal",
+      "scope": "SABER Shore43d0e587:11:45: one-word mask4 starts the pinned row2 intro/loop; zero releases its contribution toward ambient;4 restarts that material and final0 releases again.",
+      "limit": "One authored row/descriptor/lifetime. No global mask meaning, every choice, independent vector length, Source/StartTick, gameplay trigger or universal fade-delay claim.",
+      "canonical_case_id": "presentation::MusicSensorState.Arguments",
+      "source_ids": [
+        "sym_268d77ae7a2c3ccc4152b72f"
+      ],
+      "evidence": [
+        "p08-f11-root-review-bundle-002.json",
+        "p08-f11-root-independent-review.json"
+      ]
+    },
+    {
+      "runtime_id": "ENV.P08.Music.SABER.Identical4Retention.002",
+      "root_review_id": "root-presentation-music-identical-retention002",
+      "root_review_ordinal": 146,
+      "status": "verified-observational",
+      "scope": "Identical mask4 refresh during A1 preserves the observed intro phase and ensuing loop in this native lifetime.",
+      "limit": "Equal-wire update and waveform continuity only; no recovered audio-handle lifetime, universal idempotence policy, exact cross-clock latency or reset-bit semantics.",
+      "canonical_case_id": "presentation::MusicSensorState.Arguments",
+      "source_ids": [
+        "sym_268d77ae7a2c3ccc4152b72f"
+      ],
+      "evidence": [
+        "p08-f11-root-review-bundle-002.json",
+        "p08-f11-root-independent-review.json"
+      ]
+    }
+  ],
+  "preserved_limits": [
+    "Ambient actors/audio and existing renderer corruption remain.",
+    "Authored45000ms property is not established as audible delay.",
+    "Source DB and cleanup were root-reviewed through sealed receipts, not an independent full remote DB reread.",
+    "No canonical SequenceSensorState.Source/Arguments or P12 cache promotion."
+  ]
+}

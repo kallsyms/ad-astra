@@ -1,0 +1,50 @@
+{
+  "id": "anomaly-runtime-flag434-receiver-correction003",
+  "date": "2026-10-31",
+  "corrects": "anomaly-runtime-flag434-cached-provider002.json live-root interpretation;002 retained unchanged",
+  "classification": "receiver join unresolved; no final runtime flag value or UI cause",
+  "owner_actual_receipt": "Presentation runtime007/native/cached-availability008-01.json",
+  "reported_actual_read": {
+    "pid": 74,
+    "start_ticks": 501790678,
+    "provider": 869908480,
+    "vtable": "013e6478",
+    "getter_slots_match": true,
+    "cache_resource_bases": [
+      1881350096,
+      0,
+      0
+    ],
+    "primary_first16_hex": "000001f8000000090000000880800184",
+    "primary_candidate_byte_1ba": 0,
+    "repeated_coherently": true
+  },
+  "finding": "The sampled primary begins an authored asset header(size0x1f8/schema80800184). Its asset-serving provider getters were source-qualified, but that object was never established as00c3467c actual receiver. The byte at its+1ba must not be interpreted as merged runtime flag434.",
+  "withdrawn": [
+    "Global01897cec/vtable013e6478 as the live merged-unlock recipient locator for this Director context.",
+    "Any inference that sampled0 means source0 override, false final434, or unconsumed service data."
+  ],
+  "retained": [
+    "Source-kind1 copy of explicit R2 runtime ID/status entries and equality2 predicate from001.",
+    "Owner actual complete R2 replies contain flag434/native status2 (biased wire3); recipient consumption and parent gates remain separate.",
+    "The static getter bodies/OPDs in002 are exact bytes, but belong to the wrong unjoined receiver role for this question."
+  ],
+  "remaining_exact_edge": "00c5d008 and00c5cfd0 take a context as incoming r3, call00c3467c, and pass returned+4 into expression worker00c5cbcc. Qualify that specific incoming context instance and its vtable+5c/+68/+6c implementations before sampling a final flag byte. No wider UI tree or global scan was undertaken.",
+  "spans": [
+    {
+      "start": "00c5cfd0",
+      "end_exclusive": "00c5d008",
+      "role": "Expression wrapper preserves incoming context and uses merged returned+4.",
+      "raw_hex": "7c0802a64813ba51f821ff81f8010090609f00004bfd76993063000463e400004bfffbdd7c6300345463dffe68630001382100804813ba84",
+      "sha256": "0e23a4e31f07b8e153cdaeefb575242ac8246c922af3f779aa59f45b712c7176"
+    },
+    {
+      "start": "00c5d008",
+      "end_exclusive": "00c5d034",
+      "role": "Second wrapper has the same incoming context edge.",
+      "raw_hex": "7c0802a64813ba19f821ff81f8010090609f00004bfd76613063000463e400004bfffba5382100804813ba58",
+      "sha256": "f55a333316d6be51dbaa4bb39594eb688fdf016c4e9f3cd322c8bec1b31ed5f4"
+    }
+  ],
+  "no_calls_writes_or_new_runtime": true
+}

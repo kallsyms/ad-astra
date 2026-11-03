@@ -1,0 +1,78 @@
+"""Apply only the reviewed private negotiation delta; focused checks only."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+
+SOURCE = Path('/tmp/d1-visual-semantics-20261026/environment-cinematic203-source')
+OLD = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-build008-inputs')
+OUTPUT = OLD.parent / 'cinematic203-recovery012'
+GO = '/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go'
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def save(path, value):
+    with path.open('x') as output:
+        json.dump(value, output, indent=2)
+        output.write('\n')
+
+
+old_manifest = OLD / 'source-after009.json'
+assert digest(old_manifest) == '93ebc486af7421e613215bddd5f42290e7f0e0a564e96f48dd5c73d0e68dfa82'
+rows = json.loads(old_manifest.read_text())
+actual = {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob('*') if p.is_file()}
+assert actual == {row['path'] for row in rows}
+for row in rows:
+    path = SOURCE / row['path']
+    assert not path.is_symlink() and digest(path) == row['sha256'], row['path']
+assert not OUTPUT.exists()
+OUTPUT.mkdir()
+for relative in ('server.go', 'environment_hero_return_entry.go'):
+    shutil.copyfile(SOURCE / 'v2/internal/bap' / relative, OUTPUT / ('before-' + relative))
+inputs = OLD / 'recovery012-inputs'
+entry = inputs / 'cinematic203-diagnostic-entry012.go.txt'
+test = inputs / 'cinematic203-negotiation012-test.go.txt'
+assert digest(entry) == 'c0be32f713dbd3292f43da2ba21c31e07db296effb442b493814921da673803b'
+assert digest(test) == '8b6fe99bb4f52b2912035e18744750bf7a8c1d5cf1c6add0e482f84445dc6a55'
+shutil.copyfile(entry, SOURCE / 'v2/internal/bap/environment_hero_return_entry.go')
+new_test = SOURCE / 'v2/internal/bap/environment_hero_return_negotiation_test.go'
+assert not new_test.exists()
+shutil.copyfile(test, new_test)
+server = SOURCE / 'v2/internal/bap/server.go'
+text = server.read_text()
+before = '\t\tpayload = BuildDirectorSelectionStatus(req, selection)'
+assert text.count(before) == 1
+server.write_text(text.replace(before, '\t\tpayload = environmentHeroReturnDirectorStatus(req, selection)'))
+subprocess.run([GO, 'fmt', './v2/internal/bap'], cwd=SOURCE, check=True, stdout=subprocess.PIPE)
+after = [{'path': p.relative_to(SOURCE).as_posix(), 'bytes': p.stat().st_size, 'sha256': digest(p)}
+         for p in sorted(SOURCE.rglob('*')) if p.is_file()]
+save(OUTPUT / 'source-after012.json', after)
+environment = os.environ.copy()
+environment.update(GOMAXPROCS='2', GOTOOLCHAIN='go1.26.3', GOCACHE='/home/nickgregory/.cache/go-build',
+                   TMPDIR='/tmp/d1-visual-semantics-20261026/environment-cinematic203-go-tmp')
+results = []
+for name, regex in [('focused012', '^TestEnvironmentHeroReturn'), ('unchanged012', '^TestHeroReturn')]:
+    command = [GO, 'test', '-p', '2', '-count=1', '-timeout', '180s', '-json', '-run', regex, './v2/internal/bap']
+    started = time.time()
+    with (OUTPUT / (name + '.jsonl')).open('x') as stdout, (OUTPUT / (name + '.stderr')).open('x') as stderr:
+        completed = subprocess.run(command, cwd=SOURCE, env=environment, stdout=stdout, stderr=stderr)
+    results.append({'name': name, 'command': command, 'started': started, 'finished': time.time(),
+                    'exit_code': completed.returncode, 'stdout_sha256': digest(OUTPUT / (name + '.jsonl')),
+                    'stderr_sha256': digest(OUTPUT / (name + '.stderr'))})
+    if completed.returncode:
+        break
+for row in after:
+    assert digest(SOURCE / row['path']) == row['sha256']
+receipt = {'source_before_manifest_sha256': digest(old_manifest),
+           'source_after_manifest_sha256': digest(OUTPUT / 'source-after012.json'), 'files': len(after),
+           'source_unchanged_during_checks': True, 'checks': results, 'passed': all(x['exit_code'] == 0 for x in results),
+           'build': False, 'runtime': False}
+save(OUTPUT / 'checks012.json', receipt)
+print(json.dumps(receipt))
+raise SystemExit(0 if receipt['passed'] else 1)

@@ -1,0 +1,154 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+// The original natural Restoration S01 is reused from the retained ENV006
+// independent capture fixture. The staging script supplies that exact constant.
+func visualResultsConfigTestContext(t *testing.T) (*visualProbeFixture, *activityInstance, *Session) {
+	t.Helper()
+	body, err := hex.DecodeString(visualResultsConfigOriginal006)
+	if err != nil {
+		t.Fatal(err)
+	}
+	globals, err := ParseGlobalActivityState(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clock, err := newGameplayClock(700, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.Core = PlayerCore{ContentOrdinal: 7, Unknown08: true, Unknown09: true}
+	core := &selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream,
+		Selection: restorationActivity, Published: true, ClientSceneInitialized: true, Globals: globals,
+		Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{
+			AccountKey: 0x4000000007bad13f, CharacterKey: player.CharacterKey, ConnectionIdentity: 17}},
+		Senses: map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 20, PlayerState: &player}},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			activityScoreboardKey: ActivityScoreboard{ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(700))}, gameplayClock: clock},
+		}}
+	activity := &activityInstance{kind: "restoration"}
+	session := &Session{id: "results-config-test", selectedCore: core, selectedCoreOwned: true,
+		activity: activity, restorationSocket: 1, outbound: make(chan outboundBatch, 1),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	session.towerBubble.current = &bubbleReference{Ordinal: 56, Index: 56, Hash: 782826392, Kind: 1}
+	session.towerBubble.global = body
+	activity.sockets[0] = session
+	return &visualProbeFixture{}, activity, session
+}
+
+func visualResultsConfigTestRequest(action string) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: "P15-RESULTS-TEAM002-config-" + action,
+		Action: action, Scope: "activity", Domain: "results_config", Catalog: "restoration",
+		ExpectedSessionID: "results-config-test", BaselineID: "configuration-original",
+		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
+}
+
+func visualResultsConfigTestCapture(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session) {
+	t.Helper()
+	if _, err := fixture.applyVisualResultsConfig(visualResultsConfigTestRequest("capture"), activity, session); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func visualResultsConfigTestQueued(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() {
+		_, err := fixture.applyVisualResultsConfig(visualResultsConfigTestRequest(action), activity, session)
+		done <- err
+	}()
+	return nextStoryBatch(t, ctx, session), done
+}
+
+func TestVisualResultsConfigActualWriterAndRestore(t *testing.T) {
+	fixture, activity, session := visualResultsConfigTestContext(t)
+	visualResultsConfigTestCapture(t, fixture, activity, session)
+	original := append([]byte(nil), session.towerBubble.global...)
+	coreOriginal, _ := json.Marshal(session.selectedCore.Globals)
+	for _, action := range []string{"setup95", "restore"} {
+		batch, done := visualResultsConfigTestQueued(t, fixture, activity, session, action)
+		if err := finishStoryBatch(session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		if len(batch.messages) != 1 || !batch.messages[0].missionPublication.written.Load() {
+			t.Fatal("expected exactly one acknowledged whole S01")
+		}
+		row, err := ParseSelectedAccountResponse(batch.messages[0].payload)
+		if err != nil || row.RowKind != SAGlobalActivityState {
+			t.Fatal("wrong actual message", err)
+		}
+		state, err := ParseGlobalActivityState(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if action == "setup95" {
+			if state.Unknown62A != 95 || state.Unknown62C != 0 {
+				t.Fatal("wrong fixed cofactor")
+			}
+			state.Unknown62A, state.Unknown62C = -1, -1
+			control, err := state.Marshal()
+			if err != nil || !bytes.Equal(control, original) {
+				t.Fatal("a non-setup S01 field changed", err)
+			}
+		} else if !bytes.Equal(row.Body, original) {
+			t.Fatal("restore did not serialize the exact original S01")
+		}
+		coreAfter, _ := json.Marshal(session.selectedCore.Globals)
+		if !bytes.Equal(session.towerBubble.global, original) || !bytes.Equal(coreAfter, coreOriginal) {
+			t.Fatal("temporary body changed cached/typed globals")
+		}
+	}
+	if _, err := fixture.applyVisualResultsConfig(visualResultsConfigTestRequest("setup95"), activity, session); err == nil {
+		t.Fatal("repeated setup admitted")
+	}
+}
+
+func TestVisualResultsConfigQueuedWriterRefusesDrift(t *testing.T) {
+	for _, name := range []string{"generation", "occurrence", "current", "cache", "retired", "withdrawn", "deadline"} {
+		t.Run(name, func(t *testing.T) {
+			fixture, activity, session := visualResultsConfigTestContext(t)
+			visualResultsConfigTestCapture(t, fixture, activity, session)
+			batch, done := visualResultsConfigTestQueued(t, fixture, activity, session, "setup95")
+			session.mu.Lock()
+			switch name {
+			case "generation":
+				session.resourceJoinGeneration++
+			case "occurrence":
+				session.selectedCore.PhaseScenes.occurrence++
+			case "current":
+				session.towerBubble.current.Index++
+			case "cache":
+				session.towerBubble.global = append([]byte(nil), session.towerBubble.global...)
+				session.towerBubble.global[0] ^= 1
+			case "retired":
+				activity.retired = true
+			case "withdrawn":
+				session.selectedCore.PeerWithdrawn = true
+			case "deadline":
+				fixture.TeamConfigs["configuration-original"].Bound = time.Now().Add(-time.Second)
+			}
+			session.mu.Unlock()
+			if err := finishStoryBatch(session, batch); err == nil {
+				t.Fatal("queued publication accepted drift")
+			}
+			if err := <-done; err == nil {
+				t.Fatal("caller received success for a refused write")
+			}
+		})
+	}
+}

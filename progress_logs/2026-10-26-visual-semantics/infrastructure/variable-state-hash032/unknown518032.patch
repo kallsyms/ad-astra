@@ -1,0 +1,132 @@
+--- a/v2/internal/bap/global_activity_state.go
++++ b/v2/internal/bap/global_activity_state.go
+@@ -122,11 +122,13 @@
+ 	InsertionPoint                  int32
+ 	// ReferenceHash seeds the initial world-controller reference. The server
+ 	// later echoes Current.Hash here; native spawn-selection meaning is unresolved.
+-	ReferenceHash       uint32 `json:"SpawnHash"`
+-	ResourceChecksum    uint32
+-	Unknown60           bool `json:"Valid"`
+-	Variables           []ActivityVariable
+-	VariableStateHash   uint32
++	ReferenceHash    uint32 `json:"SpawnHash"`
++	ResourceChecksum uint32
++	Unknown60        bool `json:"Valid"`
++	Variables        []ActivityVariable
++	// The native constructor initializes Unknown518 to 0x811c9dc5.
++	// Its meaning is unresolved; the historical JSON key is retained.
++	Unknown518          uint32 `json:"VariableStateHash"`
+ 	Unknown51C          bool
+ 	WorldServerTime     uint64
+ 	OptionalIndices     []ActivityOptionalIndex
+@@ -161,7 +163,7 @@
+ 			return nil, err
+ 		}
+ 	}
+-	w.WriteUint(uint64(s.VariableStateHash), 32)
++	w.WriteUint(uint64(s.Unknown518), 32)
+ 	w.WriteBit(s.Unknown51C)
+ 	w.WriteUint(s.WorldServerTime, 64)
+ 	w.WriteUint(uint64(len(s.OptionalIndices)), 6)
+@@ -221,7 +223,7 @@
+ 	for range count {
+ 		s.Variables = append(s.Variables, ActivityVariable{Key: uint32(r.u(32)), Value: readActivityVariableValue(r)})
+ 	}
+-	s.VariableStateHash = uint32(r.u(32))
++	s.Unknown518 = uint32(r.u(32))
+ 	s.Unknown51C = r.bit()
+ 	s.WorldServerTime = r.u(64)
+ 	count = int(r.u(6))
+--- a/v2/internal/bap/activity_global_definition.go
++++ b/v2/internal/bap/activity_global_definition.go
+@@ -47,7 +47,7 @@
+ 	if len(d.ActivityIdentifier) > 40 || d.BubbleCount < 0 || d.BubbleCount > 64 || in.InstanceTime.Unix() < 0 {
+ 		return GlobalActivityState{}, fmt.Errorf("invalid global activity definition or instance time")
+ 	}
+-	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, InsertionPoint: d.InitialInsertion, ReferenceHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Unknown60: true, VariableStateHash: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
++	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, InsertionPoint: d.InitialInsertion, ReferenceHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Unknown60: true, Unknown518: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
+ 	copy(s.ActivityIdentifier[:], d.ActivityIdentifier)
+ 	for i := range s.BubbleStates {
+ 		s.BubbleStates[i] = -1
+--- /dev/null
++++ b/v2/internal/bap/global_activity_unknown518_test.go
+@@ -0,0 +1,79 @@
++package bap
++
++import (
++	"bytes"
++	_ "embed"
++	"encoding/hex"
++	"encoding/json"
++	"testing"
++)
++
++//go:embed testdata/global-activity-unknown60-native.json
++var globalActivityUnknown518Fixture []byte
++
++func TestGlobalActivityUnknown518LegacyJSONAndNativeBits(t *testing.T) {
++	var fixture struct {
++		BodyHex string `json:"body_hex"`
++	}
++	if err := json.Unmarshal(globalActivityUnknown518Fixture, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	original, err := hex.DecodeString(fixture.BodyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state, err := ParseGlobalActivityState(original)
++	if err != nil || state.Unknown518 != EmptyDefinitionHash {
++		t.Fatal("retained generated S01 operand", state.Unknown518, err)
++	}
++	for _, test := range []struct {
++		name  string
++		value uint32
++	}{
++		{"retained", EmptyDefinitionHash},
++		{"different-bits", 0x01234567},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			state := state
++			state.Unknown518 = test.value
++			legacy, err := json.Marshal(state)
++			if err != nil {
++				t.Fatal(err)
++			}
++			var fields map[string]json.RawMessage
++			if err := json.Unmarshal(legacy, &fields); err != nil {
++				t.Fatal(err)
++			}
++			if _, exists := fields["Unknown518"]; exists {
++				t.Fatal("neutral Go name changed the legacy JSON format")
++			}
++			var actual uint32
++			if err := json.Unmarshal(fields["VariableStateHash"], &actual); err != nil || actual != test.value {
++				t.Fatal("legacy VariableStateHash key", actual, err)
++			}
++			var restored GlobalActivityState
++			if err := json.Unmarshal(legacy, &restored); err != nil || restored.Unknown518 != test.value {
++				t.Fatal("legacy JSON input did not preserve the operand", err)
++			}
++			body, err := restored.Marshal()
++			if err != nil {
++				t.Fatal(err)
++			}
++			// Independent native decoding of this original generated-server
++			// Council003 body puts the +518 u32 after its four Boolean entries,
++			// at bit956. This is byte preservation, not a new semantic value.
++			want := bytes.Clone(original)
++			for bit := 0; bit < 32; bit++ {
++				offset := 956 + bit
++				mask := byte(1 << (7 - offset%8))
++				want[offset/8] &^= mask
++				if test.value&(uint32(1)<<(31-bit)) != 0 {
++					want[offset/8] |= mask
++				}
++			}
++			if !bytes.Equal(body, want) {
++				t.Fatal("whole S01 changed outside the expected +518 bits")
++			}
++		})
++	}
++}

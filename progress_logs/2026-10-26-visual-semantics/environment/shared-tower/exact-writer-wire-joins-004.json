@@ -1,0 +1,131 @@
+{
+  "trace": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/closed-run-004/decrypted_bap.jsonl",
+  "trace_sha256": "3f21c08650278cd8af123b12f93c44f30471a81b83aa8f02df223a71d1e2d8a8",
+  "connections": [
+    {
+      "kind": "bap_connection",
+      "client": "172.30.236.20:40444",
+      "server": "172.30.236.10:10000"
+    },
+    {
+      "kind": "bap_connection",
+      "client": "172.30.236.21:40836",
+      "server": "172.30.236.10:10000"
+    },
+    {
+      "kind": "bap_connection",
+      "client": "172.30.236.21:41360",
+      "server": "172.30.236.10:30001"
+    },
+    {
+      "kind": "bap_connection",
+      "client": "172.30.236.20:33738",
+      "server": "172.30.236.10:30001"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "P06-NAME-004-A1",
+      "finished_unix_milli": 1793081400801,
+      "matches": [
+        {
+          "conn_index": 1,
+          "frame_order": 987,
+          "frame_ts": 1793081400.8015976,
+          "id": 123,
+          "context": 114,
+          "payload_sha256": "e62d276cc9727190bc93e1cf048ded614c56081e23e14f439649ba8207dff70b"
+        }
+      ]
+    },
+    {
+      "case_id": "P06-NAME-004-cleanup",
+      "finished_unix_milli": 1793081499560,
+      "matches": [
+        {
+          "conn_index": 1,
+          "frame_order": 1236,
+          "frame_ts": 1793081499.5606303,
+          "id": 123,
+          "context": 134,
+          "payload_sha256": "50d1ba4e717731cd154e7b9297d03fb14b81a85c780b89bd01db424c7a812d3c"
+        }
+      ]
+    },
+    {
+      "case_id": "P06-TEAM-004-A-control",
+      "finished_unix_milli": 1793081637554,
+      "matches": [
+        {
+          "writer_session": "activity-6e85d384-c3c0-4470-a806-827689246c72",
+          "conn_index": 2,
+          "frame_order": 1586,
+          "frame_ts": 1793081637.549285,
+          "id": 9,
+          "context": 223,
+          "payload_sha256": "d0f4cb03057d9a4ea36d8fdb3635b397ae2f6089e7a1e41618fcab46e4127b48"
+        },
+        {
+          "writer_session": "activity-e9154c96-eecf-49b2-99a1-0c3f8ae84530",
+          "conn_index": 3,
+          "frame_order": 1587,
+          "frame_ts": 1793081637.5525677,
+          "id": 9,
+          "context": 148,
+          "payload_sha256": "d0f4cb03057d9a4ea36d8fdb3635b397ae2f6089e7a1e41618fcab46e4127b48"
+        }
+      ]
+    },
+    {
+      "case_id": "P06-TEAM-004-B",
+      "finished_unix_milli": 1793081650291,
+      "matches": [
+        {
+          "writer_session": "activity-6e85d384-c3c0-4470-a806-827689246c72",
+          "conn_index": 2,
+          "frame_order": 1619,
+          "frame_ts": 1793081650.288318,
+          "id": 9,
+          "context": 228,
+          "payload_sha256": "1c1e4a6dadeee2778bc2d4853272ce0e8726b11a26ef3dc7e11a9ec1ddf2792d"
+        },
+        {
+          "writer_session": "activity-e9154c96-eecf-49b2-99a1-0c3f8ae84530",
+          "conn_index": 3,
+          "frame_order": 1620,
+          "frame_ts": 1793081650.2905858,
+          "id": 9,
+          "context": 153,
+          "payload_sha256": "1c1e4a6dadeee2778bc2d4853272ce0e8726b11a26ef3dc7e11a9ec1ddf2792d"
+        }
+      ]
+    },
+    {
+      "case_id": "P06-TEAM-004-A-restore",
+      "finished_unix_milli": 1793081691794,
+      "matches": [
+        {
+          "writer_session": "activity-6e85d384-c3c0-4470-a806-827689246c72",
+          "conn_index": 2,
+          "frame_order": 1726,
+          "frame_ts": 1793081691.789781,
+          "id": 9,
+          "context": 242,
+          "payload_sha256": "b49bcd7dff674aeb037a2fea9b35c5de717f96abc4fdfa7fd9b198c6a806e3cd"
+        },
+        {
+          "writer_session": "activity-e9154c96-eecf-49b2-99a1-0c3f8ae84530",
+          "conn_index": 3,
+          "frame_order": 1727,
+          "frame_ts": 1793081691.7930791,
+          "id": 9,
+          "context": 167,
+          "payload_sha256": "b49bcd7dff674aeb037a2fea9b35c5de717f96abc4fdfa7fd9b198c6a806e3cd"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Exact plaintext payload/hash match to post-transport receipts; native semantic decoding is a separate reader step."
+  ]
+}

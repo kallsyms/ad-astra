@@ -16,6 +16,8 @@ const (
 
 type SelectedReferenceEntry struct {
 	Slot int
+	// Kind is the reference's compact installed kind, separate from item RawKind.
+	// A native tooltip control changes the name, flavor text and icon.
 	Kind *uint16
 	Key  *uint64
 	// Meta[1] is the item order at native entry +0x14. The other fields

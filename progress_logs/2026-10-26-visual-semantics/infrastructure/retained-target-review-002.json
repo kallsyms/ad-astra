@@ -1,0 +1,53 @@
+{
+  "created_utc": "2026-10-27T23:30:09.897081+00:00",
+  "proposal_file": "infrastructure/retained-target-proposals-002.jsonl",
+  "proposal_sha256": "69599f3fb89195edd582f4f6337ba0529d377d6ff472fe881ae6ba72966f40f6",
+  "counts": {
+    "pending_named_enum_rows": 8,
+    "exact_vault_action_declarations": 4,
+    "native_and_legacy_history_values": 4
+  },
+  "scope": "Existing named enum rows to source-identified accepted consumer scopes only. No visual result/status/source-classification change is applied.",
+  "case_ids": [
+    "equipment::eqenum_ab6331be9f2f1ed1895c",
+    "equipment::eqenum_43d93f1c5dac44360142",
+    "equipment::eqenum_3ddaede8331a9e7822c8",
+    "equipment::eqenum_10be60cf4ce3ec727b14",
+    "equipment::eqenum_d857c4faef818baecce5",
+    "equipment::eqenum_f1c42f4cbdfd58248673",
+    "equipment::eqenum_d0863d5ec9bb0b4864e0",
+    "equipment::eqenum_875b3c6664e3f902f879"
+  ],
+  "source_files": [
+    {
+      "path": "v2/internal/bap/inventory_actions.go",
+      "sha256": "94c4805786956d499269a9c4ca7d1e9838332da7f2a4a4bf4c32b72a56fe4fce"
+    },
+    {
+      "path": "v2/internal/investment/character_history.go",
+      "sha256": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a"
+    },
+    {
+      "path": "v2/internal/investment/unlock_flags.go",
+      "sha256": "10a556b47047264b32f6aad713dd463aed30591834f764421a09c68dd76f238e"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    }
+  ],
+  "provenance_inputs": [
+    {
+      "path": "equipment/vault-selector-rename-provenance.json",
+      "sha256": "08c364648248b458d94cccec6eeb7d70cb625750c346264ae354c984965c1450"
+    },
+    {
+      "path": "equipment/inventory.json",
+      "sha256": "2840491925d711df893a0f91c4f67b523dde5bd3b77714e304efa6a34218c73c"
+    },
+    {
+      "path": "equipment/eq-vault-roundtrip-001-result.json",
+      "sha256": "f86ef3aaa857529b6e05672af2da5baac0505aeebf419c9220d302d05fdde6bb"
+    }
+  ]
+}

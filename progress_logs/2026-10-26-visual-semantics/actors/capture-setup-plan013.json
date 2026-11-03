@@ -1,0 +1,65 @@
+{
+  "status": "source-only; awaiting root review before a further boot",
+  "changes": [
+    "Finish guarded component discovery first and persist duration plus actual before/after player pose/velocity.",
+    "Start a bounded2s operational source/pose-readiness interval afterward; compare poses only across that short coherent owner/contact read, logging moving pairs before retry.",
+    "Owner/process/current/source/contact failures remain hard stops. Only typed native unready and setup motion can wait within the readiness deadline.",
+    "Rename prospective navigation result settled to arrival_observation. Controller algorithm and qualified route unchanged.",
+    "Measured post-Ghost frozen-pose guards, release-only field sequence, writer/build and cleanup unchanged."
+  ],
+  "checks": [
+    {
+      "case": "motion_during_discovery",
+      "disposition": "accepted post-discovery eligible stable read; discovery motion retained",
+      "retained": 5,
+      "elapsed": 3
+    },
+    {
+      "case": "brief_motion",
+      "disposition": "accepted post-discovery eligible stable read; discovery motion retained",
+      "retained": 7,
+      "elapsed": 3.05
+    },
+    {
+      "case": "pending_settles",
+      "disposition": "accepted post-discovery eligible stable read; discovery motion retained",
+      "retained": 15,
+      "elapsed": 3.249999999999999
+    },
+    {
+      "case": "persistent_motion",
+      "disposition": "post-discovery pose readiness deadline expired",
+      "retained": 87,
+      "elapsed": 5.049999999999993
+    },
+    {
+      "case": "owner_change",
+      "disposition": "discovery changed process or owned player",
+      "retained": 3,
+      "elapsed": 3
+    },
+    {
+      "case": "contact_loss",
+      "disposition": "capture no longer has the same one eligible contact",
+      "retained": 5,
+      "elapsed": 3
+    },
+    {
+      "case": "scene_change",
+      "disposition": "post-discovery owner/scene changed",
+      "retained": 4,
+      "elapsed": 3
+    },
+    {
+      "case": "permanent_pending",
+      "disposition": "post-discovery source readiness deadline expired",
+      "retained": 87,
+      "elapsed": 5.049999999999993
+    }
+  ],
+  "files": {
+    "qualify_moon_capture.py": "63217e4ab6365843a8bf13218903671221c01972f4fbff6aeae5c4b63168bf68",
+    "capture-setup-qualifier013.diff": "629ea379a1dbd3dd95bea40481e06585f2b20ce39fb2b42c54f10675825eea26",
+    "preflight_moon_capture_setup.py": "7914ed3b11d5c671b981660579d51d337dc015e66eb665ccc0a2b1945fd33c78"
+  }
+}

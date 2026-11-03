@@ -1,0 +1,8 @@
+--- visual_semantics_probe_fixture.go (frozen build17)
++++ visual_semantics_probe_fixture.go (separate EffectOperation clone)
+@@
+-	if request.Domain == visualEffectIdentifierDomain {
+-		return fixture.applyEffectIdentifierLocked(request, activity, session, core, contextRecord)
++	if request.Domain == visualEffectOperationDomain {
++		return fixture.applyEffectOperationLocked(request, activity, session, core, contextRecord)
+ 	}

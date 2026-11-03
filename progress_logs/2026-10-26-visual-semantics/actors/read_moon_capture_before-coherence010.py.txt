@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Read the exact Moon Warsat capture receiver; never write game state."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, "/run/tools")
+from rpcs3_assist_probe import player_snapshot, process_identity, resolve_component
+from rpcs3_interaction_target import UUID, read_target
+from rpcs3_memory import pose_snapshot
+from rpcs3_transition_state import verify_peer
+from rpcs3ctl import PineClient
+
+
+def words(client, address, count):
+    return client.read_many([("read32", address + 4 * index) for index in range(count)])
+
+
+def asset_root(client, handle):
+    """Native signed asset bank; distinct from positive component handles."""
+    signed = handle if handle < 0x80000000 else handle - 0x100000000
+    shifted = signed >> 13
+    bank = shifted & (((shifted & 0xFFFFFFFF) >> 18) | 0x3FF)
+    manager = client.read("read32", 0x01896D50)
+    pools = client.read("read32", manager)
+    row = pools + 64 * bank
+    data, stride, mask = client.read_many([("read32", row + offset) for offset in (0x10, 0x30, 0x34)])
+    if not 0x10000 <= data < 0x80000000 or not 0 < stride < 0x100000:
+        raise RuntimeError("unsupported source-asset resource bank")
+    slot = data + (handle & 0x1FFF) * stride
+    if not 0x10000 <= slot < 0x80000000 - 12:
+        raise RuntimeError("source-asset slot outside native address bounds")
+    root = (slot - (client.read("read32", slot + 8) & mask)) & 0xFFFFFFFF
+    if not 0x10000 <= root < 0x80000000 - 0x250:
+        raise RuntimeError("source-asset root outside native address bounds")
+    return root, dict(manager=manager, pools=pools, bank=bank, descriptor=row,
+                      data=data, stride=stride, mask=mask, slot=slot)
+
+
+def read_capture(client, entry, component_handle, owner, generation, configured_fixed,
+                 expected_reset=None, expected_held=None, require_contact=True):
+    """One bounded observation. The caller separately guards PID/player/scene."""
+    if (entry["key"], entry["variant"], entry["index"], entry["activity"],
+            entry["auth_schema"], entry["sense_schema"]) != (
+            "25211add", 4, 41, 1, "808007d9", "80800387"):
+        raise RuntimeError("wrong Moon source controller namespace")
+    if entry["initial_pending"] or entry.get("update_pending", False):
+        raise RuntimeError("source controller is pending")
+    target = read_target(client, entry, 0x80D5E3BC)
+    if int(target["entity_handle"], 16) != owner or target["sensed_generation"] != generation or not target["sensed_has_live_entity"]:
+        raise RuntimeError("capture target owner/allocation changed")
+    resource, sensor = entry["resource_address"], entry["sensor_address"]
+    controller_header = words(client, resource, 3)
+    controller = dict(generation=client.read("read32", resource + 0x110),
+                      enabled=client.read("read8", resource + 0x114),
+                      sensor_handle=client.read("read32", resource + 0x104))
+    if controller["generation"] != generation or controller["enabled"] != 1:
+        raise RuntimeError("capture controller authority changed generation/enable")
+    if client.read("read8", sensor + 0x15) or client.read("read8", sensor + 0x42):
+        raise RuntimeError("capture source dispatch is pending")
+    component = resolve_component(client, component_handle)
+    header = client.read_many([("read32", component + offset) for offset in (0, 4, 8, 0x14, 0x1C)])
+    if header != [0x80AA856A, 0x200, 0x808028FB, component_handle, owner]:
+        raise RuntimeError("wrong capture receiver class/definition/full owner")
+    asset, asset_bank = asset_root(client, 0x80AA856A)
+    definition = asset + 0x200
+    duration_word = client.read("read32", definition + 0x40)
+    selectors = client.read_many([("read8", definition + 0x44 + index) for index in range(7)])
+    if duration_word != 0x43340000 or selectors != [5, 6, 7, 7, 7, 7, 0]:
+        raise RuntimeError("capture source duration/rate definition changed")
+    rate_words = words(client, 0x012E58C8, 10)
+    expected_rates = [0, 0x3DCCCCCD, 0x3E800000, 0x3F000000, 0x3F400000,
+                      0x3F800000, 0x3FA00000, 0x3FC00000, 0x3FE00000, 0x40000000]
+    if rate_words != expected_rates:
+        raise RuntimeError("capture native rate table changed")
+    scene_clock = client.read("read32", 0x01AB6710)
+    if not 0x10000 <= scene_clock < 0x80000000 - 8:
+        raise RuntimeError("invalid native scene conversion object")
+    ticks_per_second = client.read("read32", scene_clock + 4)
+    if ticks_per_second != 30 or configured_fixed != 180 * ticks_per_second * 20:
+        raise RuntimeError("effective held duration/scene conversion differs from baseline")
+    # +28 is a native fixed-point countdown, +2c its rate selector. +24/+4c
+    # are effective/raw participant masks, independently qualified by source.
+    remaining = client.read("read32", component + 0x28)
+    selector = client.read("read8", component + 0x2C)
+    effective = client.read("read32", component + 0x24)
+    raw = client.read("read32", component + 0x4C)
+    native = dict(remaining_fixed=remaining, remaining_ticks=remaining // 20,
+                  configured_fixed=configured_fixed, configured_ticks=configured_fixed // 20,
+                  elapsed_seconds=(configured_fixed - remaining) / (20 * ticks_per_second),
+                  percent=100 * (1 - remaining / configured_fixed), rate_selector=selector,
+                  raw_contact_mask=raw, effective_contact_mask=effective,
+                  owner_team=client.read("read8", component + 0x20),
+                  capturing_team=client.read("read8", component + 0x21),
+                  contested=client.read("read8", component + 0x30),
+                  hold_reset=client.read("read8", component + 0x31),
+                  owner_reset=client.read("read32", component + 0x34),
+                  reset_revision=client.read("read32", component + 0x38),
+                  revision=client.read("read32", component + 0x3C),
+                  filter=client.read_many([("read32", component + 0x40), ("read8", component + 0x44), ("read16", component + 0x46)]))
+    if not 0 <= remaining <= configured_fixed or native["elapsed_seconds"] >= 18:
+        raise RuntimeError("capture exceeded the bounded native elapsed interval")
+    if native["owner_team"] != 254 or native["contested"] != 0 or native["owner_reset"] != 0 or native["revision"] <= 0:
+        raise RuntimeError("capture owner/team/notification state changed")
+    if native["filter"] != [0x25211ADD, 33, 222] or native["hold_reset"] not in (0, 1):
+        raise RuntimeError("capture filter or latch is unsupported")
+    if require_contact and (raw != 1 or effective != 1):
+        raise RuntimeError("capture no longer has the same one eligible contact")
+    if expected_reset is not None and native["reset_revision"] != expected_reset:
+        raise RuntimeError("native accepted reset revision differs from phase")
+    if expected_held is not None and bool(native["hold_reset"]) != expected_held:
+        raise RuntimeError("native applied HoldReset latch differs from phase")
+    if selector not in (0, 5):
+        raise RuntimeError("capture selected another rate")
+    if require_contact and (selector != (0 if native["hold_reset"] else 5) or
+                            native["capturing_team"] != (255 if native["hold_reset"] else 0)):
+        raise RuntimeError("capture rate/team differs from the qualified solo latch state")
+    if native["hold_reset"] and remaining != configured_fixed:
+        raise RuntimeError("held capture did not return to its independently measured configured time")
+    after = read_target(client, entry, 0x80D5E3BC)
+    remaining_after = client.read("read32", component + 0x28)
+    if (not configured_fixed - 18 * 20 * ticks_per_second < remaining_after <= remaining or
+            native["hold_reset"] and remaining_after != configured_fixed):
+        raise RuntimeError("capture crossed its elapsed bound or reset during observation")
+    if (after["entity_handle"] != target["entity_handle"] or after["sensed_generation"] != generation or
+            resolve_component(client, component_handle) != component or
+            client.read_many([("read32", component + offset) for offset in (0, 4, 8, 0x14, 0x1C)]) != header or
+            words(client, resource, 3) != controller_header or
+            client.read("read32", resource + 0x104) != controller["sensor_handle"] or
+            client.read("read32", resource + 0x110) != generation or client.read("read8", resource + 0x114) != 1 or
+            client.read("read32", 0x01AB6710) != scene_clock or client.read("read32", scene_clock + 4) != ticks_per_second or
+            asset_root(client, 0x80AA856A) != (asset, asset_bank) or
+            client.read("read32", definition + 0x40) != duration_word or
+            client.read_many([("read8", definition + 0x44 + index) for index in range(7)]) != selectors or
+            client.read("read32", component + 0x24) != effective or client.read("read32", component + 0x4C) != raw or
+            client.read("read32", component + 0x38) != native["reset_revision"] or
+            client.read("read8", component + 0x31) != native["hold_reset"] or
+            client.read("read8", component + 0x2C) != selector or
+            client.read_many([("read8", component + 0x20), ("read8", component + 0x21), ("read8", component + 0x30)]) !=
+            [native["owner_team"], native["capturing_team"], native["contested"]] or
+            client.read_many([("read32", component + 0x40), ("read8", component + 0x44), ("read16", component + 0x46)]) != native["filter"]):
+        raise RuntimeError("capture source or latch changed within observation")
+    native["remaining_fixed_end"] = remaining_after
+    return dict(time=time.time(), target=target, controller=controller, controller_header=controller_header,
+                component=component, component_handle=component_handle, component_header=header,
+                definition=definition, source_asset=asset, source_asset_bank=asset_bank,
+                duration_seconds=180, rate_selectors=selectors, rate_words=rate_words,
+                scene_conversion_object=scene_clock, ticks_per_second=ticks_per_second, native=native)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--qualification", type=Path, required=True)
+    parser.add_argument("--binding", type=Path, required=True)
+    parser.add_argument("--component-handle", type=lambda value: int(value, 0), required=True)
+    parser.add_argument("--owner", type=lambda value: int(value, 0), required=True)
+    parser.add_argument("--generation", type=int, required=True)
+    parser.add_argument("--configured-fixed", type=int, required=True)
+    parser.add_argument("--expected-reset", type=int)
+    parser.add_argument("--expected-held", type=int, choices=(0, 1))
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    qualification = json.loads(args.qualification.read_text())
+    identity = tuple(qualification["process"])
+    if process_identity() != identity:
+        raise RuntimeError("owned emulator lifetime changed")
+    verify_peer(28012, identity[0])
+    client = PineClient(28012)
+    if client.query_string("uuid") != UUID:
+        raise RuntimeError("wrong gameplay executable")
+    player, guardian = player_snapshot(client, qualification["guardian"])
+    pose = pose_snapshot(client)
+    director = client.read("read32", 0x01ABC8AC)
+    if client.read("read32", director + 0x90) != 8:
+        raise RuntimeError("not the owned Moon Current 8")
+    entry = json.loads(args.binding.read_text())["entry"]
+    result = read_capture(client, entry, args.component_handle, args.owner, args.generation,
+                          args.configured_fixed, args.expected_reset,
+                          None if args.expected_held is None else bool(args.expected_held))
+    after_player, after_guardian = player_snapshot(client, qualification["guardian"])
+    if process_identity() != identity or guardian != after_guardian or client.read("read32", director + 0x90) != 8:
+        raise RuntimeError("owned player/scene changed within observation")
+    result.update(process=identity, guardian=guardian, player=player, player_after=after_player, pose=pose,
+                  qualified=True,
+                  limit="Read-only exact source/latch/clock observation; received authority and visuals remain separate witnesses.")
+    with args.output.open("x") as out:
+        json.dump(result, out, indent=2)
+        out.write("\n")
+    print(json.dumps(dict(output=str(args.output), qualified=True)))
+
+
+if __name__ == "__main__":
+    main()

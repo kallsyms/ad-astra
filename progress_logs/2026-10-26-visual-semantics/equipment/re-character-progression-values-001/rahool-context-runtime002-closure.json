@@ -1,0 +1,61 @@
+{
+  "time": 1793412474.1141627,
+  "scope": "Owned equipment252/row1 only",
+  "native_pid": 68,
+  "native_start_ticks": 494487851,
+  "no_Values_writes": true,
+  "travel_only_memory_writes": "Retained guarded tower_cryptarch route passed; separate journal retained.",
+  "recorder": "Not started",
+  "assist_helpers": "None started",
+  "local_controllers": "Menu wrappers and single Luna driver finished; no controller remains",
+  "native_commands": [
+    {
+      "time": 1793412474.3106952,
+      "args": [
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "exit": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "time": 1793412474.5173273,
+      "args": [
+        "stop"
+      ],
+      "exit": 0,
+      "stdout": "stopped RPCS3 pids=[68]\n",
+      "stderr": ""
+    },
+    {
+      "time": 1793412474.6903775,
+      "args": [
+        "status"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    }
+  ],
+  "containers": [
+    {
+      "name": "d1-equipment-rahool-context002-client",
+      "status": "exited",
+      "running": false,
+      "pid": 0,
+      "exit": 137
+    },
+    {
+      "name": "d1-equipment-rahool-context002-server",
+      "status": "exited",
+      "running": false,
+      "pid": 0,
+      "exit": 0
+    }
+  ],
+  "GPU_released": true,
+  "time_closed": 1793412485.0888703,
+  "profile_changes": "Only own thin target profile and explicitly leased generated caches; no global profile/settings/launchers changed. Original source71 profile +closed001 DB will be rechecked offline."
+}

@@ -1,0 +1,184 @@
+{
+  "id": "activity-completed028-closure073",
+  "time_unix": 1793608324.8245683,
+  "before_status": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_RUNTIME_DIR=/tmp/runtime-root",
+      "-w",
+      "/run",
+      "d1-equipment-activity028-client",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "returncode": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine\": {\n    \"emulator\": {\n      \"code\": 0,\n      \"status\": \"running\"\n    },\n    \"game-version\": \"01.24\",\n    \"id\": \"NPUB31202\",\n    \"title\": \"Destiny\",\n    \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\",\n    \"version\": \"RPCS3 0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery\"\n  },\n  \"processes\": [\n    {\n      \"command\": \"rpcs3\",\n      \"pid\": 1138\n    }\n  ],\n  \"tracked_pid\": 1138\n}\n",
+    "stderr": ""
+  },
+  "pad_clear": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_RUNTIME_DIR=/tmp/runtime-root",
+      "-w",
+      "/run",
+      "d1-equipment-activity028-client",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "pad",
+      "clear",
+      "--all"
+    ],
+    "returncode": 0,
+    "stdout": "ok\n",
+    "stderr": ""
+  },
+  "host_key_release": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_RUNTIME_DIR=/tmp/runtime-root",
+      "-w",
+      "/run",
+      "d1-equipment-activity028-client",
+      "xdotool",
+      "keyup",
+      "Return",
+      "Left",
+      "Right",
+      "Up",
+      "Down"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "standard_stop": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_RUNTIME_DIR=/tmp/runtime-root",
+      "-w",
+      "/run",
+      "d1-equipment-activity028-client",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "stop"
+    ],
+    "returncode": 0,
+    "stdout": "stopped RPCS3 pids=[1138]\n",
+    "stderr": ""
+  },
+  "after_status": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_RUNTIME_DIR=/tmp/runtime-root",
+      "-w",
+      "/run",
+      "d1-equipment-activity028-client",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "returncode": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  },
+  "stop_containers": {
+    "argv": [
+      "docker",
+      "stop",
+      "d1-equipment-activity028-client",
+      "d1-equipment-activity028-server"
+    ],
+    "returncode": 0,
+    "stdout": "d1-equipment-activity028-client\nd1-equipment-activity028-server\n",
+    "stderr": ""
+  },
+  "containers": [
+    {
+      "name": "/d1-equipment-activity028-client",
+      "id": "722ee8076f6bf344113013aaebd87551d195a6f08e27b4be2f2a24d81941dc2b",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T06:57:22.029143033Z",
+        "FinishedAt": "2026-11-02T08:32:15.689111462Z"
+      }
+    },
+    {
+      "name": "/d1-equipment-activity028-server",
+      "id": "c37ee48a42acbe4787f75b73223ef2ec9b80477a3758569951742419f41dd014",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T08:15:20.501807489Z",
+        "FinishedAt": "2026-11-02T08:32:05.696454325Z"
+      }
+    },
+    {
+      "name": "/d1-equipment-activity028-client009",
+      "id": "4258b760be521d02d2c4e586dc4d50cff0470e7a8f6fd9fe80ae3bd922236966",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T06:46:38.438799572Z",
+        "FinishedAt": "2026-11-02T06:57:21.861581293Z"
+      }
+    },
+    {
+      "name": "/d1-equipment-activity028-server009",
+      "id": "0c6675915d3f5c55ed219f580d960f5e08754bdcd00c3decc99fa4485d0515eb",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T06:46:38.28659951Z",
+        "FinishedAt": "2026-11-02T07:44:35.057210766Z"
+      }
+    }
+  ],
+  "final_backup": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/activity-completed028/server/final-closed073.sqlite",
+    "bytes": 114356224,
+    "sha256": "de7778b4f6f3501771f6086b85dd78c0eb16ddb57875bf97143c23f010f5457c",
+    "sqlite_backup_api": true,
+    "integrity": "ok",
+    "foreign_keys": []
+  }
+}

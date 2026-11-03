@@ -1,0 +1,21 @@
+--- source089/v2/internal/bap/earned_dread_patrol_restore.go
++++ source090/v2/internal/bap/earned_dread_patrol_restore.go
+@@ -304,6 +304,9 @@
+ // it assumes the previous mission lifetime is already playing. Keep that
+ // readmission path and the retained outbox, but publish the missing cold phase
+ // through the ordinary frozen lifetime/roster writer, without a game event.
++// The normal handler acknowledges the player before adapter Input and sets
++// Story.Ready there. That bookkeeping flag does not establish a whole-written
++// cold lifetime: the retained Initial phase and exact pending plan guard that.
+ // Caller holds activity.mu after ordinary authenticated sensor ingress.
+ func (a *activityInstance) publishEarnedDreadPatrolColdReady(ctx context.Context, session *Session) error {
+ 	const operation = "disposable-dread-patrol-cold-ready"
+@@ -323,7 +326,7 @@
+ 		!session.closed.Load() && core != nil && core.earnedDreadPatrolRestore && core.Role == SelectedAccountPrimaryStream &&
+ 		core.Selection == dreadPatrolSelection && core.Published && core.ClientSceneInitialized && !core.PeerWithdrawn &&
+ 		(!core.MissionPublishing || samePlan) && core.PendingMissionSceneLoad == nil && core.Load.GoalPhase == 0 && !core.Publication.loadPending() &&
+-		core.Story != nil && core.Story.PlayerReadmission && !core.Story.Ready && !core.Story.Started &&
++		core.Story != nil && core.Story.PlayerReadmission && !core.Story.Started &&
+ 		current != nil && current.Index == 152 && current.Ordinal == 152 && session.resourceJoin != nil && session.resourceJoin.Identity == core.Join.Identity &&
+ 		core.PlayerCharacterKey == core.Join.Identity.CharacterKey
+ 	var lifetime ActivityLifetimeState

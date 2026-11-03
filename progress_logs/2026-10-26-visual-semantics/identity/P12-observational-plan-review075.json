@@ -1,0 +1,338 @@
+{
+  "id": "P12-observational-plan-independent-review075",
+  "created_unix": 1793554096.119174,
+  "verdict": "PASS finite offline observational plan/source/math scope; no live opportunity or visual acceptance",
+  "plan": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maxima-observational-plan331.json",
+    "bytes": 8751,
+    "sha256": "3e7267c1fe690fff294016b5b230ee8065dbe818b3f9b79660e3b13016809265"
+  },
+  "inputs_verified": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-native-maxima-range-source195.json",
+      "bytes": 16559,
+      "sha256": "fe2cc15bba48e23ca357bde83ea488f4ce5cb162d0a4e96fcc36b4e79f332ef0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-authored-maxima-bindings196.json",
+      "bytes": 13777,
+      "sha256": "8b6c7cd892e07ed2087331fd6ae9b007e2a0f5a17a94c0606978d37f8f0d9d3b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-wrapper-native-read247.json",
+      "bytes": 5884,
+      "sha256": "d717168cc89675b2e1ca0072a20b2b27a5b47ef5f35e891905335635a2e9f6ad"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-owned-provider-pool-source248.json",
+      "bytes": 13223,
+      "sha256": "a9b3b6b1badc37794efa1dd9a59324b0bd9bb51e031834b1283f0691c958fc2a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-update-eligibility-source304.json",
+      "bytes": 9162,
+      "sha256": "1b9a05f6d34d50d61b7f84d78317ac03b50c677d8535dabdac28cec6573894ff"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maxima-preparation-refusal318.json",
+      "bytes": 10801,
+      "sha256": "05c9b07dae27e57f163087b1a01659b9b0ae970635407cfa6f4ad48f9a5250a1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-normal-pool-setter-source320.json",
+      "bytes": 6338,
+      "sha256": "0a2204a74d7582b8c0a4cb054c60c48ffa94f37f6d7cefe15a68d05c7b5cce57"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maxima-observed324.py",
+      "bytes": 20197,
+      "sha256": "304780e76b8756e21af34c5fc857e67ca4df707446e8f9b3b94594eb0b8f07b1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maxima-observed-controls325.py",
+      "bytes": 10489,
+      "sha256": "231e8dc211d5ff287a95a82d02a85bd50f666ec03e16f6832f30f7cc2da784c6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maxima-observed-frame326.py",
+      "bytes": 2508,
+      "sha256": "fb9006d531513b186e15efe0207c582503e50c00dcf8f827226118a45a892ea6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-observed-cli-validation328.json",
+      "bytes": 83761,
+      "sha256": "ad4519600696e5178c2bce7ca262e40b89004b5a89dd8127eb1503fd9bf7291d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maxima-observed-frame-controls329.py",
+      "bytes": 1064,
+      "sha256": "1c7e8a59762ce4a968f957cc6598f8e0e40e5dca89e4166e64d576cf5962f633"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-observed-cli-validation330.json",
+      "bytes": 125648,
+      "sha256": "e8ca21e2ca8b299e2b4a378cdf870a429397ee6f5a555b7cb054f464c376a5aa"
+    }
+  ],
+  "source_review": {
+    "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "mapping": "Each retained VA span was resolved through its containing ELF64 PT_LOAD, then bytes and hash compared; no raw-VA file slicing.",
+    "native_spans_verified": [
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "007331e8",
+        "file_offset": "0x7231e8",
+        "bytes": 352,
+        "sha256": "ce38caea4d808259ecea0f6b3c0175bf39a64a8f61042f98530eb440f00c602c"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002dbd04",
+        "file_offset": "0x2cbd04",
+        "bytes": 144,
+        "sha256": "90b4ff0fcae3fc647f28d0d88f40875206f3fcc179c50d4d8776ed070d4d8a07"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002dbb9c",
+        "file_offset": "0x2cbb9c",
+        "bytes": 88,
+        "sha256": "6435528ad2505419de1bddf1bfb2b4cb19b1fadc5191731d3bff7a8edcbf6043"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002dfbb8",
+        "file_offset": "0x2cfbb8",
+        "bytes": 280,
+        "sha256": "b9a7c4e8d77c8c56acfebef497f015918883f8045612cc372171a8e00490141b"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002dfee4",
+        "file_offset": "0x2cfee4",
+        "bytes": 184,
+        "sha256": "6d41a2e9ede115f266bf97a8fdc7e4dede61f16c8fa2852f8433993823b9abd5"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002e0570",
+        "file_offset": "0x2d0570",
+        "bytes": 80,
+        "sha256": "edad260398e3382b6f846f18f9996ca20e7c931a316b01fbc092bb55b5991a91"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002d9cd0",
+        "file_offset": "0x2c9cd0",
+        "bytes": 24,
+        "sha256": "a74ec14f4414213b617e1fd0584f2d042648a2b34855b757aa89aacaf5a833b3"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002dd648",
+        "file_offset": "0x2cd648",
+        "bytes": 52,
+        "sha256": "eaffd0fb52174d4457c3ef8a732d55b34b592ed8f8ec6a14d580f23b16743b6b"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "002dd680",
+        "file_offset": "0x2cd680",
+        "bytes": 248,
+        "sha256": "f464f22511f8c59ab0d35de34e79c6a48a3593076ad0b043fe55b0862e67a2ba"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "00432e08",
+        "file_offset": "0x422e08",
+        "bytes": 260,
+        "sha256": "6b8841b7de404d1c5c4d6d8db4a9ca24d3a974c442d2f843a9e12e6c485c092a"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "004334c0",
+        "file_offset": "0x4234c0",
+        "bytes": 168,
+        "sha256": "ca014f9df2d61ef905a7e7c1257ce1f9fd7c372d938b970835811662a26e7030"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "01369cc8",
+        "file_offset": "0x1359cc8",
+        "bytes": 112,
+        "sha256": "e57bc8a2c40ba46cbf297a322a59dc408f12162ef180c62b819b3f60d48b8034"
+      },
+      {
+        "source": "P12-update-eligibility-source304.json",
+        "va": "018539f8",
+        "file_offset": "0x18439f8",
+        "bytes": 72,
+        "sha256": "4852ae45a02c8c4286a5c3d2c7e316d9e49fa2c553022612770f405ac3343b31"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "00447978",
+        "file_offset": "0x437978",
+        "bytes": 216,
+        "sha256": "86fb54a8112aa342e05c1af6c94117e2d2bd27ffac54c60d870f95481138284d"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "0044ae00",
+        "file_offset": "0x43ae00",
+        "bytes": 72,
+        "sha256": "1ee7f7f0decbab22b8c8ab8763ccf32d7aba2936b5271ac604d35d3275bc3191"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "0044aea4",
+        "file_offset": "0x43aea4",
+        "bytes": 116,
+        "sha256": "e4f58dfd3290ab04a8347d28c2f65e39c52a1cebb0934440bc300b2f85aaea59"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "004390e0",
+        "file_offset": "0x4290e0",
+        "bytes": 52,
+        "sha256": "b13b15b0d0bb920e6a0f9e2e6ea41fbfd495ca2481aa86a4e3ba7019753aeb75"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "001e732c",
+        "file_offset": "0x1d732c",
+        "bytes": 160,
+        "sha256": "0dd130ac61671a98acce1e7c31eee0c5cedbe44055031c28e5d6f15a6985957e"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "001e74fc",
+        "file_offset": "0x1d74fc",
+        "bytes": 224,
+        "sha256": "179fbd6281fd9a3c260a402fd57876b05eaaf10e07511fe2d8cdf3d35b17e2bc"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "0012f648",
+        "file_offset": "0x11f648",
+        "bytes": 64,
+        "sha256": "31707367533a27a157afefd3fb2fd51a40a7e38535e020282615f61808e76085"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "0044ba94",
+        "file_offset": "0x43ba94",
+        "bytes": 80,
+        "sha256": "134c06de74dc32e7b6d99d2e3e96afc27b4eba16fea85a954c29336793e5a7b0"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "01369d58",
+        "file_offset": "0x1359d58",
+        "bytes": 64,
+        "sha256": "c2ffe25d18a5eafbf262c1651d3f7ef62253c8e28534766c3fd67973900e3f9c"
+      },
+      {
+        "source": "P12-normal-pool-setter-source320.json",
+        "va": "01853a28",
+        "file_offset": "0x1843a28",
+        "bytes": 32,
+        "sha256": "b62f986a238ced38fffefa7414b99a6f6a5f64a091ce9fef195bc0ae20954c9c"
+      }
+    ],
+    "notifier": "Actual 002e05a8 lbz uses selected HUD+303. 002dd658 stb sets the same byte conditional on +307 in source304. Helper reads the low byte of big-endian words at HUD+300/+304, checks both1 after a changed/coherent positive-health source sample, repeats the full endpoint and flags, and checks flags immediately before A. This qualifies observed readiness, not a specific incoming-hit notifier or continuous flag lifetime.",
+    "provider_boundary": "Prior064 remains the narrow provider proof: definition+306 selects alternate outputs, while the primary source+4/+18 values still derive from the selected max*poolScalar path. Additional linked component is refused; excluded pools and exact source/template/owned dispatch remain fenced."
+  },
+  "math_review": {
+    "normal": {
+      "A": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          0.0,
+          0.25,
+          1.0,
+          1.0
+        ]
+      },
+      "B": {
+        "limits": [
+          65.0,
+          65.0,
+          170.0,
+          170.0
+        ],
+        "scalars": [
+          0.0,
+          0.125,
+          1.0,
+          1.0
+        ]
+      },
+      "A2": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          0.0,
+          0.25,
+          1.0,
+          1.0
+        ]
+      },
+      "intended_absolute_health_at_target": 21.25
+    },
+    "natural_drift_example": {
+      "prewrite_health_fraction": 0.3,
+      "health_maximum": 85.0,
+      "B_fraction": 0.15,
+      "B_maximum": 170.0,
+      "intended_absolute_health_at_target": 25.5,
+      "opposite_fraction_retained": 0.2
+    },
+    "A2_over_original_capacity": "B fraction.6 at maximum170 represents102, which cannot fit85; target_for refuses before write.",
+    "scope": "Algebra describes intended targets under last-word checks. Writes are non-atomic and ordinary damage/regeneration can change current before/after; no actual held-current guarantee follows."
+  },
+  "observation_review": [
+    "One ordered16-word read_many vector duplicates four maxima and two source fractions around the four cache values. Both maxima copies must equal the declared phase; cache maxima equal health/shield maximum; current must match the two sampled fraction*maximum endpoint envelope within absolute.002.",
+    "Full wrapper/source/template/owner/process generation checks bracket the tuple and read-only frame; only natural pool0/1 variation is admitted, with pools2/3 held. Frame326 pins the exact writer hash and invokes only observed_endpoint.",
+    "The fraction endpoint envelope is a sampled numerical-consistency check, not a proven bound on all intervening current values: nonmonotonic unseen damage/regen remains possible. The plan explicitly excludes atomicity/continuous bounds and exact image proportions.",
+    "Readable original HUD/video and before/after same-maximum frame brackets remain necessary. Helper success alone is not a visible result, and sparse endpoint samples do not qualify an unobserved image-acquisition interval.",
+    "Maximum-name observational association is the only proposed endpoint; no maximum-only causal pixels, shield maximum, excluded pool semantics, all-vitality, lifecycle or final-renderer instance promotion."
+  ],
+  "validation_review": {
+    "receipt": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-observed-cli-validation330.json",
+      "bytes": 125648,
+      "sha256": "e8ca21e2ca8b299e2b4a378cdf870a429397ee6f5a555b7cb054f464c376a5aa"
+    },
+    "reported_full_cli_cases": 50,
+    "all_pass_flags_checked": true,
+    "writer_cases": 40,
+    "read_only_frame_cases": 10,
+    "positive_variation_cases": [
+      "pre-native-drift",
+      "post-native-regeneration",
+      "post-opposite-current",
+      "post-current-range",
+      "native-scalar-drift"
+    ],
+    "notifier_negatives": "Ten prewrite notification negatives retain zero-write refusal for missing flags/full current/foreign limits/excluded pool/code/cache/owner/state/flag/last-flag changes.",
+    "limits": "These are fresh target-image mocked process/PINE/native fixtures with an independently extracted packaged definition. No actual PINE, runtime, pixels or new test execution was performed by this review."
+  },
+  "current_runtime_boundary": "Actor005 has already closed; no optional execution or healthy handoff exists. No new boot, controller, cache, source edit, inventory/ledger grade, or restoration action is authorized by this review. A future piggyback requires an independently owned substantive session and explicit handoff; 100x assisted originals remain excluded.",
+  "remaining_live_requirements": [
+    "Supported unassisted full original with assists already stopped/restored by its owner.",
+    "Fresh actual lifetime/character/provider/definition mapping; no retained258 addresses.",
+    "Actual bounded changed-current303/307 readiness before any setup write.",
+    "Readable phase originals with measured currents and interval-limited coherent cache/source brackets.",
+    "Qualified guarded original restoration/return or explicit partial/retired refusal; no blind retry."
+  ]
+}

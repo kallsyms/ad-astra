@@ -1,0 +1,430 @@
+{
+  "id": "native-item-flags008",
+  "native_pid": 61,
+  "main_connection": 0,
+  "source": "current-production-manifest003.json",
+  "build": "server-build008.json",
+  "actions": [
+    {
+      "name": "Lock",
+      "request_frame": 112,
+      "publication_frame": 114,
+      "completion_frame": 115,
+      "request": "0196b000000cea2422cbc70bc000000080",
+      "completion": "00c8019618000003e0",
+      "context": 51,
+      "key": "60000019d4484597",
+      "raw_kind": 36375,
+      "requested_flags": 1,
+      "prior_reference_frame": 46,
+      "changed_slots": [
+        94
+      ],
+      "only_reference_field_changed": 4,
+      "completion_after_whole_publication": true
+    },
+    {
+      "name": "Track",
+      "request_frame": 150,
+      "publication_frame": 152,
+      "completion_frame": 153,
+      "request": "0196b000000cea2bcc764badc000000100",
+      "completion": "00c801961800000420",
+      "context": 69,
+      "key": "60000019d45798ec",
+      "raw_kind": 38747,
+      "requested_flags": 2,
+      "prior_reference_frame": 114,
+      "changed_slots": [
+        278
+      ],
+      "only_reference_field_changed": 4,
+      "completion_after_whole_publication": true
+    },
+    {
+      "name": "Untrack",
+      "request_frame": 313,
+      "publication_frame": 315,
+      "completion_frame": 316,
+      "request": "0196b000000cea2bcc764badc000000000",
+      "completion": "00c8019618000004e0",
+      "context": 145,
+      "key": "60000019d45798ec",
+      "raw_kind": 38747,
+      "requested_flags": 0,
+      "prior_reference_frame": 249,
+      "changed_slots": [
+        278
+      ],
+      "only_reference_field_changed": 4,
+      "completion_after_whole_publication": true
+    },
+    {
+      "name": "Unlock",
+      "request_frame": 363,
+      "publication_frame": 365,
+      "completion_frame": 366,
+      "request": "0196b000000cea2422cbc70bc000000000",
+      "completion": "00c801961800000530",
+      "context": 169,
+      "key": "60000019d4484597",
+      "raw_kind": 36375,
+      "requested_flags": 0,
+      "prior_reference_frame": 315,
+      "changed_slots": [
+        94
+      ],
+      "only_reference_field_changed": 4,
+      "completion_after_whole_publication": true
+    }
+  ],
+  "complete_selected_records": [
+    {
+      "frame": 46,
+      "time": 1793483488.2339244,
+      "context": 23,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 56,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801714",
+      "body_bytes": 12901,
+      "body_sha256": "df6341fc7accc2308fa2c5711c10227df122af6a819abb66e768b2311590264e",
+      "consumed_bits": 103202,
+      "zero_padding_bits": 6,
+      "next_item_order": 42,
+      "reference_array_length": 320,
+      "selected": {
+        "lock": {
+          "slot": 94,
+          "five_wire_fields": [
+            36375,
+            6917529138576770455,
+            2147483649,
+            2147483662,
+            2147483648
+          ],
+          "flags": 0
+        },
+        "track": {
+          "slot": 278,
+          "five_wire_fields": [
+            38747,
+            6917529138577774828,
+            2147483649,
+            2147483679,
+            2147483648
+          ],
+          "flags": 0
+        }
+      }
+    },
+    {
+      "frame": 114,
+      "time": 1793483579.2223673,
+      "context": 53,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 61,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801714",
+      "body_bytes": 7247,
+      "body_sha256": "7a7f30cb5aed1647d5291aa4bd7a71459ec88229d1f30e554cf9602fd2f04676",
+      "consumed_bits": 57972,
+      "zero_padding_bits": 4,
+      "next_item_order": 42,
+      "reference_array_length": 320,
+      "selected": {
+        "lock": {
+          "slot": 94,
+          "five_wire_fields": [
+            36375,
+            6917529138576770455,
+            2147483649,
+            2147483662,
+            2147483649
+          ],
+          "flags": 1
+        },
+        "track": {
+          "slot": 278,
+          "five_wire_fields": [
+            38747,
+            6917529138577774828,
+            2147483649,
+            2147483679,
+            2147483648
+          ],
+          "flags": 0
+        }
+      }
+    },
+    {
+      "frame": 152,
+      "time": 1793483658.638926,
+      "context": 71,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 62,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801714",
+      "body_bytes": 7247,
+      "body_sha256": "9a6896e856c95729ae56824ef345eba2103c1f94841953fb1e26bbdccda5dd01",
+      "consumed_bits": 57972,
+      "zero_padding_bits": 4,
+      "next_item_order": 42,
+      "reference_array_length": 320,
+      "selected": {
+        "lock": {
+          "slot": 94,
+          "five_wire_fields": [
+            36375,
+            6917529138576770455,
+            2147483649,
+            2147483662,
+            2147483649
+          ],
+          "flags": 1
+        },
+        "track": {
+          "slot": 278,
+          "five_wire_fields": [
+            38747,
+            6917529138577774828,
+            2147483649,
+            2147483679,
+            2147483650
+          ],
+          "flags": 2
+        }
+      }
+    },
+    {
+      "frame": 249,
+      "time": 1793483850.0268478,
+      "context": 117,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 64,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801714",
+      "body_bytes": 12901,
+      "body_sha256": "6f1619d5c3d3d81891deb7a5092e131537bfc37c23dd8e9311321e2c4ff5d761",
+      "consumed_bits": 103202,
+      "zero_padding_bits": 6,
+      "next_item_order": 42,
+      "reference_array_length": 320,
+      "selected": {
+        "lock": {
+          "slot": 94,
+          "five_wire_fields": [
+            36375,
+            6917529138576770455,
+            2147483649,
+            2147483662,
+            2147483649
+          ],
+          "flags": 1
+        },
+        "track": {
+          "slot": 278,
+          "five_wire_fields": [
+            38747,
+            6917529138577774828,
+            2147483649,
+            2147483679,
+            2147483650
+          ],
+          "flags": 2
+        }
+      }
+    },
+    {
+      "frame": 315,
+      "time": 1793483942.9368033,
+      "context": 147,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 68,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801714",
+      "body_bytes": 7247,
+      "body_sha256": "7a7f30cb5aed1647d5291aa4bd7a71459ec88229d1f30e554cf9602fd2f04676",
+      "consumed_bits": 57972,
+      "zero_padding_bits": 4,
+      "next_item_order": 42,
+      "reference_array_length": 320,
+      "selected": {
+        "lock": {
+          "slot": 94,
+          "five_wire_fields": [
+            36375,
+            6917529138576770455,
+            2147483649,
+            2147483662,
+            2147483649
+          ],
+          "flags": 1
+        },
+        "track": {
+          "slot": 278,
+          "five_wire_fields": [
+            38747,
+            6917529138577774828,
+            2147483649,
+            2147483679,
+            2147483648
+          ],
+          "flags": 0
+        }
+      }
+    },
+    {
+      "frame": 365,
+      "time": 1793484049.0950477,
+      "context": 171,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 69,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801714",
+      "body_bytes": 7247,
+      "body_sha256": "0092c52b5ada48b096e51a35b09283ea78c766907f8296e7f85f5cf97283e7ad",
+      "consumed_bits": 57972,
+      "zero_padding_bits": 4,
+      "next_item_order": 42,
+      "reference_array_length": 320,
+      "selected": {
+        "lock": {
+          "slot": 94,
+          "five_wire_fields": [
+            36375,
+            6917529138576770455,
+            2147483649,
+            2147483662,
+            2147483648
+          ],
+          "flags": 0
+        },
+        "track": {
+          "slot": 278,
+          "five_wire_fields": [
+            38747,
+            6917529138577774828,
+            2147483649,
+            2147483679,
+            2147483648
+          ],
+          "flags": 0
+        }
+      }
+    }
+  ],
+  "all320_references_held_across_reselection": true,
+  "all320_references_restored_to_initial_values": true,
+  "all_API_publication_siblings_byte_identical": true,
+  "selected_count_held": 42,
+  "same_character_selections": [
+    {
+      "frame_order": 45,
+      "conn_index": 0,
+      "context": 22,
+      "frame_ts": 1793483488.199122
+    },
+    {
+      "frame_order": 248,
+      "conn_index": 0,
+      "context": 116,
+      "frame_ts": 1793483849.9993742
+    }
+  ],
+  "originals": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/162-lock008-before.png",
+      "sha256": "527dac26531a8d1d37466a9e9242b74923967dec5ba66bae68f70884312d7542",
+      "bytes": 406626
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/164-lock008-reopened.png",
+      "sha256": "854ff2edb0583f06b40e336d5c9b4e9ba018ce14f3dd82ff2acdd0dd9127636a",
+      "bytes": 410924
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/165-track008-before.png",
+      "sha256": "673f67a6dbc1284f3c30b22296a7f2619ca99303b536ae42b2916602c0c6ac89",
+      "bytes": 362504
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/167-track008-reopened.png",
+      "sha256": "6cbb7a6ca63d5483c6d3ed4849915038bbabebb8db58390f9626565b3b96ef16",
+      "bytes": 361753
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/173-lock008-after-reselection.png",
+      "sha256": "ca2ff65284314cc3a237c06822fb34aceb4cece08250b919fabd46403a24263a",
+      "bytes": 405510
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/174-track008-after-reselection.png",
+      "sha256": "02919f8eefb90d870bd22842e4454a16f1f68ace42760fe06498b73aa61b9c14",
+      "bytes": 364286
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/176-track008-restored-reopened.png",
+      "sha256": "dd59738ab5795dcf26b01dc3e5bb87e90738ea2a47a356c7a03e271f6747f5cf",
+      "bytes": 360532
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/180-lock008-restored-reopened.png",
+      "sha256": "214ea26e414fe52d3041ca5f6a6a62b3627842b62c4a448dfccd3cf98239b3ce",
+      "bytes": 408381
+    }
+  ],
+  "restoration": {
+    "finished": 1793484088.6200714,
+    "native_pid": 61,
+    "native_start_ticks": "499966246",
+    "same_native_preserved": true,
+    "states_restored": [
+      {
+        "runtime_key_hex": "60000019d4484597",
+        "raw_bap_kind": 36375,
+        "locked": 0,
+        "tracked": 0
+      },
+      {
+        "runtime_key_hex": "60000019d45798ec",
+        "raw_bap_kind": 38747,
+        "locked": 0,
+        "tracked": 0
+      }
+    ],
+    "server": "d1-equipment-item-flags008-server",
+    "binary_sha256": "729ab0466b4e2a3cb426c0e65de1dea7f2ad41ed3f4cd2ab2471b05264b300dc",
+    "source_trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime008/server/trace008/decrypted_bap.jsonl",
+    "source_complete_prefix_sha256": "0469dc54923783010e81fcb5f56da42ea8177a99a0f04e6ee8f6e5683d36763c",
+    "source_last_frame": 382,
+    "selected_trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime008/server/selected-native008.jsonl",
+    "selected_trace_sha256": "534cdc4fd50812cd68400970b5617edc8f64a855837fe6bb3c39ca0ed6bfba35",
+    "selected_rows": 41,
+    "restoration_limit": "Effective bothfalse restored. Track now has an explicit false preference row; baseline was absent. Normal mutation timestamps advanced. No wholeDB rollback claim."
+  },
+  "trace": {
+    "path": ".d1/runlogs/item-flags008/selected-native008.jsonl",
+    "sha256": "534cdc4fd50812cd68400970b5617edc8f64a855837fe6bb3c39ca0ed6bfba35"
+  },
+  "limits": [
+    "Same owned level2 Titan/26items and incomplete quest; no bounty/other Track target claim.",
+    "Current tooltip can cache old Lock state until reopened; selected reopened/reselection originals establish persistence.",
+    "Mutation timestamps advance and an explicit false Track preference remains after restoration; no wholeDB rollback.",
+    "Existing tutorial obscures the action footer, but item labels and padlock/quest tracking markers remain readable.",
+    "Unattributed character-render artifacts are separate from these menu-state results.",
+    "Focused SQLite tests passed; no PostgreSQL service was readily available. No fullCI claim."
+  ]
+}

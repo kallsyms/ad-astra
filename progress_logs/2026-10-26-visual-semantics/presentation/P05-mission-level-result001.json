@@ -1,0 +1,36 @@
+{
+  "status": "verified-observational",
+  "canonical_case": "presentation::ActivitySelection.MissionLevel",
+  "source_ids": [
+    "sym_52ad9ef5a547e4d515fa7d4d"
+  ],
+  "root_review": 219,
+  "review_receipt": "P05-mission-level-root-independent-review001.json",
+  "review_sha256": "33887f5f74b5ddb8fce99efafd5f4f2d78d210168f46a1d3e9d8e29024b3baeb",
+  "same_experiment": "P01-POSITION-X-017R3",
+  "claim": "Ordinary Moon selection visibly advertises Level8 and is followed by selected-field6 MissionLevel8, matching the explicit authored Moon producer. Association of selected content level only.",
+  "native_selected_frames": [
+    114,
+    140
+  ],
+  "native_schema": "80801743\u219280801714 selectedfield6\u2192808017b9",
+  "native_field_offset": "8",
+  "MissionLevel_encoded": 2147483656,
+  "MissionLevel_bias": 2147483648,
+  "MissionLevel": 8,
+  "native_consumed_bits": 381,
+  "zero_padding_bits": 3,
+  "proposal": "P05-mission-level-reuse-proposal001.json",
+  "independent_review": [
+    "Reuses independently viewed original Moon Level8/Easy launch card and actual selection112/success115; no new runtime.",
+    "Root independently redecoded complete selected114/140 using pristine schemas, extracting field6 fourth leaf biasedsigned32=2147483656\u21928. All381bits and three zero-padding bits consumed. Root rehashed four current source files and directly inspected explicit Moon MissionLevel8, definition copy and sign-biased32 serializer."
+  ],
+  "limits": [
+    "The card precedes the wire publication; no claim this field renders the card.",
+    "No isolated level intervention, damage/scaling effects, playerlevel formula, universal mission mapping or adjacent-field/forwarding-alias acceptance."
+  ],
+  "new_runtime": false,
+  "new_build": false,
+  "new_runtime_case": false,
+  "source_alias_or_adjacent_promotion": false
+}

@@ -1,0 +1,316 @@
+{
+  "classification": "supporting-initializer-command-input",
+  "status": "source-only proposal; all three current runtimeN/not-run held",
+  "fields": [
+    {
+      "row": 142,
+      "case_id": "ENV.FIELD.PerformanceInitialState.Task",
+      "source_id": "sym_033f045ced10deca77d7ab31",
+      "target_row": 135,
+      "target_case_id": "ENV.FIELD.PerformanceCommand.Task",
+      "target_source_id": "sym_4a7855a6d261fb3d399b9321",
+      "assignment": "PerformanceCommand.Task = state.Performance.Task",
+      "runtime_status_held": "not-run"
+    },
+    {
+      "row": 143,
+      "case_id": "ENV.FIELD.PerformanceInitialState.State",
+      "source_id": "sym_8f6d98f9d6f8f840f92f2dc6",
+      "target_row": 136,
+      "target_case_id": "ENV.FIELD.PerformanceCommand.State",
+      "target_source_id": "sym_45d71f35f25474230f1c1039",
+      "assignment": "PerformanceCommand.State = state.Performance.State",
+      "runtime_status_held": "not-run"
+    },
+    {
+      "row": 144,
+      "case_id": "ENV.FIELD.PerformanceInitialState.Generation",
+      "source_id": "sym_562b4eb485a165e3d5fe6f14",
+      "target_row": 137,
+      "target_case_id": "ENV.FIELD.PerformanceCommand.Generation",
+      "target_source_id": "sym_8bc5e4da72f0fe6010cad370",
+      "assignment": "PerformanceCommand.Generation = state.Performance.Generation",
+      "runtime_status_held": "not-run"
+    }
+  ],
+  "source_spans": [
+    {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "file_sha256": "335171d9511231ba6b89d0331acf73e21c7a35d8103285bc82d4ecc91670f8cc",
+      "first_line": 24,
+      "last_line": 28,
+      "text": "type PerformanceInitialState struct {\n\tTask       uint32 `json:\"task\"`\n\tState      uint32 `json:\"state\"`\n\tGeneration int32  `json:\"generation\"`\n}",
+      "text_sha256": "3c59ad947b6149668ed1b8c97ba6c7da1c18f78ea6860f20c18b79d0d449dfd5"
+    },
+    {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "file_sha256": "335171d9511231ba6b89d0331acf73e21c7a35d8103285bc82d4ecc91670f8cc",
+      "first_line": 94,
+      "last_line": 100,
+      "text": "// encodeSensorInitial requests the client's schema constructor, followed by\n// only the fields the server owns. Never synthesize a zero-filled wire body:\n// biased enums, null references and arrays have their own encodings. The final\n// false bit leaves world-host observations alone instead of replaying senses.\nfunc encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) ([]byte, int, error) {\n\treturn encodeSensorState(def, state, true)\n}",
+      "text_sha256": "f20b849cf92b0dd8ea39054ae468d3817ba9b3e2786f6fd871a007d80cc3e206"
+    },
+    {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "file_sha256": "335171d9511231ba6b89d0331acf73e21c7a35d8103285bc82d4ecc91670f8cc",
+      "first_line": 138,
+      "last_line": 150,
+      "text": "\t\tcase state.Performance != nil:\n\t\t\tif *def.AuthSchema != \"80800556\" {\n\t\t\t\treturn nil, 0, fmt.Errorf(\"invalid performance schema for %s\", def.Name)\n\t\t\t}\n\t\t\targuments := []PerformanceArgument{}\n\t\t\tcommand := PerformanceSensorState{\n\t\t\t\tCommand:   &PerformanceCommand{Task: state.Performance.Task, State: state.Performance.State, Generation: state.Performance.Generation},\n\t\t\t\tArguments: &arguments,\n\t\t\t}\n\t\t\tif err := command.write(&w); err != nil {\n\t\t\t\treturn nil, 0, err\n\t\t\t}\n\t\tcase state.Object != nil:",
+      "text_sha256": "49e5c1b5ea5ae45e240a4476c932d8f12b49be72dd5e34d88e2ec838dbdb8859"
+    },
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "file_sha256": "027c20cb0edaefacf57325cb4e6fe3d5b25c3b599c8ed2f78041ef6a7c6975e6",
+      "first_line": 45,
+      "last_line": 49,
+      "text": "type PerformanceCommand struct {\n\tTask       uint32\n\tState      uint32\n\tGeneration int32\n}",
+      "text_sha256": "c59dbef1d2368b5c0f4fce14ce7d2a60e1fb9f80207d7316bb512cb474d16430"
+    },
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "file_sha256": "027c20cb0edaefacf57325cb4e6fe3d5b25c3b599c8ed2f78041ef6a7c6975e6",
+      "first_line": 72,
+      "last_line": 82,
+      "text": "func (s PerformanceSensorState) write(w *SchemaBitWriter) error {\n\tif s.Arguments != nil && len(*s.Arguments) > 4 {\n\t\treturn fmt.Errorf(\"performance has more than four arguments\")\n\t}\n\tw.WriteBit(s.Command != nil)\n\tif c := s.Command; c != nil {\n\t\tw.WriteUint(uint64(c.Task), 32)\n\t\tw.WriteUint(uint64(c.State), 32)\n\t\tw.WriteUint(uint64(uint32(c.Generation)^0x80000000), 32)\n\t}\n\tw.WriteBit(s.Arguments != nil)",
+      "text_sha256": "94dae41c1d63ac63b8449bf1ae017a63cbaaa5e4e775ba9ade30b51ced444ff3"
+    }
+  ],
+  "pinned_source_files": [
+    {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "bytes": 8235,
+      "sha256": "335171d9511231ba6b89d0331acf73e21c7a35d8103285bc82d4ecc91670f8cc"
+    },
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "bytes": 4276,
+      "sha256": "027c20cb0edaefacf57325cb4e6fe3d5b25c3b599c8ed2f78041ef6a7c6975e6"
+    }
+  ],
+  "existing_leaf_contracts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/actual014/task-proposal014.json",
+      "bytes": 3299,
+      "sha256": "dd9eb1331179dca8a0189726a171fd01cb2028052ca037448537d52b388721d3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/generation-adjudication016.json",
+      "bytes": 5683,
+      "sha256": "3a71a440955db82d50aab7e37cdf212363ad2b32a63f5734ce756142df1a8c6a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-child056/native-source056.json",
+      "bytes": 7283,
+      "sha256": "310beb5e64c9b5323b522f6fa784a342eb33d65e2331a80594765d70d48658f7"
+    }
+  ],
+  "bridge": "When a Performance initializer is present and AuthSchema is exactly80800556, encodeSensorState constructs PerformanceCommand with the three values copied unchanged, attaches it to PerformanceSensorState.Command, sets an explicit empty Arguments vector, and calls the existing PerformanceSensorState.write. The typed writer encodes Task/State32-bit hashes and signed-biased Generation exactly once; it does not introduce a separate native field or renderer recipient for this input struct.",
+  "shared_leaf_meanings": {
+    "Task": "The same authored task-hash command input. Root370 provides one bounded observed Skolas escape for the terminal command leaf, not a cold initializer trial.",
+    "State": "The same requested status predicate for the selected task before acknowledgement; not a direct status setter. Exact native State satisfaction/individual status meaning remain unresolved.",
+    "Generation": "The same signed command sequencing/acknowledgement input. Existing accepted source-only Generation016 gate applies to the terminal leaf; no independent authored rendered parameter is introduced by this copy."
+  },
+  "cold_reset_boundary": "encodeSensorInitial calls encodeSensorState(...,true). It emits the authority reset bit before this present command and an explicit empty Arguments vector, whereas actual014 was a hot command on an initialized allocation. Native constructor/reset defaults, initial generation/ack state, receiver availability and resulting cold behavior can differ. This bridge does not qualify those conditions or import any native/visual grade.",
+  "current_acquisition": "Do not schedule another identical visual experiment solely for these duplicate configuration members. Any genuinely distinct cold-reset/lifecycle claim must identify and qualify its own starting receiver/defaults; State predicate/value effects remain a leaf-specific unresolved question.",
+  "integration_requested": "Exact142/143/144 only: current initializer-input source role/classification and concrete leaf links, full prior rows/history/IDs/wire metadata/runtimeN held. No current_obligation alias or dynamic status transfer, no new case/experiment rows.",
+  "original_rows": {
+    "142": {
+      "id": "ENV.FIELD.PerformanceInitialState.Task",
+      "source": "v2/internal/bap/sensor_initialization.go",
+      "line": 25,
+      "type": "PerformanceInitialState",
+      "field": "Task",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "u32 hash from JSON task",
+      "claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_033f045ced10deca77d7ab31"
+    },
+    "143": {
+      "id": "ENV.FIELD.PerformanceInitialState.State",
+      "source": "v2/internal/bap/sensor_initialization.go",
+      "line": 26,
+      "type": "PerformanceInitialState",
+      "field": "State",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "u32 hash from JSON state",
+      "claim": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)",
+        "performance-child056/native-source056.json: exact category3 child/interface/native State predicate, source only"
+      ],
+      "ast_id": "sym_8f6d98f9d6f8f840f92f2dc6",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "source_contract056": {
+        "review": "performance-child056/consumer-review056.md",
+        "native_receipt": "performance-child056/native-source056.json",
+        "predecessor": "performance-receiver054/native-source054.json",
+        "scope": "bounded concrete source semantics; runtime_status remains not-run",
+        "role": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+        "limits": "One exact retained Skolas receiver; no individual status-string meaning, all-category behavior, direct setter, completion callback or new visible acceptance."
+      }
+    },
+    "144": {
+      "id": "ENV.FIELD.PerformanceInitialState.Generation",
+      "source": "v2/internal/bap/sensor_initialization.go",
+      "line": 27,
+      "type": "PerformanceInitialState",
+      "field": "Generation",
+      "go_type": "int32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "biased s32 from JSON generation",
+      "claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_562b4eb485a165e3d5fe6f14"
+    }
+  },
+  "target_rows_for_identity_only": {
+    "135": {
+      "id": "ENV.FIELD.PerformanceCommand.Task",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 42,
+      "type": "PerformanceCommand",
+      "field": "Task",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required u32 definition hash",
+      "claim": "Authored task hash selects the bound task; owned named Skolas visibly lowers, flashes blue and disappears after the source-bound ultra-escape whole command.",
+      "experiment": "ENV-G07",
+      "runtime_status": "verified-observational",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_4a7855a6d261fb3d399b9321",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "root_review_id": "root-performance-task-visible014",
+      "root_ledger_row": 370,
+      "runtime_scope": "Authored task hash selects the bound task; owned named Skolas visibly lowers, flashes blue and disappears after the source-bound ultra-escape whole command.",
+      "runtime_limits": [
+        "One source-bound Skolas task in a synthetic quiet Queen's Ransom fixture; whole Task/State/Generation intervention, not independent scalar isolation.",
+        "State status hashes were empty/predicate false and AI acknowledgement0 in the qualified post-command samples; later target flags/owner guard refused. No State satisfaction, readable9a5f60c9 phase, allocator-free or completion-callback claim.",
+        "Generation1-to2 is received sequencing bookkeeping here; no independent rendered Generation effect or generic optional-command omission/clear meaning.",
+        "Owned100x vitality and bounded refresh intervals, ordinary traversal/right-stick look; no pose write, attacks, earned kill, mission completion, rewards, all-task or lighting/argument semantics."
+      ],
+      "runtime_evidence": [
+        "performance-fixture057/actual014/task-proposal014.json",
+        "performance-fixture057/actual014/wire-original014.json",
+        "performance-fixture057/actual014/actor-wire-original014.json",
+        "performance-fixture057/actual014/after-native.jsonl",
+        "performance-fixture057/actual014/before-original.png",
+        "performance-fixture057/actual014/frame-105-original.png",
+        "performance-fixture057/actual014/frame-120-original.png",
+        "performance-fixture057/actual014/original-review.json",
+        "performance-fixture057/actual014/safe-retention.json",
+        "performance-fixture057/actual014/independent-closure014.json"
+      ]
+    },
+    "136": {
+      "id": "ENV.FIELD.PerformanceCommand.State",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 43,
+      "type": "PerformanceCommand",
+      "field": "State",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required u32 graph state hash",
+      "claim": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)",
+        "performance-child056/native-source056.json: exact category3 child/interface/native State predicate, source only"
+      ],
+      "ast_id": "sym_45d71f35f25474230f1c1039",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "source_contract056": {
+        "review": "performance-child056/consumer-review056.md",
+        "native_receipt": "performance-child056/native-source056.json",
+        "predecessor": "performance-receiver054/native-source054.json",
+        "scope": "bounded concrete source semantics; runtime_status remains not-run",
+        "role": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+        "limits": "One exact retained Skolas receiver; no individual status-string meaning, all-category behavior, direct setter, completion callback or new visible acceptance."
+      }
+    },
+    "137": {
+      "id": "ENV.FIELD.PerformanceCommand.Generation",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 44,
+      "type": "PerformanceCommand",
+      "field": "Generation",
+      "go_type": "int32",
+      "group": "ENV-G07",
+      "disposition": "supporting-command-sequencing",
+      "reason": "Root source-only adjudication qualifies native sequence/acknowledgement gating; this field has no independent authored visual parameter in the recovered path.",
+      "encoding_units_null": "required biased s32; server increments per new command",
+      "claim": "Signed command sequence compared with the bound AI acknowledged sequence; only a newer sequence emits Task input83 and enters the task/status acknowledgement path. It is not a separate authored visual parameter.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_8bc5e4da72f0fe6010cad370",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "source_contract016": {
+        "review": "consumer-priority016/generation-adjudication016.json",
+        "root_review_id": "root-performance-generation016",
+        "root_scope_adjudication_line": 2487,
+        "classification": "supporting-command-sequencing",
+        "scope": "accepted source-only signed sequence and conditional acknowledgement; no visual grade",
+        "limits": [
+          "Ack does not prove task resolution or completion: failed lookup acknowledges too.",
+          "A pending false State predicate leaves ack behind; this source does not promise exactly-once task emission while a command remains pending.",
+          "Signed comparison is established; wraparound policy, all sequence values and every provider are not qualified.",
+          "Actual014 Gen2/ack0/task18 activation is sequencing context only; no independent Generation intervention or inherited Task/Command grade.",
+          "Historical Tower Generation trial remains inconclusive. No alias, startup or sibling promotion."
+        ]
+      }
+    }
+  },
+  "validation": "Bounded current source inspection and exact source/assignment pins only. No code changes, Go run, new tests, native attach, field publication or gameplay.",
+  "limits": [
+    "Only the explicit initializer branch and exact three copy assignments, not every configuration caller or every native performance category.",
+    "No animation/lighting/brightness/shield or arbitrary hash interpretation.",
+    "No native retention/clearing claim from the explicit empty Arguments startup value.",
+    "No Task/Command O inheritance, State satisfaction, Generation rendered grade or generic lifecycle equivalence."
+  ]
+}

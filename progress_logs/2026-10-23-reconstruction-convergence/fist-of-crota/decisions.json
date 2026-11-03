@@ -1,0 +1,45 @@
+{
+  "kind": "fist-of-crota",
+  "baseline": "321cf163",
+  "production_changes": 0,
+  "proposed_reversals": 0,
+  "accepted_reversals": 0,
+  "decisions": [
+    {
+      "id": "FC3-1",
+      "prior_behavior": "October22 replaced ritual-all-clear-only admission with exact local monitor OR current quota; October23 retained it and rejected generic add-clear completion.",
+      "prior_reports": ["../../2026-10-22-story-av-pass/fist-of-crota/README.md", "../../2026-10-23-mission-second-pass/fist-of-crota/README.md"],
+      "current_observation": "Re-inspected solo318-333.5 contact frames: Blade visible by327, live shooting Acolyte328-329.5. Harder three-player366.5-375.5 frames show Sardon absent while Acolytes continue attacking, including after ending speech starts. Current script admits exact ritual monitor and requires independent boss terminal/lifetime proof.",
+      "evidence": "raw-reading.json viewed_contacts; current fist_of_crota.js and fist_of_crota_ritual.go",
+      "proposed_behavior": "Retain local ritual approach OR quota and boss-terminal completion independent of optional adds.",
+      "classification": "corroborated",
+      "confidence": "high against mandatory full-clear; medium for reconstructed monitor callback",
+      "missing_discriminator": "Original retail ritual callback and exact ordinary demand/allocation records; the harder run is order-only.",
+      "validation": "Pinned combined baseline checks inherited; no new code or repeated suite. These are retained-source/frame rechecks, not independent new capture evidence."
+    },
+    {
+      "id": "FC3-2",
+      "prior_behavior": "October22 moved warning off Blade death to earned Grottos admission and selected approach mask1/boss mask3. October23 resolved exact F58:9 and F55 map15 while preserving that policy.",
+      "prior_reports": ["../../2026-10-22-story-av-pass/fist-of-crota/README.md", "../../2026-10-23-mission-second-pass/fist-of-crota/README.md"],
+      "current_observation": "Fresh literal reads of all15 F5 configs again give warning2 and Bonzo5 mode2/prerequisite da7309d3:58:9; ending3 references da7309d3:55:10. Config80cc034e literal reference at364 and map15 at372 reject a name-based map11 interpretation. This does not recover native truth or a bit4 tree path.",
+      "evidence": "raw-reading.json F5_rows/F55; prior exact bank-qualified branch map",
+      "proposed_behavior": "Retain warning travel anchor, native delay and music1→3; no startup prearm or new bit4.",
+      "classification": "corroborated",
+      "confidence": "high source identity; medium best-effort event policy",
+      "missing_discriminator": "Original activation input, native F55 truth transition and State556 producer; source prerequisites alone cannot choose a new callback.",
+      "validation": "Current owned implementation/dependency pins match committed validated baseline; no source change."
+    },
+    {
+      "id": "FC3-3",
+      "prior_behavior": "October22 used terminal-earned ending speech and a coarse later terminal window. October23 corrected sampled Sardon disappearance to602.5-603/366-366.5 and documented an unexplained8.3-9.2s voice gap, retaining best effort.",
+      "prior_reports": ["../../2026-10-22-story-av-pass/fist-of-crota/README.md", "../../2026-10-23-mission-second-pass/fist-of-crota/README.md"],
+      "current_observation": "Re-inspected both terminal contexts agree with the corrected disappearance bounds. Existing qualified voice starts611.683/374.770. The source cue has a1s trigger delay; prior raw direct Play/no-delay-property and PCM0.0453s onset checks do not explain the residual. Surviving Acolytes reject using complete add clear as the missing producer.",
+      "evidence": "raw-reading.json viewed_contacts and pinned ending-timing-discriminator.json",
+      "proposed_behavior": "Retain terminal-earned best-effort dispatch and explicit timing gap; no fitted delay or all-add-clear gate.",
+      "classification": "unresolved",
+      "confidence": "high that decoded cue alone does not explain observed interval; low on upstream producer",
+      "missing_discriminator": "Original sequence activation/native sequencing or other owner around earned Sardon death.",
+      "validation": "Inherited baseline event/writer controls; no new timing score or audible-acceptance claim."
+    }
+  ]
+}

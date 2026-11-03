@@ -1,0 +1,57 @@
+{
+  "status": "source_only_next_recipient_not_yet_qualified",
+  "case_ids": [
+    "presentation::ObjectTimerArgument.Enabled",
+    "presentation::ObjectTimerArgument.Timer"
+  ],
+  "source_ids": [
+    "sym_7e146f1814e670d2b9e43837",
+    "sym_cea0879dec09aac3a548d71d"
+  ],
+  "reviewed_sources": [
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "sha256": "d1baeb1c2b90bd08ef8cd53a3273af83c685dc72f0833120d5d3c2566a7f636b"
+    },
+    {
+      "path": "v2/internal/bap/mission_object_timer_publication.go",
+      "sha256": "31545f42bd3a53cfcfa831e820aa60d0e4cbf9b68020191677e356e4ff0ec819"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_oversoul.go",
+      "sha256": "e0f4d5e1e5275d0d0a785fa0e6bf1cd7670dc9779757661d9f566d99eb67eff3"
+    },
+    {
+      "path": "captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json",
+      "sha256": "94929f0c67729c0ae243a7870705a994a8535633ed7314b89ea7a0ffb338a480"
+    }
+  ],
+  "exact_binding": {
+    "dynamic_argument": "808027e9",
+    "definition_class": "8080292d",
+    "runtime_interface": "8080215b",
+    "interface_methods": "0136e150",
+    "argument_consumer": "00c82fb8",
+    "output_evaluator": "00c82bf0",
+    "known_object": "f8b8a075:4:3 dark_lens.o_lens_attack / config8108e38a / entity8108e38b / timer816ba419",
+    "argument_layout": {
+      "00": "Enabled",
+      "04": "28-byte80800ab3 core",
+      "20": "separate presentation accessor gate, UI meaning unresolved"
+    },
+    "outputs": {
+      "timer_active": "Enabled",
+      "timer_paused": "Enabled && !Running",
+      "timer_value": "elapsed fraction; clears on disable",
+      "timer_seconds": "remaining seconds; clears on disable"
+    },
+    "downstream": "Authored8108e45d expression into8108e466 event; separate meteor holder/damage path."
+  },
+  "new_practical_boundary": "Current Oversoul producer samples the core at the final F4 publication tick and sets Timer.Enabled=true, but leaves Unknown20 false by default. Known attack/expiry behavior is not a positive numeric HUD recipient. Neither F32 digits nor F34 WaitingToRevive qualify this interface.",
+  "conditional_one_field_plan": "Only after a loaded owned8080215b receiver and actual distinct positive UI are joined: capture complete timer argument, change Enabled true\u2192false\u2192capturedtrue through ordinary F4 publisher with object generation/outerEnabled/core/Unknown20/owner/pose/lifetime held. Native output changes alone are not a visual pass.",
+  "next_gate": "One exact presentation accessor/caller or a retained original timer-bearing object widget. No blind raid replay, early damage-holder attachment, guessedUnknown20 naming or new publisher before this gate.",
+  "live_ready": false,
+  "runtime": false,
+  "serving_build": false,
+  "new_field_semantics": false
+}

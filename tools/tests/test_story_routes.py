@@ -16,6 +16,33 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class StoryRouteTests(unittest.TestCase):
+    def test_sensor_payload_hash_distinguishes_nonbyte_aligned_representation(self):
+        # Hand-framed S05: epoch 0x12, no owner update, sequence 0x01020304,
+        # one 4c63792c:1:24 record, five payload bits 10110, then list end.
+        # Those bits are b0 when MSB-aligned and 16 when right-aligned.
+        body = bytes.fromhex('1200810182298c6f2580a006000000016c')
+        legacy = sensor_records(body)['records'][0]
+        record = sensor_records(body, include_payload=True)['records'][0]
+        self.assertEqual((record['key'], record['variant'], record['index'], record['bits']),
+                         ('4c63792c', 1, 24, 5))
+        self.assertEqual(record['payload_hex'], 'b0')
+        self.assertEqual(record['payload_sha256'],
+                         'f4f97c88c409dcf3789b5b518da3f7d266c488066e97a606e38a150779880735')
+        self.assertEqual(record['sha256'],
+                         '7cb7c4547cf2653590d7a9ace60cc623d25148adfbc88a89aeb0ef88da7839ba')
+        self.assertEqual(legacy, {key: value for key, value in record.items()
+                                  if key not in ('payload_hex', 'payload_sha256')})
+
+    def test_sensor_payload_hash_agrees_for_byte_aligned_record(self):
+        # Same independently framed header, with eight payload bits 10110110.
+        body = bytes.fromhex('1200810182298c6f2580a006000000022d80')
+        record = sensor_records(body, include_payload=True)['records'][0]
+        self.assertEqual(record['bits'], 8)
+        self.assertEqual(record['payload_hex'], 'b6')
+        self.assertEqual(record['sha256'], record['payload_sha256'])
+        self.assertEqual(record['payload_sha256'],
+                         'ca41841c5c98e34f4a3ae83d9220940395301a9616f69d6672b04ea322f28eb0')
+
     def test_devils_routes_and_view_policy(self):
         for name in ('devils_lair_approach', 'devils_lair_refinery_combat'):
             route = json.loads((ROOT/'tools/input_examples/routes'/f'{name}.json').read_text())
@@ -34,6 +61,25 @@ class StoryRouteTests(unittest.TestCase):
             self.assertEqual(observed_trigger_signals(Path('unused'), conn, row['frame_ts']), {'41d61614:29:47'})
             self.assertEqual(observed_trigger_signals(Path('unused'), conn+1, 0), set())
             self.assertEqual(observed_trigger_signals(Path('unused'), conn, row['frame_ts']+.001), set())
+
+    def test_trigger_envelope_opaque_word_does_not_change_the_native_body(self):
+        fixture = json.loads((ROOT/'captures/ps3/analysis/20260912-mission-reconciliation/trigger47.json').read_text())
+        conn = fixture['connection']
+        for header in (0, 1, 2):
+            with self.subTest(header=header):
+                row = copy.deepcopy(fixture['frame'])
+                payload = bytearray.fromhex(row['payload_hex'])
+                payload[17:21] = header.to_bytes(4, 'big')
+                row['payload_hex'] = payload.hex()
+                with patch('rpcs3_mission_route.frames', return_value=[(conn, row)]):
+                    self.assertEqual(observed_trigger_signals(Path('unused'), conn, 0),
+                                     {'41d61614:29:47'})
+                    self.assertEqual(observed_trigger_signals(Path('unused'), conn+1, 0), set())
+                    self.assertEqual(observed_trigger_signals(Path('unused'), conn, row['frame_ts']+.001), set())
+                payload[16] ^= 1
+                row['payload_hex'] = payload.hex()
+                with patch('rpcs3_mission_route.frames', return_value=[(conn, row)]):
+                    self.assertEqual(observed_trigger_signals(Path('unused'), conn, 0), set())
 
     def test_primary_binding_survives_world_retirement_but_not_primary_failure(self):
         sessions = {

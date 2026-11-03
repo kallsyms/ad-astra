@@ -1,0 +1,126 @@
+--- P01-read-position012.py
++++ P01-read-position013.py
+@@ -102,6 +102,26 @@
+         vector = list(struct.unpack(">3f", bytes.fromhex(candidate["raw_hex"])[0x20:0x2C]))
+         if vector != expected:
+             raise ValueError("fallback candidate does not equal supplied Position")
++
++
++
++def fallback_vector_diagnostic(value, offset):
++    expected = [-297.29290771484375 + offset, -359.6213073730469, -0.5]
++    def vector(raw):
++        data = bytes.fromhex(raw)
++        if len(data) != 0x80:
++            raise ValueError("candidate record must retain all 128 bytes")
++        return {"xyz": list(struct.unpack(">3f", data[0x20:0x2C])),
++                "xyz_ieee32_hex": data[0x20:0x2C].hex(),
++                "entity_reference_pair_hex": data[0x40:0x48].hex(),
++                "raw_hex": raw}
++    return {"expected_xyz": expected,
++            "expected_ieee32_hex": struct.pack(">3f", *expected).hex(),
++            "supplied_xyz": value["position"],
++            "candidate_rebuild_counter": value["candidate_rebuild_counter"],
++            "candidates": [dict(index=index, address=item["address"], **vector(item["raw_hex"]))
++                           for index, item in enumerate(value["candidates"])],
++            "selected": vector(value["selected_candidate_hex"])}
+ 
+ 
+ def snapshot(client, catalog, resolve, expected_map=2):
+@@ -235,7 +255,7 @@
+     parser.add_argument("--target-state", choices=("live", "absent"), default="live")
+     parser.add_argument("--position-x-offset", type=int, choices=(0, 4), default=0)
+     args = parser.parse_args()
+-    if args.output.exists():
++    if args.output.exists() or args.output.with_name(args.output.stem + "-raw.json").exists():
+         raise ValueError("preserve prior evidence")
+     if hashlib.sha256(args.definition_helper.read_bytes()).hexdigest() != HELPER_SHA:
+         raise ValueError("qualified resource resolver helper changed")
+@@ -297,36 +317,64 @@
+     stable = ["resource_address", "header", "world_context", "current_ordinal", "waypoint",
+               "effective_mode_raw", "waypoint_map", "position", "manager", "registrations", "entry",
+               "kind8_candidate_flag", "style_pointer", "ui_array"]
+-    if args.target_state == "absent":
+-        require_fallback_vector(first, args.position_x_offset)
+-        require_fallback_vector(second, args.position_x_offset)
+-    if any(first[key] != second[key] for key in stable):
+-        raise ValueError("native lifetime/registration changed during read")
+-    after = actor_snapshot(client, address)
+-    target_after = target_reader()
+-    if target_before != target_after:
+-        raise ValueError("concrete target changed during read")
+-    if after["camera"]["camera_mode"] != 4:
+-        raise ValueError("camera changed during read")
+-    if binding != player_binding(client, lifetime, gate["join"]["character_key_hex"]):
+-        raise ValueError("owned player/character binding changed during read")
+-    if client.read("read16", 0x01A1DEC0) != qualified_catalog["activity_registry"]:
+-        raise ValueError("loaded activity registry changed during read")
+-    relocation_lifetime(client, expected=lifetime)
+-    verify_peer(28012, lifetime["process"][0])
+-    result = {"started_unix": started, "finished_unix": time.time(), "mode": "read-only",
++    # Collect final identity/source brackets BEFORE evaluating vector hypotheses.
++    # A differing candidate is evidence to retain, never permission to publish.
++    result = {"started_unix": started, "mode": "read-only", "checks_passed": False,
+               "admission_sha256": hashlib.sha256(args.admission.read_bytes()).hexdigest(),
+-              "lifetime": lifetime, "actor_before": before, "actor_after": after,
+-              "player_binding": binding,
++              "lifetime": lifetime, "actor_before": before, "player_binding": binding,
+               "activity_registry": loaded["activity_registry"], "before": first, "after": second,
+-              "qualified_catalog": qualified_catalog,
+-              "target_before": target_before, "target_after": target_after,
++              "qualified_catalog": qualified_catalog, "target_before": target_before,
+               "target_state": args.target_state, "position_x_offset": args.position_x_offset,
++              "final_identity_recheck_completed": False,
+               "limit": "Two sequential bounded snapshots; originals and actual S05 are separate evidence."}
++    predicate = "final_identity_source_recheck"
++    failure = None
++    try:
++        result["actor_after"] = actor_snapshot(client, address)
++        result["target_after"] = target_reader()
++        result["player_binding_after"] = player_binding(client, lifetime, gate["join"]["character_key_hex"])
++        result["activity_registry_after"] = client.read("read16", 0x01A1DEC0)
++        relocation_lifetime(client, expected=lifetime)
++        verify_peer(28012, lifetime["process"][0])
++        result["final_identity_recheck_completed"] = True
++        # Save every bounded raw record before checking equality hypotheses.
++        if args.target_state == "absent":
++            result["vector_observations"] = [fallback_vector_diagnostic(value, args.position_x_offset)
++                                             for value in (first, second)]
++        raw_path = args.output.with_name(args.output.stem + "-raw.json")
++        with raw_path.open("x") as raw_stream:
++            json.dump(result, raw_stream, indent=2)
++            raw_stream.write("\n")
++        result["raw_snapshot_path"] = str(raw_path)
++        result["raw_snapshot_sha256"] = hashlib.sha256(raw_path.read_bytes()).hexdigest()
++        predicate = "stable_lifetime_registration"
++        if any(first[key] != second[key] for key in stable):
++            raise ValueError("native lifetime/registration changed during read")
++        if target_before != result["target_after"]:
++            raise ValueError("concrete target changed during read")
++        if result["actor_after"]["camera"]["camera_mode"] != 4:
++            raise ValueError("camera changed during read")
++        if binding != result["player_binding_after"]:
++            raise ValueError("owned player/character binding changed during read")
++        if result["activity_registry_after"] != qualified_catalog["activity_registry"]:
++            raise ValueError("loaded activity registry changed during read")
++        predicate = "fallback_vector"
++        if args.target_state == "absent":
++            require_fallback_vector(first, args.position_x_offset)
++            require_fallback_vector(second, args.position_x_offset)
++        result["checks_passed"] = True
++        result["status"] = "qualified"
++    except Exception as error:
++        failure = error
++        result["status"] = "refused"
++        result["refusal"] = {"predicate": predicate, "type": type(error).__name__, "message": str(error)}
++    result["finished_unix"] = time.time()
+     with args.output.open("x") as stream:
+         json.dump(result, stream, indent=2)
+         stream.write("\n")
+-    print(json.dumps(result))
++    print(json.dumps(result), flush=True)
++    if failure is not None:
++        raise failure
+ 
+ 
+ if __name__ == "__main__":

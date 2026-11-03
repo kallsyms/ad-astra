@@ -38,9 +38,14 @@ Both layouts share this native prefix:
 The common context embeds `808009c2`: incident serial/subject, two optional
 signed bytes, a three-float vector, optional signed16 and float32, and a u32.
 The enclosing `80803024` adds signed32, a biased enum, optional `80802ab8`, a
-boolean, and three seven-byte `808040fe` arrays. Field names beyond the shared
-incident header remain unresolved; in particular the optional float is **not**
-established as damage or XP.
+boolean, and three seven-byte `808040fe` arrays. The middle array at native
+`+4b`, `AppliedHitTags`, carries compact applied-attack classification copied
+from applied-hit context `+2e4`. Two retained normal SABER owned kill reports
+9130/9167 independently decode that exact field; this qualifies the generic
+report role, without assigning weapon, element or stat labels to its indices.
+See [the retained source/report proof](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/applied-hit-tags-source-report354.json).
+Other unknown fields retain their limits; in particular the optional float is
+**not** established as damage or XP.
 
 Each actor embeds `80800986` (three flags, a u32 hash, two enums, and a biased
 six-bit value), then another enum, two optional u32s, a contextual type35 at
@@ -167,6 +172,19 @@ it on entering phase1; Goal records its own on entering phase1. Extra's timeout
 check at `001da274..001da2c4` subtracts that timestamp from the same clock and
 compares against converted 120 seconds. These are start ticks, not a shared
 operation serial, and they must not be conflated with the outgoing S05 clock.
+
+`WorldResetState.Phase` names this client reset feedback; the separate
+`MembershipLoadState.Phase` supplies server control. The accepted ordinary Lair
+[reset observation](../progress_logs/2026-10-26-visual-semantics/environment/world-reset-accepted001.json)
+joins same-operation feedback2→3→4→0 and server acknowledgements to an actual
+enemy-caused wipe and a newly owned, input-responsive player at the checkpoint.
+This verifies the feedback role. It does not independently assign a visible
+meaning or pixel boundary to each numeric phase.
+The same original sequence also supports the distinct
+[server-control association](../progress_logs/2026-10-26-visual-semantics/environment/membership-load-phase-accepted001.json):
+the received load Phase reaches the native reset machine's control byte, whose
+value4 is a completion prerequisite. This is an observational association;
+member availability (`Ready`) and isolated control effects remain unverified.
 
 ### Extra (`00391100`)
 
@@ -445,10 +463,59 @@ only when the current map (`0014b560`/`0014dcf4`) equals F16 MapBubble
 11fec628 in00395388 and Darkness revive delayd0fb01b3 in003954e8.
 Normal/co-op delay parameters and the Boolean activity variables
 `join_in_progress_dead`/`join_in_progress_dead_always` are additional inputs.
+
+The [Root222 MapBubble control](../progress_logs/2026-10-26-visual-semantics/environment/lifetime-mapbubble-accepted001.json)
+verifies this map-applicability input in the living Refinery. At Current152/map19,
+MapBubble19→21→19 makes the restriction skull present→absent→present while the
+complete F34 record stays true and byte-identical. Only the MapBubble leaf
+changes in the complete F16 records, and A2 restores the original record. This
+does not establish death timing, map21 traversal, spawn behavior or other lifetime
+fields. Lighting, area-banner, DeployGhost prompt and tutorial differences remain
+unattributed and excluded. Actual wire sequences differ from the API's captured
+prewriter sequence metadata; the linked final-trace addendum preserves that
+distinction and the earlier reviewed trace prefix.
 The native join path combines the former with this predicate; the latter
 applies independently. The understood Go field is now
 `HardWipeState.RespawnRestricted`, formerly `Unknown00`; this changes no wire
 layout. Boolean1 and the standalone enum retain their unknown names.
+
+The separate F16 `PhaseIndex` has a [qualified source notification
+route](../progress_logs/2026-10-26-visual-semantics/environment/lifetime-consumers049/consumer-review049.json).
+After copying the complete authority, callback `00c0f740` invokes interface
+`+60` only when the previous index differs from `-1` and the received index
+changes. The concrete method `0057c340 -> 003960d8` refreshes existing F34 policy
+and can request player spawning. It receives neither index as an argument. This
+does not establish a phase-array lookup or numeric phase labels. `PhaseHash`
+remains qualified only through its getter into snapshot metadata.
+
+The separate incoming `ActivityPhaseIncident` (S12 event2938/schema8080048e)
+has a [typed native context and matching role](../progress_logs/2026-10-26-visual-semantics/environment/activity-phase-incident059/proposal059.json).
+Default payload type18 copies its ActivityIndex and PhaseHash into incident
+context and compares them with optional criteria. The criteria use `-1` and
+`811c9dc5` as wildcards; these are not payload meanings. This source route is
+conditional on the registered service/override and type-mask gates. No actual
+matcher invocation, authored downstream action or visible response is qualified.
+
+The [guarded spawn-request consumer](../progress_logs/2026-10-26-visual-semantics/infrastructure/phase-index-spawn001/source-proposal001.json)
+requires effective Boolean key `6fe14f01=true`, a selected local player without
+an avatar, and separate predicate `0071aba4=false`. Internal action `0x52`,
+subtype3, reaches registered handler `003ac354`, which validates the full player
+datum, repeats the absent-avatar guard and records pending spawn kind3. The
+ordinary spawn tick maps that request to its internal mode3 before placement
+and creation. This is a conditional request path, not an observed avatar effect.
+Missing, wrong-type or false effective lookup skips this request. The accepted
+Council S01 omits the key, but native defaults and F16 overlays can contribute
+to the effective map; its actual value there remains unmeasured.
+
+F16 `Source` separately feeds a configured pending transition record through
+interface `+40`, alongside `Unknown4D8` and `Unknown4E4`. With the configured map
+already current, a valid reference that excludes the selected local-player unit
+contributes the transition-request condition; null Source skips that predicate
+branch. A current-map mismatch independently requests transition. The guarded
+update eventually passes the configured destination/key to `0035097c`.
+This is distinct from F6 movie eligibility. Authored target/reference provenance
+and an independent rendered transition remain pending; no field rename or live
+write follows from this source contract.
 
 The predicate does not test F16 Initial/Playing. An idle timer likewise does
 not clear restriction: the old `idleHardWipeState` set Boolean0 true. Explicit

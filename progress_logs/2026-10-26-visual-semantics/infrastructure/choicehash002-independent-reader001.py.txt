@@ -1,0 +1,118 @@
+"""Closed ordinary ChoiceHash request/policy/native/SQLite review."""
+import hashlib,json,sqlite3,sys,base64
+from pathlib import Path
+ROOT=Path('/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime002')
+BASE=ROOT.parent
+OUT=Path('/home/nickgregory/d1-visual-semantics-20261026/infrastructure/choicehash002-independent-review001')
+OUT.mkdir(exist_ok=False)
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+trace=ROOT/'evidence/server/traces/decrypted_bap.jsonl'
+assert sha(trace)=='4c2d2c57a79e90f13859e80534cda871565c409d7b076c61bd47195e2734ba4b'
+assert sha(ROOT/'bin/d1-v2-server')=='bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076'
+elf=Path('/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf')
+assert sha(elf)=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+sys.path.insert(0,'/home/nickgregory/d1-visual-semantics-20261026/shared/tools')
+from analyze_bap7b_capture import parse_bap7b_payload
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+client=ElfImageClient(elf,0x10000);reader=NativeSchemaReader(client)
+frames={r['frame_order']:r for r in map(json.loads,trace.read_text().splitlines()) if r.get('kind')=='bap_frame'}
+requests=[r for r in frames.values() if r.get('direction')=='client_to_server' and r.get('id')==10 and bytes.fromhex(r.get('payload_hex',''))[:2]==b'\x03\x88']
+assert len(requests)==1 and requests[0]['frame_order']==2192
+request=requests[0];payload=bytes.fromhex(request['payload_hex'])
+assert len(payload)==12 and payload[-1]==0
+tuple_value=[payload[2]-128,int.from_bytes(payload[3:5],'big')-32768,int.from_bytes(payload[5:7],'big')-32768,int.from_bytes(payload[7:11],'big')-2147483648]
+assert tuple_value==[25,19,0,249]
+ack=frames[2194];ap=bytes.fromhex(ack['payload_hex']);ab=Bits(ap)
+assert ack['context']==request['context']==593 and ack['conn_index']==request['conn_index']==0
+assert ab.u(16)==200 and ab.u(16)==0x388
+af=reader.read(ab,0x80801796);pad=len(ap)*8-ab.pos
+assert af[0]['value']==1 and af[1]['value']==0x80000000 and pad==4 and ab.u(pad)==0
+publication=frames[2193];assert publication['id']==123 and publication['conn_index']==0
+parents=parse_bap7b_payload(publication,bytes.fromhex(publication['payload_hex']))
+assert len(parents)==1 and parents[0].parent_type==4 and parents[0].parent_key==0x4000000007bad13f
+children=parents[0].children
+old=0x6001e90000000001;new=0x6001e90000000002;successor=0x6001e90000000003
+assert any(c.token==0x0eb6ac38 and c.key==old and not c.payload for c in children)
+native_items=[];selected=[]
+for c in children:
+ if c.key not in [new,successor] and c.token!=0xeb4b8439:continue
+ handle,root=client.schema_handle_for_token(c.token)
+ bits=Bits(c.payload)
+ try:
+  fields=reader.read(bits,handle);pad=len(c.payload)*8-bits.pos
+  assert 0<=pad<=7 and bits.u(pad)==0
+  row=dict(token=f'{c.token:08x}',key=f'{c.key:016x}',schema=f'{handle:08x}',bytes=len(c.payload),consumed_bits=len(c.payload)*8-pad,padding_zero_bits=pad,fields=fields,sha256=hashlib.sha256(c.payload).hexdigest())
+ except Exception as error:
+  row=dict(token=f'{c.token:08x}',key=f'{c.key:016x}',schema=f'{handle:08x}',bytes=len(c.payload),error=str(error),stopped_bit=bits.pos)
+ (native_items if c.key in [new,successor] else selected).append(row)
+assert len(native_items)==2 and all('error' not in r for r in native_items)
+def database(path,expected=None):
+ if expected:assert sha(path)==expected
+ connection=sqlite3.connect(f'file:{path}?mode=ro&immutable=1',uri=True);connection.row_factory=sqlite3.Row
+ assert tuple(connection.execute('PRAGMA quick_check').fetchone())==('ok',)
+ assert not connection.execute('PRAGMA foreign_key_check').fetchall()
+ names=[r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+ tables={}
+ for name in names:
+  quoted='"'+name.replace('"','""')+'"'
+  rows=sorted(repr(tuple(r)) for r in connection.execute('SELECT * FROM '+quoted))
+  tables[name]=dict(count=len(rows),sha256=hashlib.sha256('\n'.join(rows).encode()).hexdigest())
+ return connection,tables
+source=Path('/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-selected-reference-kind-001/trial-002/final.sqlite')
+prepared=BASE/'preparation/prepared.sqlite';before=ROOT/'server/before-choice.sqlite';final=ROOT/'server/final.sqlite'
+s,st=database(source,'980de40111cdaa6a8ba8bdcd0b4b147e74b8a1f7194d44d974e4d3204aef2b20')
+p,pt=database(prepared,'030e8d2458edc676d78c09fa3324e2c9a744b1cc1319c28c7574257c690cc514')
+b,bt=database(before,'9c17c44d292b007381b97b5c3ee48d76fefaa0cfdb04b4540e9180338e58e89b')
+f,ft=database(final,'4ff599cc89ec02bce2368c830305fd29a8c39a8c4b7fd87e19f62a549dfd467a')
+keys=['6001e90000000001','6001e90000000002','6001e90000000003']
+item_rows=lambda db:{k:dict(row) if (row:=db.execute('SELECT runtime_key_hex,public_hash,raw_bap_kind,name,bucket,container,stack_count FROM items WHERE runtime_key_hex=?',(k,)).fetchone()) else None for k in keys}
+bi,fi=item_rows(b),item_rows(f)
+assert bi[keys[0]]['raw_bap_kind']==0x9759 and bi[keys[1]] is None and bi[keys[2]] is None
+assert fi[keys[0]] is None and fi[keys[1]]['raw_bap_kind']==0x8e17 and fi[keys[1]]['public_hash']==727840013 and fi[keys[1]]['name']=='Marshal-A'
+assert fi[keys[2]]['public_hash']==2804855770
+claim_before=b.execute('SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?',('titan-light8',244570843)).fetchall()
+claim_rows=f.execute('SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?',('titan-light8',244570843)).fetchall()
+assert not claim_before and len(claim_rows)==1
+claim=json.loads(claim_rows[0][0])
+assert claim['choice_hash']==727840013 and claim['retired_keys']==[keys[0]] and claim['granted_items']==[keys[1]] and claim['successor_key']==keys[2]
+assert claim['completed_progress']['values']==[1,0,0,0,0,0,0,0]
+progress_before=json.loads(b.execute('SELECT values_json FROM quest_progress WHERE runtime_key_hex=?',(keys[0],)).fetchone()[0])
+assert progress_before==[0]*8
+vr_before={r['request_id']:tuple(r) for r in b.execute('SELECT * FROM quest_vendor_requests')}
+vr_final={r['request_id']:tuple(r) for r in f.execute('SELECT * FROM quest_vendor_requests')}
+new_requests=set(vr_final)-set(vr_before);assert len(new_requests)==1
+assert all(vr_final[k]==v for k,v in vr_before.items())
+new_request=next(iter(new_requests));vr=dict(f.execute('SELECT * FROM quest_vendor_requests WHERE request_id=?',(new_request,)).fetchone())
+assert new_request.endswith('/593')
+vrequest=json.loads(vr['request_json']);vresult=json.loads(vr['receipt_json'])
+assert [vrequest[x] for x in ['vendor','event','action','sale']]==tuple_value
+assert vresult['result']['claim']==claim
+for row in native_items:
+ assert row['fields'][0]['value']==int(row['key'],16)
+ assert row['fields'][3]['value']==fi[row['key']]['raw_bap_kind']
+def progression(db):
+ return json.loads(db.execute('SELECT progression_json FROM characters WHERE id=?',('titan-light8',)).fetchone()[0])
+sp,pp,bp,fp=[progression(db) for db in [s,p,b,f]]
+assert sp['native_values'][32]==700 and pp['native_values'][32]==bp['native_values'][32]==500 and fp['native_values'][32]==600
+assert sp['native_history']==pp['native_history']
+assert base64.b64decode(pp['native_history'])[1537]==1
+assert {k:v for k,v in sp.items() if k!='native_values'}=={k:v for k,v in pp.items() if k!='native_values'}
+assert [j for j,(a,z) in enumerate(zip(sp['native_values'],pp['native_values'])) if a!=z]==[32]
+for array in ['native_values','native_history']:
+ if array=='native_values':left,right=bp[array],fp[array]
+ else:left,right=base64.b64decode(bp[array]),base64.b64decode(fp[array])
+ print(array,'deltas',[(j,a,z) for j,(a,z) in enumerate(zip(left,right)) if a!=z])
+reference=lambda db,key:dict(row) if (row:=db.execute('SELECT runtime_key_hex,raw_bap_kind,slot,selected_count,meta0,meta1,meta2 FROM selected_item_references WHERE character_id=? AND runtime_key_hex=?',('titan-light8',key)).fetchone()) else None
+for key in keys:
+ if fi[key]:assert reference(f,key)['raw_bap_kind']==fi[key]['raw_bap_kind']
+closure=json.loads((ROOT/'evidence/closure001.json').read_text())
+assert closure['native_post_status']['processes']==[] and all(x['Status']=='exited' and x['Pid']==0 for x in closure['containers'].values())
+inputs=[json.loads(x) for x in (ROOT/'evidence/client/acquire-input001.jsonl').read_text().splitlines()]
+assert [x['kind'] for x in inputs]==['intent','input_returned','observation_saved']
+assert inputs[1]['returncode']==0 and inputs[-1]['committed']
+result=dict(trace_sha256=sha(trace),trace_bytes=trace.stat().st_size,ordinary_server_sha256=sha(ROOT/'bin/d1-v2-server'),request=dict(frame=2192,time=request['frame_ts'],context=593,connection=0,payload_hex=request['payload_hex'],tuple=tuple_value,count=1),publication=dict(frame=2193,time=publication['frame_ts'],bytes=len(bytes.fromhex(publication['payload_hex'])),parent=4,parent_key=f'{parents[0].parent_key:016x}',sequence=parents[0].sequence,children=[dict(token=f'{c.token:08x}',key=f'{c.key:016x}',bytes=len(c.payload),sha256=hashlib.sha256(c.payload).hexdigest()) for c in children],complete_framing=True),ack=dict(frame=2194,time=ack['frame_ts'],context=593,payload_hex=ap.hex(),status=200,token='0388',result_unbiased=0,version_unbiased=0,padding_zero_bits=4),native_items=native_items,native_selected=selected,DB=dict(source_sha256=sha(source),prepared_sha256=sha(prepared),before_choice_sha256=sha(before),final_sha256=sha(final),table_counts=[len(t) for t in [st,pt,bt,ft]],fixture_changed_tables=[k for k in st if st[k]!=pt[k]],runtime_changed_tables=[k for k in bt if bt[k]!=ft[k]],before_items=bi,final_items=fi,before_references={k:reference(b,k) for k in keys},final_references={k:reference(f,k) for k in keys},claim=claim,new_vendor_request_id=new_request,new_vendor_request=vrequest,prior_requests_held=True,new_request_count=1,initial_objective_values=progress_before,stage_values=[700,500,500,600],prepared_history1537_native=1,preparation_history_held=True,profile_delta_keys=[k for k in bp if bp.get(k)!=fp.get(k)]),inputs=inputs,closure=closure,scope='One ordinary native tuple maps through the fixed local policy ChoiceHash to an actual granted item and successor. No ChoiceHash on-wire input, arbitrary scalar causality, earned quest or other choices claimed.')
+(OUT/'native-db-review001.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps(dict(request=result['request'],ack=result['ack'],items=[dict(key=x['key'],schema=x['schema'],bytes=x['bytes'],bits=x['consumed_bits'],rawkind=x['fields'][3]['value']) for x in native_items],selected_decode_errors=[x for x in selected if 'error' in x],db_changed=result['DB']['runtime_changed_tables'],source_prep_changed=result['DB']['fixture_changed_tables'],table_counts=result['DB']['table_counts'],result_sha256=sha(OUT/'native-db-review001.json'))))
+

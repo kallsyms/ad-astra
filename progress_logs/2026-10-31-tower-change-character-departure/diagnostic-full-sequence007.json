@@ -1,0 +1,40 @@
+{
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "diagnostic_test_sha256": "f18d26bcc08cf725389f6eee75f90698fe184d54a60efc9c475b713d82e9536b",
+  "build": {
+    "argv": [
+      "/usr/bin/go",
+      "test",
+      "-p",
+      "2",
+      "-c",
+      "-overlay",
+      "/tmp/d1-pony-regression007/diagnostic-overlay007.json",
+      "-o",
+      "/tmp/d1-pony-regression007/bap-tests-diagnostic007",
+      "./v2/internal/bap"
+    ],
+    "exit_code": 0
+  },
+  "started_unix": 1793475775.2102706,
+  "test": {
+    "argv": [
+      "/tmp/d1-pony-regression007/bap-tests-diagnostic007",
+      "-test.parallel=1",
+      "-test.count=3",
+      "-test.timeout=90s",
+      "-test.v",
+      "-test.run=TestSharedTower(ChangeCharacter|CharacterDeparture|FailedLeave|GroupOrbit)|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestNativeGeneralVault"
+    ],
+    "cwd": "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/runtime/v2/internal/bap",
+    "exit_code": 0,
+    "passed_top": 150,
+    "failures": [],
+    "diagnostic_lines": [
+      "selected_account_departure_cleared_test.go:114: diagnostic before old tail: fresh_queue=0",
+      "selected_account_departure_cleared_test.go:114: diagnostic before old tail: fresh_queue=0",
+      "selected_account_departure_cleared_test.go:114: diagnostic before old tail: fresh_queue=0"
+    ]
+  },
+  "finished_unix": 1793475860.447394
+}

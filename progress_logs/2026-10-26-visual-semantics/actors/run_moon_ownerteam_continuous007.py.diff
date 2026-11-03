@@ -1,0 +1,40 @@
+--- run_moon_ownerteam_continuous005.py
++++ run_moon_ownerteam_continuous007.py
+@@ -11,11 +11,11 @@
+ import time
+ from PIL import Image
+ 
+-ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001')
++ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence')
+ CLIENT = 'd1-visual-semantics-actors-20261026-client'
+ SERVER = 'd1-visual-semantics-actors-20261026-server'
+ BINARY = '74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0'
+-GUEST = '/run/evidence/probe/ownerteam-ordinary005'
++GUEST = '/run/evidence/probe/ownerteam-ordinary007'
+ CONTROL = '/run/tools/rpcs3ctl.py'
+ DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+           '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+@@ -180,12 +180,12 @@
+             lateral = math.hypot(*(relative[i]-along*segment[i] for i in range(2)))
+             if not -.04<=along<=1.04 or lateral>.35 or not -1.1<=after_hop['player']['position'][2]<=-.55:
+                 raise RuntimeError('ordinary approach left the measured supported corridor')
+-            attempt = ROOT / 'probe/ownerteam-ordinary005' / ('held-probe-%02d' % step)
++            attempt = ROOT / 'probe/ownerteam-ordinary007' / ('held-probe-%02d' % step)
+             check = call('contact-qualification-%02d' % step, DOCKER+['python3',
+                 '/run/evidence/tools/qualify_moon_capture_filter.py','--character',hex(args.character),
+                 '--output-dir','/run/evidence/'+str(attempt.relative_to(ROOT))],tolerate_contact=True)
+             if check.returncode == 0:
+-                shutil.copytree(attempt,ROOT/'probe/ownerteam-ordinary005/held001')
++                shutil.copytree(attempt,ROOT/'probe/ownerteam-ordinary007/held001')
+                 qualified = True
+                 break
+         (args.output/'navigation.json').write_text(json.dumps(dict(before=ordinary_start,after=after_hop,
+@@ -216,7 +216,7 @@
+             '--qualification', GUEST + '/held001/qualification.json',
+             '--binding', GUEST + '/held001/binding.json',
+             '--held-baseline', GUEST + '/held001/held-native.json',
+-            '--recording', '/run/evidence/probe/ownerteam-ordinary003/recording001.json', '--filter-context', GUEST + '/held001/filter-context.json',
++            '--recording', '/run/evidence/probe/ownerteam-ordinary007/recording001.json', '--filter-context', GUEST + '/held001/filter-context.json',
+             '--character', hex(args.character), '--session', args.session,
+             '--binary-sha', BINARY, '--output', GUEST + '/baseline001'], timeout=55)
+         (args.output / 'completed.json').write_text(json.dumps(dict(deploy=deploy,

@@ -1,0 +1,180 @@
+{
+  "case_id": "P04-REWARDS-envelope-001",
+  "experiment_id": "P04-rewards003",
+  "canonical_case_id": "presentation::ActivityScoreboardPlayer.Rewards",
+  "source_ids": [
+    "sym_d96a2df7c2b708580815f739"
+  ],
+  "dynamic_result": "verified-causal",
+  "root_review": {
+    "ledger": 160,
+    "review_id": "root-presentation-rewards003",
+    "evidence": "rewards-root-independent-review003.json"
+  },
+  "claim": "On the refreshed solo Activity Rewards page, the vector selects supplied already-owned item art: same two snapshots to present empty to same two removes and restores glove/rifle art.",
+  "source_only_alias": {
+    "case_id": "presentation::ActivityScoreboardPlayer.ClearRewards",
+    "source_ids": [
+      "sym_0ea6f98b0fef838bebc733ee"
+    ],
+    "status": "source_only_publication_policy",
+    "claim": "No independent native Boolean; nil Rewards plus true emits present-empty, nonnil Rewards wins."
+  },
+  "identity": {
+    "session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+    "connection": 1,
+    "account_key_hex": "400000000abad13f",
+    "character_key_hex": "2000000011f35ec8",
+    "Current": {
+      "Ordinal": 56,
+      "Hash": 782826392,
+      "Index": 56,
+      "Kind": 1,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "occurrence": 1,
+    "generation": 1
+  },
+  "guards": "Exact captured Session/Core/activity/Current/epoch/generation/occurrence; committed primary membership identity and connected/reserved bit; canonical Results/F17; exact already-owned receipt/projection/slots; only monotonic same-world clock allowed. Idle Before versus own in-flight After follows real projector ordering.",
+  "trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/decrypted_bap.jsonl",
+    "bytes": 1226909,
+    "sha256": "51691ff7f0bb845f2ef2ca3d08a3c131c700b7377eb77791ff6c5a3826b7300c"
+  },
+  "native": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/native-rewards.json",
+    "sha256": "f5f4402c3e366457c586f8ae097e01ed8f05dcd008e657d939d7b43895a1854d",
+    "schema": "808008d0",
+    "schema_start_bit": 2,
+    "frames": [
+      {
+        "case_id": "P04-REWARDS-003-A2-restore",
+        "frame": 1119,
+        "time_unix": 1793122744.631033,
+        "context": 140,
+        "epoch": 0,
+        "reset": 0,
+        "bits": 4300,
+        "consumed_bits": 4300,
+        "payload_left_aligned_sha256": "a2cd909101f3cd9b1dcda504d8c21c57e3385e515e07c14f7a6dbb5eca958d94",
+        "controlled_native_tree_sha256": "a4ddcf7c95f74554318e48f7596c31143326be51dbe812d61e301df91983f905",
+        "clock": {
+          "ticks": 2440,
+          "world_id_decimal": "4386729773980025762",
+          "world_id_hex": "3ce0cb7ccfb583a2"
+        },
+        "reward_count": 2
+      },
+      {
+        "case_id": "P04-REWARDS-003-B2-empty",
+        "frame": 1930,
+        "time_unix": 1793123041.1341138,
+        "context": 241,
+        "epoch": 0,
+        "reset": 0,
+        "bits": 1662,
+        "consumed_bits": 1662,
+        "payload_left_aligned_sha256": "22f4f06aa96781fbcd90b696a91de6d1718a04a7c8677f71bd14ed66c8c63ae3",
+        "controlled_native_tree_sha256": "a4ddcf7c95f74554318e48f7596c31143326be51dbe812d61e301df91983f905",
+        "clock": {
+          "ticks": 5405,
+          "world_id_decimal": "4386729773980025762",
+          "world_id_hex": "3ce0cb7ccfb583a2"
+        },
+        "reward_count": 0
+      },
+      {
+        "case_id": "P04-REWARDS-003-A3-restore",
+        "frame": 1981,
+        "time_unix": 1793123057.127101,
+        "context": 249,
+        "epoch": 0,
+        "reset": 0,
+        "bits": 4300,
+        "consumed_bits": 4300,
+        "payload_left_aligned_sha256": "f0854044895a02d81eb236f5e68170448f29f84f4d1eb78918b5e08dbc1e1262",
+        "controlled_native_tree_sha256": "a4ddcf7c95f74554318e48f7596c31143326be51dbe812d61e301df91983f905",
+        "clock": {
+          "ticks": 5565,
+          "world_id_decimal": "4386729773980025762",
+          "world_id_hex": "3ce0cb7ccfb583a2"
+        },
+        "reward_count": 2
+      }
+    ],
+    "same_restored_reward_tree": true,
+    "other_native_fields_equal_after_removing_only_Rewards_and_ClockTicks": true,
+    "lifetime_source": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/native-lifetimes.json",
+    "lifetime_sha256": "c1c14e16a5988ef3aa8cd7d2ed2ae7307d146617886af038bdff38357d0e3fbc",
+    "playing_frames": [
+      1931,
+      1982
+    ],
+    "results_frames": [
+      1945,
+      1995
+    ],
+    "corresponding_lifetime_payloads_identical": true
+  },
+  "item_snapshots": [
+    {
+      "key_hex": "6316d81551565b54",
+      "kind": 32975,
+      "quantity": 1,
+      "selected_slot": 56
+    },
+    {
+      "key_hex": "671dea8394b0abbe",
+      "kind": 34791,
+      "quantity": 1,
+      "selected_slot": 105
+    }
+  ],
+  "images": [
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/settled-originals/P04-REWARDS-003-A2-settled-001.png",
+      "sha256": "e1232887701408aa6a32834899c5e4fbc52000c27de3e58afc225e8c447114f9",
+      "capture": {
+        "start": 1793122940.0375655,
+        "finish": 1793122941.6814313,
+        "sha256": "e1232887701408aa6a32834899c5e4fbc52000c27de3e58afc225e8c447114f9"
+      }
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/settled-originals/P04-REWARDS-003-B2-Results.png",
+      "sha256": "4b93ab9d58ff1fd4ab239280e1a27696048306a561d2a0b11f5f0ec95665eaa4",
+      "capture": {
+        "kind": "capture",
+        "time_unix": 1793123057.0921202,
+        "label": "B2-Results",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P04-REWARDS-003-B2-Results.png",
+        "sha256": "4b93ab9d58ff1fd4ab239280e1a27696048306a561d2a0b11f5f0ec95665eaa4",
+        "capture_started_unix": 1793123055.3881042,
+        "capture_finished_unix": 1793123057.0920928,
+        "file_mtime_unix": 1793123056.980092
+      }
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/settled-originals/P04-REWARDS-003-A3-settled-001.png",
+      "sha256": "922cfa3d6f538986d6fa6a5a74195f6e5b81c368028dd882d2419f84c0baaa3b",
+      "capture": {
+        "start": 1793123160.9846294,
+        "finish": 1793123162.5341165,
+        "sha256": "922cfa3d6f538986d6fa6a5a74195f6e5b81c368028dd882d2419f84c0baaa3b"
+      }
+    }
+  ],
+  "method": "Same Playing-to-Results re-entry and ordinary R1/L1 Activity Rewards selection for compared phases; B2 has6s post-page settlement. Not a hot-update claim.",
+  "empty_view_limit": "Actual B2 shows no item art but faint overlapping cube placeholders and dim footer. No later B2 frame; no fully blank, loading-state or instantaneous behavior claim.",
+  "other_limits": [
+    "No earned completion, new grant, random reward policy, quantity variation, different item kind or multiplayer claim.",
+    "Earlier immediate frames contain transition artifacts and are preserved remotely, not used as clean evidence.",
+    "Initial historical quest reconciliation occurred before the measured baseline; original archive/extracted copy preserved.",
+    "Attempts001/002 were refused before delivered nonempty vector; no negative field claim."
+  ],
+  "ledger_audit": "P04-ledger-full-measurement-audit003.json",
+  "ledger14tables_all_values_unchanged": true,
+  "cleanup": "P04-rewards003-closure.json",
+  "closed_runtime": true
+}

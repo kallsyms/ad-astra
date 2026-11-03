@@ -1,0 +1,47 @@
+{
+  "id": "environment-consumer-source-batch006",
+  "entries": [
+    {
+      "source_id": "sym_bd18c2ff59bb18fbadf974d7",
+      "case_id": "environment::ENV.FIELD.GlobalActivityState.BubbleCount",
+      "owner_row": 4,
+      "classification": "supporting-resource-validation",
+      "runtime_status": "not-run",
+      "evidence": {
+        "path": "infrastructure/environment-consumer-batch006/bubble-count-validation006.json",
+        "sha256": "7a53f31584c4b114fb5e277c8f600768decad39d18235cb743b0e401b5c40db5"
+      },
+      "scope": "Conditional concrete received-count/resource-count equality and error/reset sink. Name retained; no invalid-count visual trial."
+    },
+    {
+      "source_id": "sym_da055a855468b73d1282b1b1",
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Enum",
+      "owner_row": 31,
+      "classification": "lane",
+      "runtime_status": "not-run",
+      "evidence": {
+        "path": "infrastructure/environment-consumer-batch006/enum-native-join006.json",
+        "sha256": "b3e6043c4f4b965cb12ad1c7a5fd66ad4579a70d54e1ca5ee91c784962bf80ff"
+      },
+      "scope": "Exact specialized signed2-bit tagged payload/Tier getter; correct static descriptor root; unknown per-key visible meanings held."
+    }
+  ],
+  "already_accepted_carriers_not_resubmitted": [
+    760,
+    761,
+    858,
+    859,
+    864,
+    1524,
+    1526,
+    1527,
+    1533
+  ],
+  "remaining_live_or_missing_edges": {
+    "path": "infrastructure/environment-consumer-batch006/remaining-sensitive-plan006.json",
+    "sha256": "bdd1e4981e93c07e7d09d3dc578c0aedfcbe9d0ef0c785ae61ccb61f23a8c1af"
+  },
+  "no_blanket_container_or_child_promotion": true,
+  "new_experiments": 0,
+  "source_or_inventory_edits": false
+}

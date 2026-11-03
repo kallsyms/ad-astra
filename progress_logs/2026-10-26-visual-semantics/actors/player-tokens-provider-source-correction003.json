@@ -1,0 +1,87 @@
+{
+  "id": "actors::source.player_token_provider_class003",
+  "source_id": "sym_88a9574c3c6b125f80588d1a",
+  "status": "Bounded native receiver-class correction; no token visual result yet.",
+  "corrected_claim": "Native00158110 receives a native player row, not the physics/transform row. Resolve the owned guardian through mapping01a1d714, then player pool01a1d728/stride01a1d72c=1b0. Require exact full CharacterKey at+18 and unit guardian at+54 before reading the source handle at+50.",
+  "source_evidence": [
+    "Qualified pristine/boot windows002 retain exact00158110 and Hash0028696c bytes. Hash handler iterates native manager01a1d720; it passes its player row to00158110 and forwards the row+54 unit to set construction.",
+    "Existing tools/rpcs3_carry_observe.py::read_attachment_parent independently binds the same20-slot mapping,1b0 player stride and CharacterKey+18 to full guardian handles."
+  ],
+  "observed_join": {
+    "process": [
+      95,
+      467183709
+    ],
+    "guardian": "1ffb8008",
+    "player_index": 0,
+    "character_key": "200000000ef35ec8",
+    "player_source_handle": "45fa2056",
+    "catalog_f12_handle": "45fa2056",
+    "source_header": [
+      "80cd0d12",
+      "0000027c",
+      "8080295e"
+    ],
+    "interface": "80802236",
+    "full_resource_handle_offset": "1c",
+    "provider_handle_offset": "13c",
+    "provider_handle": "45fa2056",
+    "provider_offset_word": "140",
+    "provider_offset": "180",
+    "provider_pointer": "exact loaded F12 resource+180",
+    "count": "provider+c equals actual one-token authority",
+    "tokens": [
+      "1c450a3d"
+    ]
+  },
+  "wrong_receiver_diagnostics": [
+    "Transform row+50 was real asset80aad746. Positive component resolution refused; signed native resolution correctly found that asset, but it was still the WRONG receiver for00158110. Its unrelated+13c/+140 values were never accepted as the token provider.",
+    "The correct F12 runtime resource has its full handle at+1c; generic component +14 generation/owner assumptions also do not apply. The read-only adapter now checks the exact F12 class, catalog namespace, player identity and full readbacks instead.",
+    "Legacy resolve_schema_token imported a different-build manager global0175c1f0 and refused before resolution. Only the independently source-qualified signed-bank arithmetic and current01896d50 manager were used in the bounded diagnostic reads."
+  ],
+  "preserved_original": "player-tokens-native-source-review001.json remains unchanged as the initial source hypothesis; this receipt corrects its entity-row wording.",
+  "metadata_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/player-tokens001",
+  "metadata_files": [
+    "token-reader-refusal001.json",
+    "signed-descriptor-refusal002.json",
+    "signed-slot-metadata003.json",
+    "identifier-asset-metadata004.json",
+    "provider-native-metadata005.json",
+    "native-entity-table-metadata006.json",
+    "owned-player-row-metadata007.json",
+    "qualified-tokens.json",
+    "attempt001-closure.json"
+  ],
+  "limits": [
+    "First qualification lifetime ended by native idle before any token authority publication. Expired capture is a setup refusal.",
+    "Corrected reader and full batch pass offline checks; fresh lifetime and unchanged-token control remain mandatory.",
+    "No serving publisher change, broad asset resolver, memory write or pool-bound widening was introduced."
+  ],
+  "files": [
+    {
+      "path": "read_lair_player_tokens.py",
+      "bytes": 9279,
+      "sha256": "a7c86f8e1d37a26b6f7b3ab6c0833c246c9a91ca7e1413178389b2bc0bb4cc30"
+    },
+    {
+      "path": "player-tokens-reader-offline-preflight002.json",
+      "bytes": 1652,
+      "sha256": "2373a7097c0cfc036773ebaf5b70f22a34a57e89bc67502921f1eba65ff94df7"
+    },
+    {
+      "path": "run_lair_player_tokens002.py",
+      "bytes": 9186,
+      "sha256": "20cfab6e597d90f7d073fd04398aba9279b6b00045a1ff7239c2d3672131faa3"
+    },
+    {
+      "path": "player-tokens-batch-offline-preflight004.json",
+      "bytes": 1109,
+      "sha256": "0310d3aa0d78b5bc925e61828e6d14320d30d1c3b61213445b59e80e42052e2a"
+    },
+    {
+      "path": "player-tokens-getter-disassembly003.txt",
+      "bytes": 1576,
+      "sha256": "4fce78658e60ffcb3ffd27a455620c4a32000c6cc6ce49dc585729ba92cacae9"
+    }
+  ]
+}

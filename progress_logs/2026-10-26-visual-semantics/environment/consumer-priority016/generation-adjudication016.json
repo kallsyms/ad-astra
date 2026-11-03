@@ -1,0 +1,121 @@
+{
+  "status": "source-role-proposal-for-root-review-no-inventory-promotion",
+  "case_id": "environment::ENV.FIELD.PerformanceCommand.Generation",
+  "source_id": "sym_8bc5e4da72f0fe6010cad370",
+  "current_source": "v2/internal/bap/sensor_commands.go:48",
+  "proposed_classification": "supporting-command-sequencing",
+  "proposed_claim": "Signed command sequence compared with the bound AI acknowledged sequence; only a newer sequence emits Task input83 and enters the task/status acknowledgement path. It is not a separate authored visual parameter.",
+  "exact_native": {
+    "dispatch_gate": "0021e610 loads command+8;0021e614 loads AI+978; signed cmpw at0021e618 followed by bge0021e61c skips Task input83 if acknowledged>=command. Input83 creation0021e624..660 passes Task hash from command+0.",
+    "arguments_boundary": "0021e664..6cc iterates Arguments into input84 outside the generation branch. Generation is not a universal gate on all F40 arguments.",
+    "ack_gate": "0021e844..850 performs the same signed comparison; acknowledged>=command skips task lookup/predicate and acknowledgement handling.",
+    "ack_conditions": "0021e9a8 calls0022fc48(category/task lookup). False jumps directly to0021e9dc. Successful lookup calls0095e320 with command State at0021e9d0; false returns without ack, true falls through.0021e9dc loads command+8 and0021e9e4 writes AI+978.",
+    "limits": [
+      "Ack does not prove task resolution or completion: failed lookup acknowledges too.",
+      "A pending false State predicate leaves ack behind; this source does not promise exactly-once task emission while a command remains pending.",
+      "Signed comparison is established; wraparound policy, all sequence values and every provider are not qualified."
+    ]
+  },
+  "source_validation": {
+    "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "spans": [
+      {
+        "role": "Task_and_Arguments_emission",
+        "start": "0021e610",
+        "bytes": 188,
+        "sha256": "0414955dfddeb39d3b73d46241b8cff772b29031841a6f2aca3d41e96e39326d",
+        "receipt": "performance-receiver054/native-source054.json",
+        "original_matches_retained_boot_equal_span": true
+      },
+      {
+        "role": "generation_acknowledgement",
+        "start": "0021e9a8",
+        "bytes": 112,
+        "sha256": "ad7bf6844a936c24ee4919457c9b90c004f84a7c884ce953983b5697221a6ec2",
+        "receipt": "performance-receiver054/native-source054.json",
+        "original_matches_retained_boot_equal_span": true
+      },
+      {
+        "role": "AI_generation_compare",
+        "start": "0021e844",
+        "bytes": 20,
+        "sha256": "2853aef8a9ba5d15078418c2d2ca5ee7b7f245ee4b72453801699f3539d9979d",
+        "receipt": "performance-fixture057/reader-source057.json",
+        "original_matches_retained_boot_equal_span": true
+      }
+    ]
+  },
+  "actual014_role": {
+    "request": "One whole Taskd5b8056c/State9a5f60c9/Generation2 command, Arguments[].",
+    "samples": [
+      {
+        "unix_milli": 1793532827648,
+        "command_generation": 1,
+        "acknowledged_generation": 0,
+        "selected_task_active": false,
+        "status_hashes": [],
+        "state_predicate": false
+      },
+      {
+        "unix_milli": 1793532828161,
+        "command_generation": 1,
+        "acknowledged_generation": 0,
+        "selected_task_active": false,
+        "status_hashes": [],
+        "state_predicate": false
+      },
+      {
+        "unix_milli": 1793532828646,
+        "command_generation": 1,
+        "acknowledged_generation": 0,
+        "selected_task_active": false,
+        "status_hashes": [],
+        "state_predicate": false
+      },
+      {
+        "unix_milli": 1793532829122,
+        "command_generation": 1,
+        "acknowledged_generation": 0,
+        "selected_task_active": false,
+        "status_hashes": [],
+        "state_predicate": false
+      },
+      {
+        "unix_milli": 1793532829612,
+        "command_generation": 1,
+        "acknowledged_generation": 0,
+        "selected_task_active": false,
+        "status_hashes": [],
+        "state_predicate": false
+      },
+      {
+        "unix_milli": 1793532830083,
+        "command_generation": 2,
+        "acknowledged_generation": 0,
+        "selected_task_active": true,
+        "status_hashes": [],
+        "state_predicate": false
+      },
+      {
+        "unix_milli": 1793532830597,
+        "command_generation": 2,
+        "acknowledged_generation": 0,
+        "selected_task_active": true,
+        "status_hashes": [],
+        "state_predicate": false
+      }
+    ],
+    "interpretation": "Gen2 was received and the selected task became active while ack stayed0. Root370/371 accepted Task and whole Command visible escape. This is consistent sequencing context; it does not isolate the generation comparison, acknowledge Gen2, or give Generation an independent visual grade.",
+    "retained_evidence": [
+      "performance-fixture057/actual014/wire-original014.json",
+      "performance-fixture057/actual014/after-native.jsonl",
+      "performance-fixture057/actual014/task-proposal014.json"
+    ],
+    "historical_pending_trial": "runtime.PerformanceCommand.Generation.tower_cryptarch_1_2 remains inconclusive and untouched."
+  },
+  "recommended_action": "Replace the generic animation/lighting claim with this finite source contract and classify as supporting-command-sequencing, if root accepts. Preserve not-run/unisolated runtime evidence; no new Generation visual trial or inherited Task/Command grade. No alias/startup/State sibling promotion.",
+  "new_experiments": 0,
+  "new_cases": 0,
+  "inventory_changes": false,
+  "runtime_or_control": false
+}

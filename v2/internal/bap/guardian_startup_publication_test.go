@@ -75,9 +75,9 @@ func TestGuardianObservedMoviesSurviveReplacement(t *testing.T) {
 			if lateSuccess && err != nil || !lateSuccess && !errors.Is(err, io.ErrClosedPipe) {
 				t.Fatal("movie write result", err)
 			}
-			event, wantPhase := uint16(IncidentCinematicRetired), CinematicRetired
+			event, wantPhase := uint16(IncidentCinematicRetired), cinematicClearRevision
 			if scenario.ended {
-				event, wantPhase = IncidentCinematicEnded, CinematicStopping
+				event, wantPhase = IncidentCinematicEnded, cinematicStopRevision
 			}
 			for i, event := range []uint16{IncidentCinematicStarted, event} {
 				request := cinematicRequest(t, req, event, uint32(i+1), old.selectedCore.Join.Identity.CharacterKey, first)
@@ -91,11 +91,11 @@ func TestGuardianObservedMoviesSurviveReplacement(t *testing.T) {
 			old.closed.Store(true)
 			replacement, nextReq := admitGeneratedMissionForTest(t, main, "replacement", guardianActivity)
 			core := replacement.selectedCore
-			wantBaseline := prior.Phase
+			wantBaseline := prior.Revision
 			if lateSuccess {
-				wantBaseline = CinematicPlaying
+				wantBaseline = cinematicStartRevision
 			}
-			if core.MissionAuthority[first].(CinematicSensorState).Phase != wantBaseline || core.guardianObservedState(first).(CinematicSensorState).Phase != wantPhase {
+			if core.MissionAuthority[first].(CinematicSensorState).Revision != wantBaseline || core.guardianObservedState(first).(CinematicSensorState).Revision != wantPhase {
 				t.Fatal("replacement rewound a successful movie or lost later retirement")
 			}
 			if len(core.Guardian.Started) != 0 || len(core.Guardian.LastIncident) != 0 {
@@ -116,7 +116,7 @@ func TestGuardianObservedMoviesSurviveReplacement(t *testing.T) {
 			if err := waitStartupDelivery(t, ctx, done); !errors.Is(err, io.ErrClosedPipe) {
 				t.Fatal(err)
 			}
-			if core.StoryRecovery.receipt.written.Load() || core.guardianObservedState(first).(CinematicSensorState).Phase != wantPhase {
+			if core.StoryRecovery.receipt.written.Load() || core.guardianObservedState(first).(CinematicSensorState).Revision != wantPhase {
 				t.Fatal("failed reset consumed cinematic intent")
 			}
 			conn.fail = false
@@ -149,8 +149,8 @@ func TestGuardianObservedMoviesSurviveReplacement(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
-						firstTransition = firstTransition || record.Key == first && state.Phase == wantPhase
-						secondPlaying = secondPlaying || record.Key == second && state.Phase == CinematicPlaying
+						firstTransition = firstTransition || record.Key == first && state.Revision == wantPhase
+						secondPlaying = secondPlaying || record.Key == second && state.Revision == cinematicStartRevision
 						if record.Key == first && scenario.ended && state.Unknown00 != activation {
 							t.Fatal("replacement lost the partially written activation sample", state.Unknown00, activation)
 						}
@@ -179,7 +179,7 @@ func TestGuardianObservedMoviesSurviveReplacement(t *testing.T) {
 							if err != nil {
 								t.Fatal(err)
 							}
-							secondPlaying = state.Phase == CinematicPlaying
+							secondPlaying = state.Revision == cinematicStartRevision
 						}
 					}
 				}
@@ -193,7 +193,7 @@ func TestGuardianObservedMoviesSurviveReplacement(t *testing.T) {
 			if err := waitStartupDelivery(t, ctx, done); err != nil {
 				t.Fatal(err)
 			}
-			if len(core.Guardian.observed) != 0 || core.MissionPublishing || core.MissionAuthority[first].(CinematicSensorState).Phase != wantPhase {
+			if len(core.Guardian.observed) != 0 || core.MissionPublishing || core.MissionAuthority[first].(CinematicSensorState).Revision != wantPhase {
 				t.Fatal("replacement did not commit latest cinematic state")
 			}
 		})
@@ -345,7 +345,7 @@ func TestGuardianIntroRetirementWaitsForMovieWrite(t *testing.T) {
 	first, second := core.Guardian.MovieKeys[0], core.Guardian.MovieKeys[1]
 	incident(IncidentCinematicStarted, 10, first)
 	incident(IncidentCinematicRetired, 11, first)
-	if len(written) != 0 || core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicPlaying || core.guardianObservedState(first).(CinematicSensorState).Phase != CinematicRetired {
+	if len(written) != 0 || core.MissionAuthority[first].(CinematicSensorState).Revision != cinematicStartRevision || core.guardianObservedState(first).(CinematicSensorState).Revision != cinematicClearRevision {
 		t.Fatal("one-shot retirement escaped pending write or overwrote its retained stage")
 	}
 	release.Do(func() { close(conn.release) })
@@ -354,7 +354,7 @@ func TestGuardianIntroRetirementWaitsForMovieWrite(t *testing.T) {
 	if err := waitStartupDelivery(t, bounded, done); err != nil {
 		t.Fatal(err)
 	}
-	var firstStates, secondStates []CinematicPhase
+	var firstStates, secondStates []CinematicRevision
 	retirementBatch, successorBatch, batchIndex := -1, -1, 0
 	for len(written) != 0 {
 		batchIndex++
@@ -370,14 +370,14 @@ func TestGuardianIntroRetirementWaitsForMovieWrite(t *testing.T) {
 				r := newBubbleReader(record.Data)
 				r.u(2)
 				r.u(32)
-				phase := CinematicPhase(r.u(32))
+				phase := CinematicRevision(r.u(32))
 				if record.Key == first {
 					firstStates = append(firstStates, phase)
-					if phase == CinematicRetired {
+					if phase == cinematicClearRevision {
 						retirementBatch = batchIndex
 					}
 				} else {
-					if phase == CinematicPlaying {
+					if phase == cinematicStartRevision {
 						successorBatch = batchIndex
 					}
 					secondStates = append(secondStates, phase)
@@ -388,7 +388,7 @@ func TestGuardianIntroRetirementWaitsForMovieWrite(t *testing.T) {
 	if retirementBatch < 0 || successorBatch <= retirementBatch {
 		t.Fatal("successor activation shared or preceded retirement batch")
 	}
-	if !reflect.DeepEqual(firstStates, []CinematicPhase{CinematicPlaying, CinematicRetired}) || !reflect.DeepEqual(secondStates, []CinematicPhase{CinematicPlaying}) || len(core.Guardian.observed) != 0 {
+	if !reflect.DeepEqual(firstStates, []CinematicRevision{cinematicStartRevision, cinematicClearRevision}) || !reflect.DeepEqual(secondStates, []CinematicRevision{cinematicStartRevision}) || len(core.Guardian.observed) != 0 {
 		t.Fatal("late receipt discarded newer retirement/second movie", firstStates, secondStates)
 	}
 	incident(IncidentCinematicStarted, 1, second)
@@ -410,7 +410,7 @@ func TestGuardianIntroRetirementWaitsForMovieWrite(t *testing.T) {
 					r := newBubbleReader(record.Data)
 					r.u(2)
 					r.u(32)
-					retired = CinematicPhase(r.u(32)) == CinematicRetired
+					retired = CinematicRevision(r.u(32)) == cinematicClearRevision
 				}
 			}
 		}
@@ -494,7 +494,7 @@ func TestGuardianSuccessorWaitsForRetirementReceipt(t *testing.T) {
 			s.mu.Lock()
 			next := core.guardianObservedState(second).(CinematicSensorState)
 			s.mu.Unlock()
-			if next.Phase != CinematicIdle || len(written) != 0 {
+			if next.Revision != cinematicInitialRevision || len(written) != 0 {
 				t.Fatal("unreceived retirement activated successor")
 			}
 			if late {
@@ -531,8 +531,8 @@ func TestGuardianSuccessorWaitsForRetirementReceipt(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
-						if index == 0 && (record.Key != first || state.Phase != CinematicRetired) || index == 1 && (record.Key != second || state.Phase != CinematicPlaying) {
-							t.Fatal("retirement/successor order changed", index, record.Key, state.Phase)
+						if index == 0 && (record.Key != first || state.Revision != cinematicClearRevision) || index == 1 && (record.Key != second || state.Revision != cinematicStartRevision) {
+							t.Fatal("retirement/successor order changed", index, record.Key, state.Revision)
 						}
 						found = true
 					}

@@ -1,0 +1,46 @@
+{
+  "id": "incident-carrier-owner-integration001",
+  "created_utc": "2026-10-31T19:09:25.117480+00:00",
+  "approval": "Root approved exactly five source-only supporting identity-carrier roles; no visual result acceptance.",
+  "evidence": "actors/incident-header-retained-source-join001-proposal.json",
+  "changed_owner_rows": [
+    {
+      "pointer": "actors/inventory.json#/fields/176",
+      "source_id": "sym_ee3b63b6e501a9da3939c50f",
+      "case_id": "actors::go.bap.CombatIncidentContext.Header"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/219",
+      "source_id": "sym_182d73b3a0e4fe6707cf030b",
+      "case_id": "actors::go.bap.CombatIncident.Context"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/223",
+      "source_id": "sym_528b81afb46e203ca5c66d17",
+      "case_id": "actors::go.bap.InteractionIncident.Header"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/224",
+      "source_id": "sym_ed520e95091ec0d0b418aabe",
+      "case_id": "actors::go.bap.InteractionIncident.Player"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/234",
+      "source_id": "sym_6fe38e55e44471e97687258f",
+      "case_id": "actors::go.bap.SensorIncidentHeader.Subject"
+    }
+  ],
+  "owner_before_sha256": "cdeada4bd71c2d48475d680d40cfa0af5df3f7055e3270382dbb565db2479f80",
+  "owner_after_sha256": "e96b2b7e642ae44c717e57baef2f85fc9ac1b12524dba66c8d312730199760f3",
+  "source_adjudication_proposal": "infrastructure/incident-carrier-source-only-adjudication-proposal001.jsonl",
+  "source_adjudication_sha256": "e2fd7271c3faec6f530a504bb6d65bd6c1df422f2699aa572d2650a941162e60",
+  "validation": {
+    "deep_comparison": "Exactly five targeted field rows changed; all other rows and parent values unchanged.",
+    "visual_dynamic_results": "All prior native visual status and result values unchanged.",
+    "runtime_cases": "Untouched.",
+    "source_locations": "Exact master declaration file/line/column/end_line copied for each ID.",
+    "root_files": "No root adjudication or result ledger edited.",
+    "builders": "Not run; source-only owner metadata for root integration."
+  },
+  "preserved_boundary": "The paired Ghost simulator/reporter Subject differs from initiating Player; generic ownership refuses the mixed case. Full event/action, target policy and scene authorization remain separate."
+}

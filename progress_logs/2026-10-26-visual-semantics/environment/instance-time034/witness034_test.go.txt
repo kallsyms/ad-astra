@@ -1,0 +1,82 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func TestVisualInstanceTimeProducer034(t *testing.T) {
+	definition, err := activityGlobalDefinition(towerActivity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	connection := &storyPartialWriteConn{}
+	session := &Session{role: "activity", conn: connection, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	var reference GlobalActivityState
+	var original []byte
+	var rows []map[string]any
+	for i, seconds := range []int64{1793114254, 1793116054, 1793114254} {
+		input := ActivityGlobalInputs{Role: SelectedAccountPrimaryStream,
+			InstanceTime: time.Unix(seconds, 999999999).In(time.FixedZone("fixture-offset", 900))}
+		state, err := definition.State(input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state.WorldServerTime != uint64(seconds) {
+			t.Fatal("InstanceTime was not converted to Unix seconds")
+		}
+		normalized := state
+		normalized.WorldServerTime = 0
+		if i == 0 {
+			reference = normalized
+		} else if !reflect.DeepEqual(normalized, reference) {
+			t.Fatal("another global state member changed with InstanceTime")
+		}
+		body, err := state.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			original = body
+		} else if i == 2 && !reflect.DeepEqual(body, original) {
+			t.Fatal("A2 did not restore exact original S01 body")
+		}
+		row := session.towerBubble.generatedResponse([8]byte{7: 9}, SAGlobalActivityState, body)
+		messages := selectedAccountResponseBatch([]SelectedAccountResponse{row})
+		if err := session.writeMessages(messages); err != nil {
+			t.Fatal(err)
+		}
+		actual := feedbackBatchRows(t, outboundBatch{messages: messages})
+		if len(actual) != 1 || actual[0].RowKind != SAGlobalActivityState || !reflect.DeepEqual(actual[0].Body, body) {
+			t.Fatal("actual writer altered the S01 producer body")
+		}
+		rows = append(rows, map[string]any{"leg": i, "input_Unix": seconds,
+			"input_nanoseconds": input.InstanceTime.Nanosecond(), "input_timezone_offset_seconds": 900,
+			"WorldServerTime": state.WorldServerTime, "payload_hex": hex.EncodeToString(actual[0].Marshal()),
+			"context": actual[0].Context, "all_other_global_members_equal": true})
+	}
+	if _, err := definition.State(ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(-1, 0)}); err == nil {
+		t.Fatal("negative Unix input was accepted")
+	}
+	path := os.Getenv("D1_VISUAL_INSTANCE034_OUTPUT")
+	if path == "" {
+		t.Fatal("instance time output path required")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.MarshalIndent(map[string]any{"scope": "real State producer/Marshal/writeMessages with fixed input time; no client", "rows": rows, "negative_input_refused": true, "complete_transport_writes": connection.writes}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(encoded, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("recorded actual InstanceTime-to-S01 A/B/A2 producer bytes at %s", path)
+}

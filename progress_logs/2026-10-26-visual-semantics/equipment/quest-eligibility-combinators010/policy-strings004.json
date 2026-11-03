@@ -1,0 +1,212 @@
+{
+  "status": "source_only_existing_policy_string_group_proposed",
+  "cases": [
+    {
+      "case_id": "equipment::eqenum_b1ecdb6b27a169af720a",
+      "supplement_id": "eqenum_b1ecdb6b27a169af720a",
+      "owner_pointer": "equipment/inventory.json#/supplement/140",
+      "dimension": "QuestReacquirePolicy",
+      "name": "Never",
+      "value": "never",
+      "classification": "supporting-server-policy",
+      "contract": "Authored acquisition policy never: a retained acquisition receipt blocks another acquisition; current acquireQuestTx replays the exact matching original policy/version receipt idempotently. Completed or currently owned quest checks precede this. All73 current acquisitions use never."
+    },
+    {
+      "case_id": "equipment::eqenum_21a26b80db1455866595",
+      "supplement_id": "eqenum_21a26b80db1455866595",
+      "owner_pointer": "equipment/inventory.json#/supplement/141",
+      "dimension": "QuestReacquirePolicy",
+      "name": "Abandoned",
+      "value": "abandoned",
+      "classification": "supporting-server-policy",
+      "contract": "Authored acquisition policy abandoned: supported code requires no completed/active quest, a nonempty native request identity, and an existing acquisition receipt from a different initial PolicyID before rechecking eligibility. Current catalog contains0 such policies; no actual abandoned-quest UI/reacquisition is claimed."
+    },
+    {
+      "case_id": "equipment::eqenum_2c462868a6a24e95b6b2",
+      "supplement_id": "eqenum_2c462868a6a24e95b6b2",
+      "owner_pointer": "equipment/inventory.json#/supplement/142",
+      "dimension": "QuestNativeFlag.Scope",
+      "name": "character_history",
+      "value": "character_history",
+      "classification": "supporting-server-policy",
+      "contract": "QuestNativeFlag.Scope routes validated runtime/source-slot identity to stored character history, including established explicit legacy override precedence. This literal is server policy routing, not a transmitted enum or a universal history flag meaning."
+    },
+    {
+      "case_id": "equipment::eqenum_4284d5919991c7926017",
+      "supplement_id": "eqenum_4284d5919991c7926017",
+      "owner_pointer": "equipment/inventory.json#/supplement/143",
+      "dimension": "QuestNativeFlag.Scope",
+      "name": "account_history",
+      "value": "account_history",
+      "classification": "supporting-server-policy",
+      "contract": "QuestNativeFlag.Scope routes to account-scoped account_history via historyState, with explicit all-unset baseline when absent. Runtime/source-slot identity and capacity are validated. Does not promote AccountInvestmentState.History or an on-screen history gate."
+    },
+    {
+      "case_id": "equipment::eqenum_cf2c916ad463bd80840b",
+      "supplement_id": "eqenum_cf2c916ad463bd80840b",
+      "owner_pointer": "equipment/inventory.json#/supplement/144",
+      "dimension": "QuestNativeFlag.Scope",
+      "name": "account_offer",
+      "value": "account_offer",
+      "classification": "supporting-server-policy",
+      "contract": "QuestNativeFlag.Scope routes to account-scoped account_offers via offersState. Missing complete baseline remains unknown; no implicit all-zero entitlement authority. Runtime/source-slot identity and capacity are validated, independently of other namespaces."
+    },
+    {
+      "case_id": "equipment::eqenum_40525301330509128247",
+      "supplement_id": "eqenum_40525301330509128247",
+      "owner_pointer": "equipment/inventory.json#/supplement/145",
+      "dimension": "QuestNativeValue.Comparison",
+      "name": "empty_equal_alias",
+      "value": "",
+      "classification": "supporting-server-policy",
+      "contract": "Only when evaluating a prerequisite, compareQuestScalar treats empty Comparison as equality. No current authored prerequisite omits comparison. Scalar assignment effects separately require Comparison empty and assign Value; the933 current omitted stage/transition/acquisition effects are not equality predicates."
+    },
+    {
+      "case_id": "equipment::eqenum_562757d69744b5d0c07f",
+      "supplement_id": "eqenum_562757d69744b5d0c07f",
+      "owner_pointer": "equipment/inventory.json#/supplement/146",
+      "dimension": "QuestNativeValue.Comparison",
+      "name": "equal",
+      "value": "equal",
+      "classification": "supporting-server-policy",
+      "contract": "Server prerequisite comparator performs signed int32 actual==expected. Current authored prerequisites contain87 explicit equal operations; no independent native threshold or UI effect is claimed."
+    },
+    {
+      "case_id": "equipment::eqenum_0b2d354bebf97da7199d",
+      "supplement_id": "eqenum_0b2d354bebf97da7199d",
+      "owner_pointer": "equipment/inventory.json#/supplement/147",
+      "dimension": "QuestNativeValue.Comparison",
+      "name": "not-equal",
+      "value": "not-equal",
+      "classification": "supporting-server-policy",
+      "contract": "Server prerequisite comparator performs signed int32 actual!=expected. Supported code/validator; no current authored prerequisite uses this spelling."
+    },
+    {
+      "case_id": "equipment::eqenum_82fd3a0f63c9108f780f",
+      "supplement_id": "eqenum_82fd3a0f63c9108f780f",
+      "owner_pointer": "equipment/inventory.json#/supplement/148",
+      "dimension": "QuestNativeValue.Comparison",
+      "name": "less",
+      "value": "less",
+      "classification": "supporting-server-policy",
+      "contract": "Server prerequisite comparator performs signed int32 actual<expected. Current authored prerequisites contain1 explicit less operation; no independent native scalar boundary observation is claimed."
+    },
+    {
+      "case_id": "equipment::eqenum_878ca4cc92f3eee22cc8",
+      "supplement_id": "eqenum_878ca4cc92f3eee22cc8",
+      "owner_pointer": "equipment/inventory.json#/supplement/149",
+      "dimension": "QuestNativeValue.Comparison",
+      "name": "less-or-equal",
+      "value": "less-or-equal",
+      "classification": "supporting-server-policy",
+      "contract": "Server prerequisite comparator performs signed int32 actual<=expected. Supported code/validator; no current authored prerequisite uses this spelling."
+    },
+    {
+      "case_id": "equipment::eqenum_1e47f1def48b050023ab",
+      "supplement_id": "eqenum_1e47f1def48b050023ab",
+      "owner_pointer": "equipment/inventory.json#/supplement/150",
+      "dimension": "QuestNativeValue.Comparison",
+      "name": "greater",
+      "value": "greater",
+      "classification": "supporting-server-policy",
+      "contract": "Server prerequisite comparator performs signed int32 actual>expected. Supported code/validator; no current authored prerequisite uses this spelling."
+    },
+    {
+      "case_id": "equipment::eqenum_886b8d3fbad0ad700a9a",
+      "supplement_id": "eqenum_886b8d3fbad0ad700a9a",
+      "owner_pointer": "equipment/inventory.json#/supplement/151",
+      "dimension": "QuestNativeValue.Comparison",
+      "name": "greater-or-equal",
+      "value": "greater-or-equal",
+      "classification": "supporting-server-policy",
+      "contract": "Server prerequisite comparator performs signed int32 actual>=expected. Supported code/validator; no current authored prerequisite uses this spelling."
+    }
+  ],
+  "counts": {
+    "reacquire": {
+      "never": 73
+    },
+    "native_flag_scopes": {
+      "character_history": 585,
+      "account_offer": 5,
+      "account_history": 1
+    },
+    "prerequisite_comparisons": {
+      "equal": 87,
+      "less": 1
+    },
+    "plural_assignment_effects": {
+      "<omitted>": 503
+    },
+    "stage_assignment_effects": {
+      "<omitted>": 430
+    }
+  },
+  "consumer_boundaries": [
+    "The manual strings configure server acquisition/eligibility/assignment behavior; they are not serialized native enum choices.",
+    "Catalog initializer validates reacquire choices, scope/source identity and comparison spelling; unknown spellings reject.",
+    "Required baseline knownness is preserved. character_history/account_history/account_offer remain distinct even when numeric slot/runtime IDs match.",
+    "Comparator operands are semantic signed32. Wire sign bias is separate from the server comparison operator.",
+    "A missing Comparison in write-effect context is required for assignment, while missing Comparison in prerequisite context defaults to equality. The current catalog has no omitted prerequisite comparisons."
+  ],
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition.go",
+      "bytes": 9080,
+      "sha256": "404dba8f0dc8032897620aa5989b7d290b80321e8c275b510e92844146f795a9"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_native_values.go",
+      "bytes": 6110,
+      "sha256": "8db842d5c06c33c04ee3aea4ec87cd4a0be1647baa9ebccc96b9da3f2b0685aa"
+    },
+    {
+      "path": "v2/internal/db/quest_native_flags.go",
+      "bytes": 5015,
+      "sha256": "09b1d1418141b5b5fae2cc9880d2e3c48f30a49fefbeffbe37e9a86a4b4b1d47"
+    },
+    {
+      "path": "v2/internal/db/account_enum_state.go",
+      "bytes": 3144,
+      "sha256": "ea966892b159324585c22e76db36dfb5d8d1be3065396894c836d3380d56391a"
+    },
+    {
+      "path": "v2/internal/investment/quest_native_sources.go",
+      "bytes": 2136,
+      "sha256": "126fe77c9e63823a5f8fca08e205f5a8cc509c6fc12f09958810640b9f785918"
+    },
+    {
+      "path": "v2/internal/investment/quest_native_sources.json",
+      "bytes": 563818,
+      "sha256": "b0fda2e8bc988eda728fe95d8e0c2b7ebc28af3a4e2ce1331d1a4e3a9d28902e"
+    },
+    {
+      "path": "tools/generate_quest_progression_policies.py",
+      "bytes": 38536,
+      "sha256": "946dd7ac4b74591bd484483c2750336928c29864c16d89bb30648177bebda82b"
+    }
+  ],
+  "visual_status": "All12 existing nativeN/current_run/assessment/claims/limits/names/values held; source-only classification/contract proposed.",
+  "limits": [
+    "No new policy, test/build, runtime or native UI. No generic per-string visual trial or inherited grade.",
+    "Abandoned and unused comparator spellings are dormant in pinned current authored catalog only; not universally unused or impossible for programmatic callers.",
+    "No native history/offer/scalar field, release/license entitlement, arbitrary source slot, earned/completion/abandonment UI or independent boundary-causality promotion.",
+    "Only existing supplement140\u2013151. No AST ID, source universe or case created; parent/child/native leaf obligations independent.",
+    "Never receipts/abandoned validation describe source behavior; no new actual repeat/abandon request is supplied here."
+  ]
+}

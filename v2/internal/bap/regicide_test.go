@@ -592,7 +592,7 @@ func TestRegicideEarnedWallLoadZeroWaitsWholeWriteAndNativeArrival(t *testing.T)
 	}
 	load, err := ParseMembershipLoadState(membership.Load)
 	if err != nil || load.GoalPhase != 2 || load.Goal.Index != 0 || load.Goal.Hash != EmptyDefinitionHash ||
-		primary.selectedCore.Globals.InsertionPoint != 0 {
+		primary.selectedCore.Globals.ReferenceIndex != 0 {
 		t.Fatal("Founts zero index was omitted or replaced by Transept", load, err)
 	}
 	if err := finishStoryBatch(primary, failed); !errors.Is(err, io.ErrClosedPipe) {

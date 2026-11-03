@@ -1,0 +1,107 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"testing"
+)
+
+// Filled from the accepted native frame 7787, owned Unwilling Soul-09 key
+// 60000019d457b339. The adjacent JSON sidecar retains trace and body provenance.
+const visualMaterialNativeBodyHex = "b000000cea2bd99cc0000000000000001e00000007000000018000c416f80000000c000000060000000301d17f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc0a94040000000000040000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
+
+func TestVisualMaterialRequirementNativeBodyControl(t *testing.T) {
+	original, err := hex.DecodeString(visualMaterialNativeBodyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := DecodeRuntimeItemState(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Key != 0x60000019d457b339 || state.RawKind != 0x882d ||
+		state.Talents.Grid != 338 || state.MaterialVariant != 0 {
+		t.Fatal("independent native fixture identity or baseline changed")
+	}
+	if baseline := BuildRuntimeItemState(state); !bytes.Equal(baseline, original) {
+		t.Fatal("complete original native body does not round-trip exactly")
+	}
+	state.MaterialVariant = 1
+	changed := BuildRuntimeItemState(state)
+	if len(changed) != len(original) {
+		t.Fatal("material-only control changed body length")
+	}
+	var changedBits []int
+	for index := range original {
+		for bit := range 8 {
+			if (original[index]^changed[index])&(1<<uint(7-bit)) != 0 {
+				changedBits = append(changedBits, index*8+bit)
+			}
+		}
+	}
+	// Native 80801846 field 5 follows the eight unbiased roll bytes. In this
+	// complete original body, changing its least significant bit changes bit 851.
+	if len(changedBits) != 1 || changedBits[0] != 851 {
+		t.Fatalf("unexpected original-body bit changes: %v", changedBits)
+	}
+	decoded, err := DecodeRuntimeItemState(changed)
+	if err != nil || decoded != state {
+		t.Fatalf("material-only control does not decode exactly: %v", err)
+	}
+	state.MaterialVariant = 0
+	if !bytes.Equal(BuildRuntimeItemState(state), original) {
+		t.Fatal("material control does not restore the complete native body")
+	}
+}
+
+func TestVisualMaterialInputsOnlyReviewedControl(t *testing.T) {
+	baseline := map[string]any{
+		"selected_node":                       3,
+		"selected_step":                       0,
+		"expected_last_published_variant":     0,
+		"next_variant":                        1,
+		"expected_last_published_body_sha256": "b95976e0a5d040edcbfe0197290c4e1cb2816a0fa6170d0b19e6159c627156f3",
+	}
+	request := func(changes map[string]any) visualSemanticsProbeRequest {
+		next := make(map[string]any, len(baseline))
+		for key, value := range baseline {
+			next[key] = value
+		}
+		for key, value := range changes {
+			next[key] = value
+		}
+		encoded, err := json.Marshal(next)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return visualSemanticsProbeRequest{Domain: visualMaterialDomain, Field: "/MaterialVariant", BaselineID: "material-review", Value: encoded}
+	}
+	if _, err := visualMaterialInputs(request(nil)); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name    string
+		changes map[string]any
+	}{
+		{"different_node", map[string]any{"selected_node": 2}},
+		{"different_step", map[string]any{"selected_step": 1}},
+		{"missing_node", map[string]any{"selected_node": nil}},
+		{"unreviewed_current", map[string]any{"expected_last_published_variant": 2}},
+		{"unreviewed_next", map[string]any{"next_variant": 2}},
+		{"missing_current", map[string]any{"expected_last_published_variant": nil}},
+		{"invalid_hash", map[string]any{"expected_last_published_body_sha256": "not-a-hash"}},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := visualMaterialInputs(request(test.changes)); err == nil {
+				t.Fatal("unexpected acceptance outside reviewed source context")
+			}
+		})
+	}
+	wrongField := request(nil)
+	wrongField.Field = "/Talents/Nodes/3"
+	if _, err := visualMaterialInputs(wrongField); err == nil {
+		t.Fatal("unrelated field accepted")
+	}
+}

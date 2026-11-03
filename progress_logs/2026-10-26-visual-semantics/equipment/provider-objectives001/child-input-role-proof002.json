@@ -1,0 +1,318 @@
+{
+  "id": "provider-objective-child-input-roles002",
+  "date": "2026-11-01",
+  "status": "existing_execution_independent_child_assignment_join_passed",
+  "new_execution_or_UI": false,
+  "exact_frozen_current_fields": [
+    {
+      "case_id": "equipment::sym_73ff66d30875a3ed246df13c",
+      "source_id": "sym_73ff66d30875a3ed246df13c",
+      "owner_pointer": "equipment/inventory.json#/declarations/948",
+      "current_declaration": "Hash     uint32 `json:\"objectiveHash\"`",
+      "record": {
+        "id": "sym_73ff66d30875a3ed246df13c",
+        "language": "go",
+        "kind": "struct_field",
+        "location": {
+          "file": "v2/internal/identity/client.go",
+          "line": 183,
+          "column": 2,
+          "end_line": 183
+        },
+        "package": "identity",
+        "owner": "ItemObjective",
+        "name": "Hash",
+        "type": "uint32",
+        "tag": "`json:\"objectiveHash\"`",
+        "test": false,
+        "status": "unreviewed"
+      },
+      "raw_record_sha256": "332f8336fc8aa297fd1b3e1cc33399fe94b02ad9b4856819fccbfb9eeee86318"
+    },
+    {
+      "case_id": "equipment::sym_c8eea2ac3ed0e27a27f54aca",
+      "source_id": "sym_c8eea2ac3ed0e27a27f54aca",
+      "owner_pointer": "equipment/inventory.json#/declarations/949",
+      "current_declaration": "Progress *int32 `json:\"progress\"`",
+      "record": {
+        "id": "sym_c8eea2ac3ed0e27a27f54aca",
+        "language": "go",
+        "kind": "struct_field",
+        "location": {
+          "file": "v2/internal/identity/client.go",
+          "line": 184,
+          "column": 2,
+          "end_line": 184
+        },
+        "package": "identity",
+        "owner": "ItemObjective",
+        "name": "Progress",
+        "type": "*int32",
+        "tag": "`json:\"progress\"`",
+        "test": false,
+        "status": "unreviewed"
+      },
+      "raw_record_sha256": "f20b8506e7be062a6f931494584343e300ed8a0f68ff25091506ba849626b9f0"
+    }
+  ],
+  "executed_current_sources": [
+    {
+      "path": "v2/internal/identity/client.go",
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "executed358_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e",
+      "executed358_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/import_quests.go",
+      "sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938",
+      "executed358_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af",
+      "executed358_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go",
+      "sha256": "1c28e5484e76e17e31c6c206695f80663fc3a2ac063b5cff6816c4ef839e869a",
+      "executed358_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "sha256": "62f6556d4b94d5156717ae1276e03bd175e500bef6b736f02d80e67ced663099",
+      "executed358_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204",
+      "executed358_equals_current": true
+    },
+    {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "sha256": "3a55de686295e546fdcea059bb7f5622f8acd68b2aa700c5381a91044d5e3a4e",
+      "executed358_equals_current": true
+    }
+  ],
+  "independent_assignments": [
+    "byHash[o.Hash] = o",
+    "o, ok := byHash[d.Hash]",
+    "values[n] = min(*o.Progress, d.Target)"
+  ],
+  "hash_role": "Public objective identity selects the matching installed definition row via byHash[o.Hash] and lookup by d.Hash; provider array position does not select native counter position. Hash is consumed before serialization, not encoded as the root6 counter or claimed equal to native selectors447/448.",
+  "progress_role": "The present signed numeric provider amount is assigned into that matched definition row's ordered counter. These executed values are below the installed targets, so the min-clamp boundary itself is not newly tested.",
+  "actual_existing_cases": [
+    {
+      "case": "A-reversed",
+      "provider_order": [
+        {
+          "objectiveHash": 2392690548,
+          "progress": 0,
+          "isComplete": false
+        },
+        {
+          "objectiveHash": 2634200877,
+          "progress": 1,
+          "isComplete": false
+        }
+      ],
+      "completion_field_held_false": true,
+      "ordered_DB_and_native_root6": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "target_full_body_sha256": "a8a4e706427438899acfbc93608e29811062beefb224414071e0268b3478bd28",
+      "retry_idempotent": true,
+      "restart_full_publication_equal": true
+    },
+    {
+      "case": "B-reversed",
+      "provider_order": [
+        {
+          "objectiveHash": 2392690548,
+          "progress": 50,
+          "isComplete": false
+        },
+        {
+          "objectiveHash": 2634200877,
+          "progress": 2,
+          "isComplete": false
+        }
+      ],
+      "completion_field_held_false": true,
+      "ordered_DB_and_native_root6": [
+        2,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "target_full_body_sha256": "74c8d4585aef6790652ad5f8c3fa5a1cfe90ce9035f8917130ed893b1f1d112c",
+      "retry_idempotent": true,
+      "restart_full_publication_equal": true
+    },
+    {
+      "case": "B-canonical",
+      "provider_order": [
+        {
+          "objectiveHash": 2634200877,
+          "progress": 2,
+          "isComplete": false
+        },
+        {
+          "objectiveHash": 2392690548,
+          "progress": 50,
+          "isComplete": false
+        }
+      ],
+      "completion_field_held_false": true,
+      "ordered_DB_and_native_root6": [
+        2,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "target_full_body_sha256": "74c8d4585aef6790652ad5f8c3fa5a1cfe90ce9035f8917130ed893b1f1d112c",
+      "retry_idempotent": true,
+      "restart_full_publication_equal": true
+    },
+    {
+      "case": "missing-counter-refused",
+      "provider_order": [
+        {
+          "objectiveHash": 2634200877,
+          "progress": 0,
+          "isComplete": false
+        }
+      ],
+      "completion_field_held_false": true,
+      "missing_record_item_skipped_without_fabricated_counter": true
+    }
+  ],
+  "reversed_and_canonical_B_complete155B_target_equal": true,
+  "historical_exact_256bit_joins": [
+    {
+      "historical_frame": 1294,
+      "body_sha256": "5648ac4d1dd3d3e635ddd2102449ee1b6e84fcf53e5414a956a483f1f4a89c8d",
+      "current_case": "A-reversed",
+      "same_root6_256bits": true,
+      "values": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "historical_other_roots_not_inherited": true
+    },
+    {
+      "historical_frame": 1411,
+      "body_sha256": "dd6e3720a19929581466c07d53f8225977ee0c2d813cdaa180d2764781f237a0",
+      "current_case": "B-reversed",
+      "same_root6_256bits": true,
+      "values": [
+        2,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "historical_other_roots_not_inherited": true
+    },
+    {
+      "historical_frame": 3735,
+      "body_sha256": "2a1877d80f5e5962a489d51258785ddd2b7af2414de0417560415216d08b2ccd",
+      "current_case": "B-reversed",
+      "same_root6_256bits": true,
+      "values": [
+        2,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "historical_other_roots_not_inherited": true
+    }
+  ],
+  "historical_endpoint": {
+    "raw_kind": 38712,
+    "public_hash": 1670349057,
+    "name": "Essential Elements",
+    "objectives": [
+      {
+        "hash": 2634200877,
+        "target": 10,
+        "selector": 447
+      },
+      {
+        "hash": 2392690548,
+        "target": 500,
+        "selector": 448
+      }
+    ]
+  },
+  "historical_review": "root-equipment-quest-counter-historical001",
+  "original358_evidence": [
+    {
+      "path": "proposal001.json",
+      "sha256": "ddc4d117c1fefa15c09cf85687f8cf9bdfd48caa7e8bf652b601762d09681b62"
+    },
+    {
+      "path": "source-role-join001.json",
+      "sha256": "66c552f04e66582ab121b9d6d7f7b1cea4ddb49a32248e6cc9fee0b4e5c4ab14"
+    },
+    {
+      "path": "native-decode001.json",
+      "sha256": "939e213f990419556b89589a3f83e587278acd9e5af73866010608a1e8fb6f48"
+    },
+    {
+      "path": "producer-records001.json",
+      "sha256": "cec50aeebfd2bc03d3639d09fec23ffabd18e1001ca46e709955e87c2aa6a3de"
+    },
+    {
+      "path": "execution001.json",
+      "sha256": "91695ed306b9f98f83486b5acf087116ab75390cf44fd9cc4a834c59b90d7802"
+    },
+    {
+      "path": "producer_witness001_test.go.txt",
+      "sha256": "5d1a70313a9f90bac2d83a6838516769a821cd8cea0a92b3aaa250f17f99492c"
+    }
+  ],
+  "limits": [
+    "No new native/UI trial or causal claim: current producer is offline and the visible endpoint is the separately accepted historical136 pair.",
+    "Only Hash948 selector identity and Progress949 numeric input are reviewed; Complete950 and every other parent child are excluded.",
+    "All valid executed records keep isComplete=false and supply progress. Nil-progress/Complete-only/negative/clamp/foreign-hash domains are not newly executed here.",
+    "The missing-counter control removes an entire record; it is not relabelled a wrong-hash-only intervention.",
+    "Historical136 reused deltas1294/1411/3735 are fully consumed; its malformed initial155B baseline remains excluded.",
+    "Historical paired-counter/raw-projection, no final reset image and no fullABA limitations remain; no current native imported-item UI is claimed.",
+    "No earned progress, completion/reward policy, root5 ValueSelectors, arbitrary objectives or frozen/current fullitem equivalence is inferred."
+  ],
+  "production_changes": [],
+  "runtime_actions": [],
+  "owner_changes": []
+}

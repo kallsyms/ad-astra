@@ -423,13 +423,56 @@ through `ActorArgumentCommand`. The retained `ActorRouteState.Arguments` path
 is different: native `0025697c` applies each name/vector to the expression setter
 `001fe454` and then scalar setter `001fe500`. The latter enumerates `808003ce`,
 resolves the scalar name, and reaches `808006f7`'s indexed setter `00c6d628`.
-`00256e30` applies this configuration on an authority update without a separate
-route revision gate. The shared `storySensorCommand.ActorArguments` operation
-merges these names into existing actor authority, preserving allocation,
-unrelated routing, command execution and passengers.
-Phase1/2 events request the two authored damage-section responses, while
-body-vitality below one third independently controls other effects. These
-relationships and the writable authority path do not establish the phase schedule.
+The ordinary `00257aac` callback compares authority `+0x2c` with controller
+`+0xa00` before calling `0025697c`; generation reset clears the cached marker
+to zero. The shared actor normalizer initializes configured routes to a nonzero
+`ActorRouteState.Unknown00`, advances it when flags/list/named arguments change,
+and retains it for duplicate refreshes and frozen retries. It also republishes
+a retained configured legacy-zero route on restart. The legacy JSON name stays
+unchanged. `storySensorCommand.ActorArguments` preserves allocation, independent
+route references/indexes, command execution and passengers.
+
+A synthetic single-boss Current40 trial observed incoming/consumed markers
+`1 → 2 → 3` and the same owned scalar `0 → 1 → 0`, with changed/restored values
+read 0.143/0.186 seconds after their complete S05 writes. Player-only assistance
+was disclosed and restored. The approximately 250 ms treatment validates scalar
+application, not a visible phase response or mission progression. Full wire,
+pristine native decode, read brackets and closure are in
+[the scalar proof](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/scalar-live096.json).
+The older compact component contract's unguarded-update description is
+superseded by
+[the ordinary-callback source proof](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/route-marker-source084.json).
+Installed AI input5 receives the phase scalar. In fallback graph9, equality
+with1 admits a branch whose sustained action20 requests the named `phase_2`
+controller profile, subject to ancestor and graph-admission conditions.
+The profile request and selected kind2 profile are distinct observations;
+profile parameter units and exact attack/section labels remain unqualified.
+The E0 phase-range children are audio resources. These source relationships
+do not establish the retail phase schedule or a visible phase change.
+
+The later same-boss comparison used a separately qualified, full-generation
+CE controller child and its exact owned parent-root chain. The single
+`boss_phase` route argument changed its first float `0 → 1 → 0`, with actual
+F2 markers `1 → 2 → 3`; the selected kind2 profile changed
+`f3dd5ba2 → phase_2/60bc3e2d → f3dd5ba2`. The three 12-second windows held
+boss body1 and player ammunition72. Matched originals show orange upper
+firing at0 versus purple eye/side glow and a blue/purple projectile at1.
+Native profile restoration is established; the restored view is close-cropped,
+so no matching whole-boss visual A/B/A2 or isolated renderer cause is claimed.
+This is one synthetic S.A.B.E.R. context and one scalar component, not a retail
+phase schedule, health threshold, other actor/name or remaining float4 role.
+The exact wire/native/video joins and restored closure are in
+[the scoped argument comparison](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/argument-profile-visual349.json).
+
+The earlier prepared comparison stopped before any field request because its
+reader used `current_target().unit`, a content-resource root, as an engine
+cUnit pointer. That NPC-to-cUnit bridge remains unresolved; resolving the
+physical entity owner also returns a different object. The exact refusal,
+bounded role reads and restored closure are retained in
+[the input-role correction](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/phase-live-refusal195.json).
+The earlier scalar/marker proof is unaffected. The conditional profile consumer
+is documented in
+[the controller source proof](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/phase-controller-source114.json).
 
 Compact native and package evidence is recorded in
 `captures/ps3/analysis/20261008-strike-inventory/saber-component-contracts.json`.
@@ -508,6 +551,26 @@ current revision establishes scan completion. The guarded live logical read
 found revision0/Enabledfalse and zero sensed progress, independently confirming
 the missing arming. The exact receiver, header, UUID and field-order proof is
 `captures/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json`.
+A separate controlled SABER trial held scan revision 0, zero progress, the
+player view and the closed hatch fixed. Enabled false → true → false changed
+the native interaction flag and the upper-right Ghost glyph. The text Scan
+prompt was not observed, and the exact HUD glyph consumer remains unresolved;
+this result does not establish scan execution or restart behavior. See the
+[scoped Enabled result](../progress_logs/2026-10-26-visual-semantics/actors/f63-ghost-glyph-result.md).
+A separate [completed-scan trial](../progress_logs/2026-10-26-visual-semantics/actors/ghost-link-restart-result003.json)
+held this right scanner Enabled after a real scan. Equal revision 1 retained
+completed progress and no Scan prompt; changing only RestartRevision to 2 reset
+progress and restored Scan, and a second ordinary scan completed. Root reviews
+[201](../progress_logs/2026-10-26-visual-semantics/actors/ghost-link-restart-root-independent-review003.json)
+and [202](../progress_logs/2026-10-26-visual-semantics/actors/ghost-link-feedback-root-independent-review003.json)
+separate that controlled effect from observed Scanning, normalized progress and
+accepted-revision feedback. Both scans ended at physical progress 3.0333318710
+over the configured 3.0 seconds, matching fraction 1.0111106634. This disclosed
+fixture armed the scanner while retaining `warsat_await_ghost`; it earned no
+mission progress. The result covers positive revisions 1 and 2 on this binding,
+not lower/wrapping revisions, mid-scan cancellation, a percentage HUD, hatch
+motion or a writable sensed-state setter. Cleanup disabled at monotonic revision
+2 without rewinding completed progress.
 The correction adds the authored shore_scan phase after the earned
 Warsat, arms only the right link and removes the unsupported automatic motion
 target at Warsat completion. Actual corrected Scan is now verified. The later

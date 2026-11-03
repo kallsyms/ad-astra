@@ -1,0 +1,46 @@
+{
+  "id": "public-inspect-link-execution-bridge038",
+  "prior_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/public-profile-link-independent-review035.json",
+    "sha256": "605c106248de6f485bc77b83c3e03dc84ed9750ebdc5e660affd4b1213637ff5"
+  },
+  "validation492": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-link-validation492.json",
+    "sha256": "d5fe5c7380bb58bdf1bded313c9d0b0d9df534fb0555eb4745524c463270970a"
+  },
+  "all4_changed_source_hashes_equal035_and_current": true,
+  "sources": [
+    {
+      "path": "internal/bapwire/resource_details.go",
+      "bytes": 1521,
+      "sha256": "aedb0a6fc640a3348d063f27627c6ac70912e9d6308a428305730f4300725e1e"
+    },
+    {
+      "path": "internal/bapwire/schema.json",
+      "bytes": 43657,
+      "sha256": "23cfaac2794dd4753f7cfae7c352ecbad586733b2d278e4d917d549f0e42b8ed"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_profile.go",
+      "bytes": 5378,
+      "sha256": "57b4e210771dd0e25a72b4d0b14019e1cf7d759f926958a0ca7f53bafce14326"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_profile_test.go",
+      "bytes": 13802,
+      "sha256": "93d0bc93fdbd2b8b7530ec99c89ccbecd3fc67f5a36d48d19701a8f18046bf81"
+    }
+  ],
+  "remote_validation": "Independently reread and hashed all6 execution logs plus source492 manifest, execution492 receipt and NASarchive492 manifest: all9 pins match492. Expected oldproducer log fails intended real-handler native-link lookup assertion; fixed focused/wire/race terminal PASS, staticcheck/build exit0 per hashed execution receipt.",
+  "tests_not_duplicated": true,
+  "new_concrete_concerns": [],
+  "full_helper_addendum": {
+    "range": "0046ed4c..0046f0dc",
+    "bytes": 912,
+    "sha256": "f2273d16be576586fbe24f5c254da5e6c20f46ba54bcf03afe292921988df59a",
+    "PT_LOAD_and_rawbytes_match": true,
+    "limit": "Pins the complete helper discussed in491; no new live keyed initialization/renderer result."
+  },
+  "scope": "035 source-review conclusions now bind to executed492 exactsource; all actual UI/firstkey/keyed-native assembly/rendering limits remain. No serving hotcopy or native/Go job by reviewer.",
+  "runtime": "Original identity436c pair closure remainsOPEN in492; no inferred cleanup or lease handback."
+}

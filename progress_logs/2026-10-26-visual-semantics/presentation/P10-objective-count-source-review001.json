@@ -1,0 +1,94 @@
+{
+  "review_id": "P10-objective-count-source-review001",
+  "date": "2026-10-27",
+  "status": "source_boundary_no_visible_oracle",
+  "case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+  "source_ids": [
+    "sym_087d009e7fe49471c96da1e0"
+  ],
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "existing_binding": "F32authority+2c4\u2192runtime+3d4\u2192HUD+34\u2192selected provider+e4\u2192objective widget+184\u2192integer getter00311280; copy occurs on qualifying objective replacement, not stable phase3.",
+  "new_owner_join": {
+    "initializer": "00815f78",
+    "constructor": "00814b88",
+    "constructor_call": "00814bac\u2192007526a8 with meta018e77f0 and registry01c638a0",
+    "class_name": "cui::c_thud_objective_display_widget",
+    "class_string": "01341314",
+    "class_registry": "01c638a0",
+    "parent_registry": "01c605f0",
+    "property_array": "018afda8",
+    "property_count": 33,
+    "property_index": 16,
+    "descriptor": "018b00a8",
+    "token": "93d7d8134e000359",
+    "getter_chain": [
+      "descriptor callback018b00c8",
+      "OPD01870aa8\u219200fd6c64",
+      "member018afcc8",
+      "OPD01870938\u219200311280",
+      "widget+184 sign-extended integer"
+    ]
+  },
+  "actual_checks": [
+    "Existing Ghidra refs for exact class string, property descriptor and member pointer returned no references; this is a database/source coverage limit, not proof of absent authored usage.",
+    "Existing function decompilations of initializer/widget-copy/callback truncate at PPC save helpers. No analysis/definitions/renames were changed.",
+    "Bounded original-byte reads recover the full property initializer and exact class constructor/registry join.",
+    "Qualified metadata names UI-core root80814000 (ps3_ui_core_000a_5.pkg), ref810636c1,size1576,nameui_core. The single requested payload extraction aborted; no resulting payload or label trusted."
+  ],
+  "asset_attempt": {
+    "host": "a3950x",
+    "tool": "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "registered_package_root": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages",
+    "requested_tags": [
+      "80814000",
+      "8085a000"
+    ],
+    "reached_tag": "80814000",
+    "failure": "fatal runtime error: Rust cannot catch foreign exceptions, aborting",
+    "returncode": 255,
+    "limit": "No compressor, corrupt-package or revision-mismatch cause inferred from this error."
+  },
+  "missing_join": "An authored CUI/layout use of token93d7d8134e000359 and its actual visible label or bar; no engine property name recovered.",
+  "dynamic_status": "not_run",
+  "no_runtime_or_native_writes": true,
+  "do_not_repeat": "Moon Guardians Linked is ProgressSource; stable-phase ObjectiveCount hot updates are already insensitive. No arbitrary row/phase overflow or unsupported stat11/20 layout.",
+  "next_consumer_checked": "P11-scoreboard-time-source-review001.json; actual SummaryTIME provides a separate observational lead, with final property owner/link limits kept explicit.",
+  "artifacts": {
+    "P10-class-registration002.txt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P10-class-registration002.txt",
+      "bytes": 5102,
+      "sha256": "37d742a8ae54c62441d3edb2d69859dbb0b49e19a316f4d703f554294e5a9180"
+    },
+    "P10-class-registry-constant-refs001.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P10-class-registry-constant-refs001.json",
+      "bytes": 375,
+      "sha256": "3d2e1a24c59ebdf3557063da29c9363de33dc6b43f68c500bed0ef422faa8ff9"
+    },
+    "P10-objective-constructor-raw002.txt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P10-objective-constructor-raw002.txt",
+      "bytes": 4855,
+      "sha256": "95c6c972e2886069c019cbac2b5fe7aa3df5afca4e2b87e050e947f35a8bc416"
+    },
+    "P10-objective-count-owner001.txt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P10-objective-count-owner001.txt",
+      "bytes": 5748,
+      "sha256": "15721434df436616fdcb1c221f71dbc976e308f13e159616c43cd6dae8721b69"
+    },
+    "P10-objective-count-refs001.txt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P10-objective-count-refs001.txt",
+      "bytes": 5185,
+      "sha256": "d550712d410235ac0c2bffa8deeaea95c935c850d540c413ba9c31ab9e0c0dc2"
+    },
+    "P10-property-initializer-raw001.txt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P10-property-initializer-raw001.txt",
+      "bytes": 15920,
+      "sha256": "b741f5dab6d0c48d2c731ba2945db48b66f5a2fbc46fffc473c9804c5258bbca"
+    },
+    "P10-registration-owner-raw001.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P10-registration-owner-raw001.json",
+      "bytes": 1176,
+      "sha256": "be8c8e2c0ab1643e13595a8d7192333769e748c99918cec4fde7bd4b8fa94133"
+    }
+  }
+}

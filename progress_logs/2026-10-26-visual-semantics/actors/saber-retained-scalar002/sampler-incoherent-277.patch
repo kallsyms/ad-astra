@@ -1,0 +1,74 @@
+--- native_selected_profile201.py@executed204
++++ native_selected_profile201.py@277
+@@ -31,6 +31,18 @@
+ 
+ UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+ SENSOR = [0xD420FC29, 0x02000038, 0x808005D9, 0x80800868]
++
++
++
++def current_content_target(client, owner, definition):
++    """Discard one failed physical bracket; never accept a failed owner guard."""
++    from rpcs3_mission_target import current_target
++    try:
++        return current_target(client, owner, definition)
++    except RuntimeError as error:
++        if str(error) != "target moved during observation":
++            raise
++        raise IncoherentRead(str(error)) from error
+ 
+ 
+ def words(client, address, count):
+@@ -147,8 +159,7 @@
+         actual, owner = words(client, actor + 0x2C, 2)
+         if actual != actor_handle:
+             raise RuntimeError("actor allocation generation changed")
+-        from rpcs3_mission_target import current_target
+-        target = current_target(client, owner, ENTITY)
++        target = current_content_target(client, owner, ENTITY)
+         body_word = client.read("read32", resource + 0x144)
+         body = struct.unpack(">f", struct.pack(">I", body_word))[0]
+         if not math.isfinite(body) or body <= 0:
+@@ -244,7 +255,6 @@
+                           binding["scalar_handle"], binding["actor"]["owner"])
+     dispatch = CommandBufferReader(client, resolve_resource, guarded_actor,
+                                    binding["registry"], binding.get("dispatch"))
+-    from rpcs3_mission_target import current_target
+     if args.action == "prepare":
+         try:
+             found_pid, ce = discover_owned_component(client, binding["actor"]["owner"],
+@@ -257,7 +267,7 @@
+                 stage="exact_owned_CE_discovery", context=first, actor=binding["actor"],
+                 error=str(error)), indent=2) + chr(10))
+             raise
+-    profile = SelectedProfileReader(client, resolve_resource, guarded_actor, current_target,
++    profile = SelectedProfileReader(client, resolve_resource, guarded_actor, current_content_target,
+                                     binding["selected_profile_handle"],
+                                     binding.get("selected_profile_binding"))
+     if args.action == "prepare":
+@@ -281,20 +291,25 @@
+     process_record = dict(pid=os.getpid(), start_ticks=int(process_fields[19]),
+                           output=str(args.output), script=Path(__file__).name)
+     (args.output.parent / "sampler-process.json").write_text(json.dumps(process_record) + "\n")
++    consecutive_misses = 0
+     with args.output.open("x") as output:
+         while time.monotonic() < end and not args.output.with_suffix(".stop").exists():
+             try:
+                 sample = dict(status="sample", **sample_with_selected_profile(reader, dispatch, profile))
+                 sample["controller"] = dict(last_actor)
+                 sample["player_context"] = context()
++                consecutive_misses = 0
+             except (ActorPending, IncoherentRead) as error:
+                 # Discard only this read. No field command is issued/retried.
++                consecutive_misses += 1
+                 sample = dict(status="unqualified_read", time=time.time(), reason=str(error),
+                               dispatch_diagnostic=dispatch.diagnostic,
+                               dispatch_brackets=getattr(error, "dispatch_brackets", None),
+                               profile_diagnostic=profile.diagnostic)
+             output.write(json.dumps(sample) + "\n")
+             output.flush()
++            if consecutive_misses >= 8:
++                raise RuntimeError("eight consecutive incoherent/pending reads; sampler stopped")
+             time.sleep(.05)
+ 
+ 

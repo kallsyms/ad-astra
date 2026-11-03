@@ -1,0 +1,370 @@
+{
+  "id": "capture-revision057-source-proof001",
+  "date": "2026-11-01",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "source_windows": [
+    {
+      "start": "00397fa4",
+      "end_exclusive": "003981c4",
+      "role": "Matching authority receiver: caches field 00 at+3c without a newer comparison; independently gates field 04/HoldReset and field 0c callback.",
+      "bytes": 544,
+      "sha256": "91696744dc8f876fc562b8cd4406c03b3a44a4db778633d321eb4ced94fdb20c",
+      "raw_hex": "7c0802a648a00a79f821ff51f80100c0607f00003c6001a238a000013063113880df001c54c7edba54c606fe7ca530307c63382e7c6328382c030000418201dc3c60811c3cc0018f60639dc539000000609e0000610500009061008080e4000080c61fe82c070000408101b0807e0010808600007c6418102c03000040820050807e00209061007080fe002490e1007488de002898c10078809e002c9081007c807e003090610080887e0034811f003898610084a07e00367c07400060be0000b06100864181001c480000243108000133de00407c0838004180ff944800013c98df00313bc0000190ff0038807f00347c041800408100dc98a1009c3c600189809f00687c856e70548404fe54a674be80636d5060c603ff7cc5283880e3000054a530327ca7281478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c85201090810088809f006c806300007c856e7054a674be60c603ff7cc5283880df007054a530327c632814548504fe7863002080e300307ca539d680e30010810300347ca728143061008878a7002080e70008908100907ce7403890c100947c8728107ca430143880fffe90a1008c80bf007490a100984bef9d498061007c907f0034307f0040308100804bdbde35808100702c030000408200208061008088a100843bc00001907f004098bf0044a0610086b07f00462c1e0000909f003c4182000c63e300004bfff0e5382100b048a008c4"
+    },
+    {
+      "start": "00396738",
+      "end_exclusive": "00396858",
+      "role": "If authored definition+120 is zero, copies cached+3c to separate 20-byte progress snapshot+0, then teams/fraction/byte.",
+      "bytes": 288,
+      "sha256": "dafda329215294a46126dd36d1e91ea5b4dbd05963c3ae329f20e962db27af76",
+      "raw_hex": "7c0802a63181fff848a0239548a023e5f821ff61f80100b0607e00003c600189609f00003ba0000080be000080636d507ca66e7054a504fe54c774be60e703ff806300007ce6303854c630327c63301480de000478630020808300307c8521d680a30010806300347c8520147885002080a500087ca318387c6320107c63301478630020886301202c03000040820080889e002180be003c307e00287c8407743ba00001909f0008889e002090bf00007c840774909f00044beeeef97c6307b4f861001863c30000c8210018fc200e9cffe008184bfffe5d7c6307b43c800004f86100183864b5c0889e0030c0230000c8410018fc40169c989f0010fc401018ec5f1024ec211028d03f000c63a30000382100a03181fff848a0232148a02384"
+    },
+    {
+      "start": "00394080",
+      "end_exclusive": "003944c0",
+      "role": "Complete bounded 8-row aggregate builder. Calls 00396738 with stack+90 and copies snapshot+0 to row+4 beside fraction+0 and relation bytes.",
+      "bytes": 1088,
+      "sha256": "cd670a312b3c63a0ad274b3b3179f99a38b1805029c2e714b3bb733cbb2c5e12",
+      "raw_hex": "7c0802a648a04975f821fef1f801012060b90000609500003b00ffff4839f3b92c03ffff418200583ca001b360640000806594504bd7e49d2c03000041820040806300042c03ffff418200343c8001a2546304fe3084d72033e1007080a4000c7ca329d68084000863e300007c842814788400204bda0fd14800000c33e1007493010074807500483bc000083ba0000083ff00002c03000840800008607e000063bc00002c1e00004081039063360000837900007c1cd8004080000c337600044800007c7b6326e47b651764309900047c63281430db00017f6320147b7b002090d90000576307be2c03000041820018636300003880000038a00014486132f14800001c38800005636300007c8903a693a30000306300044200fff838600002987b0008987b000993bb0000931b00049bbb000a931b000c931b001033550050634300004bdc1d9d2c0300004182028063430000308100844be7c4e92c0300004182026c3c600189808100847c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a100887863002080c300307c8431d680c3001080e300347c862014306100787886002080c600087cc638387c8620107c842814788400204be7ff918061007863ba00002c03ffff418200203c8001a2546304fe3084d9e080a4000c7f4329d6806400087f43d01432fb000c3061007c62e4000048859f05576307be8281007c2c03000041820018636300003880000038a00014486131c94800001c38600005636400007c6903a693a40000308400044200fff8386000022c94ffff2c1a0000987b0008987b000993bb0000931b00049bbb000a931b000c931b00104082000c63140000480000804186004c3c6001a2568404fe30631cb080a3000c7c8429d680a30008806300247c85201480c100787885002080a500087ca318387c632010786300208063001c7c6618102c030000418200343c6001a2808100783063d9e0548404fe80a3000c7c8429d680a30008306100807c8520147884002048abdda1828100807a84002062e3000048859d1d2c14ffff418201203c8001897e836e70546574be80846d5060a503ff7ca31838568504fe54633032808400007c64181478630020808300307c8521d680a30010806300347ca520143081009078a6002080c600087cc318387c63281078630020480023592c030000418200bcc021009c7ffa07b4d03b00006344000080610090907b0004886100a0987b000a806100947c6307b44be06a29987b0008886100a02c0300004182001038600002987b00094800007480610098634400007c6307b44be069fd987b00094800005c576307be2c03000041820018636300003880000038a00014486130094800001c38800005636300007c8903a693a30000306300044200fff838600002987b0008987b000993bb0000931b00049bbb000a931b000c931b0010339c000132d6001432b5000c7c1cf0004180fc7c3821011048a0458c"
+    },
+    {
+      "start": "00393094",
+      "end_exclusive": "003930a8",
+      "role": "Per-update producer calls 00394a80 with global01adbdf4+4e68 output.",
+      "bytes": 20,
+      "sha256": "08bd29111c717419743c474fa163d15f8e85105194c0f8b2606c2d4008716c7a",
+      "raw_hex": "80bdbdf43860000030854e6830a50c58480019dd"
+    },
+    {
+      "start": "00394b64",
+      "end_exclusive": "00394b90",
+      "role": "Selected mode 1 sends output+4 to 00394080, the bounded 8-row builder containing003943e0.",
+      "bytes": 44,
+      "sha256": "aca616c91d50a835cbd842535cc8885a6f9833ad7e0ef25bd7d762238d84fba7",
+      "raw_hex": "3c6001ad38c000018063be287c1d18004082001c30be00046383000098de0000636400004bfff4f948000108"
+    },
+    {
+      "start": "003931ec",
+      "end_exclusive": "003931fc",
+      "role": "Getter returns global01adbdf4+4e68 model snapshot.",
+      "bytes": 16,
+      "sha256": "5400bd22ad33ec2e8de21eb505f823376c6b5ef515f447f0ee0139b7be0f4967",
+      "raw_hex": "3c6001ad8063bdf430634e684e800020"
+    },
+    {
+      "start": "007852b4",
+      "end_exclusive": "007852cc",
+      "role": "UI update passes getter result as r5 to 00784cd0.",
+      "bytes": 24,
+      "sha256": "7d5b07c2f33b208ebc5c64f5b2c870d0345278653a2a04bdbe489eefd0dadefc",
+      "raw_hex": "4bc0df3960650000307e2c6863e4000063c600004bfffa09"
+    },
+    {
+      "start": "00784cd0",
+      "end_exclusive": "00784da0",
+      "role": "Native model switch maps mode 1 to 00784d90, passing snapshot+4 to 007847f8.",
+      "bytes": 208,
+      "sha256": "b82377768151a6cf94e7fbde1400228471f2f67f4400f7700597ab80703a0bcc",
+      "raw_hex": "7c0802a648613d4df821ff81f801009089050000607f00007d0807743068ffff88ff02c0280300054181004c3c600134790817643063b9cc7c63402e7c6903a64e800420390000014800003039000002480000283900000348000020390000044800001839000005480000103900000648000008390000007d0307747ce907743bc000007c69181063c700002c0300004182000c3bc00002991f02c03068ffff280300054181016c3c6001345508103a3063b9ec7c63402e7c6903a64e800420307f000430a500044bfffa6148000144"
+    },
+    {
+      "start": "007848b0",
+      "end_exclusive": "007849b0",
+      "role": "Bounded 8-row updater reads count-relative row+8 (count4+Revision offset4), compares with model+8, and notifies changed bit 2.",
+      "bytes": 256,
+      "sha256": "14cfa1a455ef75085680201b4bb2604c0e95c3348dfc4615612993221477cffe",
+      "raw_hex": "3b80000183520000639600002c1a000862db0000408100083b40000863fd00006258000063b90000806600447c9dd0007c1d18004c4021c24182011830660007c03800045463003a7c63c81463e400007866002080c6000080f800088958000cc04600048918000dfc0208008938000e4182000c62c40000d0260004806600087c6718102c0300004182000c6084000290e6000888a6000c7d4307747ca507747c6328102c0300004182000c608400049946000c88a6000d7d0307747ca507747c6328102c0300004182000c608400089906000d7d2300345469dffe8866000e692900017c6918102c0300004182000c608400109926000e306600104bfe6569"
+    },
+    {
+      "start": "00784b14",
+      "end_exclusive": "00784b9c",
+      "role": "New-row branch copies the same integer to model+8 and notifies bit 2.",
+      "bytes": 136,
+      "sha256": "67c938482cb1ce049ad43dc76f71ad1a1bb2110b1c13ef124ca6e6799663b1ad",
+      "raw_hex": "807900087c6518102c0300004182000c6084000290b9000888b9000c7d0307747ca507747c6328102c0300004182000c608400049919000c88b9000d7cc307747ca507747c6328102c0300004182000c6084000898d9000d7ce300345467dffe8879000e68e700017c6718102c0300004182000c6084001098f9000e30790010786300204bfe637d"
+    },
+    {
+      "start": "003981c8",
+      "end_exclusive": "003982d4",
+      "role": "Different sensed getter emits runtime OwnerTeam+20/HoldReset+31/ResetRevision+38/AppliedCommandRevision+34/fraction; no Revision+3c.",
+      "bytes": 268,
+      "sha256": "17ef31f064c869141a743fef5a5810e6555293e8838b8a5d01c7f2819e7c9f75",
+      "raw_hex": "7c0802a63181fff848a0090548a00955f821ff51f80100c0607d00003c6001a260bf00003063113838a0000180dd001c54c706fe54c6edba7ca538307c63302e7c6328382c030000418201b03ce0018f810400003920000060860000613e00002c08000080e71fe84081019080660010808700007c6418102c030000408200a4889d003180bd0038307d002898810071889d002080dd003490a1007490c10078988100704beed47d7c6307b4f861001863a30000c8210018fc200e9cffe008184bffe3e17c6307b4f86100183c60003038638320c0230000c8410018fc40169cc06300043c60018f63e60000fc40101880831fecec5f1024ec411028fc4218aeec620828fc23106ed021007c"
+    }
+  ],
+  "checked_instruction_anchors": [
+    {
+      "address": "00398024",
+      "raw_hex": "807e0020"
+    },
+    {
+      "address": "00398180",
+      "raw_hex": "80810070"
+    },
+    {
+      "address": "003981ac",
+      "raw_hex": "909f003c"
+    },
+    {
+      "address": "003967cc",
+      "raw_hex": "80be003c"
+    },
+    {
+      "address": "003967e4",
+      "raw_hex": "90bf0000"
+    },
+    {
+      "address": "003943e0",
+      "raw_hex": "48002359"
+    },
+    {
+      "address": "003943fc",
+      "raw_hex": "80610090"
+    },
+    {
+      "address": "00394400",
+      "raw_hex": "907b0004"
+    },
+    {
+      "address": "00784908",
+      "raw_hex": "80f80008"
+    },
+    {
+      "address": "0078492c",
+      "raw_hex": "80660008"
+    },
+    {
+      "address": "00784930",
+      "raw_hex": "7c671810"
+    },
+    {
+      "address": "0078493c",
+      "raw_hex": "60840002"
+    },
+    {
+      "address": "00784940",
+      "raw_hex": "90e60008"
+    },
+    {
+      "address": "007849ac",
+      "raw_hex": "4bfe6569"
+    }
+  ],
+  "model_switch_tables": [
+    {
+      "address": "0133b9cc",
+      "bytes": 28,
+      "sha256": "87248a498783e5e88b5ad5a5b0ac794ac26ec0e9a12366aadf75b6b8e0b44aca",
+      "raw_hex": "0000000000784d1400784d1c00784d2400784d2c00784d3400784d3c",
+      "mode1_target": "00784d14"
+    },
+    {
+      "address": "0133b9ec",
+      "bytes": 28,
+      "sha256": "4ed18083699dc698c9811c16d44a013216f2fd4a27502daaf22e4c5b92c79f28",
+      "raw_hex": "0000000000784d9000784da000784db000784e3000784e4000784ed4",
+      "mode1_target": "00784d90"
+    }
+  ],
+  "schemas": {
+    "808029fe": [
+      {
+        "index": 0,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 2,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      },
+      {
+        "index": 3,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 12,
+        "bit_or_hash": 12,
+        "tag": 0
+      },
+      {
+        "index": 4,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155873457,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 16,
+        "bit_or_hash": 16,
+        "tag": 0
+      }
+    ],
+    "8080244d": [
+      {
+        "index": 0,
+        "type_id": 3,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 3,
+        "bit_width": 6,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 2,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 1,
+        "bit_or_hash": 1,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      },
+      {
+        "index": 3,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      },
+      {
+        "index": 4,
+        "type_id": 11,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 1065353216,
+        "aux1": 4,
+        "aux2": 0,
+        "object_offset": 12,
+        "bit_or_hash": 12,
+        "tag": 0
+      }
+    ]
+  },
+  "exact_path": [
+    "808029fe field 00 ->00397fa4 cached receiver+3c without a newer comparison for this field.",
+    "00396738 -> separate 20-byte progress snapshot+0, conditional on authored definition+120 zero.",
+    "00394080/003943e0 -> bounded 8 aggregate rows: fraction+0, Revision+4, relation/presentation bytes+8..+a.",
+    "00394a80 mode 1 -> global01adbdf4+4e68 mode 1/count/20-byte rows.",
+    "003931ec ->007852b4 ->00784cd0 mode 1 ->007847f8.",
+    "007847f8 reads count-relative row+8 (count4+Revision offset4), copies it to UI row-model+8, and notifies changed bit 2 on inequality."
+  ],
+  "source_name_assessment": "Generic Revision may remain as the publication identity copied into the capture progress model. No monotonic acceptance is established for this field. It is separate from ResetRevision and AppliedCommandRevision and absent from 8080244d.",
+  "native_model_limit": "Row-model integer copy/notifier only. No authored property binding, visible text/glyph, reset/animation cause or initialized live value of this copied model is qualified.",
+  "current_producer_boundary": "Patrol supplies Occurrence as Revision and 2*Occurrence(+1) as ResetRevision. qualifiedObjectCapture cannot match generic Revision against 8080244d; callers separately qualify their current authority Revision/Filter. Authored-strike capture export also reports authority Revision, not a sensed Revision echo.",
+  "retained_authority_context": [
+    {
+      "sensor_sequence": 323,
+      "record_sha256": "c7c05898779b56dc49559d2201ce09386e7ac45a75e11bbad21049ba76502f4f",
+      "record_bits": 401,
+      "capture": {
+        "revision": 1,
+        "reset_revision": 2,
+        "hold_reset": true,
+        "unknown_0c": 0,
+        "filter": {
+          "key": "25211add",
+          "family": 33,
+          "index": 222
+        }
+      }
+    },
+    {
+      "sensor_sequence": 831,
+      "record_sha256": "4b1f828c9b3a29bb3b098747197631ad27e03102b15e024b1d0e34f3b1ccf3ac",
+      "record_bits": 401,
+      "capture": {
+        "revision": 1,
+        "reset_revision": 3,
+        "hold_reset": false,
+        "unknown_0c": 0,
+        "filter": {
+          "key": "25211add",
+          "family": 33,
+          "index": 222
+        }
+      }
+    },
+    {
+      "sensor_sequence": 3229,
+      "record_sha256": "dd44a14e405f62aa7b21860b86b934a7ef903e071e7192825e938c820b539757",
+      "record_bits": 401,
+      "capture": {
+        "revision": 1,
+        "reset_revision": 2,
+        "hold_reset": true,
+        "unknown_0c": 0,
+        "filter": {
+          "key": "25211add",
+          "family": 33,
+          "index": 222
+        }
+      }
+    }
+  ],
+  "retained_context_limit": "Accepted Ghost/reset/owner observations hold generic Revision 1 across defense and cleanup. Cochanging ResetRevision/HoldReset observations do not isolate generic Revision. No new decode or visual result.",
+  "historical_correction_boundary": "warsat-capture-revision-comment-result.json already corrected the old false8080244d echo claim. Frozen native-contract.json still records older wording and remains unchanged. This proof adds the exact progress-model consumer, not another echo-correction experiment.",
+  "new_runtime_or_visual_experiments": 0
+}

@@ -1,0 +1,107 @@
+{
+  "case_id": "identity.display.fraction",
+  "subcase_id": "identity.display.fraction.selected.001",
+  "source_ast_id": "sym_e8be76281de5c464cb4f0668",
+  "status": "Scoped selected-cache negative in positively sensitive world-bar observer; pending root review",
+  "native_field": "80801923.0 under80801743.root0/80801714.root17.2.0",
+  "native_value_bit": 103120,
+  "values": [
+    0.5634146332740784,
+    0.25,
+    0.5634146332740784
+  ],
+  "frames": {
+    "selected": [
+      240,
+      333,
+      436
+    ],
+    "world": [
+      258,
+      349,
+      452
+    ]
+  },
+  "actual_requests": [
+    {
+      "frame": 239,
+      "payload_hex": "01f8200000000ef35ec800"
+    },
+    {
+      "frame": 300,
+      "payload_hex": "01f900"
+    },
+    {
+      "frame": 332,
+      "payload_hex": "01f8200000000ef35ec800"
+    },
+    {
+      "frame": 399,
+      "payload_hex": "01f900"
+    },
+    {
+      "frame": 435,
+      "payload_hex": "01f8200000000ef35ec800"
+    }
+  ],
+  "selected_only_changed_bits": [
+    103127,
+    103128,
+    103131,
+    103138,
+    103139,
+    103140,
+    103142,
+    103143,
+    103144,
+    103145,
+    103146,
+    103147,
+    103151
+  ],
+  "full_selected_restore_exact": true,
+  "full_world_bodies_identical": true,
+  "held": {
+    "Level": 2,
+    "XPslot5": [
+      3210,
+      0,
+      0
+    ],
+    "Light": 8,
+    "Power": 8,
+    "Grimoire": 120,
+    "world_build": [
+      2,
+      2.5634145736694336,
+      2.5634145736694336,
+      8.0
+    ],
+    "character_row_sha256": "6d8fb1b486e616957ae3221b9b6874686e9158e344227a9760a6fc39460c7f9f"
+  },
+  "observed": "Orbitcard and LEVEL Progress to Level3 bars remained approx56% in allthree legs, although selected cache leaf .5634/.25/.5634 published. World-only positive case separately proves same bar observer sensitivity.",
+  "native_schema_evidence": "../fraction-world-001/native-descriptor-decodes.txt defines original selected leaf atpresence0x192cf/value0x192d0; bounded independent MSBfloat extraction and solebodybitdiff used here.",
+  "sensitivity_control": "identity.display.fraction.world.001",
+  "private_build_receipt": "private-fraction-build-receipt.json",
+  "server_sha256": "171edcd09dbc494f64e5698efebbe7a1ece001624fc2a5f857800ef3cd580975",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "final_trigger_state": "allthree private triggers absent",
+  "images": {
+    "orbit": [
+      "fraction-orbit-world-A2.png",
+      "fraction-orbit-selected-B.png",
+      "fraction-orbit-selected-A2.png"
+    ],
+    "LEVEL_tooltip": [
+      "fraction-level-world-A2.png",
+      "fraction-level-selected-B.png",
+      "fraction-level-selected-A2.png"
+    ]
+  },
+  "limits": [
+    "No global selected-cache no-effect claim; fullworld may takeprecedence in these two active-character widgets.",
+    "Other selected/roster/fireteam consumers remain unqualified.",
+    "Prepared cache override; no earnedXP/rank crossing or worldbuildfraction proof.",
+    "Model bloom/pose differences do not qualify material meaning; native bar widgets are sensitive viaworldcontrol."
+  ]
+}

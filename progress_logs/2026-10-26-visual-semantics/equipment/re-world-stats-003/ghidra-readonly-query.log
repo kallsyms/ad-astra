@@ -1,0 +1,53 @@
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx2g
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx2g
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx2g
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode)
+INFO  Using log config file: jar:file:/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1050 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2130 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /tmp/d1-visual-semantics-20261026/re/scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Jython/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessAnalyzer)  
+INFO  Opening project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraReadOnlyQuery.java 'decompile' '0x005e3220' '0x002e6274' '0x002e68ec' '0x00305944'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /tmp/d1-visual-semantics-20261026/re/scripts/GhidraReadOnlyQuery.java (HeadlessAnalyzer)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"mode":"decompile","program":"EBOOT.1.24.elf","executable_sha256":"c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8","language":"PowerPC:BE:64:A2ALT-32addr","function_count":49030,"policy":"read-only query; no program mutation APIs"} (GhidraScript)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"requested":"005e3220","resolved":"005e3220","function":".opd.FUN_005e3220","entry":"005e3220","status":"complete","decompilation":"\nvoid _opd_FUN_005e3220(uint *param_1)\n\n{\n  byte bVar1;\n  uint uVar2;\n  int iVar3;\n  uint *puVar4;\n  int iVar5;\n  int iVar6;\n  undefined1 auStack_40 [4];\n  undefined1 auStack_3c [4];\n  undefined1 auStack_38 [4];\n  undefined1 auStack_34 [4];\n  undefined1 auStack_30 [4];\n  undefined1 auStack_2c [4];\n  undefined1 auStack_28 [4];\n  undefined1 auStack_24 [4];\n  undefined1 auStack_20 [4];\n  undefined1 auStack_1c [4];\n  undefined1 auStack_18 [4];\n  undefined1 auStack_14 [4];\n  undefined1 auStack_10 [4];\n  undefined1 auStack_c [4];\n  undefined1 auStack_8 [8];\n  \n  for (puVar4 \u003d param_1; puVar4[3] !\u003d 0; puVar4 \u003d (uint *)((int)puVar4 + puVar4[3] + 0xc)) {\n  }\n  uVar2 \u003d (int)*param_1 \u003e\u003e 0xd;\n  iVar5 \u003d *DAT_01896d50 + ((uVar2 \u003e\u003e 0x12 | 0x3ff) \u0026 uVar2) * 0x40;\n  iVar6 \u003d *(int *)(iVar5 + 0x10) + (*param_1 \u0026 0x1fff) * *(int *)(iVar5 + 0x30);\n  iVar3 \u003d DAT_01a1d9e8 + (puVar4[7] \u0026 0x1fff) * DAT_01a1d9ec;\n  bVar1 \u003d *(byte *)((iVar6 - (*(uint *)(iVar6 + 8) \u0026 *(uint *)(iVar5 + 0x34))) + param_1[1] + 0x30);\n  if (bVar1 \u003c 0xf) {\n    param_1 \u003d param_1 + 0xc;\n    switch(bVar1) {\n    case 0:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f2174,param_1,auStack_38);\n      break;\n    case 1:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f1a3c,param_1,auStack_34);\n      break;\n    case 2:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f2188,param_1,auStack_30);\n      break;\n    case 3:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f2160,param_1,auStack_3c);\n      break;\n    case 4:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f25c8,param_1,auStack_2c);\n      break;\n    case 5:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f1b20,param_1,auStack_40);\n      break;\n    case 6:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f1628,param_1,auStack_28);\n      break;\n    case 7:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f2164,param_1,auStack_24);\n      break;\n    case 8:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f20f0,param_1,auStack_20);\n      break;\n    case 9:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f20f8,param_1,auStack_14);\n      break;\n    case 10:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_case_f0_018f1840,param_1,auStack_10);\n      break;\n    case 0xb:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f1a78,param_1,auStack_c);\n      break;\n    case 0xc:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f2228,param_1,auStack_8);\n      break;\n    case 0xd:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f2230,param_1,auStack_1c);\n      break;\n    case 0xe:\n      FUN_00147340(iVar3,*(undefined4 *)PTR_DAT_018f2798,param_1,auStack_18);\n    }\n  }\n  return;\n}\n\n"} (GhidraScript)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"requested":"002e6274","resolved":"002e6274","status":"no_existing_function"} (GhidraScript)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"requested":"002e68ec","resolved":"002e68ec","status":"no_existing_function"} (GhidraScript)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"requested":"00305944","resolved":"00305944","function":".opd.FUN_00305944","entry":"00305944","status":"complete","decompilation":"\nvoid _opd_FUN_00305944(void)\n\n{\n  FUN_00d98ad4();\n                    /* WARNING: Subroutine does not return */\n  FUN_00d98b28();\n}\n\n"} (GhidraScript)  

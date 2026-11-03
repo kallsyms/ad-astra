@@ -1,0 +1,277 @@
+{
+  "source_case_id": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+  "source_ids": [
+    "sym_84a28a5c78c27d1ccbdb05b4"
+  ],
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "ghidra_program_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "policy": "Static original-byte reads and mandatory flock/readOnly/noanalysis/maxCPU2 Ghidra queries. No functions created, analysis, program mutation, guest calls or runtime. Missing Ghidra function boundaries/decompilation prologue failures were not used as semantic evidence.",
+  "qualified_spans": [
+    {
+      "role": "activity_interface_wrapper",
+      "start": "0012eff0",
+      "end_exclusive": "0012f028",
+      "bytes": 56,
+      "code_sha256": "e1b8748beba4f8fcb663e27236e0b9b78dee04914a6d54739e9fc674460c3460",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "registered_setup",
+      "start": "00694b38",
+      "end_exclusive": "00694d34",
+      "bytes": 508,
+      "code_sha256": "5df977ee3f4cdf0d0ffddfb5f4642d3b159f38b2ad4d4190d049fc23a34305f3",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "clock_constructor",
+      "start": "006962e0",
+      "end_exclusive": "00696400",
+      "bytes": 288,
+      "code_sha256": "5a0f0c92ea4698b2560fc739f1d60fa52e1e9512f79065848707949e23eda9e5",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "period_setter",
+      "start": "00696218",
+      "end_exclusive": "006962cc",
+      "bytes": 180,
+      "code_sha256": "a230012bc0a3eccc1f2af659807c4de06f55ce3a566c60556f603c0868e20848",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "phase_getter",
+      "start": "00696558",
+      "end_exclusive": "00696570",
+      "bytes": 24,
+      "code_sha256": "2fcb442e73b54971a1e70fe379445239615244c0986d29248ca22dca4d263b63",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "phase_setter",
+      "start": "00696500",
+      "end_exclusive": "00696558",
+      "bytes": 88,
+      "code_sha256": "7bfa682471a930d6e5a844d8ef2debf49cca6824184d6ca3bc146be503c09244",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "advance",
+      "start": "00696578",
+      "end_exclusive": "00696634",
+      "bytes": 188,
+      "code_sha256": "a563445b4c42784d6ad8e0f8f0ac87abc930e28c5cad67a3cab5784d3709e05f",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "game_time_seconds",
+      "start": "002b9d98",
+      "end_exclusive": "002b9de8",
+      "bytes": 80,
+      "code_sha256": "f47d21d2d564aa2222aedc251a7828448073b9133a24f4a81c6a1cbed3bb1ce7",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "queued_time_parameter",
+      "start": "0040d6c4",
+      "end_exclusive": "0040d734",
+      "bytes": 112,
+      "code_sha256": "14e48537f5cc69d070d540d26d5c0c95b629158b39001058afa0878e601b51ed",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "parameter_key_initializer",
+      "start": "0040ebac",
+      "end_exclusive": "0040ebfc",
+      "bytes": 80,
+      "code_sha256": "449bc9c32a20a22ff9f993a6ae83d0ee6e0b0cccbc45903a2b67c4d11d1b98d2",
+      "boot_original_code_equal": true
+    },
+    {
+      "role": "queued_float_api",
+      "start": "00a3c790",
+      "end_exclusive": "00a3c850",
+      "bytes": 192,
+      "code_sha256": "ef34bfdfdfbd5f0a419c59f44eb958c31e8bb3e60ca726c8ff428d53db05f6a4",
+      "boot_original_code_equal": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/consumer-query.log",
+      "bytes": 5150,
+      "sha256": "e5c7275f6be9aecaa78d71945aeccba2b17a6d9af582fe4d0ad703184e92bcde"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/parameter-setter-query.log",
+      "bytes": 5009,
+      "sha256": "e59d662b4a5a82163bebfd54c4b264f3cca8785c77974b9dcc568deee7b4c336"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/parameter-value-setter-disassembly.txt",
+      "bytes": 4029,
+      "sha256": "5b5468094859a7fb1d69082772c723c47ac12c197ba6467ad00e6c95b054470a"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-animation-accessor-disassembly.txt",
+      "bytes": 639,
+      "sha256": "9b2d2cf9c6530d66448cbda839dae53dda5949ebc4ff006f797fef417c290d72"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-animation-consumer-disassembly.txt",
+      "bytes": 2433,
+      "sha256": "05525fa0e6de6ade728735a65f80eec28d29621f43668611301e65800a9726dc"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-animation-setter-disassembly.txt",
+      "bytes": 1696,
+      "sha256": "610048250413b91579ab1c7e83e2d815da08693ab5e2cd3c5c8e6bf932adcc32"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-audio-queue-crosslink.json",
+      "bytes": 374,
+      "sha256": "e90664f8014db78419f2b4a3ac95babfc464160a526233b017683220f85270bc"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-bypass-predicate-disassembly.txt",
+      "bytes": 2491,
+      "sha256": "547c82fd98c5eb2773c4a79e14a082d1f8632630a82101e83e47cc0659a455a4"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-clock-direct-callers.json",
+      "bytes": 964,
+      "sha256": "e4b79211085eb505e0d2da9eb81922c5730b0d51ade69b67fd94ac49b2bc8ebc"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-clock-period-setter-disassembly.txt",
+      "bytes": 2296,
+      "sha256": "98db45797235d85db4364ce91881e665aac072f0ca2d424a3be286729548aa8b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-clock-reader-contexts.json",
+      "bytes": 5634,
+      "sha256": "0c41d5d00ae5d18cd64874a8c7a074ee5696e43c240a7db09ce4b7494daa7e84"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-clock-storage-init-disassembly.txt",
+      "bytes": 4577,
+      "sha256": "a35ae685a14225ca6241950bd9ae0812c42f1e77794d842301fb1b3586b30085"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-constructor-registration-refs.json",
+      "bytes": 768,
+      "sha256": "bc47a977897a4830cc9726c177f6045966c239ff45287ac4be639d16f2a7c5de"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-consumer-disassembly.txt",
+      "bytes": 1723,
+      "sha256": "9c85532a461424665274f64e787e523d0cafd74f133b546fea3f795d890a14ec"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-consumer-whole-disassembly.txt",
+      "bytes": 4423,
+      "sha256": "157e615958ecfcd9dd93088efe3a1c8307b585f127842f8134933c2c35d389c3"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-context-data-and-refs.json",
+      "bytes": 1945,
+      "sha256": "bd0db1980492bc226c788a81fff9393b1f96aba833c61aecd63d751b6b7727aa"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-context-helpers-disassembly.txt",
+      "bytes": 3717,
+      "sha256": "ca72b1f31690f8cc5f62aab694e5d0c3fe685f9066f9449dac3bfca94c3b71ba"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-context-refs-query.log",
+      "bytes": 5379,
+      "sha256": "464bc6ee467218621f6cd97bd756da986e6fb58f6dd8d1e0828b7c2863532e22"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-context-writer-whole-disassembly.txt",
+      "bytes": 11719,
+      "sha256": "a01f5c31239f3d20374871d1258d1a6bf09f520cc1f5d4e83ca9ff76944624ae"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-default-constants.json",
+      "bytes": 282,
+      "sha256": "782ca7af87534d9b94a0d90e62f71b76e013d6b9b98ca8633ceb9731cbe67431"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-factory-and-time-label.json",
+      "bytes": 829,
+      "sha256": "a21179a37c75f8383afad772e6d2da03415ba79ed63aca2b9c2119324c722921"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-native-type-joins.json",
+      "bytes": 530,
+      "sha256": "aa0ee49b30a4766da6ef730cd9d55f462c39ca8a3749d336309d01104d493684"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-normalization-helpers-disassembly.txt",
+      "bytes": 1076,
+      "sha256": "00cc22676d3a769dfffac2f0ed47c3e87f13451dfe7df99a35e5d4f53f1ad0b5"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-offset-helper-disassembly.txt",
+      "bytes": 519,
+      "sha256": "e5a05ab2007af97204b653e5d2b55279f32a483bbf39abf3cc3f8d090aaf761f"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-output-selector-disassembly.txt",
+      "bytes": 3496,
+      "sha256": "d41a69383a4f7f655f402d3a146f2ec5cd687d356e92cf31bec1f4c3c3edb6a0"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-resource-action-disassembly.txt",
+      "bytes": 1863,
+      "sha256": "b28f90d691c1030de2bfba4236a207a964619c0cb6e110285aae1f6fd038037d"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-update-and-retirement-disassembly.txt",
+      "bytes": 7489,
+      "sha256": "d451312f440c7bedd8b8bf387a6cfae4158c89287d5463a68896ef066d2fae9a"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/phase-update-time-getter-disassembly.txt",
+      "bytes": 1055,
+      "sha256": "78104908b5262a31a2c53162977dd888747248558147f374d97821c0450d39bd"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/render-phase-output-helper-disassembly.txt",
+      "bytes": 1155,
+      "sha256": "eca67d1e621fc8d7f887611caad5f21117ab6bb414d0e3d67794cd679919a029"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/render-phase-parameter-registration-candidates.json",
+      "bytes": 1057,
+      "sha256": "b654f3a36ab070d71972bbf6df276d7eaff3ceb249bd14faac7ea5f1c25a2513"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/render-phase-query.log",
+      "bytes": 4960,
+      "sha256": "4964bb528de8a59d0b8493d4316eb88feca46b52f81a7dc37b3f7582872f542f"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/render-phase-reader-disassembly.txt",
+      "bytes": 2740,
+      "sha256": "fa68c163b3fa37776652b09d84775398d0332511f6409090139d266c0c6f2ce7"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/slot160-activity-wrapper-candidates.json",
+      "bytes": 599,
+      "sha256": "d4a518b1558e4da232e29649497815a87df5474ab26ae9507d04798b4f43e37b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/slot160-wrapper-direct-callers.json",
+      "bytes": 74,
+      "sha256": "9d567f4f9c81f11480cc6ed72eece44a2d5fcb24b89f84cc3c4e8deb605753ca"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-visible-consumer-002/slot160-wrapper-disassembly.txt",
+      "bytes": 482,
+      "sha256": "e0e59263201ebde408a71268f860b2318cf41bcd1b3d68c0bd37821b87683df2"
+    }
+  ]
+}

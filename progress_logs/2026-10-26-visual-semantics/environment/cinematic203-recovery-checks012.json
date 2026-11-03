@@ -1,0 +1,53 @@
+{
+  "source_before_manifest_sha256": "93ebc486af7421e613215bddd5f42290e7f0e0a564e96f48dd5c73d0e68dfa82",
+  "source_after_manifest_sha256": "a2e657963447c3ae62d76e72e3cdb5cad22857339369ff28f946e7597f3d4960",
+  "files": 3504,
+  "source_unchanged_during_checks": true,
+  "checks": [
+    {
+      "name": "focused012",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "180s",
+        "-json",
+        "-run",
+        "^TestEnvironmentHeroReturn",
+        "./v2/internal/bap"
+      ],
+      "started": 1793227985.0008636,
+      "finished": 1793228046.3779454,
+      "exit_code": 0,
+      "stdout_sha256": "bc97170e5e823d99d4773b0023cc496bac3ea9aa9f133501f5976160eb6bb0f1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unchanged012",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "180s",
+        "-json",
+        "-run",
+        "^TestHeroReturn",
+        "./v2/internal/bap"
+      ],
+      "started": 1793228046.4034474,
+      "finished": 1793228051.447449,
+      "exit_code": 0,
+      "stdout_sha256": "1c1fb58af018bc132ae7f80a3932847fdd16605e1a2b88a39adbf0310c00c2c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "passed": true,
+  "build": false,
+  "runtime": false
+}

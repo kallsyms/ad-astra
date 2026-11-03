@@ -118,7 +118,7 @@ func TestTowerPlayerReadinessRetailMirror(t *testing.T) {
 	}
 	p.Authority.Core = x.State.Core
 	p.Authority.Adjustments = x.State.Adjustments
-	p.Authority.Level = x.State.Level
+	p.Authority.LevelMetric = x.State.LevelMetric
 	p.Authority.Unknown38 = x.State.Unknown38
 	p.Authority.Unknown39 = x.State.Unknown39
 	p.Authority.Unknown3A = x.State.Unknown3A
@@ -170,7 +170,7 @@ func TestTowerPlayerDeltaPreservesControllerState(t *testing.T) {
 		if err != nil || decoded.Players == nil || len(*decoded.Players) != 3 {
 			t.Fatal("invalid scoreboard player delta", err)
 		}
-		if decoded.Teams != nil || decoded.Totals != nil || decoded.ClockReference != nil {
+		if decoded.Teams != nil || decoded.Unknown43D4 != nil || decoded.ClockReference != nil {
 			t.Fatal("player delta overwrote activity state")
 		}
 		if reset {

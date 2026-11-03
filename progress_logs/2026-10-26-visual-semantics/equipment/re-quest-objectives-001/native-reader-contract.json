@@ -1,0 +1,137 @@
+{
+  "reviewed_utc": "2026-10-27T10:24:06.729884+00:00",
+  "status": "static_native_reader_qualified; root5 broader consumer unresolved",
+  "elf": {
+    "elf": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "schema": "80801732",
+    "tools": {
+      "offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+      "resolve_bap7b_descriptors.py": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    }
+  },
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "disassembly": [
+    {
+      "file": "re-quest-objectives-001/c40420-disassembly.txt",
+      "sha256": "72fcf5eed8c92b5b478186322d9f02372c4339acfaa77167730104a282343732",
+      "bytes": 3597
+    },
+    {
+      "file": "re-quest-objectives-001/c44018-completion-predicate.txt",
+      "sha256": "e09a93c2662bfa1727c1917af778caf4cfba834f9e862b6323125e07fb01e86f",
+      "bytes": 1093
+    },
+    {
+      "file": "re-quest-objectives-001/c5a448-incomplete-objective-flags.txt",
+      "sha256": "b2588508f4de64465b848bd95b78c307759408f588fed7a2b16f861a38f36e1c",
+      "bytes": 2693
+    },
+    {
+      "file": "re-quest-objectives-001/c5c014-merged-counter-lookup.txt",
+      "sha256": "cec255230b6a5e9a7ff4a55563ef6e103769fecc662cb8f76d408034664e9b30",
+      "bytes": 399
+    },
+    {
+      "file": "re-quest-objectives-001/c5c1bc-item-counter-lookup.txt",
+      "sha256": "45cd841bfc34bbbc5fa9fad5182ecad8a2e802d40c90b8ee6f02e0bc30844c56",
+      "bytes": 1414
+    }
+  ],
+  "schema": {
+    "runtime_item": "80801732",
+    "native_stride": "0xa8",
+    "root5": {
+      "native_offset": "0x78",
+      "schema": "80805a08",
+      "value": "8 signed16 values, wire bias 0x8000",
+      "claim": "Current producer copies installed value selectors here. This review does not establish a visible consumer of this transmitted vector."
+    },
+    "root6": {
+      "native_offset": "0x88",
+      "schema": "80804ea5",
+      "value": "8 signed32 values, wire bias 0x80000000",
+      "claim": "Ordered per-item objective counter vector."
+    }
+  },
+  "qualified_native_path": [
+    {
+      "address": "00c5a448",
+      "meaning": "Walk installed +0x10 objective-definition references. Resolve each through manager virtual +0x20c; pass the installed item definition and optional runtime item to 00c40420."
+    },
+    {
+      "address": "00c40420",
+      "meaning": "Read objective-record signed16 value selector at +4. For source-kind 3 with runtime item, try 00c5c1bc; otherwise use merged scalar fallback 00c5c014. Pass resulting value to completion predicate 00c44018."
+    },
+    {
+      "address": "00c5c1bc",
+      "meaning": "Walk installed item +0x28 relative list of 8-byte entries. Compare each signed16 entry against the requested value selector. On match at index i, read runtime item signed32 at +0x88 + 4*i. It does not read runtime +0x78/root5."
+    },
+    {
+      "address": "00c5c014",
+      "meaning": "Unsigned bounds check after signed16 extension restricts scalar selector to 0..2047; return merged table entry at 4*selector or zero."
+    },
+    {
+      "address": "00c44018",
+      "meaning": "Mode 0 is current >= threshold; nonzero mode is current != 0 and current <= threshold."
+    }
+  ],
+  "namespace_distinction": {
+    "objective_definition_reference": "Installed +0x10 references; Essential Elements retained source identifies 377/378.",
+    "objective_value_selector": "Installed +0x28 entries; current pinned catalog identifies 447/448. Distinct from public objective hashes and transmitted root5 scalar purpose.",
+    "public_objective_hashes": [
+      2634200877,
+      2392690548
+    ]
+  },
+  "limits": [
+    "Static reader/completion path is not a new Director launch/availability or retail quest-dispatch proof.",
+    "The source-kind 3 guard and merged fallback are retained; the owned-item path is not universal.",
+    "The historical initial 155-byte full runtime body leaves 1169 bits after this native reader and cannot be used as a fully decoded baseline. Its separate selected-reference sibling fully decodes and binds kind 0x9738/key/slot 282.",
+    "No global counter-selector rename or behavior change is made."
+  ],
+  "installed_definition_requalification": {
+    "host": "a3950x",
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/quest-counter-definition-001/80a62e20_ref-80801806_type-10_subtype-00.bin",
+    "bytes": 312,
+    "sha256": "12a3c61509d5a265f976b0dca907679af2de5f1c1b187a16a5e5dfc1523d9a19",
+    "receipt": "infrastructure/quest-counter-definition-receipt.json",
+    "objective_references": {
+      "relative_component": {
+        "field": "0x10",
+        "target": "0x8c",
+        "type": "808018b5"
+      },
+      "count": 2,
+      "array": "0xb0",
+      "array_type": "80804f8d",
+      "element_values": [
+        377,
+        378
+      ]
+    },
+    "value_selectors": {
+      "relative_component": {
+        "field": "0x28",
+        "target": "0xc8",
+        "type": "80801a06"
+      },
+      "count": 2,
+      "array": "0xe0",
+      "array_type": "808019c3",
+      "element_values": [
+        [
+          447,
+          0,
+          0
+        ],
+        [
+          448,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

@@ -29,19 +29,41 @@ type TalentGrid struct {
 	Nodes           []TalentNode `json:"nodes"`
 }
 
+// ItemCreationParameters supplies the three independent native 80801711 inputs
+// for an authored grant. They are not the provider primary stat or stored Power.
+// Omitted grant parameters retain the existing caller-specific fallback policy.
+type ItemCreationParameters struct {
+	ItemLevel     int32
+	RequiredLevel int32
+	QualityLevel  int16
+}
+
 // TalentState is the materialized 80801846 state, separate from provider JSON.
-// Nodes store acquired native step + 1 (zero means inactive), not API step
-// indices: the API flattens a native step's randomized properties into steps.
+// Nodes encode native step state: a nonzero value identifies step value-1;
+// zero is inactive. Native switches clear the previous same-set alternative,
+// so this is not durable purchase history. Sequential nodes also use this byte
+// for upgrade progress, distinct from the API's flattened step index.
 type TalentState struct {
-	ItemLevel     int        `json:"itemLevel"`
-	RequiredLevel int        `json:"requiredLevel"`
-	QualityLevel  int        `json:"qualityLevel"`
-	Grid          int        `json:"grid"`
-	Progression   int        `json:"progression"`
-	XP            [3]int32   `json:"xp"`
-	Nodes         [36]byte   `json:"nodes"`
-	Rolls         [8]byte    `json:"rolls"`
-	Abilities     [5][3]int8 `json:"abilities"`
+	// ItemLevel is the native base/creation-level input (80801711.0),
+	// distinct from displayed Attack/Defense and character Light. The client
+	// derives item stats from this input and the quality scalar below.
+	ItemLevel int `json:"itemLevel"`
+	// RequiredLevel is the character-level equip prerequisite (80801711.1),
+	// independent of the item's base level and derived Attack/Defense.
+	RequiredLevel int `json:"requiredLevel"`
+	// QualityLevel is the native quality scalar (80801711.2), not TierType
+	// rarity or displayed Attack. Same-item native controls are recorded in
+	// progress_logs/2026-10-26-visual-semantics/equipment/eq-quality-001-result.json.
+	QualityLevel int `json:"qualityLevel"`
+	// Grid selects an installed talent-grid record, separate from the XP curve.
+	Grid int `json:"grid"`
+	// Progression selects the installed XP-to-rank curve used by the native
+	// Upgrade editor's progress rings and node markers; XP is held separately.
+	Progression int        `json:"progression"`
+	XP          [3]int32   `json:"xp"`
+	Nodes       [36]byte   `json:"nodes"`
+	Rolls       [8]byte    `json:"rolls"`
+	Abilities   [5][3]int8 `json:"abilities"`
 }
 
 //go:embed talent_grids.json

@@ -1,0 +1,32 @@
+=== RUN   TestObjectSource275ActualSelectCharacterAndOwnBootstrapStable
+--- PASS: TestObjectSource275ActualSelectCharacterAndOwnBootstrapStable (0.31s)
+=== RUN   TestObjectSource275ActualAdmissionFreshLegsAndRestore
+2026/11/02 23:28:28 INFO mission instance created instance_id=crotas-end-1151f239d44f519ddf4b1ea47637bca5 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_object_source_test.go:51: 1 mission service is not available yet: publication request scope changed
+--- FAIL: TestObjectSource275ActualAdmissionFreshLegsAndRestore (1.58s)
+=== RUN   TestObjectSource275NormalRestartIsRequired
+2026/11/02 23:28:29 INFO mission instance created instance_id=crotas-end-c365c58f9cde9b2639850e2e9664100d owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestObjectSource275NormalRestartIsRequired (0.35s)
+=== RUN   TestObjectSource275RefusalsDoNotPublish
+=== RUN   TestObjectSource275RefusalsDoNotPublish/out-of-order
+2026/11/02 23:28:29 INFO mission instance created instance_id=crotas-end-46d170751fec116632fed9e7de20ceca owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/uncertain
+2026/11/02 23:28:29 INFO mission instance created instance_id=crotas-end-f54c201b07986fc970603cd6238957ea owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/expired
+2026/11/02 23:28:29 INFO mission instance created instance_id=crotas-end-2fb3a8109e23241cc2943725ee09e182 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/changed-glyph
+2026/11/02 23:28:30 INFO mission instance created instance_id=crotas-end-bc5872ae40708228a288f94d1b3198f0 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/foreign-host
+2026/11/02 23:28:30 INFO mission instance created instance_id=crotas-end-4a497175e2946a7c7dd9ff3a9ab9caf6 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/different-source
+2026/11/02 23:28:30 INFO mission instance created instance_id=crotas-end-a64580ec664044bd157f07265c6b7537 owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestObjectSource275RefusalsDoNotPublish (1.61s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/out-of-order (0.25s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/uncertain (0.26s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/expired (0.29s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/changed-glyph (0.27s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/foreign-host (0.25s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/different-source (0.29s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	4.263s
+FAIL

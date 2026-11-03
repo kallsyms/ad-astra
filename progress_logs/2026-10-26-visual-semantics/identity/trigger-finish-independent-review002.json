@@ -1,0 +1,134 @@
+{
+  "id": "identity.trigger-finish-independent-review002",
+  "created_utc": "2026-10-29T09:26:53.326446+00:00",
+  "decision": "corrected_source_fixture_and_reader_clear_for_existing_coordinated_preparation",
+  "canonical": "actors::go.bap.TriggerInitialState.Enabled",
+  "source_id": "sym_80dd0e47380e43a52204159c",
+  "scope": "Exact earned Last Array F29 ead551eb:29:23, ordinary paired Enabled plus fresh ActivationTick. No sole Enabled/clock units/terminal visual result.",
+  "artifacts": [
+    {
+      "path": "presentation/P07-trigger-preparation003.json",
+      "sha256": "3d74a0c6c200df923cf7bd1516d5c4d4981cc61a0ecd903a975edb0e3db52f9d"
+    },
+    {
+      "path": "presentation/P07-trigger-paired-helper003.go.txt",
+      "sha256": "099b02e881e625e203a908bcf3b5d3b23c55a01ab22a8c90b6b037dc3cfa65ed"
+    },
+    {
+      "path": "presentation/P07-trigger-earned-restore002.go.txt",
+      "sha256": "673cdbb1740de0738fae37204cd969a127cf4f0abef5f4be98ea93030cfa5be0"
+    },
+    {
+      "path": "presentation/P07-trigger-paired-tests002.go.txt",
+      "sha256": "7684df6dd20a2209f1481323d565759c437dbfc256cbe3856c6f61d087f4489c"
+    },
+    {
+      "path": "presentation/P07-trigger-reader002.py.txt",
+      "sha256": "157525c212df31dad978a9eeea1314fb9ebf3e7a4df408fb51e8cf85ec31350f"
+    },
+    {
+      "path": "presentation/P07-trigger-reader002-test.py.txt",
+      "sha256": "336e00f2855900844e2db961ae711f2928b3d8097ed022003e508938f74e1948"
+    },
+    {
+      "path": "presentation/P07-trigger-offline003/focused003.json",
+      "sha256": "d80b64a07b387911949ceaed10818d2feaf9ce749c6436092123bb57a35c0c8b"
+    },
+    {
+      "path": "presentation/P07-trigger-offline003/pristine-writer003.json",
+      "sha256": "e611aa63a2c56ea5dbb75e48c60c099c45b4abb8bde0386fc3cf33de81c443e3"
+    },
+    {
+      "path": "presentation/P07-trigger-offline003/probe-entry-delta003.diff",
+      "sha256": "e69d6d8f84142912fb27c676c93d61c9906cc7f0a872dbff6369559287816d8a"
+    },
+    {
+      "path": "identity/trigger-finish-writer-independent-check002.json",
+      "sha256": "e387d8f5b8d737fbe56e1ffa8fb44f6808ec62c571c7e9ca17f7d2b73129c590"
+    }
+  ],
+  "preserved_findings": "identity/trigger-finish-draft-independent-review001.json",
+  "resolved": [
+    "Safe ingress releases Session.mu while outer activity serialization remains held, obtains game.Snapshot, then reacquires Session.mu and revalidates exact session/core/activity/ready/current reference/generation/epoch/occurrence. No Instance.mu acquisition from actual writer guards.",
+    "Detached ordinary typed preparation/missionCommandRecord/marshalSensorUpdates leaves core false until receipt.commitStates after whole-write success. Queued guard holds immutable Before. Permit and receipt retirement plus baseline removal prevent late queued error-path delivery; already-entered transport remains uncertain.",
+    "Actual destinationCoreSensorSnapshotLocked tests verify full false F29 while arm is pending and after partial/queued-owner failure. Reusing the retained original byte record proves no staged true leak, rather than merely checking a private map.",
+    "Immutable captured false is kept separately from last-successful TriggerExpected; only exact Boolean publish or captured full restore is allowed. Current trigger drift and full held team/tokens/lifetime/objective/context are checked. No arbitrary ActivationTick setter exposed."
+  ],
+  "earned_fixture_and_interception": [
+    "Exact original saved instance/owner/account/character, snapshot hash, script/capability hashes and event/receipt history are required. Private metadata migration delegates ordinary script reload and preserves earned state/history; no synthetic pickup/kill/2665/completion/reward is inserted into runtime.",
+    "Only per-launch opening StartupPresentation is omitted. Constructor initializes earned finish with exact F29 false, and the ordinary finish-effect wrapper resolves/requires exactly one expected true/nonrestart F29:23 before replacing only its Enabled value. Other effects and real terminal policy remain ordinary.",
+    "All18 compact capsule files were independently hashed with sizes. Final source manifest pins reviewed helper003/earned adapter/tests. Projection/migration receipts and focused tests report selected old rows preserved, current schema additions, single-tenant HTTP and exact owned C17 binding. Reviewer did not independently reconstruct the database; this portion is receipt/test assessed."
+  ],
+  "signed_native_gate": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "verified_via": "Exact ELF PT_LOAD mapping, no guessed address delta",
+    "words": [
+      {
+        "va": "00c13960",
+        "word": "3880ffff",
+        "meaning": "li r4,-1"
+      },
+      {
+        "va": "00c13968",
+        "word": "909d0108",
+        "meaning": "stw r4,0x108(r29)"
+      },
+      {
+        "va": "00c13b60",
+        "word": "807c0108",
+        "meaning": "lwz r3,0x108(r28)"
+      },
+      {
+        "va": "00c13b64",
+        "word": "809c0110",
+        "meaning": "lwz r4,0x110(r28)"
+      },
+      {
+        "va": "00c13b68",
+        "word": "7c032000",
+        "meaning": "cmpw r3,r4, signed32"
+      },
+      {
+        "va": "00c13b6c",
+        "word": "408003e0",
+        "meaning": "bge return"
+      }
+    ],
+    "conclusion": "Reader converts both cache words with signed32 and compares lastSample<ActivationTick; rawffffffff is constructor sentinel-1. Wire ActivationTick instead uses its separately verified32-bit biased schema code. No clock units/future scheduling/wrap claim."
+  },
+  "reader": [
+    "Current002 uses exact regular F29 resource/schema/context and class/definition header, loaded authored one-entry F58:33 source table and distinct static source triplet. F58 words0/4 remain opaque; actual bitmask is read from+8 with source-qualified player row+44.",
+    "The thin owner callback reuses full process/UUID/Current72/actor owner/mapping/character/HID/local datum-row checks and runs finally after source refusal. Two equal bounded samples and final current-context/owner brackets are required; raw rejected samples are retained. No Crota offsets/classes or native calls/writes are borrowed.",
+    "Independent five-method fake-memory run passes, including signed sentinel eligibility/contact separation, full datum/slot refusal, wrong definition/source, final owner drift and pointer refusal. Actual loaded instance binding remains a live gate."
+  ],
+  "actual_checks": {
+    "final_original_log": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001/focused003.stdout",
+    "final_original_log_sha256": "2207cf05b36f2580b072b9af89e84ddd322eae21ba7878b3f1dc48700e7e1689",
+    "json_pass_events": 8,
+    "serialized_envelopes": 4,
+    "whole_records": 3,
+    "final_payloads_match_independent_pristine_proof": true,
+    "sequence": [
+      "false/tick0",
+      "true/tick10",
+      "exact false/tick0 restore"
+    ],
+    "record_bits": 35,
+    "reset": false,
+    "sense_schema_present": false,
+    "reader_fake_methods_independently_run": 5
+  },
+  "live_gates": [
+    "Actual Current72 fresh Started/liveness, exact source/native owner and readable Return to Ghost; no existing fresh finish report or completed state.",
+    "Before treatment require actual F58 own-player contact bit and signed latch sentinel/eligibility below BOTH retained and prepared stamps. Qualified source data alone does not imply eligible contact.",
+    "False dwell must retain original C12 absence/presence, not rely on server ignoring disabled reports. True+newstamp must produce fresh exact owned native2665 plus ordinary policy progression and actual Mission End original.",
+    "Terminal forward effect only; normal disarm/owned teardown is cleanup. No synthetic event, second Square, native latch write, forced reward or visual ABA; uncertain publication stops with no blind retry."
+  ],
+  "reviewer_actions": {
+    "Go_tests": false,
+    "serving_build": false,
+    "runtime": false,
+    "GPU_or_RE_lease": false,
+    "production_or_status_edits": false
+  }
+}

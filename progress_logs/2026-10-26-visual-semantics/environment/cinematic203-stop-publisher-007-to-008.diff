@@ -1,0 +1,48 @@
+--- cinematic203-stop-publisher007.go.txt
++++ cinematic203-stop-publisher008.go.txt
+@@ -30,6 +30,30 @@
+ 		connectionHost(session.remote) == "172.30.234.20"
+ }
+ 
++// A final writer already holds Session.mu. Blocking on Registry.RLock here
++// would invert Registry.Sessions' snapshot order when a registry writer waits.
++// This private scope refuses contention instead of waiting or borrowing state.
++func environmentHeroReturnSingleMain(registry *Registry) (*Session, error) {
++	if registry == nil || !registry.mu.TryRLock() {
++		return nil, errStoryPublicationScope
++	}
++	defer registry.mu.RUnlock()
++	var main *Session
++	for _, session := range registry.sessions {
++		if session.role != "main" || session.closed.Load() {
++			continue
++		}
++		if main != nil || !environmentHeroReturnLocalServer(session) {
++			return nil, errStoryPublicationScope
++		}
++		main = session
++	}
++	if main == nil {
++		return nil, errStoryPublicationScope
++	}
++	return main, nil
++}
++
+ type environmentHeroReturnStage uint8
+ 
+ const (
+@@ -53,12 +77,8 @@
+ 		binary.BigEndian.Uint64(session.serviceToken[:]) != core.Join.ServiceToken {
+ 		return fmt.Errorf("Hero's Return requires its pinned isolated-local primary owner/join")
+ 	}
+-	if session.server.Registry == nil {
+-		return fmt.Errorf("Hero's Return lacks its isolated registry")
+-	}
+-	main := session.server.Registry.sessionsForRole("main")
+-	if len(main) != 1 || !environmentHeroReturnLocalServer(main[0]) {
+-		return fmt.Errorf("Hero's Return requires the one owned row3 client")
++	if _, err := environmentHeroReturnSingleMain(session.server.Registry); err != nil {
++		return fmt.Errorf("%w: Hero's Return requires the one owned row3 client", err)
+ 	}
+ 	wire := session.restorationWire()
+ 	if wire.current == nil || wire.current.Index != heroReturnSlice || wire.current.Ordinal != heroReturnSlice ||

@@ -1,0 +1,36 @@
+{
+  "time": 1793133902.2912617,
+  "emulator_stopped": true,
+  "server_stopped": true,
+  "assists_used": false,
+  "source_trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-build8-filter-reference001/decrypted_bap.jsonl",
+  "trace_sha256": "9d06c3e0666dcb13e851fe308bbee214117c018edf0e6c05f42c7bcce736afca",
+  "trace_bytes": 843911,
+  "source_database_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+  "launchers": {
+    "start-server.sh": {
+      "restored_sha256": "d22148468730bbd4b209429827f6f2bbef207af55739212c0687c0c68d2526fa",
+      "trial_launcher": "/home/nickgregory/d1-visual-semantics-20261026/actors/start-server.filter-reference001.sh",
+      "trial_sha256": "83e220513f52f4a8dcc5858bb29def1a37befd56d7127e180247a8ef5a21a878"
+    },
+    "start-game.sh": {
+      "restored_sha256": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+      "trial_launcher": "/home/nickgregory/d1-visual-semantics-20261026/actors/start-game.filter-reference001.sh",
+      "trial_sha256": "96777901c4326e30dd9a410924acd91d1ac192aab57a722547bebd401f5d85af"
+    }
+  },
+  "containers": [
+    {
+      "name": "/d1-visual-semantics-actors-20261026-server",
+      "state": "exited",
+      "finished": "2026-10-27T20:44:46.295039152Z"
+    },
+    {
+      "name": "/d1-visual-semantics-actors-20261026-client",
+      "state": "exited",
+      "finished": "2026-10-27T20:44:46.281238365Z"
+    }
+  ],
+  "authority_restoration": "Captured A restored through existing typed publisher; before equals measured null state, committed equals original A; native cache/source/owner/pose and readable Deploy Ghost restored.",
+  "limits": "No Square, scan, completion, damage or assist writes. An incorrect first component read and an omitted-key leaf restore refused before mutation/publication; preserved separately."
+}

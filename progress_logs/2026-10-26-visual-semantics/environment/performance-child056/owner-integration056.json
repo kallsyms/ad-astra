@@ -1,0 +1,137 @@
+{
+  "status": "source contract integrated into two existing State rows; visible statuses retained",
+  "utc": "2026-11-01T06:15:35.556660+00:00",
+  "field_scope_correction": "Earlier shorthand PerformanceSensorState.State refers to the nested Command.State; actual Go fields are PerformanceCommand.State and startup PerformanceInitialState.State. No direct State member exists on PerformanceSensorState.",
+  "ids": [
+    "ENV.FIELD.PerformanceCommand.State",
+    "ENV.FIELD.PerformanceInitialState.State"
+  ],
+  "inventory_before_sha256": "bdfa1866495e19b0423ccbb9e04848819ccea68db6f9ce97c8f7d2760c870803",
+  "inventory_after_sha256": "a4a5b17b067adea20a1b2f51a6e973a81b5a7301be5d491e55daa8f8699edbba",
+  "before_rows": {
+    "ENV.FIELD.PerformanceCommand.State": {
+      "id": "ENV.FIELD.PerformanceCommand.State",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 43,
+      "type": "PerformanceCommand",
+      "field": "State",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required u32 graph state hash",
+      "claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_45d71f35f25474230f1c1039"
+    },
+    "ENV.FIELD.PerformanceInitialState.State": {
+      "id": "ENV.FIELD.PerformanceInitialState.State",
+      "source": "v2/internal/bap/sensor_initialization.go",
+      "line": 26,
+      "type": "PerformanceInitialState",
+      "field": "State",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "u32 hash from JSON state",
+      "claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_8f6d98f9d6f8f840f92f2dc6"
+    }
+  },
+  "after_rows": {
+    "ENV.FIELD.PerformanceCommand.State": {
+      "id": "ENV.FIELD.PerformanceCommand.State",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 43,
+      "type": "PerformanceCommand",
+      "field": "State",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required u32 graph state hash",
+      "claim": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)",
+        "performance-child056/native-source056.json: exact category3 child/interface/native State predicate, source only"
+      ],
+      "ast_id": "sym_45d71f35f25474230f1c1039",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "source_contract056": {
+        "review": "performance-child056/consumer-review056.md",
+        "native_receipt": "performance-child056/native-source056.json",
+        "predecessor": "performance-receiver054/native-source054.json",
+        "scope": "bounded concrete source semantics; runtime_status remains not-run",
+        "role": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+        "limits": "One exact retained Skolas receiver; no individual status-string meaning, all-category behavior, direct setter, completion callback or new visible acceptance."
+      }
+    },
+    "ENV.FIELD.PerformanceInitialState.State": {
+      "id": "ENV.FIELD.PerformanceInitialState.State",
+      "source": "v2/internal/bap/sensor_initialization.go",
+      "line": 26,
+      "type": "PerformanceInitialState",
+      "field": "State",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "u32 hash from JSON state",
+      "claim": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)",
+        "performance-child056/native-source056.json: exact category3 child/interface/native State predicate, source only"
+      ],
+      "ast_id": "sym_8f6d98f9d6f8f840f92f2dc6",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "source_contract056": {
+        "review": "performance-child056/consumer-review056.md",
+        "native_receipt": "performance-child056/native-source056.json",
+        "predecessor": "performance-receiver054/native-source054.json",
+        "scope": "bounded concrete source semantics; runtime_status remains not-run",
+        "role": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+        "limits": "One exact retained Skolas receiver; no individual status-string meaning, all-category behavior, direct setter, completion callback or new visible acceptance."
+      }
+    }
+  },
+  "all_field_ids_counts_and_runtime_statuses_preserved": true,
+  "frozen_source_hashes_and_other_inventory_sections_preserved": true,
+  "source_comment": {
+    "path": "v2/internal/bap/sensor_commands.go",
+    "sha256": "e9965dc0f4515725853e63bf4873deab81c0e1aab6a5c92df217ea5c426959a6",
+    "change": "comments only; no branches or wire bytes changed; after accepted055 frozen source validation"
+  },
+  "current_notes": {
+    "path": "notes/encounter-native-semantics.md",
+    "sha256": "392a81cc410c7277ea773aa509e747f6f2748c0020721e595e9d35a74b8ed5e4"
+  },
+  "native_source_sha256": "310beb5e64c9b5323b522f6fa784a342eb33d65e2331a80594765d70d48658f7",
+  "root_ledger_edits": false,
+  "new_runtime_or_gameplay": false
+}

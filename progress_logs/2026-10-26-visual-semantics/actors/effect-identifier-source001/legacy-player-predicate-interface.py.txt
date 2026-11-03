@@ -1,0 +1,42 @@
+import sys,json
+sys.path.insert(0,'/run/review-tools')
+from rpcs3ctl import PineClient
+from rpcs3_memory import actor_snapshot,discover_actor_address
+c=PineClient(28012)
+u=lambda a:c.read('read32',a & 0xffffffff)
+h=lambda a:c.read('read16',a & 0xffffffff)
+signed=lambda n:n if n<0x80000000 else n-0x100000000
+base=u(u(0x01896d50))
+def resolve(handle):
+ shift=signed(handle)>>13
+ slot=base+(((shift&0xffffffff)>>18|0x3ff)&shift)*0x40
+ p=u(slot+0x10)+(handle&0x1fff)*u(slot+0x30)
+ return (p-(u(p+8)&u(slot+0x34)))&0xffffffff
+actor=actor_snapshot(c,discover_actor_address(c));owner=u(actor['address']-0x90+12)
+assert actor['uuid']=='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
+schema=u(u(0x018f2580));interface=u(resolve(schema)+4)
+print('interface',hex(schema),hex(interface),flush=True)
+entity=u(0x01a1d9e8)+(owner&0x1fff)*u(0x01a1d9ec);comp=u(entity+0x3c)
+for _ in range(100):
+ if comp==0xffffffff:break
+ a=u(0x01a21cb8)+(comp&0x1fff)*u(0x01a21cbc);p=(a-(u(a+8)&u(0x01a21cd4)))&0xffffffff
+ print('component',hex(p),[hex(u(p+x)) for x in range(0,16,4)],flush=True)
+ if u(p+12)!=0x80800906:
+  comp=u(a+0x14);continue
+ config=resolve(u(p+4))+u(p+8)+0x1c
+ print('config',hex(config),[hex(u(config+x)) for x in range(0,32,4)],flush=True)
+ assert u(config+4)<4096
+ for j in range(u(config+4)):
+  row=config+u(config+8)+24+j*8
+  if u(row)!=interface:continue
+  first=h(row+4);count=h(row+6)&0x7fff
+  for i in range(first,first+count):
+   e=config+u(config+16)+32+i*28
+   obj=p+u(e+4);defn=resolve(u(e+16))+u(e+20)
+   print(json.dumps(dict(owner=hex(owner),entry=hex(e),words=[hex(u(e+x)) for x in range(0,28,4)],object=hex(obj),runtime=[hex(u(obj+x)) for x in range(0,128,4)],definition=hex(defn),definition_words=[hex(u(defn+x)) for x in range(0,64,4)])),flush=True)
+ comp=u(a+0x14)
+
+t=resolve(0x80aac612);table=t+u(t+0x10)
+print('predicate-type',hex(t),hex(table),[hex(u(table+x)) for x in range(0,0x80,4)],flush=True)
+for off in (0x38,0x68):
+ opd=u(table+off);print('method',hex(off),hex(opd),hex(u(opd)) if opd and not opd&1 else 'virtual',flush=True)

@@ -1,0 +1,166 @@
+{
+  "scope": "Private earned Blast cold admission prerequisite only. No solo-wipe result, native trial or grade.",
+  "source_manifest_sha256": "70ebf07775c12177cde909610c651f7dd2a512d4ca3f60d5b57c1ddbfb159fd8",
+  "remote_source": "epyc2:/dev/shm/d1-solo-wipe109/source109c",
+  "base_source": "epyc2:/tmp/d1-f37-walker111/source177 (all2576 manifest entries verified before staging)",
+  "fixture": {
+    "path": "epyc2:/tmp/d1-f37-walker111/arrived111.sqlite",
+    "sha256": "f539ab477a42078086c24fbafb91a358a4d8f1c7c8d6880f73fb123f052f893d",
+    "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+    "earned_revision": 3152,
+    "earned_phase_scene": "walker/blast",
+    "scene_epoch": 2,
+    "originals_unchanged": true
+  },
+  "normal_path_boundary": {
+    "normal_fresh": "Activity definition insertion160 matches hardcoded player-ready Rockyard/map20.",
+    "same_session_checkpoint": "checkpointSession.deliver uses definition.lifecycle(body,true) and checkpointSceneLifecycleFor authored controller/map; it does not call activity.player-ready.",
+    "transport_replacement": "generated_mission_binding copies authority and sets PlayerReadmission; advanceRetainedStoryStartup then uses player-only advancePlayerAdmission.",
+    "private177_difference": "Manually retargets cold insertion to16 without normal checkpoint lifecycle. This correction is private; no production defect claim."
+  },
+  "delta": [
+    {
+      "path": "/dev/shm/d1-solo-wipe109/source109c/v2/internal/bap/visual_f37_continuation.go",
+      "bytes": 4049,
+      "sha256": "c35815bbb4225b9afd704a579d375f413349b83d53404c31a37e02d2d1d5af87"
+    },
+    {
+      "path": "/dev/shm/d1-solo-wipe109/source109c/v2/internal/bap/visual_f37_timing.go",
+      "bytes": 11451,
+      "sha256": "d43fa2b0c9c8da50c60ad77e1c0b7495bf924400d761288b08a2024a81dd7292"
+    },
+    {
+      "path": "/dev/shm/d1-solo-wipe109/source109c/v2/internal/bap/visual_f37_caller_test.go",
+      "bytes": 14420,
+      "sha256": "1d217a6809fbafacfebab4a979d39e1c5e10776547ef64e9a38dc508fecb2968"
+    },
+    {
+      "path": "/dev/shm/d1-solo-wipe109/source109c/v2/internal/bap/devils_lair_projection.go",
+      "bytes": 8200,
+      "sha256": "4063d51fb54919735691cc099f27a1ea37f54d1256de4267849375116d99f195"
+    },
+    {
+      "path": "/dev/shm/d1-solo-wipe109/source109c/v2/internal/bap/visual_solo_wipe109.go",
+      "bytes": 3761,
+      "sha256": "d437660ece8c878efc71e8d9b3f9654ddb60dd078b4a039d26a7ccfbdd48798c"
+    },
+    {
+      "path": "/dev/shm/d1-solo-wipe109/source109c/v2/internal/bap/solo_wipe109_test.go",
+      "bytes": 12960,
+      "sha256": "58a33154c9496a835dd85afd939aef16652832139c207bdb1dc3dfe2862d69e9"
+    }
+  ],
+  "exact_repair": "On private actual178 mode only, full owned earned context + actual Blast Ready/Started retarget the single ordinary player-ready F16 placement to authored phase4/hash45bc13aa/map2. Lifecycle and all other commands stay equal. Normal serializer/writer establishes the clock; post-write qualifier still requires active same world.",
+  "actual_input": {
+    "capsule": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe-retained106/actual-primary-C06-109.json",
+    "sha256": "58d9aab0f7d896faf0226d13308aa07de41727ecd8db09badaa2ec47ef7d8fd7",
+    "ready_frame": 328,
+    "started_frame": 429,
+    "whole_original_C06_frames": 71,
+    "synthetic_Ready_Started": false
+  },
+  "behavior": {
+    "baseline": "Current16/Empty; whole emitted F16 Playing/phase0/map20; effective restriction false.",
+    "corrected": "Current16/Empty; whole emitted F16 Playing/phase4/map2; delivered F34 restriction true and effective restriction true.",
+    "earned_state_held": true,
+    "duplicate_actual_Started_snapshot_held": true,
+    "only_lifetime_placement_changed": true,
+    "six_refusals": [
+      "foreign instance",
+      "foreign account/IP",
+      "different earned epoch",
+      "foreign Current hash",
+      "zero resource generation",
+      "transport readmission"
+    ],
+    "outside_fixture_projection_held": true,
+    "timer_or_death_injected": false
+  },
+  "checks": {
+    "focused": "PASS",
+    "targeted_race": "PASS",
+    "pinned_staticcheck": "v0.8.1 ./... PASS",
+    "private_build": "PASS",
+    "Go_toolchain": "go1.26.3",
+    "GOMAXPROCS": 2,
+    "CPU_pair": "30,31 now released",
+    "RAM_source_tmp_and_cache": true
+  },
+  "binary": {
+    "argv": [
+      "taskset",
+      "-c",
+      "30,31",
+      "/usr/local/go/bin/go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/dev/shm/d1-solo-wipe109/bin/d1-v2-server109c",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "returncode": 0,
+    "seconds": 2.340853897854686,
+    "manifest_sha256": "70ebf07775c12177cde909610c651f7dd2a512d4ca3f60d5b57c1ddbfb159fd8",
+    "GOCACHE": "/dev/shm/d1-dread-target098b/go-cache",
+    "TMPDIR": "/dev/shm/d1-solo-wipe109/tmp",
+    "GOTMPDIR": "/dev/shm/d1-solo-wipe109/go-tmp",
+    "source_worktree": "RAM",
+    "native": false,
+    "binary": "/dev/shm/d1-solo-wipe109/bin/d1-v2-server109c",
+    "binary_bytes": 162757841,
+    "binary_sha256": "0b097677cd3fc37b07e7c1dd1e97cc01a26a8c9a8a4aed26e13fc4a1f800cffc"
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/build109c.json",
+      "bytes": 720,
+      "sha256": "16357683e69c99b36b84c686298ae17ab33e5a5f40e2997573cd1aa5774637f0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/focused109c.json",
+      "bytes": 727,
+      "sha256": "351cda8156eb32170e1aac2282d7330c826bd8ff3370bac6febdc1957a9a5005"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/focused109c.log",
+      "bytes": 3182,
+      "sha256": "b6efdd5de7674406ef082dfd2d731b2d365c65d2483733ee2e7394c6b7e716a4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/proof109c-authored-Blast-map2.json",
+      "bytes": 6558,
+      "sha256": "efc3e9bdaa30b8ef29783bbf29f54be1307d7e0b52502f89bd6091dd2dbf88ca"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/proof109c-baseline-mismatched-map20.json",
+      "bytes": 5303,
+      "sha256": "4bd724e6ce87bb19ea3110b308d14c6b4dbb8e9d0f31097d28895eb594fc6477"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/race109c.json",
+      "bytes": 657,
+      "sha256": "ab5692f56c49b7ce9666b378fc1a941bb642f9e188714fa431b7bbf4dd01d28a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/race109c.log",
+      "bytes": 2657,
+      "sha256": "61a05477eba8fbbbacdf8ecf79070cb99436a0e51672361485b37e04d0237e5d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/source109c.json",
+      "bytes": 465906,
+      "sha256": "70ebf07775c12177cde909610c651f7dd2a512d4ca3f60d5b57c1ddbfb159fd8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/solo-wipe109/evidence109c/staticcheck109c.json",
+      "bytes": 493,
+      "sha256": "f2d2364bf6fb8c6c30576449961b938bd20723e2e163cee5ad162d03a07c059e"
+    }
+  ],
+  "limits": [
+    "Actual-input offline replay cannot establish that a future native client reaches Ready/Started. Runtime must confirm normal admission and cached native restriction before any death action.",
+    "No forced readiness, scene/reducer event, death counter, countdown or mission completion.",
+    "Refused original109 Startup assumption and109b pre-Playing clock check are preserved with their exact source manifests/logs; no pass inherited."
+  ]
+}

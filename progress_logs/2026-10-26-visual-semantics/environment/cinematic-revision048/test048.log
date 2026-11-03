@@ -1,0 +1,33 @@
+=== RUN   TestEnvironmentRevision048ActualQueuedSequence
+--- PASS: TestEnvironmentRevision048ActualQueuedSequence (1.48s)
+=== RUN   TestEnvironmentRevision048FinalWriterGuards
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/owner
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/generation
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/current
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/goal
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/lifetime
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/movie
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/filter
+=== RUN   TestEnvironmentRevision048FinalWriterGuards/deadline
+--- PASS: TestEnvironmentRevision048FinalWriterGuards (1.37s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/owner (0.21s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/generation (0.23s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/current (0.22s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/goal (0.14s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/lifetime (0.16s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/movie (0.14s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/filter (0.14s)
+    --- PASS: TestEnvironmentRevision048FinalWriterGuards/deadline (0.14s)
+=== RUN   TestEnvironmentRevision048PartialWriteBlocks
+--- PASS: TestEnvironmentRevision048PartialWriteBlocks (0.14s)
+=== RUN   TestEnvironmentRevision048ColdHullConstructor
+2026/11/01 02:49:46 INFO mission instance created instance_id=the-dreadnaught-b20303073d2a7c5e5a4d71260ffc4d0b owner=rpcn-4e91f8bea183df0684d230a3b9aac3b2/character-200000000ef38648
+2026/11/01 02:49:46 WARN v2 bap typed resource sequence persistence failed session_id=TestEnvironmentRevision048ColdHullConstructor parent_type=2 parent_key=0x47d9d1113c397505 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 02:49:46 WARN v2 bap app sequence persistence failed session_id=TestEnvironmentRevision048ColdHullConstructor err="sql: no rows in result set"
+2026/11/01 02:49:46 WARN v2 bap typed resource sequence persistence failed session_id=TestEnvironmentRevision048ColdHullConstructor parent_type=4 parent_key=0x47d9d1113c397505 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 02:49:46 WARN v2 bap app sequence persistence failed session_id=TestEnvironmentRevision048ColdHullConstructor err="sql: no rows in result set"
+2026/11/01 02:49:46 WARN v2 bap typed resource sequence persistence failed session_id=TestEnvironmentRevision048ColdHullConstructor parent_type=4 parent_key=0x47d9d1113c397505 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/11/01 02:49:46 WARN v2 bap app sequence persistence failed session_id=TestEnvironmentRevision048ColdHullConstructor err="sql: no rows in result set"
+--- PASS: TestEnvironmentRevision048ColdHullConstructor (0.27s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	3.704s

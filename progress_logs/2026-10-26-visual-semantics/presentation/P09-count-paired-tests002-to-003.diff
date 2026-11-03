@@ -1,0 +1,19 @@
+--- P09-count-paired-tests002.go.txt
++++ P09-count-paired-tests003.go.txt
+@@ -317,3 +317,16 @@
+ 		}
+ 	}
+ }
++
++func TestVisualCountReplacementActivityRefusesBeforeSavedEventAccess(t *testing.T) {
++ fixture, a, s, request := visualCountTrial(t)
++ if _, err := visualCountApply(t, fixture, a, s, request); err != nil { t.Fatal(err) }
++ original, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
++ request.Action, request.Field, request.Value = "arm", "/ObjectiveCount", json.RawMessage("1")
++ replacement := &activityInstance{id: a.id, kind: a.kind}
++ if _, err := visualCountApply(t, fixture, replacement, s, request); err == nil {
++  t.Fatal("same core/wire and same string ID must not authorize a different activity pointer")
++ }
++ visualCountSnapshotEquals(t, s, original)
++ if len(s.outbound) != 0 { t.Fatal("replacement activity queued a publication") }
++}

@@ -1,0 +1,169 @@
+{
+  "experiment_id": "eq-quest-choicehash-001",
+  "created_utc": "2026-10-29T09:08:35.390628+00:00",
+  "status": "verified-observational",
+  "canonical": "equipment::sym_e695778ba6258f3c5a6d5b63",
+  "source_ids": [
+    "sym_e695778ba6258f3c5a6d5b63"
+  ],
+  "symbol": "QuestVendorBinding.ChoiceHash",
+  "proposed_scope": "The typed nonzero public choice hash727840013 is associated with the visible Marshal-A gift selected through ordinary Banshee vendor25/event19/action0/sale249, the unique matching committed grant and its native/UI publication. Observational policy binding only.",
+  "actual_runtime": {
+    "host": "a7950x",
+    "namespace": 238,
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime002",
+    "RPCN_row": 2,
+    "account": "local-account",
+    "character": "titan-light8/200000000ef35ec8",
+    "class": "Titan",
+    "level": 20,
+    "Light": 1,
+    "native_pid": 672,
+    "custom_rpcS3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "pristine_schema_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "server_binary_sha256": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+    "serving_source": "Frozen c3fa plus the previously reviewed three-file departure-claim production fix; no new serving hook/build for this case."
+  },
+  "preparation": {
+    "plan": "re-quest-choicehash-001/plan001.json",
+    "original_source_DB_sha256": "980de40111cdaa6a8ba8bdcd0b4b147e74b8a1f7194d44d974e4d3204aef2b20",
+    "prepared_DB_sha256": "030e8d2458edc676d78c09fa3324e2c9a744b1cc1319c28c7574257c690cc514",
+    "disclosure": "Unearned same-parent quest replacement975b\u21929759/fresh key6001e90000000001, zero objective1137213224 and parent native_values32:700\u2192500. Existing character-history1537 native1 held; account flags/history were not changed. Full8-table preparation delta/50held tables is recorded.",
+    "typed_methods": [
+      "ReplaceDebugItem",
+      "ApplyQuestProgress zero incomplete objective",
+      "UpdateCharacterProgression exact native_values32",
+      "ListQuestVendorActions four eligible choices"
+    ],
+    "helper_sha256": "dce026552ec02b7a872672d84d178556017af8954689a5e89fece397112dcb14",
+    "helper_binary_sha256": "5852862c35b0e79f67e41956ae53c2032cd1ce2323bbdca14a860e831b5a757f",
+    "receipts": [
+      "re-quest-choicehash-001/source-copy001.json",
+      "re-quest-choicehash-001/helper-build001.json",
+      "re-quest-choicehash-001/refusal001.json",
+      "re-quest-choicehash-001/prepare001.stdout.json",
+      "re-quest-choicehash-001/fixture-delta001.json"
+    ]
+  },
+  "actual_request": {
+    "frame": 2192,
+    "context": 593,
+    "payload_hex": "03889980138000800000f900",
+    "vendor": 25,
+    "event": 19,
+    "action": 0,
+    "sale": 249,
+    "complete_bytes": 12,
+    "request_count": 1
+  },
+  "actual_publication": {
+    "frame": 2193,
+    "context": 594,
+    "parent": "P4/4000000007bad13f",
+    "sequence": 68,
+    "complete_bytes": 28234,
+    "children": 51,
+    "scope": "Complete 51-child parent, all four selected pages and new item bodies independently decoded; see infrastructure receipt."
+  },
+  "actual_success": {
+    "frame": 2194,
+    "context": 593,
+    "payload_hex": "00c803881800000000",
+    "schema": "80801796",
+    "application_result": 0,
+    "self_family_version": 0,
+    "padding_zero": true
+  },
+  "claim": {
+    "retired_key": "6001e90000000001",
+    "step_hash": 244570843,
+    "quest_hash": 2843507888,
+    "choice_hash": 727840013,
+    "granted_key": "6001e90000000002",
+    "granted_public_hash": 727840013,
+    "granted_raw_kind": 36375,
+    "granted_name": "Marshal-A",
+    "container": "backpack",
+    "successor_key": "6001e90000000003",
+    "successor_kind": 38746,
+    "source_parent_stage_before_after": [
+      500,
+      600
+    ],
+    "claimed_at": "2026-10-29T08:47:42.402582337Z"
+  },
+  "visible_originals": {
+    "root": "actual_runtime.root/evidence/client",
+    "hashes": {
+      "017-Banshee-dialog.png": null,
+      "019-Marshal-qualified.png": "565e3a8b207deb2b4d42af44d3b1a63f135f5e610e08357bb0bc93f2dd881ec1",
+      "020-before-acquire.png": "544bb9b7116110f7799f21429b5de637ab4edd157d4cb6279a8278f6966d1e3b",
+      "021-after-acquire-0.png": "a179a2ca29cdb93373ded35a4108fba8add93977d15372ae115dd230c75d5804",
+      "023-after-acquire-settled.png": "6b74d7725e924cddd9adcf26035e2ba0dd343d8021f99f8e0eaf2b1c0fb82919"
+    },
+    "observed": "019/020 show Marshal-A and XAcquire on the first reward card;021 shows the Marshal-A toast;023 returns to normal Banshee shop. No further item selection/equip occurred."
+  },
+  "original_trace": {
+    "relative_path": "evidence/server/traces/decrypted_bap.jsonl",
+    "sha256": "4c2d2c57a79e90f13859e80534cda871565c409d7b076c61bd47195e2734ba4b"
+  },
+  "databases": {
+    "prepared": "a7950x equipment/quest-choicehash001/preparation/prepared.sqlite",
+    "before_action": "actual_runtime.root/server/before-choice.sqlite",
+    "final": "actual_runtime.root/server/final.sqlite",
+    "final_sha256": "4ff599cc89ec02bce2368c830305fd29a8c39a8c4b7fd87e19f62a549dfd467a",
+    "whole_prepared_final_equality_claimed": false
+  },
+  "navigation_and_setup_limits": [
+    "EPYC237 is a separate closed setup-only attempt: no01f8/0388; no field or host-wide stall conclusion.",
+    "7950 timing flow overshot the card; feedback tracking sometimes selected avatar/tooltip shapes. Actual card/weapon screenshots and direct bounded moves qualified the final inputs. No field action was sent during those navigation refusals.",
+    "Venus/Mars notices were ordinary premeasurement admission acknowledgments.",
+    "Recorded current24 Gunsmith guarded travel hop was used; Luna fast/low confirmed named NPC/prompt in one frame with actions[]. No combat or earned travel claim."
+  ],
+  "cleanup": {
+    "closure": "actual_runtime.root/evidence/closure001.json",
+    "native_post": "processes[]/trackednull",
+    "server": "exited0/Pid0",
+    "client": "display-only exited137/Pid0 after native already stopped",
+    "original73_profile_hashes_nsmtimes_held": true,
+    "original_source_DB_held": true,
+    "GPU_and_RPCN_row2_returned": true,
+    "local_readonly_trace_mirror_stopped": true
+  },
+  "not_claimed": [
+    "Independent causal mutation of ChoiceHash, all choices/content IDs/vendors or a generic arbitrary public-hash input.",
+    "Additional SaleIndex/Vendor/Event/Action/receipt/quantity/Kind/raw-kind/currency/stat/talent/history policy visual passes.",
+    "Earned campaign progression or a retail-consistent complete account; baseline was a disclosed eligible test fixture.",
+    "Continuous video/audio or toast-duration claims.",
+    "A causal or general dynamic production cleanup-fix result."
+  ],
+  "independent_review": {
+    "infrastructure": "../infrastructure/choicehash002-completed-run-independent-review001.json",
+    "infrastructure_sha256": "f53697198bb926d6fdcc537a033beeb5a13cdcd9d5d3f76e7286b5b5d8ef4e61",
+    "root": "choicehash-root-independent-review002.json",
+    "root_sha256": "ab1c01c81c5f327bb1edce9e4758f01d98c0154eb35303e405aa946194ea638b"
+  },
+  "archive": {
+    "archive_host": "a3950x",
+    "archive_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-032/quest-choicehash001",
+    "manifest": "originals-manifest.json",
+    "manifest_sha256": "4a426a4c41b89d6819adc5b23938f1b212eccf0a1565871987935db6c5270d5a",
+    "files_verified": 27,
+    "bytes": 7899344,
+    "source_originals_unchanged": true,
+    "archive_script_sha256": "516fa429dcfb382506529a73c1963ca1cf0226ee3e80e4718096bfae6aa9876f",
+    "status": "selected originals copied and verified; immutable originals manifest",
+    "local_receipt": "re-quest-choicehash-001/archive-verification001.json"
+  },
+  "no_commit_push": true,
+  "canonical_or_runtime_status_promoted": true,
+  "pre_root_result_sha256": "77f54e3da490091d63473adbc518e05ef977761e71978c62427934093497b893",
+  "accepted_scope": "The ordinary Banshee Requisition choice for Marshal-A sends vendor/event/action/sale25/19/0/249; its exact local QuestVendorBinding.ChoiceHash727840013 selects the visibly granted Marshal-A reward. Step9759 retires and975a is created.",
+  "root_review": {
+    "number": 235,
+    "path": "choicehash-root-independent-review002.json",
+    "sha256": "ab1c01c81c5f327bb1edce9e4758f01d98c0154eb35303e405aa946194ea638b"
+  }
+}

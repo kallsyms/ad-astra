@@ -1,0 +1,76 @@
+{
+  "id": "unknown518-name032-final-result-and-source-proposal",
+  "owner_row": 11,
+  "frozen_case_id": "environment::ENV.FIELD.GlobalActivityState.VariableStateHash",
+  "frozen_source_id": "sym_28e52471475b322641df5a52",
+  "current_source_symbol": "GlobalActivityState.Unknown518",
+  "legacy_json_key": "VariableStateHash",
+  "change": "Mechanical exact field/typed caller rename in2 existing Go files; one new retained-record compatibility test. Native offset name replaces unsupported variable-map-state-hash interpretation.",
+  "representation": "Required32bits at S01+518/tail+4b8. Native constructor initializes811c9dc5; current server default and every serialized bit are held.",
+  "name_provenance": "Original note6d62f1aa gives a Ghidra annotation/value-offset row, not an algorithm or field-specific native consumer. Codeca8a49e7 adds declaration/encoding/decoding only. Current notes explicitly preserve unresolved meaning.",
+  "native_scope": "Examined schema, initializer, getter and whole-tail forwarding. Indirect consumers/meaning remain unresolved; no unusedness, no-visible-effect or integrity-only exclusion follows.",
+  "validation": {
+    "focused_top_level_pass": 5,
+    "focused_including_subtests_pass": 12,
+    "failed": 0,
+    "pinned_staticcheck": "v0.8.1 ./v2/internal/bap PASS",
+    "gofmt_and_diff_check": "PASS",
+    "both_existing_go_preimages_recovered_byte_exact": true,
+    "physical_source_files": 2568,
+    "source_manifest_sha256": "f8d4d63b9cb516f8d3cb65734a9b445e588fba783dc83bfe5cc4db5b34994d2b",
+    "all_source_bytes_held_before_and_after": true,
+    "base031_reused_without_source_inode_mutation": true,
+    "server_build_or_runtime_replay": false
+  },
+  "fixture_scope": "Original generated-server Council003 S01, independently native-decoded four Boolean map entries and exact+518 bits956..987. This verifies byte compatibility, not retail/hardware semantics or an effective-map delivery algorithm.",
+  "notes_change": "notes/global-activity-state.md now labels the object boundary unknown518 and explains the constructor/default and unresolved meaning; prior progress logs and Ghidra project are not rewritten.",
+  "proposed_owner_metadata": {
+    "current_field": "Unknown518",
+    "current_symbol": "GlobalActivityState.Unknown518",
+    "legacy_json_name": "VariableStateHash",
+    "source_role": "required32-bit operand at native+518, semantics unresolved",
+    "frozen_identity_runtime_lane_counts": "held",
+    "native_visual_grade_change": false
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/source-review032.json",
+      "sha256": "fa0a2f0dd8f0530df6d8aa29c5f5bed8e51ca40e145357fe4e2b8b7ce86b9052"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/naming-provenance032.json",
+      "sha256": "e18d33e16e8cb6d718c4639248b9c52fdd910a003884e77b4e9525d34e65d23a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/unknown518032.patch",
+      "sha256": "11a629b475e0bdaac30aa15db4371ffcef1d8dc1f043826d35ccc342596c53d4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/mechanical-equivalence032.json",
+      "sha256": "3ec3ded9c60d0294b58c4f6e266f5a77cf8b1efb1c9373873810b5f19a6c0ab1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/source-input032.json",
+      "sha256": "f8d4d63b9cb516f8d3cb65734a9b445e588fba783dc83bfe5cc4db5b34994d2b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/validation032.json",
+      "sha256": "685d800bd2a28b630e1d71051613b19de8814d931327a163aa71c86238c0899d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/staging032.json",
+      "sha256": "dc99327a2bbcb6816d58422f358932b56a496e7ae75b30cb52211ed6e6dd3e28"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/focused032.log",
+      "sha256": "41227807f3091e2d937d71f12462a92c7841e3e85cb5722524b2692d08a073ac"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/staticcheck032.log",
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "no_inventory_ledger_master_change": true,
+  "no_new_cases_or_experiments": true,
+  "no_commit_or_push": true
+}

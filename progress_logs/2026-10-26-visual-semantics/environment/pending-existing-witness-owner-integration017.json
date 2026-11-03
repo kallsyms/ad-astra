@@ -1,0 +1,57 @@
+{
+  "status": "root256_257_exact39_owner_witness_wrappers_integrated",
+  "reuse_reviews": [
+    {
+      "ledger_line": 256,
+      "review_id": "root-existing-witness-reuse017-verified-causal",
+      "status": "verified-causal",
+      "wrappers": 23
+    },
+    {
+      "ledger_line": 257,
+      "review_id": "root-existing-witness-reuse017-verified-observational",
+      "status": "verified-observational",
+      "wrappers": 16
+    }
+  ],
+  "proposal": "environment/pending-existing-witness-reuse-proposal017.json",
+  "independent_review": "infrastructure/pending-existing-witness-independent-review017.json",
+  "changed_files": [
+    {
+      "path": "actors/runtime-semantic-cases.json",
+      "wrappers": 24,
+      "before_sha256": "a69d6b4a63ef964901df3bfe7c38776b72eac797cb852720b91df528fab7955f",
+      "after_sha256": "cd9c3985348c5861df4ba88fad3d73fc0a114f93bc8903b8d99c3dd9af5db0f5"
+    },
+    {
+      "path": "equipment/runtime-semantic-cases.json",
+      "wrappers": 15,
+      "before_sha256": "4e84a4019a9b25d0da8e3ee505ce15d9a83a6d126fb12d290875464f47c8bad3",
+      "after_sha256": "ff1c8f3f4fe7682d18cd39562ddd0c72e148ebf30cbef9ced3d918a803f47025"
+    }
+  ],
+  "row_change": "Only added recognized top-level status and separate reuse_review metadata. Original result, IDs, canonical links, source IDs, claim, context/limit, evidence and original review references remain exact.",
+  "strength_and_scope": "Original scoped23causal/16observational strengths, including joint165 observational scope, paired Trigger input, LastArray loot eligibility gap, ResultsQuantity canonical owner and WorldAttack held-index limitation. No stronger or wider interpretation.",
+  "preserved": "Every unselected case/top-level value remains exact, including old F2 cohort history and failed/negative/setup contexts. Eight deferred binding leads are untouched.",
+  "coordination": "Equipment owner explicitly released runtime-semantic-cases.json; no equipment inventory, Generation or PublicSlots private-file edits.",
+  "validation": {
+    "json_parse": true,
+    "exact39_selected_rows_only": true,
+    "all_original_row_keys_and_values_held": true,
+    "only_status_and_separate_reuse_review_added": true,
+    "actual_merge_explicit_status_and_make_case_helpers_pass": true,
+    "normalized_case_ids_ast_ids_source_reference_ids_held": true,
+    "all_other_rows_top_metadata_held": true,
+    "whitespace_and_diff_checks": true
+  },
+  "side_effects": {
+    "new_source_ids": 0,
+    "new_cases": 0,
+    "new_experiments": 0,
+    "native_runtime_actions": 0,
+    "ledger_edits": 0,
+    "standalone_master_builder_runs": 0,
+    "commit_or_push": false
+  },
+  "handoff": "Ready for infrastructure batched255\u2013257 refresh using existing builders/checks; environment does not invoke a separate builder."
+}

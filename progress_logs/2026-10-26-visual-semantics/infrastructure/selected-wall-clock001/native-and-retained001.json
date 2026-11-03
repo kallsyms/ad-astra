@@ -1,0 +1,157 @@
+{
+  "id": "selected-wall-clock-native-and-retained001",
+  "source": "captures/ps3/analysis/guardian-intro/reassembled-through-first-weapon.jsonl",
+  "source_sha256": "d0ef76eb2a093d904de50c3171dca463738286b8fd60bbe0b4f74ca2607a842c",
+  "qualified_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_layout": {
+    "selected_schema": "80801714",
+    "field14": {
+      "index": 14,
+      "type_id": 1,
+      "has_presence": true,
+      "nested_handle": 2155878180,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 27136,
+      "bit_or_hash": 26616,
+      "tag": 5805
+    },
+    "nested_schema": "80801724",
+    "scalar": {
+      "index": 0,
+      "type_id": 6,
+      "has_presence": true,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 64,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 0,
+      "bit_or_hash": 0,
+      "tag": 0
+    },
+    "separate_metadata": {
+      "index": 1,
+      "type_id": 1,
+      "has_presence": true,
+      "nested_handle": 2155878786,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 8,
+      "bit_or_hash": 8,
+      "tag": 2
+    }
+  },
+  "snapshots": [
+    {
+      "frame_order": 403,
+      "capture_unix_timestamp": 1780038057.296214,
+      "capture_whole_second": 1780038057,
+      "resource_parent_type": 4,
+      "resource_parent_key": "4000000007bad13f",
+      "token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "whole_packet_bytes": 22712,
+      "whole_packet_sha256": "525288587663ff17d7520771bd18e58dcc0a346b3b7b22a39b6db9d3ad07b62a",
+      "selected_body_bytes": 20416,
+      "selected_body_sha256": "193098268ce19eb0fa207ef01852721697f461f5cc4e5fb2b394e4c3bc71faa2",
+      "complete_decoded_body_bits": 163324,
+      "zero_padding_bits": 4,
+      "field14_raw_u64": 1780037492,
+      "separate_metadata": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 32767
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483647
+        }
+      ],
+      "equals_capture_whole_second": false
+    },
+    {
+      "frame_order": 441,
+      "capture_unix_timestamp": 1780038064.668548,
+      "capture_whole_second": 1780038064,
+      "resource_parent_type": 4,
+      "resource_parent_key": "4000000007bad13f",
+      "token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "whole_packet_bytes": 89,
+      "whole_packet_sha256": "e49c409bbf97daaea6bcd3ba31ded69221194e41ba636518920c18955597a7b4",
+      "selected_body_bytes": 48,
+      "selected_body_sha256": "699b80b0838262e5a8e3c107f194dabd080ad7be41adc51347d9f3f0c8ae5572",
+      "complete_decoded_body_bits": 381,
+      "zero_padding_bits": 3,
+      "field14_raw_u64": 1780038064,
+      "separate_metadata": null,
+      "equals_capture_whole_second": true
+    },
+    {
+      "frame_order": 520,
+      "capture_unix_timestamp": 1780038070.10208,
+      "capture_whole_second": 1780038070,
+      "resource_parent_type": 4,
+      "resource_parent_key": "4000000007bad13f",
+      "token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "whole_packet_bytes": 89,
+      "whole_packet_sha256": "ffc6f0379a6c049ea26badb191e749febc460efc627b6ad542dd42e0c3248a26",
+      "selected_body_bytes": 48,
+      "selected_body_sha256": "0de2d3611ec8f11ba50587f5c10aa45208167387f7d9f99083ea06262b964b5b",
+      "complete_decoded_body_bits": 381,
+      "zero_padding_bits": 3,
+      "field14_raw_u64": 1780038070,
+      "separate_metadata": null,
+      "equals_capture_whole_second": true
+    }
+  ],
+  "native_spans": [
+    {
+      "role": "selected field14 metadata",
+      "start_va": "011d7fc0",
+      "end_va_exclusive": "011d7fe8",
+      "bytes": 40,
+      "sha256": "d877752b3115a2787679ca40ac3cc572a22d3104924eab5c3d70fc6b3b874f2a",
+      "hex": "00006a00000067f8000016ad3f000000010100008080172400000000000000000000000000000000"
+    },
+    {
+      "role": "nested scalar and separate metadata schema",
+      "start_va": "011c8fd8",
+      "end_va_exclusive": "011c9040",
+      "bytes": 104,
+      "sha256": "6885aa13916c6e06f3d318f62d9cde2706e7ef72615ce75d79cc92fcea2981c8",
+      "hex": "80801724000000100000001000000005000000000000000000000000000000003f00000006010000ffffffff000000000000004000000000000000000000000800000008000000023f00000001010000808019820000000000000000000000000000000000000084"
+    },
+    {
+      "role": "selected resource lookup accessor",
+      "start_va": "002aee1c",
+      "end_va_exclusive": "002aee6c",
+      "bytes": 80,
+      "sha256": "df1a5d801a741282727ea825069921e2507fa9e1050a3e334bfc7a923f81178b",
+      "hex": "7c0802a648ae9c01f821ff81f8010090607f0000481cd371e89f0000607e0000386000002c2400004182002063c300004bdf73d56065000063c300003880000463e60000481cf56d3821008048ae9c1c"
+    },
+    {
+      "role": "typed resource guards and u64 copy",
+      "start_va": "00489650",
+      "end_va_exclusive": "004896e4",
+      "bytes": 148,
+      "sha256": "6f7266775dbaf01788d8a98778ae5d968e78430c51961a977c92bdbbeb22a0be",
+      "hex": "4be286616064000030610070632500004be26039e86100702c23000041820470306100704be257a9607d0000a07d29a07c6307342c03ffff41820454889d29b82c040000408204482c03ffff418200484bfe1c9de89d6a002c0300033ba00000f89e03d0408200184be2643d607d00004877ecc5ebbd00087fbd18147c7df81048514c1d2c2300234180000863bf0000fbfe03d8"
+    }
+  ],
+  "reader": "00489674 calls resource accessor002aee1c; same returned pointer supplies activity selector+29a0 and flag+29b8, then004896a4 loads u64+6a00 and004896b0 stores it to local model+3d0.",
+  "limits": [
+    "The raw native copy has no unit or epoch conversion. It does not independently prove a client clock reconstruction algorithm.",
+    "Periodic retail441/520 match packet Unix seconds; initial403 is older. This is correspondence, not a rule that every snapshot equals receipt time.",
+    "No other clock, timestamp metadata, Results TIME, daylight, final widget, runtime intervention or visual result is inherited."
+  ]
+}

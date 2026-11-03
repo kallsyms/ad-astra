@@ -1,0 +1,44 @@
+{
+  "derived_from": "equipment/publicslots001",
+  "input_sha256": {
+    "private_fixture.go.tmpl": "d62b085ec36e34c3f2aca7d3d4342922ae8a94757940c2bb9ac8107483258024",
+    "private_scope.go.tmpl": "866cfc97cdb61c6223ce003dc0076374057d9849c95d717b8a001b6716efb85a",
+    "private_fixture_test.go.tmpl": "929adaee1a8fa484a376b2b432704fce3f148b082b08aca2c5700e2520923f71"
+  },
+  "scope": "Two fixed adapters only: BlockingFlags0/1 with Public5/Friend5/Privacy0 held; FriendSlots5/0 with Public5/Privacy0/Flags0 held. Only the final live Join child changes. No runtime field selector.",
+  "hook_owner": "equipment; combined sender/writer hooks and build/runtime are separate",
+  "source_DB_environment": "PUBLIC_SLOTS_SOURCE_DB; same immutable pair fixture required",
+  "derivation_script_sha256": "1fb78f4f001295ac3123049c075bf72771d01e5d0b4a5ceed54901a25e30a6f1",
+  "checks": {
+    "reviewed_input_hashes": "passed",
+    "gofmt": "passed",
+    "single_fixed_policy_leaf_assignment": "passed",
+    "Go_tests": "pending equipment combined-hook build"
+  },
+  "files": [
+    {
+      "path": "private_flags_fixture.go.tmpl",
+      "sha256": "e28e2a0edb23278399abc568bd016ec1ef0c508d718fcdcdc40bb6d10962c7de"
+    },
+    {
+      "path": "private_friend_fixture.go.tmpl",
+      "sha256": "1c21e3cd5f69a3c4241b6d9ebc04be2f178ad83243d26fa2d4bac63103926891"
+    },
+    {
+      "path": "private_scope_flags.go.tmpl",
+      "sha256": "3c3e41b6419e8ca58a4aff1049cebae968de9d775dcc232fcb0cd66c5524df2d"
+    },
+    {
+      "path": "private_scope_friend.go.tmpl",
+      "sha256": "b12ec9d573d6044d2fd776c757c5f61b495b9970365e933075d56a02d34872c4"
+    },
+    {
+      "path": "private_flags_fixture_test.go.tmpl",
+      "sha256": "3b64819df726a5cdeaba4b34f8e01d12937e951472732d3df45c3885a5a59cd0"
+    },
+    {
+      "path": "private_friend_fixture_test.go.tmpl",
+      "sha256": "fab8ae61e4b207afbaee72157b84ab5d088fbe2255fea127900eaa87093f2485"
+    }
+  ]
+}

@@ -1,0 +1,631 @@
+{
+  "status": "PASS: fixed recorded literal cannot reach alpha/discard/depth/geometry controls",
+  "program_sha256": {
+    "A": "62abe78600471d93d7999c1448745983901c2dd6c5c2f18371cdb6072602b9c1",
+    "B": "79ebc52cf224e071c8fc06b95d88eef4213d66ab5ac747fe10d92a9500ee5681"
+  },
+  "changed_literal_reaches_coverage_controls": false,
+  "instruction_count": 46,
+  "literal_16B_index": 17,
+  "condition_writers": [
+    7,
+    36
+  ],
+  "kill_instruction": 37,
+  "alpha_h0_w_writers": [
+    18,
+    33,
+    64
+  ],
+  "depth_export_enabled": false,
+  "output_registers": [
+    "h0",
+    "h4"
+  ],
+  "reasoning": [
+    "Changed literal is only MAD16 source1 into h2.xyz; it does not update condition codes.",
+    "The only CC writers are constant-zero MOV7 and MUL36 of h4 by h2.x. Before KIL37, h4 was last written at4 independently, and SLT34 replaces h2.x from texture alpha h3.w. Both CC writers are palette-independent.",
+    "Native KIL uses AddFlowOp conditionals, not its printed dummy R0 operand. No branch/loop/call opcode occurs.",
+    "Alpha export h0.w is constant at18, copied at33 from h2.w set29 from texture alpha, then self-copied at64. MOV33 predicate3 reads only CC0.x initialized to zero by MOV7. KIL37 predicate5 reads only CC0.z/w just written by palette-independent MUL36. Palette writes only xyz; texture coordinates and samples are unchanged.",
+    "Control03000480 selects h0/h4 exports with no depth export. Vertex/geometry data and29 ROP state words are unchanged; depth and stencil writes are disabled and actual bytes held.",
+    "The independently observed h4/MRT-B in-region before/after output is identical across captures; this is separate evidence from color-A byte inequality."
+  ],
+  "critical_instruction_headers": {
+    "7": {
+      "words": [
+        "4180037e",
+        "1c9c0002",
+        "0001c800",
+        "0001c800"
+      ],
+      "opcode": 1,
+      "name": "MOV",
+      "register": 63,
+      "fp16": false,
+      "no_destination": true,
+      "mask": "x",
+      "set_condition": true,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "execution_predicate": 7,
+      "sources": [
+        {
+          "reg_type": 2,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 0,
+          "sz": 0,
+          "sw": 0,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "16": {
+      "words": [
+        "84000e84",
+        "1c9dc804",
+        "0001c802",
+        "0001c800"
+      ],
+      "opcode": 4,
+      "name": "MAD",
+      "register": 2,
+      "fp16": true,
+      "no_destination": false,
+      "mask": "xyz",
+      "set_condition": false,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "execution_predicate": 7,
+      "sources": [
+        {
+          "reg_type": 0,
+          "idx": 1,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 2,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "18": {
+      "words": [
+        "01401080",
+        "1c9dc802",
+        "0001c800",
+        "0001c800"
+      ],
+      "opcode": 1,
+      "name": "MOV",
+      "register": 0,
+      "fp16": true,
+      "no_destination": false,
+      "mask": "w",
+      "set_condition": false,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "execution_predicate": 7,
+      "sources": [
+        {
+          "reg_type": 2,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "29": {
+      "words": [
+        "03001084",
+        "1c9fc90c",
+        "0000aa02",
+        "0001c800"
+      ],
+      "opcode": 3,
+      "name": "ADD",
+      "register": 2,
+      "fp16": true,
+      "no_destination": false,
+      "mask": "w",
+      "set_condition": false,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "execution_predicate": 7,
+      "sources": [
+        {
+          "reg_type": 0,
+          "idx": 3,
+          "fp16": 1,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 1,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 2,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 1,
+          "sy": 1,
+          "sz": 1,
+          "sw": 1,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "33": {
+      "words": [
+        "01401e80",
+        "000dc908",
+        "0001c800",
+        "0001c800"
+      ],
+      "opcode": 1,
+      "name": "MOV",
+      "register": 0,
+      "fp16": true,
+      "no_destination": false,
+      "mask": "xyzw",
+      "set_condition": false,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "execution_predicate": 3,
+      "sources": [
+        {
+          "reg_type": 0,
+          "idx": 2,
+          "fp16": 1,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "34": {
+      "words": [
+        "0a400284",
+        "1c9dff0c",
+        "00000002",
+        "0001c800"
+      ],
+      "opcode": 10,
+      "name": "SLT",
+      "register": 2,
+      "fp16": true,
+      "no_destination": false,
+      "mask": "x",
+      "set_condition": false,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "execution_predicate": 7,
+      "sources": [
+        {
+          "reg_type": 0,
+          "idx": 3,
+          "fp16": 1,
+          "sx": 3,
+          "sy": 3,
+          "sz": 3,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 2,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 0,
+          "sz": 0,
+          "sw": 0,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "36": {
+      "words": [
+        "4280197e",
+        "1c9dc910",
+        "00000108",
+        "0001c800"
+      ],
+      "opcode": 2,
+      "name": "MUL",
+      "register": 63,
+      "fp16": false,
+      "no_destination": true,
+      "mask": "zw",
+      "set_condition": true,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "execution_predicate": 7,
+      "sources": [
+        {
+          "reg_type": 0,
+          "idx": 4,
+          "fp16": 1,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 2,
+          "fp16": 1,
+          "sx": 0,
+          "sy": 0,
+          "sz": 0,
+          "sw": 0,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "37": {
+      "words": [
+        "5200067e",
+        "15d5c800",
+        "0001c800",
+        "0001c800"
+      ],
+      "opcode": 18,
+      "name": "KIL",
+      "register": 63,
+      "fp16": false,
+      "no_destination": true,
+      "mask": "xy",
+      "set_condition": false,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        2,
+        3,
+        2,
+        2
+      ],
+      "execution_predicate": 5,
+      "sources": [
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    },
+    "64": {
+      "words": [
+        "01401081",
+        "1c9dc900",
+        "0001c800",
+        "0001c800"
+      ],
+      "opcode": 1,
+      "name": "MOV",
+      "register": 0,
+      "fp16": true,
+      "no_destination": false,
+      "mask": "w",
+      "set_condition": false,
+      "condition_write_register": 0,
+      "condition_read_register": 0,
+      "condition_swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "execution_predicate": 7,
+      "sources": [
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 1,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        },
+        {
+          "reg_type": 0,
+          "idx": 0,
+          "fp16": 0,
+          "sx": 0,
+          "sy": 1,
+          "sz": 2,
+          "sw": 3,
+          "neg": 0,
+          "abs": 0,
+          "addr_reg": 0,
+          "use_index": 0
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Header/component dependency check only, no shader arithmetic or pixel simulation.",
+    "A changed-color footprint is not measured raster coverage. Eight A texels equaled their pre-color; B differs by1..2 byte levels. This does not by itself prove a particular rounding equation."
+  ],
+  "decoder_sha256": "dfdbde8e767d1286f01153412d62227019fe868e3dd5ae4accb8cc134f53ea40",
+  "primary_native_source_pins_read_separately": {
+    "Program/FragmentProgramDecompiler.cpp": "c96cce10667910a2098e27cd2ba71bd64fd958556857e90bf5740841e1053421",
+    "Program/RSXFragmentProgram.h": "adf3b0b0183787c358ce5c8b7220009bd746e2f916d4c5cf17a0db80f036b791",
+    "gcm_enums.h": "3a67c3b4bf822c387c45e2ee9eed25900221dc814cb17f2503fe09b34d1aac02"
+  },
+  "primary_semantics": "FragmentProgramDecompiler.cpp217..236 AddFlowOp considers conditionals only;1492..1498 KIL calls it. Half outputs h0/h4 at816..830; ctrl flags at gcm_enums.h446..454. Header bits match RSXFragmentProgram.h29..90. FENCT is emitted as a comment at1460..1462."
+}

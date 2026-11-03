@@ -1,0 +1,73 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "256m",
+    "--entrypoint",
+    "python3",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/route-parameter071/input,dst=/input,readonly",
+    "-e",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/input",
+    "-p",
+    "test_*071.py",
+    "-v"
+  ],
+  "started_unix": 1793640853.8377411,
+  "finished_unix": 1793640854.1226013,
+  "returncode": 0,
+  "stdout": "",
+  "stderr": "test_absence_and_generation_are_required_before_creation (test_reader071.Controls) ... ok\ntest_applicability_requires_active_and_unblocked_exact_map (test_reader071.Controls) ... ok\ntest_authored_reference_map_and_definition_header_are_exact (test_reader071.Controls) ... ok\ntest_foreign_full_handle_and_late_generation_refuse (test_reader071.Controls) ... ok\ntest_index_and_command_vectors_are_checked_separately (test_reader071.Controls) ... ok\ntest_installed_domain_is_not_a_runtime_allocation (test_reader071.Controls) ... ok\ntest_matching_present_and_absent_lifetimes (test_reader071.Controls) ... ok\ntest_pending_route_is_observed_then_refused_until_settled (test_reader071.Controls) ... ok\ntest_selected_registry_uses_its_own_full_context_reference (test_reader071.Controls) ... ok\ntest_actual_go_echo_and_exact_fresh_transition (test_request071.Controls) ... ok\ntest_generation_parent_commands_and_siblings_cannot_drift (test_request071.Controls) ... ok\ntest_real_request_file_is_once_even_after_terminal_error (test_request071.Controls) ... ok\ntest_written_authority_is_separate_from_its_receipt_status (test_request071.Controls) ... ok\ntest_actual_window_runs_matched_new_bodies_without_endpoint_gate (test_window071.Controls) ... ok\ntest_pending_native_poll_does_not_repeat_the_field (test_window071.Controls) ... ok\ntest_recycled_body_retains_partial_and_does_not_start_b (test_window071.Controls) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.075s\n\nOK\n",
+  "files": [
+    {
+      "name": "native-source071.json",
+      "sha256": "103796bafb368482e030f4b5d101753e78fe9e256a132ce56ae1b4b048b130b6",
+      "bytes": 10357
+    },
+    {
+      "name": "read_route071.py",
+      "sha256": "5ff01aed003844f0e2a46c86017815fca71512cab2ef15be932574615e7b883f",
+      "bytes": 16948
+    },
+    {
+      "name": "request071.py",
+      "sha256": "5380277e29a8a903ec3bd08ad26994a696bd7832633882354c8bc6a7f9bc7f80",
+      "bytes": 8856
+    },
+    {
+      "name": "run071.py",
+      "sha256": "84169c80c9681618ced0b6ee8a903b2ad31a6881c1ffa55c548c413a12249212",
+      "bytes": 11411
+    },
+    {
+      "name": "test_reader071.py",
+      "sha256": "f406d7adef3d99a84bcf5ebd1682def08c22702122f9992fb3580b901c8f9ad1",
+      "bytes": 8736
+    },
+    {
+      "name": "test_request071.py",
+      "sha256": "ed0fea2fa3f637f905c2f79a7d9d3a9f032dc88b05fcffdcb473d72043e632c7",
+      "bytes": 6769
+    },
+    {
+      "name": "test_window071.py",
+      "sha256": "798c55bb7310a7700aac2316251a010b7736b5b56f1c8c75b903ee7fcf23e331",
+      "bytes": 6619
+    }
+  ],
+  "source_only": true,
+  "native_started": false,
+  "field_writes": 0
+}

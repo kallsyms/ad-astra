@@ -1,0 +1,104 @@
+package bap
+
+import (
+	"fmt"
+	"reflect"
+	"testing"
+)
+
+func TestPrivateQuietCrotaPreservesExactBossAndRouting(t *testing.T) {
+	for _, name := range []string{"finale-spawn-9", "finale-clear-9", "finale-position-0", "finale-position-1", "finale-position-2", "finale-enraged"} {
+		got, ok := crotasEndFinalePopulation(name)
+		want, wantOK := retainedCrotaFinalePopulation(name)
+		if ok != wantOK || !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s changed Crota commands: %#v vs %#v", name, got, want)
+		}
+		for i := range got {
+			actual, err := got[i].State.record(false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			expected, err := want[i].State.record(false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(actual, expected) {
+				t.Fatalf("%s changed complete encoded native body", name)
+			}
+		}
+	}
+}
+
+func TestPrivateQuietCrotaOmitsOnlyOtherTypedSpawnQuotas(t *testing.T) {
+	omitted := 0
+	for _, group := range crotasEndFinalePopulations {
+		if group.Index == 9 {
+			continue
+		}
+		name := fmt.Sprintf("finale-spawn-%d", group.Index)
+		got, ok := crotasEndFinalePopulation(name)
+		expected := missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{Name: group.Name})
+		if !ok || !reflect.DeepEqual(got, expected) {
+			t.Fatalf("%s did not issue exact typed zero/reset: %#v", name, got)
+		}
+		before, beforeOK := retainedCrotaFinalePopulation(name)
+		if !beforeOK || len(before) != 1 || len(got) != 1 || got[0].Name != before[0].Name || got[0].Family != 1 || !got[0].Restart {
+			t.Fatalf("%s changed command target/constructor", name)
+		}
+		state := got[0].State.(SquadSensorState)
+		if state.DesiredMemberCounts == nil || !reflect.DeepEqual(*state.DesiredMemberCounts, []int16{0}) || state.AIObjective != nil || state.ObjectiveAttachment != nil {
+			t.Fatalf("%s retained positive demand/routing: %#v", name, state)
+		}
+		if _, err := state.record(false); err != nil {
+			t.Fatal(err)
+		}
+		clear := fmt.Sprintf("finale-clear-%d", group.Index)
+		a, aOK := crotasEndFinalePopulation(clear)
+		b, bOK := retainedCrotaFinalePopulation(clear)
+		if aOK != bOK || !reflect.DeepEqual(a, b) {
+			t.Fatalf("%s changed", clear)
+		}
+		omitted++
+	}
+	if omitted != 15 {
+		t.Fatalf("omitted %d cohorts, want15", omitted)
+	}
+}
+
+func retainedCrotaFinalePopulation(name string) ([]storySensorCommand, bool) {
+	if name == "finale-spawn-9" {
+		// Named actor allocation and squad quota are independent. Routing a
+		// fixed actor with positive demand would create a second Crota.
+		return []storySensorCommand{
+			{Role: 1, Registry: crotasEndFinaleRegistry, Name: "sq_ultra_knight", Family: 1, Restart: true,
+				State: fixedActorSquadState(SensorReference{crotasEndFinaleRegistry, 3, 2}, 5, 4)},
+			crotasEndCrotaActorCommand(true, true),
+		}, true
+	}
+	if name == "finale-clear-9" {
+		return append(missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{Name: "sq_ultra_knight"}),
+			crotasEndCrotaActorCommand(false, false)), true
+	}
+	for _, group := range crotasEndFinalePopulations {
+		if name == fmt.Sprintf("finale-spawn-%d", group.Index) {
+			return missionPopulationCommands(crotasEndFinaleRegistry, group.missionPopulation), true
+		}
+		if name == fmt.Sprintf("finale-clear-%d", group.Index) {
+			return missionPopulationCommands(crotasEndFinaleRegistry, missionPopulation{Name: group.Name}), true
+		}
+	}
+	// Retargeting a live Crota must neither restart his squad nor reset his
+	// native damage components. Only explicit encounter creation spawns him.
+	for position, route := range [][2]int32{{5, 4}, {4, 3}, {3, 2}, {1, 0}} {
+		id := fmt.Sprintf("finale-position-%d", position)
+		if position == 3 {
+			id = "finale-enraged"
+		}
+		if name == id {
+			return []storySensorCommand{{Role: 1, Registry: crotasEndFinaleRegistry, Name: "sq_ultra_knight", Family: 1,
+				State: SquadSensorState{AIObjective: resourcePointer(SensorReference{crotasEndFinaleRegistry, 3, 2}),
+					Unknown68: resourcePointer(route[0]), ObjectiveAttachment: resourcePointer(route[1])}}}, true
+		}
+	}
+	return nil, false
+}

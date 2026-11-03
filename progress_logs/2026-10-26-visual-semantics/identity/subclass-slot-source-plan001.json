@@ -1,0 +1,66 @@
+{
+  "case_id": "identity.subclass-slot.001",
+  "canonical_case": "equipment::eqenum_f2cd9898570c7ae18679",
+  "supporting_case": "equipment::sym_41ea5fcad9374958d6da491a",
+  "claim": "Native equipment array slot0 is the selected subclass item",
+  "legal_fixture": {
+    "character": "titan-light8/200000000ef35ec8/Titan40",
+    "A": {
+      "item_key": "60000019d42416a9",
+      "raw_kind": "82c6",
+      "public_hash": 2455559914,
+      "name": "Striker",
+      "bucket": "subclass",
+      "container": "equipped",
+      "grid": 132
+    },
+    "B": {
+      "item_key": "60000019d42416aa",
+      "raw_kind": "82c7",
+      "public_hash": 2007186000,
+      "name": "Defender",
+      "bucket": "subclass",
+      "container": "backpack",
+      "grid": 133
+    },
+    "both": "Installedclass0/TitanSubclass/equippable, sameownedcharacter; materializedtalentsretainedunchanged; no grant/unlock/talent/progression writes."
+  },
+  "trial": "Unchangedclosed40/335DBclone. Baselineordinaryserverdcf251a1...seednone/customfe2LLVM/Vulkan. NativeCharacterUIbeforeStriker, actualcarriedDefenderEquip, captureB+original0193 andselectedfield5[0]/World3.6[0], equipStrikerbackandA2capture. Originalcloneunchangedheld separately. No0322/purchase/combat claim. If nativeUIdoesnot exposelegalEquip, stopandreportconcreteprerequisite.",
+  "source_roles": [
+    "rosterEquipmentSlots maps subclass0; hardwaremapping priorroot005 is sourceassociationonly",
+    "handleInventoryAction parses0193 exactitemkey->scopedAPIMutateEquipItem->pushAPIInventory",
+    "APIMutate rechecksownership/eligibility andoneactivesubclass row; former equipped becomesbackpack",
+    "selectedEquipmentPrefix/buildSelectedEquipmentBody publishes20keysfield5; buildGameplayEquipmentBody20recordsWorld3.6; sharedrecord8080183c key/kind"
+  ],
+  "files": [
+    {
+      "file": "v2/internal/bap/roster_equipment.go",
+      "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506"
+    },
+    {
+      "file": "v2/internal/bap/equipment_projection.go",
+      "sha256": "96f7f8b0d5409d727e844e5754eae9340a0946f192b2d3b4aaf15b8b47deb988"
+    },
+    {
+      "file": "v2/internal/bap/equipment_record.go",
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    {
+      "file": "v2/internal/bap/inventory_actions.go",
+      "sha256": "94c4805786956d499269a9c4ca7d1e9838332da7f2a4a4bf4c32b72a56fe4fce"
+    },
+    {
+      "file": "v2/internal/db/api.go",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+    },
+    {
+      "file": "v2/internal/investment/api_items.json",
+      "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+    }
+  ],
+  "limits": [
+    "Joint ordinary selection, no independent subclass combat/ability/talent effect",
+    "No broad classeligibility or everyasset verification",
+    "Other15namedslots already qualified separately; this trialonlyslot0"
+  ]
+}

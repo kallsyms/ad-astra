@@ -1,0 +1,43 @@
+{
+  "exact_AccountCharacterLinks_declaration_and_serializer": [
+    {
+      "name": "type AccountCharacterLinks struct {",
+      "current_and_frozen_sha256": "a36c1f24424df397a0a8750c14b178cc7f48fa52930b796b8eba95b4bd320d04",
+      "bytes": 153,
+      "exact_equal": true
+    },
+    {
+      "name": "func (s AccountCharacterLinks) Marshal() []byte {",
+      "current_and_frozen_sha256": "3f15f291653866cf87181ffb8ea64d88128294e86139a67433a8b016081d55b3",
+      "bytes": 485,
+      "exact_equal": true
+    }
+  ],
+  "entire_builder_file_equal_after_removing_exact_private_hook": true,
+  "private_hook": "\tlinks, err = privateIdentityClanLinks(account, state.Character, progress, state.Items, links)\n\tif err != nil {\n\t\treturn list, err\n\t}\n",
+  "frozen_hook_point": "After actual progress load and before stored display; same shared links feeds both world and compact parents",
+  "unrelated_frozen_current_differences": [
+    "wire file: ParticipationRoster.Ready\u2192Unknown3D9 with historical JSONReady; ActivitySelection comment only",
+    "state file: CharacterInvestmentState formatting/comment only; producer values unchanged"
+  ],
+  "source_pins": [
+    {
+      "file": "internal/bapwire/resource_lifecycle.go",
+      "current_sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18",
+      "frozen_sha256": "0667450a18b6e102b886be7e98af078d570249f2b285c8779509bdcf405af872",
+      "frozen_remote": "epyc2:/tmp/d1-clan-tag047/current/internal/bapwire/resource_lifecycle.go"
+    },
+    {
+      "file": "v2/internal/bap/resource_lifecycle.go",
+      "current_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5",
+      "frozen_sha256": "8579217b453acbb33b5b58331ac62b9b11a2c734443560b3a5b1f94baec01180",
+      "frozen_remote": "epyc2:/tmp/d1-clan-tag047/current/v2/internal/bap/resource_lifecycle.go"
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "current_sha256": "88f946d96f828b04144fb4fa88f23c64c523045f52ce00dfce186c2335ac1c91",
+      "frozen_sha256": "7a8f34728ed5b1262424a9d361bd96d7c5c1486ede2599c19f9a15f9fce6008c",
+      "frozen_remote": "epyc2:/tmp/d1-clan-tag047/current/v2/internal/bap/resource_state.go"
+    }
+  ]
+}

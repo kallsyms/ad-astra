@@ -8,6 +8,8 @@ import (
 // HolderSensorState is8080065c. Native+08 selects a filter; when that
 // reference is null,00c11ef0 iterates the tagged target collection at+10.
 // An absent collection selects no targets. The sensed8080048a tail is absent.
+// With a null filter, the player collection/absent/player collection contrast
+// reverses one owned Abyss player's Shielded label; damage is not tested.
 type HolderSensorState struct {
 	Unknown00 bool
 	Unknown04 int32
@@ -98,6 +100,9 @@ func writeObjectFilterHeader(w *SchemaBitWriter, schema uint32, operation Object
 
 // PlayerFilterPredicate (808008f2) enumerates the player entity list through
 // native002868d8. It is distinct from8080091d, which resolves an AI actor.
+// In the qualified Lair Hash-seeded external filter, PlayerInclude0 keeps
+// Deploy Ghost visible; PlayerExclude1 removes it and restoring0 returns it.
+// This validates that ordered-set consumer, not every predicate or permission.
 type PlayerFilterPredicate struct{ Operation ObjectFilterOperation }
 
 func (p PlayerFilterPredicate) writeFilter(w *SchemaBitWriter) error {
@@ -127,6 +132,10 @@ func (p PlayerSensorReferenceFilterPredicate) writeFilter(w *SchemaBitWriter) er
 // through interface808027dc. Native00581308 passes Identifier to00291dc0;
 // implementation004a0cb4 compares it to the8080255d definition's +54 field.
 // This tests attachment, not an independently enabled/active state.
+// With a fixed Exclude predicate, Identifier 0/e40065e2/0 reverses one owned
+// Abyss player's Shielded label. Zero is absent from that complete stream.
+// With Identifier e40065e2 fixed, Include/Exclude/Include reverses that label
+// for the same recipient; this does not cover other predicates or a shared enum.
 type PlayerEffectFilterPredicate struct {
 	Operation  ObjectFilterOperation
 	Identifier uint32
@@ -140,9 +149,12 @@ func (p PlayerEffectFilterPredicate) writeFilter(w *SchemaBitWriter) error {
 	return nil
 }
 
-// VolumeFilterPredicate (8080046e) includes occupants or removes matches from
-// an existing set. To restrict a player set to a volume, include players first,
-// then exclude Outside; including Inside alone also admits non-player entities.
+// VolumeFilterPredicate (8080046e) uses native 00286d48. Include adds cached
+// occupants only when Inside is true; Exclude removes existing candidates
+// whose cached membership equals Inside. An unresolved reference is a no-op.
+// The resolved volume needs its own physical/contact initialization; coordinates
+// alone do not establish membership. Include players before excluding Outside
+// to restrict a player set; including occupants can also admit non-player entities.
 type VolumeFilterPredicate struct {
 	Operation ObjectFilterOperation
 	Inside    bool
@@ -161,6 +173,11 @@ type ActorFilterPredicate struct {
 	Unknown00 int8
 	Actor     SensorReference
 }
+
+// HashFilterPredicate matches an entity's counted identifiers through native
+// 0028696c→00158110→00158358. In the qualified Lair console, Hash 0 removes the
+// prompt with the held list [1c450a3d]; it is not a general null or wildcard.
+// See notes/mission-player-interaction-state.md for the scoped result.
 type HashFilterPredicate struct {
 	Unknown00 int8
 	Hash      uint32
@@ -207,6 +224,9 @@ func (s ObjectFilterState) record(reset bool) (initialSensorRecord, error) {
 // and the standalone enum retain their offset names pending consumer proof.
 // The embedded80800ab3 timer is independent of that restriction predicate.
 type HardWipeState struct {
+	// RespawnRestricted also toggles the living HUD skull in a matched-map Lair
+	// trial. Death and timer effects were not isolated by that contrast.
+	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/restriction-hud-result.md.
 	RespawnRestricted bool
 	Unknown01         bool
 	Unknown02         int8

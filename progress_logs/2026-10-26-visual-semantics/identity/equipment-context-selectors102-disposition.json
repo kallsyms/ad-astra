@@ -1,0 +1,153 @@
+{
+  "id": "equipment-context-selectors102-disposition",
+  "status": "read-only disposition; two wording-only corrections requested, no edits applied",
+  "rows": [
+    {
+      "row": 1242,
+      "source_id": "sym_ecf215135ad0372135d24326",
+      "case_id": "equipment::sym_ecf215135ad0372135d24326",
+      "symbol": "QuestObjectiveEventBinding.ActivityKind",
+      "existing_claim": "Required canonical activity kind",
+      "accepted007": {
+        "root_line": 2061,
+        "root_line_sha256": "1d9f726a77adaff87542c0913d469757b8d953c0d3cdaf53a9e3d9c45877036a",
+        "proposal_id": "identity-source-assoc007-sym_ecf215135ad0372135d24326",
+        "classification": "lane",
+        "role": "Optional server activity-kind filter on persisted fact.",
+        "scope_limit": "Source context selectors retain content identities without per-mission native trials; no whole activity completion/Results or all binding correctness promotion."
+      }
+    },
+    {
+      "row": 1243,
+      "source_id": "sym_f88216802ec873dae032cab3",
+      "case_id": "equipment::sym_f88216802ec873dae032cab3",
+      "symbol": "QuestObjectiveEventBinding.ActivityHash",
+      "existing_claim": "Required registered public activity identity",
+      "accepted007": {
+        "root_line": 2062,
+        "root_line_sha256": "c534bae4637b2524cf6293b2a60e4931f2b56d46edc6b77155d55ff92689e5fb",
+        "proposal_id": "identity-source-assoc007-sym_f88216802ec873dae032cab3",
+        "classification": "lane",
+        "role": "Optional public activity identity filter on persisted fact.",
+        "scope_limit": "Source context selectors retain content identities without per-mission native trials; no whole activity completion/Results or all binding correctness promotion."
+      }
+    },
+    {
+      "row": 1329,
+      "source_id": "sym_cadc6302ddf3b9c400d1f15f",
+      "case_id": "equipment::sym_cadc6302ddf3b9c400d1f15f",
+      "symbol": "QuestActivityBinding.Kind",
+      "existing_claim": "Canonical admitted activity kind;empty unconstrained only when hash fixed",
+      "accepted007": {
+        "root_line": 2110,
+        "root_line_sha256": "d78c5f84814a693840ef79d72ec3709b5bce61898c7f3f8a1cd27d93e3922c33",
+        "proposal_id": "identity-source-assoc007-sym_cadc6302ddf3b9c400d1f15f",
+        "classification": "lane",
+        "role": "Optional server activity-kind match; jointly bounded with public ActivityHash.",
+        "scope_limit": "Context/public content association only; no whole mission/admission policy/automatic acquisition visible claim. Typed list preserves both identity children."
+      }
+    },
+    {
+      "row": 1330,
+      "source_id": "sym_c3c1df02d6fb1e439dcf0f63",
+      "case_id": "equipment::sym_c3c1df02d6fb1e439dcf0f63",
+      "symbol": "QuestActivityBinding.ActivityHash",
+      "existing_claim": "Registered activity hash;zero unconstrained only when kind fixed",
+      "accepted007": {
+        "root_line": 2111,
+        "root_line_sha256": "5fe12111c81b29cbeab14f0267361af68a4cf69171eaee03b6c6839b1fcb6e86",
+        "proposal_id": "identity-source-assoc007-sym_c3c1df02d6fb1e439dcf0f63",
+        "classification": "lane",
+        "role": "Optional public activity identity match; separate from native scene ordinal.",
+        "scope_limit": "Context/public content association only; no whole mission/admission policy/automatic acquisition visible claim. Typed list preserves both identity children."
+      }
+    },
+    {
+      "row": 1332,
+      "source_id": "sym_0f5f6a529fafcb57d2b4c0a8",
+      "case_id": "equipment::sym_0f5f6a529fafcb57d2b4c0a8",
+      "symbol": "QuestCombatBinding.Destination",
+      "existing_claim": "Required destination context",
+      "accepted007": {
+        "root_line": 2112,
+        "root_line_sha256": "0f4e86341f9c817817633868da823feca5be6fdba573b1f21b67bbd81d5d496d",
+        "proposal_id": "identity-source-assoc007-sym_0f5f6a529fafcb57d2b4c0a8",
+        "classification": "lane",
+        "role": "Exact server destination context, insufficient alone.",
+        "scope_limit": "Source-qualified content/context filters only. No independent victim mesh/AI/combat/damage meaning, every kill policy or whole activity prerequisite. Individual content IDs remain static reference."
+      }
+    },
+    {
+      "row": 1333,
+      "source_id": "sym_817492281b557c4c5adc523d",
+      "case_id": "equipment::sym_817492281b557c4c5adc523d",
+      "symbol": "QuestCombatBinding.ActivityBindings",
+      "existing_claim": "Independent exact admitted activity contexts",
+      "accepted007": {
+        "root_line": 2113,
+        "root_line_sha256": "5ca8aeaec9a5dd373a97714a75a0c0b08203e0d9f420f4600e7c4dfa38503824",
+        "proposal_id": "identity-source-assoc007-sym_817492281b557c4c5adc523d",
+        "classification": "lane",
+        "role": "Typed independent activity kind/public hash filters.",
+        "scope_limit": "Source-qualified content/context filters only. No independent victim mesh/AI/combat/damage meaning, every kill policy or whole activity prerequisite. Individual content IDs remain static reference."
+      }
+    },
+    {
+      "row": 1334,
+      "source_id": "sym_40e0232a0d359c4a6595beab",
+      "case_id": "equipment::sym_40e0232a0d359c4a6595beab",
+      "symbol": "QuestCombatBinding.CombatantHashes",
+      "existing_claim": "Required source-qualified victim identities",
+      "accepted007": {
+        "root_line": 2114,
+        "root_line_sha256": "47358e911447758ccc662173a5671bddb1f0c084ae1b8b284ffac3e082035d32",
+        "proposal_id": "identity-source-assoc007-sym_40e0232a0d359c4a6595beab",
+        "classification": "lane",
+        "role": "Exact native victim CombatantNameHash set, not renderer/model/pattern hashes.",
+        "scope_limit": "Source-qualified content/context filters only. No independent victim mesh/AI/combat/damage meaning, every kill policy or whole activity prerequisite. Individual content IDs remain static reference."
+      }
+    }
+  ],
+  "conclusion": "These seven are active gameplay context predicates with already-qualified007 source contracts, not new native identity fields or redundant internal receipt properties. Keep their lane classification, original N/pending native obligations and accepted source scopes. Repeating007 or assigning source-binding solely to clear the queue would add no evidence.",
+  "exact_matcher_contracts": [
+    "QuestObjectiveEventBinding.ActivityKind and ActivityHash are independent optional filters. Empty kind or zero hash omits that test. For activity-completed, the compared values derive from the persisted owned completed snapshot and matching award; caller-provided request identity cannot override that source. A missing filter does not bypass the fact-specific ownership/receipt check.",
+    "QuestActivityBinding children combine with AND: every specified kind/hash must match. A list combines alternatives with OR. Catalog loaders reject an entry where both are unspecified for acquisition/combat contexts. The same typed children are used at normal admitted activity start and within combat contexts.",
+    "QuestCombatBinding requires exact destination equality AND native victim CombatantNameHash membership AND at least one matching activity context. The loader requires nonempty destination/list/victim set and rejects zero/duplicate victim hashes. Destination alone does not classify a persisted instance or authorize a kill.",
+    "Owned participant, source character/lifetime/serial, persisted combat event identity, original empty/replay decision, eligibility and actual pickup/publication are distinct guards; the content matcher itself is not evidence of earned combat or native loot delivery."
+  ],
+  "wording_only_requests": [
+    {
+      "row": 1242,
+      "source_id": "sym_ecf215135ad0372135d24326",
+      "from": "Required canonical activity kind",
+      "to": "Optional canonical server activity-kind filter; empty omits this filter on independently qualified event evidence.",
+      "existing_root_review": "identity-source-assoc007-sym_ecf215135ad0372135d24326"
+    },
+    {
+      "row": 1243,
+      "source_id": "sym_f88216802ec873dae032cab3",
+      "from": "Required registered public activity identity",
+      "to": "Optional public activity-identity filter; zero omits this filter on independently qualified event evidence.",
+      "existing_root_review": "identity-source-assoc007-sym_f88216802ec873dae032cab3"
+    }
+  ],
+  "remaining_concrete_recipient": "An eligible owned quest, actual source-qualified activity completion/admission or personal kill, resulting counter/acquisition/drop and current native publication would discriminate these policies.007 bounty-claimed/turn-in evidence does not exercise the selected activity/combat filters. No immediate new trial proposed from this source-only pass.",
+  "reused_evidence": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/source-association-007-evidence.json",
+    "sha256": "77cae6f2a611930717bea4636ab83f83a7b273c599f2894b65cca3b2ac6bd8ef"
+  },
+  "current_unchanged007_source_pins": {
+    "v2/internal/db/quest_facts.go": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23",
+    "v2/internal/investment/quest_progression_policy.go": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f",
+    "v2/internal/db/quest_activity_start.go": "6928c67a55fb3421797c82a9fdfe51682eb4979cb25e99f680501a0b53e97cf9",
+    "v2/internal/db/quest_loot.go": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297",
+    "v2/internal/bap/quest_combat.go": "b2c538b3731f0f87304f816ed3bcb26ed1f42f5d32a8f2a254ef6a4886b8400c",
+    "v2/internal/db/quest_combat_facts.go": "3dad0f997395e2df5e292ffd5594ffd4c922881c08c102ac96889cbe4675959f"
+  },
+  "scope_controls": [
+    "Only claimed_meaning wording on1242/1243 is requested. Do not change the other five rows, classification, any status, IDs, histories, required evidence or grade.",
+    "No new source coverage/review/visual ledger/result/experiment; existing007 contracts are cited rather than replayed as new evidence.",
+    "All field names remain accurate; no rename or policy behavior change proposed.",
+    "No source1/ValueSelectors work, Go tests/build, runtime/RE project or inventory edits."
+  ]
+}

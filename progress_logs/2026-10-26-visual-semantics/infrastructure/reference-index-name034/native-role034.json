@@ -1,0 +1,65 @@
+{
+  "id": "reference-index034-native-role-and-name-provenance",
+  "owner_row": 6,
+  "frozen_case_id": "environment::ENV.FIELD.GlobalActivityState.InsertionPoint",
+  "frozen_source_id": "sym_9feff15915097de4ccfe8c79",
+  "current_source_symbol": "GlobalActivityState.ReferenceIndex",
+  "legacy_json_key": "InsertionPoint",
+  "native_representation": {
+    "S01_schema": "80800b8f",
+    "field": 6,
+    "object_offset": "54",
+    "wire_bits": [
+      611,
+      621
+    ],
+    "width_bits": 10,
+    "bias": 1,
+    "range": [
+      -1,
+      1022
+    ]
+  },
+  "native_bootstrap_role": "352678 loads S01+54 into r30; after explicit optional override branches,3526e8 passes it in r5 to352138. The setter writes the supplied word to pending reference+0 at352294 and copies it through dfa38 into+8 at35229c..2a8. Normal C15 snapshots both reference members. This establishes a reference operand, not a spatial insertion point.",
+  "later_server_role": "selected_account_core.go echoes authority.Current.Index into this S01 field. This motivates ReferenceIndex rather than an initial-only name.",
+  "dormant_API_limit": "ActivityGlobalDefinition.State still assigns ref.Ordinal in the optional CurrentReference branch; current production does not supply that branch. No equality or behavior fix is inferred/applied.",
+  "original_naming_provenance": {
+    "notes_commit": "6d62f1aac68daff1b5c77fc2063b6505255c14e7",
+    "notes_blob_sha256": "1f14a8772caf0cd7d8b436bf5df0646714343012f17419339660881076918d40",
+    "matching_original_lines": [
+      "  uint32 field54                               0x004",
+      "| `0x263..0x26c` | `+0x054` | biased 10-bit value `24` | activity-specific index, exact role unknown |",
+      "| `+0x54 field54` | insertion-point index or activity-local initial-slice index |"
+    ],
+    "code_commit": "ca8a49e708c9e2bc98da71f26d4125605100279e",
+    "code_blob_sha256": "6ac63fefb632535e1c52b426babed4e23d55f49a5f39d6f1e4bce3e1e7608641",
+    "finding": "The original note calls it field54/activity-specific index with unknown role; the Go name InsertionPoint does not add a native spatial consumer."
+  },
+  "explicitly_unchanged": [
+    "Policy InitialInsertion names/values",
+    "S01 width, default/value, bounds, legacy JSON and serialized bits",
+    "General bubbleReference.Ordinal/Index types/names/distinctness",
+    "Dormant CurrentReference.Ordinal assignment",
+    "Frozen source/case IDs and nativeN/lane/status/counts"
+  ],
+  "retained_observation": "Existing root379 cold Tower records in031 result show initial24\u2192C15Requested Ordinal/Index24 with actual Tower. This is reused context only; no independent new O/C or isolated insertion effect is proposed.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/native-role031.json",
+      "sha256": "3286fef4f1acbe6253d71b5f9303ebf3ad1514cdaff919a83440328197f1f81f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/spawn-hash-boundary030/boundary030.json",
+      "sha256": "4f77d1b61ecf5b5f09aa5df5cdfbd793e8207c7c5e8ae10a1fdcee8aff6b3358"
+    },
+    {
+      "path": "progress_logs/mission-input-20260917-evidence/world-reference-construction.json",
+      "sha256": "b468358534e21a3c288115ba355b240867cba63df902142b53147208823a6788"
+    },
+    {
+      "path": "v2/internal/bap/testdata/global-activity-unknown60-native.json",
+      "sha256": "e2248b97e2af4f3f46b8a9479d6690eac72f13cba0151fe970360f544401c240"
+    }
+  ],
+  "runtime_or_generated_metadata_changed": false
+}

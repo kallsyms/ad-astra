@@ -1,0 +1,281 @@
+{
+  "id": "identity-haircolor1-render-stage045-proposal021",
+  "status": "Proposed bounded observational field-name role; root review pending",
+  "case_id": "identity::identity.appearance.HairColor[1]",
+  "owner_pointer": "identity/inventory.json#/rows/25",
+  "covered_source_ids": [
+    "sym_bb25ac508ef8024caa4f3c2b"
+  ],
+  "exact_field": "bapwire.Appearance.HairColor[1]",
+  "proposed_classification": "verified-observational",
+  "proposed_scope": "For retained Human/Masculine/Titan Face584, HairIndex1, HairColor[1] selects the two palette vectors supplying a native mohawk material color contribution. Existing actual live2413/2416 field-to-literal association joins a controlled literal-only native render-stage RGB response. This is not a final-screen appearance pass.",
+  "current_source_sha256": {
+    "internal/bapwire/appearance.go": "71d376c85d87aa7c15bea6c4c72ece743cbb83cc0ebc2672b7b86e8d43b3f72c",
+    "v2/internal/bap/roster.go": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22",
+    "v2/internal/db/appearance.go": "e6ab6eb86ba030bc1528e76f605111b1700583615a4a559ecbac8d8a58b7ee7f"
+  },
+  "frozen_to_current": {
+    "baseline": "infrastructure/baseline-receipt.json; immutable source digest c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659; server dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "frozen_source": "a3950x:/tmp/d1-visual-semantics-20261026/source",
+    "frozen_appearance_sha256": "6399b200ac87bf7b5aa3fe67cd9490a80fb776fc14cbda96267e8b68987052be",
+    "current_difference": "Only struct comments and resulting formatting; same fields/types/order. No encoder/reader behavior change.",
+    "Encode_function_exact_equal_sha256": "5c0cd96d79ae1295d2a4a674b6bb3950009f04aba006a4ba3b805ddf74743260",
+    "ReadAppearance_function_exact_equal_sha256": "564468fdb26c248809613bd57638b1f1882d2e23a133e04e9deb763202a5def5",
+    "roster_and_db_appearance": "Both complete files are byte-identical to frozen source, with hashes listed above. buildRosterCard copies the exact 234-bit persisted appearance at roster.go:119..127."
+  },
+  "existing_live_field_to_literal": {
+    "evidence": [
+      {
+        "file": "hair1-selected-draw-source002.json",
+        "sha256": "af448b3055aebb5e37595bf219205ddfd0abe9a806f2c3845f1db827cd627d7a"
+      },
+      {
+        "file": "hair-hover002-result001.json",
+        "sha256": "12f86272edb8c1266d49325bc795b49da8651184112c344e7c51c29c9ed3cd29"
+      },
+      {
+        "file": "../infrastructure/hair1-draw-source002-independent-review001.json",
+        "sha256": "32cd989326316776289c8dcc92cdb09ee10a35d9c094aefa61c73c60f89b7f5b"
+      },
+      {
+        "file": "../infrastructure/hair-hover-treatment-bindings-independent001.json",
+        "sha256": "e2b4892d7523c6218a63f54630c6735355b52249ae82f409760fadb12a0c954b"
+      }
+    ],
+    "wire": "Hair002 complete native envelopes/account+3cards, same target 891-byte card. Hair1 H1B receives 2416 in [2412,2416,2414]; A/H1A2 restore [2412,2413,2414]. All companions/presence/counts/padding held; A/A2/H1A2 target cards identical.",
+    "native_card_leaf_bits_msb0": [
+      198,
+      214
+    ],
+    "changed_bits_msb0": [
+      209,
+      210,
+      211,
+      213
+    ],
+    "publication_frames": {
+      "A": 11,
+      "H1B": 899,
+      "H1A2": 1062
+    },
+    "actual_programs": {
+      "held2413": {
+        "capture": "hair-hover002/B/attempt002/capture.rrc.gz",
+        "draw": 1815,
+        "state": 4664
+      },
+      "changed2416": {
+        "capture": "hair-hover002/H1B/attempt002/capture.rrc.gz",
+        "draw": 6814,
+        "state": 6518
+      }
+    },
+    "literal_binding": "Both 2016-byte programs contain the selected palette assets exact +0x80/+0x90 vectors at 16-byte literal indices 93/105, immediately after the qualified MUL_sat instructions 92/104.",
+    "native_material_route": "Source-only hair-material-source-followup-008: part 984 / material 80a07546 / byte 8 -> category 4; native 00e8caa0 copies palette 1 vectors at +0x80/+0x90 through group 28 vectors 4/5. The selected actual registered geometry and full source streams match Hair1 mohawk draw 7094.",
+    "native_material_evidence": {
+      "file": "../hair-material-source-followup-008.json",
+      "sha256": "33475e846aa018ad614e9e92ee99c13a5d2f50cee530931fff283e936bb12dc0"
+    },
+    "limit": "Other embedded globals differ between the separate original and 2416 captured contexts. No whole2416 program was substituted or treated as a held-context pixel comparison."
+  },
+  "palette_asset_and_vector_pins": [
+    {
+      "selector": 2413,
+      "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/hair-palette-data-extract-035/80a7361d_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 274,
+      "sha256": "605f832d3c9ff1a50494668a1888495e07354be080d709e1393a34f7f061f362",
+      "vectors": [
+        {
+          "offset": 128,
+          "canonical_BE": "3eb851ec3eb851ec3eb851ec3f800000",
+          "sha256": "ebb1c4b569340f5cc00205b3a2f98462f52278d3e837e5884e9b7df020b042b3"
+        },
+        {
+          "offset": 144,
+          "canonical_BE": "3f3ae1483ef5c28f3e428f5c3f800000",
+          "sha256": "e4e6101e81d37c683e45412bdd1596d945708c3776221e9b021c0131002338b8"
+        }
+      ]
+    },
+    {
+      "selector": 2416,
+      "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/hair-palette-data-extract-035/80a6eff9_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 274,
+      "sha256": "d70898c433812f4c9c3aac6d0eb46356ead49272bc5f787f8f84800f7cd914eb",
+      "vectors": [
+        {
+          "offset": 128,
+          "canonical_BE": "3f0e58a53ebe66163e42791a3f800000",
+          "sha256": "74b785d52a50d16a3252b32ac08938f8a0ae5efbb40910c31d2f098fa0a9da07"
+        },
+        {
+          "offset": 144,
+          "canonical_BE": "3ee5e2453e9728113def54c43f800000",
+          "sha256": "07b0f3018a4afaa9d35610015192d3d422a9d26dc712d57d89445b8bba27547b"
+        }
+      ]
+    },
+    {
+      "selector": 2476,
+      "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-hover002/setup/max-contrast-source003/children/80a6f11f_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 274,
+      "sha256": "4f23d6908e274957625daddb4ded92068909af168445e9bbd296e2a7fbaf892d",
+      "vectors": [
+        {
+          "offset": 128,
+          "canonical_BE": "3f47ae143ef0a3d73ef0a3d73f800000",
+          "sha256": "b183618da51fc578d1b2d706f2edf71ff9c63d6aec20c60b9661122c84e9caca"
+        },
+        {
+          "offset": 144,
+          "canonical_BE": "3f8000003f8000003f8000003f800000",
+          "sha256": "136183fa400bb4d939c5249b1d2de3fa229610031c95edb8d49f223223e83dfd"
+        }
+      ]
+    }
+  ],
+  "new_controlled_literal_to_render": {
+    "base_capture": "hair-rsx001/capture.rrc.gz; unchanged actual draw 7094, program 96093ace32e5006369e5304d056dcb31043a9c1cb6abbf1182d4dec26754ddb1",
+    "base_actual_field_palette": 2413,
+    "diagnostic_palette": 2476,
+    "why_same_inputs": "Only the same two 16-byte literal slots 93/105 change. Their halfword encoding independently matches both actual 2413 and 2416 programs against installed palette assets. Every other uncompressed capture byte, including shader instructions, geometry, textures and commands, is identical. Payload state 5128 / data 5127 is uniquely linked at command 7094.",
+    "manifest": {
+      "file": "manifest019.json",
+      "sha256": "3cfdc8397666a3c314568787904684c56c0b7690720e650e0c47ff6b26a50eec",
+      "replacement_extent_bytes": 32,
+      "differing_bytes": 21,
+      "expected_program_sha256": "b055a8fe8d645a717da69929e83503f744173c2d33c95e81ddd24274825cc58c"
+    },
+    "probe": "Private one-file VKDraw overlay 017, only copied-clause count inspection; exact shader/index/format/primitive/RT guards. Pre copies queued without flush; post copies hard-sync before retirement. Same binary 6cb2ee2b9a8913a6fd9c6559803c923e382267e00d4278af1e9e32e407b6ddab forA017/B019.",
+    "actual_program_and_state": "Both phases verify exact 2016-byte program hash, all 23 registered state words and native formats A/B 44(BGRA8), depth/stencil 130(D32S8),1024x624, same image identities within each phase.",
+    "held_guards": {
+      "pre_depth_identical": true,
+      "post_depth_identical": true,
+      "pre_stencil_identical": true,
+      "post_stencil_identical": true,
+      "color-a_coverage_identical": true,
+      "color-a_pre_colors_identical_in_region": true,
+      "color-b_coverage_identical": true,
+      "color-b_pre_colors_identical_in_region": true
+    },
+    "observed": {
+      "color-a": {
+        "coverage_pixels": 432,
+        "coverage_bounds": [
+          506,
+          82,
+          536,
+          104
+        ],
+        "RGB_changed_pixels_in_region": 401,
+        "RGB_change_bounds": [
+          506,
+          82,
+          536,
+          104
+        ],
+        "maximum_absolute_RGB_byte_delta": 54,
+        "mean_signed_RGB_byte_delta": [
+          12.63425925925926,
+          9.743055555555555,
+          15.19675925925926
+        ],
+        "pre_colors_differing_outside_region": 0
+      },
+      "color-b": {
+        "coverage_pixels": 432,
+        "coverage_bounds": [
+          506,
+          82,
+          536,
+          104
+        ],
+        "RGB_changed_pixels_in_region": 0,
+        "RGB_change_bounds": null,
+        "maximum_absolute_RGB_byte_delta": 0,
+        "mean_signed_RGB_byte_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pre_colors_differing_outside_region": 7716
+      }
+    },
+    "crop": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-attachment045/palette-comparison020.png; nearest pixels[494,70,548,116], no final composition",
+    "source_upload_support": "Capture command 7079 binds changed shader address ->nv4097 dirty handler ->RSXThread fragment_constants_dirty ->VKGSRender current-program constants upload. No renderer shader marker or code substitution; exact native vectors supply the ordinary constants path.",
+    "renderer_upload_source_sha256": {
+      "rpcs3/Emu/RSX/rsx_methods.cpp": "aef99372121458d065e62994f2d7557b4292f0b0d6097b45ad3d000bb1c18578",
+      "rpcs3/Emu/RSX/NV47/HW/nv4097.cpp": "a642168f9b8495be949070a8b6659394666fec9ad453f31ad99a8492d236c882",
+      "rpcs3/Emu/RSX/RSXThread.cpp": "d82a78a487f90dbe12480bb47bb7da2fcbae46cb5a8be2d0b6ea76ae2e3a0f60",
+      "rpcs3/Emu/RSX/VK/VKGSRender.cpp": "13cbae112df28d0ab73e292756a20db1b58f1d2c3613f8852031f72499138c0f",
+      "rpcs3/Emu/RSX/Program/ProgramStateCache.cpp": "ec6863e2371409fb708f96ec4ba03d3444b732607f3f13c2d871e7f72f2e5b8a"
+    }
+  },
+  "runtime_and_storage": {
+    "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-attachment045",
+    "raw_hashes": "analysis009.json lists all 8 A017 raw hashes; treatment-analysis019.json lists all 8 B019 raw hashes. All 16 exact archive copies verified; no full-media/game rehash.",
+    "closure": "closure017.json and closure019.json: both owned native processes stopped, containers exited/PID0 exit137/OOMfalse, arms disabled. No server/RPCN/account or live field action in these replays.",
+    "overlap": "B019 overlapped held Crota005 for 43.466919422 seconds under root authorization and explicit timed-treatment hold; only own replay controlled. Callers acknowledged closure and will requalify before their measurement."
+  },
+  "limits_preserved": [
+    "Original Character preview remains obscured by bright magenta/white head artifact. Replay displayed black with discarded display queues; no original-frame or final-compositor equivalence.",
+    "Prior ordinary final-view 2413/2416 and maximal legal 2476 comparisons remain inconclusive in that separate scope.",
+    "The new render diagnostic directly changes literal inputs, not a live HairColor field. No new live 2476 publication or causal whole-field pass is claimed.",
+    "Only native mohawk colorA changes 401 of 432 region pixels; colorB is unchanged in-region but its pre-buffer differs at 7716 pixels outside that region. No full-buffer/background equivalence.",
+    "No HairColor[0], HairColor[2], other styles, identities, material passes, aliases or all-content values are promoted automatically."
+  ],
+  "review_files": [
+    {
+      "file": "build-result017.json",
+      "sha256": "4ee687fac233c86f4ef10cdca52c7e815c400c0e970b1d50974ab2b802ab4d9a"
+    },
+    {
+      "file": "copy016-result.json",
+      "sha256": "8650e11e9b3e931d4c7cf38058119336d48afa44253fadb4e1a2a9e285f2afcf"
+    },
+    {
+      "file": "guard015.json",
+      "sha256": "77f778ffe1ea3b9997c9a836cdcaa972a0ec8240597ac4a2e752850cd6c8be35"
+    },
+    {
+      "file": "manifest019.json",
+      "sha256": "3cfdc8397666a3c314568787904684c56c0b7690720e650e0c47ff6b26a50eec"
+    },
+    {
+      "file": "metadata.tsv",
+      "sha256": "f5889a4a11d10d8640298cca47563fe83f5672d91acb3c3ac4a3b8e7b0207b5a"
+    },
+    {
+      "file": "metadata019.tsv",
+      "sha256": "b9c9b8b2aa2603f52f065e9d64658bff0b1e711685f20375178e49642e74c5c9"
+    },
+    {
+      "file": "analysis009.json",
+      "sha256": "6a6cdcd65de5befabe6616f8bb6b76208a007d775525847dfadee1bbd5318812"
+    },
+    {
+      "file": "treatment-analysis019.json",
+      "sha256": "7935a0527ccb25bde8494b612c7c3b1654df3195e6560a1ac9c6da985f77b9b5"
+    },
+    {
+      "file": "palette-comparison020.json",
+      "sha256": "999e50a4065c11383a640a08856bbeb908c636596bd1f67238c05ee4d97f1100"
+    },
+    {
+      "file": "prepare_palette019.py",
+      "sha256": "7e6f224b94cd62184276c87803151edfa5603832bf9025720ad965847d3663d0"
+    },
+    {
+      "file": "compare_palette020.py",
+      "sha256": "a2528946c2da54cb6279c2e69c041539af5d86f3a710df38af199fbc306cba97"
+    },
+    {
+      "file": "analyze_readbacks009.py",
+      "sha256": "b05813f218a23428397320eac4f14200af6c91c01cc6fbb7a52642c7f50a4c39"
+    },
+    {
+      "file": "selected-attachment045-clause017.patch",
+      "sha256": "502fc9d2c03dba19e346b2da0eaaf2ffc34742d3c79bb5f4e725983efebf7910"
+    }
+  ]
+}

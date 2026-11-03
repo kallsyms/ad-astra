@@ -1,0 +1,163 @@
+--- publisher001.go.txt
++++ publisher002.go.txt
+@@ -10,6 +10,7 @@
+ 	"fmt"
+ 	"math"
+ 	"strings"
++	"time"
+ )
+ 
+ func saberScalarArguments(blob []byte) ([]ActorRouteArgument, error) {
+@@ -128,9 +129,13 @@
+ 	PreparedSHA    [32]byte
+ 	SquadSHA       [32]byte
+ 	preparedPassed *bool
+-}
+-
+-func newSaberScalarGuard(baseline visualProbeBaseline, beforeJSON []byte, arguments []ActorRouteArgument) (saberScalarGuard, error) {
++	Deadline       time.Time
++}
++
++func newSaberScalarGuard(baseline visualProbeBaseline, beforeJSON []byte, arguments []ActorRouteArgument, deadline time.Time) (saberScalarGuard, error) {
++	if deadline.IsZero() || !time.Now().Before(deadline) {
++		return saberScalarGuard{}, fmt.Errorf("scalar publication deadline has expired")
++	}
+ 	if baseline.Key != saberScalarActor || len(baseline.ActorState) == 0 {
+ 		return saberScalarGuard{}, fmt.Errorf("exact actor and held squad capture required")
+ 	}
+@@ -176,11 +181,16 @@
+ 	}
+ 	passed := false
+ 	return saberScalarGuard{Baseline: baseline, BeforeSHA: sha256.Sum256(beforeJSON),
+-		PreparedSHA: sha256.Sum256(prepared), SquadSHA: sha256.Sum256(baseline.ActorState), preparedPassed: &passed}, nil
++		PreparedSHA: sha256.Sum256(prepared), SquadSHA: sha256.Sum256(baseline.ActorState), preparedPassed: &passed, Deadline: deadline}, nil
+ }
+ 
+ // The actual projector/writer invokes this under the owning Session.mu.
+ func (guard saberScalarGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
++	// The common receipt retains this exact deadline through queued writes and
++	// frozen recovery. Request admission alone never authorizes a late send.
++	if guard.Deadline.IsZero() || !time.Now().Before(guard.Deadline) {
++		return errStoryPublicationScope
++	}
+ 	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+ 		return err
+ 	}
+--- probe001.go.txt
++++ probe002.go.txt
+@@ -441,7 +441,11 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	guard, err := newSaberScalarGuard(baseline, currentJSON, arguments)
++	deadline := time.Now().Add(5 * time.Second)
++	if requested := time.UnixMilli(request.DeadlineUnixMilli); requested.Before(deadline) {
++		deadline = requested
++	}
++	guard, err := newSaberScalarGuard(baseline, currentJSON, arguments, deadline)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -454,6 +458,7 @@
+ 	contextRecord["before"] = json.RawMessage(currentJSON)
+ 	contextRecord["captured_baseline"] = baseline.State
+ 	contextRecord["requested"] = json.RawMessage(desired)
++	contextRecord["write_deadline_unix_milli"] = deadline.UnixMilli()
+ 	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned",
+ 		"request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(), "request": request,
+ 		"result": contextRecord})
+@@ -461,7 +466,7 @@
+ 	// ambiguous, so no fresh case ID can repeat this treatment automatically.
+ 	baseline.ScalarBlocked = true
+ 	fixture.Baselines[request.BaselineID] = baseline
+-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	ctx, cancel := context.WithDeadline(context.Background(), deadline)
+ 	defer cancel()
+ 	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+ 		return contextRecord, err
+--- fixture_test002.go.txt
++++ fixture_test003.go.txt
+@@ -1,10 +1,12 @@
+ package bap
+ 
+ import (
++	"bytes"
+ 	"crypto/sha256"
+ 	"encoding/binary"
+ 	"encoding/hex"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -188,7 +190,7 @@
+ 		t.Run(name, func(t *testing.T) {
+ 			fixture, primary := saberScalarCaptured(t)
+ 			baseline := fixture.Baselines["same-owned-boss"]
+-			guard, err := newSaberScalarGuard(baseline, baseline.State, []ActorRouteArgument{{Name: saberBossPhaseName}})
++			guard, err := newSaberScalarGuard(baseline, baseline.State, []ActorRouteArgument{{Name: saberBossPhaseName}}, time.Now().Add(time.Minute))
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -242,3 +244,61 @@
+ 		}
+ 	}
+ }
++
++func TestSaberScalarExpiredFrozenBatchCannotEncryptWriteOrRetry(t *testing.T) {
++	fixture, primary := saberScalarCaptured(t)
++	request := saberScalarTestRequest("publish", 0)
++	request.DeadlineUnixMilli = time.Now().Add(200 * time.Millisecond).UnixMilli()
++	conn := primary.conn.(*storyPartialWriteConn)
++	conn.fail = true
++	if _, err := fixture.apply(request); err == nil {
++		t.Fatal("partial transport unexpectedly supplied a whole-write receipt")
++	}
++	id := "visual-probe/" + request.CaseID
++	plan := primary.activity.storyPending[id]
++	if plan == nil || len(plan.batches) != 1 || plan.batches[0].receipt.written.Load() {
++		t.Fatal("actual producer did not retain its exact unwritten frozen batch")
++	}
++	guard, ok := plan.batches[0].receipt.guards[0].(saberScalarGuard)
++	if !ok || guard.Deadline.UnixMilli() != request.DeadlineUnixMilli {
++		t.Fatal("queued receipt lost the request's earlier deadline")
++	}
++	if delay := time.Until(guard.Deadline); delay > 0 {
++		time.Sleep(delay)
++	}
++	conn.fail = false
++	writes := conn.writes
++	nonce := append([]byte(nil), primary.crypto.txNonce...)
++	// Use the real writer on the exact producer-created frozen bytes/receipt.
++	// The expiry must be checked before encryption or any further TCP write.
++	if err := primary.writeMessages(selectedAccountResponseBatch(plan.batches[0].rows)); !errors.Is(err, errStoryPublicationScope) {
++		t.Fatal("actual writer admitted expired frozen bytes", err)
++	}
++	primary.activity.mu.Lock()
++	err := primary.activity.deliverStoryPlan(t.Context(), id, plan)
++	primary.activity.mu.Unlock()
++	if !errors.Is(err, errStoryPublicationScope) {
++		t.Fatal("normal frozen delivery did not preserve the expired request scope", err)
++	}
++	if conn.writes != writes || !bytes.Equal(nonce, primary.crypto.txNonce) ||
++		plan.batches[0].receipt.written.Load() || primary.activity.storyApplied[id] ||
++		!fixture.Baselines[request.BaselineID].ScalarBlocked {
++		t.Fatal("expired batch encrypted, wrote, acquired a receipt or released uncertainty")
++	}
++	request.CaseID += "-new-case"
++	request.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
++	if _, err := fixture.apply(request); err == nil || conn.writes != writes {
++		t.Fatal("a fresh case/deadline retried the ambiguous prior publication")
++	}
++}
++
++func TestSaberScalarGuardRequiresUnexpiredExplicitDeadline(t *testing.T) {
++	fixture, _ := saberScalarCaptured(t)
++	baseline := fixture.Baselines["same-owned-boss"]
++	arguments := []ActorRouteArgument{{Name: saberBossPhaseName}}
++	for _, deadline := range []time.Time{{}, time.Now().Add(-time.Second)} {
++		if _, err := newSaberScalarGuard(baseline, baseline.State, arguments, deadline); err == nil {
++			t.Fatal("absent or expired deadline authorized the queued command")
++		}
++	}
++}

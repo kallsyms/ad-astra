@@ -1,0 +1,58 @@
+[
+  {
+    "stage": "focused-final",
+    "argv": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^TestVisualProbe",
+      "-count=1",
+      "-json"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 47.284544944763184,
+    "log_sha256": "177ccceef7dff7a5325e4892fe734c1faab9f147eca9394d20702f2b4922cecc"
+  },
+  {
+    "stage": "race-final",
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "./v2/internal/bap",
+      "-run",
+      "^TestVisualProbe",
+      "-count=1",
+      "-json"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 18.217262029647827,
+    "log_sha256": "38a82f0849e41b73001214c0d62641a8481ec5a7670b5b376fac9b29573889bf"
+  },
+  {
+    "stage": "staticcheck",
+    "argv": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./v2/internal/bap"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 88.69053602218628,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+  },
+  {
+    "stage": "build",
+    "argv": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-waypoint-kind053/bin/d1-v2-server-kind053",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 16.080745935440063,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

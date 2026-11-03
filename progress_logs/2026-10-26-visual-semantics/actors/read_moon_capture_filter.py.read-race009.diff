@@ -1,0 +1,55 @@
+--- read_moon_capture_filter.py.before-read-race009.txt
++++ read_moon_capture_filter.py
+@@ -55,6 +55,10 @@
+     def __init__(self, reason, sample):
+         super().__init__(reason)
+         self.sample = sample
++
++
++class CaptureReadRace(CaptureObservationRejected):
++    """Discarded component-storage sample; only a complete fresh read may retry."""
+ 
+ 
+ def capture_latch_tick(client, component):
+@@ -130,8 +134,12 @@
+     late = capture_native_words(late_words, configured_fixed, ticks_per_second)
+ 
+     after = read_target(client, entry, 0x80D5E3BC)
+-    identity_after = dict(component=resolve_component(client, component_handle),
+-        component_header=client.read_many([("read32", component + offset) for offset in (0, 4, 8, 0x14, 0x1C)]),
++    component_after = resolve_component(client, component_handle)
++    header_after = client.read_many([("read32", component_after + offset) for offset in (0, 4, 8, 0x14, 0x1C)])
++    original_header_after = (header_after if component_after == component else
++        client.read_many([("read32", component + offset) for offset in (0, 4, 8, 0x14, 0x1C)]))
++    identity_after = dict(component=component_after, component_header=header_after,
++        component_before=component, original_component_header_after=original_header_after,
+         controller_header=words(client, resource, 3),
+         sensor_handle=client.read("read32", resource + 0x104),
+         generation=client.read("read32", resource + 0x110), enabled=client.read("read8", resource + 0x114))
+@@ -141,14 +149,23 @@
+         selectors=client.read_many([("read8", definition + 0x44 + index) for index in range(7)]),
+         rate_words=words(client, 0x012E58C8, 10))
+     if (after["entity_handle"] != target["entity_handle"] or after["sensed_generation"] != generation or
+-            not after["sensed_has_live_entity"] or identity_after["component"] != component or
+-            identity_after["component_header"] != header or identity_after["controller_header"] != controller_header or
++            not after["sensed_has_live_entity"] or identity_after["controller_header"] != controller_header or
+             identity_after["sensor_handle"] != controller["sensor_handle"] or
+             identity_after["generation"] != generation or identity_after["enabled"] != 1 or
+             source_after["scene_clock"] != scene_clock or source_after["ticks_per_second"] != ticks_per_second or
+             source_after["asset"] != (asset, asset_bank) or source_after["duration_word"] != duration_word or
+             source_after["selectors"] != selectors or source_after["rate_words"] != rate_words):
+-        raise CaptureObservationRejected("capture identity or source changed during observation", dict(target=target, target_after=after, component_header=header, identity_after=identity_after, source_after=source_after, native=native, compact_words=compact_words, late=late, late_words=late_words))
++        raise CaptureObservationRejected("capture identity or source changed during observation", dict(target=target, target_after=after, component=component, component_handle=component_handle, component_header=header, identity_after=identity_after, source_after=source_after, native=native, compact_words=compact_words, late=late, late_words=late_words))
++    discarded = dict(target=target, target_after=after, component=component,
++        component_handle=component_handle, expected_owner=owner, component_header=header,
++        identity_after=identity_after, controller=controller, controller_header=controller_header,
++        source_after=source_after, native=native, compact_words=compact_words, late=late,
++        late_words=late_words, ready=False)
++    cleared_header = [0, 0, 0, 0, 0xFFFFFFFF]
++    if header_after != header and header_after != cleared_header:
++        raise CaptureObservationRejected("fresh capture receiver type/full owner changed", discarded)
++    if component_after != component or original_header_after != header or header_after == cleared_header:
++        raise CaptureReadRace("capture component storage changed; whole sample discarded", discarded)
+     native["remaining_fixed_end"] = late["remaining_fixed"]
+     observation = dict(time=time.time(), target=target, target_after=after,
+                        identity_after=identity_after, source_after=source_after,

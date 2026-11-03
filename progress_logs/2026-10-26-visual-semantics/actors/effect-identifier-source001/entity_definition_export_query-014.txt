@@ -1,0 +1,37 @@
+001fb910 mflr r0
+001fb914 bl 0xd98a18
+001fb918 stdu r1, -0x90(r1)
+001fb91c std r0, 0xa0(r1)
+001fb920 ori r29, r5, 0
+001fb924 lis r5, 0x189
+001fb928 ori r30, r7, 0
+001fb92c ori r28, r4, 0
+001fb930 lwz r8, 4(r29)
+001fb934 lwz r5, 0x6d50(r5)
+001fb938 srawi r9, r8, 0xd
+001fb93c clrlwi r8, r8, 0x13
+001fb940 srwi r10, r9, 0x12
+001fb944 ori r10, r10, 0x3ff
+001fb948 lwz r5, 0(r5)
+001fb94c and r9, r10, r9
+001fb950 slwi r9, r9, 6
+001fb954 addc r5, r5, r9
+001fb958 lwz r9, 8(r29)
+001fb95c clrldi r5, r5, 0x20
+001fb960 ori r31, r3, 0
+001fb964 lwz r7, 0x30(r5)
+001fb968 mullw r7, r8, r7
+001fb96c lwz r8, 0x10(r5)
+001fb970 addc r4, r8, r7
+001fb974 lwz r7, 0x34(r5)
+001fb978 clrldi r8, r4, 0x20
+001fb97c ori r5, r6, 0
+001fb980 lwz r6, 8(r8)
+001fb984 and r6, r6, r7
+001fb988 subfc r4, r6, r4
+001fb98c addc r4, r4, r9
+001fb990 addic r4, r4, 0x1c
+001fb994 clrldi r4, r4, 0x20
+001fb998 bl 0x2049e0
+001fb99c cmpwi r3, 0
+001fb9a0 beq 0x1fba20

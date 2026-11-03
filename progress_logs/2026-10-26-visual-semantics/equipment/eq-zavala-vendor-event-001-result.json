@@ -1,0 +1,101 @@
+{
+  "experiment_id": "eq-zavala-vendor-event-001",
+  "status": "verified-observational",
+  "canonical": "equipment::sym_f44f049ab314074489210451",
+  "source_ids": [
+    "sym_f44f049ab314074489210451"
+  ],
+  "symbol": "investment.QuestVendorBinding.EventIndex",
+  "proposed_runtime_case": "equipment.native.vendor.quest_event_zavala",
+  "proposed_scope": "observational",
+  "claim": "The installed Talk to Zavala policy EventIndex 28 is associated with the actual native Accept Titan Gear action: ordinary 0388 carries Event 28, the server commits the exact owned quest/reward transition, publishes it, and replies success. The committed Mark of Lost Charge remains present and readable after ordinary reconnect.",
+  "original_bundle": "re-zavala-vendor-event-001/seal-verification001.json",
+  "original_manifest_sha256": "d3c6d18ce559948e39c026011992b83ac3785e3f12ab26348ed0392e2bd2b6ca",
+  "source_plan": "re-zavala-vendor-event-001/plan001.json",
+  "native_action_receipt": "re-zavala-vendor-event-001/closed-action-review001.json",
+  "readback_receipt": "re-zavala-vendor-event-001/closed-readback-receipt001.json",
+  "native_readback": "re-zavala-vendor-event-001/native-readback-receipt001.json",
+  "request_frame": 1852,
+  "publication_frame": 1853,
+  "success_frame": 1854,
+  "tuple": {
+    "Vendor": 9,
+    "Event": 28,
+    "Action": 0,
+    "Sale": 113
+  },
+  "reward_key": "60000019d457b346",
+  "reward_kind": 33124,
+  "full_reward_state_sha256": "48a01c70caff7c91fdc29b3c8a45ef33333fbd275db99e92642ab915a9886b64",
+  "selected_reference_slot": 85,
+  "source_hashes": {
+    "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+    "v2/internal/db/quest_vendor_actions.go": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+    "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+    "v2/internal/investment/quest_progression_policies.json": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+    "v2/internal/investment/api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+  },
+  "limits": [
+    "Observational exact-value association only; no independent causal EventIndex selector mutation, other event values, Vendor, Action, Sale, cost, package probability or RewardProxy promotion.",
+    "Original immediate post-action UI is Pony after a later departed purge rejection. No completed reward UI pass in that lifetime.",
+    "The server rejection occurs after publication and success; it does not establish why the client first left.",
+    "Prepared level 20 automatically completes the intermediate Reach Level 4 step; final native value 36 is 400. No earned progression claim.",
+    "Readback uses the exact production cleanup correction and confirms persistence only. It does not exercise the fixed C1a tail.",
+    "Exactly one target action across both lifetimes; no repeated Acquire, equip or dismantle."
+  ],
+  "cleanup_fix": "re-zavala-vendor-event-001/departure-cleanup-build-receipt001.json",
+  "runtime": "Both equipment containers stopped; all five global inputs restored.",
+  "no_commit_push": true,
+  "readback_bundle": "re-zavala-vendor-event-001/readback-seal-verification001.json",
+  "result": "qualified_observational_consumer_scoped",
+  "root_review": 204,
+  "root_review_id": "root-equipment-zavala-event001",
+  "root_review_evidence": "zavala-event-root-independent-review001.json",
+  "root_review_sha256": "106fb817055bccee270969f88d5b8b3b2328b82fb5cb5fe2f9ffaf655bf23a88",
+  "readback_root_addendum": "zavala-event-root-readback-addendum001.json",
+  "readback_root_addendum_sha256": "8da0400dcba0bb1570c2a9c42b3df51e7c07627df32b6aa09ecc9930a4edd96d",
+  "vendor_index_observation_root213": {
+    "root_review": 213,
+    "review_id": "root-equipment-vendor-index-reuse001",
+    "canonical_case_ids": [
+      "equipment::sym_eecffd12ecbdeb03616be359"
+    ],
+    "source_ids": [
+      "sym_eecffd12ecbdeb03616be359"
+    ],
+    "status": "verified-observational",
+    "same_experiment": "eq-zavala-vendor-event-001",
+    "review_receipt": "vendor-index-root-independent-review001.json",
+    "review_sha256": "ca1355b4bef1534de01566f970bcabcef14cdb23e8d97fee5fc4aa0472237a17",
+    "derived_source_join": "../infrastructure/zavala-vendor-index-existing-source-join001.json",
+    "scope": "Exact QuestVendorBinding.VendorIndex9 matches the observed signed vendor operand in the existing Zavala0388 transaction and visible Talk to Zavala dialog. One local binding association, no independent mutation.",
+    "limits": [
+      "No independent VendorIndex causality, all-vendor mapping, public vendor hash, choice/eligibility/sale/action semantics or broad tuple/alias promotion.",
+      "No new ordinary action/runtime/build or experiment count. EventIndex remains the separately scoped root204 result."
+    ],
+    "new_runtime_cases": 0,
+    "new_runtime_or_experiment": false
+  },
+  "action_index_observation_root215": {
+    "root_review": 215,
+    "review_id": "root-equipment-vendor-action-index-reuse001",
+    "canonical_case_ids": [
+      "equipment::sym_17b526cd517c0ea2eaf83a30"
+    ],
+    "source_ids": [
+      "sym_17b526cd517c0ea2eaf83a30"
+    ],
+    "status": "verified-observational",
+    "same_experiment": "eq-zavala-vendor-event-001",
+    "review_receipt": "vendor-action-index-root-independent-review001.json",
+    "review_sha256": "63573a19cf5602e9c286e89310e4886e0b885b0c20046aa77b1628e034d8c543",
+    "derived_source_join": "../infrastructure/operand-selected-source-joins002.json",
+    "scope": "Exact local QuestVendorBinding.ActionIndex0 matches the signed action operand in the already-observed Zavala Accept Titan Gear transaction. One binding/action association, no independent selector intervention.",
+    "limits": [
+      "No generic action0 meaning, action enum universe, SaleIndex/ChoiceHash/eligibility/reward policy, independent causal selector or whole-tuple promotion.",
+      "No new experiment count. DB forwarding aliases are not separately promoted merely by this association."
+    ],
+    "new_runtime_cases": 0,
+    "new_runtime_or_experiment": false
+  }
+}

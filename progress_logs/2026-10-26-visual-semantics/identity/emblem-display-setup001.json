@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "test": "TestVisualEmblemPrepareRequests",
+  "serving_binary_unchanged": "594f0d815999a3439ed1c4bc108bdcebda5a67735dad02af64bdc3f34a41df60",
+  "input_snapshot_sha256": "e63e8f21a3e5baee7105a9b1bd6a24a1550707147ae5281ce611e91c8e3c91a9",
+  "tables": 59,
+  "changed_tables": [],
+  "quick_check": "ok",
+  "fk_issues": 0,
+  "state_sha256": "3156f485010fd22ad301d18a700bb1f61fe8badd0dcc6c5795dec2bb15f8a874",
+  "baseline_id": "emblem001-3156f485010f",
+  "request_values": [
+    826,
+    829,
+    826
+  ],
+  "files": {
+    "overlay.json": {
+      "sha256": "1281480f41b16f94867cb5e79c87741f28f9c2c1999846253e976a4342384ef6",
+      "bytes": 816
+    },
+    "visual_identity_emblem_prepare_test.go": {
+      "sha256": "ffe6446d85a24783f062c099d97c97d3b1622bc9f04c01370816cb5409754a51",
+      "bytes": 2448
+    },
+    "setup-check.jsonl": {
+      "sha256": "a3da831105cfb43b3675b273a783fa20faedb8a81202ce18c93668f312a01249",
+      "bytes": 1329
+    },
+    "requests/B.json": {
+      "sha256": "4d0635c89cff38dab21efa8399ed350d22dc2778a6d65db7b6973d537b240e8c",
+      "bytes": 220
+    },
+    "requests/A2.json": {
+      "sha256": "9a68bfa552d9894a208ab7f89f782acc3e88df9c5ba34947ad204cd4498fc828",
+      "bytes": 220
+    },
+    "requests/A.json": {
+      "sha256": "9a68bfa552d9894a208ab7f89f782acc3e88df9c5ba34947ad204cd4498fc828",
+      "bytes": 220
+    }
+  },
+  "limit": "Only typed loader on exclusive disposable snapshot, guard/request preparation, no serving-binary rebuild or runtime. Original source/copy hash is checked separately."
+}

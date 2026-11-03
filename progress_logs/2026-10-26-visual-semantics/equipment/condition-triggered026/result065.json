@@ -1,0 +1,172 @@
+{
+  "id": "condition-triggered026-result065",
+  "status": "proposed_observational_fixed_true_acquisition_input_role",
+  "target": {
+    "case_id": "equipment::sym_1e730aabbb307d164879b1b1",
+    "source_id": "sym_1e730aabbb307d164879b1b1",
+    "inventory_location": "equipment/inventory.json#/declarations/1338",
+    "field": "QuestAcquisitionPolicy.ConditionTriggered"
+  },
+  "meaning": "The fixed true catalog policy participates in reconciliation of current persisted eligibility and acquires the configured Path after ordinary XP rewards make its availability prerequisite pass.",
+  "actual": {
+    "native_lifetime": {
+      "pid": 65,
+      "image": "95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "ELF": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+      "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+      "custom_RPCS3": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a"
+    },
+    "request": {
+      "conn_index": 0,
+      "frame_order": 156,
+      "context": 74,
+      "direction": "client_to_server",
+      "id": 10,
+      "frame_ts": 1793593138.9279819,
+      "payload_hex": "0192b000f480000000024b7f4000000080"
+    },
+    "success": {
+      "conn_index": 0,
+      "frame_order": 158,
+      "context": 74,
+      "direction": "server_to_client",
+      "id": 11,
+      "frame_ts": 1793593138.9849539,
+      "payload_hex": "00c801921800000000"
+    },
+    "publication_frame": 157,
+    "full_native_records": 101,
+    "complete_nonempty_bodies": 100,
+    "all1024_phase_values_equal_DB": true,
+    "native_value_changes": [
+      {
+        "slot": 48,
+        "before": 0,
+        "after": 100
+      }
+    ],
+    "new_acquisition": {
+      "character_id": "titan-light8",
+      "policy_id": "available-super-path-38849",
+      "quest_hash": 3894626424,
+      "step_hash": 3225579183,
+      "raw_kind": 38849,
+      "runtime_key_hex": "6001e90000000005",
+      "definition_version": "ps3-1.24-quest-progression-v1",
+      "acquired_at": "2026-11-02T04:18:58.937859158Z",
+      "native_values_updated": true
+    },
+    "level_light_held": [
+      20,
+      1
+    ],
+    "StrikerXP": [
+      [
+        9999,
+        0,
+        0
+      ],
+      [
+        12499,
+        2500,
+        2500
+      ]
+    ],
+    "grid_progression_node20_held": [
+      132,
+      109,
+      0
+    ],
+    "item_set_delta": {
+      "retired": [
+        "6001e90000000004"
+      ],
+      "added": [
+        "6001e90000000005"
+      ]
+    },
+    "ordinary_endstate": "Returned toOrbit,standard-stopped native/server; finalDBbackup retained, no rollback of ordinary reward."
+  },
+  "source": {
+    "served_binary": "pure024",
+    "sha256": "148fecb3dd56e0682a411a68a1053f2df002c434453d7d19a1adced9e214859d",
+    "critical_current_and_served_files": 33,
+    "all33_current_rehashed_at_sealing": true,
+    "chain": "ordinary0192 ClaimBounty -> equipped subclassXP award -> reconcileQuestConditionsTx -> reconcileQuestAcquisitionsTx skips !ConditionTriggered -> availableTalents eligibility/acquireQuestTx -> normal whole inventory/selected publication",
+    "policy": "available-super-path-38849,ConditionTriggered=true,neverreacquire,ClassTitan0,grid4027063972/node20 availability"
+  },
+  "fixture_disclosure": "Immutable earned235 legal20/1 donor privately cloned. StrikerXP5000->9999, consistent characterXP151250 and completedInvincible30 prepared offline. Actualordinaryclaim awards2500XP+50Vanguardrep; no earnedcombat/setup claim. Existing2quests andnormalrewardcompanions retained.",
+  "limits": [
+    "O fixed true input role; no isolatedBoolean toggle/C or false branch.",
+    "Preservation-server first-grant availability policy; no new retail threshold/grant-timing claim.",
+    "Node20 remainsunpurchased; no purchasedSuper/use/free-nodeavailability or otherfivePath/class/nativeflag claim.",
+    "No source mutation/private publisher/runtime memory writes; current-critical closure only, not wholecurrentservervalidation.",
+    "Only newPath card/step is claimed; no fullyreadableNewQuesttoast or hiddenmarker/button inference.",
+    "One native lifetime; no ABA or rollback of committedordinary reward."
+  ],
+  "originals": [
+    {
+      "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/condition-triggered026/evidence/client/before048.png",
+      "root_review_local": "/tmp/d1-condition026-before048.png",
+      "sha256": "2c606d5bf099674c8d45fdf2b9371f369b89a94ee62c5641c9400b3a7e3fe75b",
+      "role": "Initial2quests/noPath,completedbounty,20/1"
+    },
+    {
+      "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/condition-triggered026/evidence/client/completed052.png",
+      "root_review_local": "/tmp/d1-condition026-completed052.png",
+      "sha256": "bddd56d7b4c4ccd00430e193cc1bccb74d5a481b1406daa8020703a6a977df23",
+      "role": "Invincible completed/ordinaryComplete prompt and2500XP/50rep"
+    },
+    {
+      "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/condition-triggered026/evidence/client/acquired054.png",
+      "root_review_local": "/tmp/d1-condition026-acquired054.png",
+      "sha256": "a7af1328c85e23bcde651d4043562c615c29a32c36045f3700c72a8cdaa17627",
+      "role": "NewPathoftheStriker/TalktoZavala card,3quests/0bounties,20/1"
+    },
+    {
+      "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/condition-triggered026/evidence/client/newquest055.png",
+      "root_review_local": "/tmp/d1-condition026-newquest055.png",
+      "sha256": "3cfc5d967f200a68e407627ac6766601c4849c7f22bdff0e2f45e00a7d4183d3",
+      "role": "SettledPathcard plus2originalquests,20/1"
+    }
+  ],
+  "proof_pins": [
+    {
+      "path": "equipment/condition-triggered026/offline-readiness004.json",
+      "sha256": "dafd722a95b417d2bc52aebdb5cd96b483fb1059537bbda6763699320d477e94"
+    },
+    {
+      "path": "equipment/condition-triggered026/current-source002.json",
+      "sha256": "8cd1ace0221ece9d50798b88aeca7874d1cbcb4467670ff553515b3fa5cc9dec"
+    },
+    {
+      "path": "equipment/condition-triggered026/initial-native047.json",
+      "sha256": "41d364ce5cca4079b29ef1db4ae13d51506d453b7bf1688cd66d16ae5f439fd9"
+    },
+    {
+      "path": "equipment/condition-triggered026/identity-preflight033.json",
+      "sha256": "6200923cbf9272e96c30e7228af2807b5c3da170f6a0df885c538059af36acfb"
+    },
+    {
+      "path": "equipment/condition-triggered026/actual-native063.json",
+      "sha256": "46eea0d92467baa99632feddd384597d75aa82165fdb747a45633f6d602850d5"
+    },
+    {
+      "path": "equipment/condition-triggered026/decode_actual063.py",
+      "sha256": "ca8e43d3cc54c26d3fcbcd23975e3b8b8ea9acf4bf2466f77f0b1c3cbd30c9b8"
+    },
+    {
+      "path": "equipment/condition-triggered026/closure062.json",
+      "sha256": "df26d1797c786c800498424241cd0f03b8fd558f6df9011a8da3d1c2fc8ae4d6"
+    },
+    {
+      "path": "equipment/condition-triggered026/staging005.json",
+      "sha256": "39ef625d98c9ec20335c047c95e85bc9112db7aa4698d500ab1a897452c64691"
+    },
+    {
+      "path": "equipment/condition-triggered026/tmpfs-recovery006.json",
+      "sha256": "a83e9d48d35fa7f4a6716dadd8a7eff8a689b911ffff9358b515c67b3f993811"
+    }
+  ],
+  "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/condition-triggered026/closed064 (verification receipt follows; not a result acceptance prerequisite)"
+}

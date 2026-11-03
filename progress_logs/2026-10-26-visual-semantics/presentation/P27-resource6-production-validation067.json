@@ -1,0 +1,123 @@
+{
+  "id": "P27-resource6-production-validation067",
+  "source_stage": "epyc2:/tmp/d1-presentation-resource-details032/production050",
+  "source_input": "P27-resource6-production-input050.json",
+  "GOMAXPROCS": "2",
+  "focused": {
+    "argv": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "./internal/bapwire",
+      "./v2/internal/bap",
+      "-count=1",
+      "-json",
+      "-run",
+      "TestPeerDetails|TestResourceDetailsNativeFixtures"
+    ],
+    "top_level_passes": 17,
+    "subtest_passes": 20,
+    "exit_code": 0
+  },
+  "race": {
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-p",
+      "2",
+      "./internal/bapwire",
+      "./v2/internal/bap",
+      "-count=1",
+      "-json",
+      "-run",
+      "TestPeerDetails|TestResourceDetailsNativeFixtures"
+    ],
+    "top_level_passes": 17,
+    "subtest_passes": 20,
+    "exit_code": 0
+  },
+  "broad": {
+    "id": "P27-resource6-broad050-budget059-result",
+    "source_input": "P27-resource6-production-input050.json",
+    "start_time_unix": 1793520342.1057904,
+    "end_time_unix": 1793520786.8754935,
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "-timeout",
+      "30m",
+      "./internal/bapwire",
+      "./v2/internal/bap",
+      "-count=1",
+      "-json"
+    ],
+    "cwd": "/tmp/d1-presentation-resource-details032/production050",
+    "GOMAXPROCS": "2",
+    "prior050": "default10m test budget exhausted after1907 top-level passes; no individual assertion failures",
+    "exit_code": 0,
+    "top_level_passes": 2664,
+    "failures": [],
+    "packages": [
+      {
+        "Time": "2026-11-01T08:05:42.932543262Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/internal/bapwire",
+        "Elapsed": 0.014
+      },
+      {
+        "Time": "2026-11-01T08:13:06.617739177Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 441.968
+      }
+    ],
+    "log_sha256": "10e257b249b6ae4f4e6d87fc889a0065e7586d3e20c0ccba9bc6dfad2283e773"
+  },
+  "prior_failures": "036fixture setup,038/042missingfixtures, superseded044/046/048 source checks and050default10m budget failure retained; no prior broad pass inferred.",
+  "fixtures": {
+    "testdata": "qualified048 root symlink",
+    "captures": "qualified048 root symlink",
+    "progress_logs": "qualified048 root symlink; six exact SHA joins in correction045"
+  },
+  "review": "Both general capability050 and independent retirement050 source paths clear.",
+  "private_fixture": "052 tests/build separately pinned; not part of production validation.",
+  "scope": "Codec/normal authorization/lifecycle capability only; actual Name160 visible result remains pending. New types remain supplemental outside frozen8599/338.",
+  "pins": [
+    {
+      "path": "P27-resource6-production-input050.json",
+      "sha256": "2721ce540f330f1537b25a2588a29729dc969c3733ad72e5f3f556a638457fa4"
+    },
+    {
+      "path": "P27-resource6-capability-only050.patch",
+      "sha256": "4ec2f137dbcef76082812eee2bd92c89820f27f71833ca9c8236a62bcd049ebf"
+    },
+    {
+      "path": "P27-resource6-source-diff050.json",
+      "sha256": "1a8213c653795029a53d04fc1b1e868178a441bf7d30ec2e13b3a34454943799"
+    },
+    {
+      "path": "P27-resource6-independent-review050.json",
+      "sha256": "fc003ea7561ac66ee5469909f298feaae7a5c9ef92007fffa4b59dd2db77dbd9"
+    },
+    {
+      "path": "P27-focused050-result.json",
+      "sha256": "0879b38f410288a20780be2361cf46a62214eeae282188e82a97b8195bb2a1c5"
+    },
+    {
+      "path": "P27-race050-result.json",
+      "sha256": "5d4d2db439568ed79876e63e3b47c8a35eedc8582e7e929a498567ad56527215"
+    },
+    {
+      "path": "P27-broad050-timeout-result.json",
+      "sha256": "9ff45a2b4bb75310f162e31e9a9e9292c9ee409fd72250e6fda6b70b4df52ad0"
+    },
+    {
+      "path": "P27-broad050-budget059-result.json",
+      "sha256": "47145cd0551e64d5ad06264fa75950c357dafb09c06fd69a18365f389ae651cf"
+    }
+  ]
+}

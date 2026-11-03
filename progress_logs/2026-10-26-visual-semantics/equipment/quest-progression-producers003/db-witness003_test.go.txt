@@ -1,0 +1,297 @@
+package db
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// This is an offline producer witness. The combat and reward fixtures are
+// synthetic trusted-source inputs, not native kills or earned rewards.
+func TestQuestProgressionProducers003(t *testing.T) {
+	output := os.Getenv("QP003_OUTPUT")
+	if output == "" {
+		t.Fatal("QP003_OUTPUT required")
+	}
+	records := []map[string]any{}
+	capture := func(name string, store *Store, cid string, detail map[string]any) {
+		t.Helper()
+		character, err := store.Character(t.Context(), cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(output, name+".sqlite")
+		if _, err := store.db.ExecContext(t.Context(), "VACUUM INTO ?", path); err != nil {
+			t.Fatal(err)
+		}
+		progressions, err := store.ListRewardProgressions(t.Context(), cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, err := store.ItemsForCharacter(t.Context(), cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		itemRows := []map[string]any{}
+		for _, item := range items {
+			itemRows = append(itemRows, map[string]any{"key": item.RuntimeKeyHex, "kind": item.RawBAPKind, "bucket": item.Bucket})
+		}
+		records = append(records, map[string]any{
+			"case": name, "snapshot_path": path, "account_id": character.AccountID,
+			"character_id": cid, "character_key": character.RuntimeKeyHex,
+			"progressions": progressions, "items": itemRows, "detail": detail,
+		})
+	}
+
+	t.Run("provider_progressions_and_completed_fact", func(t *testing.T) {
+		for _, xp := range []int32{3210, 5000} {
+			root, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "import.sqlite"), "none")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer root.Close()
+			account, err := root.ResolveRPCNAccount(t.Context(), "offline", fmt.Sprint("qp003-", xp), "Producer witness")
+			if err != nil {
+				t.Fatal(err)
+			}
+			store, err := root.WithAccount(t.Context(), account.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			definition, _ := investment.APIItemByRawKind(0x82c6)
+			grid, _ := investment.TalentGridByHash(definition.TalentGridHash)
+			item := identity.Item{ID: "owned-striker", Hash: definition.Hash, Stack: 1, Equipped: true, TalentGridHash: definition.TalentGridHash, Progression: &identity.Progression{Hash: grid.ProgressionHash, Current: xp}}
+			for index := range 30 {
+				item.Nodes = append(item.Nodes, identity.TalentNode{Hash: uint32(index), Activated: index == 9 || index == 12 || index == 15 || index == 24})
+			}
+			snapshot := identity.Snapshot{
+				MembershipType: 1, MembershipID: "offline-provider",
+				Character:   identity.Character{Base: identity.CharacterBase{MembershipID: "offline-provider", CharacterID: "same-source", ClassType: 0}, Level: 40},
+				Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000},"progressions":[{"progressionHash":3233510749,"currentProgress":120,"dailyProgress":23,"weeklyProgress":45}]}`),
+				Advisors:    json.RawMessage(`{"quests":{"completed":{"questHash":236529542,"completed":true},"incomplete":{"questHash":236529543,"completed":false}}}`),
+				Inventory:   identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{item}}}}},
+			}
+			bad := snapshot
+			bad.Progression = json.RawMessage(`{"levelProgression":{"progressionHash":1716568313}}`)
+			if _, err := store.ImportBungieCharacter(t.Context(), bad); err == nil {
+				t.Fatal("missing explicit level baseline accepted")
+			}
+			result, err := store.ImportBungieCharacter(t.Context(), snapshot)
+			if err != nil || result.ImportedItems != 1 || result.ImportedQuestHistory != 1 {
+				t.Fatal(result, err)
+			}
+			rows, err := store.ListRewardProgressions(t.Context(), result.CharacterID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			progression, _ := investment.ProgressionByHash(investment.ProgressionVanguardReputation)
+			found := false
+			for _, row := range rows {
+				if row.Slot == progression.Slot {
+					found = row.EntryCount == 37 && row.Values == [3]int32{120, 23, 45}
+				}
+			}
+			if !found {
+				t.Fatal("provider counters did not reach their selected native slot", rows)
+			}
+			tx, err := store.db.BeginTx(t.Context(), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			completed, err := questCompletedTx(t.Context(), tx, result.CharacterID, 236529542)
+			if err != nil || !completed {
+				t.Fatal("imported completed fact was not consumed", err)
+			}
+			incomplete, err := questCompletedTx(t.Context(), tx, result.CharacterID, 236529543)
+			if err != nil || incomplete {
+				t.Fatal("false completion synthesized a completed parent", err)
+			}
+			tx.Rollback()
+			states, err := store.ItemTalentsForCharacter(t.Context(), result.CharacterID)
+			if err != nil || len(states) != 1 {
+				t.Fatal(states, err)
+			}
+			for _, state := range states {
+				if state.State.Grid != 132 || state.State.Progression != 109 || state.State.XP != [3]int32{xp, 0, 0} {
+					t.Fatal("provider Current is not the exact Striker XP endpoint", state)
+				}
+			}
+			capture(fmt.Sprintf("provider-xp-%d", xp), store, result.CharacterID, map[string]any{"item_xp": xp, "progression_definition": progression, "completed_parent": completed, "incomplete_parent": incomplete, "missing_level_baseline_refused": true})
+			// The actual reimport route retains the first authoritative counter.
+			snapshot.Progression = json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000},"progressions":[{"progressionHash":3233510749,"currentProgress":999,"dailyProgress":998,"weeklyProgress":997}]}`)
+			retry, err := store.ImportBungieCharacter(t.Context(), snapshot)
+			after, readErr := store.ListRewardProgressions(t.Context(), result.CharacterID)
+			if err != nil || readErr != nil || !retry.AlreadyImported || !reflect.DeepEqual(rows, after) {
+				t.Fatal("reimport rewound established counters", retry, err, readErr)
+			}
+		}
+	})
+
+	t.Run("activity_progression_award", func(t *testing.T) {
+		store, account, cid, _ := freshQuestCharacterStore(t)
+		if err := store.InitializeRewardProgression(t.Context(), cid, RewardProgression{EntryCount: 37, Slot: 17, Values: [3]int32{10, 100, 1000}}); err != nil {
+			t.Fatal(err)
+		}
+		state, _ := json.Marshal(game.Snapshot{ID: "qp003-award", Owner: account + "/" + cid, Activity: "restoration", State: map[string]any{}})
+		if err := store.CommitGameState(t.Context(), "qp003-award", 0, state, []byte(`{}`)); err != nil {
+			t.Fatal(err)
+		}
+		capture("award-before", store, cid, map[string]any{"synthetic_award": true, "slot": 17})
+		award := ActivityAward{InstanceID: "qp003-award", EventID: "fixed-35", AccountID: account, CharacterID: cid, Progressions: []ActivityProgressionAward{{Slot: 17, Amount: 35}}}
+		bad := award
+		bad.Progressions = []ActivityProgressionAward{{Slot: 17, Amount: 0}}
+		if _, _, err := store.ApplyActivityAward(t.Context(), bad); err == nil {
+			t.Fatal("zero award amount accepted")
+		}
+		bad.Progressions = []ActivityProgressionAward{{Slot: 127, Amount: 35}}
+		if _, _, err := store.ApplyActivityAward(t.Context(), bad); err == nil {
+			t.Fatal("unmapped award slot accepted")
+		}
+		receipt, applied, err := store.ApplyActivityAward(t.Context(), award)
+		if err != nil || !applied {
+			t.Fatal(receipt, applied, err)
+		}
+		rows, err := store.ListRewardProgressions(t.Context(), cid)
+		if err != nil || len(rows) != 1 || rows[0].Slot != 17 || rows[0].Values != [3]int32{45, 135, 1035} {
+			t.Fatal("award did not add to the three held windows", rows, err)
+		}
+		retry, applied, err := store.ApplyActivityAward(t.Context(), award)
+		if err != nil || applied || !reflect.DeepEqual(receipt, retry) {
+			t.Fatal("award retry changed the decision", retry, applied, err)
+		}
+		capture("award-after", store, cid, map[string]any{"receipt": receipt, "zero_amount_refused": true, "unmapped_slot_refused": true, "retry_retained": true})
+	})
+
+	t.Run("combat_destination_and_actor", func(t *testing.T) {
+		store, account, cid, _ := freshQuestCharacterStore(t)
+		evidence := QuestCombatEvidence{Destination: "cosmodrome", CombatantHash: 0x7f0881b5, PayloadSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte("synthetic qp003 combat input")))}
+		for _, fixture := range []struct {
+			name, activity, destination string
+			actor                       uint32
+			want                        bool
+		}{
+			{"wrong-activity", "ishtar-collective", "cosmodrome", evidence.CombatantHash, false},
+			{"wrong-destination", "dark-within", "venus", evidence.CombatantHash, false},
+			{"wrong-actor", "dark-within", "cosmodrome", 0x12345678, false},
+			{"matched", "dark-within", "cosmodrome", evidence.CombatantHash, true},
+		} {
+			id := "qp003-combat-" + fixture.name
+			state, _ := json.Marshal(game.Snapshot{ID: id, Owner: account + "/" + cid, Activity: fixture.activity, State: map[string]any{}})
+			if err := store.CommitGameState(t.Context(), id, 0, state, []byte(`{}`), "created"); err != nil {
+				t.Fatal(err)
+			}
+			selected := evidence
+			selected.Destination, selected.CombatantHash = fixture.destination, fixture.actor
+			event, _ := json.Marshal(game.Event{ID: "kill/1", Type: "combat.report", Data: map[string]any{"kind": "kill", "quest_combat_fact": selected}})
+			request, err := questCombatRequestFromEvent(id, state, event)
+			if err != nil || request == nil || request.Destination != selected.Destination || request.CombatantHash != selected.CombatantHash {
+				t.Fatal("source event did not retain exact destination/actor", request, err)
+			}
+			if err := store.CommitGameState(t.Context(), id, 1, state, event, "kill/1"); err != nil {
+				t.Fatal(err)
+			}
+			result, applied, err := store.ApplyQuestCombatFact(t.Context(), *request)
+			if err != nil || applied || (len(result.GrantedKeys) == 1) != fixture.want {
+				t.Fatal("source-qualified acquisition mismatch", fixture, result, applied, err)
+			}
+			if fixture.want && (len(result.Acquisitions) != 1 || result.Acquisitions[0].RawKind != 39104) {
+				t.Fatal("wrong acquisition kind", result)
+			}
+			capture(id, store, cid, map[string]any{"synthetic_combat_input": true, "request": request, "result": result})
+			request.PayloadSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte("different source")))
+			if _, _, err := store.ApplyQuestCombatFact(t.Context(), *request); err == nil {
+				t.Fatal("same event accepted changed source")
+			}
+		}
+	})
+
+	t.Run("vendor_fact_tuple", func(t *testing.T) {
+		store, account, cid, _ := freshQuestCharacterStore(t)
+		const key = "6001ff0000000312"
+		if _, err := store.GrantItem(t.Context(), GrantItemInput{OwnerAccountID: account, CharacterID: cid, RuntimeKeyHex: key, RawBAPKind: 39112, Bucket: "quest", Container: "inventory", StackCount: 1}); err != nil {
+			t.Fatal(err)
+		}
+		initializeMissionQuest(t, store, cid, key, 39112)
+		capture("vendor-fact-before", store, cid, map[string]any{"quest_key": key})
+		request := QuestFactRequest{AccountID: account, CharacterID: cid, EventID: "vendor-fact/38", Kind: "vendor-visited", VendorIndex: 38, Event: 10, Action: 0, Sale: -1}
+		for index, field := range []string{"vendor", "event", "action", "sale"} {
+			bad := request
+			bad.EventID = fmt.Sprintf("mismatch/%d", index)
+			switch field {
+			case "vendor":
+				bad.VendorIndex = 39
+			case "event":
+				bad.Event = 11
+			case "action":
+				bad.Action = 1
+			case "sale":
+				bad.Sale = 0
+			}
+			if _, _, err := store.ApplyQuestFact(t.Context(), bad); err != nil {
+				t.Fatal(err)
+			}
+			rows, err := store.ListQuestProgress(t.Context(), cid)
+			if err != nil || findQuestProgressKind(t, rows, 39112).Values != [8]int32{} {
+				t.Fatal("mismatched tuple advanced objective", field, rows, err)
+			}
+		}
+		result, applied, err := store.ApplyQuestFact(t.Context(), request)
+		if err != nil || !applied {
+			t.Fatal(result, applied, err)
+		}
+		rows, err := store.ListQuestProgress(t.Context(), cid)
+		progress := findQuestProgressKind(t, rows, 39112)
+		if err != nil || progress.Values[0] != 1 {
+			t.Fatal("matched tuple did not advance its bound objective", progress, err)
+		}
+		retry, applied, err := store.ApplyQuestFact(t.Context(), request)
+		if err != nil || applied || !reflect.DeepEqual(result, retry) {
+			t.Fatal("fact retry changed original decision", retry, applied, err)
+		}
+		capture("vendor-fact-after", store, cid, map[string]any{"quest_key": key, "request": request, "result": result, "progress": progress, "four_tuple_mismatch_guards": true})
+	})
+
+	t.Run("purchase_identity_and_consumed_key", func(t *testing.T) {
+		store, cid, grant := cryptarchFixture(t)
+		cost := grant()
+		capture("purchase-before", store, cid, map[string]any{"cost_key": cost.RuntimeKeyHex})
+		request := VendorPurchase{CharacterID: cid, Vendor: 17, Sale: 113, HasTimestamp: true, Timestamp: 100}
+		bad := request
+		bad.Vendor = 18
+		if _, _, err := store.PurchaseEngram(t.Context(), "qp003-wrong-vendor", bad); err == nil {
+			t.Fatal("unsupported vendor accepted")
+		}
+		receipt, applied, err := store.PurchaseEngram(t.Context(), "qp003-purchase", request)
+		if err != nil || !applied || receipt.ConsumedKey != cost.RuntimeKeyHex {
+			t.Fatal(receipt, applied, err)
+		}
+		if _, err := store.ItemByRuntimeKey(t.Context(), receipt.ConsumedKey); err == nil {
+			t.Fatal("consumed key is still live")
+		}
+		retry, applied, err := store.PurchaseEngram(t.Context(), "qp003-purchase", request)
+		if err != nil || applied || retry != receipt {
+			t.Fatal("purchase retry changed its receipt", retry, applied, err)
+		}
+		bad = request
+		bad.Sale++
+		if _, _, err := store.PurchaseEngram(t.Context(), "qp003-purchase", bad); err == nil {
+			t.Fatal("same request accepted changed sale")
+		}
+		capture("purchase-after", store, cid, map[string]any{"request": request, "receipt": receipt, "retired_keys": []string{receipt.ConsumedKey}, "created_key": receipt.GrantedKey, "created_kind": receipt.GrantedKind, "changed_sale_retry_refused": true})
+	})
+	encoded, err := json.MarshalIndent(records, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "db-records003.json"), encoded, 0600); err != nil {
+		t.Fatal(err)
+	}
+}

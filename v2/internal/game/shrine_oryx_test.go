@@ -18,6 +18,11 @@ func shrineOryxReachBoss(t *testing.T) (*game.Instance, func(string, map[string]
 	t.Helper()
 	run, send := shrineOryxTrial(t)
 	worldsGraveDestroy(send, "frigoris", false)
+	// Retain the authored onward route through the Circle and Hall of Wisdom.
+	// Jumping directly to the Shrine omits the scene that owns the earned gate
+	// restoration; scene admission alone does not prove an open endpoint.
+	send("strike.scene.ready", map[string]any{"id": "route-14"})
+	send("strike.scene.ready", map[string]any{"id": "wisdom"})
 	send("strike.scene.ready", map[string]any{"id": "shrine"})
 	send("strike.trigger", map[string]any{"name": "shrine-approach"})
 	for _, name := range []string{"sq_chamber_trooper_a", "sq_chamber_trooper_b"} {

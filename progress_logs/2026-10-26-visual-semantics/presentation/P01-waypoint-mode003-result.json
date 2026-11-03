@@ -1,0 +1,65 @@
+{
+  "experiment_id": "P01-WAYPOINT-MODE-003",
+  "status": "qualified_read_only_prerequisite_no_field_contrast",
+  "case_ids": [
+    "presentation::ObjectiveWaypoint.MapBubble",
+    "presentation::ObjectiveWaypoint.Source",
+    "presentation::ObjectiveWaypoint.Position"
+  ],
+  "source_ids": [
+    "sym_ef05b08b4df872d7f652aa51",
+    "sym_0a957c9a5b9ff6d00d740c2f",
+    "sym_f0d9dcf0ed04c2f6762af959"
+  ],
+  "native": "P01-waypoint-mode003-native.json",
+  "closure": "P01-waypoint-mode003-closure.json",
+  "read_bracket": [
+    1793141203.657484,
+    1793141204.0436344
+  ],
+  "qualified": {
+    "effective_mode": 0,
+    "current_ordinal": 56,
+    "current_map": 7,
+    "map_source_equality": 1,
+    "candidate_flag": 1,
+    "kind9_flag": 1,
+    "this_registration_selected": true,
+    "candidate_count": 1,
+    "ui_count": 1,
+    "ordinary_walk_metres": 1.0739388953757967
+  },
+  "identity": "Fresh native C03/C15+F32 joins exact activity-bb278d2a-24c6-44dc-bb2e-6a0d912c0aaa, character2000000011f35ec8. Two role sockets were distinguished by actual opening F32 and Current56; latest socket was not assumed to be story.",
+  "originals": [
+    {
+      "path": "originals/P01-MODE-003-qualified-view-before.png",
+      "sha256": "584aa65e49307a05191e5282819213099d3081e62512c5735740d04b1040271f",
+      "bracket": [
+        1793141202.1503239,
+        1793141203.240734
+      ]
+    },
+    {
+      "path": "originals/P01-MODE-003-qualified-view-after.png",
+      "sha256": "f6426d62df479204e6f054506b681ce97b0eaa5976210a14e7ce98dcf9791729",
+      "bracket": [
+        1793141204.1187792,
+        1793141205.1990159
+      ]
+    }
+  ],
+  "immutable_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode-003",
+  "trace": {
+    "name": "decrypted_bap.jsonl",
+    "bytes": 455492,
+    "sha256": "aed2200f01e4c931a84623be61fd94b94a9400fa92a9bf20655cb0b949bc6b64"
+  },
+  "artifact_ledger": {
+    "name": "artifact-hashes.json",
+    "sha256": "b39a48c0bd7ec615df151aa651c77f787405cfcb72f466913343febb36c3912b"
+  },
+  "visual": "Original before image visibly retains opening white diamond under Ghost in NavMode. Same current view/marker retained after read; originals remain independent of raw-native interpretation.",
+  "limits": "No Map/Source/Position field mutation or causal promotion. Current context and UI array are read-only joins; Mode0 and candidate flags are observed raw values, not globally named enum meanings.",
+  "readiness": "P01-map-plan004.json staged; no additional runtime until root plan review.",
+  "setup_failures": "Owned Xvfb lacks active-window support; first Qt-title query failed before action. Bounded exact-window-title Yes then native title/wrapper/menu gates succeeded. No gameplay input/cache/native writes were used to repair it."
+}

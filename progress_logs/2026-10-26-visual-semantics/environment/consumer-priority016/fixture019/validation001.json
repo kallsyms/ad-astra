@@ -1,0 +1,67 @@
+{
+  "source_digest": "d000f80dec32f2430f752996e4e569855ad4aed6cea309cdc1788a2e1392825d",
+  "start": 1793551364.0770361,
+  "checks": [
+    {
+      "check": "staticcheck",
+      "argv": [
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/tools/staticcheck-v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "seconds": 63.65249156951904,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/sealed001/staticcheck019.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "focused",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestSpawn019|TestEarnedCaydeStash|TestCaydeStash|TestStoryDelivery|TestStoryReplacement|TestDecodeStorySense)",
+        "-count=1",
+        "-timeout",
+        "180s",
+        "-v"
+      ],
+      "returncode": 0,
+      "seconds": 12.984482288360596,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/sealed001/focused019.log",
+      "log_sha256": "6b826d0b449053a080f3067898167f98c26bb5d7a5edaf27f243dcfe65ca9acd"
+    },
+    {
+      "check": "build",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "seconds": 2.551074266433716,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/sealed001/build019.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOFLAGS": "",
+    "GOWORK": "off",
+    "CGO_ENABLED": "0"
+  },
+  "binary": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019",
+    "bytes": 121817746,
+    "sha256": "f5d63e4c9c68fc14a89a86395b29729d456d80a0cb7af71a71d87bd226293cd9"
+  },
+  "source_unchanged": true,
+  "end": 1793551446.7761714
+}

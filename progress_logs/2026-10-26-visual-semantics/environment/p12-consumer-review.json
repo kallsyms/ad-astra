@@ -1,0 +1,206 @@
+{
+  "review_id": "environment-p12-hud-cache-source-001",
+  "date_utc": "2026-10-27",
+  "owner": "environment",
+  "canonical_owner": "presentation",
+  "scope": "P12 HUD/cache follow-up only. Original canonical case/source IDs preserved; source-only findings create no visual promotion.",
+  "decision": "No launch or mutation: exact cache-to-bar binding and stable independent scalar intervention remain unqualified after one bounded direct-reader pass.",
+  "cases": [
+    {
+      "case_id": "presentation::rpcs3_vitals.snapshot.health",
+      "source_ids": [
+        "pyc_3894bb2146a5dda9c2d75630",
+        "sym_2553b2b37c231315ae3afb79"
+      ],
+      "source_namespaces": [
+        "python_named_syntax_review_group",
+        "python-source-supplement"
+      ],
+      "tool_label": "health",
+      "address": "0x01ab6b30",
+      "cache_offset": 0,
+      "representation": "big-endian float32",
+      "tool_default": null,
+      "nullable": false,
+      "tool_guard": "finite and 0 <= value <= corresponding maximum",
+      "native_producer": {
+        "function": "002db0f0",
+        "destination_argument": "r6",
+        "source_argument": "r5",
+        "expression": "source[+4] * source[+0x10]",
+        "pc_range": "002db118..002db12c"
+      },
+      "classification": "native-produced local-player cache scalar; tool label association only",
+      "dynamic_status": "not-run",
+      "native_visual_effect": "unresolved; no independently qualified bar consumer or current scalar contrast",
+      "independent_controllability": "not established; native producer calculates coupled current/maximum pairs and current tool is read-only"
+    },
+    {
+      "case_id": "presentation::rpcs3_vitals.snapshot.maximum_health",
+      "source_ids": [
+        "pyc_587116d81b00dc319b312831",
+        "sym_39f9833eceed33da13d7e666"
+      ],
+      "source_namespaces": [
+        "python_named_syntax_review_group",
+        "python-source-supplement"
+      ],
+      "tool_label": "maximum_health",
+      "address": "0x01ab6b34",
+      "cache_offset": 4,
+      "representation": "big-endian float32",
+      "tool_default": null,
+      "nullable": false,
+      "tool_guard": "finite and 0 < value <= 10000",
+      "native_producer": {
+        "function": "002db0f0",
+        "destination_argument": "r6",
+        "source_argument": "r5",
+        "expression": "source[+0x10]",
+        "pc_range": "002db10c..002db114"
+      },
+      "classification": "native-produced local-player cache scalar; tool label association only",
+      "dynamic_status": "not-run",
+      "native_visual_effect": "unresolved; no independently qualified bar consumer or current scalar contrast",
+      "independent_controllability": "not established; native producer calculates coupled current/maximum pairs and current tool is read-only"
+    },
+    {
+      "case_id": "presentation::rpcs3_vitals.snapshot.shield",
+      "source_ids": [
+        "pyc_8199ce851a47664c1ccb653c",
+        "sym_f51a40368b3e4bb5960dcf6d"
+      ],
+      "source_namespaces": [
+        "python_named_syntax_review_group",
+        "python-source-supplement"
+      ],
+      "tool_label": "shield",
+      "address": "0x01ab6b3c",
+      "cache_offset": 12,
+      "representation": "big-endian float32",
+      "tool_default": null,
+      "nullable": false,
+      "tool_guard": "finite and 0 <= value <= corresponding maximum",
+      "native_producer": {
+        "function": "002db0f0",
+        "destination_argument": "r6",
+        "source_argument": "r5",
+        "expression": "source[+0x18] * source[+0x24]",
+        "pc_range": "002db13c..002db14c"
+      },
+      "classification": "native-produced local-player cache scalar; tool label association only",
+      "dynamic_status": "not-run",
+      "native_visual_effect": "unresolved; no independently qualified bar consumer or current scalar contrast",
+      "independent_controllability": "not established; native producer calculates coupled current/maximum pairs and current tool is read-only"
+    },
+    {
+      "case_id": "presentation::rpcs3_vitals.snapshot.maximum_shield",
+      "source_ids": [
+        "pyc_a60c83a5b71c2c11983be4ac",
+        "sym_8f1159166574ab2743ebad11"
+      ],
+      "source_namespaces": [
+        "python_named_syntax_review_group",
+        "python-source-supplement"
+      ],
+      "tool_label": "maximum_shield",
+      "address": "0x01ab6b40",
+      "cache_offset": 16,
+      "representation": "big-endian float32",
+      "tool_default": null,
+      "nullable": false,
+      "tool_guard": "finite and 0 < value <= 10000",
+      "native_producer": {
+        "function": "002db0f0",
+        "destination_argument": "r6",
+        "source_argument": "r5",
+        "expression": "source[+0x24]",
+        "pc_range": "002db13c..002db140"
+      },
+      "classification": "native-produced local-player cache scalar; tool label association only",
+      "dynamic_status": "not-run",
+      "native_visual_effect": "unresolved; no independently qualified bar consumer or current scalar contrast",
+      "independent_controllability": "not established; native producer calculates coupled current/maximum pairs and current tool is read-only"
+    }
+  ],
+  "source_hashes": {
+    "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+    "tools/rpcs3_vitality_assist.py": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+    "progress_logs/2026-10-26-visual-semantics/presentation/remaining-native-consumers-20261027.json": "dd4454a083ab9e4dc4128633b505a1b14515ed24342c118e6b4e531215436986"
+  },
+  "native_provenance": {
+    "boot_elf_path": "epyc2:/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "method": "Original ELF bytes via existing Capstone disassembler/per-word bounded exports; no Ghidra project opened or changed."
+  },
+  "qualified_source_links": [
+    {
+      "path": "002e1b88",
+      "claim": "Returns 0x01ab6b30 + local_index * 0x2650."
+    },
+    {
+      "path": "002dc6a0 -> 00723cd4 -> 007334c4",
+      "claim": "HUD-object+0x1c resolves to player datum and local index before calculating the same cache base. Static index relation only; current owned avatar/cache match is not measured."
+    },
+    {
+      "path": "00733454",
+      "claim": "Reverse local-index mapping rejects index outside [0,1) and reads full player datum from mapping+0xcc."
+    },
+    {
+      "path": "002d89bc; 002e1ba8; 002db38c",
+      "claim": "Initializer clears cache words; builder invokes the cache producer. Invocation cadence/overwrite lifetime is not established."
+    },
+    {
+      "path": "002dbbec and 002dfefc -> 002db0f0",
+      "claim": "Two concrete call sites forward source block and cache destination; four tool-read floats are written with the expressions recorded per case."
+    },
+    {
+      "path": "002db190..002db1bc",
+      "claim": "Producer also calculates current/maximum ratio and adjacent cache flags; this is not a HUD-renderer join."
+    },
+    {
+      "path": "00292670",
+      "claim": "Upstream source getter dispatches through interface-relative method/adjustment pair +0xe8/+0xec. Concrete implementation and authoritative damage-component join remain unresolved."
+    }
+  ],
+  "bounded_reader_pass": {
+    "receipt": "p12-property-readers-receipt.json",
+    "native_receipt": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p12-property-readers-002/receipt.json",
+    "native_receipt_sha256": "79daad79901c584170223e7a131ed5a8e5a7b05e926d6e6f288c74d70d78aee9",
+    "direct_getter_callers": 29,
+    "maximum_instructions_after_each": 32,
+    "result": "No qualified direct reader/property registration for the four offsets within the bounded windows.",
+    "limits": "Not an exhaustive no-consumer claim: indirect registration, untracked arithmetic aliases, later instructions and alternate getter paths remain possible. Six saved windows were manually inspected; nearby float loads there used constants or other object fields."
+  },
+  "missing_prerequisites": [
+    "Concrete source implementation behind the +0xe8/+0xec getter; do not equate it to authoritative vitality component offsets.",
+    "HUD/property/material reader binding for the four cache scalars and the actual visible bar.",
+    "Current cache index/player datum/avatar ownership match, stable actor lifetime and visible health/shield bar precondition.",
+    "Guarded independent one-scalar intervention and measured native overwrite lifetime; current rpcs3_vitals.py has no write path."
+  ],
+  "not_equivalent_to": [
+    "Authoritative actor vitality, damage/death behavior, maximum-pool assist or invulnerability.",
+    "A serving field, supported server/API control, or an independent four-scalar native control.",
+    "Historical notes that raw writes affected a display, which lack current qualified HUD/owner/lifetime binding."
+  ],
+  "historical_context": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a2/client/landing-02.png",
+    "sha256": "ec0275307078c588850c03053dd2530a6ca29efd7ac758c1364f2eb66646a857",
+    "observation": "Previously preserved Council landing frame has no visible top health/shield bar. This is a context/precondition limitation, not a current P12 preflight or proof the bar cannot appear."
+  },
+  "future_trial_boundary": "Only after missing HUD/owner/intervention prerequisites qualify: one scalar A/B/A with measured cache values and short fixed-camera bar frame series, corresponding maximum/current consistency held valid, authoritative limits/assists unchanged, ownership and actual restore checked. No executable mutation or launch is proposed now.",
+  "activity": {
+    "game_launches": 0,
+    "pine_reads": 0,
+    "pine_writes": 0,
+    "source_edits": 0,
+    "project_mutations": 0,
+    "live_trials": 0
+  },
+  "receipts": [
+    "p12-native-source-receipt.json",
+    "p12-property-readers-receipt.json"
+  ],
+  "status": "source-review-complete; native HUD consumer unresolved; all four canonical dynamic cases not-run"
+}

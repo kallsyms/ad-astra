@@ -256,8 +256,8 @@ func TestScriptedDestinationCapturedCinematicToPlayable(t *testing.T) {
 		t.Fatal(err)
 	}
 	advanceCapturedMoon(t, session, requests, 140, 142, 165, 169, 172, 186, 188, 190, 192, 198, 202, 208, 210, 217, 229, 234)
-	if core.Startup.Cinematic.Phase != CinematicPlaying || core.Story.Ready || core.Story.Started || session.activity.game.Snapshot().State["starts"] != float64(0) {
-		t.Fatalf("movie startup mismatch: movie=%v, life=%v, initialLoaded=%v, load=%v, ready=%v started=%v, game=%v", core.Startup.Cinematic.Phase, core.Startup.Lifetime.Phase, core.Startup.InitialLoadComplete, core.Load, core.Story.Ready, core.Story.Started, session.activity.game.Snapshot().State)
+	if core.Startup.Cinematic.Revision != cinematicStartRevision || core.Story.Ready || core.Story.Started || session.activity.game.Snapshot().State["starts"] != float64(0) {
+		t.Fatalf("movie startup mismatch: movie=%v, life=%v, initialLoaded=%v, load=%v, ready=%v started=%v, game=%v", core.Startup.Cinematic.Revision, core.Startup.Lifetime.Phase, core.Startup.InitialLoadComplete, core.Load, core.Story.Ready, core.Story.Started, session.activity.game.Snapshot().State)
 	}
 	advanceCapturedMoon(t, session, requests, 276)
 	if !core.Startup.PlayableRequested || core.Load.Goal.Index != 8 || core.Load.GoalPhase != 2 || core.Story.Started {

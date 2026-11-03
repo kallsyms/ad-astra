@@ -1,0 +1,74 @@
+--- a/v2/internal/bap/projector.go
++++ b/v2/internal/bap/projector.go
+@@ -95,8 +95,10 @@
+ 	}
+ }
+ 
+-// These modes select the remaining activity adapters only. Inventory and
+-// progression always come from the owned database, regardless of destination.
++// These legacy values remain accepted for stored/debug compatibility and
++// admission metrics labels. They do not select an activity adapter, orbit
++// background, inventory or progression. Native state comes from owned data
++// and the validated Director selection.
+ func SupportedDestinationProjectionModes() []string {
+ 	return []string{DestinationProjectionModeTowerInventory, DestinationProjectionModeMoonInventory,
+ 		DestinationProjectionModeMoonP0, DestinationProjectionModeMoonP0P2, DestinationProjectionModeMoonP0P2P4,
+--- a/notes/private-server.md
++++ b/notes/private-server.md
+@@ -432,10 +432,15 @@
+   nor consumes an ID. Main BAP's native 0x0385 flow remains unsupported until
+   request semantics and reward policy are implemented; it does not replay a
+   June response. Plans use live sequence allocation and no captured body hash.
+-- `POST /debug/last_destination`: persistent state knob for
+-  `progression_json.last_destination` / `orbit_background`. For `moon`, v2 now
+-  consumes that state during the next selected-character inventory projection
+-  and sends the coherent Moon-unlocked selected-inventory `0x7b` snapshot from
++- `POST /Sandbox/last_destination` stores `progression_json.last_destination`,
++  `orbit_background` and a compatible legacy mode. In the current generated
++  server these values feed only a fallback admission metrics label; they do not
++  change the orbit background, selected activity, inventory or unlocks. See
++  `progress_logs/2026-10-26-visual-semantics/environment/projection-claim-review.md`
++  for the complete symbol, JSON, DB and reflection consumer review.
++
++  Historical capture-replay behavior (retired): the Moon mode sent a coherent
++  Moon-unlocked selected-inventory `0x7b` snapshot from
+   `captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl` frame
+   `153`. The 2026-06-20 scalar-only relog stayed on the Earth backdrop, but the
+   later Moon-projection relog sent payload len `28184` and rendered the Moon
+--- a/tools/README.md
++++ b/tools/README.md
+@@ -526,8 +526,11 @@
+ `tools/input_examples/from_charselect_titan_launch_venus_ishtar_nogate.yml`.
+ Start at character select with the Titan already highlighted in the top slot;
+ running it from the title screen can enter character creation instead. It
+-first calls the running v2 server's destination debug endpoint to expose Venus,
+-then selects the Titan, waits for orbit, dismisses any initial unlock cards with
++first stores an optional destination preference through the running server's
++debug endpoint. That preference does not expose Venus or change the orbit
++background; the Director node must already be available from the character's
++owned history and unlocks. The flow then selects the Titan, waits for orbit,
++dismisses any initial unlock cards with
+ repeated full-length Cross presses, opens the Director, selects Venus and the
+ Ishtar Collective story mission, then presses Launch. Run it with
+ `uv run tools/rpcs3ctl.py flow ... --output-dir <dir>` so every step has a
+--- a/v2/internal/debugapi/server.go
++++ b/v2/internal/debugapi/server.go
+@@ -2043,15 +2043,15 @@
+ func lastDestinationUnlockVerified(destination string, modeValue any) bool { return false }
+ func lastDestinationProjection(destination string, modeValue any) map[string]any {
+ 	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
+-	return map[string]any{"applies_on": "next owned inventory projection", "mode": mode,
++	return map[string]any{"applies_on": "stored preference; no client projection", "mode": mode,
+ 		"source": "current account and character database state", "live_verified": false,
+ 		"live_orbit_background": false, "live_destination_unlock": false,
+-		"result":                     "destination selection does not replace inventory, quests or unlock history",
++		"result":                     "stored preference does not change the orbit background, selected activity, inventory, quests or unlocks",
+ 		"supported_projection_modes": bap.SupportedDestinationProjectionModes()}
+ }
+ 
+ func lastDestinationReason(destination string) string {
+-	return "The destination selects an activity adapter; availability depends on the character's stored history and native values. Changing this preference does not grant quests, inventory or unlocks."
++	return "This stores a destination preference. It does not change the orbit background, selected activity, inventory, quests or unlocks."
+ }
+ 
+ func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) {

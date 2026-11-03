@@ -1,0 +1,513 @@
+{
+  "id": "equipment.passenger-generation.commands001",
+  "raw_trace_sha256": "e6cc2dc973678d4556eec0175970687c2ea2e22eb002584bb74e6287ac96681c",
+  "connection": 1,
+  "target": {
+    "key": "9243dffb",
+    "family": 2,
+    "index": 5
+  },
+  "S05_frames_parsed": 4978,
+  "S05_parse_errors": 0,
+  "target_actor_records_parsed": 487,
+  "changed_authority_events": [
+    {
+      "frame": 9130,
+      "time": 1790538670.5210493,
+      "authority_reset": false,
+      "changed_top_fields": [
+        "commands",
+        "enabled",
+        "generation",
+        "unknown_04",
+        "unknown_05"
+      ],
+      "command_revision": 1,
+      "command_count": 7,
+      "passengers": null
+    },
+    {
+      "frame": 9131,
+      "time": 1790538670.5210896,
+      "authority_reset": false,
+      "changed_top_fields": [
+        "route"
+      ],
+      "command_revision": 1,
+      "command_count": 7,
+      "passengers": null
+    },
+    {
+      "frame": 9295,
+      "time": 1790538688.039456,
+      "authority_reset": false,
+      "changed_top_fields": [
+        "route"
+      ],
+      "command_revision": 1,
+      "command_count": 7,
+      "passengers": null
+    },
+    {
+      "frame": 9296,
+      "time": 1790538688.0394754,
+      "authority_reset": false,
+      "changed_top_fields": [
+        "passengers"
+      ],
+      "command_revision": 1,
+      "command_count": 7,
+      "passengers": {
+        "squads": [
+          {
+            "key": "9243dffb",
+            "family": 1,
+            "index": 14
+          }
+        ],
+        "cohort_generation": 1
+      }
+    },
+    {
+      "frame": 9333,
+      "time": 1790538693.613189,
+      "authority_reset": false,
+      "changed_top_fields": [
+        "commands",
+        "passengers"
+      ],
+      "command_revision": 2,
+      "command_count": 5,
+      "passengers": {
+        "squads": [],
+        "cohort_generation": 1
+      }
+    },
+    {
+      "frame": 9339,
+      "time": 1790538694.6512334,
+      "authority_reset": false,
+      "changed_top_fields": [
+        "route"
+      ],
+      "command_revision": 2,
+      "command_count": 5,
+      "passengers": {
+        "squads": [],
+        "cohort_generation": 1
+      }
+    },
+    {
+      "frame": 9340,
+      "time": 1790538694.6512597,
+      "authority_reset": false,
+      "changed_top_fields": [
+        "route"
+      ],
+      "command_revision": 2,
+      "command_count": 5,
+      "passengers": {
+        "squads": [],
+        "cohort_generation": 1
+      }
+    }
+  ],
+  "published_passenger_generation_values": [
+    1
+  ],
+  "activation": {
+    "frame": 9130,
+    "time": 1790538670.5210493,
+    "selected_envelope_sha256": "49998f4eea80eafb98cd87ecb34dfcd2995edfb043a2766e8bc6c8d60ecb2ffd",
+    "sensor_sequence": 19119,
+    "raw_actor_record": {
+      "key": "9243dffb",
+      "variant": 2,
+      "index": 5,
+      "bits": 616,
+      "sha256": "821e6550dd7cd6329cec3c498d002a3b511feb97ef375ec3f9ff1620d0ec29d0",
+      "payload_hex": "600000005320000000401e2c921effdb9804c00b231e907ebf3544b6a2c60811c9dc5811c9dc500fffe202c8c746490f7fedcc02600ec8c78600a58d10fe000000fe000000fe000000fe000000"
+    },
+    "decoded_delta": {
+      "authority_reset": false,
+      "authority_present": true,
+      "authority": {
+        "generation": 1,
+        "unknown_04": 0,
+        "unknown_05": 0,
+        "enabled": true,
+        "commands": {
+          "revision": 1,
+          "starting_cursor": 0,
+          "entries": [
+            {
+              "key_schema": "80800547",
+              "value_schema": "808007b3",
+              "fields": {
+                "reference": {
+                  "key": "9243dffb",
+                  "family": 56,
+                  "index": 76
+                },
+                "unknown_08": 0
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "80800335",
+              "value_schema": "808007b3",
+              "fields": {
+                "unknown_00": 3,
+                "unknown_01": 3
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "808008d3",
+              "value_schema": "808007b3",
+              "fields": {
+                "unknown_00": 132903764,
+                "unknown_04": 1265249376,
+                "unknown_08": 2166136261,
+                "reference": {
+                  "key": "811c9dc5",
+                  "family": -1,
+                  "index": -1
+                },
+                "unknown_14": -1,
+                "unknown_15": 0
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "80800335",
+              "value_schema": "808007b3",
+              "fields": {
+                "unknown_00": 3,
+                "unknown_01": 3
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "8080040b",
+              "value_schema": "808007b3",
+              "fields": {
+                "reference": {
+                  "key": "9243dffb",
+                  "family": 56,
+                  "index": 76
+                },
+                "unknown_08": 1,
+                "unknown_0c": true
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "80800335",
+              "value_schema": "808007b3",
+              "fields": {
+                "unknown_00": 3,
+                "unknown_01": 3
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "8080051e",
+              "value_schema": "808007b3",
+              "fields": {
+                "name": 2150196036,
+                "real_bits": [
+                  1065353216,
+                  1065353216,
+                  1065353216,
+                  1065353216
+                ]
+              },
+              "value_code": null
+            }
+          ]
+        }
+      },
+      "sensed_present": false
+    },
+    "retained_active_commands": {
+      "revision": 1,
+      "starting_cursor": 0,
+      "entries": [
+        {
+          "key_schema": "80800547",
+          "value_schema": "808007b3",
+          "fields": {
+            "reference": {
+              "key": "9243dffb",
+              "family": 56,
+              "index": 76
+            },
+            "unknown_08": 0
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "80800335",
+          "value_schema": "808007b3",
+          "fields": {
+            "unknown_00": 3,
+            "unknown_01": 3
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "808008d3",
+          "value_schema": "808007b3",
+          "fields": {
+            "unknown_00": 132903764,
+            "unknown_04": 1265249376,
+            "unknown_08": 2166136261,
+            "reference": {
+              "key": "811c9dc5",
+              "family": -1,
+              "index": -1
+            },
+            "unknown_14": -1,
+            "unknown_15": 0
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "80800335",
+          "value_schema": "808007b3",
+          "fields": {
+            "unknown_00": 3,
+            "unknown_01": 3
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "8080040b",
+          "value_schema": "808007b3",
+          "fields": {
+            "reference": {
+              "key": "9243dffb",
+              "family": 56,
+              "index": 76
+            },
+            "unknown_08": 1,
+            "unknown_0c": true
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "80800335",
+          "value_schema": "808007b3",
+          "fields": {
+            "unknown_00": 3,
+            "unknown_01": 3
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "8080051e",
+          "value_schema": "808007b3",
+          "fields": {
+            "name": 2150196036,
+            "real_bits": [
+              1065353216,
+              1065353216,
+              1065353216,
+              1065353216
+            ]
+          },
+          "value_code": null
+        }
+      ]
+    }
+  },
+  "unload": {
+    "frame": 9333,
+    "time": 1790538693.613189,
+    "selected_envelope_sha256": "6db5a7522008e5e88b8746fbdffbb421650a0964989eba0dd832c8acaa43d5e1",
+    "sensor_sequence": 19351,
+    "raw_actor_record": {
+      "key": "9243dffb",
+      "variant": 2,
+      "index": 5,
+      "bits": 517,
+      "sha256": "fa58edc0dcefd3b21c911c1b9f91fbec7a8d1bc84201ce5eb14e3277ee0a3f5c",
+      "payload_hex": "4990000000400b6463c30052c6880000000000000000000000000000000146490f7fedcc026801a41fafcd5078d77c46047277160472771403fff8808000000010"
+    },
+    "decoded_delta": {
+      "authority_reset": false,
+      "authority_present": true,
+      "authority": {
+        "unknown_04": 0,
+        "unknown_05": 0,
+        "enabled": true,
+        "commands": {
+          "revision": 2,
+          "starting_cursor": 0,
+          "entries": [
+            {
+              "key_schema": "80800335",
+              "value_schema": "808007b3",
+              "fields": {
+                "unknown_00": 3,
+                "unknown_01": 3
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "8080051e",
+              "value_schema": "808007b3",
+              "fields": {
+                "name": 2150196036,
+                "real_bits": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "value_code": null
+            },
+            {
+              "key_schema": "8080040b",
+              "value_schema": "808007b3",
+              "fields": {
+                "reference": {
+                  "key": "9243dffb",
+                  "family": 56,
+                  "index": 77
+                },
+                "unknown_08": 0,
+                "unknown_0c": false
+              },
+              "value_code": null
+            },
+            null,
+            {
+              "key_schema": "808008d3",
+              "value_schema": "808007b3",
+              "fields": {
+                "unknown_00": 132903764,
+                "unknown_04": 506846993,
+                "unknown_08": 2166136261,
+                "reference": {
+                  "key": "811c9dc5",
+                  "family": -1,
+                  "index": -1
+                },
+                "unknown_14": -1,
+                "unknown_15": 0
+              },
+              "value_code": null
+            }
+          ]
+        },
+        "passengers": {
+          "squads": [],
+          "cohort_generation": 1
+        }
+      },
+      "sensed_present": false
+    },
+    "retained_active_commands": {
+      "revision": 2,
+      "starting_cursor": 0,
+      "entries": [
+        {
+          "key_schema": "80800335",
+          "value_schema": "808007b3",
+          "fields": {
+            "unknown_00": 3,
+            "unknown_01": 3
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "8080051e",
+          "value_schema": "808007b3",
+          "fields": {
+            "name": 2150196036,
+            "real_bits": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "8080040b",
+          "value_schema": "808007b3",
+          "fields": {
+            "reference": {
+              "key": "9243dffb",
+              "family": 56,
+              "index": 77
+            },
+            "unknown_08": 0,
+            "unknown_0c": false
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "80800335",
+          "value_schema": "808007b3",
+          "fields": {
+            "unknown_00": 3,
+            "unknown_01": 3
+          },
+          "value_code": null
+        },
+        {
+          "key_schema": "808008d3",
+          "value_schema": "808007b3",
+          "fields": {
+            "unknown_00": 132903764,
+            "unknown_04": 506846993,
+            "unknown_08": 2166136261,
+            "reference": {
+              "key": "811c9dc5",
+              "family": -1,
+              "index": -1
+            },
+            "unknown_14": -1,
+            "unknown_15": 0
+          },
+          "value_code": null
+        }
+      ]
+    }
+  },
+  "inactive_tail_after_unload": {
+    "known_slots_5_6": [
+      {
+        "key_schema": "80800335",
+        "value_schema": "808007b3",
+        "fields": {
+          "unknown_00": 3,
+          "unknown_01": 3
+        },
+        "value_code": null
+      },
+      {
+        "key_schema": "8080051e",
+        "value_schema": "808007b3",
+        "fields": {
+          "name": 2150196036,
+          "real_bits": [
+            1065353216,
+            1065353216,
+            1065353216,
+            1065353216
+          ]
+        },
+        "value_code": null
+      }
+    ],
+    "remaining_capacity_slots": "Never-published constructor state not reconstructed.",
+    "limit": "Active-count shrink preserves native storage; retained active vector alone is not a complete32-slot memory dump."
+  },
+  "decoder": "tools/offline_actor_record.py; field layouts were qualified in existing Guardian command audit. This is an inspection record, not a server-state fixture."
+}

@@ -1,0 +1,80 @@
+{
+  "report_only": true,
+  "production_code_changed": false,
+  "checks": [
+    {
+      "command": "python3 progress_logs/2026-10-23-reconstruction-convergence/gardens-spire/extract-pilot-inputs.py.txt",
+      "result": "Exact frozen1942 input JSON reproduced (SHA b14f8be6cc7598a64bf7452dc042594ee3aca7b35b16aaa83e0ab8cdd9086567);2028 client/561 server envelopes inventoried;0 malformed/0 nonzero selected selectors."
+    },
+    {
+      "cwd": "a3950x:/tmp/d1-mission-second-pass-20261023/integration-final/source",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-reconstruction-convergence-20261023/mission_taken/go-tmp",
+        "D1_TEST_POSTGRES": ""
+      },
+      "command": [
+        "go",
+        "test",
+        "-overlay",
+        "/mnt/nas/srv/tmp/d1-reconstruction-convergence-20261023/mission_taken/gardens-spire/pilot-overlay.json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestGardensSpireConvergencePilotInspection$",
+        "-count=1",
+        "-v",
+        "-timeout=120s"
+      ],
+      "result": {
+        "command": [
+          "go",
+          "test",
+          "-overlay",
+          "/mnt/nas/srv/tmp/d1-reconstruction-convergence-20261023/mission_taken/gardens-spire/pilot-overlay.json",
+          "./v2/internal/bap",
+          "-run",
+          "^TestGardensSpireConvergencePilotInspection$",
+          "-count=1",
+          "-v",
+          "-timeout=120s"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 38.105,
+        "seed_files_checked_before_after": 3847,
+        "physical_seed_unchanged": true,
+        "virtual_probe_absent_on_seed": true,
+        "probe_sha256": "9ff4dd64d20efc4f5d6fb93a10376a7c72bcc1ac19dee067f2b3801c16e92e57",
+        "overlay_sha256": "145e8fb13f41cd4e9b4b30fb083dc49c0de5d58c5fe952ad80aa5568136a75a0",
+        "log_sha256": "93b63797eb1dd2c72dd793a24c28dcb4e8aedb7b3917646febb4f195ea5e0ad9",
+        "kind": "Diagnostic production decoder inspector only, not a serving/gameplay test"
+      }
+    },
+    {
+      "command": "python3 progress_logs/2026-10-23-reconstruction-convergence/gardens-spire/pilot-authority-rescan.py.txt",
+      "result": "541 complete S05 messages/1339 records/24 pilot records;3 positive attachments;0 errors. No authority-change filter."
+    },
+    {
+      "command": "python3 progress_logs/2026-10-23-reconstruction-convergence/gardens-spire/join-pilot-evidence.py.txt",
+      "result": "All3 exact F1 records matched prior raw payloads/bit extents;6 raw task-resource hashes verified; source identities joined."
+    },
+    {
+      "command": "python3 progress_logs/2026-10-23-reconstruction-convergence/gardens-spire/audit.py.txt",
+      "result": "23 production/helper/test/tool pins equal321cf163;11 raw source resources rehashed;7 exact original F5 records verified;37 retained context frames re-viewed."
+    },
+    {
+      "command": "git diff --check -- notes/gardens-spire-mission.md",
+      "result": "pass"
+    }
+  ],
+  "inspection_corrections": [
+    "Initial milestone incorrectly counted14 former pilot rows; direct old JSON count and exact raw subset control establish12 versus24. No original report changed.",
+    "Full-stream F5 matching initially keyed only frame/record position, which collided with a second BAP message at55683. Corrected to frame+frame_offset+record position; all7 exact raw records then match.",
+    "Recreated client extractor initially used server17-byte rather than client21-byte envelope prefix. Frozen-hash assertion rejected it; correct existing client framing reproduces original exact bytes. No probe input/oracle changed."
+  ],
+  "not_run": [
+    "No new serving runtime/writer route or negative-control suite, because no production change was selected. Diagnostic omission control is explicitly separate.",
+    "No repeated production build/staticcheck/full Go suite. Inherit pinned integration-final validation on production-identical321cf163 baseline.",
+    "No RPCS3, native playback, new audio listening, Ghidra, commit or push."
+  ]
+}

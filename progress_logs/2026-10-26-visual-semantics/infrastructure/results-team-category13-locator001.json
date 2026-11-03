@@ -1,0 +1,52 @@
+{
+  "review_id": "results-team-category13-locator001",
+  "date": "2026-10-31",
+  "status": "finite_static_read_only_locator; registered_team_ids_not_sampled",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_provenance": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "caller": "00c0fe50 enumerates category13, resolves each candidate and compares signed byte candidate+0x108 to requested Team ID; first matching candidate wins.",
+  "recipe": [
+    "b = BEu16[0x01a1dec0], from 00155760(out,0). This proof qualifies the positive-bank branch only.",
+    "M = 0x01917100; entry = u32(M + BEu32[M] + b * BEu32[M+8]); B = BEu32[entry+0x30].",
+    "category13 start = signext16(BEu16[B+0x16d44]); count = signext16(BEu16[B+0x16d46]). These are category_base 0x16d10/0x16d12 plus 13*4.",
+    "For nonnegative ordinal n<count: assetIndex = signext16(BEu16[u32(B+0x15510+2*(start+n))]); -1 is absent.",
+    "For variant0: row = u32(B + 28*assetIndex); handle/offset/extra = BEu32[row+0x510/+0x514/+0x518]. Handle ffffffff is absent.",
+    "Resolve the handle through the separately qualified registered-asset resolver with logical32 wrapping, then add offset. candidate Team ID is signext8[candidate+0x108]."
+  ],
+  "namespaces": [
+    "Category13 is the installed metadata registry category selected by this getter; it is unrelated to the three scoreboard statistic descriptors.",
+    "The returned handle/offset pair selects a Team definition. Its signed Team ID is distinct from UI iteration index and statistic value."
+  ],
+  "limits": [
+    "No native read, guest call, controller action, heap scan or source change.",
+    "No claim that Team ID2 exists or is unique.",
+    "Bank0 is outside the derived positive-bank recipe.",
+    "This locator does not qualify a visible Team contrast or relax runtime ownership guards."
+  ],
+  "source_windows": [
+    {
+      "address": "00c0fe50",
+      "bytes": 496,
+      "sha256": "2f34003f05943f005d19282d21bd8bd4d829f088c593d9a47081b367a4f1f700",
+      "hex": "7c0802a648188bc1f821ff41f80100d03bc00000609b0000607c00003880000093c1007c3be0ffff3061008c4b5458e53fa00191a0c1008c63c5000033bd71002c06000041820024809d00087c8621d63c600191806371007c7d18147c6320147863002080a3003090a1007c9bc100883061008e388000004b545899a0c1008e63c500002c06000041820024809d00083c6001917c8621d6806371007c7d18147c6320147863002080a300303c600001b3c100803880000d60636d463ba000019081008490a1007c7c651a2e63c500007c6307342c0300004081000863a500002c05000098a10088418201083061007c30a100703880000048213889a0e100802c0300008101007c81210084418200843c60018980c100707cc46e70548574be80636d5060a503ff7ca42038806300005484303280a100747c63201454c404fe78630020814300307c8451d681430010806300347c8a2014788a0020814a00087d4318387c6320107c63281478630020886301087c6307747c7b18102c0300004082001060df000060be0000480000643067000163c700007c6507342c050000b0610080418000402c09ffff418200205523103a3c8000017c68181460846d12786300207d03222e48000008810805087d03073463c700007c0518004080000863a700002c07000098e100884082ff00"
+    },
+    {
+      "address": "00e237d0",
+      "bytes": 64,
+      "sha256": "b95b94bc5f2fe32b727683fe5fd74ab0b8266e1cb5ea821e0a27a95e4dd0c844",
+      "hex": "f821ff917c0802a6f80100806086000060a7000080830008a0a30004810300007c8407b47ca50734610300004bfffe51e80100807c0803a6382100704e800020"
+    },
+    {
+      "address": "00e2364c",
+      "bytes": 228,
+      "sha256": "d9edea13955452764fbe8887849437e953ad9f6798eec62e7ac472bdc6faf66e",
+      "hex": "7ca507342c04ffff390000004182006c3d20000178841764612b6d127c8320143d2000017884002061296d107caa07347ca448143920ffff7c845a2e7c840734a0a500007c0a20007ca50734408000287c8550143ca0000178840fa460a555107c832014788400207c842814a12400007d290734612500003880ffff2c05ffff9087000091070004908700084182005078a42ea478a517647d2630147c8520107ca648147c63201478a417647ca3201478a5002080850510306400012c0300004182001c908700008065051439000001906700048065051890670008610300004e800020"
+    },
+    {
+      "address": "00155760",
+      "bytes": 32,
+      "sha256": "0c4c95bc476855dd4688aebbf77b1a087eb46258a0cc95421f045c696584e736",
+      "hex": "3ca001a278840fa430a5dec07c85201478840020a0840000b08300004e800020"
+    }
+  ]
+}

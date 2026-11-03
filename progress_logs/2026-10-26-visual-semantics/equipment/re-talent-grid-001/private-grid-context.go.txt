@@ -1,0 +1,127 @@
+package bap
+
+// Private read-only ownership/definition guards reused from the material fixture.
+// No general item-mutation handler is registered in this source copy.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+type visualEquipmentItemParameters struct {
+	CharacterID       string `json:"character_id"`
+	RuntimeKeyHex     string `json:"runtime_key_hex"`
+	ExpectedTalentSHA string `json:"expected_talent_sha256,omitempty"`
+	ExpectedItemSHA   string `json:"expected_item_sha256,omitempty"`
+}
+
+func visualEquipmentSHA(value any) string {
+	encoded, _ := json.Marshal(value)
+	digest := sha256.Sum256(encoded)
+	return hex.EncodeToString(digest[:])
+}
+
+func visualEquipmentItemContext(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (*db.Store, db.Character, db.Item, investment.APIItemDefinition, visualEquipmentItemParameters, error) {
+	var parameters visualEquipmentItemParameters
+	var character db.Character
+	var item db.Item
+	var definition investment.APIItemDefinition
+	if session.role != "main" || session.server == nil || session.server.Store == nil ||
+		request.Scope != "main" || request.ExpectedSessionID != session.id ||
+		request.Domain != visualGridDomain ||
+		request.Catalog != "" || request.Registry != 0 || request.Family != 0 || request.SensorName != "" || len(request.SetupState) != 0 {
+		return nil, character, item, definition, parameters, fmt.Errorf("exact typed owned main context required")
+	}
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	if parameters.CharacterID != character.ID || parameters.RuntimeKeyHex == "" {
+		return nil, character, item, definition, parameters, fmt.Errorf("exact selected character and item required")
+	}
+	store, err := session.server.Store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	item, err = store.ItemByRuntimeKey(ctx, parameters.RuntimeKeyHex)
+	if err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	definition, known := investment.APIItemByRawKind(uint16(item.RawBAPKind))
+	if !known || item.RawBAPKind < 0x8000 || item.RawBAPKind > 0xffff ||
+		uint32(item.PublicHash) != definition.Hash || item.OwnerAccountID != account.ID ||
+		(item.CharacterID != character.ID && !(item.CharacterID == "" && item.Container == "vault")) {
+		return nil, character, item, definition, parameters, fmt.Errorf("exact owned installed definition required")
+	}
+	return store, character, item, definition, parameters, nil
+}
+
+func visualEquipmentValidateTalents(state investment.TalentState, definition investment.APIItemDefinition, character db.Character) error {
+	grid, known := investment.TalentGridByHash(definition.TalentGridHash)
+	if !known || state.Grid != grid.Index || state.Progression != grid.Progression ||
+		state.ItemLevel < 0 || state.ItemLevel > 64 || state.RequiredLevel < 0 || state.RequiredLevel > 40 ||
+		state.QualityLevel < 0 || state.QualityLevel > 32767 {
+		return fmt.Errorf("materialized levels/grid/progression outside exact installed context")
+	}
+	if definition.ItemType == 16 {
+		class, _ := investment.ParseClass(character.Class)
+		if definition.ClassType != int(class) {
+			return fmt.Errorf("subclass grid differs from selected playable class")
+		}
+	}
+	for _, xp := range state.XP {
+		if xp < 0 || xp > 10000000 {
+			return fmt.Errorf("XP outside bounded diagnostic range")
+		}
+	}
+	for index, acquired := range state.Nodes {
+		if index >= len(grid.Nodes) {
+			if acquired != 0 {
+				return fmt.Errorf("node outside installed grid")
+			}
+			continue
+		}
+		if int(acquired) > grid.Nodes[index].StepCount {
+			return fmt.Errorf("acquired node step exceeds installed count")
+		}
+	}
+	for index, roll := range state.Rolls {
+		limit := 0
+		if index < len(grid.Limits) {
+			limit = grid.Limits[index]
+		}
+		if int(roll) > limit {
+			return fmt.Errorf("random roll exceeds installed limit")
+		}
+	}
+	for slot, ability := range state.Abilities {
+		if ability == [3]int8{-1, -1, -1} {
+			continue
+		}
+		nodeIndex, nativeStep, variant := int(ability[0]), int(ability[1]), int(ability[2])
+		if nodeIndex < 0 || nodeIndex >= len(grid.Nodes) || nativeStep < 0 || int(state.Nodes[nodeIndex]) <= nativeStep {
+			return fmt.Errorf("active ability requires an acquired installed step")
+		}
+		matched := false
+		for _, step := range grid.Nodes[nodeIndex].Steps {
+			if step.Step != nativeStep {
+				continue
+			}
+			for _, source := range step.Abilities {
+				matched = matched || source == [2]int{slot, variant}
+			}
+		}
+		if !matched {
+			return fmt.Errorf("active ability triple lacks exact installed source")
+		}
+	}
+	return nil
+}

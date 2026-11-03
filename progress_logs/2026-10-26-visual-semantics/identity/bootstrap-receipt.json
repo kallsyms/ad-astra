@@ -1,0 +1,35 @@
+{
+  "status": "setup_only_no_semantic_case_pass",
+  "emulator": "custom RPCS3 per lease",
+  "renderer": "Vulkan effective log verified after profile correction",
+  "PPU": "LLVM",
+  "SPU": "LLVM",
+  "pad_capabilities": {
+    "version": 1,
+    "max_ports": 7
+  },
+  "bounded_input": "Cross0.12seconds at native title produced nativeBuffalo attention screen",
+  "rpcn_error": "server34 versus client32; no auth credential attempt accepted",
+  "exact_log_lines": [
+    "\u00b7! 0:05:05.914065 {TID: 345} rpcn: connect: Connection successful",
+    "\u00b7! 0:05:06.467469 {TID: 345} rpcn: connect: Handshake successful",
+    "\u00b7E 0:05:06.677830 {TID: 345} rpcn: Server returned protocol version: 34, expected: 32",
+    "\u00b7E 0:05:06.677857 {PPU[0x1000000] Thread (main_thread) [HLE:0x01c863ac, LR:0x010a3084]} rpcn: Connection to RPCN Failed!"
+  ],
+  "images": {
+    "first-native-screen.png": "e5ae293951abc86c81d0a1045d7973d69962f70cdbaac8632da720016ba96a20",
+    "after-title-cross.png": "70117f8c513d7ef1a10494f7fa533b5df9f50828312edcd8447668e6801865db"
+  },
+  "gameplay_identity_trials": 0,
+  "owned_emulator": "stopped",
+  "owned_server": "running,noSignOn/BAPobserved",
+  "profile_fix": "Aspect ratio string16:9; own welcome GUIflagfalse",
+  "driver_fix": "qualifiedNVIDIAICD copied by infrastructure",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "runtime_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "server_actual_process": {
+    "namespace_pid": 7,
+    "exe": "/run/d1-v2-server"
+  }
+}

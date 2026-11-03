@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "source_root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/lock-source",
+  "time_unix": 1793059818.0739498,
+  "isolation": "independent source copy;baseline/main serving files unchanged",
+  "fixture": "existing SetLockState plus ordinary current-state push only",
+  "files": [
+    {
+      "file": "v2/internal/bap/server.go",
+      "sha256": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c",
+      "bytes": 74022,
+      "mutation": "modified NewRegistry start hook"
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "sha256": "c58ecb6f8bf590c36b419f825b626d6ae26cb8fec732bbbef00a1faf1b6b7404",
+      "bytes": 16801,
+      "mutation": "new private fixture/test file"
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_probe_fixture_test.go",
+      "sha256": "913c529717481fb20767d3ebaa22e923c578fb4fb3633fa0bd9fd98c98296df4",
+      "bytes": 3395,
+      "mutation": "new private fixture/test file"
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_equipment_lock_fixture.go",
+      "sha256": "0bcd99b0c97d57d8a047772bcc53eef90bcf049225c6c9677b40c4983cb53197",
+      "bytes": 6718,
+      "mutation": "new private fixture/test file"
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_equipment_lock_fixture_test.go",
+      "sha256": "42f1ebd65f03cebde25ca9b57fba93d3afbb9cc460aefb67a3079aa463dafd10",
+      "bytes": 5537,
+      "mutation": "new private fixture/test file"
+    }
+  ],
+  "test_status": "not_run;waiting for infrastructure Go slot release",
+  "binary_status": "not_built",
+  "build_limits": {
+    "GOMAXPROCS": 2,
+    "max_total_variant_builds": 2
+  },
+  "request_path": "/run/server/visual-probe/equipment-lock-request.json",
+  "receipt_path": "/run/server/visual-probe/equipment-lock-receipts.jsonl",
+  "native_acceptance": "none"
+}

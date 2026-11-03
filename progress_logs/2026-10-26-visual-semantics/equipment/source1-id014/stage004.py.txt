@@ -1,0 +1,60 @@
+"""Prepare stopped row4 ID fixtures with the already corrected SQLite helper."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+
+BASE = Path('/home/nickgregory/d1-visual-semantics-20261026/equipment')
+OLD = BASE / 'source1-scalar013'
+ROOT = BASE / 'source1-id014'
+
+
+def main():
+    assert not (ROOT / 'staging004.json').exists()
+    ROOT.mkdir(exist_ok=True)
+    (ROOT / 'bin').mkdir(exist_ok=True)
+    (ROOT / 'input').mkdir(exist_ok=True)
+    spec = importlib.util.spec_from_file_location('snapshot010', OLD / 'recover-backups010.py')
+    snapshot = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(snapshot)
+    source = OLD / 'input/row4-backup010.sqlite'
+    common = ROOT / 'input/common004.sqlite'
+    snapshot.backup(source, common)
+    profile = OLD / 'B/client/rpcs3'
+    expected = snapshot.validate(common, profile)
+    db = sqlite3.connect(common.as_uri() + '?mode=ro', uri=True)
+    try:
+        row = db.execute('SELECT progression_json FROM characters WHERE id=?', (snapshot.CID,)).fetchone()
+        assert json.loads(row[0])['native_values'][65] == 0
+    finally:
+        db.close()
+    phases = {}
+    for phase in ('A', 'B', 'A2'):
+        root = ROOT / phase
+        for directory in ('client', 'server', 'evidence', 'shots'):
+            (root / directory).mkdir(parents=True)
+        shutil.copytree(profile, root / 'client/rpcs3', symlinks=True,
+                        ignore=shutil.ignore_patterns('RPCS3.log*'))
+        shutil.copyfile(OLD / 'A1/server/account-bindings.json', root / 'server/account-bindings.json')
+        shutil.copyfile(OLD / 'A1/orbit-reveals005.d1script', root / 'orbit-reveals005.d1script')
+        output = root / 'server/fixture.sqlite'
+        snapshot.backup(common, output)
+        assert snapshot.validate(output, root / 'client/rpcs3') == expected
+        phases[phase] = {'DB_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
+                         'full_logical_equal_common': True, 'private_profile_account_keys_qualified': True,
+                         'stored_values25_65': [200, 0], 'owned972d_held': True, 'level_light': [40, 269]}
+    result = {'source_DB': str(source), 'common_DB': str(common),
+              'profile_source': str(profile), 'phases': phases,
+              'snapshot_helper': str(OLD / 'recover-backups010.py'),
+              'snapshot_helper_sha256': hashlib.sha256((OLD / 'recover-backups010.py').read_bytes()).hexdigest(),
+              'all_connections_explicitly_closed': True, 'native_started': False,
+              'shared_serial_cache': str(BASE / 'account-history-amanda012/compiled-cache'),
+              'no_source13_DB_profile_or_evidence_mutation': True}
+    (ROOT / 'staging004.json').write_text(json.dumps(result, indent=2) + '\n')
+    print(json.dumps(result))
+
+
+if __name__ == '__main__':
+    main()

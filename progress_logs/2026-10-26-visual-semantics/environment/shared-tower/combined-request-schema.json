@@ -1,0 +1,76 @@
+{
+  "status": "request template only; never written to live request path",
+  "request_path": "/run/evidence/server/paired-controls/request.json",
+  "receipt_path": "/run/evidence/server/paired-controls/receipts.jsonl",
+  "template": {
+    "case_id": "P06-UNIQUE-CASE",
+    "action": "inspect",
+    "scope": "main",
+    "domain": "pair_name",
+    "expected_session_id": "REBIND_NEW_PRESENTATION_MAIN",
+    "baseline_id": "P06-name-baseline-001",
+    "parameters": {
+      "subject_activity": "REBIND_NEW_PRESENTATION_ACTIVITY",
+      "observer_main": "REBIND_NEW_ENVIRONMENT_MAIN",
+      "observer_activity": "REBIND_NEW_ENVIRONMENT_ACTIVITY",
+      "account_key": "4000000107bad13f",
+      "character_key": "200000010ef35ec8"
+    },
+    "deadline_unix_milli": "REPLACE_WITH_CURRENT_UNIX_MILLI_PLUS_15000"
+  },
+  "domains": {
+    "pair_name": {
+      "capture": "Capture exact owned slot0 roster without a publication",
+      "publish": {
+        "field": "/DisplayName",
+        "value": [
+          "P06 ALPHA",
+          "P06 BETA"
+        ],
+        "parameters.expected_name": "Exact immediately preceding controlled/original string"
+      },
+      "restore": "Original seventeen-unit name; expected_name still required",
+      "sequence": [
+        "capture",
+        "P06 ALPHA",
+        "P06 BETA",
+        "P06 ALPHA",
+        "restore original RPCS3_7KCJ0UIUcU"
+      ]
+    },
+    "pair_team": {
+      "capture": "Read ordinary a.playerScene authority at actual admitted slot; baseline must be Team0",
+      "publish": {
+        "field": "/Team",
+        "value": [
+          0,
+          1
+        ],
+        "parameters.expected_team": "Exact immediately preceding raw Team value"
+      },
+      "restore": "Original Team0; expected_team required",
+      "sequence": [
+        "capture Team0",
+        "publish0 unchanged control",
+        "publish1",
+        "restore0"
+      ]
+    }
+  },
+  "guards": [
+    "Only exact two source-IP/account/character bindings from the lease",
+    "Both exact main/activity sessions, primary service leases, same live towerInstance/host/world and distinct admitted slots",
+    "Actual native C03 identities, current resource generation, Current24 and both epoch domains",
+    "Received player Ready/Started per actual slot; no unrelated story-core requirement",
+    "Durable planned journal before queue/model override; one consumed case ID and request hash; no blind retry",
+    "Name exact predecessor + original non-name roster fields; guard at actual writer before encryption",
+    "Team uses ordinary playerScene merge and typed authority-only patch, leaving cached sense.Team unchanged",
+    "Team receipt requires actual transport completion at both exact writers; normal helper swallowed failures cannot count as success"
+  ],
+  "limits": [
+    "Fresh runtime session IDs must replace all historical IDs",
+    "Name self FIRETEAM row is distinct from remote GAME row/nameplate",
+    "Team Tower visual sensitivity and affinity labels remain unqualified; unchanged visuals are inconclusive",
+    "No clan field or arbitrary story controller is installed"
+  ]
+}

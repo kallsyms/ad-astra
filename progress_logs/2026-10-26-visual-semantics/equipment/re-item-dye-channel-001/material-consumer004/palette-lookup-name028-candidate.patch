@@ -1,0 +1,162 @@
+--- a/v2/internal/accountservice/import_test.go
++++ b/v2/internal/accountservice/import_test.go
+@@ -161,7 +161,7 @@
+ 	foundDyes := false
+ 	for _, item := range items {
+ 		if item.RuntimeKeyHex == talents[0].RuntimeKeyHex {
+-			foundDyes = len(item.Dyes) == 1 && item.Dyes[0].Channel == 5 && item.Dyes[0].Color == 4276
++			foundDyes = len(item.Dyes) == 1 && item.Dyes[0].PaletteLookupIndex == 5 && item.Dyes[0].Color == 4276
+ 		}
+ 	}
+ 	if !foundDyes {
+--- a/v2/internal/bap/equipment_dyes.go
++++ b/v2/internal/bap/equipment_dyes.go
+@@ -42,15 +42,15 @@
+ 	}
+ 	// Imported/native overrides describe this instance's active appearance.
+ 	for _, dye := range item.Dyes {
+-		colors[dye.Channel] = dye.Color
++		colors[dye.PaletteLookupIndex] = dye.Color
+ 	}
+ 	if ok && def.Visual != nil {
+ 		apply(def.Visual.LockedDyes, false)
+ 	}
+ 	out := make([]db.ItemDye, 0, len(colors))
+ 	for channel, color := range colors {
+-		out = append(out, db.ItemDye{Channel: channel, Color: color})
++		out = append(out, db.ItemDye{PaletteLookupIndex: channel, Color: color})
+ 	}
+-	sort.Slice(out, func(i, j int) bool { return out[i].Channel < out[j].Channel })
++	sort.Slice(out, func(i, j int) bool { return out[i].PaletteLookupIndex < out[j].PaletteLookupIndex })
+ 	return out
+ }
+--- a/v2/internal/bap/equipment_dyes_test.go
++++ b/v2/internal/bap/equipment_dyes_test.go
+@@ -20,7 +20,7 @@
+ 			t.Fatal("missing definition palettes", tc.kind, dyes)
+ 		}
+ 		for _, d := range dyes {
+-			channel, ok := investment.DyeChannelHash(d.Channel)
++			channel, ok := investment.DyeChannelHash(d.PaletteLookupIndex)
+ 			if !ok {
+ 				t.Fatal(d)
+ 			}
+--- a/v2/internal/bap/import_talents_test.go
++++ b/v2/internal/bap/import_talents_test.go
+@@ -1,13 +1,16 @@
+ package bap
+ 
+ import (
++	"encoding/hex"
++	"encoding/json"
++	"testing"
++
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+-	"testing"
+ )
+ 
+ func TestEquipmentDyesClearUnusedChannels(t *testing.T) {
+ 	var w SchemaBitWriter
+-	writeEquipmentDyes(&w, []db.ItemDye{{Channel: 5, Color: 4276}})
++	writeEquipmentDyes(&w, []db.ItemDye{{PaletteLookupIndex: 5, Color: 4276}})
+ 	r := newBubbleReader(w.Bytes())
+ 	if !r.bit() {
+ 		t.Fatal("missing dye override")
+@@ -33,3 +36,26 @@
+ 		t.Fatal(r.err)
+ 	}
+ }
++
++// The legacy JSON keys and complete native dye block come from actual Roster027 B.
++// The 157-bit dye block starts at card bit 1668; only trailing zero padding is added.
++func TestEquipmentDyePaletteLookupIndexCompatibility(t *testing.T) {
++	const legacy = `[{"channel":1,"color":3805},{"channel":0,"color":567},{"channel":2,"color":569}]`
++	var dyes []db.ItemDye
++	if err := json.Unmarshal([]byte(legacy), &dyes); err != nil {
++		t.Fatal(err)
++	}
++	if len(dyes) != 3 || dyes[0].PaletteLookupIndex != 1 || dyes[1].PaletteLookupIndex != 0 || dyes[2].PaletteLookupIndex != 2 {
++		t.Fatalf("legacy nonzero lookup indices lost: %+v", dyes)
++	}
++	encoded, err := json.Marshal(dyes)
++	if err != nil || string(encoded) != legacy {
++		t.Fatalf("legacy JSON changed: %s, %v", encoded, err)
++	}
++	var w SchemaBitWriter
++	writeEquipmentDyes(&w, dyes)
++	const captured = "e071dbb80c11be0b04737fbfffdfeffff7fbfff8"
++	if got := hex.EncodeToString(w.Bytes()); got != captured {
++		t.Fatalf("captured Roster dye block changed: got %s, want %s", got, captured)
++	}
++}
+--- a/v2/internal/bap/installed_ghost_equipment_test.go
++++ b/v2/internal/bap/installed_ghost_equipment_test.go
+@@ -15,7 +15,7 @@
+ 		hash                uint32
+ 		pattern, apiPattern int
+ 	}{{0x91c7, 523184150, 137, 149}, {0x91c8, 523184151, 138, 150}, {0x95b3, 3606232300, 139, 151}} {
+-		item := db.Item{CharacterID: c.ID, OwnerAccountID: c.AccountID, Container: "equipped", Bucket: "ghost", RuntimeKeyHex: "60000019d757b338", RawBAPKind: int(tc.kind), PublicHash: int64(tc.hash), Dyes: []db.ItemDye{{Channel: 2, Color: 9}}}
++		item := db.Item{CharacterID: c.ID, OwnerAccountID: c.AccountID, Container: "equipped", Bucket: "ghost", RuntimeKeyHex: "60000019d757b338", RawBAPKind: int(tc.kind), PublicHash: int64(tc.hash), Dyes: []db.ItemDye{{PaletteLookupIndex: 2, Color: 9}}}
+ 		items := []db.Item{item}
+ 		var roster SchemaBitWriter
+ 		if err := writeRosterEquipment(&roster, c, items); err != nil {
+@@ -41,7 +41,7 @@
+ 		record, err := equipmentRecordForItem(item, items, c.Class)
+ 		// The existing locked Ghost palette is channel15/color8853, also
+ 		// present in the independently retained native Crimson equipment row.
+-		wantDyes := []db.ItemDye{{Channel: 2, Color: 9}, {Channel: 15, Color: 8853}}
++		wantDyes := []db.ItemDye{{PaletteLookupIndex: 2, Color: 9}, {PaletteLookupIndex: 15, Color: 8853}}
+ 		if err != nil || record.key != want.key || record.kind != want.kind || record.arrangement != -1 || !reflect.DeepEqual(record.dyes, wantDyes) {
+ 			t.Fatalf("item identity/appearance changed: %+v/%v", record, err)
+ 		}
+--- a/v2/internal/bap/roster_equipment.go
++++ b/v2/internal/bap/roster_equipment.go
+@@ -68,7 +68,7 @@
+ 	for n := range 6 {
+ 		channel, color := -1, -1
+ 		if n < len(dyes) {
+-			channel, color = dyes[n].Channel, dyes[n].Color
++			channel, color = dyes[n].PaletteLookupIndex, dyes[n].Color
+ 		}
+ 		w.WriteBit(true)
+ 		w.WriteUint(uint64(channel+128), 8)
+--- a/v2/internal/db/import_dyes.go
++++ b/v2/internal/db/import_dyes.go
+@@ -20,7 +20,7 @@
+ 			return nil, fmt.Errorf("unknown or duplicate PS3 dye channel/color %d/%d", d.ChannelHash, d.DyeHash)
+ 		}
+ 		seen[channel] = true
+-		out = append(out, ItemDye{Channel: channel, Color: color})
++		out = append(out, ItemDye{PaletteLookupIndex: channel, Color: color})
+ 	}
+ 	return out, nil
+ }
+--- a/v2/internal/db/store.go
++++ b/v2/internal/db/store.go
+@@ -51,10 +51,11 @@
+ }
+ 
+ type ItemDye struct {
+-	// Channel keys the instance override and native palette lookup. Palette
+-	// assets carry a separate material category; this is not a body-region ID.
+-	Channel int `json:"channel"`
+-	Color   int `json:"color"` // Native palette-table index for this material channel.
++	// PaletteLookupIndex keys instance overrides and selects configured native
++	// palette-cache slots (0071efe8). Slots apply in order; each palette carries
++	// its own material category, separate from this lookup index.
++	PaletteLookupIndex int `json:"channel"`
++	Color              int `json:"color"` // Native palette-table index paired with the lookup index.
+ }
+ type Item struct {
+ 	Dyes           []ItemDye `json:"dyes,omitempty"`
+--- a/v2/internal/destinyapi/item_state.go
++++ b/v2/internal/destinyapi/item_state.go
+@@ -10,7 +10,7 @@
+ func publicDyes(dyes []db.ItemDye) []any {
+ 	out := []any{}
+ 	for _, dye := range dyes {
+-		channel, a := investment.DyeChannelHash(dye.Channel)
++		channel, a := investment.DyeChannelHash(dye.PaletteLookupIndex)
+ 		color, b := investment.CustomizationHash(dye.Color, false)
+ 		if a && b {
+ 			out = append(out, map[string]any{"channelHash": channel, "dyeHash": color})

@@ -1,0 +1,61 @@
+{
+  "id": "account-field60-name049-implemented",
+  "status": "implemented source naming correction; no visual promotion",
+  "proposal": "account-field60-name049-proposal.json",
+  "case_id": "identity::identity.roster.capacity",
+  "historical_source_id": "sym_ee405677a244a0ad542abcc4",
+  "old": "bap.AccountInvestmentState.CharacterCapacity",
+  "new": "bap.AccountInvestmentState.Unknown60",
+  "historical_json": "CharacterCapacity",
+  "contract": "Optional unsigned32 native808018c7 field2/+60; literal3 and all bytes/order/presence unchanged. Native endpoint meaning remains unresolved.",
+  "DB_policy": "db.MaxCharactersPerAccount and accepted policy313 unchanged and independent.",
+  "source_pins": [
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+      "executed_sha256": "8794dd41daa4c72c9a7eed34423de184264a78e076fe90e647a4cc2e143d5257"
+    },
+    {
+      "file": "v2/internal/bap/resource_state_test.go",
+      "sha256": "133c46bb8b1045ffb918eb6a97a2b24945873e95a16e1844d661cec5d9076043"
+    }
+  ],
+  "reverse_source_equality": {
+    "restored_pre_rename_sha256": "88f946d96f828b04144fb4fa88f23c64c523045f52ce00dfce186c2335ac1c91",
+    "exact_equal_to_348_source_pin": true,
+    "normalization": "Undo only3 source uses, compatibility tag and2-line comment; gofmt."
+  },
+  "tests": {
+    "source_root": "epyc2:/tmp/d1-account-field60-049",
+    "source_manifest_files": 2551,
+    "seed": "ENV055 plain exact2551 stage",
+    "hashmatched_seed_files": 2548,
+    "current_overlay_files": 3,
+    "current_overlay_bytes": 24436,
+    "all_JSON_parsed": 408,
+    "private_hooks_copied": false,
+    "Go_cpus": 2,
+    "p": 2,
+    "elapsed_seconds": 46.91589951515198,
+    "passed": [
+      "TestSessionResourcesUseOwnedCharacterAndLiveJoinability",
+      "TestAccountUnknown60PreservesLegacyJSON",
+      "TestOwnedResourceSnapshotsWithoutCaptures"
+    ],
+    "result_sha256": "34e5abcd7725fa89c80d7b42575d67f1fdd9f7539488a96faa950aaafe2d3b8f",
+    "output_sha256": "1c1180b26c7c81be858ad8ad3381328eb44b04d7bcb729d4ece4ac080f928bec",
+    "stderr_bytes": 0
+  },
+  "history_policy": "Prior capacity2/3/2, schema/native/DB-policy proofs, frozen JSON and canonical sourceID/case remain unchanged; neutral label does not verify effect.",
+  "runtime": "None; no server build, gameplay, DB or wire mutation.",
+  "comment_only_correction": {
+    "root_requested_normal_spacing": true,
+    "executed_source_sha256": "8794dd41daa4c72c9a7eed34423de184264a78e076fe90e647a4cc2e143d5257",
+    "current_source_sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+    "behavior_and_tests_unchanged": true,
+    "test_rerun": false,
+    "old_comment": "\t// Unknown60 is native 808018c7 field2, an unsigned32 at +0x60.\n\t// Its meaning is unqualified; the literal3 is separate from the DB roster limit.\n",
+    "new_comment": "\t// Unknown60 is the unsigned 32-bit native 808018c7 field 2 at +0x60.\n\t// Its meaning is unqualified; the literal 3 is separate from the DB roster limit.\n"
+  },
+  "canonical_owner_pointer": "identity/inventory.json#/rows/48"
+}

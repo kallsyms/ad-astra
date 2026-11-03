@@ -1,0 +1,21 @@
+{
+  "phase": "private-fixture focused tests with persisted session context",
+  "started_unix": 1793060084.016249,
+  "finished_unix": 1793060105.278281,
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "^TestVisual(EquipmentLock|Probe)",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 0,
+  "actual_toolchain": "go version go1.26.3 linux/amd64",
+  "test_sha256": "4d87ba431a20c50ee67b12599442029a4dc653df1751c4d777338e19a3cd0e43",
+  "change": "test-only actual ActivitySession row removes resource-sequence FK warnings;production adapter unchanged",
+  "limits": "Offline guard/codec/whole-write only,no native visual acceptance"
+}

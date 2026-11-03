@@ -81,11 +81,11 @@ func TestLairGlobalRegistrationSurvivesAdmissionFailureAndLocalTravel(t *testing
 				}
 				// Newer observed load state is not an application of the frozen initial
 				// packet. Its later receipt must not roll this observation back.
-				core.Load.Counter = 987
+				core.Load.Unknown04 = 987
 				retry := attempt(false)
 				beforeWrite = nil
 				assertLairActivityGlobals(t, retry, -1, SequenceStoppedMarker)
-				if core.Publication.loadBaseline != nil || core.Load.Counter != 987 {
+				if core.Publication.loadBaseline != nil || core.Load.Unknown04 != 987 {
 					t.Fatal("baseline receipt lost later observation or remained pending")
 				}
 				if mode == "retry" {

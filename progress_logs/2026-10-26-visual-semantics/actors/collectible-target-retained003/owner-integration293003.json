@@ -1,0 +1,28 @@
+{
+  "id": "collectible-target-owner-integration293003",
+  "created_utc": "2026-10-31T21:31:47.547039+00:00",
+  "root_review": 293,
+  "review_id": "root-collectible-target-retained003",
+  "canonical": "actors::go.bap.CollectibleIncident.Target",
+  "source_id": "sym_1ccc8e6196f385c3a85e1bff",
+  "owner_pointer": "actors/inventory.json#/fields/385",
+  "before_sha256": "752880d59e2b8b693eedc62a5be9be6e0c03c28ce1cb0df09764c1d5ee504d93",
+  "after_sha256": "7816a503f86bb4913815251233762d3cab61f01c7d4aed265c0393d231ab58d6",
+  "missing_case_repair_only": true,
+  "new_source_or_experiment": false,
+  "existing_rows_and_other_sections_deep_equal": true,
+  "parent_case": "actors::source.policy.collectible_claim_context",
+  "parent_file_sha256_unchanged": "becf17717f5df84d249774472ebda8eb99fea5eca1fc4b45c66b22ba71dc9117",
+  "parent_status": "not-run",
+  "proof": {
+    "path": "actors/collectible-target-retained003/proposal003.json",
+    "sha256": "6ab61a5c1236ac3b75f1347003a9c781fe9a71a097e0eb422e12ffdfbe8f87c5"
+  },
+  "validation": [
+    "JSON parse",
+    "Exact existing source/canonical/root293 match",
+    "Append-only exact child; all previous owner rows and sections held",
+    "Broader original policy source file SHA held"
+  ],
+  "no_master_or_runtime_changes": true
+}

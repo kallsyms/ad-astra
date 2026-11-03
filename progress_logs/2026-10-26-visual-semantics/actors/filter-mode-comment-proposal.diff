@@ -1,0 +1,15 @@
+--- a/v2/internal/bap/sensor_object_initialization.go
++++ b/v2/internal/bap/sensor_object_initialization.go
+@@
+-// ObjectFilterMode retains the existing signed wire storage. Native005755e0
+-// distinguishes retaining, requiring and clearing the external-filter check.
++// ObjectFilterMode retains the existing signed wire storage. Native 005755e0
++// retains, sets or clears the external-match requirement flag. A nonnull
++// Reference is still evaluated when that flag is clear, selecting nonmatches.
+ // The alias preserves existing numeric callers and the codec's unknown -1.
+@@
+ 	ObjectFilterKeepExternalRequirement ObjectFilterMode = iota
+ 	ObjectFilterRequireExternal
++	// Intrinsic-only behavior requires a null Reference. With a nonnull
++	// Reference, mode 2 excludes external matches instead.
+ 	ObjectFilterIntrinsicOnly

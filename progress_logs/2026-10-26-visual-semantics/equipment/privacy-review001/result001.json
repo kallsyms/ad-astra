@@ -1,0 +1,106 @@
+{
+  "id": "equipment.privacy.review001",
+  "created_utc": "2026-10-31T03:59:56.185700+00:00",
+  "owner": "equipment",
+  "canonical_case": "presentation::JoinPolicy.Privacy",
+  "source_id": "sym_27a7e6f6b709999c3d3905df",
+  "inventory_binding": {
+    "inventory": "progress_logs/2026-10-26-visual-semantics/presentation/inventory.json",
+    "field_index": 153,
+    "enum_value_indices": [
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59
+    ],
+    "source": "internal/bapwire/resource_lifecycle.go:46",
+    "width": 3,
+    "codec_domain": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "bias": 1,
+    "unchanged": "No blanket named enum interpretation or inventory edit."
+  },
+  "proposed_result": "One-way causal candidate: Privacy1\u21920 removes Friends Only refusal and enables Join Fireteam for the same selected nonfriend host in an open Game details menu. Pending independent/root review.",
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/retained-wire001.json",
+      "bytes": 12614,
+      "sha256": "2c5283dbd93b66cb852ddbf98fdfd22f4d94f358b72f35c9bc3fbbaf8d446f2e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/native-source001.json",
+      "bytes": 24807,
+      "sha256": "b9881b3c835e84b9387d519c8b0f703e7064fb6dfa38016c668b480959edc2f1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/original-evidence001.json",
+      "bytes": 5748,
+      "sha256": "19eb6cb3e37562ed4c8d2dee2ea07418588ae76672065daa42843cf26fb2cafa"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/decode_retained_privacy.py",
+      "bytes": 9722,
+      "sha256": "b566039ac406ac95f89b1a811e0f1357fe388b17d3e43a16fac7c8a3d8f1ef7f"
+    }
+  ],
+  "held_evidence": {
+    "host_full_C02be": "Complete2403B reports differ only at Privacy. All transform, public companions, roster, peer descriptor and other network bytes match. Native parse consumes19204bits plus4zero padding bits. Credentials excluded.",
+    "selected_guest_public_record": "Actual host P2 compact seq32 child5 and seq33 child0 are complete9B records of all public join fields. Only Privacy1\u21920 changes; biased010\u2192001 flips bits23/24. Capacities5/5, flags0, Unknown04=179957596 and Unknown08=1 held.",
+    "same_target": "Host account4000000007bad13f/character200000000ef35ec8 and guest unchanged. No other selected-host compact update before frame870. Merged compact activity short1/class0 held.",
+    "party_capacity": "Host participation contains only self, slot0(flags11), in both reports; guest original roster has one member. Capacities5/5 held through the action.",
+    "native_predicate": "0074bc84 adds0x1000 for Privacy1 in mode1 when social flagbit3 is clear. UI model call0088a898 uses its denial mask to clear contact+130bit0. Privacy0 adds no Privacy-specific denial.",
+    "friendship": "Original operator removal plus empty Friends/Send Friend Request/Friends Only refusal. Direct native friendship state was not sampled."
+  },
+  "enum_scope": [
+    {
+      "value": 0,
+      "wire_code": 1,
+      "scope": "Historical native Public action and enabled Join on this selected target. No all-context guarantee."
+    },
+    {
+      "value": 1,
+      "wire_code": 2,
+      "scope": "Friends Only reason and disabled Join on this target/menu; source has friendship-dependent mode1 predicate."
+    },
+    {
+      "value": 2,
+      "wire_code": 3,
+      "scope": "Source only: OR0x2000 when mode is neither0nor2. Visible name and trial unqualified."
+    },
+    {
+      "value": 3,
+      "wire_code": 4,
+      "scope": "Source only: OR0x10000 regardless mode. Visible name and trial unqualified."
+    },
+    {
+      "values": [
+        -1,
+        4,
+        5,
+        6
+      ],
+      "scope": "Codec domain; no extra Privacy-specific branch in this checker. No named semantic or trial."
+    }
+  ],
+  "limits": [
+    "No A2 reversal. Isolated full report/public-record change and matching eligible UI are retained; reversal is not an invented prerequisite.",
+    "Enabled-details image has no exact journal clock; no frame-level causality or latency claim.",
+    "No historical memory sample at compact record, social mask, denial mask or contact object.",
+    "Final authored button property and refusal-string getter not independently decoded here; native UI model and original visible witness are distinct proof types.",
+    "No new bug found. Historical remote compact publication fix is already in the server.",
+    "No runtime, new case/ledger/master/inventory promotion, production edit, commit or push."
+  ],
+  "followup": "Root may accept this scoped retained witness after independent review. No new GPU run is needed for1\u21920. Any future2/3 or friend-bypass claim needs its own qualified comparison."
+}

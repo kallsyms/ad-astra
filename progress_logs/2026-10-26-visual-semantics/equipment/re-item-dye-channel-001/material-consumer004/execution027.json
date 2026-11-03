@@ -1,0 +1,82 @@
+{
+  "started": 1793536895.1102107,
+  "base": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+  "steps": [
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-c",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-dye-roster025/fresh027/overlay027.json",
+        "-o",
+        "/tmp/d1-dye-roster025/fresh027/bap027.test",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "elapsed": 45.82189631462097,
+      "log": "/tmp/d1-dye-roster025/fresh027/step00.log"
+    },
+    {
+      "argv": [
+        "/tmp/d1-dye-roster025/fresh027/bap027.test",
+        "-test.run",
+        "^TestDye025",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=90s",
+        "-test.v"
+      ],
+      "exit_code": 0,
+      "elapsed": 0.4249250888824463,
+      "log": "/tmp/d1-dye-roster025/fresh027/step01.log"
+    },
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-dye-roster025/fresh027/overlay027.json",
+        "-o",
+        "/tmp/d1-dye-roster025/fresh027/server027",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed": 16.02176260948181,
+      "log": "/tmp/d1-dye-roster025/fresh027/step02.log"
+    }
+  ],
+  "finished": 1793536957.38011,
+  "binary_sha256": "69cbeba68652ec84ebddd8225dd7d47e9ce3336f0fb2dd66eedd1b59d981c1a3",
+  "private_inputs": [
+    {
+      "path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/bap/server.go",
+      "source": "/tmp/d1-dye-roster025/overlay-files/v2/internal/bap/server.go",
+      "sha256": "09ee6046852294288f72b3d03c8b8296f03d49711e7cde84a1b4e5d89fa2b0b2"
+    },
+    {
+      "path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/bap/roster.go",
+      "source": "/tmp/d1-dye-roster025/overlay-files/v2/internal/bap/roster.go",
+      "sha256": "3bfd34cc7e7ad83f6b1229ca2ecc55fd1efe396ff1da76d44db7bb076c631c54"
+    },
+    {
+      "path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/bap/roster_equipment.go",
+      "source": "/tmp/d1-dye-roster025/overlay-files/v2/internal/bap/roster_equipment.go",
+      "sha256": "711cc6c83297d8e638957df1542685512d05a5f34ad0b5499ed593a1bed5c892"
+    },
+    {
+      "path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/bap/visual_dye_roster025.go",
+      "source": "/tmp/d1-dye-roster025/fresh027/visual_dye_roster025.go",
+      "sha256": "2cbb31a12c9f8369fdb074bc955b170669f87e34fb7c381664f6377082c02e90"
+    },
+    {
+      "path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/bap/visual_dye_roster025_test.go",
+      "source": "/tmp/d1-dye-roster025/fresh027/visual_dye_roster025_test.go",
+      "sha256": "650042c893f9aa498278c6a3eb183772a5811b68ea612f36e407aefc99423226"
+    }
+  ]
+}

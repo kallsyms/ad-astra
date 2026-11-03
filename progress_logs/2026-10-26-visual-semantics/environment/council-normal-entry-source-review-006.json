@@ -1,0 +1,76 @@
+{
+  "time": 1793173016.550175,
+  "status": "root-review-required; staged only",
+  "launches": 0,
+  "guest_actions": 0,
+  "new_serving_builds": 0,
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-entry-plan-006.json",
+      "sha256": "9376871d3fa3dc688de02404bbd77b6e8ab9dcbae3f9d50416db0539d64296b0",
+      "bytes": 7467
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-entry-006.py",
+      "sha256": "29f9b6ccb5c637e408609a006c655558ec9547840c23b680720dd6f4ba66f1c2",
+      "bytes": 10379
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-entry-offline-check-006.py",
+      "sha256": "abe9fdd0fe70b725910ef13fc839fcac99889715ae446c0e8f082a13345b89ae",
+      "bytes": 8979
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-entry-offline-check-006.json",
+      "sha256": "60851a4ab70b714f363cf495f874f50979af9b8465e5fbe1810aa47baf84ee80",
+      "bytes": 4745
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-006.py",
+      "sha256": "8ccd2f4633617b369b34ef713986c7016ee8624800db694870d8058d5aea1cb1",
+      "bytes": 15504
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-006.patch",
+      "sha256": "180685e059220cb970d98d591d4854d1bfd88df8ef6fd850de0e1aa2517fc9b3",
+      "bytes": 1874
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-controls-006.py",
+      "sha256": "f5acb45062dfb4618a8245681ac8625e7f6e99564fd351acfc6bbf4180eed252",
+      "bytes": 7481
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-controls-006.patch",
+      "sha256": "331d7520db124e525c00c50feaa97c7d3db2003b58436c5251f11a48ed31555d",
+      "bytes": 502
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-reporting-fix-006-offline-check.json",
+      "sha256": "e85abb6c75e9b3effcbd1c0244db7615822b437d232e39baaa782fecd16860fe",
+      "bytes": 3960
+    }
+  ],
+  "offline_tests": {
+    "client_entry_scenarios": 11,
+    "host_orchestration_scenarios": 4,
+    "original_mode4_positive": true,
+    "mode0_negative_flushes_480_rejections_without_inworld_action": true,
+    "source_budget_and_native_cadence_failures_stop_before_hop": true,
+    "uncertain_hop_is_not_retried": true,
+    "both_owned_teardowns_attempted_on_failure": true,
+    "existing_observer_drift_negatives": 9,
+    "existing_controls_failure_scenarios": 5,
+    "explicit_empty_exception_process_status_cases": 3
+  },
+  "diff_check": {
+    "returncode": 0,
+    "output": ""
+  },
+  "remaining_preboot_gates": [
+    "Root review of these exact files",
+    "Prepare fresh006 DB/trace and verify all59tables/schema vs immutable approved master",
+    "Execute recorder preflight using EXACT006 final argv/progress/output paths before boot",
+    "Verify deployed hashes, original profile/runtime and aggregate prefix; save fresh PID/start and actual finalLaunch hover before runner"
+  ]
+}

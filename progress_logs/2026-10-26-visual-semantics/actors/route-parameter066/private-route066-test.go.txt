@@ -1,0 +1,245 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func route066TestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline) {
+	t.Helper()
+	ordinary := newExclusionZoneAVTrial(t)
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.LevelMetric = 53.5
+	core := &selectedAccountCore{Catalog: "exclusion-zone", Role: SelectedAccountPrimaryStream,
+		Selection: marsExclusionZoneActivity, Story: &storyMissionState{Kind: "exclusion-zone"},
+		Published: true, ClientSceneInitialized: true, PlayerCharacterKey: player.CharacterKey,
+		Admission: &ActivityAdmissionLayout{Registry: 0x4786c0e0, FirstPlayer: 5, PlayerSlots: 16,
+			Lifetime: 3, Timer: 2, Scoreboard: 0, ExperienceIndex: -1, LifetimePhase: ActivityLifetimePlaying},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			{Key: 0x4786c0e0, Variant: 12, Index: 5}: missionPlayerState{player},
+			{Key: 0x4786c0e0, Variant: 16, Index: 3}: ActivityLifetimeState{Phase: ActivityLifetimePlaying, MapBubble: 18},
+		}}
+	core.Join.Identity.CharacterKey = player.CharacterKey
+	core.PhaseScenes.occurrence = 2
+	activity := &activityInstance{kind: "exclusion-zone", selection: marsExclusionZoneActivity,
+		game: ordinary.trial.activity.game}
+	session := &Session{id: "owned-route066", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoinGeneration: 7, restorationSocket: 1, outbound: make(chan outboundBatch, 2),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	current := bubbleReference{Ordinal: 144, Index: 144, Hash: 0x4a8c5926, Kind: 1}
+	session.towerBubble.current = &current
+	activity.sockets[0] = session
+	snapshot, err := route066Current(activity, core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7, Occurrence: 2,
+		Current: current, Key: route066Actor, Domain: route066Domain, State: blob}
+	request := visualSemanticsProbeRequest{CaseID: "route066-test", BaselineID: "original", Action: "setup",
+		Scope: "activity", Domain: route066Domain, Catalog: "exclusion-zone", Registry: route066Actor.Key,
+		Family: 2, SensorName: "sq_dropship_base__pilot", ExpectedSessionID: session.id,
+		DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	return request, baseline
+}
+
+type route066Outcome struct {
+	value any
+	err   error
+}
+
+func route066Start(r visualSemanticsProbeRequest, b visualProbeBaseline) <-chan route066Outcome {
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	done := make(chan route066Outcome, 1)
+	b.Activity.mu.Lock()
+	b.Session.mu.Lock()
+	go func() {
+		value, err := fixture.applyRoute066Locked(r, b.Activity, b.Session, b.Core, map[string]any{})
+		b.Activity.mu.Unlock()
+		done <- route066Outcome{value, err}
+	}()
+	return done
+}
+
+func route066Warm(t *testing.T) {
+	t.Helper()
+	if _, err := destinationPackageScene("exclusion-zone", 144); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRoute066WholeWriterAndSameActuator(t *testing.T) {
+	r, b := route066TestInput(t)
+	route066Warm(t)
+	initialGame := b.Activity.game.Snapshot().State
+	var held ActorSensorState
+	for number, step := range []struct{ action, field, value string }{
+		{"setup", "", ""}, {"publish", "/Route/ParameterIndex", "0"},
+		{"publish", "/Route/ParameterIndex", "1"}, {"publish", "/Route/ParameterIndex", "0"},
+		{"restore", "", ""},
+	} {
+		r.CaseID = fmt.Sprintf("route066-writer-%d", number)
+		r.Action, r.Field, r.Value = step.action, step.field, json.RawMessage(step.value)
+		r.DeadlineUnixMilli = time.Now().Add(3 * time.Second).UnixMilli()
+		done := route066Start(r, b)
+		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		cancel()
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("not one complete S05 batch")
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actorRecords, parentRecords := 0, 0
+		for _, record := range parsed.Records {
+			switch record.Key {
+			case route066Actor:
+				actorRecords++
+			case route066Parent:
+				parentRecords++
+			default:
+				if record.Key.Variant != 15 {
+					t.Fatal("uncontrolled companion", record.Key)
+				}
+			}
+		}
+		if actorRecords != 1 || (parentRecords == 1) != (step.action != "publish") {
+			t.Fatal("wrong exact actor/parent batch", actorRecords, parentRecords)
+		}
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		got := <-done
+		if got.err != nil || !b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+			t.Fatal("whole write failed", got.err)
+		}
+		actor := b.Core.MissionAuthority[route066Actor].(ActorSensorState)
+		if actor.Commands != nil || actor.Passengers != nil || actor.Generation == nil ||
+			!reflect.DeepEqual(initialGame, b.Activity.game.Snapshot().State) {
+			t.Fatal("setup installed commands/passengers or changed mission state")
+		}
+		if number == 0 {
+			held = actor
+		}
+		if step.action == "publish" {
+			control := actor
+			route := *control.Route
+			route.ParameterIndex = held.Route.ParameterIndex
+			control.Route = &route
+			if !reflect.DeepEqual(control, held) {
+				t.Fatal("parameter update changed a retained sibling/generation")
+			}
+		}
+		if step.action == "restore" && (actor.Enabled || *actor.Generation != *held.Generation+1) {
+			t.Fatal("typed stop did not publish a new disabled generation")
+		}
+		t.Logf("ROUTE066_WRITER step=%d action=%s body_hex=%s", number, step.action, hex.EncodeToString(rows[0].Body))
+	}
+}
+
+func TestRoute066ExpiredQueueWritesNothing(t *testing.T) {
+	r, b := route066TestInput(t)
+	route066Warm(t)
+	r.DeadlineUnixMilli = time.Now().Add(30 * time.Millisecond).UnixMilli()
+	done := route066Start(r, b)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, b.Session)
+	time.Sleep(time.Until(time.UnixMilli(r.DeadlineUnixMilli)) + 10*time.Millisecond)
+	if err := finishStoryBatch(b.Session, batch); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired actual queued writer was not refused", err)
+	}
+	if got := <-done; got.err == nil {
+		t.Fatal("expired work accepted")
+	}
+	if conn := b.Session.conn.(*storyPartialWriteConn); conn.writes != 0 {
+		t.Fatal("expired setup wrote transport bytes")
+	}
+}
+
+func TestRoute066RejectsForeignAndUnrelatedActuators(t *testing.T) {
+	r, b := route066TestInput(t)
+	commands, err := route066Setup(b.Core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range commands {
+		key, err := command.sensorKey(b.Core.Catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := b.Core.applyMissionSensorCommand(key, command.State, command.Restart, 1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r.Action, r.Field, r.Value = "publish", "/Route/ParameterIndex", json.RawMessage("1")
+	if _, err := route066Commands(r, b.Core); err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{"-1", "2", "null", "1.0", `"1"`} {
+		r.Value = json.RawMessage(value)
+		if _, err := route066Commands(r, b.Core); err == nil {
+			t.Fatal("unsupported index accepted", value)
+		}
+	}
+	r.Value = json.RawMessage("1")
+	actor := b.Core.MissionAuthority[route066Actor].(ActorSensorState)
+	commandsField := ActorCommandChanges{Entries: []*ActorCommand{{Key: ActorArgumentCommand{Name: exclusionZoneShipInput}}}}
+	actor.Commands = &commandsField
+	b.Core.MissionAuthority[route066Actor] = actor
+	if _, err := route066Commands(r, b.Core); err == nil {
+		t.Fatal("executable command-bearing actuator accepted")
+	}
+}
+
+func TestRoute066OriginalPilotInputsDoNotStartOrdinaryTransport(t *testing.T) {
+	a := newExclusionZoneAVTrial(t)
+	session := a.trial.sessions[1]
+	core := session.selectedCore
+	snapshot, err := route066Current(a.trial.activity, core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := visualProbeBaseline{Session: session, Core: core, Activity: a.trial.activity,
+		Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+		Epoch: session.restorationWire().sensorEpoch, Current: *session.restorationWire().current,
+		Key: route066Actor, Domain: route066Domain, State: blob}
+	r := visualSemanticsProbeRequest{CaseID: "route066-native-policy-control", Action: "setup", Scope: "activity",
+		Domain: route066Domain, ExpectedSessionID: session.id, Catalog: "exclusion-zone",
+		Registry: route066Actor.Key, Family: 2, SensorName: "sq_dropship_base__pilot", BaselineID: "original",
+		DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	if got := <-route066Start(r, b); got.err != nil {
+		t.Fatal("actual whole setup for original-native control", got.err)
+	}
+	priorSequence := core.Senses[route066Actor].Sequence
+	before := a.trial.activity.game.Snapshot().State
+	// These are the retained original full native C06 inputs, not synthesized
+	// ACK/path fields. Without the ordinary control interaction no base
+	// transport is registered; that policy remains unmodified.
+	a.inputFrames(38399, 38418)
+	after := a.trial.activity.game.Snapshot().State
+	if got := core.Senses[route066Actor]; got.Sequence <= priorSequence || len(got.NativeFields) == 0 {
+		t.Fatal("original native pilot bodies were not actually admitted")
+	}
+	if before["phase"] != "vent" || after["phase"] != "vent" ||
+		!reflect.DeepEqual(before["transports"], after["transports"]) ||
+		!reflect.DeepEqual(before["issuedCohorts"], after["issuedCohorts"]) {
+		t.Fatal("unregistered native pilot input changed ordinary progression")
+	}
+}

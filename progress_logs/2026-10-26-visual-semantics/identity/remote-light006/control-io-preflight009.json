@@ -1,0 +1,34 @@
+{
+  "created_utc": "2026-10-28T10:03:23.828981+00:00",
+  "scope": "same exact server image/UID and control mount; no game/GPU/server process or network",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "-i",
+    "--name",
+    "d1-identity-remote-light-io-preflight006",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "0:0",
+    "--mount",
+    "type=bind,source=/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/remote-light006-control,target=/run/evidence/server/remote-light006-control",
+    "--entrypoint",
+    "python3",
+    "sha256:e76f5145d564bf98f599bbb351bb09315889dac5fd1d013864b6967c7f0485be",
+    "-"
+  ],
+  "returncode": 0,
+  "stdout": "{\"uid\": 0, \"gid\": 0, \"file_uid\": 568, \"file_gid\": 568, \"file_mode\": \"0o644\", \"exclusive_existing_file_refused\": true, \"write_fsync_read_exact\": true, \"probe_deleted\": true}\n",
+  "stderr": "",
+  "permission_change": {
+    "only_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/remote-light006-control",
+    "before": "0o775",
+    "after": "0o777",
+    "reason": "actual priorUID0 write refused at775; new nonsecret fixture directory only",
+    "closure": "restore775 after case and preserve original parents unchanged"
+  },
+  "remaining_control_files": []
+}

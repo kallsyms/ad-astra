@@ -1,0 +1,155 @@
+{
+  "id": "value-selectors-storage-source-scope039",
+  "target": {
+    "case_id": "equipment::sym_50c78ad58f59ea5207e005e3",
+    "owner_pointer": "equipment/inventory.json#/declarations/84",
+    "frozen_source_id": "sym_50c78ad58f59ea5207e005e3",
+    "frozen_name": "RuntimeItemState.ObjectiveSelectors",
+    "current_name": "RuntimeItemState.ValueSelectors",
+    "JSON": "objectiveSelectors"
+  },
+  "conclusion": "Current generic ValueSelectors name/comment assert independently qualified copied installed-selector storage/forwarding, not an unqualified objective or gameplay purpose. Keep this accurate name and all serialized bytes. Propose source-only classification for this actual current named member, with the received-vector recipient gap explicit.",
+  "current_field_comment": "ValueSelectors copies the installed value-selector/default table into root5. The received-vector consumer is unknown; these are not objective-definition IDs.",
+  "assertions": [
+    {
+      "assertion": "Eight signed16 storage values in native item root5",
+      "basis": "Pristine80801732 descriptor field5/native+78 uses80805a08 capacity8; Go[8]int16 decoder/writer preserves signed bias8000.",
+      "evidence": "native-reader-contract.json;item_state.go"
+    },
+    {
+      "assertion": "Copied installed VALUE selector IDs/default table, not objective-definition IDs",
+      "basis": "NativeC40688 resolves installed itemdefinition;C5a0a0 reads its+28 component and copies entry signed16+14\u2192item+78 and paired signed32default+18\u2192+88. C5c1bc compares these installed IDs to a requested value selector; C5c014 uses scalar indices0..2047. Installed+10 objective-definition references instead resolve through manager+20c and record+4.",
+      "evidence": "selector-default-writer-followup-002.json;selector-merge-reader-boundary-003.json;selector-computed-route-boundary-004.json"
+    },
+    {
+      "assertion": "Unfilled positions initialized\u22121 in the current producer",
+      "basis": "loadRuntimeItemStates initializes all8ValueSelectors to\u22121, then copies objective.Selector from installed-backed QuestByRawKind where present. This describes unused positions, not schema presence-tag absence.",
+      "evidence": "stored_inventory.go:32\u201345;value-selectors-name005/provenance005.json"
+    },
+    {
+      "assertion": "Legacy JSON key objectiveSelectors is compatibility spelling",
+      "basis": "CurrentGo fieldValueSelectors retains json:\"objectiveSelectors\"; exact005/006 mechanical proof and meaningful legacyJSON/nonzero447/448/nativewire roundtrip tests preserve bytes/defaults/persistence.",
+      "evidence": "value-selectors-name005/provenance005.json;execution006.json;item_state_test.go"
+    },
+    {
+      "assertion": "Received-vector consumer unknown",
+      "basis": "Known journal/completion path obtains selectors from INSTALLED definitions and reads received root6+88 positionally. Constructor/caller/computed-expression paths are local generation or talent-state input, not a received root5 reader.",
+      "evidence": "selector-computed-route-boundary-004.json;selector-constructor-callers-boundary-006.json"
+    }
+  ],
+  "proposed_scope": {
+    "classification": "source-binding",
+    "role": "supporting-installed-value-selector-storage",
+    "source_claim": "The[8]int16 runtime storage vector holds copied installed value-table selector IDs at native+78/root5; unused initialized positions\u22121. Source/wire/initialization/legacyJSON contract only.",
+    "native_grade": "N held; no dynamic or received-field interpretation accepted",
+    "owner_changes_after_root_only": "Classification/source_contract metadata on exactdecl84/existingcase only. Preserve original current_run/status/assessment/IDs/history and all other fields/cases. No Go rename or JSON/wire change."
+  },
+  "case_binding_audit": {
+    "actual_named_field_cases": [
+      {
+        "case_id": "equipment::sym_50c78ad58f59ea5207e005e3",
+        "inventory_location": "equipment/inventory.json#/declarations/84",
+        "status": "not-run",
+        "ast_ids": [
+          "sym_50c78ad58f59ea5207e005e3"
+        ],
+        "claim": "Eight signed16 installed value-table selectors, distinct from objective-definition references. Initial absent entries use-1; the received root5 vector consumer is unknown.",
+        "source_review_aliases": [
+          {
+            "source_id": "sym_26727d91d9af979672910ee8",
+            "case_reference": "equipment::sym_50c78ad58f59ea5207e005e3",
+            "review": "inventory/root-scope-adjudications.jsonl:2261",
+            "policy": "Source-owner association only; this does not extend the result's accepted consumer/scene scope.",
+            "case_id": "equipment::sym_50c78ad58f59ea5207e005e3"
+          },
+          {
+            "source_id": "sym_806b3a7f2881094159fb1e0f",
+            "case_reference": "equipment::sym_50c78ad58f59ea5207e005e3",
+            "review": "inventory/root-scope-adjudications.jsonl:2262",
+            "policy": "Source-owner association only; this does not extend the result's accepted consumer/scene scope.",
+            "case_id": "equipment::sym_50c78ad58f59ea5207e005e3"
+          },
+          {
+            "source_id": "sym_a3aa969b879da71a0581da4a",
+            "case_reference": "equipment::sym_50c78ad58f59ea5207e005e3",
+            "review": "inventory/root-scope-adjudications.jsonl:2258",
+            "policy": "Source-owner association only; this does not extend the result's accepted consumer/scene scope.",
+            "case_id": "equipment::sym_50c78ad58f59ea5207e005e3"
+          },
+          {
+            "source_id": "sym_e2c8fba66d3398a9a921f95c",
+            "case_reference": "equipment::sym_50c78ad58f59ea5207e005e3",
+            "review": "inventory/root-scope-adjudications.jsonl:2260",
+            "policy": "Source-owner association only; this does not extend the result's accepted consumer/scene scope.",
+            "case_id": "equipment::sym_50c78ad58f59ea5207e005e3"
+          },
+          {
+            "source_id": "sym_fdf380c080d3d23f36e691d4",
+            "case_reference": "equipment::sym_50c78ad58f59ea5207e005e3",
+            "review": "inventory/root-scope-adjudications.jsonl:2264",
+            "policy": "Source-owner association only; this does not extend the result's accepted consumer/scene scope.",
+            "case_id": "equipment::sym_50c78ad58f59ea5207e005e3"
+          }
+        ]
+      }
+    ],
+    "historical_gameplay": "Root136 existing equipment.native.quest.objective_counters_historical belongs distinct root6Objectives ASTsym_26da0141fb4d8a47a9041dbd. Its1/0\u21922/50 label/percentage observation is not root5 evidence; root5 was\u22121 and laterdelta root6-only.",
+    "related_aliases": "Five source-review aliases on the one case are QuestObjective.Hash/Selector and QuestDefinition.RawKind/PublicHash/Objectives, already source-binding links. Do not promote their gameplay meanings, change classifications or invent new cases through this proposal.",
+    "old_hypothesis": "Original ObjectiveSelectors/objective-definition-selector claim remains historical and superseded by005 neutral-name correction. It is not evidence that receivedroot5 drives objective labels/credit/completion."
+  },
+  "retained_specific_native_gap": "An actual non-codec read of RECEIVED keyed80801732 item+78..87, or a proven derivative/overwrite path, reaching a named widget/transaction/gameplay recipient. This gap is not weakened by source-only disposition of the generic stored-array member; no unusedness/global absence claim.",
+  "runtime": "No new trial, Go job, native read, value publication, source edit or grade. PublicInspect493 equipped items are not a substitute for a quest row with meaningful selectors.",
+  "evidence": [
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "bytes": 4135,
+      "sha256": "62f6556d4b94d5156717ae1276e03bd175e500bef6b736f02d80e67ced663099"
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go",
+      "bytes": 2142,
+      "sha256": "1c28e5484e76e17e31c6c206695f80663fc3a2ac063b5cff6816c4ef839e869a"
+    },
+    {
+      "path": "v2/internal/bap/item_state_test.go",
+      "bytes": 3658,
+      "sha256": "67fbfccc8dcdaf546eceb9ea7c9bf77b2cb2a4e89e78d14f81e516ecdf10098e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/native-reader-contract.json",
+      "bytes": 5532,
+      "sha256": "d4c01d6e66a879bf95dbb34f2fd12ad0e2f07d6dba7eed243ab00f68a5c7368a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-default-writer-followup-002.json",
+      "bytes": 3053,
+      "sha256": "a2940a264eff53297818f793cbb067f8a680d284128d33f9a16d5c8d1838adba"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-merge-reader-boundary-003.json",
+      "bytes": 6249,
+      "sha256": "ec8e989b40f93d626aa35165e52d4ecc946a9ffc1daa173f9db4e46be6b4ddb0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-computed-route-boundary-004.json",
+      "bytes": 5706,
+      "sha256": "fbdf5b64faeb7180f6821f452e53737f76480c45d7cc4ecdf8b8eff519fdc364"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-constructor-callers-boundary-006.json",
+      "bytes": 67705,
+      "sha256": "37aebfa689531582cfa6cc891d623e923031672ab6a76b0fcedfdaa4a1f2831a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/value-selectors-name005/provenance005.json",
+      "bytes": 1835,
+      "sha256": "148bb56dfae3ca3b48e00d689c2fadd3bc1fa5d9cdaaeba23198cdc696fc6eb2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/value-selectors-name005/execution006.json",
+      "bytes": 1211,
+      "sha256": "2b63bba12cf7f5337f7b9d22d23a58394267ef9133a8ffa094a8d4d4c2921794"
+    }
+  ],
+  "owner_files_unedited": true
+}

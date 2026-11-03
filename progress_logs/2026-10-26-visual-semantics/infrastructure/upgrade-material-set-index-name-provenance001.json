@@ -1,0 +1,88 @@
+{
+  "id": "upgrade-material-set-index-name-provenance001",
+  "created_utc": "2026-10-31T17:07:51.730863+00:00",
+  "scope": "Current Go spelling and focused compatibility checks only; unchanged byte encoding, historical JSON, frozen source identities, receipts and private runtime controls. No new experiment or accepted source.",
+  "association": {
+    "frozen_source_id": "sym_6fdf5d82988e1dbe753e514b",
+    "frozen_container_source_id": "sym_104a002be7b29dd358fb7c20",
+    "frozen_name": "RuntimeItemState.MaterialVariant",
+    "current_name": "RuntimeItemState.UpgradeMaterialSetIndex",
+    "historical_json_key": "materialVariant",
+    "wire": "80801732 /4/5 (80801846 field5), unsigned unbiased8-bit; talent-state+0x4e"
+  },
+  "source_basis": {
+    "receipt": "equipment/re-material-requirement-variant-001/source-binding-review.json",
+    "native": "00c54da8 indexes the step requirement selector list using talent-state+0x4e. 00c52648 selects the one-entry requirement or indexed signed16 entry and resolves it through manager+0x25c.",
+    "installed": "equipment/re-material-requirement-variant-001/installed-source-qualified.json"
+  },
+  "accepted_visible_scope": {
+    "root_review": 148,
+    "result": "equipment/eq-material-requirement-variant-002-result.json",
+    "independent_review": "equipment/material-requirement-root-review.json",
+    "scope": "Unwilling Soul-09 grid338/node3/step0 Upgrade Damage tooltip, index0/1/0 selects Spinmetal8/RelicIron8/Spinmetal8 while Glimmer750 and WeaponParts16 remain held.",
+    "limits": "No renderer/dye/mesh meaning, purchase, earned progression or generalization to other indices/recipients."
+  },
+  "source_files": [
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "before_sha256": "800ff91ddf59248c8de78c67f0020c2359373afb8d378b40d21a361aa984c4b4",
+      "after_sha256": "d3273e42102aa1dc16d0eaa60f7aee3cf0f1f02cc2b8b689bac81b7e87bf4a07"
+    },
+    {
+      "path": "v2/internal/bap/item_state_test.go",
+      "before_sha256": "46b9b10632cae41909866f4963cec106318fe3bdf4a0f4b5bbb10b7b9d416831",
+      "after_sha256": "ae46a7bccb3a2431747907ce0b4be21d9e5969f6543ebf2610eebcc4472a9155"
+    }
+  ],
+  "validation": {
+    "gofmt": "Applied to both changed Go files.",
+    "remote": "epyc2:/tmp/d1-visual-semantics-20261026/session-member-slots-rename001-source",
+    "base_source_manifest_sha256": "2ea1dee95f6c3240f5e5cbd587fc7f55742e49f0a5cb6960c7c8112367185ce4",
+    "overlay": "Exact two current files; remote SHA256 matches local. Other current-source dependencies inherited from the previously qualified stage.",
+    "command": "GOMAXPROCS=2 GOTMPDIR=/tmp/d1-session-member-slots-rename001-gotmp go test -p 2 ./v2/internal/bap -run \"^Test(RuntimeItemStateCaptureRoundTrip|UpgradeMaterialSetIndexLegacyJSONAndWire)$\" -count=1",
+    "result": "PASS; github.com/kallsyms/ad-astra/v2/internal/bap 0.382s",
+    "assertions": [
+      "Nonzero historical materialVariant JSON decodes and emits the old key.",
+      "Independent schema scanner finds unchanged nested /4/5 with value3.",
+      "Runtime decoder retains the nonzero value.",
+      "Three selected actual capture ResourceList records roundtrip byte-identically."
+    ],
+    "fixture_subset": [
+      {
+        "capture": "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl",
+        "selected_frames": [
+          118,
+          152
+        ],
+        "selected_resource_payloads": [
+          {
+            "frame": 118,
+            "payload_sha256": "05228dd36454d74a00ba37b36209952b14965241272563c3cb108047dc46e025"
+          },
+          {
+            "frame": 152,
+            "payload_sha256": "2d48fcdaa7a825f5189975f10c91a76b605bbe3b582617a2edccd6081d58636b"
+          }
+        ],
+        "test_fixture_subset_bytes": 82534,
+        "test_fixture_subset_sha256": "19a4dcd7fa3aa5c016efa7a1a4d5bfe40f83131b383c6e8e5ed4dd54c9cc7710"
+      },
+      {
+        "capture": "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl",
+        "selected_frames": [
+          403
+        ],
+        "selected_resource_payloads": [
+          {
+            "frame": 403,
+            "payload_sha256": "525288587663ff17d7520771bd18e58dcc0a346b3b7b22a39b6db9d3ad07b62a"
+          }
+        ],
+        "test_fixture_subset_bytes": 45501,
+        "test_fixture_subset_sha256": "a47e20151113587ed8a78cd0d13459a0930fc57716907d79c9c497cc32730363"
+      }
+    ],
+    "initial_attempt": "Existing capture roundtrip first stopped because the isolated source stage omitted capture files. Staged only the required ResourceList fields and exact payload bytes, then reran successfully.",
+    "full_suite": "Not run. Existing historical .go evidence causes workspace-wide go list ./... internal-import errors; see go-workspace-enumeration-blocker001.json."
+  }
+}

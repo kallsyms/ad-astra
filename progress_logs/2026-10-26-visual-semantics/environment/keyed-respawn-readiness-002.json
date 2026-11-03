@@ -1,0 +1,199 @@
+{
+  "date": "2026-10-28",
+  "status": "bounded configured receiver join; not ready for a scalar trial; no visual pass",
+  "parent_request": "Continue exact player+2624 configured HUD view/resource to00c30710 versus the11fec628/player+30 counter while identity owns runtime.",
+  "previous_receipt": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-001.json",
+    "sha256": "d6255d52130f6651ad755d0d9697ac7d99ae8e53c60f08cf4e2285ba292ceabb",
+    "bytes": 8633
+  },
+  "canonical_case_ids": [
+    "environment::ENV.FIELD.ActivityVariableValue.Real"
+  ],
+  "source_ids": [
+    "sym_9ece03a97abc0b07cc9294d0",
+    "sym_22ddd0028b0425a035a369d3"
+  ],
+  "findings": [
+    {
+      "source": "0072a718..0072a72c",
+      "finding": "The actual cache setter0072a584..0072a758 retains its input player-record pointer inr30 and entity/resource argument inr31. It invokes00e9233c with the resource argument and stores the returned datum at record+2624. This is a datum, not a raw guest pointer."
+    },
+    {
+      "source": "00721a58 /00721c94",
+      "finding": "The inspected ownership/lifecycle path saves and restores that cached datum across the player operation. It does not transfer player+30 into receiver+44."
+    },
+    {
+      "source": "00e9234c..00e92368",
+      "finding": "Lookup00e9233c loads018df374 and dereferences its runtime type slot for00147340. It resolves the resulting component/resource view, then reads that view+14 at00e923d8 and returns the datum stored there. Thus the type-slot component and the cached receiver are two distinct lookup levels; no direct class/type identity between them is assumed."
+    },
+    {
+      "source": "ELF program header containing01ab39e0",
+      "finding": "The slot target lies within PT_LOAD memory extent but outside its file-backed extent. Its initialized type value is not present in the retained pristine ELF bytes."
+    },
+    {
+      "source": "Ghidra configured-type-refs.json /0028fe20..0028fe48",
+      "finding": "Retained project references identify the registry reader0028f300 loading this initialized value and copying it into registry+840. This bounded query does not identify the initializer or authored type name. No absence claim outside these exact references."
+    },
+    {
+      "source": "00728bf8..00728c84",
+      "finding": "The getter resolves the cached datum through the standard native datum table and invokes00c30710 on that object."
+    },
+    {
+      "source": "00c30710..00c307c0",
+      "finding": "The complete getter reads receiver+0/+4 to resolve an owner resource view, tests receiver+77 and a comparison between receiver+74 and a conversion of resource-view+B4, then conditionally returns receiver+44. It does not directly load the player-record+30 counter."
+    },
+    {
+      "source": "00c304d8..00c30710 /00c0cfb0..00c0d21c",
+      "finding": "Adjacent source sets/recomputes receiver+77 and notifies the resource-view+74 field through001fb270. The inspected00c30564 path removes a record from the owner list through00c2da58; it is not a scalar assignment to receiver+44."
+    },
+    {
+      "source": "012e9698..012e96e8",
+      "finding": "The exact local rows bind method tokens/flags to OPDs for00c30464/00c304d8/00c30564/00c307c0. They are method rows, not a proven vtable or selected authored method. No token preimage/type name was invented."
+    }
+  ],
+  "bounded_work": {
+    "queries": "Three nonblocking flock/readOnly/noanalysis Ghidra calls, maxCPU2 and20-second function guards. All exit0 and release the lock.",
+    "decompiler_limit": "Existing00c30710/00392930 decompilations end at register-save trampolines and00728bf8 has no existing function; these outputs were not treated as full function proof. Original PPC words provide the source conclusions.",
+    "exact_reference_scan": "Only lwz/stw immediate2624 within fixed00710000..00734000 player-module range, seven candidates. Raw surrounding code verifies the assignment and save/restore paths; scan hits alone do not infer ownership/meaning.",
+    "single_address_pair_check": "A targeted01ab39e0 lis/(addi,lwz,stw) pair check at distance<=48 returned no candidates. This is not an initializer absence proof; a dynamic registration/table path remains possible.",
+    "unsupported_words": "003ab020 exact function exported word by word after the existing linear decoder stopped. Three undecoded vector words remain UNKNOWN_WORD. No semantics were assigned to them.",
+    "runtime": "No boot, runtime memory read/write, native call, controller action, build, profile/network/shared fixture mutation or canonical status change."
+  },
+  "exact_unresolved_boundary": {
+    "selected_instance": "The initialized lookup type identifier at read32(read32(018df374)), its actual selected component/resource view+14 datum, and the own-player cached receiver/resource view are not contained in the retained ELF or in this lane\u2019s sealed snapshots. Current pair runtime is owned by identity. This is the exact missing materialized data; the lookup and cache setter themselves are now source-qualified.",
+    "semantic_join": "No qualified selected receiver/configuration proves that receiver+44 is sourced from player-record+30, or that the status output belongs to the personal respawn widget.",
+    "separate_wipe_and_party_gates": "The11fec628 getter can still be overridden by its explicit >1-member co-op branches. A personal counter/HUD join would not itself prove a readable interval before the separate F34 all-dead wipe timer."
+  },
+  "smallest_next_data_prerequisite": {
+    "when": "Only if root coordinates a read-only sample during an already responsive ordinary owned gameplay lifetime; no new boot is proposed by this report.",
+    "sample": "Use the existing exact own-player/character/hardware datum join, not a row0 assumption. Retain runtime UUID/PID/start, Current/epoch/character, raw initialized type-slot value, the selected lookup view+14 where reachable, own player-record+30 and+2624 datum, and the datum-resolved receiver+0/+4/+44/+74/+77 with its selected resource view+B4. Re-read owner/datum/source values to reject drift. No native calls or guessed pointer follows. The lookup-interface type is not assumed to be the cached receiver type.",
+    "required_guard": "Reuse an already qualified native datum resolver and mapping/owner checks; if it cannot establish this receiver, stop rather than introduce a generic live scanner.",
+    "purpose": "Determine the actually selected component/type/configuration and whether a retained receiver definition can be joined to the personal counter. A passive snapshot alone is not a visual/scalar pass.",
+    "alternative_source": "An existing startup registration export that maps the specific01ab39e0 slot and selected resource view would substitute for a live sample. No such export is present in this bounded evidence set; infrastructure was asked for existing pointers only."
+  },
+  "conditional_recipe_status": "The00130/60/30 matched-death sketch remains conditional. Do not implement a publisher or perform it until selected receiver/widget and nonpreempted death interval are qualified. Existing global_time permits WorldServerTime only.",
+  "disposition": "Keep Real/key semantics pending. No alias to F34.Timer, no new runtime case, no unused-field claim, no coverage promotion.",
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/component-lookup.txt",
+      "sha256": "e83f6234a3e99dba9b0d53a0ae8d5f9c8e0408bf3e8690e2d6ae99762212d433",
+      "bytes": 1845
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-hud-query.json",
+      "sha256": "12f389984c45caa35f2b28d5ba1862c4df604d4086a533e5517fbd2c5fefb991",
+      "bytes": 950
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-hud-query.log",
+      "sha256": "7ce693cd6164ef7047dcea69ebf1cbaffa27735c26564aecb29d103ef4600797",
+      "bytes": 5269
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-method-refs-receipt.json",
+      "sha256": "cd939a2da61ebaefd99219e32f866b9c4ba212f92c767315ad67bde6377c9105",
+      "bytes": 841
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-method-refs.json",
+      "sha256": "f63bf49c903ccedab0590622156e3615569a72055f057db7bc2b7503cc512e01",
+      "bytes": 623
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-method-refs.log",
+      "sha256": "edddc0c1970759c5026868eeb4c6ecc27d753ee6271eecc150a8f98d00e690fc",
+      "bytes": 5021
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-type-refs-receipt.json",
+      "sha256": "cca1a96536ba3119bf2d79cfe1cbf40067bbec3c84d58652eb3052f1d9990a16",
+      "bytes": 823
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-type-refs.json",
+      "sha256": "051a200b3db414883aa578e6b5212825d1860847ed8fdd2deb97127d157090f6",
+      "bytes": 824
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/configured-type-refs.log",
+      "sha256": "4c63573da3d8f06f71a8dd55936015954ba29ab22f90a5f4f6ac046a99c7e587",
+      "bytes": 5042
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/exact-two-ranges-export.py.txt",
+      "sha256": "e91b5723110c3e803d52beffabe1a467fa9f2104adc4f5e044b94751e695bbcf",
+      "bytes": 866
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/exact-two-ranges-receipt.json",
+      "sha256": "36c6a0b05e2d7e37b2480d641f1c143c82c3eacd32557553c99c7062e09c69af",
+      "bytes": 500
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/exact-two-ranges-words.txt",
+      "sha256": "1d3ed3946c5b8579a5dea355e4870b8a2492843fee638155d0ed051c4aae9f8b",
+      "bytes": 13085
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/getter-full.txt",
+      "sha256": "740676fa5b5ece58308c9e4f2cfce89b759825a734d402e1d50741ed82a86385",
+      "bytes": 1704
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/native-range-manifest.json",
+      "sha256": "8cf2e4e06f4c361c1a0c317dd2ce9f3b4a0762b49d5d8be5578c16d36d0fa64e",
+      "bytes": 5358
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/player-cache-restore.txt",
+      "sha256": "c542c92d75025b6c4a449c8511854d43c426d582caa109369463f1ef43352721",
+      "bytes": 7882
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/player-cache-setter-full.txt",
+      "sha256": "4f033a71dc049cf61a946eb5c95cb7565ad79e3091ce6b36aa6742be1d7417c8",
+      "bytes": 4493
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/player-cache-setter.txt",
+      "sha256": "8cf41070419d936de0386e8cb2a975bf588b66c62e9a1403ad0e8c9ad4c3f935",
+      "bytes": 1199
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/query-receipt.json",
+      "sha256": "873c0e4523399c137598bee319281bb095284315243b265ab2cb34972e5f4d10",
+      "bytes": 827
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/receiver-list-remove.txt",
+      "sha256": "929cfc5cc11c6019a11d337cd3ac950211597eadfd309d14f1fed65a5c61730c",
+      "bytes": 1421
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/receiver-state-callers.txt",
+      "sha256": "1938fb2b44d0424efaf943768e899bc41852cef0eb6f8e2b1022f51876cdcdaa",
+      "bytes": 5827
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/receiver-state.txt",
+      "sha256": "28e409c9d1b9fd2dd9b97d25f0737edc8f4a549f06418c642a5d3a029663268c",
+      "bytes": 5361
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/selected-data-export.json",
+      "sha256": "16d543fed69ce76b0c762ee71e768564a765fea6534b124413199ea6aeaa6e0e",
+      "bytes": 5479
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/selected-data-export.py.txt",
+      "sha256": "baf530d81abb2582f7ca918222c1cc463d027e3d2ed266db3ad373f4660139da",
+      "bytes": 1583
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-readiness-002/type-registry-reader.txt",
+      "sha256": "9ce7894bf0650f1a954fcfc99bbef6b1c0c71b0d669beaa717dc5425079bbde0",
+      "bytes": 1421
+    }
+  ]
+}

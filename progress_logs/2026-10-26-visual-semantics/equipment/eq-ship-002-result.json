@@ -1,0 +1,706 @@
+{
+  "experiment_id": "eq-ship-002",
+  "result": "qualified_joint_selection_under_observed_refresh_condition",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.ship.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_122dd0b739de1b3908b5",
+        "eqenum_00ddcb0d9ca107343153"
+      ],
+      "result": "qualified_causal_joint_selection_with_refresh",
+      "claim": "Actual native Equip selects Kestrel Class AX0 in slot 9, then restores Arcadia. Refreshed equipment icons and native tooltips identify the selected ship. Under the same actual character-reselection condition, Orbit renders Kestrel and then the restored Arcadia model. Selected/world keys, full character-roster cards and DB state bind the exact owned instances.",
+      "limit": "Joint ship selection with the observed reselection requirement in this run. Immediate Orbit retained the previous ship before reselection. No universal cache cause, independent arrangement/palette scalar causality, ship flight behavior or all-ship catalog claim.",
+      "experiment_id": "eq-ship-002",
+      "evidence": "eq-ship-002-result.json"
+    },
+    {
+      "id": "equipment.definition.ship.arrangement_model_association",
+      "source_ids": [
+        "sym_5532dba3d31f795521876a39",
+        "sym_2838e1a7c5a57cc3037f922d",
+        "sym_a9644bc9023f9397f446d986"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "The exact installed ship definitions resolve their classHash 0 arrangement entries to indices 2321 for Arcadia and 2308 for Kestrel AX0. Original native world and character-roster ship records carry those indices. The named Kestrel Preview and refreshed Orbit models visibly agree with the two definition identities, and the full restored roster card equals the baseline.",
+      "limit": "Definition-derived model association. Kind, arrangement and locked palette change together. The scalar ArtArrangement fallback is bypassed and remains unqualified; WeaponPattern 18 is held. The immediate world update alone did not replace the Orbit model.",
+      "experiment_id": "eq-ship-002",
+      "evidence": "eq-ship-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_00ddcb0d9ca107343153",
+    "eqenum_122dd0b739de1b3908b5",
+    "sym_2838e1a7c5a57cc3037f922d",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_5532dba3d31f795521876a39",
+    "sym_67d90697646fa775d59b6407",
+    "sym_a9644bc9023f9397f446d986"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "power": 1,
+    "main_session": "main-c70a67fc-2fd2-423e-ae9d-091e1cd18f4d",
+    "connection_index": 2,
+    "client_pid": 152775,
+    "equipped_slot": 9,
+    "bucket_hash": 284967655,
+    "sequence": [
+      {
+        "name": "Arcadia Class Jumpship",
+        "key": "60000019d4579597",
+        "public_hash": 2390487994,
+        "raw_kind": 36285,
+        "arrangement": 2321,
+        "pattern": 18
+      },
+      {
+        "name": "Kestrel Class AX0",
+        "key": "60000019d457b334",
+        "public_hash": 1068518404,
+        "raw_kind": 36264,
+        "arrangement": 2308,
+        "pattern": 18
+      },
+      {
+        "name": "Arcadia Class Jumpship",
+        "key": "60000019d4579597",
+        "public_hash": 2390487994,
+        "raw_kind": 36285,
+        "arrangement": 2321,
+        "pattern": 18
+      }
+    ],
+    "held_state": "Same Titan, armor, weapon/talents, Default Shader, Officer Crest, currencies, settled quest and discovery prerequisites. Both definitions have tier 2 and ClassAny 3."
+  },
+  "source_contract": "ship-source-contract.json",
+  "native_paths": {
+    "world": "808017fd /3/6/9/0",
+    "selected_equipped_key": "80801714 /5/9/0",
+    "roster_card": "Generated response 00ce, resource parent 3, token 7d473c17, schema 80801954 /4/6/9/0"
+  },
+  "source_evidence": [
+    "v2/internal/bap/inventory_actions.go:29",
+    "v2/internal/bap/api_inventory.go:156",
+    "v2/internal/bap/equipment_record.go:17",
+    "v2/internal/investment/api_items.go:52",
+    "v2/internal/bap/roster_equipment.go:13",
+    "v2/internal/bap/roster.go:41"
+  ],
+  "observed_refresh_boundary": {
+    "A": "Initial native selection supplied the Arcadia roster card. Original 309 shows Arcadia in Orbit; original 312 names it.",
+    "B_immediate": "Actual native Kestrel Equip is frame 3078. Originals 315 and 321 still show Arcadia in Orbit, while refreshed equipment original 318 names equipped Kestrel.",
+    "B_preview": "Triangle from the qualified Kestrel tooltip opens original 319, showing the named red angular Kestrel model.",
+    "B_refreshed": "Actual Change Character, confirmation and same-Titan Log In republish the character-roster card. After ordinary Venus/Mars notice dismissal, original 333 shows Kestrel in Orbit. The B inventory snapshot is unchanged across reselection.",
+    "A2_immediate": "Actual native Arcadia reversion is frame 3277. Original 339 still shows the previously loaded Kestrel model before reselection.",
+    "A2_refreshed": "The same actual reselection condition republishes Arcadia. Original 351 shows Arcadia in Orbit again. The A2 inventory snapshot is unchanged across reselection.",
+    "interpretation": "The refresh boundary is observed, not attributed to an internal cache mechanism. Ordinary inventory publication sends world and sparse selected equipment; roster-card publication occurs at character selection. This is a source-qualified possible publication/context gap, not a behavior fix."
+  },
+  "wire_contract": "equipmentRecord arrangement is optional signed 16-bit biased by 0x8000. Logical indices 2321 and 2308 encode as 35089 and 35076. Ship pattern 18 is unchanged. The one locked palette index changes with the selected definition; its independent visual causality is not claimed.",
+  "assistance": [
+    "A disclosed private Store.GrantItem fixture prepared one carried Kestrel before measurement. The prior client stalled before any ship equip; that boundary is recorded separately in eq-ship-001-client-stall-result.json.",
+    "The measured trial uses the unchanged custom RPCN34 binary after an owned client restart. The fresh investment baseline exactly matches the prepared pre-stall state.",
+    "All measured selection and restoration actions are actual native Equip requests. Reselection is an explicit visibility prerequisite; no outcome is swapped by a fixture.",
+    "Prepared level 20, settled quest and discovery prerequisites remain held. Repeated Venus/Mars notices are dismissed normally. Effective audio remains Cubeb."
+  ],
+  "schema_provenance": {
+    "default_schema": "The pinned serving snapshot contains selected/world descriptors but omits roster-card root 80801954.",
+    "additional_roster_schema": "roster-native-schema.json was exported read-only from the exact active patched ELF using tools/generate_selected_schema.py and a root manifest containing only 80801954. Shared descriptors were checked for exact agreement before the independent decoder merged them.",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "roster_schema_sha256": "f0800a4468ec45c91b636fdac574f5217587bdf203d38dc757c7e00317384d7a"
+  },
+  "restoration": "Original Arcadia equipment and both item containers return. The full native roster card and world equipment table each return exactly. The complete investment snapshot differs only in three ordinary update timestamps. The disclosed carried Kestrel remains until final consistent DB snapshot cleanup.",
+  "limits": [
+    "The successful Preview and refreshed Orbit establish installed asset associations. They do not isolate the native arrangement or individual palette scalar from the compact definition selection.",
+    "The ArtArrangement scalar fallback is not consumed here because each definition has a classHash 0 Arrangements entry. Its field meaning remains separately pending.",
+    "Held WeaponPattern 18, locked-palette override priority, flight behavior, other ships and unrelated item-type/subtype values remain unverified.",
+    "No broad naming correction or gameplay policy change is made from this observation."
+  ],
+  "frozen_trace": {
+    "path": "/run/evidence/cases/eq-ship-002/frozen-bap.jsonl",
+    "bytes": 3092371,
+    "sha256": "0db5b938d5ad3449a47ebe19251019535b4f8482265e532b5e16fac0fa1c1c66"
+  },
+  "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+  "database_A_to_B": [
+    {
+      "path": "/character_equipment/7/item_id",
+      "before": "60000019d4579597",
+      "after": "60000019d457b334"
+    },
+    {
+      "path": "/character_equipment/7/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T05:15:27.347833507Z"
+    },
+    {
+      "path": "/items/11/container",
+      "before": "equipped",
+      "after": "backpack"
+    },
+    {
+      "path": "/items/11/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T05:15:27.347833507Z"
+    },
+    {
+      "path": "/items/23/container",
+      "before": "backpack",
+      "after": "equipped"
+    },
+    {
+      "path": "/items/23/updated_at",
+      "before": "2026-10-27T05:06:35.769204773Z",
+      "after": "2026-10-27T05:15:27.347833507Z"
+    }
+  ],
+  "database_A_to_A2": [
+    {
+      "path": "/character_equipment/7/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T05:21:30.680785869Z"
+    },
+    {
+      "path": "/items/11/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T05:21:30.680785869Z"
+    },
+    {
+      "path": "/items/23/updated_at",
+      "before": "2026-10-27T05:06:35.769204773Z",
+      "after": "2026-10-27T05:21:30.680785869Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "client/309-client152775-Mars-dismiss/002-wait.png",
+      "sha256": "c1d60f6275b9cea8f0c8c116bf997930ec546fc1d587a4d892d502a7846a54ca"
+    },
+    {
+      "path": "client/312-Arcadia-equipped-hover/002-wait.png",
+      "sha256": "1d734e1d043f0eb9a441b9bde3a995b1d73f6001e6b5fbed9949d2d6add0fafa"
+    },
+    {
+      "path": "client/313-Kestrel-carried-hover/002-wait.png",
+      "sha256": "98d544541bb6b0b7de817c74125cfb68251a3c39aab19b4dfe8129d42d5a370d"
+    },
+    {
+      "path": "client/315-Kestrel-B-Orbit/002-wait.png",
+      "sha256": "be8b8181c4f4459a8bbb1bb6b253f2a4f69eb36071e122b24e7841893e6e1849"
+    },
+    {
+      "path": "client/318-Kestrel-equipped-hover/002-wait.png",
+      "sha256": "bd9703aa014c8323da7c7159e7f678c3307ad8a37230675e220760e26635c578"
+    },
+    {
+      "path": "client/319-Kestrel-native-Preview/002-wait.png",
+      "sha256": "96bd1e681231fca938d40c6556d98ab88ab3295bff7f05b30d4d1ff290c20970"
+    },
+    {
+      "path": "client/333-Kestrel-reselect-Mars-dismiss/002-wait.png",
+      "sha256": "cc3a2b39d8dd30ce9fdd25f2be13ef3ab04f628b3eff0ce8aa417d2e40d37221"
+    },
+    {
+      "path": "client/337-Arcadia-carried-hover/002-wait.png",
+      "sha256": "b51aaa83f30bf807e540f588ecab2973e47fcfac5b08091359d2cf6e9d21a5eb"
+    },
+    {
+      "path": "client/339-Arcadia-A2-Orbit-before-reselect/002-wait.png",
+      "sha256": "924d066b63bcb507d4fd9cd36964e4ce768457cd1cfdefd2ba4b2d1a204fc478"
+    },
+    {
+      "path": "client/351-Arcadia-A2-Orbit-after-reselection/002-wait.png",
+      "sha256": "1155682ce5cd8e1ddaad174c4de2c778099651bf2e90d894193321c034b0a147"
+    }
+  ],
+  "native_world_A_to_B": [
+    {
+      "path": "/0",
+      "before": 2305843009464524488,
+      "after": null
+    },
+    {
+      "path": "/1",
+      "before": {
+        "0": 130,
+        "1": 128,
+        "2": 128
+      },
+      "after": null
+    },
+    {
+      "path": "/2",
+      "before": {
+        "0": 33340,
+        "1": 130,
+        "2": 128,
+        "3": 130,
+        "4": 34859,
+        "5": 34885,
+        "6": 34777,
+        "7": [
+          {
+            "0": 34904
+          },
+          {
+            "0": 32767
+          },
+          {
+            "0": 32767
+          }
+        ],
+        "8": [
+          {
+            "0": 32767
+          },
+          {
+            "0": 32767
+          },
+          {
+            "0": 32767
+          }
+        ],
+        "9": 34832,
+        "10": 2166136261,
+        "11": 1
+      },
+      "after": null
+    },
+    {
+      "path": "/3/6/9/0/0",
+      "before": 6917529138577773975,
+      "after": 6917529138577781556
+    },
+    {
+      "path": "/3/6/9/0/1",
+      "before": 36285,
+      "after": 36264
+    },
+    {
+      "path": "/3/6/9/0/3",
+      "before": 35089,
+      "after": 35076
+    },
+    {
+      "path": "/3/6/9/0/5/0/0/1",
+      "before": 38720,
+      "after": 38752
+    }
+  ],
+  "native_world_A_equals_A2": false,
+  "native_equipment_A_equals_A2": true,
+  "roster_schema_sha256": "f0800a4468ec45c91b636fdac574f5217587bdf203d38dc757c7e00317384d7a",
+  "roster_A_to_B": [
+    {
+      "path": "/4/6/9/0/0",
+      "before": 6917529138577773975,
+      "after": 6917529138577781556
+    },
+    {
+      "path": "/4/6/9/0/1",
+      "before": 36285,
+      "after": 36264
+    },
+    {
+      "path": "/4/6/9/0/3",
+      "before": 35089,
+      "after": 35076
+    },
+    {
+      "path": "/4/6/9/0/5/0/0/1",
+      "before": 38720,
+      "after": 38752
+    }
+  ],
+  "roster_A_equals_A2": true,
+  "B_inventory_held_across_reselection": true,
+  "A2_inventory_held_across_reselection": true,
+  "baseline_world": {
+    "frame_order": 3012,
+    "body_sha256": "045c88f5a5dc0cb9928b0b096ae8531d78bde8ac16174e517cea5792cfd1cd46"
+  },
+  "roster_publications": [
+    {
+      "frame_order": 2951,
+      "context": 5,
+      "parent_type": 3,
+      "parent_key": "4000000007bad13f",
+      "sequence": 0,
+      "flags": 1,
+      "token": "7d473c17",
+      "key": "200000000ef35ec8",
+      "body_bytes": 891,
+      "body_sha256": "cf9c159315ab5474bbd7c5aeb09c3ce12472d66e75c6d50254950b3b84fe15ce",
+      "ship_slot9": {
+        "0": {
+          "0": 6917529138577773975,
+          "1": 36285,
+          "2": 32786,
+          "3": 35089,
+          "4": {
+            "0": 2166136261,
+            "1": 2147483648
+          },
+          "5": [
+            {
+              "0": {
+                "0": 138,
+                "1": 38720
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame_order": 3179,
+      "context": 111,
+      "parent_type": 3,
+      "parent_key": "4000000007bad13f",
+      "sequence": 0,
+      "flags": 1,
+      "token": "7d473c17",
+      "key": "200000000ef35ec8",
+      "body_bytes": 891,
+      "body_sha256": "def9cd7beae4cd7508c0126d22aa8bad240a89e6cf300423f7848018825cce39",
+      "ship_slot9": {
+        "0": {
+          "0": 6917529138577781556,
+          "1": 36264,
+          "2": 32786,
+          "3": 35076,
+          "4": {
+            "0": 2166136261,
+            "1": 2147483648
+          },
+          "5": [
+            {
+              "0": {
+                "0": 138,
+                "1": 38752
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame_order": 3321,
+      "context": 175,
+      "parent_type": 3,
+      "parent_key": "4000000007bad13f",
+      "sequence": 0,
+      "flags": 1,
+      "token": "7d473c17",
+      "key": "200000000ef35ec8",
+      "body_bytes": 891,
+      "body_sha256": "cf9c159315ab5474bbd7c5aeb09c3ce12472d66e75c6d50254950b3b84fe15ce",
+      "ship_slot9": {
+        "0": {
+          "0": 6917529138577773975,
+          "1": 36285,
+          "2": 32786,
+          "3": 35089,
+          "4": {
+            "0": 2166136261,
+            "1": 2147483648
+          },
+          "5": [
+            {
+              "0": {
+                "0": 138,
+                "1": 38720
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            },
+            {
+              "0": {
+                "0": 127,
+                "1": 32767
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "actions": [
+    {
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 63,
+        "payload_hex": "019360000019d457b33400",
+        "frame_ts": 1793078127.3473496,
+        "frame_order": 3078,
+        "conn_index": 2,
+        "frame_offset": 3078
+      },
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 63,
+        "payload_hex": "00c801931800000400",
+        "frame_ts": 1793078127.3854723,
+        "frame_order": 3081,
+        "conn_index": 2,
+        "frame_offset": 3081
+      },
+      "publications": [
+        {
+          "frame_order": 3079,
+          "context": 64,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 2,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "19eb6c53058d425e6e59b02061793a4278fc42b82a42875f4d338682c2bb0179",
+          "bits_consumed": 12602,
+          "body_bits": 12608
+        },
+        {
+          "frame_order": 3080,
+          "context": 65,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 62,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "b8645b7fcf92082734891fec36b65263541f7aabf593226851d4945a8f10f493",
+          "bits_consumed": 57972,
+          "body_bits": 57976
+        },
+        {
+          "frame_order": 3080,
+          "context": 65,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 62,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "af55b26f3f505b06bd35a86ebeccae2031c0e68389863ade1a006e5bdb4414b4",
+          "bits_consumed": 1298,
+          "body_bits": 1304
+        },
+        {
+          "frame_order": 3080,
+          "context": 65,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 62,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "a912c7dddfcfbf46a99eb2790c9e4b991df49e8e10349db42f013b5dd1e12eab",
+          "bits_consumed": 6162,
+          "body_bits": 6168
+        },
+        {
+          "frame_order": 3080,
+          "context": 65,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 62,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484",
+          "bits_consumed": 32786,
+          "body_bits": 32792
+        }
+      ]
+    },
+    {
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 156,
+        "payload_hex": "019360000019d457959700",
+        "frame_ts": 1793078490.6803691,
+        "frame_order": 3277,
+        "conn_index": 2,
+        "frame_offset": 3277
+      },
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 156,
+        "payload_hex": "00c8019318000004e0",
+        "frame_ts": 1793078490.720767,
+        "frame_order": 3280,
+        "conn_index": 2,
+        "frame_offset": 3280
+      },
+      "publications": [
+        {
+          "frame_order": 3278,
+          "context": 157,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 5,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "02de85dd195383b6ad544d48a5a3beac440b33abe19b25ac2f43705680502849",
+          "bits_consumed": 12602,
+          "body_bits": 12608
+        },
+        {
+          "frame_order": 3279,
+          "context": 158,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 69,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "b8645b7fcf92082734891fec36b65263541f7aabf593226851d4945a8f10f493",
+          "bits_consumed": 57972,
+          "body_bits": 57976
+        },
+        {
+          "frame_order": 3279,
+          "context": 158,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 69,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "bits_consumed": 1298,
+          "body_bits": 1304
+        },
+        {
+          "frame_order": 3279,
+          "context": 158,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 69,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "a912c7dddfcfbf46a99eb2790c9e4b991df49e8e10349db42f013b5dd1e12eab",
+          "bits_consumed": 6162,
+          "body_bits": 6168
+        },
+        {
+          "frame_order": 3279,
+          "context": 158,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 69,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484",
+          "bits_consumed": 32786,
+          "body_bits": 32792
+        }
+      ]
+    }
+  ],
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/ship-002/"
+}

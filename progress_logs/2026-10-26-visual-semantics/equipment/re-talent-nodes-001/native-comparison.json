@@ -1,0 +1,799 @@
+{
+  "phase_labels": [
+    "A-recovery001",
+    "B",
+    "A2"
+  ],
+  "native_comparison": {
+    "item": {
+      "bytes": [
+        155,
+        155,
+        155
+      ],
+      "sha256": [
+        "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+        "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc",
+        "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c"
+      ],
+      "A_B_native_differences": [
+        {
+          "path": "/4/value/3/value/16/0/value",
+          "A": 1,
+          "B": 0
+        }
+      ],
+      "A_B_changed_bits_MSB0": [
+        625
+      ],
+      "A2_full_body_equals_A": true
+    },
+    "world": {
+      "bytes": [
+        1616,
+        1616,
+        1616
+      ],
+      "sha256": [
+        "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+        "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+        "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+      ],
+      "A_B_native_differences": [],
+      "A_B_changed_bits_MSB0": [],
+      "A2_full_body_equals_A": true
+    },
+    "selected": {
+      "bytes": [
+        12901,
+        12901,
+        12901
+      ],
+      "sha256": [
+        "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+        "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+        "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be"
+      ],
+      "A_B_native_differences": [],
+      "A_B_changed_bits_MSB0": [],
+      "A2_full_body_equals_A": true
+    }
+  },
+  "phases": {
+    "A-recovery001": {
+      "node16": 1,
+      "source_db_sha256": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8",
+      "sole_input_delta": [],
+      "changed_preparation_tables": [],
+      "original_native": {
+        "selected": {
+          "family": "selected",
+          "frame_order": 38,
+          "frame_ts": 1793184459.7489896,
+          "context": 19,
+          "parent_type": 4,
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "sequence": 56,
+          "bytes": 12901,
+          "native_bits": 103202,
+          "sha256": "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+          "equipped_subclass_key": "60000019d42416a9"
+        },
+        "item": {
+          "family": "item",
+          "frame_order": 38,
+          "frame_ts": 1793184459.7489896,
+          "context": 19,
+          "parent_type": 4,
+          "key": "60000019d42416a9",
+          "token": "0eb6ac38",
+          "sequence": 56,
+          "bytes": 155,
+          "native_bits": 1238,
+          "sha256": "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+          "node16": 1
+        },
+        "world": {
+          "family": "world",
+          "frame_order": 54,
+          "frame_ts": 1793184462.9838037,
+          "context": 26,
+          "parent_type": 0,
+          "key": "200000000ef35ec8",
+          "token": "30d274d2",
+          "sequence": 1,
+          "bytes": 1616,
+          "native_bits": 12927,
+          "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+        }
+      },
+      "closed_receipt": {
+        "held_whole_tables": [
+          "items",
+          "item_talent_state",
+          "character_equipment",
+          "item_visual_state",
+          "account_currencies"
+        ],
+        "held_prepared_talents": true,
+        "all_final_tables": {
+          "account_announcements": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "account_currencies": "e7f24395d92d9040920264118f295042a37d8e97c1c3ced9d39df7919276a32d",
+          "account_history": "3a0556bd458f1f2a357517d970affae89bf01012f0e7e00ae967b2d8fff41d73",
+          "account_offers": "efb8dee2dec1bbd62aa84187b84e2f1cb0e4746627218781bd067b8e266785e4",
+          "account_preferences": "9b281168a29f321b71d9861cfa4dc832de7c0cf3f9a9bc07bab6919955f24cf2",
+          "account_weekly_award_counts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "accounts": "27d798004a7922e2528812d4851e9a666d35b69a995377e7c9037d1e95b75e43",
+          "activity_awards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_checkpoints": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_pending_rewards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_pending_stack_awards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_sessions": "4d8333552cd970b3404bd0379bf373ab8e024b4b9b3826c2a7f95b8f096c1ff2",
+          "api_authorizations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "api_imported_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "api_item_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bounty_claims": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_account_imports": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_imports": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_item_receipts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "character_equipment": "da802c7056266b9d7b336adf73cb4ae4afd6c05a5cfe00e8c3f0d1ad49351f05",
+          "character_inventory_state": "47e698922061deabbdc37064a4bb1a4d25ac3f6b8455a669c4a459a888ae169e",
+          "characters": "f8d2ed050e2b8c2f47a85a0d6f8ef97f0e1731e607404e6303cfa2cee97b64ab",
+          "containers": "717a20866b20f1cf84f34a2cd807e76514b5dccc2d8110e82d704885bbcec12b",
+          "debug_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "game_event_receipts": "47f5aafefd7ee735b24987d7ec977f0e5fda2f6e60394088d227f25327963b72",
+          "game_events": "7036c85d5b737c2b1cac49f34be33f92e72bbd9c5b8ee28775cae538aeea7aed",
+          "game_instances": "c9df35e3d6e911dab4915102a80d6c06daf56ae54ed2b07884ff49a20274e214",
+          "game_participants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_activity_access": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_progressions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_quest_history": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "item_plugs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "item_talent_state": "654da240e84900bb215b0fd438e27d722d91fcea6251a2c24e4915663d3d234d",
+          "item_talent_upgrades": "16d2a07ea2dddbe72402215dac9dcffdd82dfed6a886a54a773ca1058f5268e5",
+          "item_visual_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "items": "a0fa2e7b6eb8c7471ec0b3df9fd988a647d7a589d2e0aca62c784396996cef3d",
+          "login_session_keys": "c648d8df7d3433e9f65769cfa1c563531cb4263717553d8b54d79b7be318de8c",
+          "login_sessions": "acba043f97046e3ae5684ed51a08486457948c507e1381528b5a5cb6fedfbfe5",
+          "native_activity_results": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_acquisitions": "82c60e96f5f87441b61d2321a7e2f2ad6448e1cb63690281923f22891edefe5d",
+          "quest_fact_receipts": "db6e08f67f0e619f0862526f8cf9352894bbfe1d6784abf5b048cad1348c7071",
+          "quest_loot_allocations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_loot_counters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_loot_pickups": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_progress": "68bffc190a6297c74a298f648eafe27f4b3dcb165ac5fcd99c62609d56672052",
+          "quest_progress_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_purchase_requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_reward_claims": "2c936f61f3712eaf2bcfbd317404586f7143e03ec608decc8f92a40a65506435",
+          "quest_vendor_requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resource_sequences": "845541048491d5ded848cde2a8c4e75aea7407d25cf9e5cfbc97278dd05040a8",
+          "reward_progression_layouts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reward_progressions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "rpcn_identities": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "runtime_key_high_water": "a3a70c5b77424743755a3f5b375dd3f388230c35bb524c335168f0de95ceaf36",
+          "schema_migrations": "92ea4dfb739b9f8e163c707016eca46bef80176b43418c20549310825514ae67",
+          "selected_item_references": "8850247c37f50916a8b6245524320b6cce80ef2d282bbdc22d7930cac0100472",
+          "vendor_purchases": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "weekly_award_claims": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "ordinary_changed_tables": [
+          "accounts",
+          "activity_sessions",
+          "login_session_keys",
+          "login_sessions",
+          "resource_sequences"
+        ],
+        "trace_sha256": "bd739140567f375ad992eef7567bc7d5ca9cf8e479ecc491de52e6b8eb176c5c",
+        "trace_bytes": 132800,
+        "closed_backup_sha256": "a94cb456ac5bef2c7f53365628d5ced3725cb99e18ed3af6ff1f2539da809c3c",
+        "backup_rows_equal": true,
+        "whole_DB_equality_claimed": false,
+        "both_owned_containers_stopped": true,
+        "limit": "Normal session/account/reference/counter differences are preserved. No purchase or switch input occurred."
+      },
+      "restoration_receipt": {
+        "both_owned_containers_stopped": true,
+        "all_five_global_hashes_restored": {
+          "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+          "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+          "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+          "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+          "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+        },
+        "source_db_held": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8"
+      },
+      "client_record_counts": [
+        {
+          "id": 10,
+          "payload_prefix": "0068",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "00cd",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "00ce",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "01f7",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "01f8",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "02be",
+          "count": 7
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0040",
+          "count": 1
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0240",
+          "count": 1
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0440",
+          "count": 1
+        },
+        {
+          "id": 18,
+          "payload_prefix": "004c",
+          "count": 1
+        },
+        {
+          "id": 21,
+          "payload_prefix": "0aac",
+          "count": 1
+        },
+        {
+          "id": 23,
+          "payload_prefix": "0001",
+          "count": 1
+        },
+        {
+          "id": 25,
+          "payload_prefix": "0a20",
+          "count": 1
+        },
+        {
+          "id": 30,
+          "payload_prefix": "4445",
+          "count": 1
+        },
+        {
+          "id": 32,
+          "payload_prefix": "",
+          "count": 2
+        },
+        {
+          "id": 121,
+          "payload_prefix": "",
+          "count": 1
+        },
+        {
+          "id": 171,
+          "payload_prefix": "0802",
+          "count": 1
+        },
+        {
+          "id": 250,
+          "payload_prefix": "",
+          "count": 46
+        },
+        {
+          "id": 302,
+          "payload_prefix": "0024",
+          "count": 1
+        }
+      ],
+      "no_generated_equip_purchase_switch_requests": true
+    },
+    "B": {
+      "node16": 0,
+      "source_db_sha256": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8",
+      "sole_input_delta": [
+        {
+          "path": "/Nodes/16",
+          "before": 1,
+          "after": 0
+        }
+      ],
+      "changed_preparation_tables": [
+        "item_talent_state"
+      ],
+      "original_native": {
+        "selected": {
+          "family": "selected",
+          "frame_order": 34,
+          "frame_ts": 1793184898.3321908,
+          "context": 17,
+          "parent_type": 4,
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "sequence": 56,
+          "bytes": 12901,
+          "native_bits": 103202,
+          "sha256": "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+          "equipped_subclass_key": "60000019d42416a9"
+        },
+        "item": {
+          "family": "item",
+          "frame_order": 34,
+          "frame_ts": 1793184898.3321908,
+          "context": 17,
+          "parent_type": 4,
+          "key": "60000019d42416a9",
+          "token": "0eb6ac38",
+          "sequence": 56,
+          "bytes": 155,
+          "native_bits": 1238,
+          "sha256": "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc",
+          "node16": 0
+        },
+        "world": {
+          "family": "world",
+          "frame_order": 54,
+          "frame_ts": 1793184901.6321418,
+          "context": 25,
+          "parent_type": 0,
+          "key": "200000000ef35ec8",
+          "token": "30d274d2",
+          "sequence": 1,
+          "bytes": 1616,
+          "native_bits": 12927,
+          "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+        }
+      },
+      "closed_receipt": {
+        "held_whole_tables": [
+          "items",
+          "item_talent_state",
+          "character_equipment",
+          "item_visual_state",
+          "account_currencies"
+        ],
+        "held_prepared_talents": true,
+        "all_final_tables": {
+          "account_announcements": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "account_currencies": "e7f24395d92d9040920264118f295042a37d8e97c1c3ced9d39df7919276a32d",
+          "account_history": "3a0556bd458f1f2a357517d970affae89bf01012f0e7e00ae967b2d8fff41d73",
+          "account_offers": "efb8dee2dec1bbd62aa84187b84e2f1cb0e4746627218781bd067b8e266785e4",
+          "account_preferences": "9b281168a29f321b71d9861cfa4dc832de7c0cf3f9a9bc07bab6919955f24cf2",
+          "account_weekly_award_counts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "accounts": "bb1b0b75394bb6a2725c76da01eaddf51645ba282720d387ed04f39679e87858",
+          "activity_awards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_checkpoints": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_pending_rewards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_pending_stack_awards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_sessions": "c8ab4b0deaf2dd3969c15c0f4d327923baea05301b4ade3f4cb25d681c320915",
+          "api_authorizations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "api_imported_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "api_item_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bounty_claims": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_account_imports": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_imports": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_item_receipts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "character_equipment": "da802c7056266b9d7b336adf73cb4ae4afd6c05a5cfe00e8c3f0d1ad49351f05",
+          "character_inventory_state": "47e698922061deabbdc37064a4bb1a4d25ac3f6b8455a669c4a459a888ae169e",
+          "characters": "f8d2ed050e2b8c2f47a85a0d6f8ef97f0e1731e607404e6303cfa2cee97b64ab",
+          "containers": "717a20866b20f1cf84f34a2cd807e76514b5dccc2d8110e82d704885bbcec12b",
+          "debug_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "game_event_receipts": "47f5aafefd7ee735b24987d7ec977f0e5fda2f6e60394088d227f25327963b72",
+          "game_events": "7036c85d5b737c2b1cac49f34be33f92e72bbd9c5b8ee28775cae538aeea7aed",
+          "game_instances": "c9df35e3d6e911dab4915102a80d6c06daf56ae54ed2b07884ff49a20274e214",
+          "game_participants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_activity_access": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_progressions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_quest_history": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "item_plugs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "item_talent_state": "dc02fd216195476861f41bb9ee9199edcc8ed96387e6ba56a934662ba4d0e6fe",
+          "item_talent_upgrades": "16d2a07ea2dddbe72402215dac9dcffdd82dfed6a886a54a773ca1058f5268e5",
+          "item_visual_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "items": "a0fa2e7b6eb8c7471ec0b3df9fd988a647d7a589d2e0aca62c784396996cef3d",
+          "login_session_keys": "a252b2c3248331d3da55092d502aaf6568db2d1e4ef5c913f2aacc1abda1804c",
+          "login_sessions": "556d1ab641093c2594c9af93af86d8dfb29dac23ace3952ea5eeab956602f6cf",
+          "native_activity_results": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_acquisitions": "82c60e96f5f87441b61d2321a7e2f2ad6448e1cb63690281923f22891edefe5d",
+          "quest_fact_receipts": "db6e08f67f0e619f0862526f8cf9352894bbfe1d6784abf5b048cad1348c7071",
+          "quest_loot_allocations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_loot_counters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_loot_pickups": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_progress": "68bffc190a6297c74a298f648eafe27f4b3dcb165ac5fcd99c62609d56672052",
+          "quest_progress_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_purchase_requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_reward_claims": "2c936f61f3712eaf2bcfbd317404586f7143e03ec608decc8f92a40a65506435",
+          "quest_vendor_requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resource_sequences": "704df7ef6c9116522b5d7a1d4bcd8f7ac7d3c73ddbf7a99e57b8b3b25b995748",
+          "reward_progression_layouts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reward_progressions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "rpcn_identities": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "runtime_key_high_water": "a3a70c5b77424743755a3f5b375dd3f388230c35bb524c335168f0de95ceaf36",
+          "schema_migrations": "92ea4dfb739b9f8e163c707016eca46bef80176b43418c20549310825514ae67",
+          "selected_item_references": "8850247c37f50916a8b6245524320b6cce80ef2d282bbdc22d7930cac0100472",
+          "vendor_purchases": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "weekly_award_claims": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "ordinary_changed_tables": [
+          "accounts",
+          "activity_sessions",
+          "login_session_keys",
+          "login_sessions",
+          "resource_sequences"
+        ],
+        "trace_sha256": "e1a01f183540fd67fe75739ec3fb08ac96be8a3b85ac9e15a0d6ae9cd7734fb9",
+        "trace_bytes": 130865,
+        "closed_backup_sha256": "dab90fa57c3c7745477b01adf73a386f51aa6b58fdf69c8ebb5f553a11312bc9",
+        "backup_rows_equal": true,
+        "whole_DB_equality_claimed": false,
+        "both_owned_containers_stopped": true,
+        "limit": "Normal session/account/reference/counter differences are preserved. No purchase or switch input occurred."
+      },
+      "restoration_receipt": {
+        "both_owned_containers_stopped": true,
+        "all_five_global_hashes_restored": {
+          "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+          "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+          "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+          "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+          "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+        },
+        "source_db_held": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8"
+      },
+      "client_record_counts": [
+        {
+          "id": 10,
+          "payload_prefix": "0068",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "00cd",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "00ce",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "01f7",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "01f8",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "02be",
+          "count": 7
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0040",
+          "count": 1
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0240",
+          "count": 1
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0440",
+          "count": 1
+        },
+        {
+          "id": 18,
+          "payload_prefix": "004c",
+          "count": 1
+        },
+        {
+          "id": 21,
+          "payload_prefix": "0aae",
+          "count": 1
+        },
+        {
+          "id": 23,
+          "payload_prefix": "0001",
+          "count": 1
+        },
+        {
+          "id": 25,
+          "payload_prefix": "0a20",
+          "count": 1
+        },
+        {
+          "id": 30,
+          "payload_prefix": "4445",
+          "count": 1
+        },
+        {
+          "id": 32,
+          "payload_prefix": "",
+          "count": 2
+        },
+        {
+          "id": 121,
+          "payload_prefix": "",
+          "count": 1
+        },
+        {
+          "id": 171,
+          "payload_prefix": "0802",
+          "count": 1
+        },
+        {
+          "id": 250,
+          "payload_prefix": "",
+          "count": 36
+        },
+        {
+          "id": 302,
+          "payload_prefix": "0024",
+          "count": 1
+        }
+      ],
+      "no_generated_equip_purchase_switch_requests": true
+    },
+    "A2": {
+      "node16": 1,
+      "source_db_sha256": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8",
+      "sole_input_delta": [],
+      "changed_preparation_tables": [],
+      "original_native": {
+        "selected": {
+          "family": "selected",
+          "frame_order": 36,
+          "frame_ts": 1793185291.220798,
+          "context": 18,
+          "parent_type": 4,
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "sequence": 56,
+          "bytes": 12901,
+          "native_bits": 103202,
+          "sha256": "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+          "equipped_subclass_key": "60000019d42416a9"
+        },
+        "item": {
+          "family": "item",
+          "frame_order": 36,
+          "frame_ts": 1793185291.220798,
+          "context": 18,
+          "parent_type": 4,
+          "key": "60000019d42416a9",
+          "token": "0eb6ac38",
+          "sequence": 56,
+          "bytes": 155,
+          "native_bits": 1238,
+          "sha256": "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+          "node16": 1
+        },
+        "world": {
+          "family": "world",
+          "frame_order": 56,
+          "frame_ts": 1793185294.6565113,
+          "context": 26,
+          "parent_type": 0,
+          "key": "200000000ef35ec8",
+          "token": "30d274d2",
+          "sequence": 1,
+          "bytes": 1616,
+          "native_bits": 12927,
+          "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+        }
+      },
+      "closed_receipt": {
+        "held_whole_tables": [
+          "items",
+          "item_talent_state",
+          "character_equipment",
+          "item_visual_state",
+          "account_currencies"
+        ],
+        "held_prepared_talents": true,
+        "all_final_tables": {
+          "account_announcements": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "account_currencies": "e7f24395d92d9040920264118f295042a37d8e97c1c3ced9d39df7919276a32d",
+          "account_history": "3a0556bd458f1f2a357517d970affae89bf01012f0e7e00ae967b2d8fff41d73",
+          "account_offers": "efb8dee2dec1bbd62aa84187b84e2f1cb0e4746627218781bd067b8e266785e4",
+          "account_preferences": "9b281168a29f321b71d9861cfa4dc832de7c0cf3f9a9bc07bab6919955f24cf2",
+          "account_weekly_award_counts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "accounts": "f49fd68995df7e56c88f0c09ca737466355eb5c13c754ca80f5ba098466147b9",
+          "activity_awards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_checkpoints": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_pending_rewards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_pending_stack_awards": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "activity_sessions": "dd77de5d50089447560b1b8a2a9da7632219178dd3fc645aa662395f41dfe234",
+          "api_authorizations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "api_imported_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "api_item_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bounty_claims": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_account_imports": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_imports": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bungie_item_receipts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "character_equipment": "da802c7056266b9d7b336adf73cb4ae4afd6c05a5cfe00e8c3f0d1ad49351f05",
+          "character_inventory_state": "47e698922061deabbdc37064a4bb1a4d25ac3f6b8455a669c4a459a888ae169e",
+          "characters": "f8d2ed050e2b8c2f47a85a0d6f8ef97f0e1731e607404e6303cfa2cee97b64ab",
+          "containers": "717a20866b20f1cf84f34a2cd807e76514b5dccc2d8110e82d704885bbcec12b",
+          "debug_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "game_event_receipts": "47f5aafefd7ee735b24987d7ec977f0e5fda2f6e60394088d227f25327963b72",
+          "game_events": "7036c85d5b737c2b1cac49f34be33f92e72bbd9c5b8ee28775cae538aeea7aed",
+          "game_instances": "c9df35e3d6e911dab4915102a80d6c06daf56ae54ed2b07884ff49a20274e214",
+          "game_participants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_activity_access": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_progressions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "imported_quest_history": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "item_plugs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "item_talent_state": "654da240e84900bb215b0fd438e27d722d91fcea6251a2c24e4915663d3d234d",
+          "item_talent_upgrades": "16d2a07ea2dddbe72402215dac9dcffdd82dfed6a886a54a773ca1058f5268e5",
+          "item_visual_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "items": "a0fa2e7b6eb8c7471ec0b3df9fd988a647d7a589d2e0aca62c784396996cef3d",
+          "login_session_keys": "3d79262b1f4e5bbada3ea1130491b26a5398c80f9789f4a0eb0974b259153fff",
+          "login_sessions": "af69094a7e2ec4e51b96965a912a1f8503bc4727afbf7273b808800646669aa0",
+          "native_activity_results": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_acquisitions": "82c60e96f5f87441b61d2321a7e2f2ad6448e1cb63690281923f22891edefe5d",
+          "quest_fact_receipts": "db6e08f67f0e619f0862526f8cf9352894bbfe1d6784abf5b048cad1348c7071",
+          "quest_loot_allocations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_loot_counters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_loot_pickups": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_progress": "68bffc190a6297c74a298f648eafe27f4b3dcb165ac5fcd99c62609d56672052",
+          "quest_progress_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_purchase_requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "quest_reward_claims": "2c936f61f3712eaf2bcfbd317404586f7143e03ec608decc8f92a40a65506435",
+          "quest_vendor_requests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resource_sequences": "bbdf0fafe24858e17b8ec12b02c4e854add512755f9951de69aca6e5d414c723",
+          "reward_progression_layouts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reward_progressions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "rpcn_identities": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "runtime_key_high_water": "a3a70c5b77424743755a3f5b375dd3f388230c35bb524c335168f0de95ceaf36",
+          "schema_migrations": "92ea4dfb739b9f8e163c707016eca46bef80176b43418c20549310825514ae67",
+          "selected_item_references": "8850247c37f50916a8b6245524320b6cce80ef2d282bbdc22d7930cac0100472",
+          "vendor_purchases": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "weekly_award_claims": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "ordinary_changed_tables": [
+          "accounts",
+          "activity_sessions",
+          "login_session_keys",
+          "login_sessions",
+          "resource_sequences"
+        ],
+        "trace_sha256": "7ed9e1b43ccdd062b6666bdf2fc32ad4afc1677657bfeb6d98c579a5440519bc",
+        "trace_bytes": 147695,
+        "closed_backup_sha256": "78021a93bf3db96d9503f98dabcb66dc387549a39d6ff9bb31f48e175367dba6",
+        "backup_rows_equal": true,
+        "whole_DB_equality_claimed": false,
+        "both_owned_containers_stopped": true,
+        "limit": "Normal session/account/reference/counter differences are preserved. No purchase or switch input occurred."
+      },
+      "restoration_receipt": {
+        "both_owned_containers_stopped": true,
+        "all_five_global_hashes_restored": {
+          "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+          "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+          "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+          "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+          "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+        },
+        "source_db_held": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8"
+      },
+      "client_record_counts": [
+        {
+          "id": 10,
+          "payload_prefix": "0068",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "00cd",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "00ce",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "01f7",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "01f8",
+          "count": 1
+        },
+        {
+          "id": 10,
+          "payload_prefix": "02be",
+          "count": 9
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0040",
+          "count": 1
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0240",
+          "count": 1
+        },
+        {
+          "id": 12,
+          "payload_prefix": "0440",
+          "count": 1
+        },
+        {
+          "id": 18,
+          "payload_prefix": "004c",
+          "count": 1
+        },
+        {
+          "id": 21,
+          "payload_prefix": "0aad",
+          "count": 1
+        },
+        {
+          "id": 23,
+          "payload_prefix": "0001",
+          "count": 1
+        },
+        {
+          "id": 25,
+          "payload_prefix": "0a20",
+          "count": 1
+        },
+        {
+          "id": 30,
+          "payload_prefix": "4445",
+          "count": 1
+        },
+        {
+          "id": 32,
+          "payload_prefix": "",
+          "count": 2
+        },
+        {
+          "id": 121,
+          "payload_prefix": "",
+          "count": 1
+        },
+        {
+          "id": 171,
+          "payload_prefix": "0802",
+          "count": 1
+        },
+        {
+          "id": 250,
+          "payload_prefix": "",
+          "count": 53
+        },
+        {
+          "id": 302,
+          "payload_prefix": "0024",
+          "count": 1
+        }
+      ],
+      "no_generated_equip_purchase_switch_requests": true
+    }
+  },
+  "scope": "The same received Nodes[16] byte changes the named Pulse editor prompt and node presentation. This does not by itself validate an acquired-count interpretation, legal mutual-exclusion state, selected ability, gameplay effect, purchase or switch enforcement. Normal session/account/counter differences are retained; complete DB and stream equality is not claimed."
+}

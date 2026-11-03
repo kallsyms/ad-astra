@@ -1,0 +1,74 @@
+{
+  "id": "times-registration-observer038-staged",
+  "created_unix": 1793581109,
+  "status": "prepared and actual-image CPU controls passed; no new native attempt",
+  "original_failed_attempt": {
+    "source": "progress_logs/2026-10-26-visual-semantics/infrastructure/waypoint-kind053/times-tiny030-original-attempt.py.txt",
+    "sha256": "4cf865f1c8193d2fba24b2a2f25b9d3496b82df3cfd28bafdceddfb0f5d6caff",
+    "failure": "relocation_lifetime native process tuple was compared with hardcoded JSON-style list. Failure preceded Times source/metadata reads; unchanged standard player lifetime guard had already executed. Original source and GPU partial are preserved."
+  },
+  "changes": [
+    "Compare actual native process tuple with explicit fresh --pid/--start-ticks tuple, removing only the tuple/list representation mismatch and stale fixed process values.",
+    "Retain same PINE28012/title/version/PPUUUID/peer/relocation lifetime+owner fences and exact Times read set.",
+    "Name refusal stage and retain successful bounded native words on partial; preserve existing output and return2 without control/stop/retry.",
+    "Format the original inline observer as a reusable small CLI, without a driver/publisher framework."
+  ],
+  "read_set": {
+    "source_words": 33,
+    "source_passes": 2,
+    "metadata_words_in_order": [
+      "018eb698",
+      "01bc1850",
+      "018eb698",
+      "01bc1850"
+    ],
+    "expected_pointer": "01bc1850",
+    "schema_word": "Any stable value, including0; only a later80801714 observation can qualify that type path, never UI/clock meaning.",
+    "existing_standard_lifetime_guard": "Unchanged relocation_lifetime also reads the existing player pose/transform/fullowner generation and rechecks it; the observer adds no Times model/pool-row dereference."
+  },
+  "staged_host": "a3950x",
+  "staged_root": "/home/nickgregory/d1-visual-semantics-20261026/environment/times-read038",
+  "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/next-receivers030/read_times_registration038.py",
+      "sha256": "3743625c90615a70c8c2c871396171da04d81e02cfc9be92d43a724cc81dc768"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/next-receivers030/test_read_times_registration038.py",
+      "sha256": "79431aebe432877fa9f0ff7be52a0098d33ca44262aed29499cac697413c2d0f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/next-receivers030/times-tiny-read030.json",
+      "sha256": "d5fce09b3e8da6c291bbfc6726c66d66ca4937754f0287ea186228bc9cc354f3"
+    }
+  ],
+  "frozen_tool_pins": [
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/source/tools/rpcs3ctl.py",
+      "sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/source/tools/rpcs3_memory.py",
+      "sha256": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/source/tools/rpcs3_transition_state.py",
+      "sha256": "b7ec564fdffc6f42771fd9e4f9a01c7cdf8dfb8457820c55888149ea698701e5"
+    }
+  ],
+  "controls": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/next-receivers030/times-read-image-controls038.json",
+    "sha256": "811de45a8feb3a6a16f4409884cfeb8200fda9f4f5d6e270a4465eaa9dfad17c",
+    "result": "PASS4methods/13cases inside existinge88image, networknone/noGPU/read-onlyroot/tmpfs; PINE/process/peer calls mocked. Native tuple succeeds for stable0/80801714; changedPID/start/UUID/title/source/pointer/schema/recheck refuse; priorpartial neveroverwritten.",
+    "tests_live_native_memory": false
+  },
+  "next_session_command": "PYTHONPATH=/run/tools python3 /run/observer/times038/read_times_registration038.py --pid ACTUAL_PID --start-ticks ACTUAL_START --plan /run/observer/times038/times-tiny-read030.json --output /run/evidence/client/times-tiny038.json",
+  "next_session_preparation": "Primary252 owner copies the pinned reader+plan to its own mounted observer/times038 directory and uses current qualified PID/start. Only at a natural alreadyhealthy primary in-world boundary; no extra boot/navigation/wait, no primary delay.",
+  "scope_limits": [
+    "No native read was made by this CPU qualification.",
+    "No schema association, selected-row/model/clock/UI meaning, field effect or naming grade follows from mock controls.",
+    "Future partial refusals preserve the healthy primary; no automatic teardown, blind retry or scope expansion.",
+    "GPU owner/controller/namespace ownership is unchanged."
+  ]
+}

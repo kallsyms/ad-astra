@@ -1,0 +1,100 @@
+{
+  "activity": "coming-war",
+  "baseline": "321cf163",
+  "decisions": [
+    {
+      "id": "CW3-MUSIC",
+      "question": "Does foreign, retired or untouched Syrok feedback earn boss music?",
+      "prior": {
+        "claim": "First AV pass introduced reveal16\u2192qualified engagement32; second pass preserved it and added real-ingress negatives.",
+        "reports": [
+          "progress_logs/2026-10-22-story-av-pass/coming-war/README.md",
+          "progress_logs/2026-10-23-mission-second-pass/coming-war/README.md"
+        ]
+      },
+      "current_observation": "Current script requires admitted observeActor; actual C06 test rejects full15, foreign-generation8 and retired-positive8, then accepts current-live8 once. F11 choices retain descriptor812a761b. This establishes intended server output, not the original retail callback.",
+      "evidence": [
+        "v2/internal/bap/coming_war_second_pass_test.go",
+        "v2/internal/game/scripts/coming_war.js"
+      ],
+      "proposed_behavior": "Keep16 until qualified Syrok engagement, then32.",
+      "classification": "corroborated",
+      "confidence": "high for qualified admission; moderate for retail anchor",
+      "missing_discriminator": "An original retail producer for the unconditional combat branch; audible F11 selection.",
+      "validation": "Inherited actual-ingress/permissive-getter control and combined baseline.",
+      "production_reversals": 0
+    },
+    {
+      "id": "CW3-AIRFIELD",
+      "question": "Do separate outdoor volumes justify staged optional cohorts?",
+      "prior": {
+        "claim": "All-at-once outdoor demand\u2192four source-volume stages in first pass; second pass retained.",
+        "reports": [
+          "progress_logs/2026-10-22-story-av-pass/coming-war/README.md",
+          "progress_logs/2026-10-23-mission-second-pass/coming-war/README.md"
+        ]
+      },
+      "current_observation": "Exact raw source F29:63/59/60/62 binds F58:132/116/127/131. Current population preserves their selectors and optional completion status. Candidate arrays still supply alternatives rather than quotas.",
+      "evidence": [
+        "progress_logs/2026-10-22-story-av-pass/coming-war/airfield-trigger-source.json",
+        "v2/internal/bap/coming_war_population.go"
+      ],
+      "proposed_behavior": "Retain staged upper/elevator/bridge/exfil demand and no extra clear gate.",
+      "classification": "corroborated",
+      "confidence": "high for source identities; moderate for reconstructed event policy",
+      "missing_discriminator": "Original activation order and exact ordinary quotas.",
+      "validation": "Inherited registered runtime/writer and generation/retry checks.",
+      "production_reversals": 0
+    },
+    {
+      "id": "CW3-KNIGHT",
+      "question": "Can the visible interior retreat Knight be assigned to one source group?",
+      "prior": {
+        "claim": "Both prior passes withheld ambiguous interior groups; second pass identified a positive Knight at402s.",
+        "reports": [
+          "progress_logs/2026-10-22-story-av-pass/coming-war/README.md",
+          "progress_logs/2026-10-23-mission-second-pass/coming-war/README.md"
+        ]
+      },
+      "current_observation": "Fresh targeted frame402s positively labels Taken Knight;398/406 show Phalanx and414 Psion. One observed Knight cannot choose hall_anchor01 versus02 or prove two demands. Secondary edit omits this combat.",
+      "evidence": [
+        "progress_logs/2026-10-23-reconstruction-convergence/coming-war/targeted-frames.json",
+        "progress_logs/2026-10-23-mission-second-pass/coming-war/dense-review.json"
+      ],
+      "proposed_behavior": "Keep known omitted Knight mismatch explicit; do not allocate both candidates.",
+      "classification": "unresolved",
+      "confidence": "high for visible mismatch; low for source assignment",
+      "missing_discriminator": "Measured camera/world/source assignment or original activation for one anchor group.",
+      "validation": "Eight existing frames freshly inspected; no new native or acoustic trial.",
+      "production_reversals": 0
+    },
+    {
+      "id": "CW3-REVEAL",
+      "question": "Do separate Eris/Oryx assets provide a safe common trigger?",
+      "prior": {
+        "claim": "First and second passes left F5:6/7/8 dispatch unresolved rather than coarming them.",
+        "reports": [
+          "progress_logs/2026-10-22-story-av-pass/coming-war/README.md",
+          "progress_logs/2026-10-23-mission-second-pass/coming-war/README.md"
+        ]
+      },
+      "current_observation": "Secondary161/171/174/183s separates whispers, Eris reveal, Oryx image/speech, then arena. Rechecked source receipt has separate zero-prerequisite F5:6/7/8; F40 binds ordinary F1:24 and SyrokF2:6 without recovering audio dispatch. Adjacent speech is not a FIFO contract.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/coming-war/source-review.json",
+        "progress_logs/2026-10-23-reconstruction-convergence/coming-war/targeted-frames.json"
+      ],
+      "proposed_behavior": "Retain missing Oryx producer and variant/serialization gap.",
+      "classification": "unresolved",
+      "confidence": "high for separate visible boundaries; low for native producer",
+      "missing_discriminator": "Performance-to-audio dispatch/eligibility or independent capture of the producer.",
+      "validation": "Inherited frozen22compatible/1missing/777unresolved ledger; no new score claim.",
+      "production_reversals": 0
+    }
+  ],
+  "classification_counts": {
+    "corroborated": 2,
+    "unresolved": 2
+  },
+  "production_changes": 0,
+  "production_reversals": 0
+}

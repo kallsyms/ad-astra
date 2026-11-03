@@ -1,0 +1,64 @@
+func visualResultsClockTestFixture(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, []byte) {
+	t.Helper()
+	world := uint64(700)
+	players := []ActivityScoreboardPlayer{{
+		CharacterKey: resourcePointer(uint64(2001)),
+		Statistics: zeroScoreboardStatistics(23),
+	}}
+	board := ActivityScoreboard{Players: &players, ClockReference: &ActivityClockReference{Ticks: 100, WorldID: &world}}
+	captured, err := json.Marshal(board)
+	if err != nil { t.Fatal(err) }
+	board.ClockReference = &ActivityClockReference{Ticks: 125, WorldID: &world}
+	current, err := json.Marshal(board)
+	if err != nil { t.Fatal(err) }
+	core := &selectedAccountCore{Catalog: "restoration", MissionAuthority: map[StorySensorKey]missionSensorState{
+		{storyCommonRegistry,16,3}: visualResultsLifetimeFixture(),
+		{storyCommonRegistry,17,2}: missionTimerState{missionCountdownState(0,200)},
+	}}
+	session := &Session{selectedCore:core}
+	baseline := visualProbeBaseline{Session:session,Core:core,Key:StorySensorKey{storyCommonRegistry,15,0},State:captured}
+	request := visualSemanticsProbeRequest{CaseID:"P03-STATS-012-slot0-B",Domain:"scoreboard",Catalog:"restoration",Field:"/Players/0/Statistics/0"}
+	return request,baseline,current
+}
+
+func TestVisualResultsStatisticClockAllowance(t *testing.T) {
+	request, baseline, current := visualResultsClockTestFixture(t)
+	left, err := visualProbePatch(current,request.Field,json.RawMessage("null")); if err!=nil {t.Fatal(err)}
+	right, err := visualProbePatch(baseline.State,request.Field,json.RawMessage("null")); if err!=nil {t.Fatal(err)}
+	left,right,covariate,err := visualResultsStatisticClockControls(request,baseline,current,left,right)
+	if err!=nil || !bytes.Equal(left,right) || covariate["captured"]==nil {t.Fatalf("ordinary clock sample rejected: %v",err)}
+	// A second counter is still controlled; allowing Ticks must not erase it.
+	var board ActivityScoreboard
+	if err := json.Unmarshal(current,&board);err!=nil {t.Fatal(err)}
+	(*(*board.Players)[0].Statistics)[18]=resourcePointer(float32(5))
+	current,err=json.Marshal(board);if err!=nil {t.Fatal(err)}
+	left,err=visualProbePatch(current,request.Field,json.RawMessage("null"));if err!=nil {t.Fatal(err)}
+	right,err=visualProbePatch(baseline.State,request.Field,json.RawMessage("null"));if err!=nil {t.Fatal(err)}
+	left,right,_,err=visualResultsStatisticClockControls(request,baseline,current,left,right)
+	if err!=nil || bytes.Equal(left,right) {t.Fatalf("unrelated statistic escaped control: %v",err)}
+}
+
+func TestVisualResultsStatisticClockRefusesScopeChanges(t *testing.T) {
+	for _, name := range []string{"other_case","other_field","other_row","unnamed_stat","other_world","backwards","playing","missing_timer","other_core"} {
+		t.Run(name,func(t *testing.T) {
+			request,baseline,current:=visualResultsClockTestFixture(t)
+			var board ActivityScoreboard
+			if err:=json.Unmarshal(current,&board);err!=nil {t.Fatal(err)}
+			switch name {
+			case "other_case":request.CaseID="unrelated"
+			case "other_field":request.Field="/ClockReference/Ticks"
+			case "other_row":request.Field="/Players/1/Statistics/0"
+			case "unnamed_stat":request.Field="/Players/0/Statistics/1"
+			case "other_world":board.ClockReference.WorldID=resourcePointer(uint64(701))
+			case "backwards":board.ClockReference.Ticks=99
+			case "playing":baseline.Core.MissionAuthority[StorySensorKey{storyCommonRegistry,16,3}]=initialActivityLifetimeState(ActivityLifetimePlaying)
+			case "missing_timer":delete(baseline.Core.MissionAuthority,StorySensorKey{storyCommonRegistry,17,2})
+			case "other_core":baseline.Session.selectedCore=&selectedAccountCore{}
+			}
+			current,err:=json.Marshal(board);if err!=nil {t.Fatal(err)}
+			_,_,_,err=visualResultsStatisticClockControls(request,baseline,current,current,baseline.State)
+			if err==nil {t.Fatal("unsafe clock allowance accepted")}
+		})
+	}
+}
+

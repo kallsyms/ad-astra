@@ -1,0 +1,42 @@
+{
+  "id": "identity.light.remote_compact.optional-self021",
+  "canonical_case": "identity::identity.light",
+  "source_id": "sym_7d9ab826db6a80c07deb8fbd",
+  "status": "offline correction validated; no live PINE observation",
+  "historical_validation": {
+    "path": "readonly-probe-validation020.json",
+    "sha256": "09b25256b0ae7ef662654998f2fcf9330a8ebddde78a9045fc80f963eced4f9f",
+    "limits": "Preserved original mandatory-self-row implementation/check record; superseded only for the self-row prerequisite."
+  },
+  "reason": "Original paired P2 delivery does not independently establish retention of the observer self key in the native type2/class1 cache. Native 0047e3cc searches for the requested character key only. Requiring a second self row could reject a valid exact remote target.",
+  "source_reference": "received-cache-source016.json; received-cache-followup016.json",
+  "changes": [
+    "Require exactly one TARGET200000000ef35ec8 cached row. Missing or duplicate target still refuses.",
+    "Report matching OBSERVER200000010ef35ec8 indices as observer_indices; absence and duplicates are informational, not read prerequisites.",
+    "Retain exact process PID/start/executable, PINE socket peer/UUID/status, native source/schema, descriptor/stride/count/extent, full-key coherence and double-snapshot race guards.",
+    "No native read address, read budget, deadline, output exclusivity or runtime/controller behavior added or changed."
+  ],
+  "focused_checks": {
+    "method_count": 6,
+    "result": "pass locally and in exact runtime image",
+    "new_behavior": "Absent and duplicate self keys succeed with informational indices while the unique target raw48 bytes remain exact.",
+    "retained_refusals": "Missing/duplicate target, invalid source/layout/address, manager/header/key/row races, ownership change, deadline and read-budget checks still pass.",
+    "host_receipt": "probe-host-preflight021.json",
+    "log": "probe-offline-checks021.log",
+    "prior_unchanged_host_path_checks": "probe-host-preflight020.json retains actual missing-process and exclusive-output refusal checks; these paths were not modified or repeated."
+  },
+  "source_hashes": {
+    "read_received_compact017.py": "11897ae06ec7021956c8f20f085bbab5c91ecd6055452420a53c94c550587008",
+    "test_read_received_compact017.py": "a116ec8f86f41edda114dd0d47db36152cccd8b77426aa791717d3448572055d",
+    "received-cache-probe-source-fixture018.json": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587",
+    "probe-host-preflight021.json": "b6f0235a05f54eae2a3b5dcd83d3dbdafd2a50820fd53226b17684fa05afeacb",
+    "probe-offline-checks021.log": "78230c52cd0a78020c1f71f0aeaee8157c54b18e49ca5f0775c924a3602218aa"
+  },
+  "remote_snapshot": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/probe021-frozen001",
+  "remote_snapshot_manifest_sha256": "1535c05e69c892040bc2310827d4bf54a5f73f8a4e62c020c57984aba0b3319a",
+  "historical_snapshot": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/probe017-frozen001",
+  "limits": [
+    "No received cache row has yet been observed in a game; exact source candidate remains distinct from an identified tooltip reader.",
+    "No remote Light visual acceptance, server build, client boot or live process/IPC access. Shared RPCN3/4 leases remain with environment/presentation until a new handoff."
+  ]
+}

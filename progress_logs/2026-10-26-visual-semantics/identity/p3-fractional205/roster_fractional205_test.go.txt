@@ -1,0 +1,78 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func fractional205Character() db.Character {
+	return db.Character{
+		ID: "titan-light8", AccountID: "local-account", RuntimeKeyHex: "200000000ef35ec8",
+		Class: "titan", Race: "exo", Gender: "masculine", Level: 20, Light: 1, Power: 1,
+		AppearanceJSON: `{"schema_8080181a_hex":"823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540","source":"titan-light8"}`,
+	}
+}
+
+func TestP3Fractional205WholePublication(t *testing.T) {
+	account := db.Account{ID: "local-account", ParentKeyHex: "4000000007bad13f", SelectedCharacterID: "titan-light8"}
+	character := fractional205Character()
+	payload, err := BuildCharacterRoster(account, []db.Character{character}, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseCharacterRoster(payload)
+	if err != nil || len(list.Parents) != 1 || len(list.Parents[0].Children) != 2 {
+		t.Fatalf("whole owned roster: %+v / %v", list, err)
+	}
+	if list.Parents[0].Key != 0x4000000007bad13f || list.Parents[0].Children[1].Key != 0x200000000ef35ec8 {
+		t.Fatal("owned parent/card identity differs")
+	}
+	output := os.Getenv("D1_PRIVATE_P3_FRACTIONAL205_OUTPUT")
+	if output == "" {
+		t.Fatal("explicit offline whole-body output directory required")
+	}
+	if err := os.MkdirAll(output, 0755); err != nil {
+		t.Fatal(err)
+	}
+	row := map[string]any{
+		"phase": privateP3FractionalPhase205, "payload_hex": hex.EncodeToString(payload),
+		"fixture": "Exact earned235/Equip20/1 identity and appearance; no item rows in this constructor-only witness.",
+	}
+	body, err := json.MarshalIndent(row, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(output, privateP3FractionalPhase205+".json")
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatal("fresh whole-body output required")
+	}
+	if err := os.WriteFile(path, append(body, '\n'), 0644); err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{"key", "level", "light", "power", "appearance"} {
+		t.Run(field, func(t *testing.T) {
+			changed := character
+			switch field {
+			case "key":
+				changed.RuntimeKeyHex = "200000000ef38648"
+			case "level":
+				changed.Level++
+			case "light":
+				changed.Light++
+			case "power":
+				changed.Power++
+			case "appearance":
+				changed.AppearanceJSON = "{}"
+			}
+			body, err := BuildCharacterRoster(account, []db.Character{changed}, 0)
+			if err == nil || body != nil {
+				t.Fatal("changed held profile produced a whole response")
+			}
+		})
+	}
+}

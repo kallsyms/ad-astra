@@ -1,0 +1,36 @@
+{
+  "attempt": "017",
+  "status": "orchestration_alias_error_then_expired_same_lifetime_resume",
+  "experimental_mask_requests": 0,
+  "capture_requests": 0,
+  "files": {
+    "decrypted_bap.jsonl": {
+      "bytes": 562823,
+      "sha256": "c0775f006bef5fb113a4db1fd6d5ba2275c9a26dd4d06873ffa815bfc7ec6992"
+    },
+    "RPCS3.log": {
+      "bytes": 20399185,
+      "sha256": "18fc01c30c145a857aa68ead448d1ff1f9ba9e52d56002d8df7f24c664334498"
+    },
+    "r1-batch-result.json": {
+      "bytes": 1339,
+      "sha256": "cfcaf33487429db7725738b361c2d3b453cfcd793b79175d794a650a77bcff4d"
+    },
+    "r2-batch-result.json": {
+      "bytes": 1255,
+      "sha256": "e3b0e977a23b855f7af2bb749560835c9e0be72fa06c8e323835efecc8618f83"
+    }
+  },
+  "r1_failure": "Imported authority decoder shadowed by integer authority flag; exact error TypeError before any request. Fixed only read-only import alias.",
+  "timing": {
+    "armed_unix": 1793099702.7195523,
+    "initial_failure_unix": 1793099743.4029229,
+    "natural_deploy_unix": 1793099761.774,
+    "original_deadline_unix": 1793099821.774,
+    "same_lifetime_resume_unix": 1793099819.681546,
+    "initial_join_requalified_unix": 1793099822.473661,
+    "resume_remaining_at_start_seconds": 2.092454
+  },
+  "no_restart_without_review": true,
+  "whole_final_flow_offline_check": "P07-offline-hostflow-check-002/receipt.json"
+}

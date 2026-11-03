@@ -54,11 +54,11 @@ func (a *activityInstance) publishMissionCinematicResult(ctx context.Context, s 
 	}
 	switch movie.definition.Result {
 	case missionCinematicResultBeforePlayback:
-		if movie.playing || movie.movie.Phase != CinematicIdle {
+		if movie.playing || movie.feedback.Lifecycle != cinematicIdle {
 			return fmt.Errorf("cinematic entry result requires its unstarted movie")
 		}
 	case missionCinematicResultAfterRetirement:
-		if !movie.playing || movie.movie.Phase != CinematicRetired || movie.delivered == nil {
+		if !movie.playing || movie.feedback.Lifecycle != cinematicRetired || movie.delivered == nil {
 			return fmt.Errorf("cinematic final result requires its delivered retirement")
 		}
 	default:

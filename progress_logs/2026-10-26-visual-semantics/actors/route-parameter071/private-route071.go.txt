@@ -1,0 +1,298 @@
+package bap
+
+// Private installed-route experiment. Only a disclosed command-free fixed
+// pilot setup followed by typed retirement and fresh allocations at indices0/1.
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"time"
+)
+
+const route071Domain = "exclusion_route071"
+
+var route071Actor = StorySensorKey{Key: 0x420903e4, Variant: 2, Index: 6}
+var route071Parent = StorySensorKey{Key: 0x420903e4, Variant: 1, Index: 5}
+var route071Exit = SensorReference{Registry: 0x420903e4, Family: 56, Index: 67}
+
+type route071Snapshot struct {
+	Player    PlayerSensorState `json:"player"`
+	Effective PlayerSensorState `json:"effective"`
+	Lifetime  json.RawMessage   `json:"lifetime"`
+	Mission   json.RawMessage   `json:"mission"`
+	Parent    json.RawMessage   `json:"parent"`
+	Actor     json.RawMessage   `json:"actor"`
+}
+
+type route071Scope struct {
+	Original         route071Snapshot
+	ParentAfterSetup json.RawMessage `json:"parent_after_setup,omitempty"`
+	ExpiresUnixMilli int64
+}
+
+func route071Quiet(activity *activityInstance) (json.RawMessage, error) {
+	if activity == nil || activity.game == nil || activity.kind != "exclusion-zone" || activity.retired {
+		return nil, fmt.Errorf("route071 requires the ordinary Exclusion Zone runtime")
+	}
+	state := activity.game.Snapshot().State
+	phase, scene := state["phase"], state["scene"]
+	if scene != "bunker" || phase != "vent" && phase != "control" ||
+		state["completed"] == true || state["interrupted"] == true || state["legacyPopulation"] == true {
+		return nil, fmt.Errorf("route071 requires the untouched pre-assault mission phase")
+	}
+	if value := state["transports"]; value != nil {
+		transports, ok := value.(map[string]any)
+		if !ok || transports["base"] != nil {
+			return nil, fmt.Errorf("route071 ordinary base transport is registered or malformed")
+		}
+	}
+	return json.Marshal(map[string]any{"scene": scene, "phase": phase,
+		"sceneEpoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
+		"completed": state["completed"], "interrupted": state["interrupted"],
+		"legacyPopulation": state["legacyPopulation"], "base": nil})
+}
+
+func route071Current(activity *activityInstance, core *selectedAccountCore) (route071Snapshot, error) {
+	var snapshot route071Snapshot
+	playerKey := StorySensorKey{Key: 0x4786c0e0, Variant: 12, Index: 5}
+	if core.Catalog != "exclusion-zone" || core.Role != SelectedAccountPrimaryStream ||
+		core.Selection != marsExclusionZoneActivity || core.primaryPlayerSensorKey() != playerKey {
+		return snapshot, fmt.Errorf("route071 primary/source selection changed")
+	}
+	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	if !ok || player.CharacterKey == 0 || player.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, fmt.Errorf("route071 owned full player identity changed")
+	}
+	snapshot.Player, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
+	if snapshot.Effective.CharacterKey != player.CharacterKey {
+		return snapshot, fmt.Errorf("route071 effective player identity changed")
+	}
+	var err error
+	snapshot.Mission, err = route071Quiet(activity)
+	if err != nil {
+		return snapshot, err
+	}
+	for _, item := range []struct {
+		key    StorySensorKey
+		target *json.RawMessage
+	}{{StorySensorKey{Key: 0x4786c0e0, Variant: 16, Index: 3}, &snapshot.Lifetime},
+		{route071Parent, &snapshot.Parent}, {route071Actor, &snapshot.Actor}} {
+		*item.target, err = json.Marshal(core.MissionAuthority[item.key])
+		if err != nil {
+			return snapshot, err
+		}
+	}
+	return snapshot, nil
+}
+
+func route071Setup(core *selectedAccountCore) ([]storySensorCommand, error) {
+	if actor, ok := core.MissionAuthority[route071Actor].(ActorSensorState); ok &&
+		(actor.Enabled || actor.Commands != nil || actor.Passengers != nil || actor.Route != nil) {
+		return nil, fmt.Errorf("route071 setup refuses an existing active/configured pilot")
+	}
+	commands, err := exclusionZoneTransportCommands("base", "start", nil)
+	if err != nil {
+		return nil, err
+	}
+	if len(commands) != 2 {
+		return nil, fmt.Errorf("route071 typed setup producer changed")
+	}
+	actor := commands[1].State.(ActorSensorState)
+	// No executable follow-path/performance sequence or passenger cohort is
+	// installed. The two authored source-qualified direct transforms are the
+	// actuator. A visible model is an independently required native condition.
+	actor.Commands, actor.Passengers = nil, nil
+	actor.Route = &ActorRouteState{Reference: route071Exit, ParameterIndex: 0}
+	commands[1].State = actor
+	return commands, nil
+}
+
+func route071Commands(request visualSemanticsProbeRequest, core *selectedAccountCore) ([]storySensorCommand, error) {
+	if len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return nil, fmt.Errorf("route071 refuses arbitrary setup/parameters")
+	}
+	if request.Action == "setup" && request.Field == "" && len(request.Value) == 0 {
+		return route071Setup(core)
+	}
+	actor, ok := core.MissionAuthority[route071Actor].(ActorSensorState)
+	if !ok || actor.Generation == nil || *actor.Generation == 0 || *actor.Generation >= 0x7ffffffe ||
+		actor.Commands != nil || actor.Passengers != nil || actor.Route == nil ||
+		actor.Route.Reference != route071Exit || actor.Route.ParameterIndex < 0 || actor.Route.ParameterIndex > 1 ||
+		actor.Route.Unknown00 != 0 || actor.Route.Unknown04 != 0 || actor.Route.Unknown05 != 0 ||
+		len(actor.Route.Unknown08) != 0 || len(actor.Route.Arguments) != 0 {
+		return nil, fmt.Errorf("route071 exact command-free actuator configuration changed")
+	}
+	if request.Action == "restore" && request.Field == "" && len(request.Value) == 0 {
+		if !actor.Enabled {
+			return nil, fmt.Errorf("route071 retirement requires the current enabled allocation")
+		}
+		commands, err := exclusionZoneTransportCommands("base", "stop", nil)
+		if err != nil {
+			return nil, err
+		}
+		if len(commands) != 2 {
+			return nil, fmt.Errorf("ordinary transport stop producer changed")
+		}
+		// Retire only the fixed pilot. Its prepared parent/quota/generation stay held
+		// across both comparison lifetimes; normal typed Restart changes actor generation.
+		return commands[1:], nil
+	}
+	if request.Action != "publish" || request.Field != "/Route/ParameterIndex" || actor.Enabled ||
+		!bytes.Equal(request.Value, []byte("0")) && !bytes.Equal(request.Value, []byte("1")) {
+		return nil, fmt.Errorf("route071 permits only index0/1 fresh allocation from a disabled actor")
+	}
+	route := *actor.Route
+	route.ParameterIndex = int64(request.Value[0] - '0')
+	actor.Enabled, actor.Route, actor.Generation = true, &route, nil
+	return []storySensorCommand{{Role: 1, Registry: route071Actor.Key, Name: "sq_dropship_base__pilot", Family: 2,
+		State: actor, Restart: true}}, nil
+}
+
+type route071Guard struct {
+	Baseline      visualProbeBaseline
+	Before, After route071Snapshot
+	Deadline      int64
+	BeforeChecked bool
+}
+
+func (guard *route071Guard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline, DeadlineUnixMilli: guard.Deadline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	current, err := route071Current(guard.Baseline.Activity, core)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("route071 full actuator/player/quiet mission scope changed")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// The existing dispatcher owns activity.mu and Session.mu; each return unlocks Session.mu.
+func (fixture *visualProbeFixture) applyRoute071Locked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	if request.Scope != "activity" || request.Domain != route071Domain || request.Catalog != "exclusion-zone" ||
+		request.Registry != route071Actor.Key || request.Family != 2 || request.SensorName != "sq_dropship_base__pilot" ||
+		request.ExpectedSessionID != session.id || wire.current == nil || wire.current.Index != 144 ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.DeadlineUnixMilli > time.Now().Add(3*time.Second).UnixMilli() {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("route071 exact source/Current144/three-second request required")
+	}
+	before, err := route071Current(activity, core)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || request.Field != "" || len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("route071 unused exact capture required")
+		}
+		if _, err := route071Setup(core); err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		scope := route071Scope{Original: before, ExpiresUnixMilli: time.Now().Add(180 * time.Second).UnixMilli()}
+		blob, err := json.Marshal(scope)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: route071Actor, Domain: route071Domain, State: blob}
+		metadata["baseline"], metadata["expires_unix_milli"] = before, scope.ExpiresUnixMilli
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	var scope route071Scope
+	if !exists || baseline.Activity != activity || baseline.Key != route071Actor || baseline.Domain != route071Domain ||
+		visualProbeDecode(baseline.State, &scope) != nil || scope.ExpiresUnixMilli <= time.Now().UnixMilli() ||
+		request.DeadlineUnixMilli > scope.ExpiresUnixMilli ||
+		(visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: request.DeadlineUnixMilli}).validateStoryPublication(session, core) != nil ||
+		!reflect.DeepEqual(before.Player, scope.Original.Player) || !reflect.DeepEqual(before.Effective, scope.Original.Effective) ||
+		!bytes.Equal(before.Lifetime, scope.Original.Lifetime) || !bytes.Equal(before.Mission, scope.Original.Mission) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("route071 captured admission/player/quiet phase or finite scope changed")
+	}
+	if request.Action == "setup" {
+		if len(scope.ParentAfterSetup) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("route071 setup was already committed")
+		}
+	} else if len(scope.ParentAfterSetup) == 0 || !bytes.Equal(before.Parent, scope.ParentAfterSetup) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("route071 prepared parent/quota/generation changed")
+	}
+	commands, err := route071Commands(request, core)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	prepared := core.prepareMissionCommands()
+	for _, command := range commands {
+		key, keyErr := command.sensorKey(core.Catalog)
+		if keyErr != nil {
+			session.mu.Unlock()
+			return nil, keyErr
+		}
+		prepared.core.MissionClock++
+		if _, err := prepared.apply(key, command.State, command.Restart, prepared.core.MissionClock); err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+	}
+	after, err := route071Current(activity, &prepared.core)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action != "setup" && !bytes.Equal(after.Parent, scope.ParentAfterSetup) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("route071 prepared command mutated held parent")
+	}
+	commands[0].PublicationGuard = &route071Guard{Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli}
+	session.mu.Unlock()
+	metadata["before"], metadata["requested"], metadata["captured_original"] = before, after, scope.Original
+	metadata["expires_unix_milli"] = scope.ExpiresUnixMilli
+	metadata["qualification_only"] = request.Action == "setup"
+	metadata["cleanup_limit"] = "F2-only typed retirement publishes a new disabled generation; parent stays held; native exit completes isolation"
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "request": request, "result": metadata})
+	ctx, cancel := visualProbeRequestContext(request)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, commands); err != nil {
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	committed, err := route071Current(activity, core)
+	if err != nil {
+		return metadata, err
+	}
+	if request.Action == "setup" {
+		scope.ParentAfterSetup = committed.Parent
+		blob, err := json.Marshal(scope)
+		if err != nil {
+			return metadata, err
+		}
+		baseline.State = blob
+		fixture.Baselines[request.BaselineID] = baseline
+	}
+	metadata["parent_after_setup"] = scope.ParentAfterSetup
+	metadata["committed"] = committed
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[route071Actor].record(false); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+	}
+	return metadata, nil
+}

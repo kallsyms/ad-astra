@@ -1,0 +1,23 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-overlay",
+    "/mnt/nas/srv/tmp/d1-reconstruction-convergence-20261023/mission_taken/gardens-spire/pilot-overlay.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestGardensSpireConvergencePilotInspection$",
+    "-count=1",
+    "-v",
+    "-timeout=120s"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 38.105,
+  "seed_files_checked_before_after": 3847,
+  "physical_seed_unchanged": true,
+  "virtual_probe_absent_on_seed": true,
+  "probe_sha256": "9ff4dd64d20efc4f5d6fb93a10376a7c72bcc1ac19dee067f2b3801c16e92e57",
+  "overlay_sha256": "145e8fb13f41cd4e9b4b30fb083dc49c0de5d58c5fe952ad80aa5568136a75a0",
+  "log_sha256": "93b63797eb1dd2c72dd793a24c28dcb4e8aedb7b3917646febb4f195ea5e0ad9",
+  "kind": "Diagnostic production decoder inspector only, not a serving/gameplay test"
+}

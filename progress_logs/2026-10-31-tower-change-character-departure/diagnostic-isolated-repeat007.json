@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/tmp/d1-pony-regression007/bap-tests-diagnostic007",
+    "-test.parallel=1",
+    "-test.count=200",
+    "-test.timeout=90s",
+    "-test.v",
+    "-test.run=^TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent$"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 16.120407581329346,
+  "passed_top": 200,
+  "failures": [],
+  "tail": [
+    "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (0.07s)",
+    "=== RUN   TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent",
+    "    selected_account_departure_cleared_test.go:114: diagnostic before old tail: fresh_queue=0",
+    "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (0.07s)",
+    "PASS"
+  ]
+}

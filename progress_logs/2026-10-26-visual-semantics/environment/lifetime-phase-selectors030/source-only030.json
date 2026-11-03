@@ -1,0 +1,62 @@
+{
+  "id": "ENV-lifetime-phase-selectors030-source-only",
+  "source_ids": [
+    "sym_e4e375dda2f7963e625dbf65",
+    "sym_5a750d33d5acfdb07d265819"
+  ],
+  "scope": "Finite source follow-up only; no runtime, field mutation, positive visual result or owner promotion.",
+  "elf": {
+    "original_qualified_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "finding": "00c07fbc obtains common family16 slot0 through00155cb4, resolves its handle/offset using01896d50, initializes output EmptyDefinitionHash and reads native authority+110 into output when present.002e3544 forwards that exact word. Its sole direct caller003724f4 supplies snapshot+b1b8, storing a metadata identifier rather than proving a renderer or phase-switch consumer.",
+  "direct_branch_refs": {
+    "00c07fbc": [
+      "002e355c"
+    ],
+    "002e3544": [
+      "003724f4"
+    ]
+  },
+  "spans": [
+    {
+      "role": "common_F16_PhaseHash_getter",
+      "start": "00c07fbc",
+      "end_exclusive": "00c08078",
+      "bytes": 188,
+      "sha256": "32ef7518d70b4c39cf8d79ec3f159550ac017fa6fafb9c8ea309d74c8ef3250d",
+      "raw_hex": "7c0802a648190a65f821ff71f80100a03c80811c607f000060869dc53860001030a100703880000090df00004b54dccd2c0300004182008080a10070808100742c05ffff418200703cc001897ca36e7054a504fe546774be80c66d5060e703ff7ce318385463303280c600007c6618147863002080c300307ca531d680c30010806300347ca6281478a6002080c600087cc318387c6328107c832014306401082c030000418200107883002080630110907f00003821009048190a14",
+      "boot_bytes_equal": true
+    },
+    {
+      "role": "hash_forwarding_adapter",
+      "start": "002e3544",
+      "end_exclusive": "002e3570",
+      "bytes": 44,
+      "sha256": "15085ddced4e34c4a2a038440ef3fd2187723ffb023986e7852377c110117c1e",
+      "raw_hex": "7c0802a648ab54ddf821ff81f8010090607f00003061007048924a6180610070907f00003821008048ab551c",
+      "boot_bytes_equal": true
+    },
+    {
+      "role": "metadata_snapshot_callsite",
+      "start": "003724e4",
+      "end_exclusive": "003724f8",
+      "bytes": 20,
+      "sha256": "461456ee46c38543d8b0cf690f44fc4a39dce5ff56f7e8d05aba032cee0bee5d",
+      "raw_hex": "3c6000006063b1b87c7b1814786300204bf71051",
+      "boot_bytes_equal": true
+    }
+  ],
+  "checked_bounds": [
+    "Known Phase getter neighborhood00c07e2c..00c082d0",
+    "Remaining lifetime helper neighborhood00c082d0..00c08780; no+10c load in this finite span"
+  ],
+  "limits": [
+    "PhaseHash is source-qualified as common-lifetime hash retrieval and snapshot metadata; no visible effect or direct authored phase selection has been established.",
+    "No qualified PhaseIndex consumer was found in these finite helper spans; this is not a global absence claim.",
+    "Event2938 ActivityPhaseIncident.PhaseHash remains a separate declaration/route. Getter forwarding is not evidence of its scene effect.",
+    "Matching retained F16 values to visible scene context alone cannot isolate these identifiers. No arbitrary hash/index pair trial is proposed."
+  ],
+  "next": "Use retained full F16 tuples only if an actual consumer of these phase identifiers is established; otherwise prioritize a field with a qualified visible endpoint."
+}

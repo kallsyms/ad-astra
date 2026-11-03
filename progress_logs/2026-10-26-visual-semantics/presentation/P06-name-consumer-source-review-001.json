@@ -1,0 +1,39 @@
+{
+  "review_id": "P06-Name-bounded-native-consumer-001",
+  "status": "partial_source_path; no_new_visual_claim",
+  "semantic_id": "ParticipationMember.DisplayName",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_provenance": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "tool_environment": "P06-team-consumer-source-review-001.json (isolated pinned Capstone5.0.3)",
+  "artifacts": [
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-name-consumer-capstone-001.txt",
+      "sha256": "ea8e327f939c99c6107dd0f51c9e682f8e062b75320d61b4ef3edfdaca4f5a08",
+      "range": [
+        "007a6644",
+        "007a6900"
+      ]
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-name-consumer-capstone-002.txt",
+      "sha256": "16f60138e681f3bf6669ba088cdb9200cb4650f69f66e5cbb408ac28a962f1a6",
+      "range": [
+        "007a68f8",
+        "007a6c60"
+      ]
+    }
+  ],
+  "facts": [
+    "007a67c0..68f4 scans a0x3c0-byte member array in0x30 strides, checking each nonzero account key and limiting its output to6 entries.",
+    "007a6850..68ac reads account+0, emblem+8 and the17-unit string at member+0xa; the string is copied into an output entry using count0x11.",
+    "No comparison to the local account is apparent inside that copy loop. Its surrounding model selection, helper calls and actual UI invocation remain unresolved.",
+    "The ordinary selectedSessionResourceMessages path calls ownedResourceMessages, which assigns nextResourceSeqForParent; the private fixture did not deliberately use a stale zero parent sequence."
+  ],
+  "limits": [
+    "A source copy into a menu model is not proof that the held self FIRETEAM row uses that model/string.",
+    "Self RPCN override, latching and an alternate binding remain hypotheses; none is established by this bounded check.",
+    "No new self-name contrast or global no-effect classification follows.",
+    "No Ghidra project/query/lease was used for these raw byte reads."
+  ],
+  "next": "Leave consumer-context gap explicit; prioritize the authorized independent Results/stat fixture."
+}

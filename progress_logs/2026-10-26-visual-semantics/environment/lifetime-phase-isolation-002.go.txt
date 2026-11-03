@@ -1,0 +1,81 @@
+package bap
+
+import (
+	"bytes"
+	"fmt"
+)
+
+// Private field experiment only. The normal Results path couples F16 to an
+// owned terminal F17. This case instead holds the already published native F17
+// unchanged; its absence from MissionAuthority is not native timer absence.
+type environmentPhaseOnlyGuard struct{ visualProbePublicationGuard }
+
+func (guard environmentPhaseOnlyGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.visualProbePublicationGuard.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if _, exists := core.MissionAuthority[core.activityTimerSensorKey()]; exists {
+		return fmt.Errorf("phase-only case acquired an owned countdown")
+	}
+	return nil
+}
+
+func environmentPhaseOnlyFixture(phase ActivityLifetimePhase) ActivityLifetimeState {
+	state := initialActivityLifetimeState(phase)
+	state.Unknown01 = 0
+	state.Unknown02 = false
+	state.PhaseIndex = 3
+	state.MapBubble = 7
+	state.Parameters = []ActivityLifetimeParameter{{
+		Key: 0x6620573f, Value: &SensorParameter{Boolean: true},
+	}}
+	return state
+}
+
+// This allowlist applies only after the ordinary typed normalizer. An exact
+// owned admission guard remains attached through the real shared writer.
+func environmentPhaseOnlyPublication(id string, command storySensorCommand, state missionSensorState) (storyPublicationGuard, error) {
+	var phase ActivityLifetimePhase
+	switch id {
+	case "visual-probe/ENV-LIFETIME-PHASE-002-A-control3", "visual-probe/ENV-LIFETIME-PHASE-002-A2-playing3":
+		phase = ActivityLifetimePlaying
+	case "visual-probe/ENV-LIFETIME-PHASE-002-B-results7":
+		phase = ActivityLifetimeResults
+	default:
+		return nil, nil
+	}
+	guard, ok := command.PublicationGuard.(visualProbePublicationGuard)
+	if !ok {
+		return nil, fmt.Errorf("phase-only case lacks its captured probe guard")
+	}
+	baseline := guard.Baseline
+	if command.Role != 1 || command.Registry != storyCommonRegistry || command.Family != 16 ||
+		command.Name != "lifetime" || command.Restart || command.RetainWorld || command.ResumeAllocation ||
+		baseline.Domain != "lifetime" || baseline.Core == nil || baseline.Core.Catalog != "restoration" ||
+		baseline.Core.Role != SelectedAccountPrimaryStream || baseline.Current.Index != 56 ||
+		baseline.Current.Ordinal != 56 || baseline.Epoch != 0 ||
+		baseline.Core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
+		baseline.Key != (StorySensorKey{storyCommonRegistry, 16, 3}) {
+		return nil, fmt.Errorf("phase-only case does not own the exact Restoration lifetime")
+	}
+	var captured ActivityLifetimeState
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return nil, err
+	}
+	want := environmentPhaseOnlyFixture(ActivityLifetimePlaying)
+	if !environmentPhaseOnlySameRecord(captured, want) {
+		return nil, fmt.Errorf("phase-only case baseline differs from the fixed playable fixture")
+	}
+	want.Phase = phase
+	actual, ok := state.(ActivityLifetimeState)
+	if !ok || !environmentPhaseOnlySameRecord(actual, want) {
+		return nil, fmt.Errorf("phase-only case changed a held lifetime field")
+	}
+	return environmentPhaseOnlyGuard{guard}, nil
+}
+
+func environmentPhaseOnlySameRecord(a, b ActivityLifetimeState) bool {
+	x, xerr := a.record(false)
+	y, yerr := b.record(false)
+	return xerr == nil && yerr == nil && x.Bits == y.Bits && bytes.Equal(x.Data, y.Data)
+}

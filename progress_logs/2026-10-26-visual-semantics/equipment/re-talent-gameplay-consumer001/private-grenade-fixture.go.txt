@@ -1,0 +1,314 @@
+package bap
+
+// This fixture belongs only to an isolated disposable source copy.
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const (
+	visualGrenadeDomain     = "equipment_selected_grenade"
+	visualGrenadeItemField  = "/Talents/Abilities/0/0"
+	visualGrenadeWorldField = "/World/Build/AbilityPatterns/0"
+	visualGrenadeItemKey    = uint64(0x60000019d42416a9)
+)
+
+type visualGrenadeParameters struct {
+	ExpectedItemSHA        string `json:"expected_item_sha256"`
+	ExpectedTalentSHA      string `json:"expected_talent_sha256"`
+	ExpectedSourceWorldSHA string `json:"expected_source_world_body_sha256"`
+}
+
+type visualGrenadeValue struct {
+	ExpectedSelector *int   `json:"expected_last_published_selector"`
+	NextSelector     *int   `json:"next_selector"`
+	ExpectedBodySHA  string `json:"expected_last_published_body_sha256"`
+}
+
+type visualGrenadeBaseline struct {
+	Session       *Session
+	ItemSHA       string
+	TalentSHA     string
+	WorldSHA      string
+	Item          RuntimeItemState
+	ItemSelector  int
+	WorldSelector int
+	ItemBody      []byte
+	WorldBody     []byte
+	Blocked       bool
+}
+
+var (
+	visualGrenadeMu        sync.Mutex
+	visualGrenadeBaselines = map[string]visualGrenadeBaseline{}
+)
+
+func init() {
+	visualSemanticsMainHandlers[visualGrenadeDomain] = visualGrenadePublish
+}
+
+func visualGrenadeBodySHA(body []byte) string {
+	digest := sha256.Sum256(body)
+	return hex.EncodeToString(digest[:])
+}
+
+func visualGrenadeObjectSHA(value any) string {
+	body, err := json.Marshal(value)
+	if err != nil {
+		return ""
+	}
+	return visualGrenadeBodySHA(body)
+}
+
+func visualGrenadeDigest(value string) bool {
+	raw, err := hex.DecodeString(value)
+	return err == nil && len(raw) == sha256.Size
+}
+
+func visualGrenadeInputs(request visualSemanticsProbeRequest) (visualGrenadeParameters, visualGrenadeValue, error) {
+	var parameters visualGrenadeParameters
+	var value visualGrenadeValue
+	if request.Domain != visualGrenadeDomain || request.Scope != "main" || request.Action != "publish" ||
+		(request.Field != visualGrenadeItemField && request.Field != visualGrenadeWorldField) ||
+		request.BaselineID == "" || len(request.BaselineID) > 128 ||
+		request.Catalog != "" || request.Registry != 0 || request.Family != 0 ||
+		request.SensorName != "" || len(request.SetupState) != 0 {
+		return parameters, value, fmt.Errorf("exact main grenade domain, field and baseline required")
+	}
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		return parameters, value, err
+	}
+	if err := visualProbeDecode(request.Value, &value); err != nil {
+		return parameters, value, err
+	}
+	if !visualGrenadeDigest(parameters.ExpectedItemSHA) ||
+		!visualGrenadeDigest(parameters.ExpectedTalentSHA) ||
+		!visualGrenadeDigest(parameters.ExpectedSourceWorldSHA) ||
+		!visualGrenadeDigest(value.ExpectedBodySHA) ||
+		value.ExpectedSelector == nil || value.NextSelector == nil {
+		return parameters, value, fmt.Errorf("exact source and last-published hashes and selectors required")
+	}
+	valid := func(selector int) bool {
+		if request.Field == visualGrenadeItemField {
+			return selector == 15 || selector == 16
+		}
+		return selector == 32 || selector == 23
+	}
+	if !valid(*value.ExpectedSelector) || !valid(*value.NextSelector) {
+		return parameters, value, fmt.Errorf("only reviewed Flashbang and Pulse selectors are allowed")
+	}
+	return parameters, value, nil
+}
+
+func visualGrenadeExpectedTalents() investment.TalentState {
+	state := investment.TalentState{
+		Grid: 132, Progression: 109, XP: [3]int32{31000, 0, 0},
+		Abilities: [5][3]int8{{15, 0, 0}, {-1, -1, -1}, {9, 0, 0}, {0, 0, 0}, {12, 0, 0}},
+	}
+	for _, node := range []int{0, 9, 12, 15, 16, 24} {
+		state.Nodes[node] = 1
+	}
+	return state
+}
+
+func visualGrenadeItemBody(source RuntimeItemState, node int) ([]byte, error) {
+	if source.Key != visualGrenadeItemKey || source.RawKind != 0x82c6 ||
+		source.Talents != visualGrenadeExpectedTalents() || (node != 15 && node != 16) {
+		return nil, fmt.Errorf("exact prepared owned Striker talents and reviewed node required")
+	}
+	next := source
+	next.Talents.Abilities[0][0] = int8(node)
+	body := BuildRuntimeItemState(next)
+	decoded, err := DecodeRuntimeItemState(body)
+	if err != nil || decoded != next {
+		return nil, fmt.Errorf("complete item did not round-trip after the sole selected-node change")
+	}
+	return body, nil
+}
+
+func visualGrenadeWorldBody(source CharacterInvestmentState, talents []db.ItemTalentState, pattern int) ([]byte, error) {
+	if pattern != 32 && pattern != 23 {
+		return nil, fmt.Errorf("only installed grenade patterns 32 and 23 are allowed")
+	}
+	copyTalents := append([]db.ItemTalentState(nil), talents...)
+	matches := 0
+	for index := range copyTalents {
+		if copyTalents[index].RuntimeKeyHex != "60000019d42416a9" {
+			continue
+		}
+		matches++
+		if copyTalents[index].State != visualGrenadeExpectedTalents() {
+			return nil, fmt.Errorf("complete prepared source talents changed")
+		}
+		if pattern == 23 {
+			copyTalents[index].State.Abilities[0][0] = 16
+		}
+	}
+	if matches != 1 {
+		return nil, fmt.Errorf("exactly one owned Striker talent source required")
+	}
+	// This copy is used only by the ordinary typed World builder. It is never
+	// stored or published as an item, and all acquired nodes/XP/perks stay fixed.
+	return (WorldCharacterState{Investment: source, Talents: copyTalents}).Marshal()
+}
+
+func visualGrenadePublish(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	visualGrenadeMu.Lock()
+	defer visualGrenadeMu.Unlock()
+	parameters, value, err := visualGrenadeInputs(request)
+	if err != nil {
+		return nil, err
+	}
+	if session == nil || session.role != "main" || session.server == nil ||
+		session.server.Store == nil || request.ExpectedSessionID != session.id {
+		return nil, fmt.Errorf("exact current owned main session required")
+	}
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if account.ID != "local-account" || character.ID != "titan-light8" ||
+		character.RuntimeKeyHex != "200000000ef35ec8" || character.Class != "titan" ||
+		character.Level != 20 || character.Light != 1 {
+		return nil, fmt.Errorf("exact prepared Titan identity and level/Light context required")
+	}
+	store, err := session.server.Store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return nil, err
+	}
+	source, err := loadCharacterInvestmentState(ctx, store, character.ID)
+	if err != nil {
+		return nil, err
+	}
+	var item db.Item
+	subclasses := 0
+	for _, candidate := range source.Items {
+		if candidate.Container == "equipped" && (candidate.Bucket == "subclass" || candidate.Bucket == "class_ability") {
+			subclasses++
+			item = candidate
+		}
+	}
+	definition, known := investment.APIItemByRawKind(uint16(item.RawBAPKind))
+	if subclasses != 1 || !known || item.RawBAPKind != 0x82c6 || item.PublicHash != 2455559914 ||
+		item.RuntimeKeyHex != "60000019d42416a9" || item.OwnerAccountID != account.ID ||
+		item.CharacterID != character.ID || definition.TalentGridHash != 4027063972 || definition.ClassType != 0 {
+		return nil, fmt.Errorf("exact sole equipped owned Striker and installed grid required")
+	}
+	states, err := loadRuntimeItemStates(ctx, store, character.ID, []db.Item{item})
+	if err != nil {
+		return nil, err
+	}
+	itemState, found := states[visualGrenadeItemKey]
+	if !found || itemState.Talents != visualGrenadeExpectedTalents() {
+		return nil, fmt.Errorf("complete prepared talent baseline is not held")
+	}
+	talents, err := store.ItemTalentsForCharacter(ctx, character.ID)
+	if err != nil {
+		return nil, err
+	}
+	sourceWorld, err := visualGrenadeWorldBody(source, talents, 32)
+	if err != nil {
+		return nil, err
+	}
+	itemSHA := visualGrenadeObjectSHA(item)
+	talentSHA := visualGrenadeObjectSHA(itemState.Talents)
+	worldSHA := visualGrenadeBodySHA(sourceWorld)
+	if itemSHA != parameters.ExpectedItemSHA || talentSHA != parameters.ExpectedTalentSHA ||
+		worldSHA != parameters.ExpectedSourceWorldSHA {
+		return nil, fmt.Errorf("item, complete talents or ordinary full World source differs from explicit baseline")
+	}
+	baseline, established := visualGrenadeBaselines[request.BaselineID]
+	if !established {
+		if request.Field != visualGrenadeItemField || *value.ExpectedSelector != 15 || *value.NextSelector != 15 {
+			return nil, fmt.Errorf("first request must publish the exact item A baseline")
+		}
+		baseline = visualGrenadeBaseline{
+			Session: session, ItemSHA: itemSHA, TalentSHA: talentSHA, WorldSHA: worldSHA,
+			Item: itemState, ItemSelector: 15, WorldSelector: 32,
+			ItemBody: BuildRuntimeItemState(itemState), WorldBody: sourceWorld,
+		}
+	}
+	if baseline.Blocked || baseline.Session != session || baseline.ItemSHA != itemSHA ||
+		baseline.TalentSHA != talentSHA || baseline.WorldSHA != worldSHA || baseline.Item != itemState {
+		return nil, fmt.Errorf("source/session changed or a previous write is uncertain")
+	}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, store, character.ID)
+	if err != nil {
+		return nil, err
+	}
+	parentType := ResourceParentInvestment
+	child := ResourceChild{Token: runtimeItemChildToken, Key: visualGrenadeItemKey}
+	currentSelector, currentBody := baseline.ItemSelector, baseline.ItemBody
+	if request.Field == visualGrenadeItemField {
+		if baseline.WorldSelector != 32 {
+			return nil, fmt.Errorf("restore World A before an item-only control")
+		}
+		child.Body, err = visualGrenadeItemBody(itemState, *value.NextSelector)
+	} else {
+		if baseline.ItemSelector != 15 || !bytes.Equal(baseline.ItemBody, BuildRuntimeItemState(itemState)) {
+			return nil, fmt.Errorf("restore the exact item A before a separately labelled World fallback")
+		}
+		parentType = ResourceParentWorld
+		currentSelector, currentBody = baseline.WorldSelector, baseline.WorldBody
+		child.Token, child.Key = BAP7BTokenCharacterState, characterKey
+		child.Body, err = visualGrenadeWorldBody(source, talents, *value.NextSelector)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if currentSelector != *value.ExpectedSelector || visualGrenadeBodySHA(currentBody) != value.ExpectedBodySHA {
+		return nil, fmt.Errorf("last successful whole-body publication differs from expected control")
+	}
+	list := ResourceList{Parents: []ResourceParent{{Type: parentType, Key: parentKey, Children: []ResourceChild{child}}}}
+	result := map[string]any{
+		"item_or_talent_database_commit": false,
+		"whole_resource_write_completed": false,
+		"field":                          request.Field,
+		"before_selector":                currentSelector,
+		"after_selector":                 *value.NextSelector,
+		"before_body_sha256":             value.ExpectedBodySHA,
+		"after_body_sha256":              visualGrenadeBodySHA(child.Body),
+		"source_world_body_sha256":       worldSHA,
+		"source_item_sha256":             itemSHA,
+		"source_talent_sha256":           talentSHA,
+		"runtime_key_hex":                item.RuntimeKeyHex,
+		"character_key_hex":              character.RuntimeKeyHex,
+		"parent_type":                    parentType,
+		"limit":                          "Publication is not native application or a grenade effect. Item and World are separately labelled treatments. Only normal resource-control sequence records may be persisted; no item/talent, charge, enemy or gameplay state write occurs here.",
+	}
+	messages, err := session.ownedResourceMessages(ctx, list)
+	if err != nil {
+		return result, err
+	}
+	if len(messages) != 1 {
+		return result, fmt.Errorf("expected exactly one owned resource publication")
+	}
+	encoded, err := ParseResourceListPayload(messages[0].payload)
+	if err != nil || len(encoded.Parents) != 1 || len(encoded.Parents[0].Children) != 1 ||
+		!bytes.Equal(encoded.Parents[0].Children[0].Body, child.Body) {
+		return result, fmt.Errorf("allocated ordinary writer did not retain the exact single typed child")
+	}
+	result["application_context"] = messages[0].context
+	result["resource_sequence"] = encoded.Parents[0].Sequence
+	if err := session.enqueueBatchAndWait(ctx, messages); err != nil {
+		baseline.Blocked = true
+		visualGrenadeBaselines[request.BaselineID] = baseline
+		return result, fmt.Errorf("publication failed or uncertain; no automatic retry: %w", err)
+	}
+	if request.Field == visualGrenadeItemField {
+		baseline.ItemSelector, baseline.ItemBody = *value.NextSelector, child.Body
+	} else {
+		baseline.WorldSelector, baseline.WorldBody = *value.NextSelector, child.Body
+	}
+	visualGrenadeBaselines[request.BaselineID] = baseline
+	result["whole_resource_write_completed"] = true
+	return result, nil
+}

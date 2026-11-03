@@ -1,0 +1,88 @@
+"""Read-only original F35 and terminal/pickup review; no runtime controls."""
+import argparse,hashlib,json,sys,struct
+from pathlib import Path
+p=argparse.ArgumentParser()
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--tools',type=Path,required=True)
+p.add_argument('--elf',type=Path,required=True)
+p.add_argument('--out',type=Path,required=True)
+args=p.parse_args()
+sys.path.insert(0,str(args.tools))
+from analyze_story_sensors import sensor_records
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+assert hashlib.sha256(args.elf.read_bytes()).hexdigest()=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+native=NativeSchemaReader(ElfImageClient(args.elf,0x10000))
+trace=args.root/'evidence/server/traces/decrypted_bap.jsonl'
+before=trace.stat()
+raw=trace.read_bytes()
+prefix=raw[:raw.rfind(b'\n')+1]
+after=trace.stat()
+f35=[];kills=[];pickups=[];stream_count=0;incident_count=0;maxframe=0
+def incident(data):
+ b=Bits(data);count=b.u(5);assert count<=25
+ events=[b.u(12) for _ in range(count)];arguments=[]
+ if b.u(1):
+  count=b.u(5);assert count<=25
+  arguments=[b.u(32) for _ in range(count)]
+ size=b.u(9);assert size<=500
+ payload=bytes(b.u(8) for _ in range(size));pad=len(data)*8-b.pos
+ assert 0<=pad<=7 and b.u(pad)==0
+ return events,arguments,payload,pad
+def collectible(data):
+ assert len(data)==74
+ b=Bits(data)
+ row=dict(serial=b.u(32),subject_kind=b.u(3)-1,subject_key=f'{b.u(64):016x}',unknown_reference=b.u(25))
+ row['unknown_flags']=[b.u(1) for _ in range(3)]
+ row['unknown0b']=b.u(2)-1
+ row['name_hashes']=[f'{b.u(32):08x}' for _ in range(3)]
+ row['character_key']=f'{b.u(64):016x}';row['team']=b.u(6)-3
+ row['unknown28']=f'{b.u(64):016x}';row['unknown30']=b.u(3)-1;row['unknown31']=b.u(2)-1
+ row['unknown38']=f'{b.u(64):016x}';row['target']=f'{b.u(32):08x}'
+ row['position']=[struct.unpack('>f',b.u(32).to_bytes(4,'big'))[0] for _ in range(3)]
+ row['map']=b.u(32)-0x80000000
+ assert b.pos==588
+ row['consumed_bits']=b.pos;row['padding']=b.u(4);assert row['padding']==0
+ return row
+for line in prefix.splitlines():
+ frame=json.loads(line)
+ if frame.get('kind')!='bap_frame':continue
+ maxframe=max(maxframe,frame['frame_order'])
+ data=bytes.fromhex(frame.get('payload_hex',''))
+ if len(data)<17 or frame.get('id') not in [8,9]:continue
+ kind=int.from_bytes(data[9:13],'big');client=frame['id']==8
+ assert len(data)==17+int.from_bytes(data[13:17],'big')+(4 if client else 0)
+ meta=dict(frame=frame['frame_order'],time=frame['frame_ts'],connection=frame.get('conn_index'),context=frame.get('context'))
+ if not client and kind==5:
+  stream=sensor_records(data[17:],include_payload=True);stream_count+=1
+  for rec in stream['records']:
+   if (rec['key'],rec['variant'],rec['index'])!=('ead551eb',35,6):continue
+   bits=Bits(bytes.fromhex(rec['payload_hex']))
+   reset,present=bool(bits.u(1)),bool(bits.u(1))
+   fields=native.read(bits,0x80802317) if present else None
+   assert bits.pos==rec['bits']
+   pad=len(bytes.fromhex(rec['payload_hex']))*8-bits.pos
+   assert 0<=pad<=7 and bits.u(pad)==0
+   f35.append(dict(meta,sequence=stream['sequence'],epoch=stream['epoch'],reset=reset,present=present,fields=fields,record=rec,padding=pad))
+ if client and kind==18:
+  assert data[17:21]==b'\0\0\0\0'
+  events,arguments,body,pad=incident(data[21:]);incident_count+=1
+  common=dict(meta,events=events,arguments=arguments,payload_hex=body.hex(),envelope_padding=pad,body_sha256=hashlib.sha256(body).hexdigest())
+  if events==[2863]:
+   pickups.append(dict(common,decoded=collectible(body)))
+  if 606 in events and 1484 in events and 1893 in events and 1662 not in events:
+   serial=int.from_bytes(body[:4],'big')
+   schemas=[];errors=[]
+   for handle in [0x80803021,0x80803023]:
+    bits=Bits(body)
+    try:
+     fields=native.read(bits,handle);pad=len(body)*8-bits.pos
+     assert 0<=pad<=7 and bits.u(pad)==0
+     schemas.append(dict(schema=f'{handle:08x}',fields=fields,consumed_bits=len(body)*8-pad,padding=pad))
+    except Exception as error:errors.append(dict(schema=f'{handle:08x}',error=str(error),stopped_bit=bits.pos))
+   kills.append(dict(common,serial=serial,compatible_native_schemas=schemas,refused_native_schemas=errors,classification='Existing terminal tag class only; owned actor prefix must separately match'))
+result=dict(scope='Original complete-line prefix only until closure trace is sealed; no visual disposition.',trace=str(trace),prefix_bytes=len(prefix),prefix_sha256=hashlib.sha256(prefix).hexdigest(),original_stat_before=dict(bytes=before.st_size,mtime_ns=before.st_mtime_ns),original_stat_after=dict(bytes=after.st_size,mtime_ns=after.st_mtime_ns),max_frame=maxframe,S05_streams_fully_parsed=stream_count,C12_incidents_fully_parsed=incident_count,F35=f35,terminal_kill_class=kills,pickups=pickups,pristine_elf_sha256=hashlib.sha256(args.elf.read_bytes()).hexdigest())
+with args.out.open('x') as stream:json.dump(result,stream,indent=2);stream.write('\n')
+print(json.dumps(dict(max_frame=maxframe,prefix_bytes=len(prefix),F35=[dict(frame=r['frame'],time=r['time'],reset=r['reset'],bits=r['record']['bits'],Enabled=r['fields'][0]['value'] if r['fields'] else None) for r in f35],kills=[dict(frame=r['frame'],time=r['time'],serial=r['serial'],schemas=[s['schema'] for s in r['compatible_native_schemas']]) for r in kills],pickups=[dict(frame=r['frame'],time=r['time'],decoded=r['decoded']) for r in pickups])))
+

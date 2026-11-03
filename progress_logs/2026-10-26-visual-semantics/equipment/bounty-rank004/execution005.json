@@ -1,0 +1,37 @@
+{
+  "started": 1793542204.7156885,
+  "source": "/tmp/d1-bounty-rank005/source",
+  "steps": [
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "./v2/internal/db",
+        "-run",
+        "^TestBountyRank004ActualPolicy$",
+        "-count=1",
+        "-parallel=1",
+        "-timeout=120s",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed": 6.29545521736145
+    },
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestBountyRank004OrdinaryPublication$",
+        "-count=1",
+        "-parallel=1",
+        "-timeout=120s",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed": 47.21791410446167
+    }
+  ],
+  "finished": 1793542258.2298331
+}

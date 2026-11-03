@@ -1,0 +1,11 @@
+--- P09-count-paired-tests001.go.txt
++++ P09-count-paired-tests002.go.txt
+@@ -224,7 +224,7 @@
+ 				core.MissionAuthority[visualCountKey] = state
+ 			case "timer":
+ 				state := core.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+-				state.Timer.Remaining++
++				state.Timer.RemainingTicks++
+ 			case "waypoint-in-place":
+ 				state := core.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+ 				state.Waypoints[0].Kind++

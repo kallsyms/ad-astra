@@ -1,0 +1,28 @@
+{
+  "status": "PASS independent5 offset checks",
+  "checks": [
+    {
+      "runtime_offset": 16,
+      "expected_receiver": 1124073488,
+      "status": "qualified fake-memory source-typed view"
+    },
+    {
+      "runtime_offset": 288,
+      "expected_receiver": 1124073760,
+      "status": "qualified fake-memory source-typed view"
+    },
+    {
+      "runtime_offset": 4096,
+      "expected_receiver": 1124077568,
+      "status": "qualified fake-memory source-typed view"
+    },
+    {
+      "runtime_offset": 3,
+      "status": "refused before adjusted receiver I/O"
+    },
+    {
+      "runtime_offset": 4294967292,
+      "status": "refused before adjusted receiver I/O"
+    }
+  ]
+}

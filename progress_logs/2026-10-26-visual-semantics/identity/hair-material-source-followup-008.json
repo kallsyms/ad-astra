@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source_only; native per-part palette-to-material vector inputs recovered; side/back oracle not yet qualified",
+  "case_ids": [
+    "identity.appearance.HairColor[1]",
+    "identity.appearance.HairColor[2]"
+  ],
+  "canonical_source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "prior_receipt": "hair-material-source-followup-007.json",
+  "raw_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-final-004",
+  "native_proof": {
+    "file": "native-tfx-palette-part-binding-035.json",
+    "sha256": "de8bb6a0840d1712799cb9186500253b70bc58629b54945ff0ce11e158cd0dc0",
+    "windows": 13,
+    "pristine_boot_identical": true
+  },
+  "authored_config": {
+    "tag": "80a07b0c",
+    "schema": "80801c3c",
+    "bytes": 44,
+    "sha256": "33008ddbf88e6e6b66dd0457cf539f4189dcf3d5326a7af3a89cd272e456c4cf",
+    "receipt": "hair-palette-config-extract-031/receipt.json",
+    "receipt_sha256": "877217af601e3608d365fff06e3b78fb64708220611a57eb1eafd74f01ebb208",
+    "fields": "Native part definition+18 points to this resource; both reviewed hair components retain the same explicit reference. Count+14=4; default-enable byte11=0; defaults+20/+24/+28=ffffffff; words+18/+1c=3/3 with no new role name assigned."
+  },
+  "actual_native_join": [
+    "006b46f4/4708/471c allocate vector groups27/28/29 via0062316c;006b4750 allocates group30. The allocator stores actual group pointers at context+1004+4*group.",
+    "006b4930..4994 installs registered callbacks through OPDs01862778/2788/2790. OPD01862778 ->00e8c3b0 resolves exact instance+5c palette handles into callback state+10+4*i, bounded by instance+6c.",
+    "OPD01862790 ->00e8c590 reads actual mesh part byte+1e, uses integer division/remainder by2, and dispatches categories0..4 through01326390. This is distinct from creator HairIndex and public channel numbers.",
+    "Category4 (part byte8) ->00e8caa0: uses palette0/1/2 explicitly. Palette1's raw vectors+80/+90 are copied to group28 vectors4/5 by00e8cba0..e8cc40.",
+    "Category3 (part byte6) ->00e8c858 provides a separate group30 decal path; a positive HairColor1 result would not promote HairColor2.",
+    "Native VM00628bf0/table0131ef60 confirms opcode3d reads a16-byte vector from group table context+1004 and operand element*16;42 writes a selected16-byte output.3f/46 provide separate texture read/bind operations."
+  ],
+  "material": {
+    "tag": "80a07546",
+    "schema": "80801b4c",
+    "bytes": 1904,
+    "sha256": "5c68fb7b80f2d27066a0b957b928db4a8da9810f9e5435ab6b430d07107e21d5",
+    "source": "Explicit highest-detail fourth-mesh part in both supported HairIndex1 authored models809f951b/80a05696. Actual part byte+1e=8 selects native category4.",
+    "array_bytes": 1760,
+    "array_data_start": 144,
+    "vertex_segment": {
+      "relative": 1152,
+      "bytes": 63,
+      "initial_pairs": "group27 vec2/4 ->outputs0/1; group28 vec1/2/4/5 ->outputs2/3/4/5; group31 vec0 ->output6",
+      "limit": "Only installed-native-confirmed read/output prefixes were decoded. Remaining arithmetic and packaged RSX program framing were not guessed."
+    },
+    "extraction_receipt": "hair-fourth-layer-material-extract-034/recovered-receipt.json",
+    "extraction_receipt_sha256": "90399404d74e56c1d8961b944ec24e286b24466138102a1e86d4eebd0b2acbe5",
+    "extraction_failure_limit": "Tag extraction completed once with matching metadata byte count. Local postprocessing shadowed subprocess result, so its exact process exit code was not retained; no extraction repeated."
+  },
+  "decal_layers": {
+    "materials": [
+      "80a07a2a",
+      "80a07a2b",
+      "80a07aea"
+    ],
+    "program_segments": "decal-layer-program-segments-042.json",
+    "sha256": "f416a7b88e96b612485aa0ca96f49eb2e67d0f26b2e354c2ea4eba1b6aee56e7",
+    "note": "Exact45-byte segments read group30; their differing raw1c records are qualified type20/subtype09 headers with explicit type03/subtype09 program children, receipts032/033. No final visible-region claim from type/subtype."
+  },
+  "existing_tool_review": {
+    "Charm": {
+      "commit": "e9c12b8c557e8616017e42f729600e72d9728b03",
+      "OpCodes_sha256": "45b2a7f1911d91058250c67dc5f43ae9ba1c0041ad4c1ef81f776a884eed860a",
+      "Externs_sha256": "3b6df2925799434fd25062fb09d73d82cb83fbf656e9c22276ee1d499598e3e0",
+      "limit": "D1-ROI schemas/labels supplied leads only; native TTK handlers independently confirmed relevant operations. ROI texture/GCN path is not used as PS3 proof."
+    },
+    "QuickTag": {
+      "commit": "5abe72c742e89fde050f328c502fb9dd9d081711",
+      "loader": "src/texture/mod.rs:412 load_data_ps3_ttk",
+      "loader_sha256": "3e98c836e60d2d49eec4dda7553e956945182c203eaa9a007598b0562e8d98a0",
+      "header_sha256": "8f7aadaed7d1b909bf6295698c998ab16cd7b64d83b815eb87f960005c78bb9b",
+      "swizzle_sha256": "fd13065921593833859d54c77a83b97bee924c9bfe799c147e639b90880c84ba",
+      "finding": "PS3 header format86 mapsBC1; this path leaves these compressed bytes unchanged. Higher data uses the explicit large-buffer reference; lower mip inspections remain separately labeled.",
+      "limit": "No tool build or generic new texture decoder. Pillow standard DDS codec used only for bounded inspection."
+    },
+    "RSX": {
+      "tool": "tools/fp_disasm.py",
+      "sha256": "3f19cb40e1682f5bda77668f182cdcfc806d6b38e341c0e359222ffc0df40f6b",
+      "limit": "Raw ucode tool exists, but packaged program framing is not assumed and no arbitrary start-offset decode was used."
+    }
+  },
+  "texture_inspection": {
+    "headers": "hair-material-texture-headers-036/receipt.json",
+    "detail": "hair-texture-inspection-039/receipt.json",
+    "detail_image_sha256": "8c96d50a86d875f5243f5bf56ff86cd54ae3331ac4e04b850f367484f6cd0e5a",
+    "entry3": "hair-table-entry3-inspection-041/receipt.json",
+    "entry3_image_sha256": "e49e0243b38070d78a21095d7a320d5ad40ca944220520deb43e6aed9d21169f",
+    "finding": "Both standard-codec images show authored grayscale hair-strand/patch coverage; mip byte sums exactly match source dimensions. Entry3 uses the declared lower256x256 chain, not the full512 texture.",
+    "limits": "These images are not a proven tint-mask channel or UV-to-visible region. No visible effect or swizzle/RSX remap acceptance is inferred from inspection."
+  },
+  "scope_limits": [
+    "Prior frontal HairIndex1 HairColor1/2 no-effect cases remain scoped inconclusive.",
+    "Native category4 ->palette1 material inputs are explicit; authored cloth/scalp labels do not define a global renamed visible region.",
+    "No new client run, memory write, native call or palette change occurred during this source block."
+  ],
+  "next": "Root authorizes a bounded ordinary own preview-rotation qualification after exclusive control/profile preflight; no palette delta until a clean readable side/back hair surface is established. Existing legal pair HairColor1=2413/2416 with HairIndex1 is retained; no guessed styles or raw-color sweep.",
+  "subsequent_runtime_addendum": {
+    "date": "2026-10-27",
+    "result": "haircolor1-sideview-001-result.json",
+    "summary": "Readable ordinary back-three-quarter view qualified, then root-authorized HairColor1 2413/2416/2413 completed with sole leaf changes and exact full roster/selected/world restores. No clear visible difference; pending scoped inconclusive.",
+    "limits": "Package/native material-input proof remains separate from live cache/final pixel sensitivity. HairColor2 not promoted."
+  }
+}

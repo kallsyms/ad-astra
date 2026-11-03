@@ -1,0 +1,1013 @@
+{
+  "scope": "Read-only closed DB/header/count inspection; no credentials/profile files read or copied; no container/profile/database mutation.",
+  "correction": "Prior001 metadata pass counted JSON base64 characters as history entries. This pass decodes Go []uint8 base64 storage before counting. Prior receipt retained; no input changed.",
+  "containers": [
+    {
+      "name": "/d1-sleeper-warsats-server-20261015",
+      "running": false
+    },
+    {
+      "name": "/d1-sleeper-warsats-20261015",
+      "running": false
+    }
+  ],
+  "databases": [
+    {
+      "path": "/home/nickgregory/d1-sleeper-warsats-20261015/runtime/setup-before-solo.sqlite",
+      "bytes": 48545792,
+      "sha256": "d45079b814654254170eddbf9e43db627822eda5a5a2c580c62dd154714faf6d",
+      "table_counts": {
+        "account_announcements": 0,
+        "account_currencies": 6,
+        "account_history": 6,
+        "account_offers": 6,
+        "account_preferences": 4,
+        "account_weekly_award_counts": 0,
+        "accounts": 6,
+        "activity_awards": 26,
+        "activity_checkpoints": 1,
+        "activity_pending_rewards": 0,
+        "activity_pending_stack_awards": 0,
+        "activity_sessions": 358,
+        "api_authorizations": 0,
+        "api_imported_items": 0,
+        "api_item_state": 0,
+        "bounty_claims": 0,
+        "bungie_account_imports": 0,
+        "bungie_imports": 0,
+        "bungie_item_receipts": 0,
+        "character_equipment": 30,
+        "character_inventory_state": 6,
+        "characters": 6,
+        "containers": 24,
+        "debug_events": 0,
+        "game_event_receipts": 99320,
+        "game_events": 102816,
+        "game_instances": 49,
+        "imported_activity_access": 0,
+        "imported_progressions": 0,
+        "imported_quest_history": 0,
+        "item_plugs": 0,
+        "item_talent_state": 79,
+        "item_talent_upgrades": 12,
+        "item_visual_state": 0,
+        "items": 174,
+        "login_session_keys": 16,
+        "login_sessions": 16,
+        "native_activity_results": 0,
+        "quest_acquisitions": 2,
+        "quest_fact_receipts": 0,
+        "quest_loot_allocations": 0,
+        "quest_loot_counters": 0,
+        "quest_loot_pickups": 0,
+        "quest_progress": 4,
+        "quest_progress_events": 0,
+        "quest_purchase_requests": 0,
+        "quest_reward_claims": 2,
+        "quest_vendor_requests": 0,
+        "resource_sequences": 177,
+        "reward_progression_layouts": 0,
+        "reward_progressions": 0,
+        "rpcn_identities": 4,
+        "runtime_key_high_water": 2,
+        "schema_migrations": 19,
+        "selected_item_references": 174,
+        "sqlite_sequence": 0,
+        "vendor_purchases": 0,
+        "weekly_award_claims": 2
+      },
+      "characters": [
+        {
+          "id": "titan-light8",
+          "account_id": "local-account",
+          "runtime_key_hex": "200000000ef35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-host:titan-light8",
+          "account_id": "generated-host",
+          "runtime_key_hex": "200000000ff35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-guest:titan-light8",
+          "account_id": "generated-guest",
+          "runtime_key_hex": "2000000010f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-destination:titan-light8",
+          "account_id": "generated-destination",
+          "runtime_key_hex": "2000000011f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-leader:generated-destination:titan-light8",
+          "account_id": "pair-leader",
+          "runtime_key_hex": "2000000021f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-follower:generated-destination:titan-light8",
+          "account_id": "pair-follower",
+          "runtime_key_hex": "2000000031f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        }
+      ],
+      "accounts": [
+        {
+          "id": "local-account",
+          "selected_character_id": "titan-light8"
+        },
+        {
+          "id": "generated-host",
+          "selected_character_id": "generated-host:titan-light8"
+        },
+        {
+          "id": "generated-guest",
+          "selected_character_id": "generated-guest:titan-light8"
+        },
+        {
+          "id": "generated-destination",
+          "selected_character_id": "generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-leader",
+          "selected_character_id": "pair-leader:generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-follower",
+          "selected_character_id": "pair-follower:generated-destination:titan-light8"
+        }
+      ],
+      "integrity": "ok",
+      "foreign_key_failures": 0,
+      "unchanged": true
+    },
+    {
+      "path": "/home/nickgregory/d1-sleeper-warsats-20261015/runtime/server.sqlite",
+      "bytes": 48803840,
+      "sha256": "899c556c6a21be10a83ce6ba03692bdb8dd5d8f9b6bf1bd7adac61fe7805c482",
+      "table_counts": {
+        "account_announcements": 0,
+        "account_currencies": 6,
+        "account_history": 6,
+        "account_offers": 6,
+        "account_preferences": 4,
+        "account_weekly_award_counts": 0,
+        "accounts": 6,
+        "activity_awards": 26,
+        "activity_checkpoints": 1,
+        "activity_pending_rewards": 0,
+        "activity_pending_stack_awards": 0,
+        "activity_sessions": 420,
+        "api_authorizations": 0,
+        "api_imported_items": 0,
+        "api_item_state": 0,
+        "bounty_claims": 0,
+        "bungie_account_imports": 0,
+        "bungie_imports": 0,
+        "bungie_item_receipts": 0,
+        "character_equipment": 30,
+        "character_inventory_state": 6,
+        "characters": 6,
+        "containers": 24,
+        "debug_events": 0,
+        "game_event_receipts": 99346,
+        "game_events": 103886,
+        "game_instances": 75,
+        "imported_activity_access": 0,
+        "imported_progressions": 0,
+        "imported_quest_history": 0,
+        "item_plugs": 0,
+        "item_talent_state": 80,
+        "item_talent_upgrades": 12,
+        "item_visual_state": 0,
+        "items": 175,
+        "login_session_keys": 8,
+        "login_sessions": 8,
+        "native_activity_results": 0,
+        "quest_acquisitions": 2,
+        "quest_fact_receipts": 25,
+        "quest_loot_allocations": 0,
+        "quest_loot_counters": 0,
+        "quest_loot_pickups": 0,
+        "quest_progress": 4,
+        "quest_progress_events": 0,
+        "quest_purchase_requests": 0,
+        "quest_reward_claims": 2,
+        "quest_vendor_requests": 0,
+        "resource_sequences": 198,
+        "reward_progression_layouts": 0,
+        "reward_progressions": 0,
+        "rpcn_identities": 4,
+        "runtime_key_high_water": 2,
+        "schema_migrations": 19,
+        "selected_item_references": 175,
+        "sqlite_sequence": 0,
+        "vendor_purchases": 0,
+        "weekly_award_claims": 2
+      },
+      "characters": [
+        {
+          "id": "titan-light8",
+          "account_id": "local-account",
+          "runtime_key_hex": "200000000ef35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-host:titan-light8",
+          "account_id": "generated-host",
+          "runtime_key_hex": "200000000ff35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-guest:titan-light8",
+          "account_id": "generated-guest",
+          "runtime_key_hex": "2000000010f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-destination:titan-light8",
+          "account_id": "generated-destination",
+          "runtime_key_hex": "2000000011f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-leader:generated-destination:titan-light8",
+          "account_id": "pair-leader",
+          "runtime_key_hex": "2000000021f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1745,
+            "2": 261,
+            "3": 42
+          },
+          "explicit_unlock_entries": 19,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 13
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-follower:generated-destination:titan-light8",
+          "account_id": "pair-follower",
+          "runtime_key_hex": "2000000031f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        }
+      ],
+      "accounts": [
+        {
+          "id": "local-account",
+          "selected_character_id": "titan-light8"
+        },
+        {
+          "id": "generated-host",
+          "selected_character_id": "generated-host:titan-light8"
+        },
+        {
+          "id": "generated-guest",
+          "selected_character_id": "generated-guest:titan-light8"
+        },
+        {
+          "id": "generated-destination",
+          "selected_character_id": "generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-leader",
+          "selected_character_id": "pair-leader:generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-follower",
+          "selected_character_id": "pair-follower:generated-destination:titan-light8"
+        }
+      ],
+      "integrity": "ok",
+      "foreign_key_failures": 0,
+      "unchanged": true
+    },
+    {
+      "path": "/home/nickgregory/d1-sleeper-warsats-20261015/hud-linked-players-trial2/server-final.sqlite",
+      "bytes": 48803840,
+      "sha256": "27a3e6cdaafd6ac0325482f93317b46a6d7a260dfb554fb39616056b2f02e6b6",
+      "table_counts": {
+        "account_announcements": 0,
+        "account_currencies": 6,
+        "account_history": 6,
+        "account_offers": 6,
+        "account_preferences": 4,
+        "account_weekly_award_counts": 0,
+        "accounts": 6,
+        "activity_awards": 26,
+        "activity_checkpoints": 1,
+        "activity_pending_rewards": 0,
+        "activity_pending_stack_awards": 0,
+        "activity_sessions": 420,
+        "api_authorizations": 0,
+        "api_imported_items": 0,
+        "api_item_state": 0,
+        "bounty_claims": 0,
+        "bungie_account_imports": 0,
+        "bungie_imports": 0,
+        "bungie_item_receipts": 0,
+        "character_equipment": 30,
+        "character_inventory_state": 6,
+        "characters": 6,
+        "containers": 24,
+        "debug_events": 0,
+        "game_event_receipts": 99346,
+        "game_events": 103886,
+        "game_instances": 75,
+        "imported_activity_access": 0,
+        "imported_progressions": 0,
+        "imported_quest_history": 0,
+        "item_plugs": 0,
+        "item_talent_state": 80,
+        "item_talent_upgrades": 12,
+        "item_visual_state": 0,
+        "items": 175,
+        "login_session_keys": 8,
+        "login_sessions": 8,
+        "native_activity_results": 0,
+        "quest_acquisitions": 2,
+        "quest_fact_receipts": 25,
+        "quest_loot_allocations": 0,
+        "quest_loot_counters": 0,
+        "quest_loot_pickups": 0,
+        "quest_progress": 4,
+        "quest_progress_events": 0,
+        "quest_purchase_requests": 0,
+        "quest_reward_claims": 2,
+        "quest_vendor_requests": 0,
+        "resource_sequences": 198,
+        "reward_progression_layouts": 0,
+        "reward_progressions": 0,
+        "rpcn_identities": 4,
+        "runtime_key_high_water": 2,
+        "schema_migrations": 19,
+        "selected_item_references": 175,
+        "sqlite_sequence": 0,
+        "vendor_purchases": 0,
+        "weekly_award_claims": 2
+      },
+      "characters": [
+        {
+          "id": "titan-light8",
+          "account_id": "local-account",
+          "runtime_key_hex": "200000000ef35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-host:titan-light8",
+          "account_id": "generated-host",
+          "runtime_key_hex": "200000000ff35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-guest:titan-light8",
+          "account_id": "generated-guest",
+          "runtime_key_hex": "2000000010f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-destination:titan-light8",
+          "account_id": "generated-destination",
+          "runtime_key_hex": "2000000011f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-leader:generated-destination:titan-light8",
+          "account_id": "pair-leader",
+          "runtime_key_hex": "2000000021f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1745,
+            "2": 261,
+            "3": 42
+          },
+          "explicit_unlock_entries": 19,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 13
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-follower:generated-destination:titan-light8",
+          "account_id": "pair-follower",
+          "runtime_key_hex": "2000000031f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        }
+      ],
+      "accounts": [
+        {
+          "id": "local-account",
+          "selected_character_id": "titan-light8"
+        },
+        {
+          "id": "generated-host",
+          "selected_character_id": "generated-host:titan-light8"
+        },
+        {
+          "id": "generated-guest",
+          "selected_character_id": "generated-guest:titan-light8"
+        },
+        {
+          "id": "generated-destination",
+          "selected_character_id": "generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-leader",
+          "selected_character_id": "pair-leader:generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-follower",
+          "selected_character_id": "pair-follower:generated-destination:titan-light8"
+        }
+      ],
+      "integrity": "ok",
+      "foreign_key_failures": 0,
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-sleeper-warsats-20261015/final-archive-2030/server-final-all-planets.sqlite",
+      "bytes": 48787456,
+      "sha256": "cadfd5ef01ca95c431bf60f1a2fa872ffde784821ba31cedf3dad7562dfdc46d",
+      "table_counts": {
+        "account_announcements": 0,
+        "account_currencies": 6,
+        "account_history": 6,
+        "account_offers": 6,
+        "account_preferences": 4,
+        "account_weekly_award_counts": 0,
+        "accounts": 6,
+        "activity_awards": 26,
+        "activity_checkpoints": 1,
+        "activity_pending_rewards": 0,
+        "activity_pending_stack_awards": 0,
+        "activity_sessions": 404,
+        "api_authorizations": 0,
+        "api_imported_items": 0,
+        "api_item_state": 0,
+        "bounty_claims": 0,
+        "bungie_account_imports": 0,
+        "bungie_imports": 0,
+        "bungie_item_receipts": 0,
+        "character_equipment": 30,
+        "character_inventory_state": 6,
+        "characters": 6,
+        "containers": 24,
+        "debug_events": 0,
+        "game_event_receipts": 99340,
+        "game_events": 103806,
+        "game_instances": 69,
+        "imported_activity_access": 0,
+        "imported_progressions": 0,
+        "imported_quest_history": 0,
+        "item_plugs": 0,
+        "item_talent_state": 80,
+        "item_talent_upgrades": 12,
+        "item_visual_state": 0,
+        "items": 175,
+        "login_session_keys": 10,
+        "login_sessions": 10,
+        "native_activity_results": 0,
+        "quest_acquisitions": 2,
+        "quest_fact_receipts": 25,
+        "quest_loot_allocations": 0,
+        "quest_loot_counters": 0,
+        "quest_loot_pickups": 0,
+        "quest_progress": 4,
+        "quest_progress_events": 0,
+        "quest_purchase_requests": 0,
+        "quest_reward_claims": 2,
+        "quest_vendor_requests": 0,
+        "resource_sequences": 186,
+        "reward_progression_layouts": 0,
+        "reward_progressions": 0,
+        "rpcn_identities": 4,
+        "runtime_key_high_water": 2,
+        "schema_migrations": 19,
+        "selected_item_references": 175,
+        "sqlite_sequence": 0,
+        "vendor_purchases": 0,
+        "weekly_award_claims": 2
+      },
+      "characters": [
+        {
+          "id": "titan-light8",
+          "account_id": "local-account",
+          "runtime_key_hex": "200000000ef35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-host:titan-light8",
+          "account_id": "generated-host",
+          "runtime_key_hex": "200000000ff35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-guest:titan-light8",
+          "account_id": "generated-guest",
+          "runtime_key_hex": "2000000010f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 2,
+          "light": 8,
+          "power": 8,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1757,
+            "2": 261,
+            "3": 30
+          },
+          "explicit_unlock_entries": 0,
+          "explicit_unlock_value_counts": {},
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "generated-destination:titan-light8",
+          "account_id": "generated-destination",
+          "runtime_key_hex": "2000000011f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 2,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-leader:generated-destination:titan-light8",
+          "account_id": "pair-leader",
+          "runtime_key_hex": "2000000021f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1745,
+            "2": 261,
+            "3": 42
+          },
+          "explicit_unlock_entries": 19,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 13
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        },
+        {
+          "id": "pair-follower:generated-destination:titan-light8",
+          "account_id": "pair-follower",
+          "runtime_key_hex": "2000000031f35ec8",
+          "class": "titan",
+          "race": "exo",
+          "gender": "masculine",
+          "level": 40,
+          "light": 300,
+          "power": 300,
+          "native_history_entries": 2048,
+          "native_history_value_counts": {
+            "1": 1748,
+            "2": 261,
+            "3": 39
+          },
+          "explicit_unlock_entries": 16,
+          "explicit_unlock_value_counts": {
+            "3": 6,
+            "7": 10
+          },
+          "native_values_entries": 1024,
+          "native_values_nonzero": 4,
+          "initial_progression_entries": 37
+        }
+      ],
+      "accounts": [
+        {
+          "id": "local-account",
+          "selected_character_id": "titan-light8"
+        },
+        {
+          "id": "generated-host",
+          "selected_character_id": "generated-host:titan-light8"
+        },
+        {
+          "id": "generated-guest",
+          "selected_character_id": "generated-guest:titan-light8"
+        },
+        {
+          "id": "generated-destination",
+          "selected_character_id": "generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-leader",
+          "selected_character_id": "pair-leader:generated-destination:titan-light8"
+        },
+        {
+          "id": "pair-follower",
+          "selected_character_id": "pair-follower:generated-destination:titan-light8"
+        }
+      ],
+      "integrity": "ok",
+      "foreign_key_failures": 0,
+      "unchanged": true
+    }
+  ],
+  "historical_profile": {
+    "path": "/home/nickgregory/d1-sleeper-warsats-20261015/client/profile",
+    "not_copied_or_opened": true,
+    "cache_candidate": "/home/nickgregory/d1-sleeper-warsats-20261015/client/profile/cache",
+    "cache_exists": true,
+    "cache_immediate_entries": [
+      "ppu-eLWQCfQ8qmSdw23gQR64uFJJVNbG-libavcenc_small.sprx",
+      "ppu-t3FAXKhr5x5of3SepyjTbCV1Zvaw-libm2bcdec.sprx",
+      "ppu-CKFMNnQJycZTk8xTjU5GFgmvTeWx-libm4aacdec2ch.sprx",
+      "ppu-Q8txLAQGzgYVKEYMwpCXPrXri8vr-libjpgdec.sprx",
+      "ppu-GqW187wEXpJo1h0Anh3KHVpGG71p-libdtslbrdec.sprx",
+      "ppu-SWEcuAf46jNoy5aTuPdRAwZRQfWe-libsmvd4.sprx",
+      "ppu-Y4VXyAogTfs3k7p4G2axWf64yJ7v-libwmadec.sprx",
+      "ppu-Jg871P4uwAWPCizUE0LPi7NKZ5eq-libfreetypeTT.sprx",
+      "ppu-ca1LiALHMTmNhwUAo9ZG64KqoJYp-libspurs_jq.sprx",
+      "ppu-U6S9CMGX8RgqFfmzPxYHxmRtLZp1-libsail.sprx",
+      "ppu-PfA16HnUZEeJjo1YL0KQs0MTK6hd-libssl.sprx",
+      "ppu-mPHZS4hNaoXiwfeiP2xVo8s9AZXi-libfiber.sprx",
+      "ppu-jX31ZHQLbM5m99ZTg8M6RaR9LKXH-libusbpspcm.sprx",
+      "ppu-ogZ9XMwLZb70cCsiaswxN1kKG5ts-libpngenc.sprx",
+      "ppu-AV7PmneQVt2SEx80oxJfhpS6d349-libl10n.sprx",
+      "ppu-Expcz8cpxhnaiSYMsf0b4W8ajnVK-libasfparser2_astd.sprx",
+      "ppu-Kp2Wtkek90EMPcj2MxhF4KsrkmYr-libkey2char.sprx",
+      "ppu-WA4U9g5ExcRKuKwV9qs61YAr2Yrd-libnet.sprx",
+      "ppu-57r1kEh0JonJGfMhpk1dXK5rfY4d-libfontFT.sprx",
+      "ppu-pL7E5PGLLeVRy6UZTSzAGdTUF1iE-libhttp.sprx",
+      "ppu-GkPSWiraK0whU50hqEH38P0tmn0z-libsail_avi.sprx",
+      "ppu-qRGFcgXdKu16t7aCnf5r8j4S4oWP-libm4aacdec.sprx",
+      "ppu-7USPP6T0J86ebW9gZqJ1ZwGiF1jx-libfs_155.sprx",
+      "ppu-eEJv3KjfnZanzUXEbaeKzFGhkP5J-libad_async.sprx",
+      "ppu-a37ZiwKE9U7kSV4zCeCG8iCtXAcQ-libdivxdec.sprx",
+      "ppu-FZvfxKjXNU1FJAazWo1Wy54oiKE9-libavcenc.sprx",
+      "ppu-TxsjM6vYFYn6AHxtiEn5AXGqUJbq-libadec_internal.sprx",
+      "ppu-R8p31SdgXcwenyf792d9W6Zogjo9-libac3dec.sprx",
+      "ppu-LL6KjYN6gGriZF55KMUCo8Ne50cm-libatrac3multi.sprx",
+      "ppu-gpb1hZ6Wm69H1FLcNWqxqmt5FpxC-libm4hdenc.sprx",
+      "ppu-hqvwy9w3XSsYNZ8KnQJZ6zKyHmjf-libsync2.sprx",
+      "ppu-dYSj8EVXo4hZ8u9gXCTjhkAdpfUj-libac3dec2.sprx",
+      "ppu-Uv33GmGzTyA8izGpLnrCrrJGWpbU-libmpl1dec.sprx",
+      "ppu-dXsNdwt0NtqL1b2AwUSQTiUpTSLn-libusbd.sprx",
+      "ppu-0Qr88o4pz4ZMwQQihXKxeiSmrV8k-libpngdec.sprx",
+      "ppu-gNZRoFVKzH3fqqwdXY6S1cMWErTE-libat3multidec.sprx",
+      "ppu-k8gaKJWANgh31TfGHbvendKRbhXM-libfont.sprx",
+      "ppu-HehUH2N9M5nRzKf7yYPzsfdvK4fT-libmp3dec.sprx",
+      "ppu-h432Rj7FYGHUfxs3jfaSYc3oJbuN-libcelpdec.sprx",
+      "ppu-t8YaeJT5xeuQUdEvndgFmnXAvM9P-libsmvd2.sprx"
+    ],
+    "reuse_status": "Candidate only: qualify old runtime/codegen/cache key against current custom runtime before any isolated copy. Never copy the credential profile."
+  }
+}

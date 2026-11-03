@@ -1,0 +1,30 @@
+{
+  "started": 1793488075.7355845,
+  "args": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-power-origin001/overlay002.json",
+    "-parallel=1",
+    "-count=1",
+    "-timeout=90s",
+    "-v",
+    "-run",
+    "TestGrantNativeCreation|TestMissionWeaponGrantIsAtomicAndIdempotent|TestGuardianFirstWeaponPowerOrigin001|TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication|TestRuntimeItemStateCaptureRoundTrip|TestTalentDefaults",
+    "./v2/internal/db",
+    "./v2/internal/bap",
+    "./v2/internal/investment"
+  ],
+  "overlay_sha256": "8361d1495356921ecfa725a4237a34d64479b37d0ece2ab239c53ed07165f5db",
+  "exit_code": 1,
+  "finished": 1793488123.011766,
+  "failures": [
+    "--- FAIL: TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication (0.12s)",
+    "--- FAIL: TestRuntimeItemStateCaptureRoundTrip (0.00s)",
+    "FAIL",
+    "FAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.077s",
+    "FAIL"
+  ]
+}

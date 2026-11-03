@@ -1,0 +1,315 @@
+{
+  "status": "Closed005 timing reviewed; genuine server deadline failure and separate observer race",
+  "reviewer": "presentation",
+  "scope": "No OwnerTeam semantic promotion, runtime or actor-file edits. Existing whole-C06 decode inspected; not a new full-trace codec or media review.",
+  "capsule": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/ownerteam-ordinary005",
+    "manifest_sha256": "21a01f1b5f65e9880e281c101eb6ee7ca00ec59a5bb0c106c24a20e9affc8a1b",
+    "result_sha256": "5b92952a3398d1bb0632d488cf699750e2d5f9086d468300223abe9fa3d83e8c",
+    "full_trace": "server/traces-ownerteam-ordinary003/decrypted_bap.jsonl",
+    "full_trace_manifest_sha256": "41b6997477480fd829f6b3fcaa6bcfb62a5d32c885313fb4fa25acca88f1c238",
+    "selected_manifest_entries_verified": 10,
+    "whole_media_rehash": false
+  },
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/ownerteam005-timing-extract001.py",
+      "bytes": 6152,
+      "sha256": "97d776e6fb46d2c9f9cce7a5732c6e222b8c5b3f29ae8d6bcc4232dfde67aba2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/ownerteam005-timing-observations001.json",
+      "bytes": 13567,
+      "sha256": "d2ada435ed606a663a03e07599dec15f5e6878e48b68ff5f41b7861f5b0380da"
+    }
+  ],
+  "native": {
+    "source": "actors/read_moon_capture.py:64; configured_fixed108000,20fixedunits/tick,30ticks/s. Prior source-qualified authored solo selector5 rate1.0.",
+    "formula": "elapsed_capture_seconds=(108000-remaining_fixed)/(20*30); configured duration180 capture seconds.",
+    "observations": {
+      "count": 33,
+      "first_time": 1793280890.8444488,
+      "last_time": 1793281126.3005795,
+      "first": {
+        "remaining_fixed": 107380,
+        "remaining_ticks": 5369,
+        "configured_fixed": 108000,
+        "configured_ticks": 5400,
+        "elapsed_seconds": 1.0333333333333334,
+        "percent": 0.5740740740740713,
+        "rate_selector": 5,
+        "effective_contact_mask": 1,
+        "raw_contact_mask": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "contested": 0,
+        "hold_reset": 0,
+        "owner_reset": 0,
+        "reset_revision": 3,
+        "revision": 1,
+        "filter": [
+          622926557,
+          33,
+          222
+        ]
+      },
+      "last": {
+        "remaining_fixed": 38040,
+        "remaining_ticks": 1902,
+        "configured_fixed": 108000,
+        "configured_ticks": 5400,
+        "elapsed_seconds": 116.6,
+        "percent": 64.77777777777777,
+        "rate_selector": 5,
+        "effective_contact_mask": 1,
+        "raw_contact_mask": 1,
+        "owner_team": 254,
+        "capturing_team": 0,
+        "contested": 0,
+        "hold_reset": 0,
+        "owner_reset": 0,
+        "reset_revision": 3,
+        "revision": 1,
+        "filter": [
+          622926557,
+          33,
+          222
+        ]
+      },
+      "wall_seconds": 235.45613074302673,
+      "integrated_capture_seconds": 115.56666666666666,
+      "capture_seconds_per_wall_second": 0.49082037618631547,
+      "held": {
+        "rate_selector": [
+          5
+        ],
+        "raw_contact_mask": [
+          1
+        ],
+        "effective_contact_mask": [
+          1
+        ],
+        "owner_team": [
+          254
+        ],
+        "capturing_team": [
+          0
+        ],
+        "contested": [
+          0
+        ],
+        "hold_reset": [
+          0
+        ],
+        "owner_reset": [
+          0
+        ],
+        "reset_revision": [
+          3
+        ],
+        "revision": [
+          1
+        ],
+        "filter": [
+          [
+            622926557,
+            33,
+            222
+          ]
+        ]
+      }
+    },
+    "interpretation": "Across the33 sampled coherent observations,115.5667 capture seconds accumulate over235.4561 wall seconds (~0.49082). This is capture integration, not a direct global tick/FPS benchmark or a continuously sampled contact guarantee.",
+    "boundary": "Last native observation116.6/180 is2.4094s BEFORE server deadline; do not call it an exact native sample at failure."
+  },
+  "wire": {
+    "batches": 179,
+    "captures": 12,
+    "all_owner_teams": [
+      -2
+    ],
+    "distinction": "Wire signed OwnerTeam\u22122 equals native raw byte254; neither is the participating player team0. No OwnerTeam transfer/success was observed."
+  },
+  "server_terminal": {
+    "original_deadline": 1793281128.71,
+    "event": {
+      "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+      "occurrence": 1,
+      "phase": "failure",
+      "next_at": 1793280840561,
+      "deadline": 1793281128710,
+      "progress_millis": 122142,
+      "native_capture": {
+        "fraction_code": 10,
+        "owner_team": -2,
+        "reset_revision": 3,
+        "observed_at": 1793281125189
+      },
+      "completed_at": 1793281128710,
+      "participated": true,
+      "rewarded": true,
+      "pending": true,
+      "percent": 67,
+      "wave": 5
+    },
+    "observation_time": 1793281129.5829914,
+    "observation_delay_seconds": 0.8729913234710693,
+    "distinction": "Actual phasefailure/completed_at equals unchanged reconstructed240s wall deadline. Persisted progress_millis122142/percent67 is a separate server accumulator, not a replacement for raw native remaining38040/elapsed116.6. Observer failure did not cause the already-persisted game failure."
+  },
+  "observer_race": {
+    "old_cutoff": 1793281140.71,
+    "outer_failure": {
+      "time": 1793281140.7511191,
+      "kind": "continuation-failure",
+      "error": {
+        "type": "RuntimeError",
+        "message": "bounded ordinary terminal interval expired",
+        "repr": "RuntimeError('bounded ordinary terminal interval expired')"
+      }
+    },
+    "last_callback": {
+      "label": "ownerteam-terminal-05-original",
+      "callback_start": 1793281139.583274,
+      "image_start": 1793281139.7534862,
+      "image_end": 1793281141.1921978,
+      "final_owner_end": 1793281141.3534665,
+      "duration": 1.7701926231384277
+    },
+    "final_capture_after_game_deadline_seconds": 12.643466472625732,
+    "completion_after_outer_failure_seconds": 0.6023473739624023,
+    "worker_result_present_after_join": true,
+    "closed_time": 1793281141.3622992,
+    "source": "terminal-observer003 uses offsets0,.5,2,5,8,10 from detected terminal; continuation004 independently cuts off at originaldeadline+12s.",
+    "conclusion": "Last callback starts atdeadline+10.8733s; outerfailure fires+12.0411s; final ownership read finishes+12.6435s. Six terminal captures and observer result complete during finally/join AFTER outerfailure, not before it.",
+    "timestamp_precision": "Screenshot receipt before/after time fields are evaluated before their respective owner subprocess. Use controller-journal subprocess END for the true final ownership bracket, not receipt.after.time."
+  },
+  "overhead": {
+    "subprocess_wall_intervals": {
+      "owned-source-guard": {
+        "count": 34,
+        "total": 6.609431505203247,
+        "minimum": 0.15806150436401367,
+        "median": 0.19154787063598633,
+        "maximum": 0.2803840637207031
+      },
+      "start-owned-refresh": {
+        "count": 1,
+        "total": 0.11867070198059082,
+        "minimum": 0.11867070198059082,
+        "median": 0.11867070198059082,
+        "maximum": 0.11867070198059082
+      },
+      "capture-owner": {
+        "count": 14,
+        "total": 2.4717166423797607,
+        "minimum": 0.1609632968902588,
+        "median": 0.1762380599975586,
+        "maximum": 0.1970686912536621
+      },
+      "screenshot": {
+        "count": 7,
+        "total": 9.25771164894104,
+        "minimum": 1.1538753509521484,
+        "median": 1.315643072128296,
+        "maximum": 1.4387116432189941
+      },
+      "before-input-neutral": {
+        "count": 32,
+        "total": 6.28144383430481,
+        "minimum": 0.17516708374023438,
+        "median": 0.19874846935272217,
+        "maximum": 0.21777057647705078
+      },
+      "ordinary-look": {
+        "count": 32,
+        "total": 10.251322031021118,
+        "minimum": 0.2973325252532959,
+        "median": 0.3193455934524536,
+        "maximum": 0.3410489559173584
+      },
+      "after-look-neutral": {
+        "count": 32,
+        "total": 6.517633676528931,
+        "minimum": 0.17031049728393555,
+        "median": 0.20891296863555908,
+        "maximum": 0.23186326026916504
+      },
+      "ordinary-fire": {
+        "count": 32,
+        "total": 12.901134252548218,
+        "minimum": 0.38575029373168945,
+        "median": 0.40336406230926514,
+        "maximum": 0.42099976539611816
+      },
+      "after-input-neutral": {
+        "count": 32,
+        "total": 6.383620500564575,
+        "minimum": 0.18064618110656738,
+        "median": 0.19782090187072754,
+        "maximum": 0.21673321723937988
+      },
+      "stop-owned-refresh": {
+        "count": 1,
+        "total": 0.16426706314086914,
+        "minimum": 0.16426706314086914,
+        "median": 0.16426706314086914,
+        "maximum": 0.16426706314086914
+      },
+      "final-neutral": {
+        "count": 1,
+        "total": 0.2199866771697998,
+        "minimum": 0.2199866771697998,
+        "median": 0.2199866771697998,
+        "maximum": 0.2199866771697998
+      }
+    },
+    "legacy_damage_write_events_only": {
+      "count": 255,
+      "first": 1793280907.3793354,
+      "last": 1793281140.4255533,
+      "gap_min": 0.23283982276916504,
+      "gap_median": 0.4744223356246948,
+      "gap_max": 4.477442264556885
+    },
+    "recording": {
+      "started_at": 1793279225.9266958,
+      "finished_at": 1793281145.5219905,
+      "width": 1280,
+      "height": 720,
+      "codec": "h264",
+      "encoder": "Lavc62.28.100 libx264",
+      "nominal_frame_rate": "30/1",
+      "nominal_media_seconds": "1800.000000",
+      "frames": "54000",
+      "audio_monitor": null
+    },
+    "facts": "One continuous1280x720 H264/libx26430fps video, no audio monitor.34 read-only native guard subprocesses total6.609s;7 screenshot subprocesses total9.258s;14 image owner checks total2.472s. These are subprocess elapsed intervals, not guest pause or CPU timings; concurrent work overlaps.",
+    "limitation": "Recording nominal30fps/1800s is not proof of native simulation speed. Legacy damage log omits unchanged inspections, so no arena-scan duty cycle or attribution can be computed. No evidence isolates recorder, PINE sampling or arena scanning as the sole slowdown cause.",
+    "action": "Existing combined mode removes repeated discovery scans while retaining original ownership/write refusal guards. Actual006 clock A/B, owned by actors, is needed for measured improvement."
+  },
+  "proposal": {
+    "scope": "Presentation-only ignored-harness proposal, NOT installed/deployed.",
+    "files": [
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/ownerteam005-continuation-budget-proposal001.py.txt",
+        "bytes": 7673,
+        "sha256": "e9abfca6f587144ffb5b60b5befa84727419a1d324c0df7c9ade82d7d17c33c8"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/ownerteam005-continuation-budget-proposal001.diff",
+        "bytes": 2363,
+        "sha256": "a4189e334ff67c24ca4a38c6c15183f32f3120f6b23bd6a88ae96150d056a9fa"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/ownerteam005-continuation-budget-replay001.json",
+        "bytes": 507,
+        "sha256": "60d88cae954e64aa0351c9b94e712d100f6c98c8491123729239721ab6f4e928"
+      }
+    ],
+    "change": "Keep preterminal+12s bound and immediate terminal input/native-read stop. After terminal, derive collection-only bound from source-established1s detection grace plus the six serial scheduled callbacks.",
+    "callback_contract": "Actual callback contains three sequential subprocess timeout10 calls, so use30s aggregate subprocess budget, not the inaccurate old<=10s whole-callback doc. Recurrence end=max(end,offset)+30 gives180s; collection cutoff originaldeadline+181s. Successful worker exits immediately; this is a conservative maximum, not an added wait.",
+    "limits": "No game/serverdeadline, checkpoint policy, source/owner guard, helper maxduration or semantic oracle is changed. Filesystem/process-termination overhead is not a hard real-time guarantee. A tighter callback budget would require a separate aggregate timeout; none is silently assumed.",
+    "verification": "Exact sealed005 chronology run through proposed pure budget function passes; Python AST parses. No live test, new broad suite, actor-file edit or deployment."
+  },
+  "disposition": "Keep005 as genuine ordinary wall-deadline failure with measured capture-clock shortfall, plus independently demonstrated collection-race/tooling failure. It establishes no OwnerTeam0/success. New actor006 is a separate lifetime and must stand on its own evidence."
+}

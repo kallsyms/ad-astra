@@ -1,0 +1,100 @@
+{
+  "status": "passed offline; no network/PINE/game/controller use",
+  "request_labels": [
+    "inspect",
+    "capture",
+    "setup3",
+    "A1-control3",
+    "B7",
+    "A2-3",
+    "cleanup-original"
+  ],
+  "requests": [
+    {
+      "case_id": "ENV-NORMAL-RESPAWN008-inspect",
+      "scope": "activity",
+      "catalog": "restoration",
+      "deadline_unix_milli": 112000,
+      "action": "inspect",
+      "domain": "lifetime"
+    },
+    {
+      "case_id": "ENV-NORMAL-RESPAWN008-capture",
+      "scope": "activity",
+      "catalog": "restoration",
+      "deadline_unix_milli": 112000,
+      "domain": "personal_respawn",
+      "expected_session_id": "activity-offline-test",
+      "baseline_id": "ENV-NORMAL-RESPAWN008",
+      "action": "capture"
+    },
+    {
+      "case_id": "ENV-NORMAL-RESPAWN008-setup3",
+      "scope": "activity",
+      "catalog": "restoration",
+      "deadline_unix_milli": 112000,
+      "domain": "personal_respawn",
+      "expected_session_id": "activity-offline-test",
+      "baseline_id": "ENV-NORMAL-RESPAWN008",
+      "field": "/Variables/1f8692de/Real",
+      "action": "setup",
+      "value": 3
+    },
+    {
+      "case_id": "ENV-NORMAL-RESPAWN008-A1-control3",
+      "scope": "activity",
+      "catalog": "restoration",
+      "deadline_unix_milli": 112000,
+      "domain": "personal_respawn",
+      "expected_session_id": "activity-offline-test",
+      "baseline_id": "ENV-NORMAL-RESPAWN008",
+      "field": "/Variables/1f8692de/Real",
+      "action": "publish",
+      "value": 3
+    },
+    {
+      "case_id": "ENV-NORMAL-RESPAWN008-B7",
+      "scope": "activity",
+      "catalog": "restoration",
+      "deadline_unix_milli": 112000,
+      "domain": "personal_respawn",
+      "expected_session_id": "activity-offline-test",
+      "baseline_id": "ENV-NORMAL-RESPAWN008",
+      "field": "/Variables/1f8692de/Real",
+      "action": "publish",
+      "value": 7
+    },
+    {
+      "case_id": "ENV-NORMAL-RESPAWN008-A2-3",
+      "scope": "activity",
+      "catalog": "restoration",
+      "deadline_unix_milli": 112000,
+      "domain": "personal_respawn",
+      "expected_session_id": "activity-offline-test",
+      "baseline_id": "ENV-NORMAL-RESPAWN008",
+      "field": "/Variables/1f8692de/Real",
+      "action": "publish",
+      "value": 3
+    },
+    {
+      "case_id": "ENV-NORMAL-RESPAWN008-cleanup-original",
+      "scope": "activity",
+      "catalog": "restoration",
+      "deadline_unix_milli": 112000,
+      "domain": "personal_respawn",
+      "expected_session_id": "activity-offline-test",
+      "baseline_id": "ENV-NORMAL-RESPAWN008",
+      "field": "/Variables/1f8692de/Real",
+      "action": "restore"
+    }
+  ],
+  "negative_namespace_guards": [
+    "character_key",
+    "catalog",
+    "current",
+    "session_id"
+  ],
+  "client_rehearsal": "personal-respawn-client-008-test.py: positive/ready stop + map-drift no-capture",
+  "effective_rehearsal": "personal-respawn-effective-map-008-test.py:3 positive values,10 guard negatives,in-place rebuild/foreign owner",
+  "startup": "stopped preparation, server launch and game launch are separate supervised commands; no dependent start after preparation refusal"
+}

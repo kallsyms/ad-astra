@@ -1,0 +1,432 @@
+package bap
+
+// Private source-copy fixture only. This is never installed in serving source.
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+type visualEquipmentItemParameters struct {
+	CharacterID       string `json:"character_id"`
+	RuntimeKeyHex     string `json:"runtime_key_hex"`
+	ExpectedTalentSHA string `json:"expected_talent_sha256,omitempty"`
+	ExpectedItemSHA   string `json:"expected_item_sha256,omitempty"`
+}
+
+type visualEquipmentItemBaseline struct {
+	Session        *Session
+	Item           db.Item
+	Talents        investment.TalentState
+	CurrentTalents investment.TalentState
+	CurrentCount   int
+}
+
+var visualEquipmentItemBaselines = map[string]visualEquipmentItemBaseline{}
+
+func init() {
+	visualSemanticsMainHandlers["equipment_item"] = visualEquipmentItem
+	visualSemanticsMainHandlers["equipment_operation"] = visualEquipmentOperation
+}
+
+func visualEquipmentSHA(value any) string {
+	encoded, _ := json.Marshal(value)
+	digest := sha256.Sum256(encoded)
+	return hex.EncodeToString(digest[:])
+}
+
+func visualEquipmentItemContext(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (*db.Store, db.Character, db.Item, investment.APIItemDefinition, visualEquipmentItemParameters, error) {
+	var parameters visualEquipmentItemParameters
+	var character db.Character
+	var item db.Item
+	var definition investment.APIItemDefinition
+	if session.role != "main" || session.server == nil || session.server.Store == nil ||
+		request.Scope != "main" || request.ExpectedSessionID != session.id ||
+		(request.Domain != "equipment_item" && request.Domain != "equipment_operation") ||
+		request.Catalog != "" || request.Registry != 0 || request.Family != 0 || request.SensorName != "" || len(request.SetupState) != 0 {
+		return nil, character, item, definition, parameters, fmt.Errorf("exact typed owned main context required")
+	}
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	if parameters.CharacterID != character.ID || parameters.RuntimeKeyHex == "" {
+		return nil, character, item, definition, parameters, fmt.Errorf("exact selected character and item required")
+	}
+	store, err := session.server.Store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	item, err = store.ItemByRuntimeKey(ctx, parameters.RuntimeKeyHex)
+	if err != nil {
+		return nil, character, item, definition, parameters, err
+	}
+	definition, known := investment.APIItemByRawKind(uint16(item.RawBAPKind))
+	if !known || item.RawBAPKind < 0x8000 || item.RawBAPKind > 0xffff ||
+		uint32(item.PublicHash) != definition.Hash || item.OwnerAccountID != account.ID ||
+		(item.CharacterID != character.ID && !(item.CharacterID == "" && item.Container == "vault")) {
+		return nil, character, item, definition, parameters, fmt.Errorf("exact owned installed definition required")
+	}
+	return store, character, item, definition, parameters, nil
+}
+
+func visualEquipmentValidateTalents(state investment.TalentState, definition investment.APIItemDefinition, character db.Character) error {
+	grid, known := investment.TalentGridByHash(definition.TalentGridHash)
+	if !known || state.Grid != grid.Index || state.Progression != grid.Progression ||
+		state.ItemLevel < 0 || state.ItemLevel > 64 || state.RequiredLevel < 0 || state.RequiredLevel > 40 ||
+		state.QualityLevel < 0 || state.QualityLevel > 32767 {
+		return fmt.Errorf("materialized levels/grid/progression outside exact installed context")
+	}
+	if definition.ItemType == 16 {
+		class, _ := investment.ParseClass(character.Class)
+		if definition.ClassType != int(class) {
+			return fmt.Errorf("subclass grid differs from selected playable class")
+		}
+	}
+	for _, xp := range state.XP {
+		if xp < 0 || xp > 10000000 {
+			return fmt.Errorf("XP outside bounded diagnostic range")
+		}
+	}
+	for index, acquired := range state.Nodes {
+		if index >= len(grid.Nodes) {
+			if acquired != 0 {
+				return fmt.Errorf("node outside installed grid")
+			}
+			continue
+		}
+		if int(acquired) > grid.Nodes[index].StepCount {
+			return fmt.Errorf("acquired node step exceeds installed count")
+		}
+	}
+	for index, roll := range state.Rolls {
+		limit := 0
+		if index < len(grid.Limits) {
+			limit = grid.Limits[index]
+		}
+		if int(roll) > limit {
+			return fmt.Errorf("random roll exceeds installed limit")
+		}
+	}
+	for slot, ability := range state.Abilities {
+		if ability == [3]int8{-1, -1, -1} {
+			continue
+		}
+		nodeIndex, nativeStep, variant := int(ability[0]), int(ability[1]), int(ability[2])
+		if nodeIndex < 0 || nodeIndex >= len(grid.Nodes) || nativeStep < 0 || int(state.Nodes[nodeIndex]) <= nativeStep {
+			return fmt.Errorf("active ability requires an acquired installed step")
+		}
+		matched := false
+		for _, step := range grid.Nodes[nodeIndex].Steps {
+			if step.Step != nativeStep {
+				continue
+			}
+			for _, source := range step.Abilities {
+				matched = matched || source == [2]int{slot, variant}
+			}
+		}
+		if !matched {
+			return fmt.Errorf("active ability triple lacks exact installed source")
+		}
+	}
+	return nil
+}
+
+func visualEquipmentTalentField(state investment.TalentState, field string, value json.RawMessage) (investment.TalentState, error) {
+	next := state
+	var number int
+	if err := visualProbeDecode(value, &number); err != nil {
+		return next, err
+	}
+	switch field {
+	case "/Talents/ItemLevel":
+		next.ItemLevel = number
+	case "/Talents/RequiredLevel":
+		next.RequiredLevel = number
+	case "/Talents/QualityLevel":
+		next.QualityLevel = number
+	default:
+		if !strings.HasPrefix(field, "/Talents/XP/") {
+			return next, fmt.Errorf("only explicit level/quality/XP scalar selectors are mutable")
+		}
+		index, err := strconv.Atoi(strings.TrimPrefix(field, "/Talents/XP/"))
+		if err != nil || index < 0 || index >= 3 || number < 0 || number > 10000000 {
+			return next, fmt.Errorf("invalid bounded XP index/value")
+		}
+		next.XP[index] = int32(number)
+	}
+	return next, nil
+}
+
+// Use an exact item and exact serialized talent compare-and-set in one SQLite
+// transaction. Native purchases racing this fixture cause a guard failure.
+func visualEquipmentWriteTalents(ctx context.Context, store *db.Store, item db.Item, expected, next investment.TalentState) error {
+	tx, err := store.DB().BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var raw string
+	err = tx.QueryRowContext(ctx, `SELECT t.state_json FROM item_talent_state t JOIN items i ON i.id=t.item_id
+WHERE i.id=? AND i.owner_account_id=? AND i.character_id=? AND i.runtime_key_hex=? AND i.public_hash=? AND i.raw_bap_kind=?
+AND i.bucket=? AND i.container=? AND i.power_level=? AND i.stack_count=? AND i.locked=? AND i.created_at=? AND i.updated_at=?`,
+		item.ID, item.OwnerAccountID, item.CharacterID, item.RuntimeKeyHex, item.PublicHash, item.RawBAPKind,
+		item.Bucket, item.Container, item.PowerLevel, item.StackCount, item.Locked, item.CreatedAt, item.UpdatedAt).Scan(&raw)
+	if err != nil {
+		return fmt.Errorf("exact item/talent transaction guard: %w", err)
+	}
+	var current investment.TalentState
+	if err := json.Unmarshal([]byte(raw), &current); err != nil || current != expected {
+		return fmt.Errorf("talent baseline changed before transaction")
+	}
+	encoded, err := json.Marshal(next)
+	if err != nil {
+		return err
+	}
+	result, err := tx.ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=? AND state_json=?`, string(encoded), item.ID, raw)
+	if err != nil {
+		return err
+	}
+	if changed, err := result.RowsAffected(); err != nil || changed != 1 {
+		return fmt.Errorf("talent compare-and-set did not update exactly one row")
+	}
+	return tx.Commit()
+}
+
+func visualEquipmentPublish(ctx context.Context, session *Session, characterID string, result map[string]any) (any, error) {
+	payload, err := json.Marshal(map[string]string{"character_id": characterID})
+	if err != nil {
+		return result, err
+	}
+	if err := session.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: payload}); err != nil {
+		return result, fmt.Errorf("DB committed but ordinary inventory publication failed: %w", err)
+	}
+	result["whole_inventory_write_completed"] = true
+	return result, nil
+}
+
+func visualEquipmentWriteCount(ctx context.Context, store *db.Store, item db.Item, definition investment.APIItemDefinition, count int) (db.Item, error) {
+	if count < 1 || count > definition.MaxStack || definition.MaxStack <= 1 {
+		return item, fmt.Errorf("count must stay within the installed stackable definition")
+	}
+	ref, err := store.SelectedItemReference(ctx, item.CharacterID, item.RuntimeKeyHex)
+	if err != nil {
+		return item, err
+	}
+	if ref.Meta0 == nil || *ref.Meta0 != item.StackCount {
+		return item, fmt.Errorf("complete consistent quantity copies required")
+	}
+	tx, err := store.DB().BeginTx(ctx, nil)
+	if err != nil {
+		return item, err
+	}
+	defer tx.Rollback()
+	// This private fixture preserves identity/order/header/timestamps and changes
+	// both quantity copies as one explicitly disclosed logical input.
+	updated, err := tx.ExecContext(ctx, `UPDATE items SET stack_count=? WHERE id=? AND owner_account_id=? AND character_id=?
+AND runtime_key_hex=? AND public_hash=? AND raw_bap_kind=? AND name=? AND bucket=? AND container=? AND power_level=?
+AND stack_count=? AND locked=? AND created_at=? AND updated_at=?`, count, item.ID, item.OwnerAccountID, item.CharacterID,
+		item.RuntimeKeyHex, item.PublicHash, item.RawBAPKind, item.Name, item.Bucket, item.Container, item.PowerLevel,
+		item.StackCount, item.Locked, item.CreatedAt, item.UpdatedAt)
+	if err != nil {
+		return item, err
+	}
+	if changed, err := updated.RowsAffected(); err != nil || changed != 1 {
+		return item, fmt.Errorf("exact item count compare-and-set failed")
+	}
+	updated, err = tx.ExecContext(ctx, `UPDATE selected_item_references SET meta0=? WHERE character_id=? AND runtime_key_hex=? AND slot=? AND raw_bap_kind=? AND meta0=?`,
+		count, item.CharacterID, item.RuntimeKeyHex, ref.Slot, item.RawBAPKind, item.StackCount)
+	if err != nil {
+		return item, err
+	}
+	if changed, err := updated.RowsAffected(); err != nil || changed != 1 {
+		return item, fmt.Errorf("exact reference quantity compare-and-set failed")
+	}
+	if err := tx.Commit(); err != nil {
+		return item, err
+	}
+	item.StackCount = count
+	return item, nil
+}
+
+func visualEquipmentItem(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	store, character, item, definition, parameters, err := visualEquipmentItemContext(ctx, session, request)
+	if err != nil {
+		return nil, err
+	}
+	if item.CharacterID != character.ID || (item.Container != "backpack" && item.Container != "inventory" && item.Container != "equipped") {
+		return nil, fmt.Errorf("current carried/equipped item required for scalar fixture")
+	}
+	talents, err := store.ItemTalents(ctx, item.ID)
+	if err != nil {
+		return nil, fmt.Errorf("existing complete materialized talents required: %w", err)
+	}
+	if definition.TalentGridHash != 0 {
+		if err := visualEquipmentValidateTalents(talents, definition, character); err != nil {
+			return nil, err
+		}
+	}
+	result := map[string]any{"before": item, "before_talents": talents, "before_talent_sha256": visualEquipmentSHA(talents),
+		"before_item_sha256": visualEquipmentSHA(item), "session_id": session.id, "character_id": character.ID,
+		"definition_hash": definition.Hash, "definition_kind": definition.RawKind,
+		"db_committed": false, "whole_inventory_write_completed": false}
+	if request.Action == "inspect" {
+		return result, nil
+	}
+	if request.BaselineID == "" {
+		return result, fmt.Errorf("explicit baseline ID required")
+	}
+	if request.Action == "capture" {
+		if request.Field != "" || len(request.Value) != 0 {
+			return result, fmt.Errorf("capture does not accept field/value")
+		}
+		if _, exists := visualEquipmentItemBaselines[request.BaselineID]; exists {
+			return result, fmt.Errorf("baseline ID already exists")
+		}
+		visualEquipmentItemBaselines[request.BaselineID] = visualEquipmentItemBaseline{Session: session, Item: item,
+			Talents: talents, CurrentTalents: talents, CurrentCount: item.StackCount}
+		return result, nil
+	}
+	baseline, exists := visualEquipmentItemBaselines[request.BaselineID]
+	expectedItem := baseline.Item
+	expectedItem.StackCount = baseline.CurrentCount
+	if !exists || baseline.Session != session || !visualEquipmentSameItem(item, expectedItem) || item.Locked != baseline.Item.Locked {
+		return result, fmt.Errorf("exact unchanged owned item baseline required")
+	}
+	next := talents
+	nextCount := item.StackCount
+	switch request.Action {
+	case "publish":
+		if talents != baseline.CurrentTalents {
+			return result, fmt.Errorf("talent context changed since capture/publication")
+		}
+		if request.Field == "/StackCount" {
+			err = visualProbeDecode(request.Value, &nextCount)
+		} else {
+			next, err = visualEquipmentTalentField(talents, request.Field, request.Value)
+			if err == nil && request.Field == "/Talents/ItemLevel" &&
+				((definition.RawKind != 0x8e0e && definition.RawKind != 0x8e17) || (next.ItemLevel != 1 && next.ItemLevel != 2)) {
+				err = fmt.Errorf("base-level mutation is restricted to source-supported starter levels1/2; Attack/Light335 is not a creation level")
+			}
+			if err == nil && request.Field == "/Talents/QualityLevel" && next.QualityLevel > 5 {
+				err = fmt.Errorf("quality probe is bounded to source-observed0..5, not an inferred rarity/Attack domain")
+			}
+		}
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return result, fmt.Errorf("restore uses captured original talents")
+		}
+		if talents != baseline.CurrentTalents && parameters.ExpectedTalentSHA != visualEquipmentSHA(talents) {
+			return result, fmt.Errorf("native talent change requires explicit current talent SHA before restoration")
+		}
+		next = baseline.Talents
+		nextCount = baseline.Item.StackCount
+	default:
+		return result, fmt.Errorf("unsupported scalar fixture action")
+	}
+	if err != nil {
+		return result, err
+	}
+	if next != talents {
+		if err := visualEquipmentValidateTalents(next, definition, character); err != nil {
+			return result, err
+		}
+	}
+	if nextCount != item.StackCount && next != talents {
+		return result, fmt.Errorf("one semantic input per measured scalar publication")
+	}
+	if nextCount != item.StackCount {
+		after, err := visualEquipmentWriteCount(ctx, store, item, definition, nextCount)
+		if err != nil {
+			return result, err
+		}
+		result["after"] = after
+	} else {
+		if err := visualEquipmentWriteTalents(ctx, store, item, talents, next); err != nil {
+			return result, err
+		}
+	}
+	baseline.CurrentTalents = next
+	baseline.CurrentCount = nextCount
+	visualEquipmentItemBaselines[request.BaselineID] = baseline
+	result["db_committed"], result["after_talents"] = true, next
+	result["after_talent_sha256"] = visualEquipmentSHA(next)
+	return visualEquipmentPublish(ctx, session, character.ID, result)
+}
+
+type visualEquipmentOperationValue struct {
+	Action        string `json:"action"`
+	State         bool   `json:"state,omitempty"`
+	Amount        int    `json:"amount,omitempty"`
+	ToVault       bool   `json:"to_vault,omitempty"`
+	RawKind       uint16 `json:"raw_kind,omitempty"`
+	Quantity      int    `json:"quantity,omitempty"`
+	CreationLevel int    `json:"creation_level,omitempty"`
+}
+
+func visualEquipmentOperation(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	store, character, item, definition, parameters, err := visualEquipmentItemContext(ctx, session, request)
+	if err != nil {
+		return nil, err
+	}
+	result := map[string]any{"before": item, "before_item_sha256": visualEquipmentSHA(item), "session_id": session.id,
+		"character_id": character.ID, "definition_hash": definition.Hash, "definition_kind": definition.RawKind,
+		"db_committed": false, "whole_inventory_write_completed": false}
+	if request.Action == "inspect" {
+		return result, nil
+	}
+	if request.Action != "apply_operation" || request.Field != "" || parameters.ExpectedItemSHA != visualEquipmentSHA(item) {
+		return result, fmt.Errorf("explicit current item SHA and existing typed operation required")
+	}
+	var value visualEquipmentOperationValue
+	if err := visualProbeDecode(request.Value, &value); err != nil {
+		return result, err
+	}
+	if value.Action == "FixtureGrant" {
+		if value.Amount != 0 || value.State || value.ToVault {
+			return result, fmt.Errorf("grant setup rejects unrelated operation members")
+		}
+		grantedDefinition, known := investment.APIItemByRawKind(value.RawKind)
+		if !known || value.Quantity < 1 || value.Quantity > grantedDefinition.MaxStack || value.CreationLevel < 0 || value.CreationLevel > 52 {
+			return result, fmt.Errorf("grant setup requires exact installed legal definition/count/power")
+		}
+		granted, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: item.OwnerAccountID, CharacterID: character.ID,
+			PublicHash: int64(grantedDefinition.Hash), RawBAPKind: int(value.RawKind), Name: grantedDefinition.Name,
+			Bucket: investment.BucketName(grantedDefinition.BucketHash), Container: "backpack", PowerLevel: value.CreationLevel, StackCount: value.Quantity})
+		if err != nil {
+			return result, err
+		}
+		result["db_committed"], result["after"], result["operation"] = true, granted, value
+		result["assistance"] = "disclosed private prerequisite grant; not earned gameplay or a measured one-variable field contrast"
+		return visualEquipmentPublish(ctx, session, character.ID, result)
+	}
+	if value.Action != "EquipItem" && value.Action != "TransferItem" && value.Action != "SetQuestTrackedState" {
+		return result, fmt.Errorf("unsupported existing operation")
+	}
+	if value.Action != "TransferItem" && (value.Amount != 0 || value.ToVault) || value.Action != "SetQuestTrackedState" && value.State ||
+		value.RawKind != 0 || value.Quantity != 0 || value.CreationLevel != 0 {
+		return result, fmt.Errorf("unrelated operation members rejected")
+	}
+	if err := store.APIMutate(ctx, db.APIMutation{Action: value.Action, CharacterID: character.ID,
+		ItemKey: item.RuntimeKeyHex, ItemHash: definition.Hash, Amount: value.Amount, ToVault: value.ToVault, State: value.State}); err != nil {
+		return result, err
+	}
+	result["db_committed"] = true
+	after, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if err != nil && err != sql.ErrNoRows {
+		return result, err
+	}
+	result["after"], result["operation"] = after, value
+	return visualEquipmentPublish(ctx, session, character.ID, result)
+}

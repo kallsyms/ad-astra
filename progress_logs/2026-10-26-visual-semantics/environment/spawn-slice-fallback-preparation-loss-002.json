@@ -1,0 +1,183 @@
+{
+  "id": "fallback002-preparation-sequencing-loss-receipt",
+  "time_unix": 1793124828.1107779,
+  "cause": "Preparation incorrectly required SQLite-backup file SHA equal source. Subsequent tool starts were not gated on the failed result.",
+  "failed_preparation": {
+    "source_sha256": "d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315",
+    "unused_target_sha256": "46927c9f73ecef5ab2548fb05bd5b32784a4bdce9ac17f33b106e14dbb6fa325",
+    "schema_equal": true,
+    "all_tables_equal": true,
+    "table_count": 59,
+    "byte_differences": [
+      {
+        "offset": 27,
+        "before": 2,
+        "after": 1
+      },
+      {
+        "offset": 95,
+        "before": 2,
+        "after": 1
+      },
+      {
+        "offset": 98,
+        "before": 149,
+        "after": 118
+      },
+      {
+        "offset": 99,
+        "before": 202,
+        "after": 137
+      }
+    ],
+    "source_pre_post_unchanged": true,
+    "explanation": "Only header change counters27/95 and SQLite-writer-version bytes98/99 differ; schema/all59table contents equal."
+  },
+  "dependent_start": {
+    "server": "Original launcher refused existing trace; no listener.",
+    "client_pid": 167604,
+    "native_input_count": 0,
+    "stopped": true,
+    "field_outcome": null,
+    "new_trace_exists": false
+  },
+  "loss": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a2/client/client-stdout.log",
+    "original_sha256": "Not independently recorded here; original stdout unavailable and not reconstructed.",
+    "current_sha256": "e7093f10059842a8a17d3e8249fcf40684e99b3d716822e8015015a283f41c19",
+    "current_bytes": 186560,
+    "preserved_overwriting_startup": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-slice-fallback-qualification-002/setup/overwriting-startup-stdout-preserved.log",
+    "affected_claims": "Old unreviewed runtime stdout diagnostics unavailable. All18 Root129 accepted original artifacts hash-verified unchanged; no accepted field claim affected."
+  },
+  "root129_checks": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-native-proof.json",
+      "sha256": "904a948e556d3ec1a47438653eb08ffab8b4ff7872ad6ca5f3a7adecd2d2ef6f",
+      "bytes": 102366,
+      "actual_sha256": "904a948e556d3ec1a47438653eb08ffab8b4ff7872ad6ca5f3a7adecd2d2ef6f",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-review.jpg",
+      "sha256": "64fa95a436179c7554c6cb23085fa86042eb50af7499f6ad7f8f0f02b65ab35c",
+      "bytes": 99989,
+      "actual_sha256": "64fa95a436179c7554c6cb23085fa86042eb50af7499f6ad7f8f0f02b65ab35c",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a1/server/closed-evidence/decrypted_bap.jsonl",
+      "sha256": "ce0c5a6f25f9d9ee11307cc9e45d1e18f8a8f0ce92f4559cc8cbe3a9dda7b7a7",
+      "bytes": 421935,
+      "actual_sha256": "ce0c5a6f25f9d9ee11307cc9e45d1e18f8a8f0ce92f4559cc8cbe3a9dda7b7a7",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a1/client/landing-02.png",
+      "sha256": "4002b8a638282329e48cdd8038a0c2f5acaa2b9b53f23fdab1c69805e37c8fe2",
+      "bytes": 536365,
+      "actual_sha256": "4002b8a638282329e48cdd8038a0c2f5acaa2b9b53f23fdab1c69805e37c8fe2",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a1/server/landing-watch-result.json",
+      "sha256": "b689728e14596f3d1c6844df1ac64c79c33ffd879e5b051e92ddc690fe527569",
+      "bytes": 7672,
+      "actual_sha256": "b689728e14596f3d1c6844df1ac64c79c33ffd879e5b051e92ddc690fe527569",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a1/server/closed-receipt.json",
+      "sha256": "5d21b6982a5a60be89f239e7b3a43d43e42e88c057becc493d582ec5a01ba300",
+      "bytes": 1526,
+      "actual_sha256": "5d21b6982a5a60be89f239e7b3a43d43e42e88c057becc493d582ec5a01ba300",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-b/server/closed-evidence/decrypted_bap.jsonl",
+      "sha256": "b8cd38558e7962a27944168572dd5dca5a5514dddb011f1b9170a67afd348483",
+      "bytes": 455483,
+      "actual_sha256": "b8cd38558e7962a27944168572dd5dca5a5514dddb011f1b9170a67afd348483",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-b/client/landing-02.png",
+      "sha256": "d513835a0cf6fb037a9f0e80515e8af413bedcf843843f66e033f2ff849e0889",
+      "bytes": 891282,
+      "actual_sha256": "d513835a0cf6fb037a9f0e80515e8af413bedcf843843f66e033f2ff849e0889",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-b/server/landing-watch-result.json",
+      "sha256": "204a16ad4f59c8275c11d1a9fc96a5a4ee0dad53ab15480bc96dc8edcab8b5b8",
+      "bytes": 7655,
+      "actual_sha256": "204a16ad4f59c8275c11d1a9fc96a5a4ee0dad53ab15480bc96dc8edcab8b5b8",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-b/server/closed-receipt.json",
+      "sha256": "9fa135d8263a894d6af0c5ec1849e3c80c59f1494d217aecc59b4281ebeb5571",
+      "bytes": 1520,
+      "actual_sha256": "9fa135d8263a894d6af0c5ec1849e3c80c59f1494d217aecc59b4281ebeb5571",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a2/server/closed-evidence/decrypted_bap.jsonl",
+      "sha256": "126a59a672e01d2e425ed17d34a7e91f14a815b11c175cf1014082cf208f4d0c",
+      "bytes": 425126,
+      "actual_sha256": "126a59a672e01d2e425ed17d34a7e91f14a815b11c175cf1014082cf208f4d0c",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a2/client/landing-02.png",
+      "sha256": "ec0275307078c588850c03053dd2530a6ca29efd7ac758c1364f2eb66646a857",
+      "bytes": 498626,
+      "actual_sha256": "ec0275307078c588850c03053dd2530a6ca29efd7ac758c1364f2eb66646a857",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a2/server/landing-watch-result.json",
+      "sha256": "6979b25e484adce938a5c3b77988fa3129f7141abf8e805c839281878ebcd5e0",
+      "bytes": 7671,
+      "actual_sha256": "6979b25e484adce938a5c3b77988fa3129f7141abf8e805c839281878ebcd5e0",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a2/server/closed-receipt.json",
+      "sha256": "41a6c0d6d14b6aa7d35c54a3969eba2a2964a4177a71ac9fe8546fb88309975c",
+      "bytes": 1527,
+      "actual_sha256": "41a6c0d6d14b6aa7d35c54a3969eba2a2964a4177a71ac9fe8546fb88309975c",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-fixture-002/cross-week-metadata-comparison.json",
+      "sha256": "00af38a980e1c6806c77d564397a7b8e4f8167ad847e475f7bac10ca1692de4e",
+      "bytes": 2147,
+      "actual_sha256": "00af38a980e1c6806c77d564397a7b8e4f8167ad847e475f7bac10ca1692de4e",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-fixture-001/independent-audit.json",
+      "sha256": "f5db96fc233d2929e5a4d69e29ac09d3fb266ffe2a5e34002ae60258d58cbb88",
+      "bytes": 20283,
+      "actual_sha256": "f5db96fc233d2929e5a4d69e29ac09d3fb266ffe2a5e34002ae60258d58cbb88",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-fixture-002/independent-audit.json",
+      "sha256": "8ecec437c38e7c92d1c01df7d720f9f5c54f8c7d497b78f1d61a47cf943a7b3f",
+      "bytes": 20283,
+      "actual_sha256": "8ecec437c38e7c92d1c01df7d720f9f5c54f8c7d497b78f1d61a47cf943a7b3f",
+      "unchanged": true
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/receipt.json",
+      "sha256": "35b5a77e1d424a58f820e00ac4f94001c192ed3e54926516c6310debdf996438",
+      "bytes": 8132,
+      "actual_sha256": "35b5a77e1d424a58f820e00ac4f94001c192ed3e54926516c6310debdf996438",
+      "unchanged": true
+    }
+  ],
+  "root129_all18_unchanged": true,
+  "server_stopped": true,
+  "next_fix": "Preserve failed002 fixture/output. Fresh003 paths; explicit checked preflight/server-start/readiness/client-start branching with stub rehearsal before one retry."
+}

@@ -1,0 +1,70 @@
+{
+  "result": {
+    "review_id": "root-actors-saber-attachment-history001",
+    "reviewer": "root",
+    "lane": "actors",
+    "case_ids": [
+      "actors::go.bap.ObjectBoundEntitySenseState.HasParent",
+      "actors::go.bap.ObjectBoundEntitySenseState.ParentCharacterKey"
+    ],
+    "covered_source_ids": [
+      "sym_1c142b992c1a6294406c3e8c",
+      "sym_599060991dba1b31ab3674c4"
+    ],
+    "status": "verified-observational",
+    "acceptance_scope": "In the historical SABER charge context, ordinary pickup changes parent feedback from absent/key zero to present/the exact player character key. Later native observations and a readable original image show that player carrying the relic.",
+    "evidence": [
+      "actors/saber-attachment-historical-review.json",
+      "actors/saber-attachment-root-independent-review001.json"
+    ],
+    "independent_review": [
+      "Verified the original 4,734,486-byte trace hash and all 16 tracked evidence hashes.",
+      "Independently decoded the three complete original C06 packets against pristine native schemas: frame286 false/key0, frame1752 true/key2000000011f35ec8, frame2729 omits the parent value.",
+      "Verified three relevant pristine native instruction-window hashes.",
+      "Viewed the original Place Relic image: blue orb visibly held by the player. This is later carrying evidence, not an image of the pickup instant.",
+      "Reviewed the retained controller interval, stable native charge/player identity, historical fixture and assistance disclosures."
+    ],
+    "not_claimed": [
+      "No isolated field-write causality, generic ownership permission, ancestry or orientation semantics.",
+      "No detach result: later generation-2 authority disables the object and feedback omits the parent value.",
+      "No fresh full mission replay or uninterrupted corridor travel; the historical run used an earned-event fixture, player vitality assistance and one guarded relocation while carrying."
+    ]
+  },
+  "original_trace_sha256": "decaca9105eac6fdf6b9f83756b24e0ad63d134c82f9c5b889f0e7b61cd77da8",
+  "independent_native": [
+    {
+      "frame": 286,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "1",
+          "present": true,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "frame": 1752,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "1",
+          "present": true,
+          "value": 2305843009514856136
+        }
+      ]
+    },
+    {
+      "frame": 2729,
+      "fields": null
+    }
+  ]
+}

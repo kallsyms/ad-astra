@@ -1,0 +1,201 @@
+{
+  "id": "sequence-authored-source-recipe002",
+  "created_utc": "2026-10-31T22:53:19.063938+00:00",
+  "status": "source-prerequisite-qualified-no-visual-acceptance",
+  "source_contract_review": "root-waypoint-sequence-consumer-contract001",
+  "prior_proof": {
+    "path": "infrastructure/waypoint-sequence-current-consumer-source001.json",
+    "sha256": "bc6e40824368baeb620f8fcca401bd1830cf6f2257771e920dc612c03854690e"
+  },
+  "exact_controller": "41d61614:5:45 seq_hive_wave_announce",
+  "current_producer": {
+    "path": "v2/internal/bap/story_effect_commands.go",
+    "sha256": "014f663a6a2d3e6f1f0965d4bf148a318551d75416b3f442b94c1a7a6a1c71b2",
+    "effect": "encounter.activate/dark_lunar_48",
+    "source": "41d61614:44:104",
+    "arguments": []
+  },
+  "authored_point": {
+    "name": "ap_hive_wave_announce1",
+    "key": "41d61614:44:104",
+    "map_bubble": 8,
+    "offset": 432,
+    "unknown_06": 0,
+    "unknown_08": 0,
+    "unknown_0c": 0,
+    "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "position": [
+      -612.2488403320312,
+      -574.3397827148438,
+      52.569496154785156
+    ],
+    "scale": 1.0
+  },
+  "source_chain": {
+    "scenario": {
+      "tag": "80cb804b",
+      "state": {
+        "bubble_hash": "c1d82eec",
+        "state_index": 0,
+        "public": false,
+        "state_hash": "7d83f720",
+        "entry_tag": "80cb9427"
+      }
+    },
+    "entry": {
+      "tag": "80cb9427",
+      "name": "cosmo",
+      "scenario_hash": "19971ce8",
+      "map_bubble": 8,
+      "resource_list": "80cb8898"
+    },
+    "resource_list_group": 2,
+    "object": "80cb889a/key41d61614",
+    "slot": {
+      "key": "41d61614",
+      "variant": 44,
+      "index": 104,
+      "name": "ap_hive_wave_announce1",
+      "name_fnv1": "78b5f612"
+    },
+    "placement": "global phase811c9dc5 indirect80cb88a3 -> config80cb88e7",
+    "config_component": "808008b0",
+    "component_root_offset": 304,
+    "binding_offset": 384,
+    "binding_raw_hex": "000000c041d616142c00006800000008",
+    "transform_offset": 432,
+    "transform_raw_hex": "78b5f6120068000000000000000000000000000000000000000000003f800000c4190fedc40f95bf4252472a3f800000",
+    "name_raw_hex": "61705f686976655f776176655f616e6e6f756e636531"
+  },
+  "pins": [
+    {
+      "tag": "80cb804b",
+      "filename": "80cb804b_ref-81062e7c_type-80_subtype-00.bin",
+      "bytes": 2182,
+      "sha256": "092a27e1425bc6d4b1d5348ae4dc0cd24ca9f76f02acbac31dda714618748ec7"
+    },
+    {
+      "tag": "80cb9427",
+      "filename": "80cb9427_ref-808008f0_type-10_subtype-00.bin",
+      "bytes": 34,
+      "sha256": "50b96af650893b62e2a58ddf3ff6ced0ae2af7201de3bccb8c5f3789a903de57"
+    },
+    {
+      "tag": "80cb8898",
+      "filename": "80cb8898_ref-81064022_type-80_subtype-00.bin",
+      "bytes": 104,
+      "sha256": "817ddb90c030a6efbd41b34b40196d016c1eaf47862d7abd9f52fb801e0df7a7"
+    },
+    {
+      "tag": "80cb889a",
+      "filename": "80cb889a_ref-8080076e_type-10_subtype-00.bin",
+      "bytes": 4587,
+      "sha256": "e33423a1082a83fdbe9f1d20a3929abb2722ecf7505f3944b491c3c1800d868a"
+    },
+    {
+      "tag": "80cb88a3",
+      "filename": "80cb88a3_ref-808003f6_type-10_subtype-00.bin",
+      "bytes": 48,
+      "sha256": "66af3aac028c87284c03f6058f461576e50619035daec2b0f6d4be6f3acab2a8"
+    },
+    {
+      "tag": "80cb88e7",
+      "filename": "80cb88e7_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 599,
+      "sha256": "2ea4ca19223f3ace5dd373b71f999ef2f924963e6c4d09bf342b3944a973c98c"
+    }
+  ],
+  "current_registered_target": {
+    "id": "sequence-source-current-tag002",
+    "registered_view": "/tmp/d1-power-origin001/registered-view001",
+    "tag": "80cb88e7",
+    "verify_returncode": 0,
+    "extract_returncode": 0,
+    "files": [
+      {
+        "path": "/tmp/d1-sequence-source002/raw/80cb88e7_ref-80800861_type-10_subtype-00.bin",
+        "bytes": 599,
+        "sha256": "2ea4ca19223f3ace5dd373b71f999ef2f924963e6c4d09bf342b3944a973c98c"
+      }
+    ],
+    "commands": [
+      [
+        "python3",
+        "/tmp/d1-power-origin001/tools/verify_package_tag_blocks.py",
+        "--packages",
+        "/tmp/d1-power-origin001/registered-view001",
+        "--tags",
+        "/tmp/d1-sequence-source002/targets.json"
+      ],
+      [
+        "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+        "/tmp/d1-power-origin001/registered-view001",
+        "80cb88e7",
+        "-v",
+        "d1_ttk",
+        "-p",
+        "ps3",
+        "--extract-dir",
+        "/tmp/d1-sequence-source002/raw"
+      ]
+    ],
+    "tool_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5"
+  },
+  "current_manifest": {
+    "signed_manifest": "captures/ps3/content/cdn-manifest-51273.pb",
+    "sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+    "registered_view_report": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/power-origin001/authored001/registered-view001.json",
+    "scope": "Exact80cb88e7 extracted after compressed-block verification from the registered-only view;599B hash equals the local authored component. Other parent pins match retained scene/catalog route, not a new whole-package audit."
+  },
+  "native_F44_edge": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "meaning": "00211190 dispatches family44 to00211264, calls00155c50 with selector1, resolves typed resource through pool01896d50 using13-bit row/indexed bank arithmetic, then copies resource+10 and+20 vectors into output+0/+10. This is the reference transform passed into F5 child creation; other family/failure behavior is not globally qualified.",
+    "raw_spans": [
+      {
+        "start": "00211230",
+        "end_exclusive": "00211238",
+        "raw_hex": "2c05002c41820030"
+      },
+      {
+        "start": "00211264",
+        "end_exclusive": "002112d8",
+        "raw_hex": "63c600002c0500294182002c2c05002a418200242c05002d4182001c2c05002c418200142c0500394182000c2c05003a4082000838c000012c0600004182001430a100c4388000014bf449a54800001030a100c4388000004bf449952c830000408600143860ffff906100c493c100c8906100cc"
+      },
+      {
+        "start": "002112dc",
+        "end_exclusive": "00211360",
+        "raw_hex": "3c600189808100c47c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a100c87863002038e000103bc0000180c300307c8431d680c30010806300347c8620147886002080c600087cc318387c632010388000207c6328147863002030a300107c4028ce7c40f9ce7c4418ce7c47f9ce4800047c"
+      }
+    ]
+  },
+  "arguments_finite_sensitivity_candidate": {
+    "controller": "8bd80dbe:5:14 seq_m_cue1",
+    "retained_verified_music_tree": "progress_logs/2026-10-22-story-av-pass/dark-within/music-cue1-verified.json.gz",
+    "slot_name_hash": "a26a34dd",
+    "bits1_2_4_8_value_hashes": [
+      "4c66e1f7",
+      "419c2c76",
+      "bed9fdf0",
+      "bed9fdf1"
+    ],
+    "distinct_child_music_leaves": [
+      "043f9962",
+      "04493173",
+      "33783ed4",
+      "33783ed4"
+    ],
+    "warning": "Bits4/8 share a music leaf; use a source-qualified distinct eligible pair rather than assuming all4 produce different sound."
+  },
+  "limits": [
+    "Source point is an authored current-registered target, not a sampled live initialized F44 instance or observed child transform.",
+    "Audio-child spatial/audible sensitivity remains unqualified; do not count the held nonnull Source as a visual result.",
+    "Arguments still needs actual eligible F58 predicate/created child and distinct native audible/visible endpoint; no F11 Music inheritance.",
+    "No controller/GPU/emulator action, production change, owner status change, new experiment, source acceptance or whole-cohort scan."
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "checkpoint": 231,
+  "created_utc": "2026-10-29T07:05:17.426722+00:00",
+  "checkpoint_receipt": "infrastructure/checkpoint-refresh-231.json",
+  "priorities": "infrastructure/next-consumer-priorities-231.json",
+  "priorities_sha256": "f84eacf44416ade1871506f1ffed1754091fd2d35d11a68a0ef5973ec2e5ff83",
+  "human_summary": "infrastructure/next-consumer-priorities-231.md",
+  "counts": {
+    "root_review_outcomes": {
+      "verified-causal": 137,
+      "verified-observational": 67,
+      "inconclusive": 27
+    },
+    "explicit_cases": 3154,
+    "pending_eligible_case_rows": 576,
+    "planning_groups_not_trial_count": 354,
+    "scope": "Review totals and work registers only, not a global field completion percentage."
+  },
+  "exact_new_accepted": [
+    {
+      "root_review": 227,
+      "review_id": "root-presentation-clan-name001",
+      "source_id": "sym_b51e7d18bd375d7b5ebc9366",
+      "canonical_case_id": "presentation::AccountCharacterLinks.ClanName",
+      "status": "verified-causal",
+      "decision": null,
+      "accepted_scope": "Publishing empty\u2192VISUAL AUDIT\u2192empty in the shared ClanName array causes the owned player clan line to appear and disappear in the orbit header. Other link fields and full profile/selected/world/compact companion bodies hold; both parent link copies are published together.",
+      "review_path": "identity/clan-name-root-independent-review001.json",
+      "review_sha256": "6c9225f30a06a37377444293d70996c7ca89088c0f8f5843c37b627bf26cb833",
+      "remaining_readers_values": [
+        "Joint P0/P2 links; no per-parent attribution, remote peer or actual clan membership.",
+        "Other Name recipients and ClanTag remain separate."
+      ]
+    },
+    {
+      "root_review": 228,
+      "review_id": "root-presentation-clan-tag001",
+      "source_id": "sym_b21d9701b5371b6b564a717d",
+      "canonical_case_id": "presentation::AccountCharacterLinks.ClanTag",
+      "status": "inconclusive",
+      "decision": "needs-more-evidence",
+      "accepted_scope": "Exact QZ7 Tag delivery and restoration were verified, but empty-Name solo orbit/character/GAME surfaces provide no qualified visible Tag recipient. Name display acceptance does not qualify Tag.",
+      "review_path": "identity/clan-tag-root-independent-review001.json",
+      "review_sha256": "c743b82989a0201c5b7b2af65d6640d4b3423bfcd8b885f44d790b757f98d651",
+      "remaining_readers_values": [
+        "Final Tag text-widget/visibility binding remains unqualified with empty Name.",
+        "No insensitive/unused/wrong-name or populated-Name gate inference."
+      ]
+    },
+    {
+      "root_review": 229,
+      "review_id": "root-environment-cinematic-joint-stop028",
+      "source_id": "sym_af98ef02db303ee152b98662",
+      "canonical_case_id": "environment::ENV.FIELD.CinematicSensorState.Phase",
+      "status": "verified-causal",
+      "decision": null,
+      "accepted_scope": "Exact HeroReturn203 recipient: joint Phase2/Unknown08true\u2192Phase3/Unknown08false terminates the visibly playing film and reaches Orbit; identical control continues playing. Phase is accepted only as a member of this paired input contract, not an isolated stop switch.",
+      "review_path": "environment/cinematic-joint-stop-root-independent-review028.json",
+      "review_sha256": "1b558f8a91bce982d1c159537bd680511f08f9fd2611d363494f9f7339d69c3a",
+      "remaining_readers_values": [
+        "Joint Phase2/Unknown08true\u2192Phase3/Unknown08false only; neither leaf isolated.",
+        "Unknown08 stays unresolved/excluded; Guardian phase-only inconclusive preserved, no autonomous stop command or A2 movie replay."
+      ]
+    },
+    {
+      "root_review": 230,
+      "review_id": "root-environment-cinematic-lifecycle-enums028",
+      "source_id": "sym_206a4c8ed8ec727b8fdd9182",
+      "canonical_case_id": "environment::ENV.ENUM.CinematicPhase.CinematicStopping",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+      "review_path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "review_sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173",
+      "remaining_readers_values": [
+        "Playing2/Stopping3/Retired4 are same-run named lifecycle associations, not three causal interventions.",
+        "No Idle/Source/Team/activation units/latency/method9 or universal movie promotion; owner-qualified interval ends at owner change."
+      ]
+    },
+    {
+      "root_review": 230,
+      "review_id": "root-environment-cinematic-lifecycle-enums028",
+      "source_id": "sym_d2aae37f50ab7400a5501498",
+      "canonical_case_id": "environment::ENV.ENUM.CinematicPhase.CinematicPlaying",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+      "review_path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "review_sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173",
+      "remaining_readers_values": [
+        "Playing2/Stopping3/Retired4 are same-run named lifecycle associations, not three causal interventions.",
+        "No Idle/Source/Team/activation units/latency/method9 or universal movie promotion; owner-qualified interval ends at owner change."
+      ]
+    },
+    {
+      "root_review": 230,
+      "review_id": "root-environment-cinematic-lifecycle-enums028",
+      "source_id": "sym_c7c9b0c43c482107a823db6b",
+      "canonical_case_id": "environment::ENV.ENUM.CinematicPhase.CinematicRetired",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+      "review_path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "review_sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173",
+      "remaining_readers_values": [
+        "Playing2/Stopping3/Retired4 are same-run named lifecycle associations, not three causal interventions.",
+        "No Idle/Source/Team/activation units/latency/method9 or universal movie promotion; owner-qualified interval ends at owner change."
+      ]
+    },
+    {
+      "root_review": 231,
+      "review_id": "root-actors-effect-operation001",
+      "source_id": "sym_f722c4cd8d543881bbb1a171",
+      "canonical_case_id": "actors::go.bap.PlayerEffectFilterPredicate.Operation",
+      "status": "verified-causal",
+      "decision": null,
+      "accepted_scope": "With Identifier e40065e2 and the original Player/Volume prefix held, the appended Effect predicate Operation Include0\u2192Exclude1\u2192Include0 retains/removes/restores the owned Shielded label. This verifies this predicate field in the qualified Crota Abyss recipient, not generic operations or damage immunity.",
+      "review_path": "actors/effect-operation-root-independent-review001.json",
+      "review_sha256": "ffb36f7b51d2e7526ea058301d2437407f4b74c5600900f46bb5a548bd24687d",
+      "remaining_readers_values": [
+        "Only Effect predicate Operation with fixed e40065e2 and original prefix; no shared enum/other predicates.",
+        "Shielded label only; no immunity, effect activation, multiplayer or rendering-artifact diagnosis."
+      ]
+    }
+  ],
+  "pending_work": [
+    {
+      "source_id": "sym_f8ef09182b8231b9710aafbd",
+      "symbol": "LootSensorState.Enabled",
+      "owner": "presentation",
+      "state": "Assigned7950 LastArray002; source/native/HTTP/build gates pass, no field outcome accepted.",
+      "runtime_assignment": true
+    },
+    {
+      "source_id": "sym_e695778ba6258f3c5a6d5b63",
+      "symbol": "QuestVendorBinding.ChoiceHash",
+      "owner": "equipment_source_fixture_proposal",
+      "state": "Exact Titan9759 binding known; eligible fixture and readable Banshee choice panel absent. No runtime assigned.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_e11ea2f075df22ac89fcf273",
+      "symbol": "ObjectCaptureArgument.Filter",
+      "owner": "prospective_actors_source_plan",
+      "state": "Need two legal allocated references with opposite owned-player eligibility before reference-only progress control.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_74fc79ecb0b2aecfe29f3b9e",
+      "symbol": "ObjectCaptureSense.OwnerTeam",
+      "owner": "environment_source_observer_plan",
+      "state": "Full packet/source association qualified; missing timed same-event terminal UI original. No runtime assigned by this plan.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_b21d9701b5371b6b564a717d",
+      "symbol": "AccountCharacterLinks.ClanTag",
+      "owner": "identity_source_followup",
+      "state": "Root228 inconclusive; final CUI property5\u2192text-widget binding unresolved.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_8d3165d6550d4f47ecfa3957",
+      "symbol": "CharacterProgression.Values",
+      "owner": "equipment_source_followup",
+      "state": "Root220 inconclusive; actual Rahool property\u2192supplier/definition126 binding unresolved.",
+      "runtime_assignment": false
+    }
+  ],
+  "execution_snapshot": {
+    "infrastructure": "MapBubble222 completed/stopped/restored, no runtime/Go/RE/monitor. Single231 metadata refresh, then bounded existing028 lifecycle reuse only.",
+    "actors": "Effect Operation231 accepted and integrated; build18/run closed/restored, no Go/GPU hold. Next source-only plan remains separate.",
+    "environment": "Joint cinematic Phase229 and lifecycle enum observations230 accepted and integrated;028 closed/restored. Assigned source-only timed Warsat OwnerTeam observer plan, no new runtime from infrastructure.",
+    "identity": "ClanName227 accepted; Tag228 needs-more-evidence. Solo7950/row1 closed/restored and GPU returned. Tag final-widget source followup only; no row4 hold.",
+    "equipment": "Targets225 closed. No additional warm-session-ready scalar. Source/fixture proposal: exact Titan9759 ChoiceHash; current fixture lacks that step. No runtime assigned.",
+    "presentation": "LastArray001 epyc setup/liveness-only, zero experiment requests/kills/pickups and row4 released. Fresh002 runtime evidence/harness on root-assigned7950; no field result accepted."
+  },
+  "source_only_ownerteam": {
+    "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+    "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b",
+    "status": "source/native/full-packet association only; no timed visual completion bracket, no visual promotion."
+  },
+  "readiness_audit": {
+    "path": "infrastructure/readiness-281-audit-current.json",
+    "sha256": "90eba593feb0ae8f31c4484e9a3ae42df5d0cc4a0e03936a2b40cb9b6617275d",
+    "remaining_truly_unplanned_in_former120": 0,
+    "source_scope_counts": {
+      "source_defined_native_control": 78,
+      "named_source_declaration": 201,
+      "unknown_offset_placeholder": 2
+    },
+    "scope_limit": "Planning support/shared/content roles are reviewed-path descriptions, not global exclusions or visual passes."
+  },
+  "protected_dispositions": [
+    {
+      "review": 192,
+      "decision": "needs-more-evidence",
+      "canonical": "identity::identity.light",
+      "positive_root": 82,
+      "preserved_status": "verified-causal",
+      "remaining": "Remote correct-target tooltip unchanged under sole delivered Light42; cache/application unread. Prior ownP3 proof is not downgraded."
+    },
+    {
+      "review": 210,
+      "decision": "needs-more-evidence",
+      "canonical": "equipment::equipment.native.emblem.character_display_association",
+      "positive_root": 71,
+      "preserved_status": "verified-observational",
+      "remaining": "World display native/header association retained; no independent visible emblem scalar promotion."
+    }
+  ],
+  "immutable_prior_checkpoints": {
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-213.json": "51425bbe559c46c0f983c2e5933e03a49340f402207a048ee1e9413291996841",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-220.json": "9c03ad3d344679449e3b03b9408262d0219c8dc343df8c42550733651372d58b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-226.json": "69626ef6d09ea1e12670bed1851ce1d791d56e14c73539b0cb279d370078be46",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-213.jsonl": "fbf41eac64e59016e9857fa645d93548a000009153e5109508a821070465df4e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-220.jsonl": "80be1d883bac0de5437c899d4d9c76f6428472a1fa1086561317bd71709f3c4d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-226.jsonl": "576c9a16348ca8c7ae5fc3b6aa74c93985543f075c55b95848b35e646bb27322",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint226-final-validation001.json": "db1a4dc7074a659b2830f05ffe3408b09def3c5f4499d90406a167d0eb344d99"
+  },
+  "Go_coordination": "All reported offline Go slots released. Presentation owns assigned7950 LastArray002; others stopped/source-only. Infrastructure used local Python only.",
+  "runtime_controls_by_infrastructure": false,
+  "no_commit_or_push": true
+}

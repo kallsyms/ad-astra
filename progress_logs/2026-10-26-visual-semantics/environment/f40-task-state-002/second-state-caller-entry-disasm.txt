@@ -1,0 +1,31 @@
+section= va=0x10230 range=0x23ca10:0x23ca88
+0x0023ca10: 7d431838  and r3, r10, r3
+0x0023ca14: 813c0000  lwz r9, 0(r28)
+0x0023ca18: 30e1007c  addic r7, r1, 0x7c
+0x0023ca1c: 7c634010  subfc r3, r3, r8
+0x0023ca20: 91210074  stw r9, 0x74(r1)
+0x0023ca24: 78630020  clrldi r3, r3, 0x20
+0x0023ca28: 4bff3221  bl 0x22fc48
+0x0023ca2c: 2c030000  cmpwi r3, 0
+0x0023ca30: 41820024  beq 0x23ca54
+0x0023ca34: 80810078  lwz r4, 0x78(r1)
+0x0023ca38: 30610080  addic r3, r1, 0x80
+0x0023ca3c: 80a1007c  lwz r5, 0x7c(r1)
+0x0023ca40: 7fe60774  extsb r6, r31
+0x0023ca44: 7c8407b4  extsw r4, r4
+0x0023ca48: 7ca507b4  extsw r5, r5
+0x0023ca4c: 48721861  bl 0x95e2ac
+0x0023ca50: 607e0000  ori r30, r3, 0
+0x0023ca54: 63c30000  ori r3, r30, 0
+0x0023ca58: 382100e0  addi r1, r1, 0xe0
+0x0023ca5c: 48b5c004  b 0xd98a60
+0x0023ca60: 7c0802a6  mflr r0
+0x0023ca64: 48b5bfad  bl 0xd98a10
+0x0023ca68: f821ff21  stdu r1, -0xe0(r1)
+0x0023ca6c: f80100f0  std r0, 0xf0(r1)
+0x0023ca70: 3ce001a2  lis r7, 0x1a2
+0x0023ca74: 609d0000  ori r29, r4, 0
+0x0023ca78: 30e7e160  addic r7, r7, -0x1ea0
+0x0023ca7c: 546304fe  clrlwi r3, r3, 0x13
+0x0023ca80: 60df0000  ori r31, r6, 0
+0x0023ca84: 60bc0000  ori r28, r5, 0

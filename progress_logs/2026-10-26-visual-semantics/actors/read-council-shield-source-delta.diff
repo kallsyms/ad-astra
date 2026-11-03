@@ -1,0 +1,104 @@
+--- tools/rpcs3_dark_within_door_probe.py
++++ actors/read_council_shield.py
+@@ -1,20 +1,24 @@
+ #!/usr/bin/env python3
+-"""Read the source-qualified Dark Within door device; never write or send input.
++"""Read the source-qualified Council side shield; never write or send input.
+ 
+ Run beside the maintained RPCS3 tools. The caller must separately bracket its
+-actual primary Current64, own fresh live F12 and wire ownership observations.
++actual primary Current32, own fresh live F12 and wire ownership observations.
+ """
+ import argparse
+ import json
+ import math
++from pathlib import Path
++import sys
+ import struct
+ import time
+ 
++sys.path.insert(0, "/run/tools")
++
+ 
+ UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+ ABSENT = 0xFFFFFFFF
+-OBJECT_CONFIG = 0x80CB8925
+-DEVICE_CONFIG = 0x80AAD787
++OBJECT_CONFIG = 0x8108E391
++DEVICE_CONFIG = 0x810B107D
+ DEVICE_SCHEMA = 0x808025E3
+ DEVICE_DEFINITION_OFFSET = 0x4B4
+ DEVICE_NATIVE_SIZE = 0x460
+@@ -32,12 +36,12 @@
+ 
+ def door_entry(snapshot):
+     matches = [row for row in snapshot["sensors"]
+-               if (row["key"], row["variant"], row["index"]) == ("41d61614", 4, 0)]
++               if (row["key"], row["variant"], row["index"]) == ("f8b8a075", 4, 8)]
+     if len(matches) != 1:
+-        raise RuntimeError("expected exactly one loaded door0")
++        raise RuntimeError("expected exactly one loaded Council side-barrier")
+     entry = matches[0]
+     if (entry["auth_schema"] != "808007d9" or entry["sense_schema"] != "80800387"
+-            or entry["activity"] != 8):
++            or entry["activity"] != 15 or entry["initial_pending"] or entry["update_pending"]):
+         raise RuntimeError("door schema/activity differs from qualified source")
+     return entry
+ 
+@@ -58,7 +62,7 @@
+                   initial_pending=client.read("read8", sensor + 0x15),
+                   update_pending=client.read("read8", sensor + 0x42))
+     if (result["resource_header"] != [OBJECT_CONFIG, 0x334, 0x808007DD]
+-            or result["sensor_header"] != [0x41D61614, 0x04000000, 0x80800387, 0x808007D9]
++            or result["sensor_header"] != [0xF8B8A075, 0x04000008, 0x80800387, 0x808007D9]
+             or result["activity"] != entry["activity"]
+             or result["auth_generation"] > 0x7FFFFFFF
+             or result["sensed"][0] > 0x7FFFFFFF
+@@ -113,6 +117,11 @@
+                 or client.query_string("game-version") != "01.24"
+                 or client.status()["status"] != "running"):
+             raise RuntimeError("executable or emulator state changed")
++        outer = client.read("read32", 0x01ABC8AC)
++        if not 0x10000 <= outer < 0x70000000 - 0x94 or outer % 4:
++            raise RuntimeError("invalid native activity controller")
++        if client.read("read32", outer + 0x90) != 32:
++            raise RuntimeError("actual Council Current32 required")
+         actor, owner = player_snapshot(client, guardian)
+         if owner != guardian or actor["uuid"] != UUID:
+             raise RuntimeError("owned player lifetime changed")
+@@ -162,7 +171,7 @@
+                         "Group/wrapper fields are raw handles; no handle is followed.",
+                         "Resource activity/wire SIM do not establish the native activity-side predicate.",
+                         "F4 Enabled does not measure the separate entity device-path authority bit.",
+-                        "Caller must bracket actual Current64 and own fresh live F12 separately."])
++                        "Caller must bracket actual Current32 and own fresh live F12 separately."])
+ 
+ 
+ def main():
+@@ -171,10 +180,13 @@
+     parser.add_argument("--start-ticks", type=int, required=True)
+     parser.add_argument("--guardian", type=lambda value: int(value, 0), required=True)
+     parser.add_argument("--activity-registry", type=int, required=True)
++    parser.add_argument("--output", type=Path, required=True)
+     args = parser.parse_args()
+     if (args.pid <= 0 or args.start_ticks <= 0 or not 0 < args.guardian < ABSENT
+             or not 0 < args.activity_registry <= 1024):
+         parser.error("positive exact process lifetime, guardian and activity registry required")
++    if args.output.exists():
++        raise RuntimeError("refuse existing shield observation")
+     from rpcs3ctl import PineClient
+     from rpcs3_assist_probe import process_identity, resolve_component, player_snapshot
+     from rpcs3_transition_state import verify_peer
+@@ -191,7 +203,11 @@
+         print(json.dumps(dict(timestamp=time.time(), qualified=False,
+                               guard_failure=str(error), memory_writes=0, inputs_sent=0)))
+         return 1
+-    print(json.dumps(result, indent=2))
++    with args.output.open("x") as output:
++        json.dump(result, output, indent=2)
++        output.write("\n")
++    print(json.dumps({"output": str(args.output), "qualified": result["qualified"],
++                      "bound_entity_present": result["bound_entity_present"]}))
+     return 0
+ 
+ 

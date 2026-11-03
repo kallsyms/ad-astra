@@ -1,0 +1,110 @@
+{
+  "status": "source-only exact installed weapon method reference and native callback identity",
+  "original_wire": "../re-world-stats-002/original-stat-source-join.json",
+  "installed_entity": "80a6a014",
+  "weapon_component": {
+    "tag": "80a6a09d",
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source-followup-011/weapon-state-qualified/80a6a09d_ref-80800861_type-10_subtype-00.bin",
+    "bytes": 23556,
+    "sha256": "3a794bfdc42f30aeb1f8b877d901b6d9d74629dfe74d2047da8bde211f71a7c0",
+    "runtime_offset": 80,
+    "runtime_schema": "80aab32a",
+    "native_root_view": "80802207",
+    "method_reference_raw_offset": 2196,
+    "method_reference_runtime_offset": "0844",
+    "reference_words": [
+      "80802207",
+      "00000064",
+      "80a6a09d",
+      "00000050",
+      "80aab32a"
+    ],
+    "getter": "010507cc copies the five words at runtime +0x844 through +0x854 to its output."
+  },
+  "class_binding": {
+    "type_index": {
+      "schema": "80802207",
+      "guid": "921a349c",
+      "parent": "80802470",
+      "size": 2144,
+      "flags": "100002c3",
+      "name_token": "00000000",
+      "index_address": "010b8758",
+      "descriptor_address": "010e0410"
+    },
+    "static_type_pointer_global": "018f1c98",
+    "static_type_pointer": "01bd1318",
+    "pointer_guid_pair": "01380738",
+    "pointer_guid_words": [
+      "01bd1318",
+      "921a349c"
+    ],
+    "initializer": "00971450",
+    "registry_base_instruction": "0097148c sets r3 to 018bfe14.",
+    "straightline_guard": "The next 931 instructions are only lwz/stw/lis and never write r3 or branch/call.",
+    "type_load": "009722f0 loads the type object from 018f1c98; 0097230c reads its first word.",
+    "type_store": "00972318 stores that exact ID at r3 +0xae0 = 018c08f4.",
+    "registry_row_words": [
+      "00000000",
+      "0136cad0",
+      "00000065"
+    ]
+  },
+  "method_binding": {
+    "methods": "0136cad0",
+    "count": 101,
+    "index": 100,
+    "method_row": "0136d110",
+    "row_words": [
+      "01854610",
+      "00000000",
+      "e3a3d834",
+      "03000001"
+    ],
+    "opd": "01854610",
+    "opd_words": [
+      "00305944",
+      "01891798"
+    ],
+    "callback": "00305944",
+    "getter_index": 99,
+    "getter_row_words": [
+      "0187c508",
+      "00000000",
+      "08e32489",
+      "01000001"
+    ],
+    "getter_callback": "010507cc"
+  },
+  "distinct_context_method": {
+    "actual_installed_context": "80aae2f4",
+    "runtime_class": "8080271e",
+    "class_guid": "e96fc127",
+    "type_pointer_global": "018f1a84",
+    "initializer_store": "00971e58 stores class at base +0x750 = 018c0564.",
+    "registry_row": [
+      "00000000",
+      "0136a360",
+      "0000000f"
+    ],
+    "registration_callback_index": 4,
+    "registration_callback": "004ea914",
+    "configured_reference_at_runtime_50": [
+      "8080271e",
+      "0000000e",
+      "80aae2f4",
+      "00000050",
+      "8080271e"
+    ],
+    "configured_reference_target": "Method 14 resolves to 004ebf9c, not weapon method 100.",
+    "component_receipt": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source-followup-012/modifier-context-002/receipt.json"
+  },
+  "correction": "method-property-nonjoin-correction.json",
+  "instruction_manifest": "weapon-method-registration-instruction-manifest.json",
+  "boot_comparison": "weapon-method-registration-boot-comparison.json",
+  "limits": [
+    "This binds the installed method reference and code identity, not active firing selection.",
+    "The context method-list registration examined so far registers its own method 14; it does not independently select weapon method 100.",
+    "No damage formula, UI effect, stat mutation, new runtime or broad dispatcher catalog follows."
+  ]
+}

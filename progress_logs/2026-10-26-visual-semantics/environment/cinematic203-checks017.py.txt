@@ -1,0 +1,69 @@
+"""Test-only harness correction; preserve all serving014 bytes."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+
+SOURCE = Path('/tmp/d1-visual-semantics-20261026/environment-cinematic203-source')
+BASE = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001')
+OLD = BASE / 'cinematic203-chain016'
+OUTPUT = BASE / 'cinematic203-chain017'
+GO = '/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go'
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def save(path, value):
+    with path.open('x') as output:
+        json.dump(value, output, indent=2)
+        output.write('\n')
+
+
+manifest = OLD / 'source-after016.json'
+assert digest(manifest) == '071f6f79b0cbdec7c4b24b9e5b36f6f7b77a90af11c467f9ff0aa6b6c0d27b16'
+rows = json.loads(manifest.read_text())
+assert {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob('*') if p.is_file()} == {row['path'] for row in rows}
+for row in rows:
+    assert digest(SOURCE / row['path']) == row['sha256'], row['path']
+assert not OUTPUT.exists()
+OUTPUT.mkdir()
+test = BASE / 'cinematic203-chain014-inputs/cinematic203-chain017-test.go.txt'
+assert digest(test) == '70acca7954a10cdf4722c47fcf77162546831f2c62e176631ae432f6925590c6'
+shutil.copyfile(test, SOURCE / 'v2/internal/bap/environment_hero_return_chain_test.go')
+entry = BASE / 'cinematic203-chain014-inputs/cinematic203-diagnostic-entry017.go.txt'
+assert digest(entry) == '26c29c0b62637f1816efca8d97b629660fef0d4628f98037cfbd3b93190f20a7'
+shutil.copyfile(entry, SOURCE / 'v2/internal/bap/environment_hero_return_entry.go')
+after = [{'path': p.relative_to(SOURCE).as_posix(), 'bytes': p.stat().st_size, 'sha256': digest(p)}
+         for p in sorted(SOURCE.rglob('*')) if p.is_file()]
+before = {row['path']: row for row in rows}
+assert [row['path'] for row in after if before[row['path']] != row] == ['v2/internal/bap/environment_hero_return_chain_test.go', 'v2/internal/bap/environment_hero_return_entry.go']
+save(OUTPUT / 'source-after017.json', after)
+environment = os.environ.copy()
+environment.update(GOMAXPROCS='2', GOTOOLCHAIN='go1.26.3', GOCACHE='/home/nickgregory/.cache/go-build',
+                   TMPDIR='/tmp/d1-visual-semantics-20261026/environment-cinematic203-go-tmp')
+results = []
+for name, regex in [('actual-chain017', '^TestEnvironmentHeroReturnActualCapturedAdmissionChain$'),
+                    ('focused017', '^TestEnvironmentHeroReturn'), ('unchanged017', '^TestHeroReturn')]:
+    command = [GO, 'test', '-p', '2', '-count=1', '-timeout', '180s', '-json', '-run', regex, './v2/internal/bap']
+    started = time.time()
+    with (OUTPUT / (name + '.jsonl')).open('x') as stdout, (OUTPUT / (name + '.stderr')).open('x') as stderr:
+        completed = subprocess.run(command, cwd=SOURCE, env=environment, stdout=stdout, stderr=stderr)
+    results.append({'name': name, 'command': command, 'started': started, 'finished': time.time(),
+                    'exit_code': completed.returncode, 'stdout_sha256': digest(OUTPUT / (name + '.jsonl')),
+                    'stderr_sha256': digest(OUTPUT / (name + '.stderr'))})
+    if completed.returncode:
+        break
+for row in after:
+    assert digest(SOURCE / row['path']) == row['sha256']
+receipt = {'source_before_manifest_sha256': digest(manifest),
+           'source_after_manifest_sha256': digest(OUTPUT / 'source-after017.json'), 'files': len(after),
+           'source_unchanged_during_checks': True, 'changed_files': ['environment_hero_return_chain_test.go', 'environment_hero_return_entry.go'],
+           'checks': results, 'passed': all(x['exit_code'] == 0 for x in results), 'build': False, 'runtime': False}
+save(OUTPUT / 'checks017.json', receipt)
+print(json.dumps(receipt))
+raise SystemExit(0 if receipt['passed'] else 1)

@@ -1,0 +1,56 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -119,7 +119,9 @@
+ 	go func() {
+ 		ticker := time.NewTicker(250 * time.Millisecond)
+ 		defer ticker.Stop()
+-		var lastDigest string
++		var lastDigest, activeDigest, firstPendingReason string
++		var firstSeen time.Time
++		var attemptCount int
+ 		for range ticker.C {
+ 			blob, err := os.ReadFile(visualProbeRequestPath)
+ 			if err != nil || len(blob) > 256*1024 {
+@@ -129,6 +131,10 @@
+ 			digest := hex.EncodeToString(sum[:])
+ 			if digest == lastDigest {
+ 				continue
++			}
++			if digest != activeDigest {
++				activeDigest, firstPendingReason = digest, ""
++				firstSeen, attemptCount = time.Now(), 0
+ 			}
+ 			var request visualSemanticsProbeRequest
+ 			if err := visualProbeDecode(blob, &request); err != nil {
+@@ -143,15 +149,28 @@
+ 				continue
+ 			}
+ 			started := time.Now()
++			attemptCount++
+ 			fixture.RequestSHA = digest
+ 			result, err := fixture.apply(request)
+-			if errors.Is(err, errVisualProbePending) && request.DeadlineUnixMilli > time.Now().UnixMilli() {
+-				continue
++			if errors.Is(err, errVisualProbePending) {
++				if firstPendingReason == "" {
++					firstPendingReason = err.Error()
++					if request.Action == "inspect" {
++						fixture.receipt(map[string]any{"status": "planned", "stage": "read_only_inspection_pending",
++							"case_id": request.CaseID, "request_sha256": digest, "first_seen_unix_milli": firstSeen.UnixMilli(),
++							"started_unix_milli": started.UnixMilli(), "finished_unix_milli": time.Now().UnixMilli(),
++							"attempt_count": attemptCount, "pending_reason": firstPendingReason})
++					}
++				}
++				if request.DeadlineUnixMilli > time.Now().UnixMilli() {
++					continue
++				}
+ 			}
+ 			fixture.Seen[request.CaseID] = digest
+ 			lastDigest = digest
+ 			receipt := map[string]any{"case_id": request.CaseID, "request": request, "request_sha256": digest,
+-				"started_unix_milli": started.UnixMilli(), "finished_unix_milli": time.Now().UnixMilli(), "result": result, "status": "written"}
++				"started_unix_milli": started.UnixMilli(), "finished_unix_milli": time.Now().UnixMilli(), "result": result, "status": "written",
++				"first_seen_unix_milli": firstSeen.UnixMilli(), "attempt_count": attemptCount, "first_pending_reason": firstPendingReason}
+ 			if request.Action == "inspect" || request.Action == "capture" {
+ 				receipt["status"] = "observed"
+ 			}

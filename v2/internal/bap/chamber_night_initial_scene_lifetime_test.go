@@ -48,7 +48,7 @@ func TestChamberNightInitialLifetimeUsesDeclaredSceneMap(t *testing.T) {
 				}
 				if life.MapBubble != scene.MapBubble || life.Phase != ActivityLifetimeInitial ||
 					life.PhaseIndex != 0 || life.PhaseHash != chamberNightPhases[0] ||
-					life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+					life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 					t.Fatalf("cold slice%d published another map or advanced admission: %+v", index, life)
 				}
 			}

@@ -1,0 +1,122 @@
+{
+  "case_id": "P02.showtimer.true-false-true.restoration.navmode",
+  "semantic_ids": [
+    "PlayerObjectiveState.ShowTimer=False",
+    "PlayerObjectiveState.ShowTimer=True"
+  ],
+  "status": "verified-causal",
+  "scope": "Only timer presentation request versus objective text heading in already eligible Restoration opening F32/NavMode",
+  "wire": "P01-P02-actual-native-deltas.json",
+  "wire_sha256": "d70228bf4d1a9da6e09c8bbf56c82ef2c603f3d025433e80b3331a672ba004e6",
+  "receipts": "P02-timer-receipts.jsonl",
+  "setup": "qualification_only: Timer Runningtrue/Min0/Max1200/Elapsed0/Remaining1200/Sample4728/Rate1; ShowTimertrue. Not naturally earned mission time.",
+  "field": "native80802a1b offset2c; legacy JSON Unknown2C; oneBoolean raw1\u21920\u21921; every other native F32 field including Timer exactly equal.",
+  "actual_s05": [
+    {
+      "case_id": "P02-timer-qualification-001",
+      "frame_order": 2575,
+      "frame_ts": 1793064496.5614014,
+      "context": 210,
+      "epoch": 0,
+      "sequence": 4753
+    },
+    {
+      "case_id": "P02-show-timer-Bfalse-001",
+      "frame_order": 2652,
+      "frame_ts": 1793064526.3121538,
+      "context": 220,
+      "epoch": 0,
+      "sequence": 5050
+    },
+    {
+      "case_id": "P02-show-timer-Atrue-001",
+      "frame_order": 2676,
+      "frame_ts": 1793064536.311867,
+      "context": 224,
+      "epoch": 0,
+      "sequence": 5150
+    }
+  ],
+  "visible": "true: blue m:ss digits replace RECON THE CRASH SITE heading; false: native text heading returns; true restored: digits return after settling. Description/icon stay visible.",
+  "time_series": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-timer-qualification-t0.png",
+      "sha256": "937ae8417464dacf252d769d47e5692f775d98baf0185d53ee78cd91a5a7e001",
+      "file_completion_unix": 1793064506.223055,
+      "since_setup_seconds": 9.662054777145386,
+      "observed": "1:49"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-show-timer-A1.png",
+      "sha256": "1b7b02faa8d44f48ef2723b9b38a18a447840e45ecbe9b0e6e577b24bbe21a92",
+      "file_completion_unix": 1793064525.7669299,
+      "since_setup_seconds": 29.20592975616455,
+      "observed": "1:29"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-show-timer-A2-settled.png",
+      "sha256": "bba97d790195c9f07c94810429625b01ddb2c910ec7551dc5fee13360d379e9f",
+      "file_completion_unix": 1793064549.6267772,
+      "since_setup_seconds": 53.06577706336975,
+      "observed": "1:06"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-timer-near-expiry.png",
+      "sha256": "1cb9603712e25f8544e74e77302d81c50ffb94b0114f45845c9263617fbaa6cf",
+      "file_completion_unix": 1793064634.726233,
+      "since_setup_seconds": 138.1652328968048,
+      "observed": "0:00"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-timer-qualification-t0.png",
+      "sha256": "937ae8417464dacf252d769d47e5692f775d98baf0185d53ee78cd91a5a7e001",
+      "file_completion_unix": 1793064506.223055,
+      "since_setup_seconds": 9.662054777145386,
+      "observed": "1:49"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-show-timer-A1.png",
+      "sha256": "1b7b02faa8d44f48ef2723b9b38a18a447840e45ecbe9b0e6e577b24bbe21a92",
+      "file_completion_unix": 1793064525.7669299,
+      "since_setup_seconds": 29.20592975616455,
+      "observed": "1:29"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-show-timer-Bfalse.png",
+      "sha256": "b5a95b6421db4d8156975621dba65fad9c6e65a5ba7affb828b9d9ff31889e57",
+      "file_completion_unix": 1793064528.086915,
+      "since_setup_seconds": 31.525914907455444,
+      "observed": "heading"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-show-timer-A2.png",
+      "sha256": "17ea634ce0525252923ded0f8d0aece90ebcd92e2866c7583871693db7b839c8",
+      "file_completion_unix": 1793064538.0268514,
+      "since_setup_seconds": 41.46585130691528,
+      "observed": "transition_heading"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-show-timer-A2-settled.png",
+      "sha256": "bba97d790195c9f07c94810429625b01ddb2c910ec7551dc5fee13360d379e9f",
+      "file_completion_unix": 1793064549.6267772,
+      "since_setup_seconds": 53.06577706336975,
+      "observed": "1:06"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-timer-near-expiry.png",
+      "sha256": "1cb9603712e25f8544e74e77302d81c50ffb94b0114f45845c9263617fbaa6cf",
+      "file_completion_unix": 1793064634.726233,
+      "since_setup_seconds": 138.1652328968048,
+      "observed": "0:00"
+    }
+  ],
+  "limits": [
+    "Immediate restore frame retained heading; settled restore later shows digits. No zero-latency UI assertion.",
+    "Timer progression and units are supporting observations:100ms native tick interval,1200remaining ticks;1:49 at9.66s,1:29 at29.21s,1:06 at53.07s,0:00 at138.17s. Other timer-field semantics remain independent cases.",
+    "Only displayed timer request semantics are causal here; not mission duration/expiry/completion.",
+    "Periodic unrelated native rendering artifacts; full frames remain remote.",
+    "Absent optional Timer/ShowTimer on later restore would retain native values. Later cleanup must explicitly send ShowTimerfalse, not claim nil restores constructor state."
+  ]
+}

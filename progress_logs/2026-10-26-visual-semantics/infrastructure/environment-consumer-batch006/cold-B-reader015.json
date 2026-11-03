@@ -1,0 +1,13 @@
+{
+  "reused_reader": "read-bounty-baseline008.py",
+  "reader_sha256": "9a1ab00eee31021c8e6db6295cd2248da01fa7e5b834811ddf37d23a9036111b",
+  "exact_substitutions": {
+    "/home/nickgregory/d1-visual-semantics-20261026/equipment/bounty-rank006/A/evidence/server/traces/decrypted_bap.jsonl": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/B/evidence/server/traces/decrypted_bap.jsonl",
+    "assert states == [0] * 5 + [-1] * 59": "assert states == [0, 0, -1, 0, 0] + [-1] * 59",
+    "bounty-tower-baseline008.json": "cold-B-initial015.json",
+    "ordinary-bounty-tower-baseline008": "cold-B-initial015",
+    "equipment retains sole runtime ownership": "infrastructure retains sole runtime ownership of this cold B; no boundary traversal yet"
+  },
+  "schema_or_envelope_parser_changed": false,
+  "sole_expected_selector_change": "State[2] = -1; all companions exact"
+}

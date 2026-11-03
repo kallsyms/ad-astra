@@ -1,0 +1,249 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func visualAttackTestInputs() (db.Character, []db.Item, []db.ItemTalentState, map[int][]investment.NativeStat) {
+	c := db.Character{ID: "titan-light8", AccountID: "local-account", RuntimeKeyHex: visualAttackCharacter,
+		Class: "titan", Level: 20, Light: 1, ProgressionJSON: "{}"}
+	items := []db.Item{{ID: visualAttackItem, OwnerAccountID: c.AccountID, CharacterID: c.ID,
+		RuntimeKeyHex: visualAttackItem, PublicHash: 727840013, RawBAPKind: 0x8e17,
+		Bucket: "primary", Container: "equipped", PowerLevel: 2, StackCount: 1}}
+	talents := []db.ItemTalentState{{RuntimeKeyHex: visualAttackItem, State: visualAttackExpectedTalent()}}
+	return c, items, talents, visualAttackExpectedWeaponStats()
+}
+
+func visualAttackTestProbe(t *testing.T, leg string, value int32) *visualAttackProbe {
+	t.Helper()
+	dir := t.TempDir()
+	request := visualAttackRequest{CaseID: visualAttackCase, Leg: leg, RawAttack: value,
+		DeadlineUnixMilli: time.Now().Add(time.Hour).UnixMilli()}
+	raw, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "phase.json")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return &visualAttackProbe{requestPath: path, journalDir: dir}
+}
+
+func TestVisualAttackRequestBounds(t *testing.T) {
+	now := time.UnixMilli(1000)
+	for _, test := range []struct {
+		name string
+		raw  string
+	}{
+		{"unknown case", `{"case_id":"other","leg":"A","raw_attack":5,"deadline_unix_milli":2000}`},
+		{"wrong value", `{"case_id":"eq-world-attack-native-001","leg":"B","raw_attack":5,"deadline_unix_milli":2000}`},
+		{"unknown field", `{"case_id":"eq-world-attack-native-001","leg":"A","raw_attack":5,"deadline_unix_milli":2000,"field":"anything"}`},
+		{"expired", `{"case_id":"eq-world-attack-native-001","leg":"A","raw_attack":5,"deadline_unix_milli":1000}`},
+		{"trailing object", `{"case_id":"eq-world-attack-native-001","leg":"A","raw_attack":5,"deadline_unix_milli":2000}{}`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := parseVisualAttackRequest([]byte(test.raw), now); err == nil {
+				t.Fatal("accepted invalid request")
+			}
+		})
+	}
+}
+
+func TestVisualAttackGuardRefusesBeforeVectorMutation(t *testing.T) {
+	for _, name := range []string{"character", "item", "talent", "sibling stat", "duplicate Primary"} {
+		t.Run(name, func(t *testing.T) {
+			c, items, talents, stats := visualAttackTestInputs()
+			switch name {
+			case "character":
+				c.Level++
+			case "item":
+				items[0].PowerLevel++
+			case "talent":
+				talents[0].State.RequiredLevel++
+			case "sibling stat":
+				stats[13][1].Value++
+			case "duplicate Primary":
+				items = append(items, items[0])
+			}
+			before := slices.Clone(stats[13])
+			if _, err := visualAttackTestProbe(t, "A", 5).prepare(c, items, talents, stats); err == nil {
+				t.Fatal("accepted changed fixture")
+			}
+			if !slices.Equal(before, stats[13]) {
+				t.Fatal("refusal changed input vector")
+			}
+		})
+	}
+}
+
+func TestVisualAttackOtherCharacterDoesNotReadRequest(t *testing.T) {
+	c, items, talents, stats := visualAttackTestInputs()
+	c.RuntimeKeyHex = "2000000000000001"
+	probe := &visualAttackProbe{requestPath: "/this-path-must-not-be-read"}
+	before := slices.Clone(stats[13])
+	prepared, err := probe.prepare(c, items, talents, stats)
+	if err != nil || prepared != nil || !slices.Equal(before, stats[13]) {
+		t.Fatalf("other character changed or read request: %v", err)
+	}
+}
+
+func visualAttackValueSpan(t *testing.T, body []byte) (int, int, int32) {
+	t.Helper()
+	r := newBubbleReader(body)
+	roots, err := scanSelectedSchema(r, SchemaWorldCharacter, -1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Position = roots[3].Start + 1
+	fields, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
+	if err != nil || !fields[13].Present {
+		t.Fatalf("missing Primary vector: %v", err)
+	}
+	r.Position = fields[13].Start + 1
+	for range 16 {
+		if !r.bit() {
+			t.Fatal("missing stat index")
+		}
+		index := int(r.u(8)) - 128
+		if !r.bit() {
+			t.Fatal("missing stat value")
+		}
+		start := r.Position
+		value := int32(uint32(r.u(32)) ^ 0x80000000)
+		if index == 11 {
+			if r.err != nil {
+				t.Fatal(r.err)
+			}
+			return start, r.Position, value
+		}
+	}
+	t.Fatal("missing stat 11")
+	return 0, 0, 0
+}
+
+type visualAttackOriginalContext struct {
+	Character    db.Character         `json:"character"`
+	Items        []db.Item            `json:"items"`
+	Talents      []db.ItemTalentState `json:"talents"`
+	Progressions [][3]int32           `json:"progressions"`
+}
+
+func visualAttackReadOriginalContext(t *testing.T) visualAttackOriginalContext {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("testdata", "visual_attack_context.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(raw)
+	if hex.EncodeToString(digest[:]) != "8a8ce6db209e5031da2ffca949c9f7946e10ee23c82d2299c8b215ae79c97c7d" {
+		t.Fatal("changed original typed builder context")
+	}
+	var context visualAttackOriginalContext
+	if err := json.Unmarshal(raw, &context); err != nil {
+		t.Fatal(err)
+	}
+	return context
+}
+
+func TestVisualAttackBuilderJournalFailureStopsOutput(t *testing.T) {
+	body, err := os.ReadFile(filepath.Join("testdata", "visual_attack_world.body"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	probe := visualAttackTestProbe(t, "A", 5)
+	blocked := filepath.Join(probe.journalDir, "held-file")
+	if err := os.WriteFile(blocked, []byte("held"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	probe.journalDir = blocked // A file cannot serve as the journal directory.
+	oldProbe := visualAttackTrial
+	visualAttackTrial = probe
+	t.Cleanup(func() { visualAttackTrial = oldProbe })
+	context := visualAttackReadOriginalContext(t)
+	out, err := projectStoredWorldMetadata(body, context.Character, context.Progressions,
+		context.Items, context.Talents, true)
+	if err == nil || out != nil || len(probe.recorded) != 0 {
+		t.Fatal("journal failure returned publishable output or a success record")
+	}
+	held, err := os.ReadFile(blocked)
+	if err != nil || string(held) != "held" {
+		t.Fatal("journal failure altered the blocking input")
+	}
+}
+
+func TestVisualAttackCompleteWorldSoleScalarAndRestore(t *testing.T) {
+	body, err := os.ReadFile(filepath.Join("testdata", "visual_attack_world.body"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantHash := "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+	digest := sha256.Sum256(body)
+	if hex.EncodeToString(digest[:]) != wantHash {
+		t.Fatal("changed original full World fixture")
+	}
+	oldProbe := visualAttackTrial
+	t.Cleanup(func() { visualAttackTrial = oldProbe })
+	context := visualAttackReadOriginalContext(t)
+	ordinaryCharacter := context.Character
+	ordinaryCharacter.RuntimeKeyHex = "2000000000000001" // Skip only the private exact-owner hook.
+	ordinary, err := projectStoredWorldMetadata(slices.Clone(body), ordinaryCharacter,
+		context.Progressions, context.Items, context.Talents, true)
+	if err != nil || !bytes.Equal(ordinary, body) {
+		t.Fatalf("ordinary typed reprojection did not preserve the original complete body: %v", err)
+	}
+	t.Logf("VISUAL_ATTACK_BODY original %s", hex.EncodeToString(ordinary))
+	var outputs [][]byte
+	for _, leg := range []struct {
+		name  string
+		value int32
+	}{{"A", 5}, {"B", 100}, {"A2", 5}} {
+		visualAttackTrial = visualAttackTestProbe(t, leg.name, leg.value)
+		out, err := projectStoredWorldMetadata(slices.Clone(body), context.Character,
+			context.Progressions, context.Items, context.Talents, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _, got := visualAttackValueSpan(t, out)
+		if got != leg.value {
+			t.Fatal("wrong output value")
+		}
+		journal, err := os.ReadFile(filepath.Join(visualAttackTrial.journalDir, "builder-"+leg.name+".jsonl"))
+		if err != nil || !bytes.Contains(journal, []byte(`"status":"builder_output_only"`)) {
+			t.Fatalf("builder provenance missing: %v", err)
+		}
+		outputs = append(outputs, out)
+		t.Logf("VISUAL_ATTACK_BODY %s %s", leg.name, hex.EncodeToString(out))
+	}
+	start, stop, _ := visualAttackValueSpan(t, outputs[0])
+	if len(outputs[0]) != len(outputs[1]) || !bytes.Equal(outputs[0], outputs[2]) {
+		t.Fatal("body extent changed or A2 did not exactly restore A")
+	}
+	changed := 0
+	for i, value := range outputs[0] {
+		for bit := range 8 {
+			if (value^outputs[1][i])&(1<<(7-bit)) == 0 {
+				continue
+			}
+			changed++
+			position := i*8 + bit
+			if position < start || position >= stop {
+				t.Fatalf("non-stat bit %d changed", position)
+			}
+		}
+	}
+	if changed == 0 || stop-start != 32 {
+		t.Fatal("no controlled 32-bit scalar difference")
+	}
+}

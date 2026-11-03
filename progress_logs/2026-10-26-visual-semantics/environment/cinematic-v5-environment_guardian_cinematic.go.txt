@@ -1,0 +1,91 @@
+package bap
+
+// Private first-movie contrast only. No production flag or generic cinema API.
+
+import (
+	"encoding/binary"
+	"fmt"
+	"reflect"
+)
+
+const environmentGuardianMovieCharacter uint64 = 0x200000000ef35ec8
+
+// Caller holds Session.mu. Authentic Started feedback is retained only by
+// observeGuardianCinematic after exact admitted-character/sensor validation.
+// The playable-scene/gameplay-clock gate does not describe this movie context.
+func environmentGuardianMovieScope(session *Session, core *selectedAccountCore) (map[string]any, error) {
+	info := map[string]any{"session": session.id, "core": core != nil}
+	if core == nil {
+		return info, fmt.Errorf("first movie has no admitted core")
+	}
+	wire := session.restorationWire()
+	info["catalog"], info["selection"] = core.Catalog, core.Selection
+	info["published"], info["client_scene_initialized"] = core.Published, core.ClientSceneInitialized
+	info["current"], info["epoch"] = wire.current, wire.sensorEpoch
+	info["generation"], info["role"] = session.resourceJoinGeneration, core.Role
+	info["guardian"] = core.Guardian != nil
+	info["character"] = fmt.Sprintf("%016x", core.Join.Identity.CharacterKey)
+	joinMatches := false
+	// Join contains optional pointers, so compare its immutable identity/token
+	// rather than the optional profile pointer addresses.
+	if session.resourceJoin != nil {
+		joinMatches = session.resourceJoin.Identity == core.Join.Identity &&
+			session.resourceJoin.ServiceToken == core.Join.ServiceToken
+	}
+	tokenMatches := binary.BigEndian.Uint64(session.serviceToken[:]) == core.Join.ServiceToken
+	info["join_matches"], info["service_token_matches"] = joinMatches, tokenMatches
+	settled := wire.current != nil && wire.current.Index == core.Globals.InsertionPoint && wire.current.Index == core.Definition.InitialInsertion &&
+		wire.current.Ordinal >= 0 && wire.pendingScene == nil && (!wire.handoff || wire.purgeReceived) &&
+		core.Load.GoalPhase == 0 && core.Load.Goal.Index == wire.current.Index && !core.Publication.loadPending()
+	info["settled_initial_scene"] = settled
+	if core.Guardian == nil {
+		return info, fmt.Errorf("first movie lacks Guardian owner: %v", info)
+	}
+	guardian := core.Guardian
+	key := guardian.MovieKeys[0]
+	movie, typed := core.MissionAuthority[key].(CinematicSensorState)
+	life, lifeTyped := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+	info["key"], info["movie_index"], info["started"] = key, guardian.Movie, guardian.Started[key]
+	info["phase"], info["activation"], info["typed_movie"] = movie.Phase, movie.Unknown00, typed
+	info["lifetime_phase"], info["typed_lifetime"] = life.Phase, lifeTyped
+	info["pending_observations"], info["mission_publishing"] = len(guardian.observed), core.MissionPublishing
+	active := typed && (movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping)
+	if session.closed.Load() || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+		session.resourceJoinGeneration == 0 || !core.Published || core.PeerWithdrawn ||
+		core.Catalog != "guardian" || core.Selection != guardianActivity ||
+		core.Join.Identity.AccountKey != 0x4000000007bad13f || core.Join.Identity.CharacterKey != environmentGuardianMovieCharacter ||
+		!joinMatches || !tokenMatches || !settled || guardian.Movie != 0 || !guardian.Started[key] ||
+		guardian.Gameplay || guardian.PlayableRequested || len(guardian.observed) != 0 ||
+		key.Key != 0x992bb471 || key.Variant != 6 || !active || !lifeTyped || life.Phase != ActivityLifetimeCinematic {
+		return info, fmt.Errorf("first authored movie is not qualified: %v", info)
+	}
+	return info, nil
+}
+
+func environmentGuardianMovieRequest(request visualSemanticsProbeRequest, before, next CinematicSensorState) error {
+	if before.Phase != CinematicPlaying {
+		return fmt.Errorf("first-movie treatment requires existing Playing authority; terminal state is not a new trial")
+	}
+	switch request.Action {
+	case "setup":
+		expected := before
+		expected.Unknown18 = []uint64{environmentGuardianMovieCharacter}
+		if !reflect.DeepEqual(next, expected) {
+			return fmt.Errorf("first-movie setup may only hold the existing same-character normalization list")
+		}
+	case "publish":
+		if request.Field != "/Phase" || (next.Phase != CinematicPlaying && next.Phase != CinematicStopping) ||
+			len(before.Unknown18) != 1 || before.Unknown18[0] != environmentGuardianMovieCharacter {
+			return fmt.Errorf("first-movie control needs held same-character normalization and Phase2 or Phase3 only")
+		}
+		expected := before
+		expected.Phase = next.Phase
+		if !reflect.DeepEqual(next, expected) {
+			return fmt.Errorf("first-movie measured treatment changed a field other than Phase")
+		}
+	default:
+		return fmt.Errorf("terminal movie contrast has no replay/restore operation; close its disposable lifetime")
+	}
+	return nil
+}

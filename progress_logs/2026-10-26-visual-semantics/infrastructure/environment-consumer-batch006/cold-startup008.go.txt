@@ -1,0 +1,25 @@
+package bap
+
+import (
+	"fmt"
+	"os"
+)
+
+// Private cold fixture: process initialization finishes before any registry,
+// account admission or world publication. There is no live mutation endpoint.
+func init() {
+	if phase, present := os.LookupEnv("D1_COLD_TOWER_PHASE"); present {
+		if err := configureColdTower008(phase); err != nil {
+			panic(err)
+		}
+	}
+}
+
+func configureColdTower008(phase string) error {
+	definition, err := coldTowerDefinition007(activityDefinitions[towerActivity], phase)
+	if err != nil {
+		return fmt.Errorf("private cold Tower startup: %w", err)
+	}
+	activityDefinitions[towerActivity] = definition
+	return nil
+}

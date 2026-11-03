@@ -1,0 +1,73 @@
+{
+  "id": "identity.objective-count.readonly-advancement-review002",
+  "date": "2026-10-29T16:22:56.179928+00:00",
+  "status": "CLEAR narrow read-only reader delta; host comparison remains runtime orchestration, no field/visual acceptance",
+  "previous_review": "identity/objective-count-paired-independent-review001.json",
+  "inputs": [
+    {
+      "path": "presentation/P09-count-read-native001.py",
+      "bytes": 7941,
+      "sha256": "a1fa88360ee45b9367aa6d6820f93af32c949c5524b67591f2864795b11de739"
+    },
+    {
+      "path": "presentation/P09-count-read-native002.py",
+      "bytes": 8016,
+      "sha256": "1353de1d537f7932e691a9c605919524746ef3a5e61cd8305929753b6f17a34a"
+    },
+    {
+      "path": "presentation/P09-count-read-native001.diff",
+      "bytes": 3953,
+      "sha256": "f43559eaeb0d7f2b38a5b88c23c03bceeaa604983ff7dfca110ddbfc921ad4ef"
+    },
+    {
+      "path": "presentation/P09-count-read-native001-to-002.diff",
+      "bytes": 1501,
+      "sha256": "7bed08e9c01b62cf97b8fa3116b471209669a86c247f6a9f3ab8d96bd77e6b0a"
+    },
+    {
+      "path": "presentation/P09-count-read-order-test002.py",
+      "bytes": 4341,
+      "sha256": "ab4584afe02a04175bd555f3b0b189410698d9e6ccf76947e2609618b900674c"
+    },
+    {
+      "path": "presentation/P09-count-paired-plan003.json",
+      "bytes": 7197,
+      "sha256": "af9d4351f6638f658e280ea3479cb12b14301e0412743e1927bbd88b7cf5fa28"
+    }
+  ],
+  "scope": "Prior Moon F32/GROUP reader plus Count and existing clock/render telemetry only; no helper/Go/build/codec/RE/runtime work or shared-tool edits.",
+  "source_basis": [
+    {
+      "field": "resource+3d4",
+      "meaning": "Runtime F32 ObjectiveCount at authority base+110 plus native field2c4. Read32 result retained raw and converted to signed32; this is not widget+184."
+    },
+    {
+      "field": "*01ab6710+12",
+      "meaning": "Existing tools/rpcs3_timing_trial.py read-only native tick counter; pointer range/alignment and repeated root equality required."
+    },
+    {
+      "field": "0189b33c upper16",
+      "meaning": "Existing tools/rpcs3_timing_compare.py line23 completed-buffer sequence; README3300\u20133308 explicitly separates it from optical FPS or complete widget polling."
+    }
+  ],
+  "resolved_finding": {
+    "reader001": "Full source/controller/player/registry tail check preceded the newly added timing_after and repeated F32 reads, permitting a late relocation/mutation after those checks to leave an accepted stale sample.",
+    "reader002": "New late F32/timing data reads precede the existing complete source/player/controller/registry guard; clock root is rechecked after data. Final process/owner/peer checks retained. No identity/source rule or layout relaxed."
+  },
+  "verification": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/presentation/P09-count-read-order-test002.py -v",
+    "reviewer_result": "PASS, one focused method with unchanged success and three late-read mutation cases.",
+    "actual_path": "Test executes actual CLI main with mocked imports/PINE memory; the second F32 read hook changes resource link, current registry or clock root.002 rejects each without output;001 accepts the same late mutations.",
+    "limit": "Mocked memory is not a live-owner/source proof. Initial overlapping synthetic pool fixture failure remains preserved by presentation; corrected fixture uses disjoint0x1000 slots without reader guard changes.",
+    "compile": "Reader002 py_compile passed; no Go execution."
+  },
+  "host_hold_contract": [
+    "After exact Phase1/Count native readback, retain Phase1 while observing the same clock pointer/source/controller/owner/identity/F32 across samples.",
+    "Require bounded positive modular tick32 and completed-buffer16 advancement, using existing timing comparison semantics. Reader reports telemetry; it does not itself decide across-sample advancement.",
+    "Use the identical hold criterion for each1/3/1 arm and bound it by the real deploy/request deadlines; then Phase3 settle.",
+    "Advancement reduces coalescing risk; it is not proof every UI widget polled Phase1, optical FPS or widget+184 application.",
+    "Mandatory readable one-element A before B and original one\u2192three\u2192one reversal with native/full-wire brackets remain unchanged. Explicitly disclose unsampled widget+184."
+  ],
+  "provenance_note": "Plan003 preserves the criterion and old reader001 hash. Final host manifest/addendum must pin reviewed reader002; no rewrite of plan003/reader001 is required.",
+  "no_other_scope_change": "No runtime/controller/GPU assignment, native writes, master/inventory update, serving-helper change or broader source/test review."
+}

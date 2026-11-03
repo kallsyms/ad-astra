@@ -1,0 +1,103 @@
+{
+  "status": "PASS; exact final source and unlaunched binary sealed for coordinating root review",
+  "sealed_utc": "2026-11-01T04:39:50.078633+00:00",
+  "host": "epyc2",
+  "source_root": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+  "source_manifest": "migration-final-source048.json",
+  "source_hash": "54c1797fa3fe869d1ea7ceed42a260c2566d204a5798c7b2e0233e9bea370149",
+  "source_file_count": 2546,
+  "post_run_local_and_remote_source_drift": [],
+  "toolchain": "go1.26.3 linux/amd64",
+  "environment": {
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOMAXPROCS": 2
+  },
+  "package_parallelism": 2,
+  "checks": [
+    {
+      "command": "go test -p 2 ./v2/internal/bap ./internal/bapwire -count=1 -timeout 20m -json",
+      "exit_code": 0,
+      "tests_and_subtests_passed": 9266,
+      "failures": 0,
+      "packages": [
+        {
+          "name": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "elapsed_seconds": 437.321
+        },
+        {
+          "name": "github.com/kallsyms/ad-astra/internal/bapwire",
+          "elapsed_seconds": 0.142
+        }
+      ],
+      "output": "cinematic048-complete-bap.jsonl",
+      "output_sha256": "3b1d3d28920155700aa8cd727bf8a6051fd0e3626a5d3bf61ff946852b9ecff7"
+    },
+    {
+      "command": "go run -p 2 honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "exit_code": 0,
+      "output": "cinematic048-staticcheck-final.log",
+      "output_bytes": 0
+    },
+    {
+      "command": "go build -p 2 -o /tmp/d1-env-cinematic-revision048-server ./v2/cmd/d1-v2-server",
+      "exit_code": 0,
+      "output": "cinematic048-build-final.log",
+      "output_bytes": 0,
+      "binary_sha256": "41524b863088a433ae377e3d5f1da38e9acb2ec667863f352f4baf5443f0cee7",
+      "binary_launched": false
+    },
+    {
+      "command": "gofmt -l <59 owned/shared cinematic and external repaired test files>",
+      "exit_code": 0,
+      "unformatted_files": []
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "meaningful_regressions": [
+    "four original048 complete233-bit F6 authority records and legacy Phase JSON round-trip byte exactly",
+    "active local command at wire revision3 accepts Ended and changes revision rather than treating3 as a stop mode",
+    "two same-key command cycles retain serial floor and reject previously consumed feedback",
+    "raw revision/flag do not authorize lifecycle; active new command requires explicit stop/drain; invalid authority changes no lifecycle",
+    "same logical retry retains frozen activation and original whole publication, including feedback arriving after a failed activation prefix",
+    "foreign owner/player/sensor/core/scene and stale/duplicate serial cases remain rejected",
+    "result/startup/next-movie/load/readmission transitions wait for their whole-write receipts"
+  ],
+  "resolved_intermediate_failures": [
+    {
+      "kind": "missing external fixture input in initial remote copy",
+      "resolution": "copied root testdata and explicitly needed historical fixture files; final complete run passed"
+    },
+    {
+      "kind": "pre-existing stale Warmind sparse-history assertion",
+      "baseline_receipt": "warmind-baseline-followup048.json",
+      "actual": {
+        "root6": false,
+        "root7": false,
+        "root11": true,
+        "history": {
+          "610": 3,
+          "613": 3,
+          "615": 3
+        }
+      },
+      "resolution": "equipment owner repaired test only, preserving strict history-only shape and exact owned keys; no production inventory change",
+      "final_test_sha256": "a1a7eda6328133615f43236c0d976e0f1572c98dad7ed4152e693b45a80d310e"
+    },
+    {
+      "kind": "existing ST1005 uppercase Tower leave error",
+      "resolution": "lowercased one internal error string; no behavior change"
+    }
+  ],
+  "archive_receipt": "migration-archive048.json",
+  "archive_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048",
+  "limits": [
+    "package validation does not claim full repository CI, PostgreSQL or inventory UI validation",
+    "no corrected gameplay run or binary launch",
+    "no Unknown48 authorization or solution for fresh-serial delayed prior-command ambiguity",
+    "no commit or push"
+  ],
+  "go_slot_released": true
+}

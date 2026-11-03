@@ -1,0 +1,882 @@
+{
+  "id": "player-team-identity-source-independent-review004",
+  "date": "2026-11-01",
+  "reviewer": "visual_identity_completion",
+  "status": "source009 and native/read-only guard source reviewed; no remaining source blocker; final caller/package review pending",
+  "case_id": "presentation::PlayerSensorState.Team",
+  "source_id": "sym_d74058205844689aad102bdb",
+  "reviewed_inputs": {
+    "source008": "epyc2:/tmp/d1-local-team001/source008",
+    "input008_sha256": "6c56703038ca302a1d0ba55ece00ab2b29d96c136a5bd5066678d38e5e34b945",
+    "source009": "epyc2:/tmp/d1-local-team001/source009",
+    "input009_sha256": "0e3dbc5b67a0129d33057a0f12a2449ef2b26f229708cee4237142aef2cd0a5f",
+    "validation009": "epyc2:/tmp/d1-local-team001/validation009-build.json",
+    "validation009_sha256": "c1f5421853e4d7ecc341451b3d0261107780b633cad88a149cbd9a3cdc0074b8",
+    "binary009_sha256": "84b75bea1dc83c4b5202b7507ed2d06c3d619d665879942630d9e624ed8ed1a0"
+  },
+  "finding_and_resolution": {
+    "source008_issue": "Request expiry was checked only at initial apply; ordinary resumed delivery could retry the frozen private publication after its request expired.",
+    "source009_fix": "The private guard retains the exact request deadline and rechecks it at plan creation, queued actual writer and frozen retry. The remaining behavior matches008; only helper/test/generated source digest differ.",
+    "meaningful_regression": "The added test holds a real outbound batch before writeMessages until deadline expiry, then requires zero additional transport writes, receipt.written=false, unapplied frozen plan, and later refusal by the same guard.",
+    "fix_validated": true
+  },
+  "reviewed_source_contracts": [
+    "Exact finite Team16/17/16 requests, authenticated account/character/core, primary Role21, selected scene/epoch/occurrence, actual C15/C06 readiness and ordinary receipted world clock remain guarded. Sensed CharacterKey0 is held separately from authenticated ownership; no ambient ownership map is fabricated.",
+    "Fixed authored Entry.Team16 is one disclosed setup from the original empty vector. Team mutation copies current full player authority and changes only Team; setup is not treatment evidence.",
+    "The guard separately records before and prepared-after full player JSON and non-clock scoreboard JSON, rechecks immutable companions at planning and actual delivery, and preserves monotonic clock progress. Prepared authority after an uncertain write is not labeled successful native delivery.",
+    "Whole-write/partial-write tests retain one frozen due plan and no successful receipt on uncertainty. Runtime must stop after uncertain write, with no blind retry or restoration request.",
+    "All15 retained native source spans/3980 bytes independently match the canonical ELF. F12 received Team byte resource+144+45 aliases selected metadata provider+180+9; changed Team with valid full player handle triggers ordinary type15 dirty notification. No manual dirty write or extra F15 republish is justified.",
+    "Full local-player generation, active bitmap, selected ordinal0, CharacterKey, guardian/source/nested provider and exact getter address are rechecked before/after. Both native datum formats and stale/mid-read refusals passed the existing three Python test methods.",
+    "All five added schema definitions independently match native widths, presence, counted-child and capacity16 layout. Existing production definitions were held. These include the actual original bootstrap F14/F19 companions, not invented initialized state."
+  ],
+  "independent_original_C06_decode": [
+    {
+      "frame": 199,
+      "body_sha256": "98da74d704b7e9db88604bd6be6b64802b5e89c8bd5fa1aa56031e8b4694e77c",
+      "bytes": 43,
+      "prefix": 512,
+      "records": [
+        {
+          "key": "c2dacaf7",
+          "family": 12,
+          "index": 7,
+          "schema": "80802c30",
+          "native": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2147483648
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 952405032
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "a",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "b",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                },
+                {
+                  "offset": "24",
+                  "present": true,
+                  "value": 1112014848
+                },
+                {
+                  "offset": "28",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "29",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2a",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "3c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 3
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "6c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "70",
+              "present": true,
+              "value": 2147483648
+            }
+          ],
+          "sequence": 1
+        }
+      ],
+      "zero_padding_bits": 3,
+      "complete": true
+    },
+    {
+      "frame": 200,
+      "body_sha256": "f53f8622f5d121c812fcb16c04a6482baf765cd96d3f5468d6dd36cb2b7dba0d",
+      "bytes": 43,
+      "prefix": 0,
+      "records": [
+        {
+          "key": "c2dacaf7",
+          "family": 14,
+          "index": 4,
+          "schema": "80802884",
+          "native": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "c",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": [
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 218
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 128
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 63
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 130
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 62
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 112
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 21
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "1",
+                                  "present": true,
+                                  "value": 229
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "offset": "8",
+                            "present": true,
+                            "value": 2147483647
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          "sequence": 1
+        },
+        {
+          "key": "b1281ca4",
+          "family": 19,
+          "index": 12,
+          "schema": "80800f32",
+          "native": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 32767
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 32767
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 32769
+            }
+          ],
+          "sequence": 1
+        }
+      ],
+      "zero_padding_bits": 5,
+      "complete": true
+    },
+    {
+      "frame": 208,
+      "body_sha256": "e0737aa514886c278751926fcb3660c290ec865752e57086f543aecc8ca89318",
+      "bytes": 43,
+      "prefix": 0,
+      "records": [
+        {
+          "key": "c2dacaf7",
+          "family": 12,
+          "index": 7,
+          "schema": "80802c30",
+          "native": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2147483648
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 952405032
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "a",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "b",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                },
+                {
+                  "offset": "24",
+                  "present": true,
+                  "value": 1112014848
+                },
+                {
+                  "offset": "28",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "29",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2a",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "3c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 3
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "6c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "70",
+              "present": true,
+              "value": 2147483648
+            }
+          ],
+          "sequence": 2
+        }
+      ],
+      "zero_padding_bits": 3,
+      "complete": true
+    },
+    {
+      "frame": 209,
+      "body_sha256": "0c572792cfbdf1a2a5224486188ca1dd633f6391b5c22f3994ced1e82cba261c",
+      "bytes": 43,
+      "prefix": 0,
+      "records": [
+        {
+          "key": "c2dacaf7",
+          "family": 12,
+          "index": 7,
+          "schema": "80802c30",
+          "native": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2147483648
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 952405032
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "a",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "b",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                },
+                {
+                  "offset": "24",
+                  "present": true,
+                  "value": 1112014848
+                },
+                {
+                  "offset": "28",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "29",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2a",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "3c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 3
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "6c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "70",
+              "present": true,
+              "value": 2147483648
+            }
+          ],
+          "sequence": 3
+        }
+      ],
+      "zero_padding_bits": 3,
+      "complete": true
+    },
+    {
+      "frame": 221,
+      "body_sha256": "aa83c7e759c61b1ce7160a39b5adfb27f567f4883287f378feae9262e3785a02",
+      "bytes": 43,
+      "prefix": 0,
+      "records": [
+        {
+          "key": "c2dacaf7",
+          "family": 12,
+          "index": 7,
+          "schema": "80802c30",
+          "native": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2147483648
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 952405032
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "a",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "b",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                },
+                {
+                  "offset": "24",
+                  "present": true,
+                  "value": 1112014848
+                },
+                {
+                  "offset": "28",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "29",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2a",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "3c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "9",
+                  "present": true,
+                  "value": 3
+                },
+                {
+                  "offset": "c",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 0
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "6c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "2",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "offset": "70",
+              "present": true,
+              "value": 2147483648
+            }
+          ],
+          "sequence": 4
+        }
+      ],
+      "zero_padding_bits": 3,
+      "complete": true
+    }
+  ],
+  "validation_review": {
+    "owner_runs_read_only_verified": [
+      "focused009-execution.json RC0",
+      "race009-execution.json RC0",
+      "staticcheck009-execution.json RC0 pinned0.8.1",
+      "build009-execution.json RC0"
+    ],
+    "reviewer_Go_jobs": 0,
+    "reviewer_Python_guard_methods": 3,
+    "reviewer_native_calls_or_writes": 0,
+    "reviewer_runtime_or_UI_experiments": 0
+  },
+  "caller_review_requirements": [
+    "Final caller is not yet pinned. Across A/B/A2, only F12 cache byte45 and explicit actual_local_metadata_Team are expected input differences; player_metadata and local_player_binding must remain exact. F15 received bytes may differ only in clock ticks; the old P17 Entry.Team mask must be removed.",
+    "HUD perspective/message are expected outputs and must be independently checked with original readable screenshots. No Team acceptance follows from native source or prior Entry.Team331.",
+    "Narrow source has no scoreboard restore action. Fixed entry remains disclosed setup until teardown; Team A2 is the only target restoration. On uncertain B, used A2, stale owner or changed companions, close without another blind request.",
+    "Before boot, validate the staged CLI, all referenced tools/source/native decoder inputs and actual image together. Disposable DB runtime keys must match this private source while DisplayName is privately aligned to the actually leased RPCN identity; normal SignOn/C17/nonzeroS18/own0+2 remain independent gates."
+  ],
+  "limits": [
+    "No combined runtime-ready or final caller/package approval is asserted by this source review.",
+    "No field grade, result ledger, source classification, inventory, Team enum/domain, general affiliation, combat/faction, Results or reward acceptance.",
+    "No duplicate Go job, new emulator, account/profile/cache control, native call/write or mutable serving-source change by reviewer."
+  ],
+  "pins": [
+    {
+      "file": "infrastructure/player-team-local-hud001/conditional-plan001.json",
+      "sha256": "0f13f2b26db04926e63b8dd151e1ab315b1e4f572ee8f8fdb1c39cc79b5d9d39"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/native-source001.json",
+      "sha256": "a2a6567bcce9568eaeec410c195021b4d2fe5d634d4f3c467e1a30bfb942f26a"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/reader-native-source003.json",
+      "sha256": "441ab16e75572da86bc280bf8a68fe750af6ee2bfb7c244cd30d21097f397c09"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/local_player_guard003.py",
+      "sha256": "e7226d18ef16b59f84565c0e687181826cbdbbe587d47a9c255ad9000ce6f6be"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/local_player_guard003_test.py",
+      "sha256": "3afac80f85c43ed871541551a7add1be6db857978d2a6258951886fd1f095d54"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/read_local_team003.py",
+      "sha256": "38a68b0291edf897ea9ab897a5d14c696c59339503a513469af5e15538ea40ff"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/local_team_fixture001.go.txt",
+      "sha256": "93f6e5dac5a613e362bb670dd5e968100f3e42fcfbee28d738f73d0355fde409"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/local_team_fixture001_test.go.txt",
+      "sha256": "273e5ba8f23788d6dc44ad6c27df95bad1d0e2bf55a6f50b77225e1468bd0392"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/render_fixture002.py",
+      "sha256": "d2e490db7108df0c9cf6b7425f1de606a3d42e30ff1581a43cfbdba48c97e09f"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/p17-native-c06-fixture002.json",
+      "sha256": "d0f188760c596e5fb5be978a3b7edf46d561a8ce8b40bfc7421fd2085badb476"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/retained-p17/visual_semantics_anomaly_fixture.go.txt",
+      "sha256": "04da426f2a98a0f0ce259eee6e1a88a36d1e929b646634cf0b1cbfa2e2a6c63c"
+    },
+    {
+      "file": "infrastructure/player-team-local-hud001/retained-p17/visual_semantics_anomaly_fixture_test.go.txt",
+      "sha256": "625e3ad24f15de1661c8cd7922cf1b983a02fb5c6979bb819143486f0b7661af"
+    }
+  ]
+}

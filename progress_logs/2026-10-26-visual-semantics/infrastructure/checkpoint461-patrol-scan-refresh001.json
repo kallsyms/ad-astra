@@ -1,0 +1,35 @@
+{
+  "id": "checkpoint461-patrol-scan-refresh001",
+  "created_utc": "2026-11-02T20:47:35.087133+00:00",
+  "root_reviews": [
+    460,
+    461
+  ],
+  "changes": [
+    {
+      "case_id": "actors::source.policy.patrol_scan_duration",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 472,
+    "verified-causal": 275,
+    "not-run": 2468,
+    "inconclusive": 20,
+    "eligible_pending_rows": 51
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20,
+    "merger_tests": 56,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "One retained local ten-second patrol scan completion only; no changed-duration causal or retail policy claim.",
+    "Inspect460 is functional partial-source-fix follow-up without inventory-grade promotion; foreign icons unresolved."
+  ]
+}

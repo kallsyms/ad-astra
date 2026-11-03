@@ -1,0 +1,94 @@
+{
+  "checked_utc": "2026-10-29T17:50:16.345286+00:00",
+  "pristine_elf": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+  "retained_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "windows": [
+    {
+      "label": "launch literal",
+      "VA": "013cfd40",
+      "bytes": 24,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "script launch entry",
+      "VA": "00d1fb20",
+      "bytes": 240,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "launch manager and override",
+      "VA": "00d1f78c",
+      "bytes": 776,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "default vendor hash",
+      "VA": "00d1fc10",
+      "bytes": 88,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "handler name/type arguments",
+      "VA": "00880e78",
+      "bytes": 76,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "handler name hash",
+      "VA": "00881034",
+      "bytes": 20,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "handler lookup/typecheck/payload",
+      "VA": "00758bf4",
+      "bytes": 360,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "handler factory",
+      "VA": "01030cf4",
+      "bytes": 112,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "vendor payload constructor",
+      "VA": "008736e8",
+      "bytes": 588,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "screen named lookup",
+      "VA": "00756488",
+      "bytes": 240,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "screen program resolver",
+      "VA": "0082c528",
+      "bytes": 132,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "handler descriptor",
+      "VA": "018e81d0",
+      "bytes": 32,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "raw lookup discriminator literals",
+      "VA": "01341ce8",
+      "bytes": 16,
+      "section_offset_hex_sha_match": true
+    },
+    {
+      "label": "raw lookup branch gate",
+      "VA": "00696af4",
+      "bytes": 56,
+      "section_offset_hex_sha_match": true
+    }
+  ],
+  "bytes": 2760,
+  "file_offset_rule": "Section headers independently yield VA minus 0x10000 for each retained window; an initial validator using the opposite sign refused before producing a receipt.",
+  "limits": "Bounded original source-window comparison only. No new disassembly/query/runtime or semantic classification."
+}

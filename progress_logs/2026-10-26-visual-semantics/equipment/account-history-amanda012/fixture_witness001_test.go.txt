@@ -1,0 +1,145 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// This is disposable access preparation, not an earned progression witness.
+func TestAmandaAccountHistoryFixture012(t *testing.T) {
+	ctx := context.Background()
+	const accountID = "pair-leader"
+	const cid = "pair-leader:generated-destination:titan-light8"
+	output := os.Getenv("D1_AMANDA_OUTPUT")
+	if output == "" {
+		t.Fatal("D1_AMANDA_OUTPUT required")
+	}
+	open := func(path string) (*db.Store, *db.Store) {
+		root, err := db.Open(ctx, path, "none")
+		if err != nil {
+			t.Fatal(err)
+		}
+		scoped, err := root.WithAccount(ctx, accountID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return root, scoped
+	}
+	check := func(err error) {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	root, store := open(filepath.Join(output, "prepared.sqlite"))
+	character, err := store.Character(ctx, cid)
+	check(err)
+	if character.RuntimeKeyHex != "2000000021f35ec8" || character.Level != 40 || character.Light != 269 {
+		t.Fatalf("unexpected selected character %+v", character)
+	}
+	values, err := investment.CharacterNativeValues(character.ProgressionJSON)
+	check(err)
+	beforeValues := append([]int32(nil), values...)
+	values[57], values[65] = -1, 0
+	_, err = store.UpdateCharacterProgression(ctx, cid, map[string]any{investment.NativeValuesProgressionKey: values})
+	check(err)
+	falseLegacy := uint8(investment.LegacyHistoryFalse)
+	_, oldHistory, err := store.UpdateCharacterUnlockFlag(ctx, cid, 1570, &falseLegacy)
+	check(err)
+	check(store.InitializeRewardProgression(ctx, cid, db.RewardProgression{EntryCount: 37, Slot: 18, Values: [3]int32{6000, 0, 0}}))
+	_, _, err = store.ReconcileQuestTransitions(ctx, accountID, cid)
+	check(err)
+	_, _, err = store.ReconcileQuestConditions(ctx, accountID, cid)
+	check(err)
+	beforeActions, err := store.ListQuestVendorActions(ctx, accountID, cid, 22)
+	check(err)
+	var shipSetup *db.QuestVendorActionResult
+	for _, action := range beforeActions {
+		if action.RawKind == 38747 && action.Event == 1 && action.Action == 0 && action.Sale == 68 && action.Eligible {
+			result, _, err := store.ApplyQuestVendorActionRequest(ctx, db.QuestVendorActionRequest{AccountID: accountID, CharacterID: cid, RequestID: "disposable-amanda012/owned-ship-turnin", Vendor: 22, Event: 1, Action: 0, Sale: 68})
+			check(err)
+			shipSetup = &result
+		}
+	}
+	_, _, err = store.ReconcileQuestTransitions(ctx, accountID, cid)
+	check(err)
+	_, _, err = store.ReconcileQuestConditions(ctx, accountID, cid)
+	check(err)
+	preparedCharacter, err := store.Character(ctx, cid)
+	check(err)
+	preparedValues, err := investment.CharacterNativeValues(preparedCharacter.ProgressionJSON)
+	check(err)
+	if preparedValues[57] != -1 || preparedValues[65] != 0 || preparedCharacter.Level != 40 || preparedCharacter.Light != 269 {
+		t.Fatal("normalizers changed required fixture")
+	}
+	check(root.Close())
+	prepared, err := os.ReadFile(filepath.Join(output, "prepared.sqlite"))
+	check(err)
+	type phase struct {
+		Name         string                            `json:"name"`
+		Raw          uint8                             `json:"raw"`
+		History      []uint8                           `json:"history"`
+		Actions      []db.QuestVendorActionEligibility `json:"actions"`
+		AccountHex   string                            `json:"account_hex"`
+		CharacterHex string                            `json:"character_hex"`
+	}
+	var phases []phase
+	for index, name := range []string{"A", "B", "A2"} {
+		raw := uint8(1)
+		if index == 1 {
+			raw = 3
+		}
+		path := filepath.Join(output, name+".sqlite")
+		check(os.WriteFile(path, prepared, 0600))
+		root, store := open(path)
+		history, err := store.UpdateAccountHistory(ctx, map[int]uint8{705: raw})
+		check(err)
+		if len(history) != 2560 {
+			t.Fatal("wrong account history capacity")
+		}
+		account, err := store.Account(ctx, accountID)
+		check(err)
+		accountPayload, err := BuildAccountInvestmentResources(ctx, store, account, 0x2000000021f35ec8, 1)
+		check(err)
+		characterPayload, err := BuildCharacterInvestmentResources(ctx, store, cid, 1, false)
+		check(err)
+		actions, err := store.ListQuestVendorActions(ctx, accountID, cid, 22)
+		check(err)
+		found := 0
+		for _, action := range actions {
+			if action.PolicyID == "native-vendor-22-15-quest-868815953" && action.Action == 0 {
+				found++
+				if action.Eligible != (raw == 3) {
+					t.Fatalf("%s target readiness=%+v", name, action)
+				}
+			}
+		}
+		if found != 1 {
+			t.Fatalf("%s target actions=%d", name, found)
+		}
+		phases = append(phases, phase{Name: name, Raw: raw, History: history, Actions: actions, AccountHex: hex.EncodeToString(accountPayload), CharacterHex: hex.EncodeToString(characterPayload)})
+		check(root.Close())
+	}
+	if phases[0].AccountHex != phases[2].AccountHex || phases[0].CharacterHex != phases[1].CharacterHex || phases[0].CharacterHex != phases[2].CharacterHex {
+		t.Fatal("A/A2 or character companion changed")
+	}
+	for i := range phases[0].History {
+		if i != 705 && phases[0].History[i] != phases[1].History[i] {
+			t.Fatal("unrelated history changed")
+		}
+	}
+	if !reflect.DeepEqual(phases[0].History, phases[2].History) {
+		t.Fatal("A/A2 history differs")
+	}
+	result := map[string]any{"phases": phases, "donor_native_values": beforeValues, "prepared_native_values": preparedValues, "old_character_history1570_override": oldHistory, "preparation_vendor_actions": beforeActions, "owned_ship_turnin_setup": shipSetup, "limits": []string{"Synthetic access preparation and matched fresh fixtures; not earned reputation or intro.", "ListQuestVendorActions is offline readiness, not visible native availability."}}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	check(err)
+	check(os.WriteFile(filepath.Join(output, "producer001.json"), append(encoded, '\n'), 0600))
+}

@@ -1,0 +1,815 @@
+{
+  "format_version": 1,
+  "date": "2026-10-27",
+  "owner": "actors",
+  "scope": "Disjoint18 native-export source occurrences assigned by infrastructure. Preserve namespace, exact frozen location/claim and current occurrence; source/consumer review only. No runtime was launched or result promoted.",
+  "assignment": "progress_logs/2026-10-26-visual-semantics/inventory/native-resource-review-actors-001.json",
+  "assignment_sha256": "7f68bc627973e6e3fe63f4cb74f6fa4307fea264c3272a672a78ffa90da0ad88",
+  "source_revision": "identity/conditional-operator-byte-source-review.json",
+  "counts": {
+    "occurrences": 18,
+    "damage_response_parameters": 4,
+    "ai_routing_metadata": 3,
+    "proximity_device_definition": 5,
+    "ai_graph_bindings": 3,
+    "live_telemetry": 3,
+    "new_runtime_cases": 0
+  },
+  "current_source_files": {
+    "tools/package_encounter_graph.py": {
+      "sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "bytes": 44118
+    },
+    "tools/package_component_graph.py": {
+      "sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "bytes": 11219
+    },
+    "tools/rpcs3_enemy_vitality.py": {
+      "sha256": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43",
+      "bytes": 12080
+    },
+    "tools/rpcs3_vitality_assist.py": {
+      "sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+      "bytes": 18987
+    },
+    "tools/rpcs3_squad_targets.py": {
+      "sha256": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66",
+      "bytes": 6564
+    }
+  },
+  "reference_hashes": {
+    "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-contract.json": "72aa9ad6fcce00ca456d56af485f57ba1d54f0c3b87355b0c2795e97c406a0fb",
+    "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-native.txt": "4038e367ecbb97afc3e324d0951fc36d60e0f6c6264f7883a94ed1d77a7421dd",
+    "captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-contract.json": "4d221f763777fc7ed2fd010ef6f8d7bd02abf7b47c41addae26efa8e6f42339f",
+    "captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json": "387168502911ceda792f3170be330f0360e21acb381b7ce226c00d574ba2be9a",
+    "captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json": "94929f0c67729c0ae243a7870705a994a8535633ed7314b89ea7a0ffb338a480",
+    "tools/tests/fixtures/malok-ai-interface.json": "0b019ff4d8be75ab77b4e53553f2ce81abfca6bb2142efc70a0a4ae7b4a0282b"
+  },
+  "records": [
+    {
+      "id": "pyexport_ec03c1115a9c619f6909e437",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/56",
+      "function": "damage_profile.response_actions",
+      "name": "use_damage_instigator",
+      "claim": "Controls creation attribution to damage instigator; attachment target remains the damaged entity.",
+      "units": "Boolean",
+      "owner_scenario_hint": "native_response_entity",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 184
+      },
+      "frozen_source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 184
+      },
+      "current_source_sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "occurrence_role": "Authored native damage-response parameter, exported by an offline decoder. It is not a Go serving field or a new runtime control.",
+      "consumer_evidence": [
+        {
+          "native_schema": "80802894",
+          "field_offset": 15,
+          "consumer": "0043d3c0",
+          "source": "notes/static-encounter-reconstruction.md:476",
+          "contract": "captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json#/shield_depletion"
+        }
+      ],
+      "remaining_obligation": "Source consumer is recovered; attribution has no isolated visual proof here. Any causal gameplay follow-up must distinguish creation attribution from attachment target using a bound response.",
+      "semantic_case_associations": [],
+      "scope": "Boolean creation-attribution selector. True selects the damage instigator; false the damaged entity. For attached responses the attachment target remains the damaged entity, separate from attribution. Spawn response presentation words and leading action word stay unresolved."
+    },
+    {
+      "id": "pyexport_4100c2c5b838b4d290661b89",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/62",
+      "function": "damage_profile.response_actions",
+      "name": "use_damage_instigator",
+      "claim": "Controls creation attribution to damage instigator; attachment target remains the damaged entity.",
+      "units": "Boolean",
+      "owner_scenario_hint": "native_response_entity",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 196
+      },
+      "frozen_source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 196
+      },
+      "current_source_sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "occurrence_role": "Authored native damage-response parameter, exported by an offline decoder. It is not a Go serving field or a new runtime control.",
+      "consumer_evidence": [
+        {
+          "native_schema": "80802291",
+          "field_offset": 8,
+          "consumer": "00446980 ->0043dbfc",
+          "source": "notes/static-encounter-reconstruction.md:476",
+          "contract": "captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json#/shield_depletion"
+        }
+      ],
+      "remaining_obligation": "Source consumer is recovered; attribution has no isolated visual proof here. Any causal gameplay follow-up must distinguish creation attribution from attachment target using a bound response.",
+      "semantic_case_associations": [],
+      "scope": "Boolean creation-attribution selector. True selects the damage instigator; false the damaged entity. For attached responses the attachment target remains the damaged entity, separate from attribution. Spawn response presentation words and leading action word stay unresolved."
+    },
+    {
+      "id": "pyexport_a72ed592f68c854ec0961e4c",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/64",
+      "function": "damage_profile.response_actions",
+      "name": "child_slot",
+      "claim": "Retained child slot replaced by native0043ae6c; independent of entity resource and attribution.",
+      "units": "unsigned local child ordinal",
+      "owner_scenario_hint": "native_response_entity",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 201
+      },
+      "frozen_source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 201
+      },
+      "current_source_sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "occurrence_role": "Authored native damage-response parameter, exported by an offline decoder. It is not a Go serving field or a new runtime control.",
+      "consumer_evidence": [
+        {
+          "native_schema": "80802461",
+          "field_offset": 8,
+          "consumer": "00446980 ->0043ae6c",
+          "source": "notes/static-encounter-reconstruction.md:476",
+          "contract": "captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json#/damage_response_actions_re"
+        }
+      ],
+      "remaining_obligation": "Source consumer is recovered; visible replacement/retention behavior needs a correctly bound response context if pursued. No trial per slot ordinal is implied.",
+      "semantic_case_associations": [],
+      "scope": "Native ordinal identifying the retained child to compare, remove or replace. It is a lifecycle slot, not a child quantity or a named per-value mode."
+    },
+    {
+      "id": "pyexport_5b2cde07d844756cca99505e",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/65",
+      "function": "damage_profile.response_actions",
+      "name": "use_damage_instigator",
+      "claim": "Controls creation attribution to damage instigator; attachment target remains the damaged entity.",
+      "units": "Boolean",
+      "owner_scenario_hint": "native_response_entity",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 202
+      },
+      "frozen_source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 202
+      },
+      "current_source_sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "occurrence_role": "Authored native damage-response parameter, exported by an offline decoder. It is not a Go serving field or a new runtime control.",
+      "consumer_evidence": [
+        {
+          "native_schema": "80802461",
+          "field_offset": 12,
+          "consumer": "00446980 ->0043ae6c",
+          "source": "notes/static-encounter-reconstruction.md:476",
+          "contract": "captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json#/damage_response_actions_re"
+        }
+      ],
+      "remaining_obligation": "Source consumer is recovered; attribution has no isolated visual proof here. Any causal gameplay follow-up must distinguish creation attribution from attachment target using a bound response.",
+      "semantic_case_associations": [],
+      "scope": "Boolean creation-attribution selector. True selects the damage instigator; false the damaged entity. For attached responses the attachment target remains the damaged entity, separate from attribution. Spawn response presentation words and leading action word stay unresolved."
+    },
+    {
+      "id": "pyexport_5f6403b763f6142cd93f6a5d",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/102",
+      "function": "parse_ai_policies",
+      "name": "row",
+      "claim": "AI policy row selects a hash slot and authored firing-area sets; selector and row are separate ordinals.",
+      "units": "row/selector local ordinals and sensor references",
+      "owner_scenario_hint": "squad_routing",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 269
+      },
+      "frozen_source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 269
+      },
+      "current_source_sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "occurrence_role": "Authored AI objective routing metadata, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "package_layout": "80800560: selector hash table+44; 8080050b policy rows+4c; row+0c selector index; row+10 8080057d area references",
+          "source": "notes/static-encounter-reconstruction.md:128",
+          "decoder": "tools/package_encounter_graph.py:258"
+        }
+      ],
+      "remaining_obligation": "Link to existing F1 routing/placement/selection consumer obligations. The exporter row and field occurrences do not create separate experiments or prove native selection.",
+      "semantic_case_associations": [
+        "squad_routing (existing family; no per-occurrence runtime alias invented)"
+      ],
+      "scope": "Computed local policy-row ordinal from array iteration; it is not a serialized field and must remain distinct from the selector index."
+    },
+    {
+      "id": "pyexport_5d5e4997826f9b72dcbf548c",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/103",
+      "function": "parse_ai_policies",
+      "name": "selector",
+      "claim": "AI policy row selects a hash slot and authored firing-area sets; selector and row are separate ordinals.",
+      "units": "row/selector local ordinals and sensor references",
+      "owner_scenario_hint": "squad_routing",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 269
+      },
+      "frozen_source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 269
+      },
+      "current_source_sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "occurrence_role": "Authored AI objective routing metadata, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "package_layout": "80800560: selector hash table+44; 8080050b policy rows+4c; row+0c selector index; row+10 8080057d area references",
+          "source": "notes/static-encounter-reconstruction.md:128",
+          "decoder": "tools/package_encounter_graph.py:258"
+        }
+      ],
+      "remaining_obligation": "Link to existing F1 routing/placement/selection consumer obligations. The exporter row and field occurrences do not create separate experiments or prove native selection.",
+      "semantic_case_associations": [
+        "squad_routing (existing family; no per-occurrence runtime alias invented)"
+      ],
+      "scope": "Serialized local index selecting a hash in the objective selector table; it is not interchangeable with the policy-row ordinal."
+    },
+    {
+      "id": "pyexport_f2ba4cadbd69e1ad255a556f",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/105",
+      "function": "parse_ai_policies",
+      "name": "firing_area_sets",
+      "claim": "AI policy row selects a hash slot and authored firing-area sets; selector and row are separate ordinals.",
+      "units": "row/selector local ordinals and sensor references",
+      "owner_scenario_hint": "squad_routing",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 270
+      },
+      "frozen_source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 270
+      },
+      "current_source_sha256": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+      "occurrence_role": "Authored AI objective routing metadata, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "package_layout": "80800560: selector hash table+44; 8080050b policy rows+4c; row+0c selector index; row+10 8080057d area references",
+          "source": "notes/static-encounter-reconstruction.md:128",
+          "decoder": "tools/package_encounter_graph.py:258"
+        }
+      ],
+      "remaining_obligation": "Link to existing F1 routing/placement/selection consumer obligations. The exporter row and field occurrences do not create separate experiments or prove native selection.",
+      "semantic_case_associations": [
+        "squad_routing (existing family; no per-occurrence runtime alias invented)"
+      ],
+      "scope": "Serialized sensor references in each policy row, identifying authored firing-area sets. References do not by themselves establish selected placement, floor support, AI movement or a safe player landing."
+    },
+    {
+      "id": "pyexport_b95a0ff3a7d537e9a895503d",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/331",
+      "function": "proximity_device",
+      "name": "enabled",
+      "claim": "Native local unit-proximity device requests; hold uses native clock conversion and must not be called seconds. Authored position records require provider and placement composition.",
+      "units": "Boolean, authored hold float, source radius, optional volume ref, position records",
+      "owner_scenario_hint": "native_proximity_device",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 128
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 128
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native local-proximity device definition parameter or aggregate, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "native_query": "00cc2a74",
+          "native_update": "00cc2c98",
+          "definition": "80802324",
+          "runtime": "80802635",
+          "contract": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-contract.json",
+          "native_export": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-native.txt"
+        }
+      ],
+      "remaining_obligation": "Exact loaded physical instance, transformed query center, accepted local request and visible door effect remain unverified. No current serving hook or launch is proposed; keep this distinct from the source-qualified F4 Council target contrast.",
+      "semantic_case_associations": [],
+      "scope": "Definition byte+78 gates the local proximity requests; it is not F4 Enabled and does not establish squad activation."
+    },
+    {
+      "id": "pyexport_d47aa2d85734e69150efa67f",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/332",
+      "function": "proximity_device",
+      "name": "authored_hold_value",
+      "claim": "Native local unit-proximity device requests; hold uses native clock conversion and must not be called seconds. Authored position records require provider and placement composition.",
+      "units": "Boolean, authored hold float, source radius, optional volume ref, position records",
+      "owner_scenario_hint": "native_proximity_device",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 128
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 128
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native local-proximity device definition parameter or aggregate, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "native_query": "00cc2a74",
+          "native_update": "00cc2c98",
+          "definition": "80802324",
+          "runtime": "80802635",
+          "contract": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-contract.json",
+          "native_export": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-native.txt"
+        }
+      ],
+      "remaining_obligation": "Exact loaded physical instance, transformed query center, accepted local request and visible door effect remain unverified. No current serving hook or launch is proposed; keep this distinct from the source-qualified F4 Council target contrast.",
+      "semantic_case_associations": [],
+      "scope": "Definition float+7c feeds a native clock conversion and hold counter. The authored value2 is not independently established as two seconds or a host-time delay."
+    },
+    {
+      "id": "pyexport_4de5e22fe3492cf887178931",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/333",
+      "function": "proximity_device",
+      "name": "query_radius",
+      "claim": "Native local unit-proximity device requests; hold uses native clock conversion and must not be called seconds. Authored position records require provider and placement composition.",
+      "units": "Boolean, authored hold float, source radius, optional volume ref, position records",
+      "owner_scenario_hint": "native_proximity_device",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 128
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 128
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native local-proximity device definition parameter or aggregate, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "native_query": "00cc2a74",
+          "native_update": "00cc2c98",
+          "definition": "80802324",
+          "runtime": "80802635",
+          "contract": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-contract.json",
+          "native_export": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-native.txt"
+        }
+      ],
+      "remaining_obligation": "Exact loaded physical instance, transformed query center, accepted local request and visible door effect remain unverified. No current serving hook or launch is proposed; keep this distinct from the source-qualified F4 Council target contrast.",
+      "semantic_case_associations": [],
+      "scope": "Definition float+80 feeds the native spatial query. World query-center composition and accepted unit kinds/guards remain separate."
+    },
+    {
+      "id": "pyexport_ee13a5e7870b8f25ba300945",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/334",
+      "function": "proximity_device",
+      "name": "optional_query_volume_offset",
+      "claim": "Native local unit-proximity device requests; hold uses native clock conversion and must not be called seconds. Authored position records require provider and placement composition.",
+      "units": "Boolean, authored hold float, source radius, optional volume ref, position records",
+      "owner_scenario_hint": "native_proximity_device",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 129
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 129
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native local-proximity device definition parameter or aggregate, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "native_query": "00cc2a74",
+          "native_update": "00cc2c98",
+          "definition": "80802324",
+          "runtime": "80802635",
+          "contract": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-contract.json",
+          "native_export": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-native.txt"
+        }
+      ],
+      "remaining_obligation": "Exact loaded physical instance, transformed query center, accepted local request and visible door effect remain unverified. No current serving hook or launch is proposed; keep this distinct from the source-qualified F4 Council target contrast.",
+      "semantic_case_associations": [],
+      "scope": "Decoder-computed relative-pointer target from definition+84, representing an optional authored query volume. The offset is a package-file location, not a world coordinate or direct runtime control."
+    },
+    {
+      "id": "pyexport_a73fb9d8522cbf24d095cfbb",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/335",
+      "function": "proximity_device",
+      "name": "position_records",
+      "claim": "Native local unit-proximity device requests; hold uses native clock conversion and must not be called seconds. Authored position records require provider and placement composition.",
+      "units": "Boolean, authored hold float, source radius, optional volume ref, position records",
+      "owner_scenario_hint": "native_proximity_device",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 130
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 130
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native local-proximity device definition parameter or aggregate, exported by the offline decoder.",
+      "consumer_evidence": [
+        {
+          "native_query": "00cc2a74",
+          "native_update": "00cc2c98",
+          "definition": "80802324",
+          "runtime": "80802635",
+          "contract": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-contract.json",
+          "native_export": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-native.txt"
+        }
+      ],
+      "remaining_obligation": "Exact loaded physical instance, transformed query center, accepted local request and visible door effect remain unverified. No current serving hook or launch is proposed; keep this distinct from the source-qualified F4 Council target contrast.",
+      "semantic_case_associations": [],
+      "scope": "Aggregate of authored80800608 records; exported rotation_like/offset_like preserve raw finite source floats. The provider binding and owning placement must be composed before claiming a world query center. Unknown words remain unnamed."
+    },
+    {
+      "id": "pyexport_3b353076eb212a6dd30538fd",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/361",
+      "function": "ai_interface",
+      "name": "fallback_graph",
+      "claim": "Fallback graph admitted only when no named input graph has replacement flag; named input graphs are separate from default graph.",
+      "units": "graph ordinal and named input table",
+      "owner_scenario_hint": "native_ai_graph",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 188
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 188
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native AI graph or performance binding metadata; hashes and ordinals are content identities, not recovered action meanings.",
+      "consumer_evidence": [
+        {
+          "graph_admission": "00237718 ->00233b98 /00233adc",
+          "named_input_update": "002892bc ->0022fd44 /0022fe58;0023208c",
+          "source": "notes/encounter-native-semantics.md:224",
+          "contract": "captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-contract.json",
+          "independent_fixture": "tools/tests/fixtures/malok-ai-interface.json"
+        }
+      ],
+      "remaining_obligation": "Reuse existing actor named-input/performance/AI-graph consumer obligations. Source graph availability and admission are recovered; rendered action/control meaning still needs an exact bound context. Do not create a runtime trial for every hash/table row.",
+      "semantic_case_associations": [],
+      "scope": "Signed graph ordinal at interface+10, admitted when no admitted named-input graph has the replacement flag. A graph under a named input is not the default."
+    },
+    {
+      "id": "pyexport_dfd748af7d4e22b820df8d4e",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/362",
+      "function": "ai_interface",
+      "name": "named_inputs",
+      "claim": "Fallback graph admitted only when no named input graph has replacement flag; named input graphs are separate from default graph.",
+      "units": "graph ordinal and named input table",
+      "owner_scenario_hint": "native_ai_graph",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 189
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 189
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native AI graph or performance binding metadata; hashes and ordinals are content identities, not recovered action meanings.",
+      "consumer_evidence": [
+        {
+          "graph_admission": "00237718 ->00233b98 /00233adc",
+          "named_input_update": "002892bc ->0022fd44 /0022fe58;0023208c",
+          "source": "notes/encounter-native-semantics.md:224",
+          "contract": "captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-contract.json",
+          "independent_fixture": "tools/tests/fixtures/malok-ai-interface.json"
+        }
+      ],
+      "remaining_obligation": "Reuse existing actor named-input/performance/AI-graph consumer obligations. Source graph availability and admission are recovered; rendered action/control meaning still needs an exact bound context. Do not create a runtime trial for every hash/table row.",
+      "semantic_case_associations": [],
+      "scope": "80801341 rows at interface+14 bind name hashes to u16 graph ordinals. The native current input set/mask determines admission; the table alone does not show active behavior."
+    },
+    {
+      "id": "pyexport_96c59c53b72b8b80df9081c4",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/364",
+      "function": "ai_interface",
+      "name": "performance_categories",
+      "claim": "Authored AI performance category/action tables; hashes supply identity but not recovered natural-language action intent.",
+      "units": "content-specific category and action hashes",
+      "owner_scenario_hint": "native_ai_graph",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 189
+      },
+      "frozen_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "current_source": {
+        "path": "tools/package_component_graph.py",
+        "line": 189
+      },
+      "current_source_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "occurrence_role": "Authored native AI graph or performance binding metadata; hashes and ordinals are content identities, not recovered action meanings.",
+      "consumer_evidence": [
+        {
+          "graph_admission": "00237718 ->00233b98 /00233adc",
+          "named_input_update": "002892bc ->0022fd44 /0022fe58;0023208c",
+          "source": "notes/encounter-native-semantics.md:224",
+          "contract": "captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-contract.json",
+          "independent_fixture": "tools/tests/fixtures/malok-ai-interface.json"
+        }
+      ],
+      "remaining_obligation": "Reuse existing actor named-input/performance/AI-graph consumer obligations. Source graph availability and admission are recovered; rendered action/control meaning still needs an exact bound context. Do not create a runtime trial for every hash/table row.",
+      "semantic_case_associations": [],
+      "scope": "8080144a rows at interface+24 identify category/action hash lists. An available action binding does not establish its natural-language intent, timing or that it was executed."
+    },
+    {
+      "id": "pyexport_221f059eeee529f3cdfeeca6",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/516",
+      "function": "read",
+      "name": "fractions",
+      "claim": "Enemy component remaining fractions from independent authority/local storage; raw write bypasses native damage callbacks.",
+      "units": "normalized remaining0..1",
+      "owner_scenario_hint": "native_enemy_remaining",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "Existing scoped Body association only; whole telemetry aggregate remains partial.",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/rpcs3_enemy_vitality.py",
+        "line": 146
+      },
+      "frozen_source_sha256": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43",
+      "current_source": {
+        "path": "tools/rpcs3_enemy_vitality.py",
+        "line": 146
+      },
+      "current_source_sha256": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43",
+      "occurrence_role": "Computed read-only native telemetry, not a separate game parameter.",
+      "consumer_evidence": [
+        {
+          "reader": "tools/rpcs3_enemy_vitality.py:123",
+          "contract": "damage_contract and exact pool offsets guarded before read",
+          "receipt": "progress_logs/2026-10-26-visual-semantics/actors/f2-body-hit-manifest.json"
+        }
+      ],
+      "remaining_obligation": "Existing Root97 body/health association is scoped to the audited Shank body pool with ordinary hit evidence. It does not qualify every tuple element, Shield, exact bar identity or notification-only causality.",
+      "semantic_case_associations": [
+        "actors::runtime.f2.body_ordinary_hit_sensitivity"
+      ],
+      "scope": "Normalized remaining fractions from independently guarded authority/local component storage. The contract selects section/pool identity; raw writes bypass ordinary native damage callbacks and do not prove immediate HUD refresh."
+    },
+    {
+      "id": "pyexport_ba0cbac9afa8099ecbaf81ea",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/526",
+      "function": "inspect",
+      "name": "limits",
+      "claim": "Guarded player component limit tuple: measured shield and body maxima; raising limits differs from clearing damage fractions and does not prove invincibility.",
+      "units": "float32 absolute component limits; supported baseline82.5/82.5/85/85 or65/65/85/85",
+      "owner_scenario_hint": "native_player_limits",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/rpcs3_vitality_assist.py",
+        "line": 109
+      },
+      "frozen_source_sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+      "current_source": {
+        "path": "tools/rpcs3_vitality_assist.py",
+        "line": 109
+      },
+      "current_source_sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+      "occurrence_role": "Guarded diagnostic telemetry and assist input tuple, not a served BAP field or proof of invincibility.",
+      "consumer_evidence": [
+        {
+          "reader": "tools/rpcs3_vitality_assist.py:95",
+          "guard": "Exact player owner, unique live component80a6a11f/80aabd40 and re-resolved full handle; finite float tuple.",
+          "source": "tools/rpcs3_vitality_assist.py:114",
+          "fixture": "actors/f2-generation-restart-closure.json records100x65/85 limits restored65/85"
+        }
+      ],
+      "remaining_obligation": "No isolated limit-scaling visual acceptance is claimed by its use as a held assist. Preserve the named maximum/diagnostic contract; any further causal limit effect belongs the player-vitality consumer, not one experiment per output occurrence.",
+      "semantic_case_associations": [],
+      "scope": "Four absolute component limit floats at20/24/98/9c for the exact current owned player. Scaling maxima is separate from resetting remaining/damage fractions; baseline tuple must match the supported values."
+    },
+    {
+      "id": "pyexport_2ae5fedbf40d577c6bb48e2e",
+      "namespace": "native-resource-export-claim",
+      "kind": "native_export_field",
+      "inventory_location": "actors/native-export-inventory.json#/fields/631",
+      "function": "read_squad",
+      "name": "position",
+      "claim": "Current actor member position read under exact squad, actor-handle and entity-owner guards. Membership alone is not life and position is not a safe player landing.",
+      "units": "float3 current world position",
+      "owner_scenario_hint": "native_actor_placement",
+      "original_classification": "native_named_claim_requires_causal_trial",
+      "role_review": "Named native claim retained for actual reader/consumer review. An offline exporter is not itself a rendered field; not-served alone is not an exclusion.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "Separate native source namespace, not a Go AST ID, new canonical runtime case or mandatory independent causal trial.",
+      "source_role_review_status": "reviewed-source-only",
+      "native_visual_status": "not-run; no new visual acceptance",
+      "new_case_or_trial_created": false,
+      "frozen_source": {
+        "path": "tools/rpcs3_squad_targets.py",
+        "line": 71
+      },
+      "frozen_source_sha256": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66",
+      "current_source": {
+        "path": "tools/rpcs3_squad_targets.py",
+        "line": 71
+      },
+      "current_source_sha256": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66",
+      "occurrence_role": "Computed read-only live actor pose telemetry, not a serving command or life predicate.",
+      "consumer_evidence": [
+        {
+          "reader": "tools/rpcs3_squad_targets.py:25",
+          "native_actor_table_lookup": "0021aee4",
+          "entity_table": "01a1d9e8 stridec0; owner at+c; position+90",
+          "guards": "Member vector, squad handle, actor+2c full handle and entity+c owner are rechecked."
+        }
+      ],
+      "remaining_obligation": "Reuse exact actor/visual identity joins from existing F1/F2 contexts where applicable. This export observation adds no independent position mutation or mandatory new experiment.",
+      "semantic_case_associations": [],
+      "scope": "Current float3 at entity row+90, joined through the exact squad member full actor handle and full entity owner. Membership alone does not establish life, and this coordinate is not a safe player landing."
+    }
+  ],
+  "limits": [
+    "Offline exporter status alone is not an exclusion of a named native claim. Native parameters and pending effects remain inventoried.",
+    "Supporting native consumer receipts are cited explicitly; this bounded review does not claim fresh independent decompilation of every native span.",
+    "Content hashes/local ordinals, decoder-computed file offsets and read-only telemetry do not each become an independent visible game input.",
+    "F2 Body, F4 device target, native proximity, actor named-input and graph/performance consumers remain separate. No parent-domain acceptance is inferred."
+  ]
+}

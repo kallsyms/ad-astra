@@ -32,8 +32,14 @@ type ObjectTimerArgument struct {
 // ObjectCaptureArgument is 0x808029fe, consumed by the 0x808026f4 capture receiver
 // at 0x00397fa4. A newer ResetRevision latches HoldReset; while held the receiver
 // restores its configured capture time and clears the capturing team. Revision
-// is echoed independently in 0x8080244d. Unknown0C drives a separate owner-change
-// notification and is deliberately left zero by the patrol Warsat producer.
+// is copied without a newer-value test to receiver +0x3c and can feed a separate
+// capture progress model (00396738/007847f8) under its authored/mode conditions.
+// It is not echoed in 8080244d. ResetRevision gates HoldReset separately.
+// Qualified Moon Warsat controls retain the applied latch at equal revision;
+// false with a newer revision releases progress. Other capture modes and revision
+// ranges remain unverified. See notes/patrol-public-events.md.
+// Unknown0C drives a separate owner-change notification and is deliberately left
+// zero by the patrol Warsat producer.
 type ObjectCaptureArgument struct {
 	Revision      int32
 	ResetRevision int32
@@ -56,9 +62,11 @@ func interactionTokenFilter(token uint32) ObjectFilterState {
 	return ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Hash: token}}}
 }
 
-// PatrolTerminalArgument is the native 80802ba1 dynamic argument. Retail
-// terminals set Available while offering a mission. Unknown14 varies between
-// offered terminals; a mission-category interpretation is not yet proven.
+// PatrolTerminalArgument is the native 80802ba1 dynamic argument. In the
+// qualified unused Steppes terminal, Available hides/restores the nearby marker
+// and distance label; Get Mission remains visible and acceptance was not tested.
+// See progress_logs/2026-10-26-visual-semantics/actors/patrol-available-result004.json.
+// Unknown14 varies between offered terminals; its category meaning is unresolved.
 type PatrolTerminalArgument struct {
 	Available            bool
 	Reference            *StorySensorKey
@@ -76,14 +84,17 @@ type ObjectArgument14E4 struct {
 	Field1 int32 `json:"field1"`
 }
 
-// ObjectFilterMode retains the existing signed wire storage. Native005755e0
-// distinguishes retaining, requiring and clearing the external-filter check.
+// ObjectFilterMode retains the existing signed wire storage. Native 005755e0
+// retains, sets or clears the external-match requirement flag. A nonnull
+// Reference is still evaluated when that flag is clear, selecting nonmatches.
 // The alias preserves existing numeric callers and the codec's unknown -1.
 type ObjectFilterMode = int8
 
 const (
 	ObjectFilterKeepExternalRequirement ObjectFilterMode = iota
 	ObjectFilterRequireExternal
+	// Intrinsic-only behavior requires a null Reference. With a nonnull
+	// Reference, mode 2 excludes external matches instead.
 	ObjectFilterIntrinsicOnly
 )
 
@@ -108,12 +119,16 @@ type ObjectFilterArgument struct {
 }
 
 // ObjectArgumentFields is schema8080279a. Native005bbea4 accepts a channel
-// target only when Revision increases. Advancing ImmediateRevision as well
-// makes its setter copy the target directly to the current value instead of
-// interpolating. Each target is clamped to [0,1] by its native setter. The
-// channels' authored meanings remain unknown: 1 does not universally mean
-// an open door. Sensed80802a74 echoes these counters and targets, not current
-// interpolation progress. See notes/combat-checkpoint-protocol.md.
+// target only when Revision increases. A channel's own newer ImmediateRevision
+// in that same dispatch makes its setter copy the target directly to current;
+// its numeric value need not equal Revision. Other channel changes affect the
+// shared change notification, not this immediate flag. Each target is clamped
+// to [0,1] by its native setter. The
+// channels' effects and endpoint directions depend on the authored binding.
+// The Council side shield's channel 2 endpoints 0/1 remove/restore its visible
+// panes; collision was not tested. This does not establish global polarity.
+// Sensed80802a74 echoes counters and targets, not current interpolation progress.
+// See notes/device-motion.md and notes/combat-checkpoint-protocol.md.
 type ObjectArgumentFields struct {
 	Channel0Revision          int32   `json:"field0"`
 	Channel0ImmediateRevision int32   `json:"field1"`

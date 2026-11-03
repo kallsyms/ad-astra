@@ -1,0 +1,480 @@
+{
+  "date": "2026-10-28",
+  "status": "source_only_gameplay_scope_corrected_no_joined_visible_effect",
+  "case_ids": [
+    "presentation::ObjectTimerArgument.Enabled",
+    "presentation::ObjectTimerArgument.Timer"
+  ],
+  "source_ids": [
+    "sym_7e146f1814e670d2b9e43837",
+    "sym_cea0879dec09aac3a548d71d"
+  ],
+  "prior_source_check": "P02-object-timer-presentation-source002.json",
+  "scope_correction": "A numericHUD is not required. A source-grounded distinct visible native attack, expiry, cancellation, animation or other gameplay response can qualify this recipient. The prior numeric-widget-specific next gate is superseded by this broader scope; no dynamic result is added.",
+  "reviewed_sources": [
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10732,
+      "sha256": "d1baeb1c2b90bd08ef8cd53a3273af83c685dc72f0833120d5d3c2566a7f636b"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "bytes": 13146,
+      "sha256": "050b599a0ea9e3b4e694468c2130819a28273dcd4958098aac65aeabe19ada08"
+    },
+    {
+      "path": "v2/internal/bap/mission_object_timer_publication.go",
+      "bytes": 1967,
+      "sha256": "31545f42bd3a53cfcfa831e820aa60d0e4cbf9b68020191677e356e4ff0ec819"
+    },
+    {
+      "path": "v2/internal/bap/mission_objective_timer_publication.go",
+      "bytes": 2123,
+      "sha256": "129a6f3481a18970b19935c518a72da1471b1810fd3f37c3be5bc15bcecb3d59"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_oversoul.go",
+      "bytes": 2687,
+      "sha256": "e0f4d5e1e5275d0d0a785fa0e6bf1cd7670dc9779757661d9f566d99eb67eff3"
+    },
+    {
+      "path": "v2/internal/game/scripts/crotas_end_finale.js",
+      "bytes": 14915,
+      "sha256": "37bdea0eaedf0b250794c5603a1554aa0caefcfe3c7bb0bcaa2aa6c873e599f9"
+    },
+    {
+      "path": "tools/package_event_graph.py",
+      "bytes": 8093,
+      "sha256": "ea796aab5aaeb0ae2c707b2af5c6fa454db52f282998e14dc6a63aea9e9aed8c"
+    },
+    {
+      "path": "captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json",
+      "bytes": 16483,
+      "sha256": "94929f0c67729c0ae243a7870705a994a8535633ed7314b89ea7a0ffb338a480"
+    }
+  ],
+  "shared_typed_carrier": {
+    "member": "ObjectTimerArgument.Timer",
+    "type": "ActivityTimerState",
+    "source_role": "shared_timer_core_distinct_native_holder",
+    "forwarding": "writeObjectInitialArguments writes schema808027e9, outer Enabled, then timer.Timer.writeCore, then separate Unknown20. writeCore emits exactly Running, MinElapsedTicks, MaxElapsedTicks, ElapsedTicks, RemainingTicks, SampleTick and Rate. No additional conversion is introduced by this member.",
+    "not_serialized": "ActivityTimerState.Unknown1C and Unknown20 extensions are absent from this embedded80800ab3 core.",
+    "native_use": "00c82fb8 copies the argument into receiver+20; the core at+24 feeds the same00c15080/00c15198 scene-clock arithmetic. Object00c82bf0 additionally derives fraction+e8 and seconds+ec for authored expression/event consumers.",
+    "disposition": "This is a typed aggregate/forwarding association with an object-specific downstream use, not seven new independent scalar meanings. Existing shared-field evidence supports codec/arithmetic interpretation only within its accepted scope; it does not independently validate the object gameplay effect.",
+    "canonical_dynamic_result": "not-run remains unchanged"
+  },
+  "enabled_distinct_gate": {
+    "member": "ObjectTimerArgument.Enabled",
+    "native_effect": "00c82bf0 enables timer_active and sampling; disabled clears fraction/seconds. This is distinct from outer ObjectInitialState.Enabled, which controls the entity lifecycle.",
+    "disposition": "A valid independently named native gate. A future isolated visible gameplay response can qualify it without any digits; no current independent visual witness is established."
+  },
+  "authored_event_path": {
+    "entity": "8108e38b",
+    "timer_component": "816ba419/class8080292d/runtime8080215b",
+    "expression": "8108e45d timer_value channel7c6b70ea; also timer_active, timer_paused and timer_seconds",
+    "event_component": "8108e466/class80800610",
+    "event_sha256": "52fd59c460be44d09c453704bb6b47f4c7847b651b75ed39cdeec4c7d52aa8c3",
+    "decoder": "Existing package_event_graph.export, exact root1452; re-read original known-hash component, no package extraction or new parser.",
+    "timer_expiry_branch": "Input0 names timer_value. Trigger1 enters inclusive[1,+FLT_MAX], then trigger2 selects one-shot actions1,2,3,4.",
+    "expiry_actions": "Action1 kind35/schema80802b6b; action2 kind10/schema808003bb carries raw8108e50b at+20; action3 kind26/schema808028a6; action4 kind2/schema80801f00 audio8108e588. Kind10/26 actual visible effect/recipient semantics remain unjoined.",
+    "independent_startup_visual": "Root trigger0 independently selects action10, direct effect8108e50e/name solar_flare, plus action11. Object birth/root-trigger appearance is therefore not an isolated timer Enabled or core test.",
+    "separate_non_timer_branch": "Trigger3 uses input1/f8603b9f range<=0; its child sequence includes direct effect8108e50c. That input is not renamed or attributed to timer expiry.",
+    "decoded_triggers": [
+      {
+        "index": 0,
+        "offset": 1880,
+        "schema": "80800691",
+        "name_hash": "811c9dc5",
+        "dispatch_kind": 1,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ],
+        "unknown_04": "ff00ffff",
+        "flags_08": "00000000",
+        "unknown_1d": "010000",
+        "children": [
+          {
+            "group": "one_shots",
+            "index": 0,
+            "unknown_01": 0
+          },
+          {
+            "group": "triggers",
+            "index": 1,
+            "unknown_01": 0
+          },
+          {
+            "group": "triggers",
+            "index": 3,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 10,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 11,
+            "unknown_01": 0
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "offset": 1976,
+        "schema": "80800757",
+        "name_hash": "fb97ea22",
+        "dispatch_kind": 6,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ],
+        "unknown_04": "00000000",
+        "flags_08": "00000000",
+        "unknown_1d": "000100",
+        "children": [
+          {
+            "group": "triggers",
+            "index": 2,
+            "unknown_01": 0
+          }
+        ],
+        "range": [
+          1.0,
+          3.4028234663852886e+38
+        ],
+        "unknown_28": "00000000",
+        "input_index": 0,
+        "range_inclusive": [
+          true,
+          true
+        ],
+        "fires_on": "enter_range"
+      },
+      {
+        "index": 2,
+        "offset": 2072,
+        "schema": "80800691",
+        "name_hash": "811c9dc5",
+        "dispatch_kind": 1,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ],
+        "unknown_04": "00000001",
+        "flags_08": "00000000",
+        "unknown_1d": "000000",
+        "children": [
+          {
+            "group": "one_shots",
+            "index": 1,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 2,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 3,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 4,
+            "unknown_01": 0
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "offset": 2164,
+        "schema": "80800757",
+        "name_hash": "6e1f1d40",
+        "dispatch_kind": 6,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ],
+        "unknown_04": "00000000",
+        "flags_08": "00000000",
+        "unknown_1d": "000100",
+        "children": [
+          {
+            "group": "triggers",
+            "index": 4,
+            "unknown_01": 0
+          }
+        ],
+        "range": [
+          -3.4028234663852886e+38,
+          0.0
+        ],
+        "unknown_28": "00000000",
+        "input_index": 1,
+        "range_inclusive": [
+          true,
+          true
+        ],
+        "fires_on": "enter_range"
+      },
+      {
+        "index": 4,
+        "offset": 2264,
+        "schema": "80800691",
+        "name_hash": "811c9dc5",
+        "dispatch_kind": 1,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ],
+        "unknown_04": "00000003",
+        "flags_08": "00000000",
+        "unknown_1d": "000000",
+        "children": [
+          {
+            "group": "one_shots",
+            "index": 5,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 6,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 7,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 8,
+            "unknown_01": 0
+          },
+          {
+            "group": "one_shots",
+            "index": 9,
+            "unknown_01": 0
+          }
+        ]
+      }
+    ],
+    "decoded_inputs": [
+      {
+        "index": 0,
+        "offset": 10480,
+        "getter_resource": "8108e466",
+        "getter_offset": 1040,
+        "getter_schema": "8080077d",
+        "unknown_0c": "00000000",
+        "unknown_10": "808003e8",
+        "name_hash": "7c6b70ea",
+        "unknown_18": "00000000"
+      },
+      {
+        "index": 1,
+        "offset": 10508,
+        "getter_resource": "8108e466",
+        "getter_offset": 1084,
+        "getter_schema": "8080077d",
+        "unknown_0c": "00000000",
+        "unknown_10": "808003e8",
+        "name_hash": "f8603b9f",
+        "unknown_18": "00000000"
+      }
+    ],
+    "selected_actions": [
+      {
+        "index": 1,
+        "offset": 2476,
+        "schema": "80802b6b",
+        "name_hash": "811c9dc5",
+        "dispatch_kind": 35,
+        "delay_seconds": [
+          0.10000000149011612,
+          0.10000000149011612
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ],
+        "unknown_04": "00000002",
+        "flags_08": "00000000",
+        "unknown_1d": "000100",
+        "payload_unresolved": true,
+        "raw_common_and_payload_prefix": {
+          "schema_address": 2472,
+          "bytes": "80802b6b811c9dc500000002000000003dcccccd3dcccccd000000000000000023000100808003bb043e76fe0000000200000000"
+        }
+      },
+      {
+        "index": 2,
+        "offset": 2512,
+        "schema": "808003bb",
+        "name_hash": "043e76fe",
+        "dispatch_kind": 10,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.10000000149011612,
+          0.10000000149011612
+        ],
+        "unknown_04": "00000002",
+        "flags_08": "00000000",
+        "unknown_1d": "020000",
+        "payload_unresolved": true,
+        "raw_common_and_payload_prefix": {
+          "schema_address": 2508,
+          "bytes": "808003bb043e76fe000000020000000000000000000000003dcccccd3dcccccd0a0200008108e50b000000000000000000000000"
+        }
+      },
+      {
+        "index": 3,
+        "offset": 2640,
+        "schema": "808028a6",
+        "name_hash": "23919946",
+        "dispatch_kind": 26,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          4.0,
+          4.0
+        ],
+        "unknown_04": "00000002",
+        "flags_08": "00000000",
+        "unknown_1d": "000000",
+        "payload_unresolved": true,
+        "raw_common_and_payload_prefix": {
+          "schema_address": 2636,
+          "bytes": "808028a6239199460000000200000000000000000000000040800000408000001a00000000000000000003600000000000000000"
+        }
+      },
+      {
+        "index": 4,
+        "offset": 5116,
+        "schema": "80801f00",
+        "name_hash": "811c9dc5",
+        "dispatch_kind": 2,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ],
+        "unknown_04": "00000002",
+        "flags_08": "00000000",
+        "unknown_1d": "000000",
+        "audio_resource": "8108e588",
+        "unknown_24": "00000000",
+        "unknown_28": "00000000",
+        "expression_index_count": 0,
+        "parameter_name_hashes_unresolved": [],
+        "payload_unresolved": true,
+        "raw_common_and_payload_prefix": {
+          "schema_address": 5112,
+          "bytes": "80801f00811c9dc5000000020000000000000000000000000000000000000000020000008108e588000000000000000000000000"
+        }
+      },
+      {
+        "index": 6,
+        "offset": 5212,
+        "schema": "8080037a",
+        "name_hash": "d24f6416",
+        "dispatch_kind": 0,
+        "delay_seconds": [
+          0.10000000149011612,
+          0.10000000149011612
+        ],
+        "duration_seconds": [
+          1.0,
+          1.0
+        ],
+        "unknown_04": "00000004",
+        "flags_08": "00000000",
+        "unknown_1d": "000000",
+        "effect_resource": "8108e50c",
+        "context_resource_index": -1,
+        "unknown_28": "00000000",
+        "spatial_binding_unresolved": true,
+        "raw_common_and_payload_prefix": {
+          "schema_address": 5208,
+          "bytes": "8080037ad24f641600000004000000003dcccccd3dcccccd3f8000003f800000000000008108e50cffffffff0000000000000000"
+        }
+      },
+      {
+        "index": 10,
+        "offset": 7928,
+        "schema": "8080037a",
+        "name_hash": "5d897f65",
+        "dispatch_kind": 0,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          5.0,
+          5.0
+        ],
+        "unknown_04": "00000000",
+        "flags_08": "00000000",
+        "unknown_1d": "000000",
+        "effect_resource": "8108e50e",
+        "context_resource_index": -1,
+        "unknown_28": "01010000",
+        "spatial_binding_unresolved": true,
+        "raw_common_and_payload_prefix": {
+          "schema_address": 7924,
+          "bytes": "8080037a5d897f650000000000000000000000000000000040a0000040a00000000000008108e50effffffff0101000000000000"
+        }
+      }
+    ]
+  },
+  "server_deadline_confound": {
+    "policy": "startOversoul stores deadline=now+oversoulMillis and emits finale-oversoul-start. raid.finale.elapsed compares the server deadline and emits finale-oversoul-impact independently of the native timer-value event.",
+    "publication": "finale-oversoul-impact publishes outer objectfalse plus ho_meteor_impact holdertrue. Thus attack removal or holder/player effect near that deadline would not by itself isolate ObjectTimerArgument.Timer or its Enabled gate.",
+    "holder_chain": "Separate8108e430 actionkind24\u2192impulse8108e4a1\u219200451260/0043e220/004320d0 has authored damage dispatch; actual attachment/playerdamage and cancellation remain distinct retained limits."
+  },
+  "existing_evidence_check": {
+    "reviewed_receipts": "Retained20261007-crota-review finale/terminal and20261006-crotas-end receipts do not provide a qualified ObjectTimer field\u2192event\u2192visible original. Council Liturgy receipt is a separate mechanism.",
+    "actor_owner_confirmation": "Actors explicitly confirms no qualified original Oversoul Timer.Enabled/Timer\u2192event\u2192visible attack receipt; shield003 does not close device activation, expiry, damage or cancellation.",
+    "positive_ui_or_gameplay_oracle": false
+  },
+  "bounded_disposition": {
+    "enabled": "Retain independent object-specific native gate, pending an isolated visible gameplay effect; do not require a numericHUD.",
+    "timer": "Record typed shared-core forwarding and retain distinct object-recipient effect as unverified. Do not count seven additional scalar tests or repeat accepted HUD digits.",
+    "next_gate": "One existing original or exact authored expiry-action/visible-recipient join that supplies a legal isolated positive oracle, with outer lifecycle and server impact deadline controlled as disclosed fixtures. No raid boot on the currently unjoined chain.",
+    "runtime": false,
+    "build": false,
+    "canonical_status_change": false
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "experiment_id": "eq-vehicle-selection-001",
+  "result": "qualified_native_selection_and_joint_definition_association",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.vehicle.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_ee87899c85bb9d7b2319",
+        "eqenum_9b77f6d56c45c5b61f06"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the owned S-20 Nomad in vehicle slot 10, then an actual native Equip restores the owned Sparrow S-10. Refreshed equipment icons/tooltips and named native Preview show the selected vehicle and its restored presentation. Exact request/success, selected/world publications and DB membership bind both actions.",
+      "limit": "Joint vehicle selection in this prepared discovery context. Open drawer icons briefly disappear until reopening; that transient is preserved. No riding, speed behavior, boost, horn, flight or all-vehicle claim.",
+      "experiment_id": "eq-vehicle-selection-001",
+      "evidence": "eq-vehicle-selection-001-result.json"
+    },
+    {
+      "id": "equipment.definition.vehicle.build_palette_association",
+      "source_ids": [
+        "sym_a0bc64b9727e0203dfc70e75",
+        "sym_d5e36cea6038c1c93e440a7a",
+        "sym_2f0f1ad7f0e6eb54f83af848",
+        "sym_a223b0c3a4319fb756b6b917"
+      ],
+      "result": "qualified_joint_observational_association",
+      "claim": "Exact S-10 and S-20 installed definitions supply sandbox pattern indices 41 and 45 plus locked dye hashes mapping to palette indices 5991 and 5993 on channel 14. Original world vehicle records carry those values and restore exactly. Native tooltips identify the correct vehicles with Speed 132 and 140, while named Preview changes white paint to blue-gray and back.",
+      "limit": "Definition-derived joint association: kind, pattern and locked palette co-vary. Geometry appears shared. This does not independently prove pattern or palette scalar causality, locked-dye precedence, actual speed, that Preview reads the mutable world palette, or that pattern selects a different mesh. ChannelHash and ArtArrangement are held and not promoted.",
+      "experiment_id": "eq-vehicle-selection-001",
+      "evidence": "eq-vehicle-selection-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_9b77f6d56c45c5b61f06",
+    "eqenum_ee87899c85bb9d7b2319",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_2f0f1ad7f0e6eb54f83af848",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_67d90697646fa775d59b6407",
+    "sym_a0bc64b9727e0203dfc70e75",
+    "sym_a223b0c3a4319fb756b6b917",
+    "sym_d5e36cea6038c1c93e440a7a"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "client_pid": 174639,
+    "main_session": "main-fb3a2a5a-9c7b-4943-8eaf-44e64cf2c754",
+    "connection_index": 3,
+    "effective_audio": "Verified Null; unchanged custom binary, Vulkan and LLVM PPU/SPU.",
+    "equipped_slot": 10,
+    "bucket_hash": 2025709351,
+    "A": {
+      "name": "Sparrow S-10",
+      "key": "60000019d457b33a",
+      "raw_kind": 36297,
+      "public_hash": 1614459137,
+      "pattern": 41,
+      "arrangement": -1,
+      "locked_dye_hash": 124877293,
+      "dye_channel_hash": 2025709351,
+      "palette_index": 5991
+    },
+    "B": {
+      "name": "S-20 Nomad",
+      "key": "60000019d457b33b",
+      "raw_kind": 36300,
+      "public_hash": 1808632558,
+      "pattern": 45,
+      "arrangement": -1,
+      "locked_dye_hash": 2427502240,
+      "dye_channel_hash": 2025709351,
+      "palette_index": 5993
+    },
+    "held_state": "Same character rank and settled quest state, Marshal and armor/talents, Default Shader, Officer Crest, Arcadia, balances and source613 discovery prerequisite."
+  },
+  "source_contract": "vehicle-source-contract.json",
+  "native_actions": [
+    {
+      "phase": "B",
+      "request_frame": 4241,
+      "context": 177,
+      "payload_hex": "019360000019d457b33b00",
+      "world_frame": 4242,
+      "selected_frame": 4243,
+      "success_frame": 4244
+    },
+    {
+      "phase": "A2",
+      "request_frame": 4285,
+      "context": 198,
+      "payload_hex": "019360000019d457b33a00",
+      "world_frame": 4286,
+      "selected_frame": 4287,
+      "success_frame": 4288
+    }
+  ],
+  "native_restoration": {
+    "selected_baseline_frame": 4167,
+    "selected_path": "80801714 /5/10/0",
+    "selected_full_equipped_table_A_equals_A2": true,
+    "world_path": "808017fd /3/6/10/0",
+    "world_equipment_changes": [
+      "key b33a/b33b",
+      "compact kind 36297/36300",
+      "biased pattern 32809/32813",
+      "biased color 38759/38761 on held channel14"
+    ],
+    "world_full_equipment_table_A_equals_A2": true,
+    "world_full_body_A_equals_A2": false,
+    "scope": "Only the complete equipment table is claimed restored. The initial full world publication and later delta bodies differ outside that table; no full world-body equality is asserted."
+  },
+  "wire_contract": "World equipment pattern is signed 16-bit with 0x8000 bias, producing 32809 and 32813 for logical 41 and 45. Arrangement -1 encodes 32767 and remains held. The sole real dye channel is logical 14, encoded 142; palette 5991/5993 encodes 38759/38761. Five unused pairs remain -1/-1.",
+  "database_control": {
+    "A_to_B": "Vehicle equipment item key and the two item containers change, with ordinary update timestamps. Other snapshot investment members are held.",
+    "A_to_A2": "Only three update timestamps differ; item key and containers return.",
+    "exact_profile_held": true,
+    "prepared_profile_sha256": "2fae7f81a48d0c8b71fc7ad30e93789eb35323a026fcae7a3b5d0fdb58b82e9a",
+    "source613_legacy": 7,
+    "evidence": "profile-held-after-A2.json compares the current raw profile with the exact prepared profile captured before measurement."
+  },
+  "observations": {
+    "A": "Original 399 names S-10; original 400 shows its white native Preview.",
+    "B_action": "Original 402 qualifies carried S-20 and native Equip. Original 403 captures the transient drawer icon disappearance after the actual successful Equip.",
+    "B_visible": "After ordinary Circle/Start and Equipment reopening, original 407 names equipped S-20. Original 408 shows the named blue-gray vehicle Preview. Geometry appears shared with S-10.",
+    "reversion": "Original 410 remains on S-20; it is not S-10 evidence. Original 411 qualifies carried S-10 before native reversion 412.",
+    "A2_visible": "After the same ordinary menu refresh, original 416 names restored S-10 and original 417 shows white paint again."
+  },
+  "preparation": [
+    "Two private Store.GrantItem fixtures prepare valid carried S-10 and S-20 at creation level 1. Items are unearned.",
+    "Private existing typed EquipItem prepares the previously empty vehicle slot with S-10 before A. This preparation is not native selection proof.",
+    "The exact catalog maps vehicle bucket2025709351 to runtime2503/source613/hash e4242e67. Underlying native history613 remains1; a disclosed legacy override7 projects3. Its DB receipt explicitly says history has not yet been published.",
+    "Actual Change Character, same-Titan Log In and ordinary Venus/Mars notice dismissal then materialize the baseline before A. The profile remains exactly at this prepared value during measured actions.",
+    "The source613 setup is confounded with grants/equip and is not a discovery visibility contrast. A held-inventory contrast is separate if performed."
+  ],
+  "input_limit": "The cloned navigation flow 387 omitted Linux --full-screen, so its step captures failed despite executing input. No Cross followed until fresh original388 independently qualified Change Character. The actual measured action flows all retain original step screenshots.",
+  "restoration": "Native S-10 selection is restored. Source613 remains at the disclosed prepared true state, both prerequisite grants remain, and final consistent disposable DB snapshot restoration will remove preparation. No retired item keys are partially resurrected.",
+  "evidence": {
+    "case_dir": "cases/eq-vehicle-selection-001",
+    "collector": "collect_vehicle_case.py",
+    "native_evidence": "vehicle-evidence.json",
+    "selected_review": "selected-equipment-review.json",
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/vehicle-selection-001",
+    "frozen_trace_bytes": 4192084,
+    "frozen_trace_sha256": "8f3b0dd31fc9a3e414fdcdd0d52725f1231efbc84f6581251addccea21f0da77"
+  },
+  "limits": [
+    "No independent mutable pattern, color, dye hash or class scalar causality. Exact definition identity is necessary context.",
+    "Preview can resolve installed definition data independently; the association does not demonstrate consumption of the world palette field.",
+    "Actual vehicle speed, acceleration, durability, boost and horn behavior require gameplay controls and remain unverified.",
+    "The all-vehicle content catalog and raw item type/subtype values are separate from named-field obligations."
+  ]
+}

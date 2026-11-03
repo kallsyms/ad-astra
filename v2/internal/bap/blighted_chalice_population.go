@@ -135,7 +135,7 @@ func blightedChaliceBossPopulation(introduction, restart bool) ([]storySensorCom
 		FixedActors: []missionFixedActorDefinition{{
 			Name: actor, SquadIndex: sensor.Index, MemberNameHash: 0xa9226ab6,
 			State: ActorSensorState{Enabled: true, Route: &ActorRouteState{
-				Reference: nullSensorReference(), Operation: -1,
+				Reference: nullSensorReference(), ParameterIndex: -1,
 				Arguments: []ActorRouteArgument{{Name: malokBossPhaseName}},
 			}},
 		}},

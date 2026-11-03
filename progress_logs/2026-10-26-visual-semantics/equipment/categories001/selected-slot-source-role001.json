@@ -1,0 +1,208 @@
+{
+  "id": "selected-reference-slot-source-role001",
+  "source_id": "sym_2443c0138f22cd5ee6e9c4a5",
+  "case_id": "equipment::sym_2443c0138f22cd5ee6e9c4a5",
+  "owner_pointer": "/declarations/644",
+  "proposed_status": "verified-observational",
+  "scope": "SelectedItemReference.Slot selects membership position in the fixed320 selected reference array. Exact selected references in six observed native categories agree with saved slots and the unchanged frozen serializer. This is distinct from Meta[1] ItemOrder and does not establish grid ordering or an isolated Slot mutation.",
+  "input": "equipment/categories001/selected-slot-source-input001.json",
+  "input_sha256": "0a284ee82d192416e10e53466bc4b5236df95673347358cdfafb3c6cb63f72ee",
+  "source_chain": [
+    "db.SelectedItemReference.Slot (JSON slot)",
+    "bap.storedReferenceEntries checks range and writes entries[ref.Slot]",
+    "bap.buildSelectedReferenceDeltaBody maps entries by Slot and serializes320 ordered positions",
+    "80801714.root3.array[Slot] carries kind/key/count/order/flags",
+    "ordinary native category drawer / tooltip"
+  ],
+  "frozen_source": {
+    "v2/internal/bap/resource_state.go": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/source-session004/v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "exact_function": "func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference) ([]SelectedReferenceEntry, error) {\n\tlocked := map[string]bool{}\n\tfor _, i := range items {\n\t\tlocked[i.RuntimeKeyHex] = i.Locked\n\t}\n\tentries := make([]SelectedReferenceEntry, investment.SelectedReferenceCapacity)\n\tfor slot := range entries {\n\t\tkind, key, zero := uint16(0x7fff), uint64(0), int32(0)\n\t\tentries[slot] = SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key, Meta: [3]*int32{&zero, &zero, &zero}}\n\t}\n\tfor _, ref := range refs {\n\t\tif ref.Slot < 0 || ref.Slot >= len(entries) {\n\t\t\treturn nil, fmt.Errorf(\"invalid stored reference slot\")\n\t\t}\n\t\tkey, err := parseHexUint64(ref.RuntimeKeyHex)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tkind := uint16(ref.RawBAPKind)\n\t\tentry := SelectedReferenceEntry{Slot: ref.Slot, Kind: &kind, Key: &key}\n\t\tfor n, p := range []*int{ref.Meta0, ref.ItemOrder, ref.Meta2} {\n\t\t\tv := int32(0)\n\t\t\tif p != nil {\n\t\t\t\tv = int32(*p)\n\t\t\t}\n\t\t\tentry.Meta[n] = &v\n\t\t}\n\t\tflags := inventoryReferenceFlags(*entry.Meta[2], locked[ref.RuntimeKeyHex])\n\t\tentry.Meta[2] = &flags\n\t\tentries[ref.Slot] = entry\n\t}\n\treturn entries, nil\n}\n"
+    },
+    "v2/internal/bap/selected_reference.go": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/source-session004/v2/internal/bap/selected_reference.go",
+      "sha256": "0dcf94709064c813685d77bfee9b47a0395dd5654ce94fbb820aa89b4f31c501",
+      "exact_function": "func buildSelectedReferenceDeltaBody(nextItemOrder *uint32, entries []SelectedReferenceEntry) ([]byte, error) {\n\tif nextItemOrder != nil && *nextItemOrder > 0x7fffffff {\n\t\treturn nil, fmt.Errorf(\"selected reference next item order %d exceeds biased i32 max\", *nextItemOrder)\n\t}\n\tslotEntries := make(map[int]SelectedReferenceEntry, len(entries))\n\tfor _, entry := range entries {\n\t\tif entry.Slot < 0 || entry.Slot >= selectedReferenceArraySlotCount {\n\t\t\treturn nil, fmt.Errorf(\"selected reference slot %d out of range 0..%d\", entry.Slot, selectedReferenceArraySlotCount-1)\n\t\t}\n\t\tif _, exists := slotEntries[entry.Slot]; exists {\n\t\t\treturn nil, fmt.Errorf(\"duplicate selected reference slot %d\", entry.Slot)\n\t\t}\n\t\tslotEntries[entry.Slot] = entry\n\t}\n\n\tvar w SchemaBitWriter\n\t// 0x80801743 -> 0x80801714 starts directly at the nested selected row.\n\tw.WriteBit(false) // root.0.0 absent\n\tw.WriteBit(false) // root.0.1 absent\n\tw.WriteBit(false) // root.0.2 absent\n\tw.WriteBit(true)  // root.0.3 present\n\n\tw.WriteBit(nextItemOrder != nil) // root.0.3.0 optional next item order (+0x30)\n\tif nextItemOrder != nil {\n\t\tw.WriteUint(uint64(selectedReferenceInt32Bias+*nextItemOrder), 32)\n\t}\n\tw.WriteBit(true) // root.0.3.1 array present\n\n\tfor slot := 0; slot < selectedReferenceArraySlotCount; slot++ {\n\t\tentry, ok := slotEntries[slot]\n\t\tif !ok {\n\t\t\tfor field := 0; field < 5; field++ {\n\t\t\t\tw.WriteBit(false)\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\twriteOptionalSelectedUint16(&w, entry.Kind)\n\t\twriteOptionalSelectedUint64(&w, entry.Key)\n\t\twriteOptionalSelectedBiasedInt32(&w, entry.Meta[0])\n\t\twriteOptionalSelectedBiasedInt32(&w, entry.Meta[1])\n\t\twriteOptionalSelectedBiasedInt32(&w, entry.Meta[2])\n\t}\n\n\tfor field := selectedReferenceFirstTailField; field < selectedReferenceTopFieldCount; field++ {\n\t\tw.WriteBit(false)\n\t}\n\treturn w.Bytes(), nil\n}\n"
+    }
+  },
+  "joins": [
+    {
+      "category": "primary",
+      "db_selected_reference": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d4484597",
+        "raw_bap_kind": 36375,
+        "slot": 94,
+        "meta0": 1,
+        "meta1": 14,
+        "meta2": 0,
+        "source": "explicit-demo-seed"
+      },
+      "native_record_frame": 103,
+      "native_array_index": 94,
+      "native_reference_values": [
+        36375,
+        6917529138576770455,
+        2147483649,
+        2147483662,
+        2147483648
+      ],
+      "viewed_original": {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/016-category-primary.png",
+        "bytes": 407371,
+        "mtime_unix": 1793469677.1617656,
+        "sha256": "cede103d8cfee025bd44135e008a3a9984f718327b26b64f0a1b45fffff0de32"
+      }
+    },
+    {
+      "category": "subclass",
+      "db_selected_reference": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d42416a9",
+        "raw_bap_kind": 33478,
+        "slot": 40,
+        "meta0": 1,
+        "meta1": 6,
+        "meta2": 0,
+        "source": "explicit-demo-seed"
+      },
+      "native_record_frame": 103,
+      "native_array_index": 40,
+      "native_reference_values": [
+        33478,
+        6917529138574399145,
+        2147483649,
+        2147483654,
+        2147483648
+      ],
+      "viewed_original": {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/015-category-subclass.png",
+        "bytes": 436564,
+        "mtime_unix": 1793469667.61073,
+        "sha256": "6bd90df74768ceeccf998f062247e73a92a98c4c69aef192602f08a04c8ce869"
+      }
+    },
+    {
+      "category": "quest",
+      "db_selected_reference": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d45798ec",
+        "raw_bap_kind": 38747,
+        "slot": 278,
+        "meta0": 1,
+        "meta1": 31,
+        "meta2": 0,
+        "source": "explicit-demo-seed"
+      },
+      "native_record_frame": 103,
+      "native_array_index": 278,
+      "native_reference_values": [
+        38747,
+        6917529138577774828,
+        2147483649,
+        2147483679,
+        2147483648
+      ],
+      "viewed_original": {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/012-category-current.png",
+        "bytes": 348098,
+        "mtime_unix": 1793469640.906631,
+        "sha256": "8c024a77b8a30a10093a0bae4eb14c543abcafba8395f6a3959685d2f9e5346b"
+      }
+    },
+    {
+      "category": "consumable",
+      "db_selected_reference": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "6000001ad457b32f",
+        "raw_bap_kind": 33482,
+        "slot": 20,
+        "meta0": 1,
+        "meta1": 33,
+        "meta2": 0,
+        "source": "stored-inventory"
+      },
+      "native_record_frame": 3940,
+      "native_array_index": 20,
+      "native_reference_values": [
+        33482,
+        6917529142872748847,
+        2147483649,
+        2147483681,
+        2147483648
+      ],
+      "viewed_original": {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/035-category-consumable-hover.png",
+        "bytes": 337862,
+        "mtime_unix": 1793470233.4963582,
+        "sha256": "13503e62ab24539c26e16bd569aa3e3d2d52a421ebca4f5b7b8c3ac4cb591614"
+      }
+    },
+    {
+      "category": "mission",
+      "db_selected_reference": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "6000001ad457b331",
+        "raw_bap_kind": 34377,
+        "slot": 133,
+        "meta0": 1,
+        "meta1": 35,
+        "meta2": 0,
+        "source": "stored-inventory"
+      },
+      "native_record_frame": 3940,
+      "native_array_index": 133,
+      "native_reference_values": [
+        34377,
+        6917529142872748849,
+        2147483649,
+        2147483683,
+        2147483648
+      ],
+      "viewed_original": {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/036-category-mission-hover.png",
+        "bytes": 338311,
+        "mtime_unix": 1793470247.8453908,
+        "sha256": "e7541328c46497de9ff1d7024f6538910ec4bc7c9761a3d9a6a9a180227dcb8a"
+      }
+    },
+    {
+      "category": "bounty",
+      "db_selected_reference": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "6000001ad457b330",
+        "raw_bap_kind": 38439,
+        "slot": 250,
+        "meta0": 1,
+        "meta1": 34,
+        "meta2": 0,
+        "source": "stored-inventory"
+      },
+      "native_record_frame": 3940,
+      "native_array_index": 250,
+      "native_reference_values": [
+        38439,
+        6917529142872748848,
+        2147483649,
+        2147483682,
+        2147483648
+      ],
+      "viewed_original": {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/039-category-bounty-tooltip.png",
+        "bytes": 354010,
+        "mtime_unix": 1793470295.8504972,
+        "sha256": "51eb2984ed8db2fb2797eff3e1354877f669836793f53196d466c368639f4d5a"
+      }
+    }
+  ],
+  "accepted_visible_evidence": "equipment/categories001/ten-category-review001.json; root273",
+  "limits": [
+    "No isolated Slot causality or within-bucket reorder claim",
+    "No other forwarded source ID or alias acceptance",
+    "No change to independent ItemOrder, Kind, Key, count or shared Account reference namespace",
+    "Legal observed bucket memberships only; no cross-bucket invalid-slot behavior or every320position claim"
+  ],
+  "new_runtime": false,
+  "new_ledger_or_inventory_change": false
+}

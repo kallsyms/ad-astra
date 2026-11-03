@@ -1,0 +1,32 @@
+
+<stdin>:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  7daee0: f8 21 ff 91  	stdu 1, -112(1)
+  7daee4: 7c 08 02 a6  	mflr 0
+  7daee8: f8 01 00 80  	std 0, 128(1)
+  7daeec: 4b f7 9b 11  	bl 0x7549fc <+0x7447cc>
+  7daef0: e8 01 00 80  	ld 0, 128(1)
+  7daef4: 7c 08 03 a6  	mtlr 0
+  7daef8: 38 21 00 70  	addi 1, 1, 112
+  7daefc: 4e 80 00 20  	blr
+  7daf00: 3c 60 01 c6  	lis 3, 454
+  7daf04: 30 63 2b 38  	addic 3, 3, 11064
+  7daf08: 4e 80 00 20  	blr
+  7daf0c: f8 21 ff 91  	stdu 1, -112(1)
+  7daf10: 7c 08 02 a6  	mflr 0
+  7daf14: f8 01 00 80  	std 0, 128(1)
+  7daf18: 80 c4 00 00  	lwz 6, 0(4)
+  7daf1c: 80 e4 00 04  	lwz 7, 4(4)
+  7daf20: 38 a0 00 00  	li 5, 0
+  7daf24: 7c 06 38 00  	cmpw	6, 7
+  7daf28: 41 82 00 0c  	bt	2, 0x7daf34 <+0x7cad04>
+  7daf2c: 48 79 ef 7d  	bl 0xf79ea8 <+0xf69c78>
+  7daf30: 60 65 00 00  	ori 5, 3, 0
+  7daf34: 60 a3 00 00  	ori 3, 5, 0
+  7daf38: e8 01 00 80  	ld 0, 128(1)
+  7daf3c: 7c 08 03 a6  	mtlr 0
+  7daf40: 38 21 00 70  	addi 1, 1, 112
+  7daf44: 4e 80 00 20  	blr

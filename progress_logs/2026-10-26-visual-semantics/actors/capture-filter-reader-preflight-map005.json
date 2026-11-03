@@ -1,0 +1,174 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "A-ready",
+      "expected": "ready",
+      "actual": "ready",
+      "reads": 108
+    },
+    {
+      "case": "B-ready",
+      "expected": "ready",
+      "actual": "ready",
+      "reads": 108
+    },
+    {
+      "case": "C-ready-after-progress",
+      "expected": "ready",
+      "actual": "ready",
+      "reads": 108
+    },
+    {
+      "case": "prior-A-while-awaiting-B",
+      "expected": "unready",
+      "actual": "unready",
+      "reads": 108
+    },
+    {
+      "case": "prior-B-while-awaiting-C",
+      "expected": "unready",
+      "actual": "unready",
+      "reads": 108
+    },
+    {
+      "case": "reference-applied-before-recalculation",
+      "expected": "unready",
+      "actual": "unready",
+      "reads": 108
+    },
+    {
+      "case": "dispatch-pending",
+      "expected": "unready",
+      "actual": "unready",
+      "reads": 108
+    },
+    {
+      "case": "filter-transition-during-compact-read",
+      "expected": "unready",
+      "actual": "unready",
+      "reads": 108
+    },
+    {
+      "case": "identity-tail-after-late-owner",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "identity-tail-after-late-handle",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "identity-tail-after-late-source",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "unknown-filter",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "reset-changed",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "capture-revision-changed",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "unexpected-hold",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "raw-contact-lost",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "second-contact",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "owner-changed",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 0
+    },
+    {
+      "case": "source-duration",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 27
+    },
+    {
+      "case": "contested",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "elapsed-expired",
+      "expected": "rejected",
+      "actual": "rejected",
+      "reads": 108
+    },
+    {
+      "case": "pair-ready",
+      "expected": "ready",
+      "actual": "ready"
+    },
+    {
+      "case": "pair-global-map-ready",
+      "expected": "ready",
+      "actual": "ready"
+    },
+    {
+      "case": "pair-eligible-map-changed",
+      "expected": "rejected",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-not-initialized",
+      "expected": "unready",
+      "actual": "unready"
+    },
+    {
+      "case": "pair-wrong-controller-link",
+      "expected": "rejected",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-wrong-map",
+      "expected": "rejected",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-wrong-player-selector",
+      "expected": "rejected",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-not-excluded",
+      "expected": "rejected",
+      "actual": "rejected"
+    }
+  ],
+  "reader_sha256": "216ba83099a783b248dafa04b5e572e47eab27c39649596144b2578757ced331",
+  "test_sha256": "4d467cdb7f158fd85aeb265258f846c678e8fc06097979c36e55768d2861295f",
+  "scope": "Offline new phase/coherence/filter-pair branches only; retained read-only fixtures and resource callback. No actual runtime, set-builder call or visible claim."
+}

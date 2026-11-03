@@ -1,0 +1,125 @@
+{
+  "id": "identity.capture-filter-reader-independent-check003",
+  "created_utc": "2026-10-29T08:11:38.901522+00:00",
+  "command": [
+    "python3",
+    "progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_capture_filter_reader001.py"
+  ],
+  "exit_code": 0,
+  "cases": 27,
+  "matches_actor_preflight004": true,
+  "reader_sha256": "69c63b6c960b9a19b964375751af858af6759c578143aa37e61e90978ec15198",
+  "test_sha256": "9095278b26fa59f7e348d4a5079032ac7297b8a8adec12f5eecac41d6d51b830",
+  "actor_receipt_sha256": "0f3a2dde2868f8c4d313341b27fcd6fbb744a20da4375d64203f1f5bed28dc7a",
+  "cases_outcome": [
+    {
+      "case": "A-ready",
+      "actual": "ready"
+    },
+    {
+      "case": "B-ready",
+      "actual": "ready"
+    },
+    {
+      "case": "C-ready-after-progress",
+      "actual": "ready"
+    },
+    {
+      "case": "prior-A-while-awaiting-B",
+      "actual": "unready"
+    },
+    {
+      "case": "prior-B-while-awaiting-C",
+      "actual": "unready"
+    },
+    {
+      "case": "reference-applied-before-recalculation",
+      "actual": "unready"
+    },
+    {
+      "case": "dispatch-pending",
+      "actual": "unready"
+    },
+    {
+      "case": "filter-transition-during-compact-read",
+      "actual": "unready"
+    },
+    {
+      "case": "identity-tail-after-late-owner",
+      "actual": "rejected"
+    },
+    {
+      "case": "identity-tail-after-late-handle",
+      "actual": "rejected"
+    },
+    {
+      "case": "identity-tail-after-late-source",
+      "actual": "rejected"
+    },
+    {
+      "case": "unknown-filter",
+      "actual": "rejected"
+    },
+    {
+      "case": "reset-changed",
+      "actual": "rejected"
+    },
+    {
+      "case": "capture-revision-changed",
+      "actual": "rejected"
+    },
+    {
+      "case": "unexpected-hold",
+      "actual": "rejected"
+    },
+    {
+      "case": "raw-contact-lost",
+      "actual": "rejected"
+    },
+    {
+      "case": "second-contact",
+      "actual": "rejected"
+    },
+    {
+      "case": "owner-changed",
+      "actual": "rejected"
+    },
+    {
+      "case": "source-duration",
+      "actual": "rejected"
+    },
+    {
+      "case": "contested",
+      "actual": "rejected"
+    },
+    {
+      "case": "elapsed-expired",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-ready",
+      "actual": "ready"
+    },
+    {
+      "case": "pair-not-initialized",
+      "actual": "unready"
+    },
+    {
+      "case": "pair-wrong-controller-link",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-wrong-map",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-wrong-player-selector",
+      "actual": "rejected"
+    },
+    {
+      "case": "pair-not-excluded",
+      "actual": "rejected"
+    }
+  ],
+  "scope": "Offline fixture and refusal paths only, no PINE connection or native call."
+}

@@ -1,0 +1,165 @@
+{
+  "status": "closed_pre_treatment_reader_stop",
+  "candidate_field": 62,
+  "current_status": "inconclusive_unchanged",
+  "native": [
+    49,
+    182036647
+  ],
+  "guardian": 1190887424,
+  "field_writes": 0,
+  "capture_only": true,
+  "measured_A_hold_completed": false,
+  "wizard_allocated": false,
+  "accepted_samples": 29,
+  "fresh_full_binding_resumes": 2,
+  "stable_identity": [
+    "ffb4cd33",
+    "19f58000",
+    838565893,
+    1613424320,
+    66767415,
+    1615137840,
+    2164876511
+  ],
+  "observed_entity_flags": {
+    "0009e020": 27,
+    "0009c020": 2
+  },
+  "failures": [
+    {
+      "file": "samples-0.jsonl",
+      "status": "refused",
+      "error": "target moved during observation",
+      "unix": 1793645523.6657956
+    },
+    {
+      "file": "samples-1.jsonl",
+      "status": "refused",
+      "error": "target entity lifetime changed",
+      "unix": 1793645524.0675526
+    },
+    {
+      "file": "samples-2.jsonl",
+      "status": "refused",
+      "error": "target moved during observation",
+      "unix": 1793645526.3986022
+    }
+  ],
+  "source_diagnosis": [
+    "current_target initial lifetime check combines flags whitelist with full owner equality.",
+    "Its final coherence check combines flags/owner/resource-handle tuple equality with resolved-address equality.",
+    "The Candidate reader also compares the complete returned target dict at its final bracket, including the content backing address.",
+    "Accepted originals show 9e020/9c020 flag transitions under the same actor, entity owner, resource handle, backing address and template."
+  ],
+  "limits": [
+    "Failed reads serialize exception text only, not the rejected tuple. The exact differing failure field is unavailable.",
+    "No claim that owner changed, compaction occurred, or unlisted flags were present at a refusal.",
+    "The visible close Knight does not establish a Wizard endpoint or CandidateSet visual effect.",
+    "In-life assist restoration was not verified; native and both containers terminated. See closure133."
+  ],
+  "archive": {
+    "status": "real_NAS_full_member_reread_verified",
+    "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/squad-candidate-visible009/closed134/runtime134.tar.gz",
+    "bytes": 79327040,
+    "sha256": "f8c53d9628994bb25506dfccd2d9f4a129667de3380aa627999574301a726049",
+    "members": 481,
+    "regular_files": 404,
+    "symlinks": 0,
+    "source_manifest_sha256": "15f300d655b5f1991e3d3f99e13a81d77ec0f2a5c84b9065fa2f3a76400bb169",
+    "omitted": "Unix sockets and explicitly listed unreadable diagnostic log; symlinks retained without following game mounts.",
+    "omitted_unreadable": [],
+    "restore_map": {
+      "persistent/": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate-visible009/",
+      "ram/": "/run/user/1000/d1-crota-candidate009-254/"
+    },
+    "originals_deleted": false
+  },
+  "input_pins": [
+    {
+      "path": "actual009/A-selection-810964df-at-1-original.png",
+      "bytes": 875791,
+      "sha256": "5129e58a304f56086e482aa2be60f10244f355c39c04e460009600d5f546d71a"
+    },
+    {
+      "path": "actual009/ACTORS-CANDIDATE-visible009-capture-0.receipt.json",
+      "bytes": 2344,
+      "sha256": "4bd9fcabcc5b54b8d583229c89b53c223d4c0d5caadc4124daa1f25b1925706c"
+    },
+    {
+      "path": "actual009/ACTORS-CANDIDATE-visible009-capture-0.request.json",
+      "bytes": 382,
+      "sha256": "d6e9ca22ef95b3cc63a404f494b718e684373a175a8c637ddcf1f4d33de92b99"
+    },
+    {
+      "path": "actual009/block004.json",
+      "bytes": 131130,
+      "sha256": "d06286ad95e7ab19d86c74763bb4b83070c908fd9eff496f1d9ecebea6791d5c"
+    },
+    {
+      "path": "actual009/caller131.json",
+      "bytes": 722,
+      "sha256": "41a5ade97afc4ec667c51e4a006d75e36d88402dbcc6c547e2045f71b359c67c"
+    },
+    {
+      "path": "actual009/closure133.json",
+      "bytes": 2904,
+      "sha256": "564e66ecbb064e5a3971e7e8b89c4e0c46c07de94cd52333d860d24b8e35a01e"
+    },
+    {
+      "path": "actual009/native-binding011.json",
+      "bytes": 1661,
+      "sha256": "5ca5e5596bd972294f51a9401ef0773e67aaa6fd375f76ddf680d39fb573977b"
+    },
+    {
+      "path": "actual009/resume-0.json",
+      "bytes": 14044,
+      "sha256": "d040e8055e2e1847e54311bbe133a2e2c2879c3188117564fe1144e1ddfd25db"
+    },
+    {
+      "path": "actual009/resume-1.json",
+      "bytes": 14046,
+      "sha256": "c069193a116187a1bfcb6a006942cd2e152fd43faa5c0da0c841f6390286ef05"
+    },
+    {
+      "path": "actual009/sampler-0.stderr",
+      "bytes": 806,
+      "sha256": "511049e59988e79d4ed98c2184e70cf648cad00e08a982bcff1363291c14c1da"
+    },
+    {
+      "path": "actual009/sampler-1.stderr",
+      "bytes": 844,
+      "sha256": "0918dd070be383e7d3bd7373121036fa20d77596f0522a77f6249b5ee07e31e1"
+    },
+    {
+      "path": "actual009/sampler-2.stderr",
+      "bytes": 846,
+      "sha256": "dc6889ff481c1721f7e87ea11e3741432c77920af5c1c743d774f39d2d09d75e"
+    },
+    {
+      "path": "actual009/samples-0.jsonl",
+      "bytes": 77131,
+      "sha256": "699266758f0a9459c847968ba33625d112b0d30f1785215de70ea1531359879b"
+    },
+    {
+      "path": "actual009/samples-1.jsonl",
+      "bytes": 11102,
+      "sha256": "2a654346ecf64d0b24bca240745f1c9c099bb41c6f053c1b3556f30a8b6943f4"
+    },
+    {
+      "path": "actual009/samples-2.jsonl",
+      "bytes": 230973,
+      "sha256": "58d0750a8ef4ec8e8df5b2b0dd6ecfc9dcec7daec5a7e90d6303470da857fcdc"
+    },
+    {
+      "path": "actual009/view129-reviewed.json",
+      "bytes": 1213,
+      "sha256": "b6f92ce3f0b36ee54b194dd48bf22360a3751184e89a150f5576b9547c220f19"
+    },
+    {
+      "path": "actual009/view129.png",
+      "bytes": 1006515,
+      "sha256": "8122de0ac87f004aee17a20fba1bdfffbf2471f911f48be64647de5edf37eea1"
+    }
+  ]
+}

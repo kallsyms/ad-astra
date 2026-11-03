@@ -1,0 +1,282 @@
+{
+  "format_version": 1,
+  "owner": "actors",
+  "status": "pending root source review; no native promotion",
+  "input": "progress_logs/2026-10-26-visual-semantics/inventory/case-definition-gaps/actors.json",
+  "input_sha256": "6d89cd18fdfbeece58bbed10daf394ac967da390e2ae0c5c288c74f125665ea9",
+  "excluded_reserved_source_ids": [
+    "sym_013692ae92a34076f58b31ca",
+    "sym_018058c4c41c31d0ef49736d",
+    "sym_1556d3f81f6a869ea1905f3a",
+    "sym_16cce2a18bcb5bda2054db8c",
+    "sym_1fed9a2c47e293b8c981233c",
+    "sym_2117ab7bff7111b4d706d828",
+    "sym_21daab50e24aced057eeb02f",
+    "sym_220f3f946c3e5edaa3783ac6",
+    "sym_27bd3236169f6f2301657fcc",
+    "sym_2ade47e1ee0f69601c22f9d0",
+    "sym_2f9318dad120209b9f78bc42",
+    "sym_3272db43ef118dfe2b46e380",
+    "sym_3e060b7fdd826a501b0c4914",
+    "sym_430bf6e7ee68590f8477ebbc",
+    "sym_5a43c1f875187b886cda5323",
+    "sym_5d627c521806e6aec3f6a939",
+    "sym_6cc73045a9c15ccabedef622",
+    "sym_6f242cbd61f921b19cc2aca2",
+    "sym_74a7f1811c9c9b215a086a6c",
+    "sym_78c03c4dac5c1c97dde8863f",
+    "sym_7bc66488433636559b2c80b2",
+    "sym_7d73d42424728b15eec2eb62",
+    "sym_80b391fe47fe4c0e29d14888",
+    "sym_86eaab8f2e6e85dc93d91951",
+    "sym_89b2c42681b53965f4232f23",
+    "sym_8b420ce84ac0f7dbd95649e4",
+    "sym_9ca2df1e6b1edc7b2303d821",
+    "sym_b855fdc573d9a9cf94b8887b",
+    "sym_ba32ce781fdf6a16b612f4ba",
+    "sym_c0523ddbe8afdccb34efcbc7",
+    "sym_c15b1a698a3540146901e145",
+    "sym_c7f73158b42d2154a28ba80e",
+    "sym_ceae9098b7df6a11d03afeb1",
+    "sym_d80db7e31b5b36f01ac26371",
+    "sym_dd23f3249d1a6955a862ce4a",
+    "sym_e0d3d812cea1eba6dfb9c5d0",
+    "sym_ebb2183d6d8984313251af2f"
+  ],
+  "source_review_rows": "progress_logs/2026-10-26-visual-semantics/actors/source-gap-reconciliation-001.jsonl",
+  "source_review_sha256": "3dd9df03146a311cab692a829bc45aebf1c41c4caeeb010d59a929e68e13c616",
+  "source_ids_reviewed": 131,
+  "cases": [
+    {
+      "case_id": "source.policy.collectible_respawn",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_e802437ec20b78ab63847180"
+      ],
+      "claimed_meaning": "Explicit local respawn delay after a validated collectible claim; elapsed delay increments the retained F4 generation and re-enables that object.",
+      "source_value": "240 seconds",
+      "producer_consumer": [
+        "collectible_state.go advancePublicCollectiblesLocked; collectible_awards.go claim commit"
+      ],
+      "scenario": "collectible_respawn_policy",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.patrol_combat_goal",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_2f1d5a5ce89c3c07b05b75c5"
+      ],
+      "claimed_meaning": "Local combat Patrol goal; required() supplies F32 Required, while owned distinct actual kill events increment Progress until that goal.",
+      "source_value": "10 credited kills",
+      "producer_consumer": [
+        "patrol_catalog.go required; patrol_missions.go creditKill and progress publication"
+      ],
+      "scenario": "patrol_completion_policy",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.patrol_scan_duration",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_c97cd9275ac26c76c0012d73"
+      ],
+      "claimed_meaning": "Local analysis duration after a qualified native Ghost interaction; expiry publishes completion and resets scan objects/tokens. Retail timing is unrecovered.",
+      "source_value": "10 seconds",
+      "producer_consumer": [
+        "patrol_scan.go patrolScanInteraction and advanceScan"
+      ],
+      "scenario": "ghost_scan",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.oversoul_duration",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_60ee68d060e90ccfa707a97c"
+      ],
+      "claimed_meaning": "Authored attack countdown duration converted to simulation ticks in an ObjectTimerArgument; expiry/impact policy and damage-holder effects remain separate consumers.",
+      "source_value": "10 seconds",
+      "producer_consumer": [
+        "crotas_end_oversoul.go crotasEndOversoulCommands and sensed timer policy"
+      ],
+      "scenario": "object_timer",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.solo_wipe_countdown",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_43bcb29983a4cae6d9dde9dd"
+      ],
+      "claimed_meaning": "Supported solo recovery policy supplied as activity checkpoint Countdown; BAP owns native timer conversion and reload readiness. The retail party/all-dead predicate is not recovered by this constant.",
+      "source_value": "4 seconds",
+      "producer_consumer": [
+        "activity_definitions.go Devils Lair checkpoint policy; mission checkpoint timer publisher"
+      ],
+      "scenario": "solo_wipe_policy",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.dread_race_target",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_f1ed91152989e3eb273f5792"
+      ],
+      "claimed_meaning": "Race clamp and completion threshold passed into DreadPatrolPolicy; it is separate from each checkpoint gain and decay.",
+      "source_value": "100 charge",
+      "producer_consumer": [
+        "DreadPatrolDefinition policy prelude; scripts/dread_patrol.js decayRace and strike.trigger race branch"
+      ],
+      "scenario": "race_charge_policy",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.dread_race_normal_charge",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_3a7c13afb4558034fae1bda7"
+      ],
+      "claimed_meaning": "Normal checkpoint charge gain after owned current race/scene/time qualification and deduplication. HUD observations calibrate the policy without proving an exact retail server value.",
+      "source_value": "30 charge per new normal checkpoint",
+      "producer_consumer": [
+        "DreadPatrolDefinition policy prelude; scripts/dread_patrol.js strike.trigger race branch"
+      ],
+      "scenario": "race_charge_policy",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.dread_race_gold_charge",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_a966c6d9f92a21a6322991d9"
+      ],
+      "claimed_meaning": "Gold checkpoint gain is a preservation default, distinct from the calibrated normal gain and from content checkpoint IDs.",
+      "source_value": "25 charge per new gold checkpoint",
+      "producer_consumer": [
+        "DreadPatrolDefinition policy prelude; scripts/dread_patrol.js strike.trigger race branch"
+      ],
+      "scenario": "race_charge_policy",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.dread_race_decay",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_156c2db797136c6ee2f02fc9"
+      ],
+      "claimed_meaning": "Decay subtracts elapsed event milliseconds times this rate divided by 1000, rejecting stale timestamps and flooring at zero.",
+      "source_value": "2.25 charge per second",
+      "producer_consumer": [
+        "DreadPatrolDefinition policy prelude; scripts/dread_patrol.js decayRace"
+      ],
+      "scenario": "race_charge_policy",
+      "dynamic_status": "not-run",
+      "controls": "Use the existing scenario at one owned disposable occurrence; vary only this policy parameter, retain the other gains/goals/timers and actual event/ownership guards. Compare baseline, treatment and restored baseline.",
+      "observations": "Original emitted typed state plus the qualified native visible consumer and genuine controller-triggered events where policy admission is claimed. Source arithmetic alone is not visual proof.",
+      "limits": [
+        "Source definition only. No new native result or earned mission completion claim.",
+        "Underlying typed fields may have scoped accepted examples; those do not validate this whole policy or every content route."
+      ]
+    },
+    {
+      "case_id": "source.policy.collectible_claim_context",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_6d7bc75e341074a0e17c74a7",
+        "sym_1ccc8e6196f385c3a85e1bff",
+        "sym_b924d4e50949dc8e302a3be2",
+        "sym_528f5f699cb3392f0afc5cce"
+      ],
+      "claimed_meaning": "An owned current native interaction must match one current authored target/map and finite object position (squared distance <= 4), with native-selected candidate and generation guards, before granting credit.",
+      "scenario": "interaction_active",
+      "dynamic_status": "not-run",
+      "controls": "Qualify the exact native source/controller and current owned lifetime before any independent source/context contrast. Refuse unsupported bindings.",
+      "observations": "Actual native interaction or volume effect, original reported context and actual authority publication. A constructed packet or denied request alone cannot establish a visible effect.",
+      "limits": [
+        "Source definition only; native consumer behavior remains unqualified.",
+        "No trial per content ID and no synthetic interaction/completion claim."
+      ]
+    },
+    {
+      "case_id": "native.trigger_group.source",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_f3bec61f02c3c0106b3f70ad"
+      ],
+      "claimed_meaning": "A SensorReference serialized in 8080040e and bound to authored F58 sources by current commands. Independent native consumer behavior and visible consequences remain unresolved.",
+      "scenario": "filter_volume",
+      "dynamic_status": "not-run",
+      "controls": "Qualify the exact native source/controller and current owned lifetime before any independent source/context contrast. Refuse unsupported bindings.",
+      "observations": "Actual native interaction or volume effect, original reported context and actual authority publication. A constructed packet or denied request alone cannot establish a visible effect.",
+      "limits": [
+        "Source definition only; native consumer behavior remains unqualified.",
+        "No trial per content ID and no synthetic interaction/completion claim."
+      ]
+    }
+  ],
+  "limits": [
+    "131 exact source IDs reviewed separately from infrastructure\u2019s 37 reserved routing IDs.",
+    "Retained field-3 clear assumptions are explicitly unresolved; source grouping does not accept them as lifecycle truth.",
+    "Source wrappers/content mappings do not add a trial per mission, cache member or callback."
+  ]
+}

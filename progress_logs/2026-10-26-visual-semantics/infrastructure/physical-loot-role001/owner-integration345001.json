@@ -1,0 +1,55 @@
+{
+  "review_id": "root-physical-loot-category001",
+  "root_review_line": 345,
+  "owner_path": "progress_logs/2026-10-26-visual-semantics/actors/loot-pickup-source-case-definitions.json",
+  "before_sha256": "dfd250e9f2cb489dd3a10735d737654e9a190b03400ceee44894bbdc014e96f5",
+  "after_sha256": "b1d1a7933bb2bbb370836c345e7a946ff0e97ed0ccc8b6e5bd22165cfd68c930",
+  "changed_cases": [
+    0,
+    1,
+    2
+  ],
+  "new_positive_case_only": {
+    "index": 2,
+    "case_id": "actors::native.loot_allocation.category",
+    "status": "verified-observational",
+    "source_ids": [
+      "sym_f2c1ca5802c080a617e4234a",
+      "sym_62033a720610eb2d31fcf111"
+    ]
+  },
+  "reconciliation_only_cases": [
+    {
+      "index": 0,
+      "root_review": 54,
+      "dynamic_status": "not-run",
+      "source_ids": [
+        "sym_26dae8e650d1cb474138fb20"
+      ]
+    },
+    {
+      "index": 1,
+      "root_review": 54,
+      "dynamic_status": "not-run",
+      "source_ids": [
+        "sym_4bbda5e79cbf7a69927268df"
+      ]
+    }
+  ],
+  "other_changes": [
+    "Top-level status and first limit updated to describe exact current scope; previous bytes preserved in owner-before345.json."
+  ],
+  "assertions": {
+    "completion_case3_unchanged": true,
+    "case_ids_and_source_ids_unchanged": true,
+    "source_rows_and_other_top_sections_unchanged": true,
+    "kind_quantity_individual_dynamic_status_not_run": true,
+    "no_inventory_or_runtime_wrapper_changes": true,
+    "no_root_ledger_or_master_edits": true,
+    "new_visual_experiments": 0
+  },
+  "proposal": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/physical-loot-role001/proposal001.json",
+    "sha256": "8bdd72e1a8b1b2ba41a3c0893a142aec7a97c8eb73031655aea16872dd61b652"
+  }
+}

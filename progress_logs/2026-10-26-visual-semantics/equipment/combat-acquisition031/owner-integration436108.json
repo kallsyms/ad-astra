@@ -1,0 +1,79 @@
+{
+  "id": "equipment-combat-bindings436-owner-integration108",
+  "root_review": 436,
+  "review_id": "root-combat-bindings031-result107",
+  "path": "progress_logs/2026-10-26-visual-semantics/equipment/inventory.json",
+  "only_declaration": 1337,
+  "source_id": "sym_3b4b3201e0115b89878b33d1",
+  "case_id": "equipment::sym_3b4b3201e0115b89878b33d1",
+  "before_SHA256": "62a33f9ea8f5955e284376c64e80a625398e32c65a7a2c5bb8a37b9be9ed05e1",
+  "after_SHA256": "6d377fd383f441658f198666a3deb2dbe786832b125a01ba9da0d953419fa4da",
+  "only_changed_fields": [
+    "current_run",
+    "limits",
+    "prior_before436"
+  ],
+  "all_other_declarations_sections_deep_held": true,
+  "all_IDs_statuses_original_assessments_locations_source_owner_metadata_held": true,
+  "raw_prefix_suffix_held": true,
+  "prior_owner_row": {
+    "id": "sym_3b4b3201e0115b89878b33d1",
+    "language": "go",
+    "kind": "struct_field",
+    "location": {
+      "file": "v2/internal/investment/quest_progression_policy.go",
+      "line": 127,
+      "column": 2,
+      "end_line": 127
+    },
+    "package": "investment",
+    "owner": "QuestAcquisitionPolicy",
+    "name": "CombatBindings",
+    "type": "[]QuestCombatBinding",
+    "tag": "`json:\"combatBindings,omitempty\"`",
+    "test": false,
+    "status": "unreviewed",
+    "lane": "equipment",
+    "semantic_group": "quest",
+    "assessment_status": "unverified",
+    "visual_scope": "candidate_native_or_indirect",
+    "claimed_meaning": "Required personal source-qualified victim/activity contexts",
+    "source_review": "explicit_contract",
+    "type_value": {
+      "go_type": "[]QuestCombatBinding",
+      "constant_value": null,
+      "expression": null
+    },
+    "wire_width_scale_units": "No wire width inferred from Go storage; follow listed serializer",
+    "producer_consumer_ref": "groups.quest",
+    "source_evidence": [
+      "v2/internal/investment/quest_progression_policy.go:127"
+    ],
+    "controlled_experiment": {
+      "manipulated_symbol": "sym_3b4b3201e0115b89878b33d1",
+      "group_ref": "groups.quest"
+    },
+    "required_current_evidence": [
+      "exact source/fixture manifest",
+      "before screenshot",
+      "changed-variable wire or DB evidence",
+      "actual native action and result screenshot",
+      "negative/control screenshot and state",
+      "restoration screenshot and state"
+    ],
+    "current_run": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "limits": [
+      "Current-run visual effect unverified"
+    ],
+    "ownership": {
+      "status": "accepted",
+      "lane": "equipment"
+    }
+  },
+  "no_new_case_or_census_change": true,
+  "no_runtime_or_source_change": true,
+  "result107_SHA256": "aa0254b51d65d18ebba349c0d7753a6ceaa2a7e5fc192d5ae39fa9bc88aff273"
+}

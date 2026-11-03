@@ -1,0 +1,78 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "success",
+      "requests": 5,
+      "observations": 29,
+      "teardown_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "healthy_runtime_preserved": false,
+      "actual_confirmation_branch_exercised": true
+    },
+    {
+      "case": "actual001-EOF",
+      "requests": 0,
+      "observations": 4,
+      "teardown_codes": [],
+      "healthy_runtime_preserved": true,
+      "actual_confirmation_branch_exercised": true
+    },
+    {
+      "case": "actual002-settle",
+      "requests": 5,
+      "observations": 33,
+      "teardown_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "healthy_runtime_preserved": false,
+      "actual_confirmation_branch_exercised": true
+    },
+    {
+      "case": "never-ready",
+      "requests": 0,
+      "observations": 6,
+      "teardown_codes": [],
+      "healthy_runtime_preserved": true,
+      "actual_confirmation_branch_exercised": false
+    },
+    {
+      "case": "measured-contact-drift",
+      "requests": 2,
+      "observations": 8,
+      "teardown_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "healthy_runtime_preserved": false,
+      "actual_confirmation_branch_exercised": true
+    },
+    {
+      "case": "source-refusal",
+      "requests": 0,
+      "observations": 1,
+      "teardown_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "healthy_runtime_preserved": false,
+      "actual_confirmation_branch_exercised": false
+    }
+  ],
+  "actual001_native_fixture_sha256": "97a122be1fc127da9f89aa51874afcd9b8eb79b1fb7ff6d9f044fd11211c0e7e",
+  "actual002_native_fixture_sha256": "d66f1adb750a6129b1866195995beb1878e3749b6a211fcfd43182c2acd8312f",
+  "actual_contact_transition_fixture_sha256": "b9ba579978c70ec134a6c341a20f83040061dd64965b67131e03d24da2670b72",
+  "actual_writer_fixture": "volume-inside-actual-api-json001.json",
+  "limit": "Exact wrapper main/input/settling/receipt/cleanup/launcher branches with all external commands stubbed. Actual002 count1\u21922 transition is allowed only before fresh stable qualification; post-publication contact drift still stops and tears down. No native action or Guardian-contact interpretation."
+}

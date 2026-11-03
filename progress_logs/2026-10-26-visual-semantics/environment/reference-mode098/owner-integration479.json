@@ -1,0 +1,27 @@
+{
+  "status": "root479_exact_Mode55_scope_integrated_N_held",
+  "inventory": "environment/inventory.json",
+  "before_sha256": "fabe68dccfce1de0c2d25e8ad9c6966c4f698fa7d82aa9433eeccbdb24b71848",
+  "after_sha256": "311401db4fe1e0ef244474495c43d64d9248ad5b7d7da016dbd7a8293abaa1c1",
+  "changed": [
+    "ENV.FIELD.bubbleReference.Mode"
+  ],
+  "all_siblings_sections_counts_ids_ast_ids_deep_held": true,
+  "full_prior_row_embedded": true,
+  "root_case_scope_record": {
+    "review_id": "root-world-reference-mode-unknown114",
+    "reviewer": "root",
+    "decision": "accepted",
+    "case_id": "environment::ENV.FIELD.bubbleReference.Mode",
+    "covered_source_ids": [
+      "sym_723b06e4692384f207cf1ead"
+    ],
+    "proposed_classification": "unknown",
+    "reason": "Opaque signed two-bit WorldReference member at native offset0d. Current production comment explicitly leaves Mode meanings unresolved; the owner case currently borrows a whole-group world/lifecycle claim rather than an exact Mode interpretation. This preserves the unresolved semantic question, not a native result or assertion that values have no effect. Existing generic Mode spelling/encoding and full historical status remain; exact Ready and ActivityLifetime.Source claims stay eligible.",
+    "evidence": [
+      "environment/reference-mode098/claim-scope114.json"
+    ],
+    "no_status_transfer": true
+  },
+  "no_source_runtime_grade_change": true
+}

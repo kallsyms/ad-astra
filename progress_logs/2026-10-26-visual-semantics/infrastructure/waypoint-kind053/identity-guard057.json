@@ -1,0 +1,30 @@
+{
+  "controls": [
+    {
+      "database_role": "corrected",
+      "returncode": 0,
+      "db_bytes_held": true,
+      "result": {
+        "status": "qualified",
+        "provider_tuple_sha256": "e859887a65270ecaf56b90f01ef2eaf0dd149779ff2ee89d9dde09eb61c1d8c4",
+        "rpcn_profile_sha256": "a073792d0509c7138fb1a1459e560a43d2c9c1df2322fad1ce84ad313c61f02f",
+        "account_parent_key": "400000000abad13f",
+        "character_runtime_key": "2000000011f35ec8",
+        "limit": "Preboot identity mapping only; actual authenticated native admission remains required."
+      }
+    },
+    {
+      "database_role": "actual-A0-misbound",
+      "returncode": 1,
+      "db_bytes_held": true,
+      "result": "ValueError: leased provider does not own the expected selected character"
+    },
+    {
+      "database_role": "original-unbound",
+      "returncode": 1,
+      "db_bytes_held": true,
+      "result": "ValueError: leased provider has no unique existing account binding"
+    }
+  ],
+  "scope": "Read-only preboot existing-provider\u2192expectedaccount/selectedcharacter mapping; no authcreation, displayname/NPID inference or credentiallogging."
+}

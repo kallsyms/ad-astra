@@ -22,12 +22,13 @@ type missionStartupPresentationPolicy struct {
 }
 
 func (a *activityInstance) ownsStartupPresentationTimer() bool {
-	if a.group == nil {
+	g := a.missionGroup()
+	if g == nil {
 		return true
 	}
-	a.group.mu.Lock()
-	defer a.group.mu.Unlock()
-	return a.group.host == a
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.host == a
 }
 
 func (a *activityInstance) armStartupPresentation(ctx context.Context, session *Session, core *selectedAccountCore) error {
@@ -139,7 +140,8 @@ func (a *activityInstance) scheduleStartupPresentation(ctx context.Context) {
 		return
 	}
 	adapter := a.missionAdapter()
-	if a.retired || ctx.Err() != nil || a.game == nil || adapter == nil || adapter.StartupPresentation == nil {
+	if a.isRetired() || ctx.Err() != nil || a.game == nil || adapter == nil || adapter.StartupPresentation == nil ||
+		a.sockets[0] == nil || a.sockets[0].closed.Load() {
 		a.cancelStartupPresentationTimer()
 		return
 	}
@@ -172,12 +174,16 @@ func (a *activityInstance) scheduleStartupPresentation(ctx context.Context) {
 	a.startupPresentationTimer = time.AfterFunc(delay, func() {
 		a.mu.Lock()
 		defer a.mu.Unlock()
-		if a.startupPresentationGeneration != generation || a.retired {
+		if a.startupPresentationGeneration != generation || a.isRetired() {
 			return
 		}
 		a.startupPresentationTimer = nil
 		if !a.ownsStartupPresentationTimer() {
 			return
+		}
+		primary := a.sockets[0]
+		if primary == nil || primary.closed.Load() {
+			return // Ordinary readmission/drain rearms this retained demand.
 		}
 		state := a.game.Snapshot().State
 		pending, _ := state["startupPresentation"].(map[string]any)
@@ -186,14 +192,12 @@ func (a *activityInstance) scheduleStartupPresentation(ctx context.Context) {
 		}
 		if pending["status"] == "issued" {
 			if err := a.drain(ctx); err != nil {
-				a.startupPresentationRetryAt = time.Now().Add(missionDeadlineRetryInitial)
-				a.scheduleStartupPresentation(ctx)
+				if !a.isRetired() && a.sockets[0] != nil && !a.sockets[0].closed.Load() {
+					a.startupPresentationRetryAt = time.Now().Add(missionDeadlineRetryInitial)
+					a.scheduleStartupPresentation(ctx)
+				}
 			}
 			return
-		}
-		primary := a.sockets[0]
-		if primary == nil || primary.closed.Load() {
-			return // Ordinary readmission/drain rearms this retained demand.
 		}
 		primary.mu.Lock()
 		core, wire := primary.selectedCore, primary.restorationWire()
@@ -213,26 +217,29 @@ func (a *activityInstance) scheduleStartupPresentation(ctx context.Context) {
 		// Coordinator migration also occurs under group.mu outside the event
 		// lock. Keep ownership stable through the durable elapsed commit; never
 		// hold this lock while draining or acquiring a participant's Session.mu.
-		if a.group != nil {
-			a.group.mu.Lock()
-			if a.group.host != a {
-				a.group.mu.Unlock()
+		g := a.missionGroup()
+		if g != nil {
+			g.mu.Lock()
+			if g.host != a {
+				g.mu.Unlock()
 				return
 			}
 		}
 		err := a.game.Dispatch(ctx, event)
-		if a.group != nil {
-			a.group.mu.Unlock()
+		if g != nil {
+			g.mu.Unlock()
 		}
 		if err == nil {
 			err = a.drain(ctx)
 		}
 		if err != nil {
-			slog.Warn("Startup presentation delivery", "instance_id", a.id, "error", err)
+			slog.Warn("Startup presentation delivery", "instance_id", a.instanceID(), "error", err)
 			// Failed publication remains in the durable outbox and is retried
 			// independently of gameplay deadlines or further client input.
-			a.startupPresentationRetryAt = time.Now().Add(missionDeadlineRetryInitial)
-			a.scheduleStartupPresentation(ctx)
+			if !a.isRetired() && a.sockets[0] != nil && !a.sockets[0].closed.Load() {
+				a.startupPresentationRetryAt = time.Now().Add(missionDeadlineRetryInitial)
+				a.scheduleStartupPresentation(ctx)
+			}
 		}
 	})
 }

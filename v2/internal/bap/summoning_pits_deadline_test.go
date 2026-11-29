@@ -46,16 +46,20 @@ func TestSummoningPitsIndependentCampingDeadlines(t *testing.T) {
 		activity.mu.Unlock()
 		time.Sleep(29 * time.Second)
 		synctest.Wait()
-		if len(published) != 0 {
+		activity.mu.Lock()
+		earlyCount := len(published)
+		activity.mu.Unlock()
+		if earlyCount != 0 {
 			t.Fatal("camping spawned before its deadline")
 		}
 		time.Sleep(2 * time.Second)
 		synctest.Wait()
-		if published["phogoth-anti-camp"] != 1 || published["phogoth-anti-camp-2"] != 1 || len(published) != 2 {
-			t.Fatal("equal-time independent camping deadlines did not each publish once", published)
-		}
 		activity.mu.Lock()
+		antiCamp1, antiCamp2, total := published["phogoth-anti-camp"], published["phogoth-anti-camp-2"], len(published)
 		activity.cancelMissionDeadline()
 		activity.mu.Unlock()
+		if antiCamp1 != 1 || antiCamp2 != 1 || total != 2 {
+			t.Fatal("equal-time independent camping deadlines did not each publish once", antiCamp1, antiCamp2, total)
+		}
 	})
 }

@@ -79,19 +79,19 @@ func (p undyingMindPolicy) lifetime(phase int32) ActivityLifetimeState {
 }
 
 var undyingMindGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("undying-mind")
 	if err != nil {
 		return nil, err
 	}
-	return globalSensorDefinitions(catalogs["undying-mind"])
+	return globalSensorDefinitions(scenes)
 })
 
 var undyingMindTakenGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("undying-mind-taken")
 	if err != nil {
 		return nil, err
 	}
-	return globalSensorDefinitions(catalogs["undying-mind-taken"])
+	return globalSensorDefinitions(scenes)
 })
 
 func (p undyingMindPolicy) sceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {

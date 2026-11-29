@@ -24,15 +24,14 @@ func (s *Store) replaceDebugItemAttempt(ctx context.Context, cid, oldKey string,
 	}
 	defer tx.Rollback()
 	var owner string
-	query := "SELECT account_id FROM characters WHERE id=?"
-	if tx.postgres {
-		query += " FOR UPDATE"
-	}
-	if err = tx.QueryRowContext(ctx, query, cid).Scan(&owner); err != nil {
+	if err = tx.QueryRowContext(ctx, "SELECT account_id FROM characters WHERE id=?", cid).Scan(&owner); err != nil {
 		return Item{}, err
 	}
 	if s.accountID != "" && owner != s.accountID {
 		return Item{}, fmt.Errorf("character is not owned")
+	}
+	if _, err = lockQuestCharacterTx(ctx, tx, owner, cid); err != nil {
+		return Item{}, err
 	}
 	if oldKey != "" {
 		var itemOwner, itemCharacter string
@@ -48,6 +47,9 @@ func (s *Store) replaceDebugItemAttempt(ctx context.Context, cid, oldKey string,
 		key, keyErr := strconv.ParseUint(next.RuntimeKeyHex, 16, 64)
 		if keyErr != nil || key>>60 != 6 || fmt.Sprintf("%016x", key) != next.RuntimeKeyHex {
 			return Item{}, fmt.Errorf("replacement key must be a canonical item resource ID")
+		}
+		if s.accountID != "" && key > maxScopedExplicitItemRuntimeKey {
+			return Item{}, fmt.Errorf("explicit runtime item key is reserved near end of namespace")
 		}
 		if next.OwnerAccountID != owner || next.CharacterID != cid || next.RuntimeKeyHex == "" || next.RuntimeKeyHex == oldKey {
 			return Item{}, fmt.Errorf("replacement must have a fresh key and matching owner")

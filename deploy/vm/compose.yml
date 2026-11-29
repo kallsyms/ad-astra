@@ -1,4 +1,7 @@
 name: ad-astra
+x-logging: &logging
+  driver: local
+  options: {max-size: 10m, max-file: '3'}
 x-service: &service
   restart: unless-stopped
   network_mode: host
@@ -7,14 +10,17 @@ x-service: &service
   cap_drop: [ALL]
   pids_limit: 128
   tmpfs: ['/tmp:size=32m,mode=1777']
-  logging:
-    driver: local
-    options: {max-size: 10m, max-file: '3'}
+  logging: *logging
 services:
   postgres:
     image: postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
     restart: unless-stopped
     network_mode: host
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    pids_limit: 128
+    logging: *logging
     mem_limit: 192m
     shm_size: 32m
     environment:
@@ -46,8 +52,10 @@ services:
     <<: *service
     profiles: [live]
     image: ghcr.io/kallsyms/ad-astra/d1-server:${IMAGE_TAG:?select an immutable image tag}
-    mem_limit: 192m
-    environment: {GOMEMLIMIT: 128MiB, GOMAXPROCS: '1'}
+    # Sized for ~950 MiB single-VM RAM (non-game active stack sums to 576 MiB).
+    # Enabling both live and sandbox simultaneously requires a larger VM.
+    mem_limit: 256m
+    environment: {GOMEMLIMIT: 192MiB, GOMAXPROCS: '1'}
     env_file: [./secrets/live.env]
     volumes:
       - ./config/rpcn-public.pem:/config/rpcn-public.pem:ro
@@ -84,8 +92,8 @@ services:
   sandbox:
     <<: *service
     image: ghcr.io/kallsyms/ad-astra/d1-server:${IMAGE_TAG:?select an immutable image tag}
-    mem_limit: 192m
-    environment: {GOMEMLIMIT: 128MiB, GOMAXPROCS: '1'}
+    mem_limit: 256m
+    environment: {GOMEMLIMIT: 192MiB, GOMAXPROCS: '1'}
     env_file: [./secrets/sandbox.env]
     volumes:
       - ./config/rpcn-public.pem:/config/rpcn-public.pem:ro
@@ -123,9 +131,9 @@ services:
       - -sandbox
       - -shared-tower
   caddy:
+    <<: *service
     image: caddy:2-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648
-    restart: unless-stopped
-    network_mode: host
+    cap_add: [NET_BIND_SERVICE]
     mem_limit: 96m
     environment: {GOMEMLIMIT: 64MiB}
     volumes:

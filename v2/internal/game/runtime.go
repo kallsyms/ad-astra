@@ -99,6 +99,7 @@ func CreateUnscriptedActivityWithHash(ctx context.Context, id, owner, activity s
 
 type Instance struct {
 	mu         sync.Mutex
+	drainMu    sync.Mutex
 	snapshot   Snapshot
 	store      Store
 	source     string
@@ -484,21 +485,37 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 
 // Drain retains a failed command. Network delivery is at-least-once: protocol
 // adapters must project idempotent state, never award inventory from these rows.
+// apply runs without holding i.mu so callbacks and concurrent callers may safely
+// inspect Snapshot or Dispatch new events while delivery I/O is in flight.
 func (i *Instance) Drain(ctx context.Context, apply func(Command) error) error {
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	for len(i.snapshot.Pending) > 0 {
+	i.drainMu.Lock()
+	defer i.drainMu.Unlock()
+	for {
+		i.mu.Lock()
+		if len(i.snapshot.Pending) == 0 {
+			i.mu.Unlock()
+			return nil
+		}
 		c := i.snapshot.Pending[0]
+		i.mu.Unlock()
+
 		if err := apply(c); err != nil {
 			return err
 		}
+
+		i.mu.Lock()
+		if len(i.snapshot.Pending) == 0 || i.snapshot.Pending[0].ID != c.ID {
+			i.mu.Unlock()
+			continue
+		}
 		next := clone(i.snapshot)
 		next.Pending = next.Pending[1:]
-		if err := i.save(ctx, next, Event{ID: c.ID, Type: "command.delivered"}); err != nil {
+		err := i.save(ctx, next, Event{ID: c.ID, Type: "command.delivered"})
+		i.mu.Unlock()
+		if err != nil {
 			return err
 		}
 	}
-	return nil
 }
 
 // Reload replaces handlers while retaining Go state. API/state schema changes

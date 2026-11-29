@@ -27,6 +27,10 @@ var (
 	itemRuntimeKeys      = runtimeKeySpace{6, 0x60000019d457b198, 1, 0x6fffffffffffffff}
 )
 
+// Account-scoped explicit keys cannot jump near the end of the shared type-6
+// namespace and exhaust server allocation for other accounts.
+const maxScopedExplicitItemRuntimeKey uint64 = 0x6fefffffffffffff
+
 // Runtime identity belongs to the database, not to the lifetime of its current
 // rows. The watermark is committed with the mutation and survives deletion.
 // Explicit imports/upserts may retain their supplied identities; they only move

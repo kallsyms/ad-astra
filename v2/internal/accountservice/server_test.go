@@ -49,11 +49,14 @@ func TestStatelessRoutesDoNotCreateBrowserSessions(t *testing.T) {
 		{"POST", "/internal/introspect"}, {"POST", "/internal/import"},
 		{"POST", "/oauth/token"}, {"POST", "/oauth/revoke"},
 		{"GET", "/assets/missing.js"}, {"GET", "/unknown"},
+		{"GET", "/account"}, {"GET", "/inventory"},
+		{"GET", "/inventory/api"}, {"GET", "/imports/status"},
+		{"GET", "/oauth/bungie/callback"}, {"POST", "/login"},
 	} {
 		w := httptest.NewRecorder()
 		s.ServeHTTP(w, httptest.NewRequest(request.method, request.path, nil))
 		if len(w.Result().Cookies()) != 0 {
-			t.Fatalf("stateless %s created cookies", request.path)
+			t.Fatalf("stateless or anonymous %s %s created cookies", request.method, request.path)
 		}
 	}
 	var count int
@@ -61,12 +64,20 @@ func TestStatelessRoutesDoNotCreateBrowserSessions(t *testing.T) {
 		t.Fatal("stateless requests persisted sessions", count, err)
 	}
 	w := httptest.NewRecorder()
-	s.ServeHTTP(w, httptest.NewRequest("GET", "/account", nil))
-	if len(w.Result().Cookies()) == 0 {
+	s.ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	cookies := w.Result().Cookies()
+	if len(cookies) == 0 {
 		t.Fatal("browser flow lost its CSRF session")
 	}
 	if err := s.Store.row(context.Background(), `SELECT count(*) FROM aa_sessions`).Scan(&count); err != nil || count != 1 {
 		t.Fatal(count, err)
+	}
+	var storedToken string
+	if err := s.Store.row(context.Background(), `SELECT token FROM aa_sessions`).Scan(&storedToken); err != nil {
+		t.Fatal(err)
+	}
+	if storedToken == "" || storedToken == cookies[0].Value || strings.Contains(storedToken, cookies[0].Value) {
+		t.Fatalf("session token stored in plaintext: stored=%q cookie=%q", storedToken, cookies[0].Value)
 	}
 }
 func addUser(t *testing.T, s *Server, id string) {
@@ -394,6 +405,178 @@ func TestTrustedProxyAddress(t *testing.T) {
 	s.Config.TrustedProxies = []netip.Prefix{netip.MustParsePrefix("192.0.2.0/24")}
 	if s.clientIP(r) != "198.51.100.20" {
 		t.Fatal("ignored trusted proxy")
+	}
+	// Dual-stack sockets report IPv4 peers as IPv4-mapped IPv6 addresses.
+	s.Config.TrustedProxies = []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}
+	mapped := httptest.NewRequest("GET", "/", nil)
+	mapped.RemoteAddr = "[::ffff:127.0.0.1]:12345"
+	mapped.Header.Set("X-Real-IP", "::ffff:203.0.113.9")
+	if got := s.clientIP(mapped); got != "203.0.113.9" {
+		t.Fatalf("dual-stack trusted proxy = %q, want 203.0.113.9", got)
+	}
+	mapped.Header.Del("X-Real-IP")
+	if got := s.clientIP(mapped); got != "127.0.0.1" {
+		t.Fatalf("dual-stack direct peer = %q, want 127.0.0.1", got)
+	}
+}
+
+func TestRateLimitScopedPerIPAndUsername(t *testing.T) {
+	s, ts := testService(t)
+	s.Config.TrustedProxies = []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32"), netip.MustParsePrefix("::1/128")}
+	_, _ = registerBrowser(t, ts, "victim")
+
+	attacker, attackerCSRF := browser(t, ts)
+	for i := range 21 {
+		req, _ := http.NewRequest("POST", ts.URL+"/login", strings.NewReader(url.Values{"csrf": {attackerCSRF}, "username": {"victim"}, "password": {"wrong password 1234"}}.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("X-Real-IP", "198.51.100.1")
+		resp, err := attacker.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if i < 20 && resp.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("attempt %d: status=%d, want 401", i, resp.StatusCode)
+		}
+		if i == 20 && resp.StatusCode != http.StatusTooManyRequests {
+			t.Fatalf("attempt %d: status=%d, want 429", i, resp.StatusCode)
+		}
+	}
+
+	victim, victimCSRF := browser(t, ts)
+	req, _ := http.NewRequest("POST", ts.URL+"/login", strings.NewReader(url.Values{"csrf": {victimCSRF}, "username": {"victim"}, "password": {"a long test password"}}.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("X-Real-IP", "198.51.100.2")
+	resp, err := victim.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("victim locked out from another IP: status=%d", resp.StatusCode)
+	}
+}
+
+func TestRegisterDistinguishesDuplicateFromDBError(t *testing.T) {
+	s, ts := testService(t)
+	registerBrowser(t, ts, "taken")
+
+	c, csrf := browser(t, ts)
+	resp, err := c.PostForm(ts.URL+"/register", url.Values{"csrf": {csrf}, "username": {"taken"}, "password": {"a long test password"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusConflict {
+		t.Fatalf("duplicate username status = %d, want 409", resp.StatusCode)
+	}
+
+	// Simulate an unexpected database error during insert rather than a unique conflict.
+	if _, err := s.Store.SQL.Exec(`CREATE TRIGGER fail_user_insert BEFORE INSERT ON aa_users BEGIN SELECT RAISE(FAIL, 'disk full'); END`); err != nil {
+		t.Fatal(err)
+	}
+	resp, err = c.PostForm(ts.URL+"/register", url.Values{"csrf": {csrf}, "username": {"freshuser"}, "password": {"a long test password"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("DB failure during register status = %d, want 500", resp.StatusCode)
+	}
+}
+
+func TestConsentFormAllowlistsOAuthQueryParams(t *testing.T) {
+	s, ts := testService(t)
+	c, _ := registerBrowser(t, ts, "consentuser")
+	consumer := s.Config.Consumers[0]
+	q := url.Values{
+		"client_id":             {consumer.ID},
+		"redirect_uri":          {consumer.RedirectURI},
+		"response_type":         {"code"},
+		"scope":                 {"destiny"},
+		"state":                 {"request-state"},
+		"code_challenge":        {strings.Repeat("a", 43)},
+		"code_challenge_method": {"S256"},
+		"nonce":                 {"nonce-123"},
+		"approve":               {"yes"},
+		"injected":              {"evil"},
+		"csrf":                  {"forged"},
+	}
+	resp, err := c.Get(ts.URL + "/oauth/authorize?" + q.Encode())
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("consent GET status = %d: %s", resp.StatusCode, body)
+	}
+	html := string(body)
+	for _, want := range []string{`name="client_id"`, `name="redirect_uri"`, `name="response_type"`, `name="scope"`, `name="state"`, `name="code_challenge"`, `name="code_challenge_method"`, `name="nonce"`} {
+		if !strings.Contains(html, want) {
+			t.Fatalf("missing allowlisted field %s in %s", want, html)
+		}
+	}
+	for _, forbid := range []string{`name="injected"`, `value="forged"`, `<input type="hidden" name="approve"`} {
+		if strings.Contains(html, forbid) {
+			t.Fatalf("unexpected injected parameter %s in %s", forbid, html)
+		}
+	}
+}
+
+func TestImportCharacterRemovesTokenOnCanceledRequest(t *testing.T) {
+	s, ts := testService(t)
+	c, csrf := registerBrowser(t, ts, "cancelimport")
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(entered)
+		<-release
+		send(w, 200, map[string]any{"ErrorCode": 1})
+	}))
+	defer func() {
+		close(release)
+		game.Close()
+	}()
+	s.Config.Consumers[0].APIURL = game.URL
+
+	reqCtx, cancel := context.WithCancel(context.Background())
+	form := url.Values{
+		"csrf":        {csrf},
+		"environment": {s.Config.Consumers[0].ID},
+		"character":   {`{"membershipType":1,"membershipId":"member","characterId":"char"}`},
+		"rpcn":        {`{"issuer":"issuer","userId":"42"}`},
+	}
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, ts.URL+"/imports", strings.NewReader(form.Encode()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	done := make(chan error, 1)
+	go func() {
+		resp, err := c.Do(req)
+		if resp != nil {
+			resp.Body.Close()
+		}
+		done <- err
+	}()
+	<-entered
+	cancel()
+	<-done
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		var count int
+		if err := s.Store.row(context.Background(), `SELECT count(*) FROM aa_tokens`).Scan(&count); err != nil {
+			t.Fatal(err)
+		}
+		if count == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("temporary import token leaked after request cancellation: %d rows", count)
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }
 

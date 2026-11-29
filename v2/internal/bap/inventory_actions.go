@@ -73,12 +73,23 @@ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, to
 		if int(binary.BigEndian.Uint16(req.Tail[:2])) != item.RawBAPKind {
 			return failure("item kind mismatch")
 		}
-		if InventoryAction(req.Operation) == InventoryDepositSpecialWeapon && item.Bucket != "special" {
-			return failure("item is not a Special weapon")
-		}
-		if (InventoryAction(req.Operation) == InventoryDepositGeneral || InventoryAction(req.Operation) == InventoryWithdrawGeneral) &&
-			investment.VaultBucketHash(item.Bucket) != investment.GeneralVaultBucketHash {
-			return failure("item is not in the General Vault category")
+		switch InventoryAction(req.Operation) {
+		case InventoryDepositPrimaryWeapon:
+			if item.Bucket != "primary" {
+				return failure("item is not a Primary weapon")
+			}
+		case InventoryDepositSpecialWeapon:
+			if item.Bucket != "special" {
+				return failure("item is not a Special weapon")
+			}
+		case InventoryDepositChestArmor:
+			if item.Bucket != "chest" {
+				return failure("item is not Chest armor")
+			}
+		case InventoryDepositGeneral, InventoryWithdrawGeneral:
+			if investment.VaultBucketHash(item.Bucket) != investment.GeneralVaultBucketHash {
+				return failure("item is not in the General Vault category")
+			}
 		}
 		mutation.Action = "TransferItem"
 		mutation.ItemKey = item.RuntimeKeyHex

@@ -19,12 +19,14 @@ const (
 
 // The server mutex owns indexes and admission limits; take a session mutex only
 // inside it, never acquire the server mutex while holding a session mutex.
-func (s *Server) admitBDDTLSHandshakeLocked(remote *net.UDPAddr, now time.Time) bool {
+func (s *Server) admitBDDTLSCapacityLocked(remote *net.UDPAddr) bool {
+	if remote == nil {
+		return false
+	}
 	if len(s.bddtlsSessions) >= maxBDDTLSSessions {
 		s.Metrics.Error("bddtls", "admission_capacity")
 		return false
 	}
-	host := remote.IP.String()
 	count := 0
 	for _, session := range s.bddtlsSessions {
 		if session.remote.IP.Equal(remote.IP) {
@@ -35,7 +37,15 @@ func (s *Server) admitBDDTLSHandshakeLocked(remote *net.UDPAddr, now time.Time) 
 		s.Metrics.Error("bddtls", "admission_host_capacity")
 		return false
 	}
-	if now.Sub(s.handshakeWindow) >= time.Second {
+	return true
+}
+
+func (s *Server) admitBDDTLSRateLocked(remote *net.UDPAddr, now time.Time) bool {
+	if remote == nil {
+		return false
+	}
+	host := remote.IP.String()
+	if s.handshakeWindow.IsZero() || now.Sub(s.handshakeWindow) >= time.Second || now.Before(s.handshakeWindow) {
 		s.handshakeWindow = now
 		s.handshakeCount = 0
 		s.handshakeHosts = make(map[string]int)
@@ -53,6 +63,13 @@ func (s *Server) admitBDDTLSHandshakeLocked(remote *net.UDPAddr, now time.Time) 
 	return true
 }
 
+func (s *Server) admitBDDTLSHandshakeLocked(remote *net.UDPAddr, now time.Time) bool {
+	if !s.admitBDDTLSCapacityLocked(remote) {
+		return false
+	}
+	return s.admitBDDTLSRateLocked(remote, now)
+}
+
 func (s *Server) removeBDDTLSSessionLocked(key string, session *demonwareBDDTLSSession) {
 	session.mu.Lock()
 	defer session.mu.Unlock()
@@ -64,7 +81,13 @@ func (s *Server) removeBDDTLSSessionLocked(key string, session *demonwareBDDTLSS
 	delete(s.bddtlsSessions, key)
 	remote := session.remote.String()
 	tags := s.bddtlsTags[remote]
-	delete(tags, binary.BigEndian.Uint16(session.serverTag))
+	if len(session.serverTag) == 2 {
+		delete(tags, binary.BigEndian.Uint16(session.serverTag))
+	}
+	if session.pending != nil && len(session.pending.serverTag) == 2 {
+		delete(tags, binary.BigEndian.Uint16(session.pending.serverTag))
+	}
+	session.pending = nil
 	if len(tags) == 0 {
 		delete(s.bddtlsTags, remote)
 	}

@@ -109,13 +109,16 @@ func BucketHash(name string) uint32 {
 	return BucketHashes[name]
 }
 
-func BucketName(hash uint32) string {
+var bucketNamesByHash = func() map[uint32]string {
+	out := make(map[uint32]string, len(BucketHashes))
 	for k, v := range BucketHashes {
-		if v == hash {
-			return k
-		}
+		out[v] = k
 	}
-	return ""
+	return out
+}()
+
+func BucketName(hash uint32) string {
+	return bucketNamesByHash[hash]
 }
 
 var apiItemsByKind = func() map[uint16]APIItemDefinition {

@@ -84,6 +84,30 @@ func (s *Server) decodeRequest(r *http.Request, value any, strict bool) error {
 	return s.validateRequest(r.Context(), value)
 }
 
+func (s *Server) validateOwnedRuntimeKey(ctx context.Context, rawKey string, requireExisting bool) error {
+	if rawKey == "" {
+		return nil
+	}
+	key, err := normalizeRuntimeKeyHex(rawKey)
+	if err != nil {
+		return invalidRequest(err.Error())
+	}
+	owner, err := s.AccountAccess.ItemOwner(ctx, key)
+	if err == nil {
+		if owner != s.AccountAccess.AccountID {
+			return forbidden("runtime item not owned")
+		}
+		return nil
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		if requireExisting {
+			return invalidRequest("new items must use a server-allocated runtime_key_hex")
+		}
+		return nil
+	}
+	return &requestError{http.StatusInternalServerError, "Account unavailable"}
+}
+
 func (s *Server) validateIdentities(ctx context.Context, owner, character, session string, keys ...string) error {
 	if owner != "" && owner != s.AccountAccess.AccountID {
 		return forbidden("account not owned")
@@ -97,19 +121,8 @@ func (s *Server) validateIdentities(ctx context.Context, owner, character, sessi
 		return forbidden("sandbox dispatch targets the authenticated account automatically")
 	}
 	for _, key := range keys {
-		if key == "" {
-			continue
-		}
-		key, err := normalizeRuntimeKeyHex(key)
-		if err != nil {
-			return invalidRequest(err.Error())
-		}
-		owner, err := s.AccountAccess.ItemOwner(ctx, key)
-		if err == nil && owner != s.AccountAccess.AccountID {
-			return forbidden("runtime item not owned")
-		}
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return &requestError{http.StatusInternalServerError, "Account unavailable"}
+		if err := s.validateOwnedRuntimeKey(ctx, key, false); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -132,9 +145,19 @@ func (s *Server) validateRequest(ctx context.Context, value any) error {
 	case *questProgressionRequest:
 		return s.validateIdentities(ctx, "", request.CharacterID, request.SessionID)
 	case *itemReceivedRequest:
-		return s.validateIdentities(ctx, request.OwnerAccountID, request.CharacterID, request.SessionID, request.RuntimeKeyHex)
+		if err := s.validateIdentities(ctx, request.OwnerAccountID, request.CharacterID, request.SessionID); err != nil {
+			return err
+		}
+		return s.validateOwnedRuntimeKey(ctx, request.RuntimeKeyHex, !request.DryRun)
 	case *questDebugRequest:
-		return s.validateIdentities(ctx, request.OwnerAccountID, request.CharacterID, request.SessionID, request.RuntimeKeyHex, request.NewRuntimeKeyHex)
+		if err := s.validateIdentities(ctx, request.OwnerAccountID, request.CharacterID, request.SessionID); err != nil {
+			return err
+		}
+		action := normalizeQuestDebugAction(request.Action)
+		if err := s.validateOwnedRuntimeKey(ctx, request.RuntimeKeyHex, !request.DryRun && action == "add"); err != nil {
+			return err
+		}
+		return s.validateOwnedRuntimeKey(ctx, request.NewRuntimeKeyHex, !request.DryRun && action == "next_step")
 	case *db.QuestProgressMutation:
 		return s.validateIdentities(ctx, "", request.CharacterID, "", request.RuntimeKeyHex)
 	case *bountyRemovalRequest:
@@ -171,9 +194,15 @@ func (s *Server) validateEvent(ctx context.Context, event *eventRequest) error {
 	var err error
 	switch request := payload.(type) {
 	case *db.GrantItemInput:
-		err = s.validateIdentities(ctx, request.OwnerAccountID, request.CharacterID, "", request.RuntimeKeyHex)
+		err = s.validateIdentities(ctx, request.OwnerAccountID, request.CharacterID, "")
 		if err == nil && request.SelectedRef != nil {
-			err = s.validateIdentities(ctx, "", request.SelectedRef.CharacterID, "", request.SelectedRef.RuntimeKeyHex)
+			err = s.validateIdentities(ctx, "", request.SelectedRef.CharacterID, "")
+		}
+		if err == nil {
+			err = s.validateOwnedRuntimeKey(ctx, request.RuntimeKeyHex, true)
+		}
+		if err == nil && request.SelectedRef != nil {
+			err = s.validateOwnedRuntimeKey(ctx, request.SelectedRef.RuntimeKeyHex, true)
 		}
 	case *equipItemRequest:
 		err = s.validateIdentities(ctx, "", request.CharacterID, "", request.RuntimeKeyHex)

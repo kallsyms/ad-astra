@@ -145,12 +145,12 @@ func offlineLegacyInventory(entry *OfflineMission) error {
 	for _, path := range sources {
 		entry.Sources = append(entry.Sources, OfflineMissionSource{Path: "v2/internal/bap/" + path, Evidence: "reviewed_custom_server_source"})
 	}
-	catalogs, err := loadPackageScenes()
+	catalogScenes, err := loadPackageSceneCatalog(entry.Catalog)
 	if err != nil {
 		return err
 	}
 	found := map[StorySensorKey]bool{}
-	for _, scene := range catalogs[entry.Catalog] {
+	for _, scene := range catalogScenes {
 		var selected []OfflineMissionBinding
 		for _, sensor := range scene.Sensors {
 			key, err := sensor.sensorKey()

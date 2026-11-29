@@ -27,12 +27,12 @@ func legacyEarthCheckpointAdapter(kind string) *missionAdapter {
 			if !admitted {
 				return nil
 			}
-			catalogs, err := loadPackageScenes()
+			catalogScenes, err := loadPackageSceneCatalog(kind)
 			if err != nil {
 				return err
 			}
 			scenes := make(map[int32]resolvedStrikeScene)
-			for _, source := range catalogs[kind] {
+			for _, source := range catalogScenes {
 				index := source.MapBubble*8 + source.StateIndex
 				id := fmt.Sprintf("route-%d-%d", source.MapBubble, source.StateIndex)
 				switch {

@@ -68,11 +68,11 @@ func blightedChaliceLifetime(phase int32) ActivityLifetimeState {
 }
 
 var blightedChaliceGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("blighted-chalice")
 	if err != nil {
 		return nil, err
 	}
-	return globalSensorDefinitions(catalogs["blighted-chalice"])
+	return globalSensorDefinitions(scenes)
 })
 
 func blightedChaliceSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {

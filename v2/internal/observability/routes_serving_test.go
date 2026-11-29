@@ -68,3 +68,11 @@ func TestGameMetricRouteFollowsEscapedServingPathAndFallback(t *testing.T) {
 		}
 	}
 }
+
+func TestSandboxQuestVendorActionsRouteLabel(t *testing.T) {
+	r := httptest.NewRequest("GET", "/Sandbox/quests/vendor_actions?character_id=titan&vendor=9", nil)
+	surface, route := observability.GameRoute(r)
+	if surface != "sandbox" || route != "/quests/vendor_actions" {
+		t.Fatalf("got (%q, %q), want (\"sandbox\", \"/quests/vendor_actions\")", surface, route)
+	}
+}

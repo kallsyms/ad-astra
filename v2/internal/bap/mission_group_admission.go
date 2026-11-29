@@ -24,10 +24,13 @@ func (a *activityInstance) playerLimit() int {
 // host reservation alone never earns participation or access to private rows.
 func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Session, core *selectedAccountCore, grant []byte) ([]byte, error) {
 	a := main.missionInstance()
-	if a == nil || a.group == nil || core.Story == nil {
+	if a == nil || core.Story == nil {
 		return grant, nil
 	}
-	g := a.group
+	g := a.missionGroup()
+	if g == nil {
+		return grant, nil
+	}
 	main.mu.Lock()
 	lease := main.activityServiceLeases[s.id]
 	main.mu.Unlock()
@@ -40,7 +43,7 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 	s.mu.Unlock()
 	g.mu.Lock()
 	slot, reserved := g.slots[a]
-	if !reserved || a.retired {
+	if !reserved || a.isRetired() {
 		g.mu.Unlock()
 		return nil, fmt.Errorf("mission admission has no live participant reservation")
 	}
@@ -52,7 +55,8 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		}
 	}
 	primaryRoom := g.rooms["primary"]
-	if a != g.host {
+	isHost := a == g.host
+	if !isHost {
 		if primaryRoom == nil || len(primaryRoom.state.Slots[slot].Identity) != 40 ||
 			!bytes.Equal(primaryRoom.state.Slots[slot].Identity[:32], core.Join.Identity.Marshal()[:32]) {
 			g.mu.Unlock()
@@ -60,12 +64,12 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		}
 	}
 	g.mu.Unlock()
-	if core.Role == SelectedAccountPrimaryStream && a != g.host {
+	if core.Role == SelectedAccountPrimaryStream && !isHost {
 		ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
 		if !ownerKnown || s.server == nil || s.server.Store == nil {
 			return nil, fmt.Errorf("mission admission investment owner unavailable")
 		}
-		if err := s.server.Store.AdmitGameParticipant(ctx, a.id, ownerAccount, ownerCharacter); err != nil {
+		if err := s.server.Store.AdmitGameParticipant(ctx, a.instanceID(), ownerAccount, ownerCharacter); err != nil {
 			return nil, err
 		}
 	}
@@ -172,7 +176,7 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 	if core.Role == SelectedAccountPrimaryStream {
 		if !g.admitted[a] {
 			for participant, admitted := range g.admitted {
-				if admitted && !participant.retired && participant.owner != a.owner {
+				if admitted && !participant.isRetired() && participant.owner != a.owner {
 					g.publicEventJoinEpoch++
 					break
 				}
@@ -213,11 +217,14 @@ func (s *Session) missionGroupRoom() (*missionGroup, *missionReplicationRoom) {
 		return nil, nil
 	}
 	a := main.missionInstance()
-	if a == nil || a.group == nil {
+	if a == nil {
+		return nil, nil
+	}
+	g := a.missionGroup()
+	if g == nil {
 		return nil, nil
 	}
 	key := s.missionRoomKey()
-	g := a.group
 	g.mu.Lock()
 	room := g.rooms[key]
 	g.mu.Unlock()

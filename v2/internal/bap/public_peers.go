@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"log/slog"
 )
 
 // Identity belongs to the authenticated or explicitly bound account, never to
@@ -24,7 +25,7 @@ func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext
 			peer.mu.Lock()
 			match := peer.localOnlineName == name
 			peer.mu.Unlock()
-			if !match {
+			if !match || peer.server == nil || peer.server.Store == nil {
 				continue
 			}
 			account, err := peer.server.Store.CurrentAccount(ctx)
@@ -134,7 +135,7 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		// then C0c resubscribes them. A status-only reply leaves its card at 0/0.
 		// Serve only this authenticated session's own account, and key the cache
 		// by account as well as page type so another peer cannot evict its data.
-		if peer.server.Store == nil {
+		if peer.server == nil || peer.server.Store == nil {
 			continue
 		}
 		account, character, err := peer.accountProjectionState(ctx)
@@ -143,7 +144,8 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		}
 		peerKey, err := parseHexUint64(account.ParentKeyHex)
 		if err != nil {
-			return true, err
+			slog.Warn("skipping peer with invalid parent key", "peer_session_id", peer.id, "err", err)
+			continue
 		}
 		if peerKey != key {
 			continue

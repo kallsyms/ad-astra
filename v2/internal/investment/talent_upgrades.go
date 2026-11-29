@@ -38,10 +38,11 @@ const NoRequiredTalentNodeSet uint32 = 0x811c9dc5
 //go:embed talent_node_upgrades.json
 var talentNodeUpgradeJSON []byte
 
-var talentNodeUpgradePolicies = func() []TalentNodeUpgradePolicy {
+var talentNodeUpgradePolicies, talentNodeSwitchPolicies = func() (map[[2]uint32]TalentNodeUpgradePolicy, map[[2]uint32]TalentNodeSwitchPolicy) {
 	var catalog struct {
-		Version  int                       `json:"version"`
-		Policies []TalentNodeUpgradePolicy `json:"policies"`
+		Version        int                       `json:"version"`
+		Policies       []TalentNodeUpgradePolicy `json:"policies"`
+		SwitchPolicies []TalentNodeSwitchPolicy  `json:"switchPolicies"`
 	}
 	if err := json.Unmarshal(talentNodeUpgradeJSON, &catalog); err != nil {
 		panic(err)
@@ -49,16 +50,15 @@ var talentNodeUpgradePolicies = func() []TalentNodeUpgradePolicy {
 	if catalog.Version != 1 {
 		panic("unsupported native talent upgrade policy version")
 	}
-	seen := make(map[[2]uint32]bool)
+	upgrades := make(map[[2]uint32]TalentNodeUpgradePolicy, len(catalog.Policies))
 	for _, policy := range catalog.Policies {
 		grid, known := TalentGridByHash(policy.GridHash)
 		key := [2]uint32{policy.GridHash, uint32(policy.NodeIndex)}
 		if !known || policy.NodeIndex < 0 || policy.NodeIndex >= len(grid.Nodes) || policy.NodeIndex >= 36 ||
 			policy.NativeStep != 0 || policy.XPIndex < 0 || policy.XPIndex >= 3 || policy.MinimumXP < 0 ||
-			policy.DefinitionVersion == "" || len(policy.Sources) == 0 || seen[key] {
+			policy.DefinitionVersion == "" || len(policy.Sources) == 0 || upgrades[key].DefinitionVersion != "" {
 			panic("invalid native talent upgrade policy")
 		}
-		seen[key] = true
 		node := grid.Nodes[policy.NodeIndex]
 		if node.StepCount != 1 || len(node.Steps) != 1 || node.Steps[0].Step != policy.NativeStep ||
 			node.Steps[0].Property != 0 || node.Steps[0].PropertyCount != 1 {
@@ -76,40 +76,15 @@ var talentNodeUpgradePolicies = func() []TalentNodeUpgradePolicy {
 				members[index] = true
 			}
 		}
+		upgrades[key] = policy
 	}
-	return catalog.Policies
-}()
-
-func TalentNodeUpgradePolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNodeUpgradePolicy, bool) {
-	for _, policy := range talentNodeUpgradePolicies {
-		if policy.GridHash == gridHash && policy.NodeIndex == nodeIndex {
-			policy.RequiredNodes = append([]int(nil), policy.RequiredNodes...)
-			policy.RequiredAnyNodes = append([]int(nil), policy.RequiredAnyNodes...)
-			policy.Sources = append([]string(nil), policy.Sources...)
-			return policy, true
-		}
-	}
-	return TalentNodeUpgradePolicy{}, false
-}
-
-var talentNodeSwitchPolicies = func() map[[2]uint32]TalentNodeSwitchPolicy {
-	var catalog struct {
-		Version  int                      `json:"version"`
-		Policies []TalentNodeSwitchPolicy `json:"switchPolicies"`
-	}
-	if err := json.Unmarshal(talentNodeUpgradeJSON, &catalog); err != nil {
-		panic(err)
-	}
-	if catalog.Version != 1 {
-		panic("unsupported native talent switch policy version")
-	}
-	out := make(map[[2]uint32]TalentNodeSwitchPolicy)
-	for _, policy := range catalog.Policies {
+	switches := make(map[[2]uint32]TalentNodeSwitchPolicy, len(catalog.SwitchPolicies))
+	for _, policy := range catalog.SwitchPolicies {
 		grid, known := TalentGridByHash(policy.GridHash)
 		key := [2]uint32{policy.GridHash, uint32(policy.NodeIndex)}
 		if !known || policy.NodeIndex < 0 || policy.NodeIndex >= len(grid.Nodes) || policy.NodeIndex >= 36 ||
 			policy.NativeStep != 0 || policy.XPIndex < 0 || policy.XPIndex >= 3 || policy.MinimumXP < 0 ||
-			policy.DefinitionVersion == "" || len(policy.Sources) == 0 || out[key].DefinitionVersion != "" ||
+			policy.DefinitionVersion == "" || len(policy.Sources) == 0 || switches[key].DefinitionVersion != "" ||
 			policy.NodeSetHash == 0 || policy.NodeSetHash == NoRequiredTalentNodeSet || len(policy.SameSetNodes) < 2 {
 			panic("invalid native talent switch policy")
 		}
@@ -135,16 +110,36 @@ var talentNodeSwitchPolicies = func() map[[2]uint32]TalentNodeSwitchPolicy {
 		if !member {
 			panic("native talent switch set omits its own node")
 		}
-		out[key] = policy
+		switches[key] = policy
 	}
-	return out
+	return upgrades, switches
 }()
 
+func TalentNodeUpgradePolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNodeUpgradePolicy, bool) {
+	if nodeIndex < 0 {
+		return TalentNodeUpgradePolicy{}, false
+	}
+	policy, known := talentNodeUpgradePolicies[[2]uint32{gridHash, uint32(nodeIndex)}]
+	if !known {
+		return TalentNodeUpgradePolicy{}, false
+	}
+	policy.RequiredNodes = append([]int(nil), policy.RequiredNodes...)
+	policy.RequiredAnyNodes = append([]int(nil), policy.RequiredAnyNodes...)
+	policy.Sources = append([]string(nil), policy.Sources...)
+	return policy, true
+}
+
 func TalentNodeSwitchPolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNodeSwitchPolicy, bool) {
+	if nodeIndex < 0 {
+		return TalentNodeSwitchPolicy{}, false
+	}
 	policy, known := talentNodeSwitchPolicies[[2]uint32{gridHash, uint32(nodeIndex)}]
+	if !known {
+		return TalentNodeSwitchPolicy{}, false
+	}
 	policy.RequiredNodes = append([]int(nil), policy.RequiredNodes...)
 	policy.RequiredAnyNodes = append([]int(nil), policy.RequiredAnyNodes...)
 	policy.Sources = append([]string(nil), policy.Sources...)
 	policy.SameSetNodes = append([]int(nil), policy.SameSetNodes...)
-	return policy, known
+	return policy, true
 }

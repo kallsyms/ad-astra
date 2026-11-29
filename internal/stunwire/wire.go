@@ -148,6 +148,9 @@ func HmacMurmur3x64(key, input []byte, blockOrder binary.ByteOrder, tailOrder bi
 // plaintext length, and ciphertext; only the eight-byte MAC field is omitted.
 // Callers must validate the packet framing before calling it.
 func BDDTLSAuthenticationInput(packet []byte) []byte {
+	if len(packet) < 16 {
+		return nil
+	}
 	withoutHMAC := make([]byte, 0, len(packet)-8)
 	withoutHMAC = append(withoutHMAC, packet[:8]...)
 	withoutHMAC = append(withoutHMAC, packet[16:]...)

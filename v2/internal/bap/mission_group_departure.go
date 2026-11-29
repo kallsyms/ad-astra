@@ -25,6 +25,12 @@ func (s *Session) retireMissionGroupStreamLocked(core *selectedAccountCore) bool
 	delete(room.streams, s)
 	delete(room.cores, s)
 	delete(room.epochReady, s)
+	if owned, ok := room.entityOwners[s]; ok {
+		for i, b := range owned {
+			room.allocated[i] &^= b
+		}
+		delete(room.entityOwners, s)
+	}
 	bit := uint32(1) << slot
 	for index, mask := range room.state.Counters {
 		if mask != nil && index != 1 {
@@ -61,20 +67,23 @@ func (s *Session) retireMissionGroupStreamLocked(core *selectedAccountCore) bool
 		}
 		view := core.MissionProjection
 		viewSlot, known := g.slots[view]
-		if known && view != nil && view.group == g && viewSlot == slot {
+		if known && view != nil && view.missionGroup() == g && viewSlot == slot {
 			room.departedPrimaries[slot] = missionPrimaryDeparture{activity: view, core: core,
 				identity: core.Join.Identity, generation: room.state.Groups}
 		}
 		if g.slots[g.host] == slot {
 			for _, view := range g.participants {
-				if g.admitted[view] && !view.retired {
+				if g.admitted[view] && !view.isRetired() {
 					g.host = view
 					break
 				}
 			}
 		}
 	}
-	if len(g.participants) > 1 {
+	if !room.primary && len(room.streams) == 0 && len(room.cores) == 0 && strings.HasPrefix(core.MissionRoomKey, "world/") {
+		delete(g.rooms, core.MissionRoomKey)
+		delete(g.pendingMembership, room)
+	} else if len(g.participants) > 1 {
 		if g.pendingMembership == nil {
 			g.pendingMembership = make(map[*missionReplicationRoom]towerMembership)
 		}
@@ -112,18 +121,31 @@ func (s *Session) departMissionTransport() {
 	retired := s.retireMissionGroupStreamLocked(core)
 	activity := s.activity
 	s.mu.Unlock()
-	if s.role == "main" && activity != nil {
-		activity.leaveMissionGroup()
-		retired = true
+	var instanceID, ownerID string
+	if activity != nil {
+		activity.mu.Lock()
+		if s.role == "main" {
+			if s.closed.Load() {
+				activity.retireOnDisconnectLocked(s)
+			} else {
+				activity.leaveMissionGroup()
+			}
+			retired = true
+		} else {
+			activity.handleStreamDisconnectLocked(s, main)
+		}
+		instanceID = activity.instanceID()
+		ownerID = activity.owner
+		activity.mu.Unlock()
 	}
 	if retired && activity != nil && (s.role == "main" || core != nil && core.Role == SelectedAccountPrimaryStream) && s.server != nil && s.server.Store != nil {
-		owner := strings.SplitN(activity.owner, "/", 2)
+		owner := strings.SplitN(ownerID, "/", 2)
 		if len(owner) == 2 {
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			err := s.server.Store.DepartGameParticipant(ctx, activity.id, owner[0], owner[1])
+			err := s.server.Store.DepartGameParticipant(ctx, instanceID, owner[0], owner[1])
 			cancel()
 			if err != nil {
-				slog.Warn("mission participant departure persistence failed", "instance_id", activity.id, "error", err)
+				slog.Warn("mission participant departure persistence failed", "instance_id", instanceID, "error", err)
 			}
 		}
 	}

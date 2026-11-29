@@ -102,11 +102,11 @@ const dustPalaceMusicRegistry uint32 = 0xedfb1e57
 var dustPalaceMusicNames = []string{"cue_intro", "cue1", "cue2", "mss01_cue1_trigger._dialog_sequence", "seq_music_ascent"}
 
 var dustPalaceMusicGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("dust-palace")
 	if err != nil {
 		return nil, err
 	}
-	return globalSensorDefinitions(catalogs["dust-palace"])
+	return globalSensorDefinitions(scenes)
 })
 
 func dustPalaceMusicSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {

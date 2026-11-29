@@ -209,7 +209,7 @@ func vendorQuestEligibilityTx(ctx context.Context, tx *transaction, account, cid
 				return "", false, "", err
 			}
 		} else {
-			if err := tx.QueryRowContext(ctx, `SELECT COALESCE(SUM(stack_count),0) FROM items WHERE owner_account_id=? AND character_id=? AND public_hash=? AND container IN ('inventory','backpack')`, account, cid, hash).Scan(&owned); err != nil {
+			if err := tx.QueryRowContext(ctx, `SELECT COALESCE(SUM(stack_count),0) FROM items WHERE owner_account_id=? AND character_id=? AND public_hash=? AND container IN ('inventory','backpack') AND locked=0 AND stack_count>0 AND runtime_key_hex NOT IN (SELECT runtime_key_hex FROM activity_pending_rewards)`, account, cid, hash).Scan(&owned); err != nil {
 				return "", false, "", err
 			}
 		}
@@ -503,81 +503,83 @@ func (s *Store) ListQuestVendorActions(ctx context.Context, account, cid string,
 	if s.accountID != "" && s.accountID != account {
 		return nil, fmt.Errorf("quest account ownership mismatch")
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.Rollback()
-	character, err := questCharacterTx(ctx, tx, account, cid, false)
-	if err != nil {
-		return nil, err
-	}
-	var result []QuestVendorActionEligibility
-	if vendor == 25 {
-		for _, policy := range investment.RelicTurnInPolicies() {
-			_, eligible, reason, err := relicTurnInEligibilityTx(ctx, tx, account, cid, character, policy)
-			if err != nil {
-				return nil, err
-			}
-			result = append(result, QuestVendorActionEligibility{PolicyID: fmt.Sprintf("relic-turn-in/%d", policy.RawKind), Kind: "redeem", RawKind: policy.RawKind,
-				Vendor: vendor, Event: policy.Event, Action: 0, Sale: policy.Sale, Eligible: eligible, Reason: reason})
-		}
-	}
-
-	for _, transition := range investment.QuestStepTransitions() {
-		if transition.Trigger != investment.QuestTransitionVendor {
-			continue
-		}
-		for _, binding := range transition.VendorBindings {
-			if binding.VendorIndex != vendor {
-				continue
-			}
-			_, ok, reason, err := vendorQuestEligibilityTx(ctx, tx, account, cid, character, transition, binding)
-			if err != nil {
-				return nil, err
-			}
-			kind := "advance"
-			if transition.Reward != nil {
-				kind = "redeem"
-			}
-			result = append(result, QuestVendorActionEligibility{PolicyID: transition.DefinitionVersion, Kind: kind, QuestHash: transition.QuestHash, StepHash: transition.StepHash, RawKind: transition.RawKind, Vendor: vendor, Event: binding.EventIndex, Action: binding.ActionIndex, Sale: binding.SaleIndex, Eligible: ok, Reason: reason})
-		}
-	}
-	for _, policy := range investment.QuestAcquisitions() {
-		for _, binding := range policy.VendorBindings {
-			if binding.VendorIndex != vendor {
-				continue
-			}
-			// This read describes a potential new request; it never replays a receipt.
-			ok, reason, err := questAcquisitionEligibilityTx(ctx, tx, account, cid, character, policy, "")
-			if err != nil {
-				return nil, err
-			}
-			if ok && binding.Eligibility != nil {
-				predicate, err := questEligibilityTx(ctx, tx, account, cid, character, *binding.Eligibility, 0)
-				if err != nil {
-					return nil, err
-				}
-				ok = predicate.known && predicate.matches
-				if !ok {
-					reason = "native acquisition action prerequisites not met"
-				}
-			}
-			step, _, _ := investment.QuestChainStepByKind(policy.StartKind)
-			result = append(result, QuestVendorActionEligibility{PolicyID: policy.ID, Kind: "acquire", QuestHash: policy.QuestHash, StepHash: step.PublicHash, RawKind: policy.StartKind, Vendor: vendor, Event: binding.EventIndex, Action: binding.ActionIndex, Sale: binding.SaleIndex, Eligible: ok, Reason: reason})
-		}
-	}
-	for _, policy := range investment.QuestVendorPurchasePolicies() {
-		if policy.VendorIndex != vendor {
-			continue
-		}
-		eligible, reason, err := questPurchaseEligibilityTx(ctx, tx, account, cid, character, policy)
+	return retryValue(ctx, func(ctx context.Context) ([]QuestVendorActionEligibility, error) {
+		tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 		if err != nil {
 			return nil, err
 		}
-		result = append(result, QuestVendorActionEligibility{PolicyID: policy.ID, Kind: "purchase", RawKind: policy.Item.RawKind, Vendor: vendor, Event: -1, Action: -1, Sale: policy.SaleIndex, Eligible: eligible, Reason: reason})
-	}
-	return result, nil
+		defer tx.Rollback()
+		character, err := questCharacterTx(ctx, tx, account, cid, false)
+		if err != nil {
+			return nil, err
+		}
+		var result []QuestVendorActionEligibility
+		if vendor == 25 {
+			for _, policy := range investment.RelicTurnInPolicies() {
+				_, eligible, reason, err := relicTurnInEligibilityTx(ctx, tx, account, cid, character, policy)
+				if err != nil {
+					return nil, err
+				}
+				result = append(result, QuestVendorActionEligibility{PolicyID: fmt.Sprintf("relic-turn-in/%d", policy.RawKind), Kind: "redeem", RawKind: policy.RawKind,
+					Vendor: vendor, Event: policy.Event, Action: 0, Sale: policy.Sale, Eligible: eligible, Reason: reason})
+			}
+		}
+
+		for _, transition := range investment.QuestStepTransitions() {
+			if transition.Trigger != investment.QuestTransitionVendor {
+				continue
+			}
+			for _, binding := range transition.VendorBindings {
+				if binding.VendorIndex != vendor {
+					continue
+				}
+				_, ok, reason, err := vendorQuestEligibilityTx(ctx, tx, account, cid, character, transition, binding)
+				if err != nil {
+					return nil, err
+				}
+				kind := "advance"
+				if transition.Reward != nil {
+					kind = "redeem"
+				}
+				result = append(result, QuestVendorActionEligibility{PolicyID: transition.DefinitionVersion, Kind: kind, QuestHash: transition.QuestHash, StepHash: transition.StepHash, RawKind: transition.RawKind, Vendor: vendor, Event: binding.EventIndex, Action: binding.ActionIndex, Sale: binding.SaleIndex, Eligible: ok, Reason: reason})
+			}
+		}
+		for _, policy := range investment.QuestAcquisitions() {
+			for _, binding := range policy.VendorBindings {
+				if binding.VendorIndex != vendor {
+					continue
+				}
+				// This read describes a potential new request; it never replays a receipt.
+				ok, reason, err := questAcquisitionEligibilityTx(ctx, tx, account, cid, character, policy, "")
+				if err != nil {
+					return nil, err
+				}
+				if ok && binding.Eligibility != nil {
+					predicate, err := questEligibilityTx(ctx, tx, account, cid, character, *binding.Eligibility, 0)
+					if err != nil {
+						return nil, err
+					}
+					ok = predicate.known && predicate.matches
+					if !ok {
+						reason = "native acquisition action prerequisites not met"
+					}
+				}
+				step, _, _ := investment.QuestChainStepByKind(policy.StartKind)
+				result = append(result, QuestVendorActionEligibility{PolicyID: policy.ID, Kind: "acquire", QuestHash: policy.QuestHash, StepHash: step.PublicHash, RawKind: policy.StartKind, Vendor: vendor, Event: binding.EventIndex, Action: binding.ActionIndex, Sale: binding.SaleIndex, Eligible: ok, Reason: reason})
+			}
+		}
+		for _, policy := range investment.QuestVendorPurchasePolicies() {
+			if policy.VendorIndex != vendor {
+				continue
+			}
+			eligible, reason, err := questPurchaseEligibilityTx(ctx, tx, account, cid, character, policy)
+			if err != nil {
+				return nil, err
+			}
+			result = append(result, QuestVendorActionEligibility{PolicyID: policy.ID, Kind: "purchase", RawKind: policy.Item.RawKind, Vendor: vendor, Event: -1, Action: -1, Sale: policy.SaleIndex, Eligible: eligible, Reason: reason})
+		}
+		return result, nil
+	})
 }
 
 func mergeQuestChanges(result *QuestVendorActionResult, current QuestVendorActionResult) {

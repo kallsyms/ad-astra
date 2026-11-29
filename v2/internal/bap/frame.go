@@ -1,15 +1,17 @@
 package bap
 
 import (
+	"bytes"
 	"encoding/binary"
 	"fmt"
 	"io"
 )
 
 const (
-	frameHeaderLen   = 6
-	plaintextHeadLen = 6
-	defaultMaxBody   = 8 << 20
+	frameHeaderLen       = 6
+	plaintextHeadLen     = 6
+	defaultMaxBody       = 8 << 20
+	maxInitialFrameAlloc = 64 << 10
 )
 
 type Frame struct {
@@ -28,20 +30,35 @@ func ReadFrame(r io.Reader, maxBody int) (Frame, error) {
 	if header[0] != 0x01 {
 		return Frame{}, fmt.Errorf("bap frame marker = 0x%02x, want 0x01", header[0])
 	}
-	bodyLen := int(binary.BigEndian.Uint32(header[2:6]))
-	if bodyLen < 0 || bodyLen > maxBody {
-		return Frame{}, fmt.Errorf("bap frame body length %d exceeds limit %d", bodyLen, maxBody)
+	rawLen := binary.BigEndian.Uint32(header[2:6])
+	if uint64(rawLen) > uint64(maxBody) {
+		return Frame{}, fmt.Errorf("bap frame body length %d exceeds limit %d", rawLen, maxBody)
 	}
-	body := make([]byte, bodyLen)
-	if _, err := io.ReadFull(r, body); err != nil {
-		// The header has already begun this frame. EOF before its first body
-		// byte is truncation, not an orderly close between complete frames.
-		if err == io.EOF {
-			err = io.ErrUnexpectedEOF
+	bodyLen := int(rawLen)
+	if bodyLen <= maxInitialFrameAlloc {
+		body := make([]byte, bodyLen)
+		if _, err := io.ReadFull(r, body); err != nil {
+			// The header has already begun this frame. EOF before its first body
+			// byte is truncation, not an orderly close between complete frames.
+			if err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
+			return Frame{}, err
 		}
+		return Frame{Kind: header[1], Body: body}, nil
+	}
+	// Read large frames incrementally in bounded chunks so a 6-byte header
+	// claiming an 8 MiB body cannot pin 8 MiB of RAM before data arrives.
+	var buf bytes.Buffer
+	buf.Grow(maxInitialFrameAlloc)
+	n, err := io.Copy(&buf, io.LimitReader(r, int64(bodyLen)))
+	if err != nil {
 		return Frame{}, err
 	}
-	return Frame{Kind: header[1], Body: body}, nil
+	if n < int64(bodyLen) {
+		return Frame{}, io.ErrUnexpectedEOF
+	}
+	return Frame{Kind: header[1], Body: buf.Bytes()}, nil
 }
 
 func BuildFrame(kind byte, body []byte) []byte {

@@ -60,7 +60,12 @@ func (s *Server) removeBounty(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	item, err := s.Store.ItemByRuntimeKey(r.Context(), request.RuntimeKeyHex)
+	runtimeKeyHex, err := normalizeRuntimeKeyHex(request.RuntimeKeyHex)
+	if err != nil || runtimeKeyHex == "" {
+		s.writeError(w, http.StatusBadRequest, fmt.Errorf("owned bounty on the requested character required"))
+		return
+	}
+	item, err := s.Store.ItemByRuntimeKey(r.Context(), runtimeKeyHex)
 	if err != nil || item.CharacterID != character.ID || item.OwnerAccountID != character.AccountID || item.Bucket != "bounty" {
 		s.writeError(w, http.StatusBadRequest, fmt.Errorf("owned bounty on the requested character required"))
 		return

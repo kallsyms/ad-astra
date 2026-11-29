@@ -34,7 +34,7 @@ func (s *Server) issueStatelessBDDTLSChallenge(remote *net.UDPAddr, init stunwir
 	ack := stunwire.InitAck{ReplyTag: init.InitTag, PeerTag: init.InitTag,
 		SecurityID: init.SecurityID, TimestampSeconds: uint32(now.Unix()), ObservedPort: uint16(remote.Port)}
 	copy(ack.ObservedIP[:], remote.IP.To4())
-	for ack.LocalTag == ([2]byte{}) {
+	for ack.LocalTag == ([2]byte{}) || ack.LocalTag == ack.PeerTag {
 		if _, err := rand.Read(ack.LocalTag[:]); err != nil {
 			return nil, false
 		}
@@ -55,6 +55,7 @@ func (s *Server) validateStatelessBDDTLSChallengeLocked(remote *net.UDPAddr, fie
 	age := now.Sub(time.Unix(int64(ack.TimestampSeconds), 0))
 	if remote == nil || len(key) != 16 || s.cookieSecret == ([32]byte{}) ||
 		age < 0 || age >= bddtlsCookieLifetime || fields.HeaderSequence != 0 ||
+		ack.LocalTag == ([2]byte{}) || ack.LocalTag == ack.PeerTag ||
 		fields.ReplyTag != ack.InitTag || fields.SecurityID != ack.SecurityID ||
 		!bytes.Equal(remote.IP.To4(), ack.ObservedIP[:]) || remote.Port != int(ack.ObservedPort) {
 		return false

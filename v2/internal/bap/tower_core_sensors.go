@@ -6,12 +6,12 @@ import "fmt"
 // holds or is loading. Package membership, not a decodable family alone,
 // establishes authority over a sensor identity.
 func towerObservationDefinitions(indices map[int32]bool) (map[StorySensorKey]SensorInitialDefinition, error) {
-	scenes, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("tower")
 	if err != nil {
 		return nil, err
 	}
 	definitions := map[StorySensorKey]SensorInitialDefinition{}
-	for _, scene := range scenes["tower"] {
+	for _, scene := range scenes {
 		local := indices[scene.MapBubble<<3|scene.StateIndex]
 		for _, def := range scene.Sensors {
 			if !def.Global && !local {

@@ -245,27 +245,29 @@ func (s *Store) ListQuestLootState(ctx context.Context, account, cid, instance, 
 	if s.accountID != "" && s.accountID != account || instance == "" || strings.TrimSpace(lifetime) == "" || len(lifetime) > 200 {
 		return QuestLootState{}, fmt.Errorf("owned native loot lifetime required")
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return QuestLootState{}, err
-	}
-	defer tx.Rollback()
-	if _, err := questCharacterTx(ctx, tx, account, cid, false); err != nil {
-		return QuestLootState{}, err
-	}
-	var raw string
-	if err := tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, instance).Scan(&raw); err != nil {
-		return QuestLootState{}, err
-	}
-	var snapshot game.Snapshot
-	if json.Unmarshal([]byte(raw), &snapshot) != nil || snapshot.ID != instance {
-		return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
-	}
-	participant, err := gameParticipantTx(ctx, tx, instance, snapshot.Owner, account, cid, true)
-	if err != nil || !participant {
-		return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
-	}
-	return questLootStateTx(ctx, tx, cid, instance, lifetime)
+	return retryValue(ctx, func(ctx context.Context) (QuestLootState, error) {
+		tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+		if err != nil {
+			return QuestLootState{}, err
+		}
+		defer tx.Rollback()
+		if _, err := questCharacterTx(ctx, tx, account, cid, false); err != nil {
+			return QuestLootState{}, err
+		}
+		var raw string
+		if err := tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, instance).Scan(&raw); err != nil {
+			return QuestLootState{}, err
+		}
+		var snapshot game.Snapshot
+		if json.Unmarshal([]byte(raw), &snapshot) != nil || snapshot.ID != instance {
+			return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
+		}
+		participant, err := gameParticipantTx(ctx, tx, instance, snapshot.Owner, account, cid, true)
+		if err != nil || !participant {
+			return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
+		}
+		return questLootStateTx(ctx, tx, cid, instance, lifetime)
+	})
 }
 
 func (s *Store) creditQuestLootBindingTx(ctx context.Context, tx *transaction, request QuestLootPickupRequest, binding questLootBinding, result *QuestVendorActionResult) error {

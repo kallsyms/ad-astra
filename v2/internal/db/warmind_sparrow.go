@@ -2,8 +2,6 @@ package db
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,12 +27,7 @@ func (s *Store) grantWarmindSparrowAttempt(ctx context.Context, instanceID, acco
 		return false, err
 	}
 	defer tx.Rollback()
-	result, err := tx.ExecContext(ctx, `UPDATE characters SET updated_at=updated_at WHERE id=? AND account_id=?`, characterID, accountID)
-	if err != nil {
-		return false, err
-	}
-	n, err := result.RowsAffected()
-	if err != nil || n != 1 {
+	if _, err := lockQuestCharacterTx(ctx, tx, accountID, characterID); err != nil {
 		return false, fmt.Errorf("sparrow character ownership mismatch")
 	}
 	var encoded string
@@ -93,14 +86,17 @@ func (s *Store) grantWarmindSparrowAttempt(ctx context.Context, instanceID, acco
 	}
 	receipt := ActivityAward{InstanceID: instanceID, EventID: "sparrow-link", AccountID: accountID, CharacterID: characterID, CompletedHistory: history}
 	if owned == 0 {
-		hash := sha256.Sum256([]byte(accountID + "/" + characterID + "/warmind-sparrow"))
-		key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
+		allocated, err := nextItemRuntimeKeyTx(ctx, tx)
+		if err != nil {
+			return false, err
+		}
+		key := fmt.Sprintf("%016x", allocated)
 		item := GrantItemInput{OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: key, PublicHash: int64(def.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: bucket, Container: "backpack", StackCount: 1}
 		if equipped == 0 {
 			item.Container = "equipped"
 		}
 		now := time.Now().UTC().Format(time.RFC3339Nano)
-		if err = grantItemTx(ctx, tx, item, now); err != nil {
+		if err = grantItemWithReferencePolicyTx(ctx, tx, item, now, false, grantDeliveryImmediate); err != nil {
 			return false, err
 		}
 		if equipped == 0 {

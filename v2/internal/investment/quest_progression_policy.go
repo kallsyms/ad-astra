@@ -369,57 +369,109 @@ func cloneQuestCombatBindings(bindings []QuestCombatBinding) []QuestCombatBindin
 	return out
 }
 
-// QuestStageByKind is the installed ordered stage for a newly owned step.
-// It does not initialize an absent imported native scalar baseline.
-func QuestStageByKind(kind uint16) (QuestNativeValue, bool) {
-	for _, stage := range questProgressionPolicies.Stages {
-		if stage.RawKind == kind {
-			return stage.NativeValue, true
-		}
-	}
-	return QuestNativeValue{}, false
+type questTransitionLookup struct {
+	all         []QuestStepTransition
+	byKind      map[uint16]int
+	byQuestHash map[uint32][]int
 }
 
-func QuestStepTransitionByKind(kind uint16) (QuestStepTransition, bool) {
+var questTransitionIndex = func() questTransitionLookup {
+	byKind := make(map[uint16]QuestStepTransition, len(questProgressionPolicies.Transitions)+len(rewardPolicies.Steps))
 	for _, policy := range questProgressionPolicies.Transitions {
-		if policy.RawKind == kind {
-			return cloneQuestStepTransition(policy), true
-		}
+		byKind[policy.RawKind] = policy
 	}
 	// Preserve the previously supported reward policies while the finite source
 	// inventory is expanded. This does not infer automatic progression for an
 	// otherwise unclassified quest step.
-	reward, ok := QuestRewardByKind(kind)
+	for _, reward := range rewardPolicies.Steps {
+		if _, exists := byKind[reward.RawKind]; exists {
+			continue
+		}
+		step, parent, ok := QuestChainStepByKind(reward.RawKind)
+		if !ok {
+			continue
+		}
+		trigger := QuestTransitionAutomatic
+		if reward.VendorTurnIn {
+			trigger = QuestTransitionVendor
+		}
+		rewardCopy := cloneQuestRewardPolicy(reward)
+		byKind[reward.RawKind] = QuestStepTransition{
+			RawKind:           reward.RawKind,
+			StepHash:          step.PublicHash,
+			QuestHash:         parent,
+			SuccessorHash:     step.SuccessorHash,
+			Trigger:           trigger,
+			DefinitionVersion: "reward-policies-v1",
+			VendorBindings:    cloneQuestVendorBindings(reward.VendorBindings),
+			Reward:            &rewardCopy,
+			Sources:           append([]string(nil), reward.Sources...),
+		}
+	}
+	all := make([]QuestStepTransition, 0, len(byKind))
+	for _, policy := range byKind {
+		all = append(all, policy)
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].RawKind < all[j].RawKind })
+	indexByKind := make(map[uint16]int, len(all))
+	byQuestHash := make(map[uint32][]int)
+	for i, policy := range all {
+		indexByKind[policy.RawKind] = i
+		byQuestHash[policy.QuestHash] = append(byQuestHash[policy.QuestHash], i)
+	}
+	return questTransitionLookup{all: all, byKind: indexByKind, byQuestHash: byQuestHash}
+}()
+
+var questStagesByKind = func() map[uint16]QuestNativeValue {
+	out := make(map[uint16]QuestNativeValue, len(questProgressionPolicies.Stages))
+	for _, stage := range questProgressionPolicies.Stages {
+		if _, exists := out[stage.RawKind]; !exists {
+			out[stage.RawKind] = stage.NativeValue
+		}
+	}
+	return out
+}()
+
+var questAcquisitionsByID = func() map[string]int {
+	out := make(map[string]int, len(questProgressionPolicies.Acquisitions))
+	for i, policy := range questProgressionPolicies.Acquisitions {
+		out[policy.ID] = i
+	}
+	return out
+}()
+
+// QuestStageByKind is the installed ordered stage for a newly owned step.
+// It does not initialize an absent imported native scalar baseline.
+func QuestStageByKind(kind uint16) (QuestNativeValue, bool) {
+	stage, ok := questStagesByKind[kind]
+	return stage, ok
+}
+
+func QuestStepTransitionByKind(kind uint16) (QuestStepTransition, bool) {
+	idx, ok := questTransitionIndex.byKind[kind]
 	if !ok {
 		return QuestStepTransition{}, false
 	}
-	step, parent, ok := QuestChainStepByKind(kind)
-	if !ok {
-		return QuestStepTransition{}, false
-	}
-	trigger := QuestTransitionAutomatic
-	if reward.VendorTurnIn {
-		trigger = QuestTransitionVendor
-	}
-	return QuestStepTransition{RawKind: kind, StepHash: step.PublicHash, QuestHash: parent, SuccessorHash: step.SuccessorHash,
-		Trigger: trigger, DefinitionVersion: "reward-policies-v1", VendorBindings: cloneQuestVendorBindings(reward.VendorBindings), Reward: &reward, Sources: append([]string(nil), reward.Sources...)}, true
+	return cloneQuestStepTransition(questTransitionIndex.all[idx]), true
 }
 
 func QuestStepTransitions() []QuestStepTransition {
-	kinds := make(map[uint16]bool)
-	for _, policy := range questProgressionPolicies.Transitions {
-		kinds[policy.RawKind] = true
+	out := make([]QuestStepTransition, len(questTransitionIndex.all))
+	for i, policy := range questTransitionIndex.all {
+		out[i] = cloneQuestStepTransition(policy)
 	}
-	for _, policy := range rewardPolicies.Steps {
-		kinds[policy.RawKind] = true
+	return out
+}
+
+func QuestStepTransitionsByQuestHash(questHash uint32) []QuestStepTransition {
+	indices := questTransitionIndex.byQuestHash[questHash]
+	if len(indices) == 0 {
+		return nil
 	}
-	out := make([]QuestStepTransition, 0, len(kinds))
-	for kind := range kinds {
-		if policy, ok := QuestStepTransitionByKind(kind); ok {
-			out = append(out, policy)
-		}
+	out := make([]QuestStepTransition, len(indices))
+	for i, idx := range indices {
+		out[i] = cloneQuestStepTransition(questTransitionIndex.all[idx])
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].RawKind < out[j].RawKind })
 	return out
 }
 
@@ -432,12 +484,11 @@ func QuestAcquisitions() []QuestAcquisitionPolicy {
 }
 
 func QuestAcquisitionByID(id string) (QuestAcquisitionPolicy, bool) {
-	for _, policy := range questProgressionPolicies.Acquisitions {
-		if policy.ID == id {
-			return cloneQuestAcquisitionPolicy(policy), true
-		}
+	idx, ok := questAcquisitionsByID[id]
+	if !ok {
+		return QuestAcquisitionPolicy{}, false
 	}
-	return QuestAcquisitionPolicy{}, false
+	return cloneQuestAcquisitionPolicy(questProgressionPolicies.Acquisitions[idx]), true
 }
 
 func QuestAcquisitionsByVendorEvent(vendor, event, action, sale int) []QuestAcquisitionPolicy {

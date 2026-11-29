@@ -537,8 +537,14 @@ func TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase(t *testing.T) {
 				t.Fatal("source control did not rebase above the actual connection high water", written[0].Revision)
 			}
 			if fail {
-				if !errors.Is(err, io.ErrClosedPipe) || receipt.membershipWireRevision.Load() != 0 || receipt.written.Load() || sourceCore.MembershipWireRevision != 50 || sourceCore.Membership.Slots[0].Authority.Current.Ordinal != 56 || room.state.Slots[0].Authority.Current.Ordinal != 56 {
+				if !errors.Is(err, io.ErrClosedPipe) || receipt.membershipWireRevision.Load() != 0 || receipt.written.Load() || sourceCore.MembershipWireRevision != 50 || sourceCore.Membership.Slots[0].Authority.Current.Ordinal != 56 {
 					t.Fatal("partial source write committed withdrawal or its actual serial", err)
+				}
+				g.mu.Lock()
+				failedOver := room.host == guest && room.state.Slots[0].DisconnectReason != nil && *room.state.Slots[0].DisconnectReason == towerDisconnectRemoved && (room.state.Counters[0] == nil || *room.state.Counters[0]&1 == 0)
+				g.mu.Unlock()
+				if !failedOver {
+					t.Fatal("partial source write did not retire failed host and fail over room ownership")
 				}
 				return
 			}

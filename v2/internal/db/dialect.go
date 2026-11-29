@@ -15,6 +15,7 @@ type database struct {
 }
 type transaction struct {
 	*sql.Tx
+	ctx      context.Context
 	postgres bool
 }
 
@@ -41,15 +42,23 @@ func (t *transaction) QueryContext(c context.Context, q string, a ...any) (*sql.
 func (t *transaction) QueryRowContext(c context.Context, q string, a ...any) persistence.Scanner {
 	return persistence.ObserveRow(c, t.Tx.QueryRowContext(c, persistence.Bind(q, t.postgres), sqlArgs(a, t.postgres)...))
 }
+func (t *transaction) Commit() error {
+	err := t.Tx.Commit()
+	if t.ctx != nil {
+		persistence.ObserveError(t.ctx, err)
+	}
+	return err
+}
 
 // Mutations run at serializable isolation and retry as a whole. PostgreSQL
 // only blocks conflicting rows; there is no domain-wide application mutex.
 func (d *database) BeginTx(c context.Context, o *sql.TxOptions) (*transaction, error) {
 	tx, err := persistence.BeginTx(c, d.DB, d.postgres, o)
 	if err != nil {
+		persistence.ObserveError(c, err)
 		return nil, err
 	}
-	return &transaction{tx, d.postgres}, nil
+	return &transaction{Tx: tx, ctx: c, postgres: d.postgres}, nil
 }
 
 var postgresTriggers = []string{

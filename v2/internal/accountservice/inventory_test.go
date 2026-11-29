@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -213,5 +214,109 @@ func TestFirstAndSubsequentLoginDestinations(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != 401 {
 		t.Fatal("unauthenticated inventory access")
+	}
+}
+
+func TestInventoryAPIConcurrentRefreshSingleTokenPair(t *testing.T) {
+	s, ts := testService(t)
+	client, _ := registerBrowser(t, ts, "concurrent-inv")
+	ctx := context.Background()
+	c := s.Config.Consumers[0]
+
+	var mu sync.Mutex
+	var seen []string
+	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		seen = append(seen, r.Header.Get("Authorization"))
+		mu.Unlock()
+		send(w, 200, map[string]any{"ErrorCode": 1, "Response": map[string]any{}})
+	}))
+	defer game.Close()
+	s.Config.Consumers[0].APIURL = game.URL
+
+	reqURL := ts.URL + "/inventory/api?" + url.Values{"environment": {c.ID}, "path": {"/D1/Platform/User/GetMembershipsForCurrentUser/"}}.Encode()
+
+	// Concurrent cold requests must mint only one OAuth token pair.
+	var wg sync.WaitGroup
+	errs := make(chan error, 8)
+	for range 8 {
+		wg.Go(func() {
+			resp, err := client.Get(reqURL)
+			if err != nil {
+				errs <- err
+				return
+			}
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				errs <- http.ErrHandlerTimeout
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatalf("concurrent cold inventory request failed: %v", err)
+	}
+
+	var tokenCount int
+	if err := s.Store.row(ctx, `SELECT count(*) FROM aa_tokens`).Scan(&tokenCount); err != nil || tokenCount != 1 {
+		t.Fatalf("cold concurrent requests left %d tokens in aa_tokens (want 1), err=%v", tokenCount, err)
+	}
+	mu.Lock()
+	initialAuth := seen[0]
+	for _, auth := range seen {
+		if auth != initialAuth {
+			mu.Unlock()
+			t.Fatalf("cold concurrent requests used mismatched tokens: %q vs %q", auth, initialAuth)
+		}
+	}
+	seen = nil
+	mu.Unlock()
+
+	// Expire the access token while keeping the refresh token valid, then fire concurrent requests.
+	oldAccess := strings.TrimPrefix(initialAuth, "Bearer ")
+	old, err := s.Store.GetByAccess(ctx, oldAccess)
+	if err != nil || old == nil {
+		t.Fatalf("missing initial token: %v", err)
+	}
+	if err := s.Store.RemoveByAccess(ctx, oldAccess); err != nil {
+		t.Fatal(err)
+	}
+	old.SetAccessCreateAt(time.Now().Add(-time.Hour))
+	if err := s.Store.Create(ctx, old); err != nil {
+		t.Fatal(err)
+	}
+
+	errs = make(chan error, 8)
+	for range 8 {
+		wg.Go(func() {
+			resp, err := client.Get(reqURL)
+			if err != nil {
+				errs <- err
+				return
+			}
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				errs <- http.ErrHandlerTimeout
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatalf("concurrent refresh inventory request failed: %v", err)
+	}
+	if err := s.Store.row(ctx, `SELECT count(*) FROM aa_tokens`).Scan(&tokenCount); err != nil || tokenCount != 1 {
+		t.Fatalf("concurrent refresh left %d tokens in aa_tokens (want 1), err=%v", tokenCount, err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(seen) != 8 || seen[0] == initialAuth {
+		t.Fatalf("expected 8 refreshed calls with new token, got %d (same=%v)", len(seen), len(seen) > 0 && seen[0] == initialAuth)
+	}
+	for _, auth := range seen {
+		if auth != seen[0] {
+			t.Fatalf("concurrent refresh requests used mismatched tokens: %q vs %q", auth, seen[0])
+		}
 	}
 }

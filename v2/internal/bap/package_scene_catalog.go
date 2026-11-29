@@ -3,6 +3,7 @@ package bap
 import (
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"reflect"
@@ -36,12 +37,12 @@ func loadSensorDefaults(catalog string) (map[string]SensorInitialState, error) {
 	if err := json.Unmarshal(blob, &data); err != nil {
 		return nil, err
 	}
-	scenes, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog(catalog)
 	if err != nil {
 		return nil, err
 	}
 	definitions := map[string]SensorInitialDefinition{}
-	for _, scene := range scenes[catalog] {
+	for _, scene := range scenes {
 		for _, def := range scene.Sensors {
 			definitions[def.Key+":"+def.Name] = def
 		}
@@ -110,39 +111,183 @@ func globalSensorDefinitions(scenes []packageSceneDefinition) (map[StorySensorKe
 	return definitions, nil
 }
 
-var loadPatrolGlobalDefinitions = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
-	if err != nil {
-		return nil, err
+type cachedGlobalDefinitions struct {
+	once sync.Once
+	defs map[StorySensorKey]SensorInitialDefinition
+	err  error
+}
+
+type packageSceneCatalogEntry struct {
+	once   sync.Once
+	scenes []packageSceneDefinition
+	err    error
+}
+
+type packageSceneCatalogCache struct {
+	files   fs.FS
+	mu      sync.Mutex
+	entries map[string]*packageSceneCatalogEntry
+}
+
+func newPackageSceneCatalogCache(files fs.FS) *packageSceneCatalogCache {
+	return &packageSceneCatalogCache{
+		files:   files,
+		entries: make(map[string]*packageSceneCatalogEntry),
 	}
+}
+
+func (c *packageSceneCatalogCache) load(name string) ([]packageSceneDefinition, error) {
+	if name == "" || strings.ContainsAny(name, "/\\") {
+		return nil, nil
+	}
+	path := "content/" + name + "_sensor_catalog.json"
+	c.mu.Lock()
+	entry, ok := c.entries[name]
+	if !ok {
+		if _, err := fs.Stat(c.files, path); errors.Is(err, fs.ErrNotExist) {
+			c.mu.Unlock()
+			return nil, nil
+		}
+		entry = &packageSceneCatalogEntry{}
+		c.entries[name] = entry
+	}
+	c.mu.Unlock()
+	entry.once.Do(func() {
+		entry.scenes, entry.err = readPackageSceneCatalog(c.files, name)
+		if entry.err == nil {
+			entry.err = validateLoadedCatalogSensedSchemas(entry.scenes)
+		}
+	})
+	return entry.scenes, entry.err
+}
+
+func (c *packageSceneCatalogCache) loadedCount() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return len(c.entries)
+}
+
+var defaultPackageSceneCache = newPackageSceneCatalogCache(sensorCatalogFiles)
+
+func loadPackageSceneCatalog(name string) ([]packageSceneDefinition, error) {
+	return defaultPackageSceneCache.load(name)
+}
+
+var (
+	patrolGlobalDefinitionsMu sync.Mutex
+	patrolGlobalDefinitions   = make(map[string]*cachedGlobalDefinitions)
+)
+
+func loadPatrolGlobalDefinitionsFor(catalog string) (map[StorySensorKey]SensorInitialDefinition, error) {
+	if catalog == "" {
+		return nil, nil
+	}
+	patrolGlobalDefinitionsMu.Lock()
+	entry, ok := patrolGlobalDefinitions[catalog]
+	if !ok {
+		entry = &cachedGlobalDefinitions{}
+		patrolGlobalDefinitions[catalog] = entry
+	}
+	patrolGlobalDefinitionsMu.Unlock()
+	entry.once.Do(func() {
+		scenes, err := loadPackageSceneCatalog(catalog)
+		if err != nil {
+			entry.err = err
+			return
+		}
+		entry.defs, entry.err = globalSensorDefinitions(scenes)
+	})
+	return entry.defs, entry.err
+}
+
+var loadPatrolGlobalDefinitions = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
 	result := map[string]map[StorySensorKey]SensorInitialDefinition{}
 	for selection, definition := range activityDefinitions {
 		if selection.ActivityType != directorActivityTypePatrol {
 			continue
 		}
-		result[definition.Catalog], err = globalSensorDefinitions(catalogs[definition.Catalog])
+		defs, err := loadPatrolGlobalDefinitionsFor(definition.Catalog)
 		if err != nil {
 			return nil, err
 		}
+		result[definition.Catalog] = defs
 	}
 	return result, nil
 })
 
 var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinition, error) {
-	return readPackageScenes(sensorCatalogFiles)
+	paths, err := fs.Glob(sensorCatalogFiles, "content/*_sensor_catalog.json")
+	if err != nil {
+		return nil, err
+	}
+	if len(paths) == 0 {
+		return nil, fmt.Errorf("no package scene catalogs")
+	}
+	all := make(map[string][]packageSceneDefinition, len(paths))
+	for _, path := range paths {
+		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_sensor_catalog.json")
+		scenes, err := loadPackageSceneCatalog(name)
+		if err != nil {
+			return nil, err
+		}
+		all[name] = scenes
+	}
+	if _, err := catalogSensedSchemas(all); err != nil {
+		return nil, err
+	}
+	return all, nil
 })
+
+// Embedded package descriptors bind each native sensor family to its
+// observation schema. Keeping this lightweight index avoids unmarshaling all
+// embedded scene catalogs (~89 MB JSON) on the first C06 packet; every lazily
+// loaded catalog validates its own sensed schemas against this table, and unit
+// tests verify exact equivalence across all embedded catalogs.
+var packageSensedSchemaIndex = map[int]uint32{
+	1:  0x80800357,
+	2:  0x808005d9,
+	3:  0x80800830,
+	4:  0x80800387,
+	8:  0x80802068,
+	12: 0x80802c30,
+	22: 0x80803167,
+	24: 0x8080048a,
+	26: 0x808029a9,
+	27: 0x8080077e,
+	28: 0x808005c3,
+	37: 0x8080228d,
+	39: 0x80802b18,
+	63: 0x8080315e,
+}
 
 // Package descriptors bind each native sensor family to its observation
 // schema. Share those bindings with C06 decoding instead of maintaining a
 // mission-specific subset. This selects a layout, not permission to report:
 // the selected scene and stream owner still validate every decoded key.
 var loadSensedSchemas = sync.OnceValues(func() (map[int]uint32, error) {
-	scenes, err := loadPackageScenes()
-	if err != nil {
-		return nil, err
+	schemas := make(map[int]uint32, len(packageSensedSchemaIndex))
+	for family, handle := range packageSensedSchemaIndex {
+		if _, known := selectedSchemas[handle]; !known && !(family == 4 && handle == 0x80800387) {
+			return nil, fmt.Errorf("unknown sensed schema %08x for family %d", handle, family)
+		}
+		schemas[family] = handle
 	}
-	return catalogSensedSchemas(scenes)
+	return schemas, nil
 })
+
+func validateLoadedCatalogSensedSchemas(scenes []packageSceneDefinition) error {
+	schemas, err := catalogSensedSchemas(map[string][]packageSceneDefinition{"": scenes})
+	if err != nil {
+		return err
+	}
+	for family, handle := range schemas {
+		expected, ok := packageSensedSchemaIndex[family]
+		if !ok || expected != handle {
+			return fmt.Errorf("sensed schema %08x for family %d diverges from package index", handle, family)
+		}
+	}
+	return nil
+}
 
 func catalogSensedSchemas(scenes map[string][]packageSceneDefinition) (map[int]uint32, error) {
 	schemas := make(map[int]uint32)
@@ -171,6 +316,51 @@ func catalogSensedSchemas(scenes map[string][]packageSceneDefinition) (map[int]u
 	return schemas, nil
 }
 
+func readPackageSceneCatalog(files fs.FS, name string) ([]packageSceneDefinition, error) {
+	path := "content/" + name + "_sensor_catalog.json"
+	blob, err := fs.ReadFile(files, path)
+	if err != nil {
+		return nil, err
+	}
+	var catalog struct {
+		FormatVersion int `json:"format_version"`
+		Scenario      struct {
+			Name   string                   `json:"name"`
+			Scenes []packageSceneDefinition `json:"scenes"`
+		} `json:"scenario"`
+	}
+	if err := json.Unmarshal(blob, &catalog); err != nil {
+		return nil, err
+	}
+	if catalog.FormatVersion != 1 {
+		return nil, fmt.Errorf("unsupported %s scene catalog", name)
+	}
+	seenStates := map[string]bool{}
+	for index := range catalog.Scenario.Scenes {
+		catalog.Scenario.Scenes[index].PackageName = catalog.Scenario.Name
+		scene := catalog.Scenario.Scenes[index]
+		if scene.MapBubble < 0 || scene.MapBubble >= 64 || seenStates[scene.StateHash] {
+			return nil, fmt.Errorf("invalid/duplicate %s scene %s", name, scene.StateHash)
+		}
+		seenStates[scene.StateHash] = true
+		seen := map[StorySensorKey]bool{}
+		for _, def := range scene.Sensors {
+			key, err := def.sensorKey()
+			if err != nil {
+				return nil, err
+			}
+			if seen[key] {
+				return nil, fmt.Errorf("duplicate sensor %v", key)
+			}
+			seen[key] = true
+			if _, _, err := encodeSensorInitial(def, SensorInitialState{}); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return catalog.Scenario.Scenes, nil
+}
+
 func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error) {
 	all := make(map[string][]packageSceneDefinition)
 	paths, err := fs.Glob(files, "content/*_sensor_catalog.json")
@@ -182,47 +372,11 @@ func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error)
 	}
 	for _, path := range paths {
 		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_sensor_catalog.json")
-		blob, err := fs.ReadFile(files, path)
+		scenes, err := readPackageSceneCatalog(files, name)
 		if err != nil {
 			return nil, err
 		}
-		var catalog struct {
-			FormatVersion int `json:"format_version"`
-			Scenario      struct {
-				Name   string                   `json:"name"`
-				Scenes []packageSceneDefinition `json:"scenes"`
-			} `json:"scenario"`
-		}
-		if err := json.Unmarshal(blob, &catalog); err != nil {
-			return nil, err
-		}
-		if catalog.FormatVersion != 1 {
-			return nil, fmt.Errorf("unsupported %s scene catalog", name)
-		}
-		seenStates := map[string]bool{}
-		for index := range catalog.Scenario.Scenes {
-			catalog.Scenario.Scenes[index].PackageName = catalog.Scenario.Name
-			scene := catalog.Scenario.Scenes[index]
-			if scene.MapBubble < 0 || scene.MapBubble >= 64 || seenStates[scene.StateHash] {
-				return nil, fmt.Errorf("invalid/duplicate %s scene %s", name, scene.StateHash)
-			}
-			seenStates[scene.StateHash] = true
-			seen := map[StorySensorKey]bool{}
-			for _, def := range scene.Sensors {
-				key, err := def.sensorKey()
-				if err != nil {
-					return nil, err
-				}
-				if seen[key] {
-					return nil, fmt.Errorf("duplicate sensor %v", key)
-				}
-				seen[key] = true
-				if _, _, err := encodeSensorInitial(def, SensorInitialState{}); err != nil {
-					return nil, err
-				}
-			}
-		}
-		all[name] = catalog.Scenario.Scenes
+		all[name] = scenes
 	}
 	if _, err := catalogSensedSchemas(all); err != nil {
 		return nil, err
@@ -303,11 +457,11 @@ func (d SensorInitialDefinition) sensorKey() (StorySensorKey, error) {
 }
 
 func packageScene(activity, state string) (packageSceneDefinition, error) {
-	all, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog(activity)
 	if err != nil {
 		return packageSceneDefinition{}, err
 	}
-	for _, scene := range all[activity] {
+	for _, scene := range scenes {
 		if scene.StateHash == state {
 			return scene, nil
 		}
@@ -347,11 +501,11 @@ func readInitialSensorRecords(body []byte) (map[StorySensorKey]initialSensorReco
 }
 
 func towerPackageScene(index int32) (packageSceneDefinition, error) {
-	all, err := loadPackageScenes()
+	towerScenes, err := loadPackageSceneCatalog("tower")
 	if err != nil {
 		return packageSceneDefinition{}, err
 	}
-	for _, source := range all["tower"] {
+	for _, source := range towerScenes {
 		// The low three wire-index bits select a slice of the map bubble.
 		// The ordinary Tower states use slice zero (24 = map 3, 16 = map 2).
 		if source.MapBubble*8 != index {
@@ -367,7 +521,7 @@ func towerPackageScene(index int32) (packageSceneDefinition, error) {
 		// Destination resources can be preloaded: preserve the global
 		// Hangar actor set on a Plaza return. Unloaded keys are skipped by
 		// the client; never include another area's local placements.
-		for _, neighbor := range all["tower"] {
+		for _, neighbor := range towerScenes {
 			for _, def := range neighbor.Sensors {
 				k, _ := def.sensorKey()
 				if def.Global && !seen[k] {

@@ -10,23 +10,9 @@ import (
 const gameMigrationLock int64 = 1144083249
 
 func (s *Store) migrate(ctx context.Context) error {
-	ordersPrepared := false
 	step := func(name string, apply func(context.Context, *transaction) error) persistence.Migration {
 		return persistence.Migration{Name: name, Apply: func(ctx context.Context, tx *sql.Tx) error {
-			wrapped := &transaction{Tx: tx, postgres: s.db.postgres}
-			// Older pending data repairs call today's inventory helpers. Recover
-			// the counter before any of those repairs can rebuild legacy rows.
-			if name != "adopt-game-schema" && !ordersPrepared {
-				// Pending legacy repairs use today's grant helpers, including
-				// retired purchase identities. Prepare their new dependency first.
-				if _, err := tx.ExecContext(ctx, vendorPurchasesSchema); err != nil {
-					return err
-				}
-				if err := initializeReferenceOrdersTx(ctx, wrapped); err != nil {
-					return err
-				}
-				ordersPrepared = true
-			}
+			wrapped := &transaction{Tx: tx, ctx: ctx, postgres: s.db.postgres}
 			return apply(ctx, wrapped)
 		}}
 	}
@@ -47,7 +33,17 @@ func (s *Store) migrate(ctx context.Context) error {
 			return repairLegacyStarterBucketsTx(ctx, tx)
 		}),
 		step("imported-character-history", repairAllImportedHistoryTx),
-		step("legacy-demo-inventory", materializeLegacyDemoInventoriesTx),
+		step("legacy-demo-inventory", func(ctx context.Context, tx *transaction) error {
+			// This legacy repair calls today's grant/rebuild helpers before
+			// recover-inventory-order-counter and vendor-purchase-receipts run.
+			if _, err := tx.ExecContext(ctx, vendorPurchasesSchema); err != nil {
+				return err
+			}
+			if err := initializeReferenceOrdersTx(ctx, tx); err != nil {
+				return err
+			}
+			return materializeLegacyDemoInventoriesTx(ctx, tx)
+		}),
 		step("missing-created-character-history", initializeMissingCharacterHistoryTx),
 		step("missing-legacy-demo-baselines", initializeLegacyDemoBaselinesTx),
 		step("recover-inventory-order-counter", initializeReferenceOrdersTx),
@@ -137,7 +133,32 @@ WHERE i.container = 'equipped' AND i.character_id IS NOT NULL
 			return err
 		}),
 		step("quest-combat-occurrence-receipts", backfillQuestCombatOccurrencesTx),
+		step("secondary-lookup-indexes", createSecondaryIndexesTx),
 	})
+}
+
+var secondaryLookupIndexes = []string{
+	`CREATE INDEX IF NOT EXISTS idx_items_owner_character_container ON items(owner_account_id, character_id, container)`,
+	`CREATE INDEX IF NOT EXISTS idx_characters_account_id ON characters(account_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_character_equipment_item_id ON character_equipment(item_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_bounty_claims_runtime_key_hex ON bounty_claims(runtime_key_hex)`,
+	`CREATE INDEX IF NOT EXISTS idx_quest_reward_claims_runtime_key_hex ON quest_reward_claims(runtime_key_hex)`,
+	`CREATE INDEX IF NOT EXISTS idx_quest_fact_receipts_event_id ON quest_fact_receipts(event_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_activity_pending_rewards_character_id ON activity_pending_rewards(character_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_activity_pending_stack_awards_character_id ON activity_pending_stack_awards(character_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_quest_progress_character_id ON quest_progress(character_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_quest_loot_allocations_character_instance_lifetime ON quest_loot_allocations(character_id, instance_id, lifetime_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_api_authorizations_expiry ON api_authorizations(expiry)`,
+	`CREATE INDEX IF NOT EXISTS idx_accounts_lower_display_name ON accounts(lower(display_name))`,
+}
+
+func createSecondaryIndexesTx(ctx context.Context, tx *transaction) error {
+	for _, statement := range secondaryLookupIndexes {
+		if _, err := tx.ExecContext(ctx, statement); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func adoptGameSchemaTx(ctx context.Context, tx *transaction) error {

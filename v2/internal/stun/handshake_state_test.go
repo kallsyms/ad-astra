@@ -88,14 +88,57 @@ func TestCookieChallengeBindingFreshnessAndDuplicate(t *testing.T) {
 		t.Fatal("unvalidated restart changed routing")
 	}
 	restartFields, _ := stunwire.ParseCookieEcho(stunwire.MarshalCookieEcho(restart, replacement.commonAddress, replacement.publicKey))
-	if _, accepted = server.acceptBDDTLSChallenge(session, remote, restartFields, now.Add(59*time.Second)); !accepted {
+	restartAckWire, accepted := server.acceptBDDTLSChallenge(session, remote, restartFields, now.Add(59*time.Second))
+	if !accepted || len(restartAckWire) != 116 {
 		t.Fatal("valid restart rejected")
 	}
+	restartAck, err := stunwire.ParseCookieAck(restartAckWire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Equal(restartAck.PublicKey[:], session.publicKey) {
+		t.Fatal("restart reused server ephemeral P-224 key")
+	}
+	// Before the replacement peer authenticates with bdDTLSData, live keys and
+	// routing remain intact while the pending restart tag is also routable.
+	if server.findBDDTLSSession(remote, ack.LocalTag[:]) != session || server.findBDDTLSSession(remote, restart.LocalTag[:]) != session {
+		t.Fatal("staged restart did not keep live tag and add pending tag")
+	}
+	if session.keys != previousKeys || session.sendSeq != 7 || !bytes.Equal(session.serverTag, ack.LocalTag[:]) {
+		t.Fatal("unauthenticated CookieEcho clobbered live transport")
+	}
+	// A forged packet on the pending tag must not promote or disturb the live session.
+	forged, err := stunwire.EncryptBDDTLSData(bytes.Repeat([]byte{0xee}, 16), bytes.Repeat([]byte{0xdd}, 24), restart.LocalTag[:], 1, []byte{1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if handled, err := server.handleDemonwareBDDTLSData(nil, remote, forged); !handled || err == nil {
+		t.Fatalf("forged restart data accepted: handled=%v err=%v", handled, err)
+	}
+	if session.keys != previousKeys || session.sendSeq != 7 || !bytes.Equal(session.serverTag, ack.LocalTag[:]) {
+		t.Fatal("forged restart data promoted or disturbed live transport")
+	}
+	// Idempotent restart CookieEcho retry returns the same pending CookieAck.
+	restartRetry, accepted := server.acceptBDDTLSChallenge(session, remote, restartFields, now.Add(59*time.Second))
+	if !accepted || !bytes.Equal(restartRetry, restartAckWire) {
+		t.Fatal("duplicate restart echo failed")
+	}
+	// The first MAC-authenticated bdDTLSData under the staged restart keys promotes it.
+	if err := replacement.deriveKeys(restartAck.PublicKey[:]); err != nil {
+		t.Fatal(err)
+	}
+	replacementPacket, err := stunwire.EncryptBDDTLSData(replacement.keys.CipherKey, replacement.keys.HMACKey, restart.LocalTag[:], 1, []byte{0x42})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if handled, err := server.handleDemonwareBDDTLSData(nil, remote, replacementPacket); !handled || err != nil {
+		t.Fatalf("authenticated restart data failed: handled=%v err=%v", handled, err)
+	}
 	if server.findBDDTLSSession(remote, restart.LocalTag[:]) != session || server.findBDDTLSSession(remote, ack.LocalTag[:]) != nil {
-		t.Fatal("accepted restart did not replace routing")
+		t.Fatal("promoted restart did not replace routing")
 	}
 	if session.keys == previousKeys || session.sendSeq != 0 || !bytes.Equal(session.serverTag, restart.LocalTag[:]) {
-		t.Fatal("restart did not install new transport")
+		t.Fatal("promoted restart did not install new transport")
 	}
 	if _, accepted = server.acceptBDDTLSChallenge(session, remote, fields, now.Add(59*time.Second)); accepted {
 		t.Fatal("old echo restored prior transport")

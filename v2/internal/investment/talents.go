@@ -68,17 +68,37 @@ type TalentState struct {
 
 //go:embed talent_grids.json
 var talentJSON []byte
-var talentGrids = func() map[uint32]TalentGrid {
+
+var talentGrids, talentGridHashByIndex = func() (map[uint32]TalentGrid, map[int]uint32) {
 	var doc struct{ Grids []TalentGrid }
 	if err := json.Unmarshal(talentJSON, &doc); err != nil {
 		panic(err)
 	}
-	out := map[uint32]TalentGrid{}
+	byHash := make(map[uint32]TalentGrid, len(doc.Grids))
+	hashByIndex := make(map[int]uint32, len(doc.Grids))
 	for _, g := range doc.Grids {
-		out[g.Hash] = g
+		byHash[g.Hash] = g
+		hashByIndex[g.Index] = g.Hash
 	}
-	return out
+	return byHash, hashByIndex
 }()
+
+func talentGridByIndex(index int) (TalentGrid, bool) {
+	if hash, ok := talentGridHashByIndex[index]; ok {
+		if g, exists := talentGrids[hash]; exists && g.Index == index {
+			return g, true
+		}
+	}
+	if len(talentGrids) == len(talentGridHashByIndex) {
+		return TalentGrid{}, false
+	}
+	for _, g := range talentGrids {
+		if g.Index == index {
+			return g, true
+		}
+	}
+	return TalentGrid{}, false
+}
 
 func TalentGridByHash(hash uint32) (TalentGrid, bool) { g, ok := talentGrids[hash]; return g, ok }
 
@@ -100,6 +120,9 @@ func InitialTalentState(kind uint16) TalentState {
 	}
 	s.Grid, s.Progression = g.Index, g.Progression
 	for n, node := range g.Nodes {
+		if n < 0 || n >= len(s.Nodes) {
+			continue
+		}
 		for _, step := range node.Steps {
 			if !step.InitiallyUnlocked {
 				continue
@@ -113,7 +136,9 @@ func InitialTalentState(kind uint16) TalentState {
 			}
 			s.Nodes[n] = 1
 			for _, a := range step.Abilities {
-				s.Abilities[a[0]] = [3]int8{int8(n), int8(step.Step), int8(a[1])}
+				if a[0] >= 0 && a[0] < len(s.Abilities) {
+					s.Abilities[a[0]] = [3]int8{int8(n), int8(step.Step), int8(a[1])}
+				}
 			}
 			break
 		}
@@ -126,16 +151,13 @@ func InitialTalentState(kind uint16) TalentState {
 // selection as the client and importer; absent or invalid selections stay empty.
 func ActiveAbilityPatterns(state TalentState) [5]int8 {
 	out := [5]int8{-1, -1, -1, -1, -1}
-	var grid TalentGrid
-	for _, g := range talentGrids {
-		if g.Index == state.Grid {
-			grid = g
-			break
-		}
+	grid, ok := talentGridByIndex(state.Grid)
+	if !ok {
+		return out
 	}
 	for slot, selected := range state.Abilities {
 		nodeIndex, stepIndex, abilityIndex := int(selected[0]), int(selected[1]), int(selected[2])
-		if nodeIndex < 0 || nodeIndex >= len(grid.Nodes) || stepIndex < 0 || abilityIndex < 0 {
+		if nodeIndex < 0 || nodeIndex >= len(grid.Nodes) || nodeIndex >= len(state.Nodes) || stepIndex < 0 || abilityIndex < 0 {
 			continue
 		}
 		node := grid.Nodes[nodeIndex]
@@ -167,30 +189,31 @@ func ActiveAbilityPatterns(state TalentState) [5]int8 {
 // selections as active abilities. The definition's 80804628 list contains
 // compact sandbox perk indices, not public perk hashes or earned counters.
 func ActivePassivePerks(state TalentState) []int16 {
+	grid, ok := talentGridByIndex(state.Grid)
+	if !ok {
+		return nil
+	}
 	var out []int16
-	for _, grid := range talentGrids {
-		if grid.Index != state.Grid {
+	for n, node := range grid.Nodes {
+		if n >= len(state.Nodes) {
+			break
+		}
+		acquired := int(state.Nodes[n]) - 1
+		if acquired < 0 {
 			continue
 		}
-		for n, node := range grid.Nodes {
-			acquired := int(state.Nodes[n]) - 1
-			if acquired < 0 {
+		for _, step := range node.Steps {
+			if step.Step != acquired || step.PropertyCount <= 0 {
 				continue
 			}
-			for _, step := range node.Steps {
-				if step.Step != acquired || step.PropertyCount <= 0 {
-					continue
-				}
-				property := step.PropertyCount - 1
-				if node.Variable >= 0 && node.Variable < len(state.Rolls) {
-					property = int(state.Rolls[node.Variable]) % step.PropertyCount
-				}
-				if step.Property == property {
-					out = append(out, step.PassivePerks...)
-				}
+			property := step.PropertyCount - 1
+			if node.Variable >= 0 && node.Variable < len(state.Rolls) {
+				property = int(state.Rolls[node.Variable]) % step.PropertyCount
+			}
+			if step.Property == property {
+				out = append(out, step.PassivePerks...)
 			}
 		}
-		break
 	}
 	return out
 }

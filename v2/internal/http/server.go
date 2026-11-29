@@ -140,6 +140,9 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			return
 		}
 		identity, err := s.cfg.RPCN.Verify(ticket, time.Now())
+		if err == nil && len(identity.Cookie) > 0 {
+			err = fmt.Errorf("ticket carries non-empty cookie")
+		}
 		result := "success"
 		if err != nil {
 			result = "rejected"
@@ -200,14 +203,20 @@ func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Reques
 	req := demonware.ParseAuthRequest(body)
 	if s.cfg.RPCN != nil {
 		identity, err := s.cfg.RPCN.Verify(req.DecodedToken, time.Now())
+		if err == nil && len(identity.Cookie) > 0 {
+			err = fmt.Errorf("ticket carries non-empty cookie")
+		}
+		if err == nil {
+			req.Username = identity.OnlineID
+			req.UserID, err = strconv.ParseUint(identity.UserID, 10, 64)
+		}
+		result := "success"
+		if err != nil {
+			result = "rejected"
+		}
+		s.cfg.Metrics.Auth("rpcn_demonware", result)
 		if err != nil {
 			nethttp.Error(w, "RPCN authentication failed", nethttp.StatusUnauthorized)
-			return
-		}
-		req.Username = identity.OnlineID
-		req.UserID, err = strconv.ParseUint(identity.UserID, 10, 64)
-		if err != nil {
-			nethttp.Error(w, "invalid RPCN user ID", nethttp.StatusUnauthorized)
 			return
 		}
 	}

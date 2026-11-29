@@ -391,3 +391,33 @@ func TestDeployPreservesMissionStateAndOutbox(t *testing.T) {
 		t.Fatal("failed deployment modified storage", err)
 	}
 }
+
+func TestDrainDoesNotHoldInstanceLockDuringApply(t *testing.T) {
+	ctx := context.Background()
+	i, err := game.Open(ctx, "drain-lock", "titan", "dark-within", game.DarkWithinScript, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := i.Dispatch(ctx, game.Event{ID: "kill/1", Type: "combat.report", Data: map[string]any{"kind": "kill"}}); err != nil {
+		t.Fatal(err)
+	}
+	var drained []string
+	err = i.Drain(ctx, func(c game.Command) error {
+		drained = append(drained, c.ID)
+		// Calling Snapshot and Dispatch inside apply would deadlock if i.mu were held.
+		_ = i.Snapshot()
+		if len(drained) == 1 {
+			return i.Dispatch(ctx, game.Event{ID: "kill/2", Type: "combat.report", Data: map[string]any{"kind": "kill"}})
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(drained) != 2 {
+		t.Fatalf("expected both initial and concurrently dispatched commands to drain, got %v", drained)
+	}
+	if len(i.Snapshot().Pending) != 0 {
+		t.Fatalf("expected empty pending queue after drain, got %+v", i.Snapshot().Pending)
+	}
+}

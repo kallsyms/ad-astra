@@ -11,7 +11,11 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/pem"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
+	"regexp"
 	"testing"
 	"time"
 
@@ -72,10 +76,48 @@ func linkingTicket(t *testing.T, challenge string) (*rpcnauth.Verifier, []byte) 
 	header := append(number(0x21010000, 4), number(uint64(len(body)+len(trailer)), 4)...)
 	return v, append(append(header, body...), trailer...)
 }
+
+var rpcnChallengePattern = regexp.MustCompile(`--challenge "([^"]+)"`)
+
+func accountChallenge(t *testing.T, client *http.Client, ts *httptest.Server) (string, string) {
+	t.Helper()
+	resp, err := client.Get(ts.URL + "/account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	cm := rpcnChallengePattern.FindSubmatch(raw)
+	if len(cm) != 2 {
+		t.Fatalf("missing RPCN challenge in /account: %s", raw)
+	}
+	csrfM := csrfPattern.FindSubmatch(raw)
+	if len(csrfM) != 2 {
+		t.Fatalf("missing CSRF token in /account")
+	}
+	return string(cm[1]), string(csrfM[1])
+}
+
 func TestSignedRPCNTicketLinkHTTP(t *testing.T) {
 	s, ts := testService(t)
 	alice, csrf := registerBrowser(t, ts, "alice")
-	v, ticket := linkingTicket(t, csrf)
+	challenge, pageCSRF := accountChallenge(t, alice, ts)
+	if challenge == "" || challenge == csrf || challenge == pageCSRF {
+		t.Fatalf("RPCN linking challenge must be distinct from session CSRF token: challenge=%q csrf=%q", challenge, csrf)
+	}
+	// A ticket signed with the CSRF token instead of the dedicated RPCN challenge must be rejected.
+	csrfVerifier, csrfTicket := linkingTicket(t, csrf)
+	s.Config.RPCN = csrfVerifier
+	resp, e := alice.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {csrf}, "ticket": {base64.StdEncoding.EncodeToString(csrfTicket)}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 401 {
+		t.Fatalf("accepted RPCN ticket bound to CSRF token instead of dedicated challenge: %d", resp.StatusCode)
+	}
+
+	v, ticket := linkingTicket(t, challenge)
 	s.Config.RPCN = v
 	// An intercepted linking proof must fail even before its RPCN identity is
 	// linked anywhere. The account uniqueness constraint is not the defense.
@@ -96,7 +138,7 @@ func TestSignedRPCNTicketLinkHTTP(t *testing.T) {
 		t.Fatal("fixture lacks its signed online name")
 	}
 	tampered[nameOffset] ^= 1
-	resp, e := alice.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {csrf}, "ticket": {base64.StdEncoding.EncodeToString(tampered)}})
+	resp, e = alice.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {csrf}, "ticket": {base64.StdEncoding.EncodeToString(tampered)}})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -111,6 +153,22 @@ func TestSignedRPCNTicketLinkHTTP(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != 303 {
 		t.Fatal(resp.StatusCode)
+	}
+	// Linking rotates the RPCN challenge without invalidating the session CSRF token.
+	nextChallenge, nextCSRF := accountChallenge(t, alice, ts)
+	if nextChallenge == challenge {
+		t.Fatal("RPCN linking challenge was not rotated after link")
+	}
+	if nextCSRF != csrf {
+		t.Fatal("RPCN linking unexpectedly rotated session CSRF token")
+	}
+	replay, e := alice.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {csrf}, "ticket": {base64.StdEncoding.EncodeToString(ticket)}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	replay.Body.Close()
+	if replay.StatusCode != 401 {
+		t.Fatalf("replayed old linking ticket after rotation: %d", replay.StatusCode)
 	}
 	bob, bobCSRF := registerBrowser(t, ts, "bobby")
 	resp, e = bob.PostForm(ts.URL+"/links/rpcn", url.Values{"csrf": {bobCSRF}, "ticket": {base64.StdEncoding.EncodeToString(ticket)}})

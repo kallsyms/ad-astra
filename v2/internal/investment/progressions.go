@@ -23,12 +23,18 @@ type ProgressionDefinition struct {
 
 //go:embed import_progressions.json
 var progressionJSON []byte
-var progressionDefinitions = func() []ProgressionDefinition {
+var progressionDefinitions, progressionIndexByHash = func() ([]ProgressionDefinition, map[uint32]int) {
 	var c struct{ Progressions []ProgressionDefinition }
 	if err := json.Unmarshal(progressionJSON, &c); err != nil {
 		panic(err)
 	}
-	return c.Progressions
+	byHash := make(map[uint32]int, len(c.Progressions))
+	for i, d := range c.Progressions {
+		if _, exists := byHash[d.Hash]; !exists {
+			byHash[d.Hash] = i
+		}
+	}
+	return c.Progressions, byHash
 }()
 
 func ProgressionDefinitions() []ProgressionDefinition {
@@ -39,6 +45,9 @@ func ProgressionDefinitions() []ProgressionDefinition {
 	return out
 }
 func ProgressionByHash(hash uint32) (ProgressionDefinition, bool) {
+	if idx, ok := progressionIndexByHash[hash]; ok && idx < len(progressionDefinitions) && progressionDefinitions[idx].Hash == hash {
+		return cloneProgressionDefinition(progressionDefinitions[idx]), true
+	}
 	for _, d := range progressionDefinitions {
 		if d.Hash == hash {
 			return cloneProgressionDefinition(d), true
@@ -66,6 +75,9 @@ func CharacterXPProgressions() [2]ProgressionDefinition {
 	return out
 }
 func (d ProgressionDefinition) Rank(total int64) (level int, progress, next int64) {
+	if total < 0 {
+		total = 0
+	}
 	for _, n := range d.Steps {
 		if n < 0 || total < n {
 			return level, total, n

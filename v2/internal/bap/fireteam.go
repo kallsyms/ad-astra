@@ -144,11 +144,12 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 		}
 	}
 	for _, subscriber := range s.server.Registry.sessionsForRole("main") {
-		if err := subscriber.refreshPeerDetails(ctx, s); err != nil {
+		subCtx, subCancel := context.WithTimeout(ctx, 2*time.Second)
+		if err := subscriber.refreshPeerDetails(subCtx, s); err != nil {
 			slog.Warn("public details update failed", "session_id", subscriber.id, "err", err)
 		}
 		if publicChanged && subscriber != s {
-			if err := subscriber.sendPublicJoinState(ctx, key, publicChild); err != nil {
+			if err := subscriber.sendPublicJoinState(subCtx, key, publicChild); err != nil {
 				slog.Warn("public joinability update failed", "session_id", subscriber.id, "err", err)
 			}
 		}
@@ -156,10 +157,11 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 		subscribed := subscriber.fireteamSubscriptions[key]
 		subscriber.mu.Unlock()
 		if subscribed {
-			if err := subscriber.sendFireteamTarget(ctx, key, target); err != nil {
+			if err := subscriber.sendFireteamTarget(subCtx, key, target); err != nil {
 				slog.Warn("fireteam target update failed", "session_id", subscriber.id, "err", err)
 			}
 		}
+		subCancel()
 	}
 	return nil
 }
@@ -247,6 +249,9 @@ func (s *Session) subscribeFireteamTarget(ctx context.Context, p []byte) (bool, 
 	s.fireteamSubscriptions[key] = true
 	s.mu.Unlock()
 	for _, peer := range s.server.Registry.sessionsForRole("main") {
+		if peer.server == nil || peer.server.Store == nil {
+			continue
+		}
 		account, _, err := peer.server.Store.SelectedAccount(ctx)
 		if err != nil {
 			continue
@@ -272,6 +277,7 @@ func (s *Session) unsubscribeFireteamTarget(p []byte) {
 		defer s.fireteamSendMu.Unlock()
 		s.mu.Lock()
 		delete(s.fireteamSubscriptions, request.ParentKey)
+		delete(s.resourceSequences, publicResourceKey{ResourceParentJoinTarget, request.ParentKey})
 		s.mu.Unlock()
 	}
 }

@@ -57,3 +57,31 @@ func TestPassivePerksSkipStepsWithoutProperties(t *testing.T) {
 		t.Fatalf("invalid property counts emitted perks or hid valid roll: %v", got)
 	}
 }
+
+func TestTalentHelpersGuardOutOfBoundsNodesAndAbilities(t *testing.T) {
+	const hash = uint32(2)
+	nodes := make([]TalentNode, 40)
+	nodes[0] = TalentNode{Variable: -1, Steps: []TalentStep{
+		{InitiallyUnlocked: true, Step: 0, Property: 0, PropertyCount: 1, Abilities: [][2]int{{-1, 0}, {99, 0}, {1, 0}}, PassivePerks: []int16{7}},
+	}}
+	nodes[38] = TalentNode{Variable: -1, Steps: []TalentStep{
+		{InitiallyUnlocked: true, Step: 0, Property: 0, PropertyCount: 1, PassivePerks: []int16{9}},
+	}}
+	previous, existed := talentGrids[hash]
+	talentGrids[hash] = TalentGrid{Hash: hash, Index: 99998, Nodes: nodes}
+	t.Cleanup(func() {
+		if existed {
+			talentGrids[hash] = previous
+		} else {
+			delete(talentGrids, hash)
+		}
+	})
+	state := TalentState{Grid: 99998, Nodes: [36]byte{1}}
+	state.Abilities[0] = [3]int8{38, 0, 0}
+	if perks := ActivePassivePerks(state); len(perks) != 1 || perks[0] != 7 {
+		t.Fatalf("unexpected passive perks with >36 nodes: %v", perks)
+	}
+	if patterns := ActiveAbilityPatterns(state); patterns[0] != -1 {
+		t.Fatalf("out-of-bounds ability node emitted pattern: %v", patterns)
+	}
+}

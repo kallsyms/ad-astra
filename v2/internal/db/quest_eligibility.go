@@ -31,8 +31,8 @@ func questCompletedTx(ctx context.Context, tx *transaction, cid string, parent u
 	} else if !errors.Is(err, sql.ErrNoRows) {
 		return false, err
 	}
-	for _, transition := range investment.QuestStepTransitions() {
-		if transition.QuestHash != parent || transition.SuccessorHash != 0 {
+	for _, transition := range investment.QuestStepTransitionsByQuestHash(parent) {
+		if transition.SuccessorHash != 0 {
 			continue
 		}
 		var found int

@@ -500,11 +500,11 @@ func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *st
 func (core *selectedAccountCore) registeredStoryGlobals(affected map[StorySensorKey]missionSensorState) (map[StorySensorKey]SensorInitialDefinition, error) {
 	resident := make(map[StorySensorKey]SensorInitialDefinition)
 	if core.Role == SelectedAccountPrimaryStream && storyPrivateGlobalCatalog(core.Catalog) {
-		catalogs, err := loadStoryPrivateGlobals()
+		globals, err := loadStoryPrivateGlobalsFor(core.Catalog)
 		if err != nil {
 			return nil, err
 		}
-		for key, definition := range catalogs[core.Catalog] {
+		for key, definition := range globals {
 			if _, needed := affected[key]; needed && core.VisitedSensors[key] {
 				resident[key] = definition
 			}
@@ -663,11 +663,10 @@ func (core *selectedAccountCore) storyBaselineAuthorities() (map[StorySensorKey]
 	// These are activity-wide declarations, identical across local scene
 	// placements. Resolve their authored layout without assuming that the
 	// currently active local slice equals the admission's initial slice.
-	scenes, err := loadPackageScenes()
+	catalog, err := loadPackageSceneCatalog(core.Catalog)
 	if err != nil {
 		return nil, err
 	}
-	catalog := scenes[core.Catalog]
 	if len(catalog) == 0 {
 		return nil, fmt.Errorf("mission baseline has no authored catalog %q", core.Catalog)
 	}

@@ -16,10 +16,13 @@ func (s *Session) bindMissionGroupWorld(main *Session, core *selectedAccountCore
 		return false
 	}
 	a := main.missionInstance()
-	if a == nil || a.group == nil {
+	if a == nil {
 		return false
 	}
-	g := a.group
+	g := a.missionGroup()
+	if g == nil {
+		return false
+	}
 	g.mu.Lock()
 	if len(g.participants) < 2 {
 		g.mu.Unlock()
@@ -446,6 +449,11 @@ func (g *missionGroup) publishMissionWorldRows(ctx context.Context, room *missio
 	delivery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	if err := peer.enqueueSelectedAccountResponsesAndWait(delivery, rows, false); err != nil {
+		if !peer.retireSelectedAccountCoreIfOwned(core, generation) {
+			peer.mu.Lock()
+			peer.retireMissionGroupStreamLocked(core)
+			peer.mu.Unlock()
+		}
 		g.mu.Lock()
 		if room.cores[peer] == core {
 			delete(room.streams, peer)
@@ -455,7 +463,6 @@ func (g *missionGroup) publishMissionWorldRows(ctx context.Context, room *missio
 			}
 		}
 		g.mu.Unlock()
-		peer.retireSelectedAccountCoreIfOwned(core, generation)
 		if peer.conn != nil {
 			_ = peer.conn.Close()
 		}
@@ -717,10 +724,13 @@ func (s *Session) liveMissionGroupWorldService(token uint64) bool {
 		return false
 	}
 	a := main.missionInstance()
-	if a == nil || a.group == nil {
+	if a == nil {
 		return false
 	}
-	g := a.group
+	g := a.missionGroup()
+	if g == nil {
+		return false
+	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if len(g.participants) < 2 {

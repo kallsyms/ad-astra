@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"net"
 	"time"
 )
 
@@ -411,6 +412,8 @@ func (s *Session) flushPreparedSelectedAccountPublication(ctx context.Context, c
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
+	case <-s.connectionDone():
+		return net.ErrClosed
 	case err := <-queued.done:
 		if err != nil {
 			return err
@@ -555,6 +558,15 @@ func (s *Session) queueSelectedAccountPublication(ctx context.Context, core *sel
 	// older frozen snapshot would rewind newer membership/global state. Only the
 	// write receipt below is deferred; ordinary immediate observations are intact.
 	messages := selectedAccountResponseBatch(rows)
+	if len(messages) == 0 {
+		s.mu.Lock()
+		finishPublicationWrite(receipt.finished)
+		if s.selectedCore == core && p.prepared == prepared && prepared.finished == receipt.finished {
+			prepared.enqueued = false
+		}
+		s.mu.Unlock()
+		return nil, fmt.Errorf("selected-account publication produced no outbound messages")
+	}
 	messages[len(messages)-1].selectedPublication = receipt
 	err := s.enqueueBatchLocked(ctx, messages, done)
 	s.mu.Lock()

@@ -107,7 +107,7 @@ func ReadUintAt(data []byte, offset, width int) uint64 {
 }
 
 func WriteUintAt(data []byte, offset, width int, value uint64) {
-	if width < 0 || width > 64 || offset < 0 || offset+width > len(data)*8 {
+	if offset < 0 || width < 0 || width > 64 || offset > len(data)*8-width {
 		panic("bitstream: invalid integer range")
 	}
 	for i := 0; i < width; i++ {

@@ -13,11 +13,11 @@ func destinationCatalog(selection DirectorSelection) string {
 // StateIndex preserves the scenario's state-array index; hashes and names alone
 // cannot distinguish alternate cinematic and gameplay states of the same map.
 func destinationPackageScene(catalog string, index int32) (packageSceneDefinition, error) {
-	scenes, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog(catalog)
 	if err != nil {
 		return packageSceneDefinition{}, err
 	}
-	for _, scene := range scenes[catalog] {
+	for _, scene := range scenes {
 		if scene.MapBubble == index>>3 && scene.StateIndex == index&7 {
 			return scene, nil
 		}
@@ -115,11 +115,11 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		}
 	}
 	if core.Selection.ActivityType == directorActivityTypePatrol && core.Role == SelectedAccountPrimaryStream {
-		catalogs, err := loadPatrolGlobalDefinitions()
+		globals, err := loadPatrolGlobalDefinitionsFor(core.Catalog)
 		if err != nil {
 			return nil, err
 		}
-		scene, err = sceneWithGlobalDefinitions(scene, catalogs[core.Catalog])
+		scene, err = sceneWithGlobalDefinitions(scene, globals)
 		if err != nil {
 			return nil, err
 		}

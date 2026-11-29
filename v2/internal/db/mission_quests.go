@@ -179,9 +179,10 @@ func (s *Store) applyMissionQuestProgressAttempt(ctx context.Context, accountID,
 		return fail(fmt.Errorf("mission quest definition changed; explicit migration required"))
 	}
 	found := false
+	var target int32
 	for i, objective := range definition.Objectives {
 		if objective.Hash == binding.ObjectiveHash {
-			progress.Values[i], found = objective.Target, true
+			progress.Values[i], target, found = objective.Target, objective.Target, true
 		}
 	}
 	if !found {
@@ -196,7 +197,7 @@ func (s *Store) applyMissionQuestProgressAttempt(ctx context.Context, accountID,
 	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress(runtime_key_hex,character_id,definition_json,values_json,revision,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(runtime_key_hex) DO UPDATE SET values_json=excluded.values_json,revision=excluded.revision,updated_at=excluded.updated_at`, key, cid, string(definitions), string(values), progress.Revision, progress.UpdatedAt); err != nil {
 		return fail(err)
 	}
-	request, _ := json.Marshal(QuestProgressMutation{CharacterID: cid, RuntimeKeyHex: key, EventID: "mission/" + instanceID, Mode: "set", Objectives: []QuestObjectiveChange{{Hash: binding.ObjectiveHash, Value: 1}}})
+	request, _ := json.Marshal(QuestProgressMutation{CharacterID: cid, RuntimeKeyHex: key, EventID: "mission/" + instanceID, Mode: "set", Objectives: []QuestObjectiveChange{{Hash: binding.ObjectiveHash, Value: target}}})
 	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress_events(runtime_key_hex,event_id,request_json) VALUES(?,?,?)`, key, "mission/"+instanceID, string(request)); err != nil {
 		return fail(err)
 	}

@@ -25,6 +25,18 @@ jobs:
             printf 'Run gofmt on:\n%s\n' "$unformatted"
             exit 1
           fi
+      - name: Check whitespace and conflict markers
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" && "$BASE_SHA" != "0000000000000000000000000000000000000000" ]] &&
+             git fetch --no-tags --depth=1 origin "$BASE_SHA" 2>/dev/null; then
+            git diff --check "$BASE_SHA" HEAD -- ':!captures'
+          else
+            git diff --check
+          fi
 
   staticcheck:
     runs-on: ubuntu-latest
@@ -36,6 +48,8 @@ jobs:
           cache-dependency-path: |
             go.sum
             .github/workflows/ci.yml
+      - name: Run go vet
+        run: go vet ./...
       - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...
 
   tests:
@@ -65,10 +79,30 @@ jobs:
           go-version-file: go.mod
       # The BAP integration package exercises thousands of cases. Its total
       # runtime can exceed Go's default ten-minute package limit on shared
-      # runners, especially alongside the PostgreSQL integration suite.
-      - run: go test -timeout=20m ./...
+      # runners, so run the full suite once under SQLite.
+      - name: Run full test suite (sqlite)
+        if: matrix.database == 'sqlite'
+        run: go test -timeout=20m ./...
+      - name: Run race detector on concurrency-critical packages (sqlite)
+        if: matrix.database == 'sqlite'
+        run: >-
+          go test -race -timeout=10m
+          ./v2/internal/stun
+          ./v2/internal/worldhost
+          ./v2/internal/accountservice
+          ./v2/internal/destinyapi
+          ./v2/internal/debugapi
+          ./v2/internal/http
+          ./v2/internal/game
+          ./v2/internal/persistence
+          ./v2/internal/db
+      # Only ./v2/internal/db and ./v2/internal/accountservice consume
+      # D1_TEST_POSTGRES; scope the PostgreSQL leg to those packages with -race.
+      - name: Run PostgreSQL integration tests with race detector
+        if: matrix.database == 'postgres'
+        run: go test -race -timeout=10m ./v2/internal/db ./v2/internal/accountservice
         env:
-          D1_TEST_POSTGRES: ${{ matrix.database == 'postgres' && 'postgres://ad_astra:ci-only-password@localhost:5432/ad_astra_test?sslmode=disable' || '' }}
+          D1_TEST_POSTGRES: postgres://ad_astra:ci-only-password@localhost:5432/ad_astra_test?sslmode=disable
 
   python-tools:
     runs-on: ubuntu-latest
@@ -100,8 +134,7 @@ jobs:
         run: python3 tools/tests/inventory_browser.py --offline-icons --output-dir "$RUNNER_TEMP/inventory-ui"
 
   images:
-    name: Publish ${{ matrix.image }}
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Images (${{ matrix.image }})
     needs: [gofmt, staticcheck, tests, python-tools, inventory-ui]
     runs-on: ubuntu-latest
     permissions:
@@ -124,12 +157,16 @@ jobs:
           platforms: arm64
       - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4
         id: buildx
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+      - name: Compute image metadata
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         id: meta
         with:
           images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
@@ -173,6 +210,7 @@ jobs:
       - name: Smoke-test ARM64 service
         run: python3 tools/check_container_image.py '${{ matrix.image }}' 'ad-astra-test:${{ matrix.image }}-arm64' --platform linux/arm64
       - name: Publish both architectures under one commit tag
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7
         with:
           context: .
@@ -184,6 +222,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
       - name: Verify published architectures
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.image }}:sha-${{ github.sha }}
         run: |

@@ -2,6 +2,7 @@ package worldhost
 
 import (
 	"context"
+	"fmt"
 	"sync"
 
 	"github.com/kallsyms/ad-astra/internal/peerprofile"
@@ -11,9 +12,10 @@ import (
 // Directory routes one UDP listener's credentials to independently owned worlds.
 // A new world gets fresh credentials even when its endpoint is shared.
 type Directory struct {
-	mu       sync.RWMutex
-	endpoint worldwire.SockAddr
-	owners   map[[8]byte]*Owner
+	mu          sync.RWMutex
+	endpoint    worldwire.SockAddr
+	owners      map[[8]byte]*Owner
+	newIdentity func(worldwire.SockAddr) (*Identity, error)
 }
 
 type Owner struct {
@@ -28,29 +30,57 @@ func NewDirectory(endpoint worldwire.SockAddr) *Directory {
 }
 
 func (d *Directory) NewOwner() (*Owner, error) {
-	identity, err := NewIdentity(d.endpoint)
-	if err != nil {
-		return nil, err
+	const maxPrefixAttempts = 64
+	factory := d.newIdentity
+	if factory == nil {
+		factory = NewIdentity
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	owner := &Owner{Identity: identity, Context: ctx, cancel: cancel, directory: d}
-	d.mu.Lock()
-	d.owners[identity.Record.SecurityID] = owner
-	d.mu.Unlock()
-	return owner, nil
+	for range maxPrefixAttempts {
+		identity, err := factory(d.endpoint)
+		if err != nil {
+			return nil, err
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		owner := &Owner{Identity: identity, Context: ctx, cancel: cancel, directory: d}
+		d.mu.Lock()
+		if !d.hasProbePrefixLocked([4]byte(identity.Record.SecurityID[:4])) {
+			d.owners[identity.Record.SecurityID] = owner
+			d.mu.Unlock()
+			return owner, nil
+		}
+		d.mu.Unlock()
+		cancel()
+	}
+	return nil, fmt.Errorf("world host probe prefix collision")
+}
+
+func (d *Directory) hasProbePrefixLocked(prefix [4]byte) bool {
+	for id := range d.owners {
+		if [4]byte(id[:4]) == prefix {
+			return true
+		}
+	}
+	return false
 }
 
 func (o *Owner) Retire() {
 	if o == nil {
 		return
 	}
-	d := o.directory
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	o.cancel()
-	empty, _ := peerprofile.EmptyAdvertisement(0x811c9dc5, 0, 0)
-	_ = o.Identity.PublishAdvertisement(empty)
-	delete(d.owners, o.Identity.Record.SecurityID)
+	if d := o.directory; d != nil && o.Identity != nil {
+		d.mu.Lock()
+		if d.owners[o.Identity.Record.SecurityID] == o {
+			delete(d.owners, o.Identity.Record.SecurityID)
+		}
+		d.mu.Unlock()
+	}
+	if o.cancel != nil {
+		o.cancel()
+	}
+	if o.Identity != nil {
+		empty, _ := peerprofile.EmptyAdvertisement(0x811c9dc5, 0, 0)
+		_ = o.Identity.PublishAdvertisement(empty)
+	}
 }
 
 func (d *Directory) Lookup(id [8]byte) *Owner {

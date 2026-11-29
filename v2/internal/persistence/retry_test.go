@@ -2,8 +2,10 @@ package persistence
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -79,5 +81,65 @@ func TestRetryStopsPersistentConflictsAtCallerDeadline(t *testing.T) {
 	})
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatal(err)
+	}
+}
+
+func TestRetryRetriesSQLiteBusyErrors(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "busy.sqlite")
+	holder, err := Open(ctx, path, 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer holder.Close()
+	if _, err := holder.ExecContext(ctx, `CREATE TABLE items (id INTEGER PRIMARY KEY)`); err != nil {
+		t.Fatal(err)
+	}
+	contender, err := sql.Open("sqlite", path+"?_txlock=immediate&_pragma=busy_timeout(1)&_pragma=journal_mode(WAL)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer contender.Close()
+	contender.SetMaxOpenConns(1)
+
+	tx, err := holder.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO items (id) VALUES (1)`); err != nil {
+		tx.Rollback()
+		t.Fatal(err)
+	}
+
+	released := make(chan struct{})
+	attempts := 0
+	err = Retry(ctx, func(attemptCtx context.Context) error {
+		attempts++
+		if attempts == 2 {
+			if err := tx.Commit(); err != nil {
+				return err
+			}
+			close(released)
+		}
+		wtx, err := contender.BeginTx(attemptCtx, nil)
+		if err != nil {
+			return err
+		}
+		defer wtx.Rollback()
+		if _, err := wtx.ExecContext(attemptCtx, `INSERT INTO items (id) VALUES (2)`); err != nil {
+			return err
+		}
+		return wtx.Commit()
+	})
+	select {
+	case <-released:
+	default:
+		tx.Rollback()
+	}
+	if err != nil {
+		t.Fatalf("expected retry after SQLITE_BUSY to succeed, got %v (attempts=%d)", err, attempts)
+	}
+	if attempts < 2 {
+		t.Fatalf("expected at least 2 attempts, got %d", attempts)
 	}
 }

@@ -24,41 +24,95 @@ func storyPrivateGlobalCatalog(catalog string) bool {
 	return false
 }
 
-var loadStoryPrivateGlobals = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
-	if err != nil {
-		return nil, err
+var (
+	storyPrivateGlobalsMu sync.Mutex
+	storyPrivateGlobals   = make(map[string]*cachedGlobalDefinitions)
+)
+
+func loadStoryPrivateGlobalsFor(catalog string) (map[StorySensorKey]SensorInitialDefinition, error) {
+	if !storyPrivateGlobalCatalog(catalog) {
+		return nil, nil
 	}
+	storyPrivateGlobalsMu.Lock()
+	entry, ok := storyPrivateGlobals[catalog]
+	if !ok {
+		entry = &cachedGlobalDefinitions{}
+		storyPrivateGlobals[catalog] = entry
+	}
+	storyPrivateGlobalsMu.Unlock()
+	entry.once.Do(func() {
+		scenes, err := loadPackageSceneCatalog(catalog)
+		if err != nil {
+			entry.err = err
+			return
+		}
+		entry.defs, entry.err = storyPrivateGlobalDefinitions(scenes)
+	})
+	return entry.defs, entry.err
+}
+
+var loadStoryPrivateGlobals = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
 	result := map[string]map[StorySensorKey]SensorInitialDefinition{}
-	for catalog, scenes := range catalogs {
-		if !storyPrivateGlobalCatalog(catalog) {
+	for _, definition := range activityDefinitions {
+		if !definition.PrimaryHostsPrivateGlobals || definition.Catalog == "" {
 			continue
 		}
-		result[catalog], err = storyPrivateGlobalDefinitions(scenes)
+		if _, seen := result[definition.Catalog]; seen {
+			continue
+		}
+		defs, err := loadStoryPrivateGlobalsFor(definition.Catalog)
 		if err != nil {
 			return nil, err
 		}
+		result[definition.Catalog] = defs
 	}
 	return result, nil
 })
+
+var (
+	primaryPrivateResourcesMu sync.Mutex
+	primaryPrivateResources   = make(map[string]*cachedGlobalDefinitions)
+)
+
+func loadPrimaryPrivateResourcesFor(catalog string) (map[StorySensorKey]SensorInitialDefinition, error) {
+	if catalog == "" {
+		return nil, nil
+	}
+	primaryPrivateResourcesMu.Lock()
+	entry, ok := primaryPrivateResources[catalog]
+	if !ok {
+		entry = &cachedGlobalDefinitions{}
+		primaryPrivateResources[catalog] = entry
+	}
+	primaryPrivateResourcesMu.Unlock()
+	entry.once.Do(func() {
+		scenes, err := loadPackageSceneCatalog(catalog)
+		if err != nil {
+			entry.err = err
+			return
+		}
+		entry.defs, entry.err = privateResourceDefinitions(scenes, false)
+	})
+	return entry.defs, entry.err
+}
 
 // A private social space owns local controllers as well as resident globals.
 // Keep local definitions out of initializeStoryPrivateGlobals: visiting another
 // map slice must not instantiate the previous slice's local residents.
 var loadPrimaryPrivateResources = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
-	if err != nil {
-		return nil, err
-	}
 	result := make(map[string]map[StorySensorKey]SensorInitialDefinition)
 	for _, definition := range activityDefinitions {
-		if !definition.PrimaryHostsPrivateAreas {
+		if !definition.PrimaryHostsPrivateAreas || definition.Catalog == "" {
 			continue
 		}
-		result[definition.Catalog], err = privateResourceDefinitions(catalogs[definition.Catalog], false)
+		if _, seen := result[definition.Catalog]; seen {
+			continue
+		}
+		defs, err := loadPrimaryPrivateResourcesFor(definition.Catalog)
 		if err != nil {
 			return nil, err
 		}
+		result[definition.Catalog] = defs
 	}
 	return result, nil
 })
@@ -71,23 +125,23 @@ func (core *selectedAccountCore) ownsSensorResource(def SensorInitialDefinition)
 		return true
 	}
 	if core.Role == SelectedAccountPrimaryStream && activityDefinitions[core.Selection].PrimaryHostsPrivateAreas {
-		all, err := loadPrimaryPrivateResources()
+		resources, err := loadPrimaryPrivateResourcesFor(core.Catalog)
 		if err != nil {
 			return false
 		}
 		key, err := def.sensorKey()
-		_, owned := all[core.Catalog][key]
+		_, owned := resources[key]
 		return err == nil && owned
 	}
 	if core.Role != SelectedAccountPrimaryStream || !def.Global || !storyPrivateGlobalCatalog(core.Catalog) {
 		return false
 	}
-	all, err := loadStoryPrivateGlobals()
+	globals, err := loadStoryPrivateGlobalsFor(core.Catalog)
 	if err != nil {
 		return false
 	}
 	key, err := def.sensorKey()
-	_, owned := all[core.Catalog][key]
+	_, owned := globals[key]
 	return err == nil && owned
 }
 
@@ -127,16 +181,14 @@ func (core *selectedAccountCore) initializeStoryPrivateGlobals() (map[StorySenso
 	if core.Role != SelectedAccountPrimaryStream || !storyPrivateGlobalCatalog(core.Catalog) {
 		return nil, nil
 	}
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog(core.Catalog)
 	if err != nil {
 		return nil, err
 	}
-	scenes := catalogs[core.Catalog]
-	all, err := loadStoryPrivateGlobals()
+	globals, err := loadStoryPrivateGlobalsFor(core.Catalog)
 	if err != nil {
 		return nil, err
 	}
-	globals := all[core.Catalog]
 	if core.MissionAuthority == nil {
 		core.MissionAuthority = map[StorySensorKey]missionSensorState{}
 	}

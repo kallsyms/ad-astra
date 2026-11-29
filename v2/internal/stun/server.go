@@ -8,8 +8,10 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"net"
 	"strings"
 	"sync"
@@ -73,6 +75,7 @@ type demonwareBDDTLSSession struct {
 	publicKey             []byte
 	keys                  *stunwire.BDDTLSKeys
 	challenge             *bddtlsChallenge
+	pending               *bddtlsPendingTransport
 	acceptedPublicKey     []byte
 	commonAddress         stunwire.CommonAddress
 	handshakeState        bddtlsHandshakeState
@@ -81,6 +84,7 @@ type demonwareBDDTLSSession struct {
 	handshakeProgress     chan struct{}
 	transportEpoch        uint64
 	sendSeq               uint32
+	recvWindow            bddtlsReplayWindow
 	initiator             bool
 	peerAttempt           *peerConnectionAttempt
 	peerGenerationCounter uint32
@@ -92,8 +96,6 @@ type demonwareBDDTLSSession struct {
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
 	addr := s.Addr
 	if addr == "" {
 		addr = "127.0.0.1:3478"
@@ -109,16 +111,35 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		_ = packetConn.Close()
 		return fmt.Errorf("unexpected packet connection type %T", packetConn)
 	}
-	defer conn.Close()
+	return s.serveConn(ctx, conn)
+}
+
+func (s *Server) serveConn(ctx context.Context, conn *net.UDPConn) error {
+	ctx, cancel := context.WithCancel(ctx)
+	var wg sync.WaitGroup
+	defer func() {
+		cancel()
+		wg.Wait()
+		_ = conn.Close()
+	}()
 
 	slog.Info("listening", "scheme", s.listenerScheme(), "addr", conn.LocalAddr().String())
+	wg.Add(1)
 	go func() {
+		defer wg.Done()
 		<-ctx.Done()
 		_ = conn.SetDeadline(time.Now())
 	}()
 
-	go s.servePeerPump(ctx, conn)
+	if s.needsPeerPump() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			s.servePeerPump(ctx, conn)
+		}()
+	}
 
+	transport := s.transportName()
 	buf := make([]byte, 1500)
 	for {
 		n, remote, err := conn.ReadFromUDP(buf)
@@ -126,11 +147,23 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			if ctx.Err() != nil {
 				return nil
 			}
-			return err
-		}
-		transport := "stun"
-		if s.Role == "world" {
-			transport = "world_udp"
+			if errors.Is(err, net.ErrClosed) {
+				return err
+			}
+			s.Metrics.Error(transport, "read")
+			slog.Warn("udp read error",
+				"scheme", s.listenerScheme(),
+				"local", conn.LocalAddr().String(),
+				"err", err,
+			)
+			timer := time.NewTimer(10 * time.Millisecond)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return nil
+			case <-timer.C:
+			}
+			continue
 		}
 		s.Metrics.Message(transport, "in")
 		s.Metrics.Bytes(transport, "in", n)
@@ -141,11 +174,21 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
 				"bytes", n,
-
 				"err", err,
 			)
 		}
 	}
+}
+
+func (s *Server) needsPeerPump() bool {
+	return s.isWorldRole() || s.WorldHost != nil || s.WorldHosts != nil
+}
+
+func (s *Server) transportName() string {
+	if s.isWorldRole() {
+		return "world_udp"
+	}
+	return "stun"
 }
 
 func (s *Server) listenerScheme() string {
@@ -439,8 +482,8 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 	if !session.currentAdmission() {
 		return true, nil
 	}
-	if !bytes.Equal(ack.ReplyTag[:], session.serverTag) {
-		return true, fmt.Errorf("bdDTLS cookie ack for wrong tag %x", ack.ReplyTag[:])
+	if !session.initiator || !bytes.Equal(ack.ReplyTag[:], session.serverTag) {
+		return true, fmt.Errorf("bdDTLS cookie ack for wrong initiator tag %x", ack.ReplyTag[:])
 	}
 	if session.handshakeState == bddtlsEstablished {
 		return true, nil
@@ -453,14 +496,13 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 			return true, err
 		}
 	}
-	session.handshakeState = bddtlsEstablished
-	session.lastActivity = time.Now()
-	session.notifyHandshakeProgress()
-
 	plaintexts, err := session.peerAttempt.initialPayloads(int64(s.peerConnections.NowMillis()))
 	if err != nil {
 		return true, err
 	}
+	session.handshakeState = bddtlsEstablished
+	session.lastActivity = time.Now()
+	session.notifyHandshakeProgress()
 	for _, plaintext := range plaintexts {
 		packet, err := session.encryptData(plaintext)
 		if err != nil {
@@ -493,6 +535,9 @@ func (s *Server) demonwareBDDTLSInitAckResponse(remote *net.UDPAddr, packet []by
 }
 
 func (s *Server) demonwareBDDTLSCookieAckResponse(remote *net.UDPAddr, packet []byte) ([]byte, bool) {
+	if remote == nil || remote.IP.To4() == nil || remote.Port < 1 || remote.Port > 65535 {
+		return nil, false
+	}
 	fields, ok := stunwire.ParseCookieEcho(packet)
 	if !ok {
 		return nil, false
@@ -520,9 +565,11 @@ func (s *Server) bddtlsWorldCredentials(securityID []byte) ([]byte, *worldhost.O
 	var identity *worldhost.Identity
 	if s.WorldHosts != nil && len(securityID) == 8 {
 		owner = s.WorldHosts.Lookup([8]byte(securityID))
-		if owner != nil {
+		if owner != nil && (owner.Context == nil || owner.Context.Err() == nil) {
 			key = owner.Identity.Record.SecurityKey[:]
 			identity = owner.Identity
+		} else {
+			owner = nil
 		}
 	} else if s.WorldHost != nil && bytes.Equal(securityID, s.WorldHost.Record.SecurityID[:]) {
 		key = s.WorldHost.Record.SecurityKey[:]
@@ -596,15 +643,19 @@ func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *de
 }
 
 func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, securityKey []byte, ownerContext context.Context) *demonwareBDDTLSSession {
+	if remote == nil {
+		return nil
+	}
+	key := remote.String() + "/" + hex.EncodeToString(securityID)
+	now := time.Now()
+
+	// Phase 1: check for existing session and admit rate/capacity under lock.
 	s.bddtlsMu.Lock()
-	defer s.bddtlsMu.Unlock()
 	if s.bddtlsSessions == nil {
 		s.bddtlsSessions = make(map[string]*demonwareBDDTLSSession)
 		s.bddtlsTags = make(map[string]map[uint16]*demonwareBDDTLSSession)
 	}
-	now := time.Now()
 	s.pruneBDDTLSSessionsLocked(now)
-	key := remote.String() + "/" + hex.EncodeToString(securityID)
 	if session := s.bddtlsSessions[key]; session != nil {
 		session.mu.Lock()
 		changed := !session.matchesAdmission(securityKey, ownerContext)
@@ -615,15 +666,39 @@ func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, sec
 		}
 		session.mu.Unlock()
 		if !changed {
+			s.bddtlsMu.Unlock()
 			return session
 		}
 		s.removeBDDTLSSessionLocked(key, session)
 	}
 	if !s.admitBDDTLSHandshakeLocked(remote, now) {
+		s.bddtlsMu.Unlock()
 		return nil
 	}
+	s.bddtlsMu.Unlock()
+
+	// Phase 2: generate P-224 key pair outside s.bddtlsMu.
 	session := newBDDTLSSessionWithKey(securityID, securityKey)
 	if session == nil {
+		return nil
+	}
+
+	// Phase 3: re-acquire s.bddtlsMu, re-check concurrent insert/capacity, and index.
+	s.bddtlsMu.Lock()
+	defer s.bddtlsMu.Unlock()
+	if existing := s.bddtlsSessions[key]; existing != nil {
+		existing.mu.Lock()
+		changed := !existing.matchesAdmission(securityKey, ownerContext)
+		if changed {
+			existing.retired = true
+		}
+		existing.mu.Unlock()
+		if !changed {
+			return existing
+		}
+		s.removeBDDTLSSessionLocked(key, existing)
+	}
+	if !s.admitBDDTLSCapacityLocked(remote) {
 		return nil
 	}
 	// Tags distinguish simultaneous transports at one UDP endpoint. Keep them
@@ -655,9 +730,17 @@ func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, sec
 	return session
 }
 
-func newBDDTLSSessionWithKey(securityID, securityKey []byte) *demonwareBDDTLSSession {
+func generateBDDTLSKeyPair() (privateKey, publicKey []byte, err error) {
 	//lint:ignore SA1019 Demonware requires P-224 ECDH, which crypto/ecdh does not support.
-	privateKey, x, y, err := elliptic.GenerateKey(elliptic.P224(), rand.Reader)
+	priv, x, y, err := elliptic.GenerateKey(elliptic.P224(), rand.Reader)
+	if err != nil {
+		return nil, nil, err
+	}
+	return priv, stunwire.EncodeBDDTLSP224PublicKey(x, y), nil
+}
+
+func newBDDTLSSessionWithKey(securityID, securityKey []byte) *demonwareBDDTLSSession {
+	privateKey, publicKey, err := generateBDDTLSKeyPair()
 	if err != nil {
 		return nil
 	}
@@ -675,33 +758,39 @@ func newBDDTLSSessionWithKey(securityID, securityKey []byte) *demonwareBDDTLSSes
 		securityKey:   append([]byte(nil), securityKey...),
 		serverTag:     append([]byte(nil), tag[:]...),
 		privateKey:    privateKey,
-		publicKey:     stunwire.EncodeBDDTLSP224PublicKey(x, y),
+		publicKey:     publicKey,
 		commonAddress: address,
 	}
 }
 
-func (s *demonwareBDDTLSSession) deriveKeys(clientPublicKey []byte) error {
-	securityKey := s.securityKey
+func deriveBDDTLSKeys(securityID, securityKey, privateKey, clientPublicKey []byte) (*stunwire.BDDTLSKeys, error) {
 	if len(securityKey) != 16 {
-		return fmt.Errorf("missing bdSecurityKey for %s", hex.EncodeToString(s.securityID))
+		return nil, fmt.Errorf("missing bdSecurityKey for %s", hex.EncodeToString(securityID))
 	}
 
 	x, y, err := stunwire.DecodeBDDTLSP224PublicKey(clientPublicKey)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	//lint:ignore SA1019 Demonware requires P-224 ECDH, which crypto/ecdh does not support.
-	sharedX, _ := elliptic.P224().ScalarMult(x, y, s.privateKey)
+	sharedX, _ := elliptic.P224().ScalarMult(x, y, privateKey)
 	shared28 := stunwire.LeftPadBytes(sharedX.Bytes(), 28)
 	cipherInput := demonwareObservedKeyHash(securityKey, shared28, []byte("cypherKeySuffix\x00"), "cipher")
 	hmacInput := demonwareObservedKeyHash(securityKey, shared28, []byte("SuffixForHMACKey\x00"), "hmac")
 	cipherDigest := stunwire.TigerDigest(cipherInput)
 	hmacDigest := stunwire.TigerDigest(hmacInput)
-	s.keys = &stunwire.BDDTLSKeys{
+	return &stunwire.BDDTLSKeys{
 		CipherKey: append([]byte(nil), cipherDigest[:aes.BlockSize]...),
 		HMACKey:   append([]byte(nil), hmacDigest...),
-	}
+	}, nil
+}
 
+func (s *demonwareBDDTLSSession) deriveKeys(clientPublicKey []byte) error {
+	keys, err := deriveBDDTLSKeys(s.securityID, s.securityKey, s.privateKey, clientPublicKey)
+	if err != nil {
+		return err
+	}
+	s.keys = keys
 	return nil
 }
 
@@ -729,22 +818,36 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 		packet[1] != demonwareNATDiscoveryVersion {
 		return false, nil
 	}
+	if remote == nil {
+		return true, fmt.Errorf("bdDTLS data without remote address")
+	}
 	session := s.findBDDTLSSession(remote, packet[2:4])
 	if session == nil {
 		return true, fmt.Errorf("bdDTLS data before session")
 	}
+	var retiredTag []byte
+	defer func() {
+		if len(retiredTag) == 2 {
+			s.retireOldBDDTLSTag(remote, retiredTag, session)
+		}
+	}()
 	session.mu.Lock()
 	defer session.mu.Unlock()
 	if !session.currentAdmission() {
 		return true, nil
 	}
-	plaintext, err := session.decryptData(packet)
+	plaintext, promotedRetiredTag, err := session.decryptDataForTag(packet)
 	if err != nil {
 		return true, err
 	}
+	retiredTag = promotedRetiredTag
 	session.lastActivity = time.Now()
+	localAddr := ""
+	if conn != nil && conn.LocalAddr() != nil {
+		localAddr = conn.LocalAddr().String()
+	}
 	slog.Debug("demonware bddtls data decrypted",
-		"local", conn.LocalAddr().String(),
+		"local", localAddr,
 		"remote", remote.String(),
 		"tag", hex.EncodeToString(packet[2:4]),
 		"seq", binary.LittleEndian.Uint32(packet[4:8]),
@@ -766,7 +869,7 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 		}
 
 		slog.Debug("demonware bddtls data response",
-			"local", conn.LocalAddr().String(),
+			"local", localAddr,
 			"remote", remote.String(),
 			"tag", hex.EncodeToString(response[2:4]),
 			"seq", binary.LittleEndian.Uint32(response[4:8]),
@@ -776,26 +879,97 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 	return true, nil
 }
 
-func (s *Server) findBDDTLSSession(remote *net.UDPAddr, tag []byte) *demonwareBDDTLSSession {
+func (s *Server) retireOldBDDTLSTag(remote *net.UDPAddr, oldTag []byte, session *demonwareBDDTLSSession) {
+	if remote == nil || len(oldTag) != 2 {
+		return
+	}
 	s.bddtlsMu.Lock()
 	defer s.bddtlsMu.Unlock()
-	if len(tag) != 2 {
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	if bytes.Equal(session.serverTag, oldTag) || (session.pending != nil && bytes.Equal(session.pending.serverTag, oldTag)) {
+		return
+	}
+	tags := s.bddtlsTags[remote.String()]
+	tagU16 := binary.BigEndian.Uint16(oldTag)
+	if tags[tagU16] == session {
+		delete(tags, tagU16)
+		if len(tags) == 0 {
+			delete(s.bddtlsTags, remote.String())
+		}
+	}
+}
+
+func (s *Server) findBDDTLSSession(remote *net.UDPAddr, tag []byte) *demonwareBDDTLSSession {
+	if remote == nil || len(tag) != 2 {
 		return nil
 	}
+	s.bddtlsMu.Lock()
+	defer s.bddtlsMu.Unlock()
 	return s.bddtlsTags[remote.String()][binary.BigEndian.Uint16(tag)]
 }
 
 func (s *Server) findBDDTLSSessionForSecurityID(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {
+	if remote == nil {
+		return nil
+	}
 	s.bddtlsMu.Lock()
 	defer s.bddtlsMu.Unlock()
 	return s.bddtlsSessions[remote.String()+"/"+hex.EncodeToString(securityID)]
+}
+
+func (s *demonwareBDDTLSSession) decryptDataForTag(packet []byte) (plaintext []byte, retiredTag []byte, err error) {
+	if len(packet) < 18 {
+		return nil, nil, fmt.Errorf("invalid bdDTLS data frame")
+	}
+	tag := packet[2:4]
+	if s.pending != nil && bytes.Equal(tag, s.pending.serverTag) {
+		plaintext, err = stunwire.DecodeBDDTLSData(packet, s.pending.keys.CipherKey, s.pending.keys.HMACKey)
+		if err != nil {
+			return nil, nil, err
+		}
+		retiredTag = append([]byte(nil), s.serverTag...)
+		pending := s.pending
+		s.pending = nil
+		s.serverTag = pending.serverTag
+		s.clientTag = pending.clientTag
+		s.privateKey = pending.privateKey
+		s.publicKey = pending.publicKey
+		s.keys = pending.keys
+		s.acceptedPublicKey = pending.acceptedPublicKey
+		s.sendSeq = 0
+		s.recvWindow = bddtlsReplayWindow{}
+		s.recvWindow.accept(binary.LittleEndian.Uint32(packet[4:8]))
+		s.transportEpoch++
+		s.handshakeRunning = false
+		s.handshakeState = bddtlsEstablished
+		s.notifyHandshakeProgress()
+		return plaintext, retiredTag, nil
+	}
+	if !bytes.Equal(tag, s.serverTag) {
+		return nil, nil, fmt.Errorf("bdDTLS data for retired tag")
+	}
+	plaintext, err = s.decryptData(packet)
+	return plaintext, nil, err
 }
 
 func (s *demonwareBDDTLSSession) decryptData(packet []byte) ([]byte, error) {
 	if s.keys == nil {
 		return nil, fmt.Errorf("bdDTLS data before key derivation")
 	}
-	return stunwire.DecodeBDDTLSData(packet, s.keys.CipherKey, s.keys.HMACKey)
+	if len(packet) < 18 {
+		return nil, fmt.Errorf("invalid bdDTLS data frame")
+	}
+	seq := binary.LittleEndian.Uint32(packet[4:8])
+	if !s.recvWindow.allow(seq) {
+		return nil, fmt.Errorf("bdDTLS replayed sequence %d", seq)
+	}
+	plaintext, err := stunwire.DecodeBDDTLSData(packet, s.keys.CipherKey, s.keys.HMACKey)
+	if err != nil {
+		return nil, err
+	}
+	s.recvWindow.accept(seq)
+	return plaintext, nil
 }
 
 func (s *demonwareBDDTLSSession) encryptData(plaintext []byte) ([]byte, error) {
@@ -804,6 +978,9 @@ func (s *demonwareBDDTLSSession) encryptData(plaintext []byte) ([]byte, error) {
 	}
 	if len(s.clientTag) != 2 {
 		return nil, fmt.Errorf("bdDTLS send before client tag")
+	}
+	if s.sendSeq == math.MaxUint32 {
+		return nil, fmt.Errorf("bdDTLS send sequence exhausted")
 	}
 	nextSequence := s.sendSeq + 1
 	packet, err := stunwire.EncryptBDDTLSData(s.keys.CipherKey, s.keys.HMACKey, s.clientTag, nextSequence, plaintext)
@@ -925,10 +1102,7 @@ func setReusePort(network, address string, c syscall.RawConn) error {
 
 func (s *Server) writePacket(conn *net.UDPConn, data []byte, remote *net.UDPAddr) (int, error) {
 	n, err := conn.WriteToUDP(data, remote)
-	transport := "stun"
-	if s.isWorldRole() {
-		transport = "world_udp"
-	}
+	transport := s.transportName()
 	s.Metrics.Bytes(transport, "out", n)
 	if err != nil {
 		s.Metrics.Error(transport, "write")

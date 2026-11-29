@@ -66,6 +66,14 @@ func (s *Server) handleQuestProgress(w http.ResponseWriter, r *http.Request, bou
 		return
 	}
 	request.CharacterID = character.ID
+	if request.RuntimeKeyHex != "" {
+		runtimeKeyHex, err := normalizeRuntimeKeyHex(request.RuntimeKeyHex)
+		if err != nil {
+			s.writeError(w, http.StatusBadRequest, err)
+			return
+		}
+		request.RuntimeKeyHex = runtimeKeyHex
+	}
 	if bountyOnly {
 		item, err := s.Store.ItemByRuntimeKey(r.Context(), request.RuntimeKeyHex)
 		if err != nil || item.CharacterID != character.ID || item.OwnerAccountID != character.AccountID || item.Bucket != "bounty" {

@@ -86,7 +86,7 @@ func questCostBalanceTx(ctx context.Context, tx *transaction, account, cid strin
 		}
 		return balance, err
 	}
-	err := tx.QueryRowContext(ctx, `SELECT COALESCE(SUM(stack_count),0) FROM items WHERE owner_account_id=? AND character_id=? AND public_hash=? AND container IN ('inventory','backpack')`, account, cid, hash).Scan(&balance)
+	err := tx.QueryRowContext(ctx, `SELECT COALESCE(SUM(stack_count),0) FROM items WHERE owner_account_id=? AND character_id=? AND public_hash=? AND container IN ('inventory','backpack') AND locked=0 AND stack_count>0 AND runtime_key_hex NOT IN (SELECT runtime_key_hex FROM activity_pending_rewards)`, account, cid, hash).Scan(&balance)
 	return balance, err
 }
 

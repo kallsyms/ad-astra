@@ -45,3 +45,53 @@ func TestWorldActivityDiscriminatorExcludesKnownPackets(t *testing.T) {
 		}
 	}
 }
+
+func TestEchoResponseEnforcesExactPayloadLength(t *testing.T) {
+	valid := make([]byte, peerIntroductionLength)
+	valid[0], valid[1], valid[2] = 0x0d, 0x02, 0x00
+	valid[3] = 0xaa
+	got, ok := EchoResponse(valid, 0x0d, 0x0c)
+	if !ok || len(got) != peerIntroductionLength || got[0] != 0x0c || valid[0] != 0x0d {
+		t.Fatalf("valid echo failed: ok=%v len=%d", ok, len(got))
+	}
+	for _, length := range []int{0, 2, 3, 28, 30, 1500} {
+		bad := make([]byte, length)
+		if length >= 3 {
+			bad[0], bad[1], bad[2] = 0x0d, 0x02, 0x00
+		}
+		if _, ok := EchoResponse(bad, 0x0d, 0x0c); ok {
+			t.Fatalf("EchoResponse accepted length %d", length)
+		}
+	}
+}
+
+func TestWireHelpersBoundsChecks(t *testing.T) {
+	for _, length := range []int{0, 8, 15} {
+		if got := BDDTLSAuthenticationInput(make([]byte, length)); got != nil {
+			t.Fatalf("BDDTLSAuthenticationInput(%d) = %x, want nil", length, got)
+		}
+	}
+	packet := make([]byte, 20)
+	for i := range packet {
+		packet[i] = byte(i)
+	}
+	auth := BDDTLSAuthenticationInput(packet)
+	if len(auth) != 12 || !bytes.Equal(auth[:8], packet[:8]) || !bytes.Equal(auth[8:], packet[16:]) {
+		t.Fatalf("BDDTLSAuthenticationInput(20) = %x", auth)
+	}
+
+	for _, length := range []int{0, 4, 5, 11, 12} {
+		attrs := WorldActivityLogAttributes("127.0.0.1:3074", "127.0.0.1:4000", make([]byte, length))
+		if len(attrs) == 0 {
+			t.Fatalf("WorldActivityLogAttributes(%d) returned empty slice", length)
+		}
+	}
+
+	stunReq := make([]byte, 20)
+	stunReq[1] = 0x01
+	stunReq[4], stunReq[5], stunReq[6], stunReq[7] = 0x21, 0x12, 0xa4, 0x42
+	resp, err := BindingResponse(stunReq, nil)
+	if err != nil || len(resp) != 20 {
+		t.Fatalf("BindingResponse(nil remote) = (%x, %v), want 20-byte header", resp, err)
+	}
+}

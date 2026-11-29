@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	oauth "github.com/go-oauth2/oauth2/v4"
@@ -55,19 +56,76 @@ func (s *Server) inventoryPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	inventoryTemplate.Execute(w, map[string]any{"Page": "inventory", "CSRF": s.Sessions.GetString(r.Context(), "csrf"), "Consumers": s.Config.Consumers})
+	inventoryTemplate.Execute(w, map[string]any{"Page": "inventory", "CSRF": s.ensureCSRF(r.Context()), "Consumers": s.Config.Consumers})
+}
+
+type inventorySlotKey struct {
+	uid      string
+	consumer string
+}
+
+type inventoryTokenSlot struct {
+	mu       sync.Mutex
+	token    string
+	refs     int
+	lastUsed time.Time
+}
+
+func (s *Server) acquireInventorySlot(key inventorySlotKey) *inventoryTokenSlot {
+	now := time.Now()
+	s.inventoryMu.Lock()
+	defer s.inventoryMu.Unlock()
+	if s.inventorySlots == nil {
+		s.inventorySlots = map[inventorySlotKey]*inventoryTokenSlot{}
+	}
+	if len(s.inventorySlots) > 1024 {
+		for k, v := range s.inventorySlots {
+			if k != key && v.refs == 0 && now.Sub(v.lastUsed) > 20*time.Minute {
+				delete(s.inventorySlots, k)
+			}
+		}
+	}
+	slot := s.inventorySlots[key]
+	if slot == nil {
+		slot = &inventoryTokenSlot{}
+		s.inventorySlots[key] = slot
+	}
+	slot.refs++
+	slot.lastUsed = now
+	return slot
+}
+
+func (s *Server) releaseInventorySlot(slot *inventoryTokenSlot) {
+	s.inventoryMu.Lock()
+	defer s.inventoryMu.Unlock()
+	slot.refs--
+	slot.lastUsed = time.Now()
 }
 
 // Browser inventory actions use the HttpOnly web session. Bearer credentials
 // remain in the encrypted server-side session and are sent only to registered
 // environment URLs. There is no arbitrary proxy or cross-origin token handoff.
 func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (string, error) {
+	slot := s.acquireInventorySlot(inventorySlotKey{uid: uid, consumer: c.ID})
+	defer s.releaseInventorySlot(slot)
+
+	slot.mu.Lock()
+	defer slot.mu.Unlock()
+
 	cacheKey := "inventory_token:" + c.ID
-	if token := s.Sessions.GetString(ctx, cacheKey); token != "" {
+	sessionToken := s.Sessions.GetString(ctx, cacheKey)
+	candidates := make([]string, 0, 2)
+	if slot.token != "" {
+		candidates = append(candidates, slot.token)
+	}
+	if sessionToken != "" && sessionToken != slot.token {
+		candidates = append(candidates, sessionToken)
+	}
+	for _, candidate := range candidates {
 		var current string
 		err := s.Store.atomic(ctx, func(ctx context.Context) error {
 			current = ""
-			info, err := s.Store.GetByAccess(ctx, token)
+			info, err := s.Store.GetByAccess(ctx, candidate)
 			if err != nil {
 				return err
 			}
@@ -75,7 +133,7 @@ func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (st
 				return nil
 			}
 			if time.Now().Before(info.GetAccessCreateAt().Add(info.GetAccessExpiresIn())) {
-				current = token
+				current = candidate
 				return nil
 			}
 			if info.GetRefresh() == "" || !time.Now().Before(info.GetRefreshCreateAt().Add(info.GetRefreshExpiresIn())) {
@@ -93,7 +151,8 @@ func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (st
 			return "", err
 		}
 		if current != "" {
-			if current != token {
+			slot.token = current
+			if current != sessionToken {
 				s.Sessions.Put(ctx, cacheKey, current)
 			}
 			return current, nil
@@ -101,7 +160,10 @@ func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (st
 	}
 	token, err := s.issueForUI(ctx, uid, c)
 	if err == nil {
+		slot.token = token
 		s.Sessions.Put(ctx, cacheKey, token)
+	} else {
+		slot.token = ""
 	}
 	return token, err
 }

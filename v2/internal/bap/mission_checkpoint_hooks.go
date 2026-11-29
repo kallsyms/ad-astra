@@ -156,7 +156,7 @@ func (a *activityInstance) admittedCheckpointSolo(s, main *Session) bool {
 // Only that exact same-room retirement plus released reservation may be ignored;
 // an unknown report or any renewed/live/pending slot still vetoes solo recovery.
 func (a *activityInstance) releasedCheckpointParticipant(s *Session, core *selectedAccountCore, account uint64) bool {
-	g := a.group
+	g := a.missionGroup()
 	if g == nil || core.MissionGroup != g {
 		return false
 	}
@@ -169,7 +169,7 @@ func (a *activityInstance) releasedCheckpointParticipant(s *Session, core *selec
 	for slot, departed := range room.departedPrimaries {
 		departedSlot, known := g.slots[departed.activity]
 		if departed.activity == nil || departed.core == nil || departed.identity.AccountKey != account ||
-			departed.generation != room.state.Groups || departed.activity.group != g ||
+			departed.generation != room.state.Groups || departed.activity.missionGroup() != g ||
 			!known || g.admitted[departed.activity] || departedSlot != slot ||
 			departed.core.Join.Identity != departed.identity || departed.core.MissionProjection != departed.activity {
 			continue

@@ -160,6 +160,10 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 	seen := map[string]bool{}
 	equipped := map[string]bool{}
 	used := map[uint32]int{}
+	var vaultCounts map[uint32]int
+	if shared {
+		vaultCounts = map[uint32]int{}
+	}
 	// Stable category order makes allocated IDs deterministic for the snapshot.
 	for _, category := range []string{"Equippable", "Item", "Invisible", "Currency"} {
 		for _, bucket := range inventory.Buckets[category] {
@@ -224,17 +228,23 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 					talent = &state
 				}
 				container := "backpack"
+				var vaultLayoutHash uint32
 				if shared {
 					container = "vault"
-					layoutHash := investment.VaultBucketHash(name)
-					layout, _ := investment.InventoryLayout(layoutHash)
+					vaultLayoutHash = investment.VaultBucketHash(name)
+					layout, _ := investment.InventoryLayout(vaultLayoutHash)
 					// Count both account and vault source batches, including earlier imports.
-					count, err := vaultBucketCountTx(ctx, tx, s.accountID, layoutHash)
-					if err != nil {
-						return err
+					count, loaded := vaultCounts[vaultLayoutHash]
+					if !loaded {
+						var err error
+						count, err = vaultBucketCountTx(ctx, tx, s.accountID, vaultLayoutHash)
+						if err != nil {
+							return err
+						}
+						vaultCounts[vaultLayoutHash] = count
 					}
 					if count >= layout.Capacity {
-						return fmt.Errorf("import exceeds vault bucket %d capacity", layoutHash)
+						return fmt.Errorf("import exceeds vault bucket %d capacity", vaultLayoutHash)
 					}
 				}
 				if bucket.Hash == investment.BucketLostItems {
@@ -248,7 +258,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 					}
 				}
 				power := 0
-				if i.PrimaryStat != nil {
+				if i.PrimaryStat != nil && i.PrimaryStat.Value > 0 {
 					power = i.PrimaryStat.Value
 				}
 				if def.ContributesToLight() && power > investment.MaxLightTakenKing {
@@ -277,7 +287,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, Meta0: &i.Stack, Meta2: &zero, Source: "bungie-import"}
 					used[layoutHash]++
 				}
-				if e = grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); e != nil {
+				if e = grantItemWithPoliciesTx(ctx, tx, item, now, false, true, grantDeliveryBaseline); e != nil {
 					return e
 				}
 				dyes := i.Dyes
@@ -340,6 +350,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 				}
 				result.ImportedItems++
 				if shared {
+					vaultCounts[vaultLayoutHash]++
 					result.ImportedVaultItems++
 				}
 			}

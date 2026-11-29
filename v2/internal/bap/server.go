@@ -358,9 +358,13 @@ func (r *Registry) unregister(id string) {
 
 func (r *Registry) Sessions() []SessionInfo {
 	r.mu.RLock()
-	defer r.mu.RUnlock()
-	out := make([]SessionInfo, 0, len(r.sessions))
+	sessions := make([]*Session, 0, len(r.sessions))
 	for _, session := range r.sessions {
+		sessions = append(sessions, session)
+	}
+	r.mu.RUnlock()
+	out := make([]SessionInfo, 0, len(sessions))
+	for _, session := range sessions {
 		out = append(out, session.Snapshot())
 	}
 	return out
@@ -615,6 +619,7 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 		session.stopSensorIdle()
 		if session.selectedCore != nil {
 			session.selectedCore.Publication.stopScheduling()
+			session.releasePublicSceneClaims(session.selectedCore)
 		}
 		session.mu.Unlock()
 		if checkpointExpiry != nil {
@@ -624,7 +629,9 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 		}
 		session.closeMissionCheckpoint(checkpointExpiry)
 		session.closeFireteamTarget()
-		session.revokeOwnedPeerDetails(context.Background())
+		revokeCtx, revokeCancel := context.WithTimeout(context.Background(), 3*time.Second)
+		session.revokeOwnedPeerDetails(revokeCtx)
+		revokeCancel()
 		registry.matchmaker.remove(session)
 		session.closeTowerGeneration()
 		if session.role == "main" {
@@ -702,7 +709,7 @@ func (s *Session) Snapshot() SessionInfo {
 	defer s.mu.Unlock()
 	instanceID := ""
 	if s.activity != nil {
-		instanceID = s.activity.id
+		instanceID = s.activity.instanceID()
 	}
 	return SessionInfo{
 		ActivityInstanceID:   instanceID,

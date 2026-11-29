@@ -107,16 +107,18 @@ func (s *Server) account(ctx context.Context, membership string) (db.Account, er
 	return s.Store.AccountByParentKey(ctx, key)
 }
 func character(ctx context.Context, store *db.Store, publicID string) (db.Character, error) {
-	chars, e := store.ListCharacters(ctx)
-	if e != nil {
-		return db.Character{}, e
+	k, err := key(publicID)
+	if err != nil {
+		return db.Character{}, errors.New("character not found")
 	}
-	for _, c := range chars {
-		if id(c.RuntimeKeyHex) == publicID {
-			return c, nil
+	c, err := store.CharacterByRuntimeKey(ctx, k)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return db.Character{}, errors.New("character not found")
 		}
+		return db.Character{}, err
 	}
-	return db.Character{}, errors.New("character not found")
+	return c, nil
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
@@ -166,16 +168,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			reply(w, []any{})
 			return
 		}
-		accounts, e := s.Store.ListAccounts(r.Context())
+		accounts, e := s.Store.AccountsByDisplayName(r.Context(), parts[2])
 		if e != nil {
 			fail(w, 500, "Database unavailable")
 			return
 		}
-		out := []any{}
+		out := make([]any, 0, len(accounts))
 		for _, a := range accounts {
-			if strings.EqualFold(a.DisplayName, parts[2]) {
-				out = append(out, map[string]any{"membershipType": investment.MembershipPlayStation, "membershipId": id(a.ParentKeyHex), "displayName": a.DisplayName, "iconPath": ""})
-			}
+			out = append(out, map[string]any{"membershipType": investment.MembershipPlayStation, "membershipId": id(a.ParentKeyHex), "displayName": a.DisplayName, "iconPath": ""})
 		}
 		reply(w, out)
 		return
@@ -203,6 +203,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			out := []any{}
 			for _, i := range items {
+				if i.Container == "vault" {
+					continue
+				}
 				out = append(out, itemView(r.Context(), scoped, i))
 			}
 			chars, e := scoped.ListCharacters(r.Context())
@@ -285,7 +288,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			fail(w, 400, e.Error())
 			return
 		}
-		scoped, _ := s.Store.WithAccount(r.Context(), a.ID)
+		scoped, e := s.Store.WithAccount(r.Context(), a.ID)
+		if e != nil {
+			fail(w, 500, "Account unavailable")
+			return
+		}
 		s.inventory(w, r, scoped, db.Character{}, true, len(parts) == 4)
 		return
 	}
@@ -429,7 +436,12 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 	in.Token = identity.Bearer(r)
 	var snapshot identity.Snapshot
 	if e := s.Identity.Call(r.Context(), "/internal/import", in, &snapshot); e != nil {
-		fail(w, 400, e.Error())
+		slog.Warn("import snapshot fetch failed", "error", e)
+		if strings.HasPrefix(e.Error(), "identity service rejected request (") {
+			fail(w, 400, e.Error())
+			return
+		}
+		fail(w, 502, "Identity service unavailable")
 		return
 	}
 	if snapshot.Character.Base.CharacterID != in.CharacterID || snapshot.MembershipID != in.MembershipID || snapshot.MembershipType != in.MembershipType {

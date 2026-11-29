@@ -36,31 +36,39 @@ type Package struct {
 
 func Response(opts Options) ([]byte, Stats, error) {
 	stats := Stats{File: opts.File, PackageDir: opts.PackageDir}
-	var document Document
-	var err error
 	switch {
 	case opts.File != "":
 		if opts.PackageDir != "" {
 			return nil, stats, fmt.Errorf("manifest file and package synthesis are mutually exclusive")
 		}
-		var data []byte
-		file, openErr := os.Open(opts.File)
-		if openErr != nil {
-			return nil, stats, openErr
+		file, err := os.Open(opts.File)
+		if err != nil {
+			return nil, stats, err
 		}
-		data, err = io.ReadAll(io.LimitReader(file, maxManifestSize+1))
+		data, err := io.ReadAll(io.LimitReader(file, maxManifestSize+1))
 		file.Close()
 		if err != nil {
 			return nil, stats, err
 		}
+		var (
+			document Document
+			body     []byte
+		)
 		if bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
-			document, err = ParseJSON(data)
+			document, body, err = parseJSONWithBody(data)
 		} else {
-			document, err = Parse(data)
+			document, body, err = parseWithBody(data)
 		}
+		if err != nil {
+			return nil, stats, err
+		}
+		stats.Packages = len(document.Content.Packages)
+		return body, stats, nil
 	case opts.PackageDir != "":
-		var packages []Package
-		packages, err = LoadPackages(opts.PackageDir)
+		packages, err := LoadPackages(opts.PackageDir)
+		if err != nil {
+			return nil, stats, err
+		}
 		packages = selectLocalePackages(packages, opts.Locale)
 		namespace := opts.PackageNamespace
 		if namespace == 0 {
@@ -73,16 +81,18 @@ func Response(opts Options) ([]byte, Stats, error) {
 		if token == "" {
 			token = SecondaryToken
 		}
-		document.Content = Content{Packages: packages, GUID: token}
+		document := Document{Content: Content{Packages: packages, GUID: token}}
+		stats.Packages = len(document.Content.Packages)
+		body, err := document.Marshal()
+		return body, stats, err
 	default:
-		document, err = Default()
+		body, pkgCount, err := cachedDefaultResponse()
+		if err != nil {
+			return nil, stats, err
+		}
+		stats.Packages = pkgCount
+		return body, stats, nil
 	}
-	if err != nil {
-		return nil, stats, err
-	}
-	stats.Packages = len(document.Content.Packages)
-	body, err := document.Marshal()
-	return body, stats, err
 }
 
 func LoadPackages(dir string) ([]Package, error) {

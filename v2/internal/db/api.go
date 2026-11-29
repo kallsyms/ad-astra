@@ -202,27 +202,7 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 		if err = exoticEquipEligibility(equipped).Err(); err != nil {
 			return err
 		}
-		rows, e := tx.QueryContext(ctx, `SELECT bucket,power_level FROM items WHERE character_id=? AND container='equipped'`, in.CharacterID)
-		if e != nil {
-			return e
-		}
-		powers := map[string]int{}
-		for rows.Next() {
-			var bucket string
-			var power int
-			if e = rows.Scan(&bucket, &power); e != nil {
-				rows.Close()
-				return e
-			}
-			powers[bucket] = power
-		}
-		e = rows.Err()
-		rows.Close()
-		if e != nil {
-			return e
-		}
-		light := investment.EquippedLight(powers)
-		if _, e = tx.ExecContext(ctx, `UPDATE characters SET light=?,power=?,updated_at=? WHERE id=?`, light, light, now, in.CharacterID); e != nil {
+		if e = updateCharacterLightTx(ctx, tx, in.CharacterID, now); e != nil {
 			return e
 		}
 	}
@@ -244,6 +224,31 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 	}
 	return tx.Commit()
 }
+func updateCharacterLightTx(ctx context.Context, tx *transaction, characterID, now string) error {
+	rows, err := tx.QueryContext(ctx, `SELECT bucket,power_level FROM items WHERE character_id=? AND container='equipped'`, characterID)
+	if err != nil {
+		return err
+	}
+	powers := map[string]int{}
+	for rows.Next() {
+		var bucket string
+		var power int
+		if err = rows.Scan(&bucket, &power); err != nil {
+			rows.Close()
+			return err
+		}
+		powers[bucket] = power
+	}
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return err
+	}
+	light := investment.EquippedLight(powers)
+	_, err = tx.ExecContext(ctx, `UPDATE characters SET light=?,power=?,updated_at=? WHERE id=?`, light, light, now, characterID)
+	return err
+}
+
 func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {
 	var v int
 	// Explicit API/native preferences win. An older imported quest may only

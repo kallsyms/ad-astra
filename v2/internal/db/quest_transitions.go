@@ -21,13 +21,17 @@ type questCharacter struct {
 // pre-lock snapshot and racing a once receipt.
 // PostgreSQL contenders retry the whole serializable transaction; SQLite's
 // configured single connection already serializes these operations.
-func lockQuestCharacterTx(ctx context.Context, tx *transaction, account, character string) (questCharacter, error) {
+func lockAccountTx(ctx context.Context, tx *transaction, account string) error {
 	accountQuery := `SELECT id FROM accounts WHERE id=?`
 	if tx.postgres {
 		accountQuery = `UPDATE accounts SET updated_at=updated_at WHERE id=? RETURNING id`
 	}
 	var accountID string
-	if err := tx.QueryRowContext(ctx, accountQuery, account).Scan(&accountID); err != nil {
+	return tx.QueryRowContext(ctx, accountQuery, account).Scan(&accountID)
+}
+
+func lockQuestCharacterTx(ctx context.Context, tx *transaction, account, character string) (questCharacter, error) {
+	if err := lockAccountTx(ctx, tx, account); err != nil {
 		return questCharacter{}, err
 	}
 	return questCharacterTx(ctx, tx, account, character, true)

@@ -55,6 +55,8 @@ func Open(ctx context.Context, path string, directoryMode fs.FileMode) (*sqlx.DB
 		db.SetMaxOpenConns(1)
 	} else {
 		db.SetMaxOpenConns(16)
+		db.SetMaxIdleConns(16)
+		db.SetConnMaxIdleTime(5 * time.Minute)
 	}
 	if driver == "sqlite" {
 		err = pingSQLite(ctx, db)

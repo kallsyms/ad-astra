@@ -125,6 +125,16 @@ func TestInvalidContentIsRejected(t *testing.T) {
 		"duplicate package":     func(c *Content) { c.Packages = append(c.Packages, c.Packages[0]) },
 		"duplicate entitlement": func(c *Content) { c.Entitlements = append(c.Entitlements, c.Entitlements[0]) },
 		"path escape":           func(c *Content) { c.Packages[0].Name = "../outside.pkg" },
+		"pkg dot":               func(c *Content) { c.Packages[0].Name = "." },
+		"pkg dotdot":            func(c *Content) { c.Packages[0].Name = ".." },
+		"pkg slash":             func(c *Content) { c.Packages[0].Name = "/" },
+		"pkg subdir":            func(c *Content) { c.Packages[0].Name = "sub/a.pkg" },
+		"pkg backslash":         func(c *Content) { c.Packages[0].Name = `sub\a.pkg` },
+		"file dot":              func(c *Content) { c.Files = []ContentFile{{Name: "."}} },
+		"file dotdot":           func(c *Content) { c.Files = []ContentFile{{Name: ".."}} },
+		"file slash":            func(c *Content) { c.Files = []ContentFile{{Name: "/"}} },
+		"file subdir":           func(c *Content) { c.Files = []ContentFile{{Name: "dir/file.bin"}} },
+		"file backslash":        func(c *Content) { c.Files = []ContentFile{{Name: `dir\file.bin`}} },
 		"invalid package ID":    func(c *Content) { c.Packages[0].ID = 0xffffffff },
 		"capacity":              func(c *Content) { c.Packages = make([]Package, 1326) },
 	}
@@ -182,6 +192,31 @@ func TestPackageSynthesisKeepsPatchChainAndSelectsLocale(t *testing.T) {
 	}
 	if _, _, err := Response(Options{PackageDir: dir}); err == nil {
 		t.Fatal("silently skipped broken package")
+	}
+}
+
+func TestDefaultResponseIsCachedAndUnaliased(t *testing.T) {
+	first, firstStats, err := Response(Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantFirstByte := first[0]
+	first[0] ^= 0xff
+
+	second, secondStats, err := Response(Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second[0] != wantFirstByte || firstStats.Packages != secondStats.Packages {
+		t.Fatalf("cached default response was mutated or inconsistent")
+	}
+	k1, err := loadManifestPublicKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	k2, err := loadManifestPublicKey()
+	if err != nil || k1 != k2 {
+		t.Fatalf("manifest RSA public key was not cached via sync.Once")
 	}
 }
 

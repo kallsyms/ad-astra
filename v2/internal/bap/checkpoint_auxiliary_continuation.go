@@ -54,6 +54,9 @@ func (s *Session) ownsCheckpointAuxiliaryContinuation(core *selectedAccountCore,
 func (s *Session) resumeCheckpointAuxiliaryContinuation(core *selectedAccountCore, wake *checkpointAuxiliaryContinuation) error {
 	s.mu.Lock()
 	owned := s.ownsCheckpointAuxiliaryContinuation(core, wake)
+	if !owned && core.Publication.continuation == wake {
+		core.Publication.continuation = nil
+	}
 	s.mu.Unlock()
 	if !owned {
 		return nil
@@ -62,6 +65,9 @@ func (s *Session) resumeCheckpointAuxiliaryContinuation(core *selectedAccountCor
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !s.ownsCheckpointAuxiliaryContinuation(core, wake) {
+		if core.Publication.continuation == wake {
+			core.Publication.continuation = nil
+		}
 		return nil // An old waiter cannot close or reschedule its replacement.
 	}
 	if prepared := wake.pending.prepared; prepared != nil && prepared.written {

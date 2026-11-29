@@ -1,7 +1,6 @@
 package bapwire
 
 import (
-	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/hmac"
@@ -29,10 +28,11 @@ func DecodeCapturedSessionLogin(payload []byte, key []byte, macKey []byte) ([]by
 		return nil, false, nil
 	}
 	record := payload[2:]
-	recordLen := int(binary.BigEndian.Uint32(record[:4]))
-	if recordLen < 0x30 || 4+recordLen > len(record) {
+	recordLenU := uint64(binary.BigEndian.Uint32(record[:4]))
+	if recordLenU < 0x30 || recordLenU > uint64(len(record)-4) {
 		return nil, false, nil
 	}
+	recordLen := int(recordLenU)
 	ciphertextLen := recordLen - 0x30
 	if ciphertextLen <= 0 || ciphertextLen%aes.BlockSize != 0 {
 		return nil, false, nil
@@ -64,7 +64,7 @@ func validSessionRecordMAC(message []byte, want []byte, macKey []byte) bool {
 	for _, candidate := range [][]byte{macKey, macKey[:aes.BlockSize]} {
 		mac := hmac.New(sha256.New, candidate)
 		_, _ = mac.Write(message)
-		if bytes.Equal(mac.Sum(nil), want) {
+		if hmac.Equal(mac.Sum(nil), want) {
 			return true
 		}
 	}
@@ -171,6 +171,9 @@ func SealCBCRecord(plaintext, iv, key, macKey []byte) ([]byte, error) {
 }
 
 func SessionMaterial(plaintext []byte) (key, rxNonce, txNonce []byte) {
+	if len(plaintext) < 0x1c {
+		return nil, nil, nil
+	}
 	key = append([]byte(nil), plaintext[0x0c:0x1c]...)
 	nonce := append([]byte(nil), plaintext[:bapNonceSize]...)
 	rxNonce = append([]byte(nil), nonce...)

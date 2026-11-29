@@ -25,13 +25,8 @@ func (s *Store) grantMissionWeaponOnceAttempt(ctx context.Context, item GrantIte
 		return false, err
 	}
 	defer tx.Rollback()
-	// Lock the character before testing the durable receipt (PostgreSQL too).
-	result, err := tx.ExecContext(ctx, `UPDATE characters SET updated_at=updated_at WHERE id=? AND account_id=?`, item.CharacterID, item.OwnerAccountID)
-	if err != nil {
-		return false, err
-	}
-	n, err := result.RowsAffected()
-	if err != nil || n != 1 {
+	// Lock account then character before testing the durable receipt (PostgreSQL too).
+	if _, err := lockQuestCharacterTx(ctx, tx, item.OwnerAccountID, item.CharacterID); err != nil {
 		return false, fmt.Errorf("mission character ownership mismatch")
 	}
 	var raw string
@@ -97,13 +92,16 @@ func (s *Store) grantMissionWeaponOnceAttempt(ctx context.Context, item GrantIte
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	item.Container = "equipped"
-	if err := grantItemTx(ctx, tx, item, now); err != nil {
+	if err := grantItemWithReferencePolicyTx(ctx, tx, item, now, false, grantDeliveryImmediate); err != nil {
 		return false, err
 	}
 	if err := setCharacterEquipmentTx(ctx, tx, item.CharacterID, item.RuntimeKeyHex, item.Bucket, now); err != nil {
 		return false, err
 	}
 	if err := rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now); err != nil {
+		return false, err
+	}
+	if err := updateCharacterLightTx(ctx, tx, item.CharacterID, now); err != nil {
 		return false, err
 	}
 	if err := record(); err != nil {

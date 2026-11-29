@@ -77,9 +77,9 @@ func crotasEndCheckpointDefinition(name string) (packageSceneDefinition, error) 
 	if err != nil {
 		return scene, err
 	}
-	globals, err := loadStoryPrivateGlobals()
+	globals, err := loadStoryPrivateGlobalsFor("crotas-end")
 	if err != nil {
 		return scene, err
 	}
-	return sceneWithGlobalDefinitions(scene, globals["crotas-end"])
+	return sceneWithGlobalDefinitions(scene, globals)
 }

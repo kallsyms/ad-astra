@@ -75,11 +75,11 @@ func shieldBrothersSpec() authoredStrikeSpec {
 const shieldBrothersMusicRegistry uint32 = 0xd1edbe7a
 
 var shieldBrothersMusicGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("shield-brothers")
 	if err != nil {
 		return nil, err
 	}
-	return globalSensorDefinitions(catalogs["shield-brothers"])
+	return globalSensorDefinitions(scenes)
 })
 
 func shieldBrothersMusicSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {

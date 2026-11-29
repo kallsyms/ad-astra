@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"sort"
 
@@ -88,17 +89,19 @@ func (s *Store) ListQuestParentConflicts(ctx context.Context, account, cid strin
 	if s.accountID != "" && s.accountID != account {
 		return nil, fmt.Errorf("quest account ownership mismatch")
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.Rollback()
-	if _, err := questCharacterTx(ctx, tx, account, cid, false); err != nil {
-		return nil, err
-	}
-	items, err := allActiveQuestItemsTx(ctx, tx, account, cid)
-	if err != nil {
-		return nil, err
-	}
-	return questParentConflicts(items), nil
+	return retryValue(ctx, func(ctx context.Context) ([]QuestParentConflict, error) {
+		tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+		if err != nil {
+			return nil, err
+		}
+		defer tx.Rollback()
+		if _, err := questCharacterTx(ctx, tx, account, cid, false); err != nil {
+			return nil, err
+		}
+		items, err := allActiveQuestItemsTx(ctx, tx, account, cid)
+		if err != nil {
+			return nil, err
+		}
+		return questParentConflicts(items), nil
+	})
 }

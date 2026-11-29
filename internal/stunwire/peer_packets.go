@@ -7,15 +7,16 @@ import (
 )
 
 const (
-	bdDTLSInit            = 0x01
-	bdDTLSData            = 0x06
-	natTraversalKeepAlive = 0x0e
-	peerIntroRequest      = 0x0d
-	bdDTLSVersion         = 0x02
-	bdDTLSInitAck         = 0x02
-	bdDTLSCookieEcho      = 0x03
-	bdDTLSCookieAck       = 0x04
-	bdDTLSPublicKeyLength = 100
+	bdDTLSInit             = 0x01
+	bdDTLSData             = 0x06
+	natTraversalKeepAlive  = 0x0e
+	peerIntroRequest       = 0x0d
+	bdDTLSVersion          = 0x02
+	bdDTLSInitAck          = 0x02
+	bdDTLSCookieEcho       = 0x03
+	bdDTLSCookieAck        = 0x04
+	bdDTLSPublicKeyLength  = 100
+	peerIntroductionLength = 29
 )
 
 // LooksLikeWorldActivityPacket is the observed 78-byte world UDP discriminator.
@@ -33,19 +34,23 @@ func LooksLikeWorldActivityPacket(packet []byte) bool {
 	return true
 }
 
-// WorldActivityLogAttributes requires a packet accepted by LooksLikeWorldActivityPacket.
+// WorldActivityLogAttributes formats structured log fields for a world activity packet.
 func WorldActivityLogAttributes(local, remote string, packet []byte) []any {
 	sum := sha256.Sum256(packet)
 	attrs := []any{
 		"local", local,
 		"remote", remote,
 		"bytes", len(packet),
-		"token", hex.EncodeToString(packet[:4]),
-		"counter", packet[4],
 		"payload_sha256_8", hex.EncodeToString(sum[:8]),
 		"payload_head", hex.EncodeToString(packet[:min(len(packet), 16)]),
 		"payload_tail", hex.EncodeToString(packet[max(0, len(packet)-16):]),
 		"hex", hex.EncodeToString(packet),
+	}
+	if len(packet) >= 5 {
+		attrs = append(attrs,
+			"token", hex.EncodeToString(packet[:4]),
+			"counter", packet[4],
+		)
 	}
 	if len(packet) >= 12 {
 		attrs = append(attrs, "stable_head", hex.EncodeToString(packet[5:12]))
@@ -108,7 +113,7 @@ func CookieAck(fields CookieEchoFields, serverPublicKey []byte) []byte {
 }
 
 func EchoResponse(packet []byte, requestType, responseType byte) ([]byte, bool) {
-	if len(packet) < 3 || packet[0] != requestType || packet[1] != bdDTLSVersion || packet[2] != 0 {
+	if len(packet) != peerIntroductionLength || packet[0] != requestType || packet[1] != bdDTLSVersion || packet[2] != 0 {
 		return nil, false
 	}
 	response := append([]byte(nil), packet...)

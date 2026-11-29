@@ -75,7 +75,7 @@
           Custom or portable installations may use a different folder.
         </li>
         <li>Open a terminal in the folder where you saved the script. Replace the example path with the full path to your <code>rpcn.yml</code>, then run:
-          <pre><code>uv run --with PyYAML rpcn_link_ticket.py --rpcn-config "/full/path/to/rpcn.yml" --challenge "{{.CSRF}}" --output rpcn-ticket.txt</code></pre>
+          <pre><code>uv run --with PyYAML rpcn_link_ticket.py --rpcn-config "/full/path/to/rpcn.yml" --challenge "{{.RPCNChallenge}}" --output rpcn-ticket.txt</code></pre>
         </li>
         <li>Open <code>rpcn-ticket.txt</code> in a text editor, paste its contents below, and click <strong>Verify and link</strong> promptly. Delete the ticket file afterwards; you can reopen RPCS3.</li>
       </ol>

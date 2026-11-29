@@ -101,21 +101,29 @@ func run() error {
 				return
 			case <-ticker.C:
 				if e := store.Cleanup(ctx); e != nil {
-					log.Print("account cleanup failed")
+					log.Printf("account cleanup failed: %v", e)
 				}
 			}
 		}
 	}()
+	metricsErr := make(chan error, 1)
 	go func() {
 		select {
 		case err := <-metricsFailed:
 			log.Printf("metrics listener failed: %v", err)
+			metricsErr <- err
 			cancel()
 		case <-ctx.Done():
 		}
 	}()
 	log.Printf("Ad Astra accounts listening on %s; Bungie callback %s/oauth/bungie/callback", *addr, *origin)
-	return serveHTTP(ctx, srv, srv.ListenAndServe, 10*time.Second)
+	err := serveHTTP(ctx, srv, srv.ListenAndServe, 10*time.Second)
+	select {
+	case mErr := <-metricsErr:
+		return errors.Join(err, fmt.Errorf("metrics listener: %w", mErr))
+	default:
+		return err
+	}
 }
 
 // Keep ownership of shared state until serving and the request drain finish.

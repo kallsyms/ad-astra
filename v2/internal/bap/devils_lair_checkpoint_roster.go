@@ -30,12 +30,12 @@ func devilsCheckpointGlobals() (map[StorySensorKey]initialSensorRecord, error) {
 // globals. Independent first-admission and checkpoint streams register this
 // same roster before loading a local encounter.
 func devilsLairGlobalDefinitions() (map[StorySensorKey]SensorInitialDefinition, error) {
-	scenes, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("devils-lair")
 	if err != nil {
 		return nil, err
 	}
 	var ownedScenes []packageSceneDefinition
-	for _, scene := range scenes["devils-lair"] {
+	for _, scene := range scenes {
 		// This catalog also includes other Cosmodrome activities.
 		for _, identity := range devilsSceneIdentities {
 			if scene.StateHash == identity.state {

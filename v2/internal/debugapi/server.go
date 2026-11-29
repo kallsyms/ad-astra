@@ -3,8 +3,10 @@ package debugapi
 import (
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -994,6 +996,9 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 	container := strings.TrimSpace(req.Container)
 	if container == "" {
 		container = "backpack"
+	}
+	if req.StackCount < 0 || req.Quantity < 0 {
+		return db.GrantItemInput{}, "", fmt.Errorf("stack_count must be >= 0")
 	}
 	stackCount := req.StackCount
 	if stackCount == 0 {
@@ -2272,6 +2277,20 @@ func (s *Server) applyGrantItem(ctx context.Context, payload json.RawMessage) (d
 	if err := json.Unmarshal(payload, &input); err != nil {
 		return db.Item{}, err
 	}
+	if input.RuntimeKeyHex != "" {
+		normalized, err := normalizeRuntimeKeyHex(input.RuntimeKeyHex)
+		if err != nil {
+			return db.Item{}, err
+		}
+		input.RuntimeKeyHex = normalized
+	}
+	if input.SelectedRef != nil && input.SelectedRef.RuntimeKeyHex != "" {
+		normalized, err := normalizeRuntimeKeyHex(input.SelectedRef.RuntimeKeyHex)
+		if err != nil {
+			return db.Item{}, err
+		}
+		input.SelectedRef.RuntimeKeyHex = normalized
+	}
 	account, character, err := s.Store.SelectedAccount(ctx)
 	if err != nil {
 		return db.Item{}, err
@@ -2296,10 +2315,14 @@ func (s *Server) applyEquipItem(ctx context.Context, payload json.RawMessage) (d
 	if err := json.Unmarshal(payload, &input); err != nil {
 		return db.Item{}, err
 	}
-	if input.RuntimeKeyHex == "" {
+	runtimeKeyHex, err := normalizeRuntimeKeyHex(input.RuntimeKeyHex)
+	if err != nil {
+		return db.Item{}, err
+	}
+	if runtimeKeyHex == "" {
 		return db.Item{}, fmt.Errorf("payload.runtime_key_hex is required")
 	}
-	item, err := s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
+	item, err := s.Store.ItemByRuntimeKey(ctx, runtimeKeyHex)
 	if err != nil {
 		return db.Item{}, err
 	}
@@ -2316,11 +2339,11 @@ func (s *Server) applyEquipItem(ctx context.Context, payload json.RawMessage) (d
 	if input.Bucket != item.Bucket {
 		return db.Item{}, fmt.Errorf("equipment bucket differs from item bucket")
 	}
-	err = s.Store.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: input.CharacterID, ItemKey: input.RuntimeKeyHex})
+	err = s.Store.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: input.CharacterID, ItemKey: runtimeKeyHex})
 	if err != nil {
 		return db.Item{}, err
 	}
-	return s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
+	return s.Store.ItemByRuntimeKey(ctx, runtimeKeyHex)
 }
 
 func (s *Server) applyMoveItem(ctx context.Context, payload json.RawMessage) (db.Item, error) {
@@ -2328,7 +2351,11 @@ func (s *Server) applyMoveItem(ctx context.Context, payload json.RawMessage) (db
 	if err := json.Unmarshal(payload, &input); err != nil {
 		return db.Item{}, err
 	}
-	if input.RuntimeKeyHex == "" {
+	runtimeKeyHex, err := normalizeRuntimeKeyHex(input.RuntimeKeyHex)
+	if err != nil {
+		return db.Item{}, err
+	}
+	if runtimeKeyHex == "" {
 		return db.Item{}, fmt.Errorf("payload.runtime_key_hex is required")
 	}
 	if input.Container == "" {
@@ -2337,7 +2364,7 @@ func (s *Server) applyMoveItem(ctx context.Context, payload json.RawMessage) (db
 	if input.Container != "vault" && input.Container != "backpack" {
 		return db.Item{}, fmt.Errorf("move destination must be vault or backpack")
 	}
-	item, err := s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
+	item, err := s.Store.ItemByRuntimeKey(ctx, runtimeKeyHex)
 	if err != nil {
 		return db.Item{}, err
 	}
@@ -2349,7 +2376,7 @@ func (s *Server) applyMoveItem(ctx context.Context, payload json.RawMessage) (db
 	if err != nil {
 		return db.Item{}, err
 	}
-	return s.Store.ItemByRuntimeKey(ctx, input.RuntimeKeyHex)
+	return s.Store.ItemByRuntimeKey(ctx, runtimeKeyHex)
 }
 
 func (s *Server) writeJSON(w http.ResponseWriter, status int, value any) {
@@ -2359,9 +2386,39 @@ func (s *Server) writeJSON(w http.ResponseWriter, status int, value any) {
 	_ = json.NewEncoder(w).Encode(value)
 }
 
+func isDatabaseDriverError(err error) bool {
+	if err == nil {
+		return false
+	}
+	var sqlState interface{ SQLState() string }
+	if errors.As(err, &sqlState) {
+		return true
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "SQL logic error") ||
+		strings.Contains(msg, "sqlite") ||
+		strings.Contains(msg, "SQLITE_") ||
+		strings.Contains(msg, "database is closed") ||
+		strings.Contains(msg, "database is locked")
+}
+
 func (s *Server) writeError(w http.ResponseWriter, status int, err error) {
 	if boundary, ok := err.(*requestError); ok {
 		s.AccountAccess.WriteError(w, boundary.status, boundary.message)
+		return
+	}
+	if status >= http.StatusInternalServerError {
+		slog.Error("sandbox internal error", "status", status, "err", err)
+		s.writeJSON(w, status, map[string]any{"error": http.StatusText(status)})
+		return
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		s.writeJSON(w, status, map[string]any{"error": "resource not found"})
+		return
+	}
+	if isDatabaseDriverError(err) {
+		slog.Error("sandbox database error", "status", status, "err", err)
+		s.writeJSON(w, http.StatusInternalServerError, map[string]any{"error": http.StatusText(http.StatusInternalServerError)})
 		return
 	}
 	s.writeJSON(w, status, map[string]any{"error": err.Error()})

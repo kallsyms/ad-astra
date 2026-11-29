@@ -323,7 +323,7 @@ func consumeQuestCostTx(ctx context.Context, tx *transaction, account, cid strin
 		}
 		return nil, nil
 	}
-	rows, e := tx.QueryContext(ctx, `SELECT runtime_key_hex,stack_count FROM items WHERE owner_account_id=? AND character_id=? AND public_hash=? AND container IN ('inventory','backpack') ORDER BY runtime_key_hex`, account, cid, cost.Hash)
+	rows, e := tx.QueryContext(ctx, `SELECT runtime_key_hex,stack_count FROM items WHERE owner_account_id=? AND character_id=? AND public_hash=? AND container IN ('inventory','backpack') AND locked=0 AND stack_count>0 AND runtime_key_hex NOT IN (SELECT runtime_key_hex FROM activity_pending_rewards) ORDER BY runtime_key_hex`, account, cid, cost.Hash)
 	if e != nil {
 		return nil, e
 	}
@@ -350,8 +350,10 @@ func consumeQuestCostTx(ctx context.Context, tx *transaction, account, cid strin
 	if total < cost.Quantity {
 		return nil, fmt.Errorf("insufficient quest cost %d", cost.Hash)
 	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
 	remaining := cost.Quantity
 	var retired []string
+	mutated := false
 	for _, s := range stacks {
 		if remaining == 0 {
 			break
@@ -362,9 +364,15 @@ func consumeQuestCostTx(ctx context.Context, tx *transaction, account, cid strin
 			_, e = tx.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex=?`, s.k)
 			retired = append(retired, s.k)
 		} else {
-			_, e = tx.ExecContext(ctx, `UPDATE items SET stack_count=stack_count-? WHERE runtime_key_hex=?`, n, s.k)
+			_, e = tx.ExecContext(ctx, `UPDATE items SET stack_count=stack_count-?, updated_at=? WHERE runtime_key_hex=?`, n, now, s.k)
 		}
 		if e != nil {
+			return nil, e
+		}
+		mutated = true
+	}
+	if mutated {
+		if e = rebuildCharacterReferencesTx(ctx, tx, cid, now); e != nil {
 			return nil, e
 		}
 	}

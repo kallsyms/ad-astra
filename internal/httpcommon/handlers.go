@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -98,8 +99,16 @@ func IsDemonwareAuthRequest(host, path string) bool {
 
 func NormalizeHost(host string) string {
 	host = strings.ToLower(strings.TrimSpace(host))
-	if h, _, found := strings.Cut(host, ":"); found {
+	if h, _, err := net.SplitHostPort(host); err == nil {
 		return h
+	}
+	if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
+		return host[1 : len(host)-1]
+	}
+	if strings.Count(host, ":") == 1 {
+		if h, _, found := strings.Cut(host, ":"); found {
+			return h
+		}
 	}
 	return host
 }

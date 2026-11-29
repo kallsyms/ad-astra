@@ -75,7 +75,9 @@ func (s *Store) AdmitGameParticipant(ctx context.Context, instanceID, accountID,
 		}
 		newAdmission := errors.Is(prior, sql.ErrNoRows) || active == 0
 		if _, err := tx.ExecContext(ctx, `INSERT INTO game_participants(instance_id,account_id,character_id,admitted_at_unix_milli,active) VALUES(?,?,?,?,1)
-ON CONFLICT(instance_id,character_id) DO UPDATE SET active=1`, instanceID, accountID, characterID, time.Now().UnixMilli()); err != nil {
+ON CONFLICT(instance_id,character_id) DO UPDATE SET
+	admitted_at_unix_milli=CASE WHEN game_participants.active=0 THEN excluded.admitted_at_unix_milli ELSE game_participants.admitted_at_unix_milli END,
+	active=1`, instanceID, accountID, characterID, time.Now().UnixMilli()); err != nil {
 			return err
 		}
 		if newAdmission {

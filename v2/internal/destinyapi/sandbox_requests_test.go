@@ -54,7 +54,7 @@ func TestSandboxDispatchKeepsURLAndConsumesCanonicalTypedPayload(t *testing.T) {
 	s, alice, bob := apiSetup(t)
 	// The earlier duplicate retains a foreign character, but the final consumed
 	// field selects Alice. Unused metadata is not an authorization instruction.
-	body := fmt.Sprintf(`{"type":"grant_item","payload":{"character_id":%q,"CHARACTER_ID":%q,"runtime_key_hex":"60000020fffffff2","raw_bap_kind":36366,"public_hash":481674904,"bucket":"primary","container":"backpack","metadata":{"character_id":%q}}}`, bob.ID, alice.ID, bob.ID)
+	body := fmt.Sprintf(`{"type":"grant_item","payload":{"character_id":%q,"CHARACTER_ID":%q,"raw_bap_kind":36366,"public_hash":481674904,"bucket":"primary","container":"backpack","metadata":{"character_id":%q}}}`, bob.ID, alice.ID, bob.ID)
 	r := httptest.NewRequest("POST", "/Sandbox/events?membershipId=", strings.NewReader(body))
 	r.Header.Set("Authorization", "Bearer alice")
 	before := *r.URL

@@ -53,11 +53,11 @@ func willOfCrotaLifetime(phase int32) ActivityLifetimeState {
 }
 
 var willOfCrotaGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("will-of-crota")
 	if err != nil {
 		return nil, err
 	}
-	return globalSensorDefinitions(catalogs["will-of-crota"])
+	return globalSensorDefinitions(scenes)
 })
 
 func willOfCrotaSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {

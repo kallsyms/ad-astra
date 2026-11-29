@@ -212,6 +212,9 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if err != nil {
 		return err
 	}
+	if len(list.Parents) == 0 {
+		return fmt.Errorf("projected inventory missing investment parent")
+	}
 	parentKey, characterKey, err := ownedInvestmentKeys(ctx, store, ownerCharacter)
 	if err != nil {
 		return err
@@ -360,10 +363,8 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if err = a.sendMissionCountdown(ctx, remaining); err != nil {
 		return err
 	}
-	a.scheduleMissionResults(ctx, primary, time.Until(deadline), func(delay time.Duration, callback func()) {
-		time.AfterFunc(delay, callback)
-	}, a.drain)
-	slog.Info("mission completion rewards", "instance_id", a.id, "applied", applied, "items", len(receipt.Items), "policy", a.kind)
+	a.scheduleMissionResultsTimer(ctx, primary, time.Until(deadline))
+	slog.Info("mission completion rewards", "instance_id", a.instanceID(), "applied", applied, "items", len(receipt.Items), "policy", a.kind)
 	return nil
 }
 
@@ -373,6 +374,26 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 func missionRewardRuntimeKey(instanceID, owner string, index int) string {
 	hash := sha256.Sum256([]byte(fmt.Sprintf("%s/%s/reward/%d", instanceID, owner, index)))
 	return fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
+}
+
+func (a *activityInstance) cancelMissionResultsTimer() {
+	a.resultsGeneration++
+	if a.resultsTimer != nil {
+		a.resultsTimer.Stop()
+		a.resultsTimer = nil
+	}
+	a.resultsScheduled = false
+	a.resultsOwner = nil
+}
+
+func (a *activityInstance) scheduleMissionResultsTimer(ctx context.Context, primary *Session, delay time.Duration) {
+	after := func(d time.Duration, callback func()) {
+		if a.resultsTimer != nil {
+			a.resultsTimer.Stop()
+		}
+		a.resultsTimer = time.AfterFunc(d, callback)
+	}
+	a.scheduleMissionResults(ctx, primary, delay, after, a.drain)
 }
 
 // Caller holds the activity lock. after must queue callbacks, never run them
@@ -385,10 +406,14 @@ func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *
 	// connection whose request happened to schedule it.
 	ctx = context.WithoutCancel(ctx)
 	stopped := func() bool {
-		return ctx.Err() != nil || a.retired || primary == nil || primary.closed.Load() || a.sockets[0] != primary
+		return ctx.Err() != nil || a.isRetired() || primary == nil || primary.closed.Load() || a.sockets[0] != primary
 	}
 	if a.resultsDelivered || (a.resultsScheduled && a.resultsOwner == primary) || stopped() {
 		return
+	}
+	if a.resultsTimer != nil {
+		a.resultsTimer.Stop()
+		a.resultsTimer = nil
 	}
 	a.resultsScheduled = true
 	a.resultsOwner = primary
@@ -402,6 +427,7 @@ func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *
 		if generation != a.resultsGeneration {
 			return
 		}
+		a.resultsTimer = nil
 		if stopped() {
 			a.resultsScheduled = false
 			return
@@ -418,7 +444,7 @@ func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *
 			a.resultsScheduled = false
 			return
 		}
-		slog.Warn("mission results countdown delivery; retry scheduled", "instance_id", a.id, "error", err, "retry_after", retryDelay)
+		slog.Warn("mission results countdown delivery; retry scheduled", "instance_id", a.instanceID(), "error", err, "retry_after", retryDelay)
 		after(retryDelay, attempt)
 		retryDelay = min(2*retryDelay, 30*time.Second)
 	}
@@ -433,7 +459,7 @@ func (a *activityInstance) resumeMissionResults(ctx context.Context) {
 		return
 	}
 	primary := a.sockets[0]
-	a.scheduleMissionResults(ctx, primary, time.Until(a.resultsDeadline), func(delay time.Duration, callback func()) { time.AfterFunc(delay, callback) }, a.drain)
+	a.scheduleMissionResultsTimer(ctx, primary, time.Until(a.resultsDeadline))
 }
 
 func buildMissionCompletedStatusFor(token [8]byte, activity uint16, state uint32) []byte {

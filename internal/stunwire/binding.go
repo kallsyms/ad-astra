@@ -36,7 +36,10 @@ func BindingResponse(packet []byte, remote *net.UDPAddr) ([]byte, error) {
 	binary.BigEndian.PutUint32(response[4:8], magicCookie)
 	copy(response[8:20], packet[8:20])
 
-	ip4 := remote.IP.To4()
+	var ip4 net.IP
+	if remote != nil {
+		ip4 = remote.IP.To4()
+	}
 	if ip4 != nil {
 		attr := make([]byte, 12)
 		binary.BigEndian.PutUint16(attr[0:2], xorMappedAddr)

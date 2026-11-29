@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -190,13 +191,16 @@ func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
+	expectedKey, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
 	dispatcher := &fakeDispatcher{}
 	server := sandboxServer(t, store, dispatcher)
 
 	body := []byte(`{
 		"type":"grant_item",
 		"payload":{
-			"runtime_key_hex":"60000019d4777777",
 			"public_hash":287454020,
 			"raw_bap_kind":36366,
 			"name":"Debug Autorifle",
@@ -215,7 +219,7 @@ func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "grant_item" {
 		t.Fatalf("events = %+v", dispatcher.events)
 	}
-	item, err := store.ItemByRuntimeKey(ctx, "60000019d4777777")
+	item, err := store.ItemByRuntimeKey(ctx, expectedKey)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -497,13 +501,16 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantOrder := max(nextOrder, 101)
+	expectedKey, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
 	dispatcher := &fakeDispatcher{}
 	server := sandboxServer(t, store, dispatcher)
 
 	body := bytes.NewBufferString(`{
 		"action":"next_step",
 		"runtime_key_hex":"60000019d5aaacaf",
-		"new_runtime_key_hex":"60000019d5b19243",
 		"selected_reference_count":101
 	}`)
 	rec := httptest.NewRecorder()
@@ -514,14 +521,14 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5aaacaf"); err == nil {
 		t.Fatal("old quest row still persisted")
 	}
-	item, err := store.ItemByRuntimeKey(ctx, "60000019d5b19243")
+	item, err := store.ItemByRuntimeKey(ctx, expectedKey)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if item.RawBAPKind != 0x98ba || item.PublicHash != 0x311c2f0e {
 		t.Fatalf("next-step item = %+v", item)
 	}
-	ref, err := store.SelectedItemReference(ctx, "titan-light8", "60000019d5b19243")
+	ref, err := store.SelectedItemReference(ctx, "titan-light8", expectedKey)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -536,7 +543,7 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 		t.Fatal(err)
 	}
 	if payload["old_runtime_key_hex"] != "60000019d5aaacaf" ||
-		payload["runtime_key_hex"] != "60000019d5b19243" ||
+		payload["runtime_key_hex"] != expectedKey ||
 		payload["raw_bap_kind"] != float64(0x98ba) {
 		t.Fatalf("dispatch payload = %#v", payload)
 	}
@@ -913,3 +920,147 @@ func TestDebugAPIQuestProgressionPersistsP4OnlyLiveSequencePayload(t *testing.T)
 		t.Fatalf("companion_state = %#v", companion)
 	}
 }
+
+func TestSandboxRejectsArbitraryNewRuntimeKeyAndProtectsHighWater(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	// Seed an existing quest so next_step can also be tested against high-water exhaustion.
+	existingQuest, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		PublicHash:     0x05965e79,
+		RawBAPKind:     0x98b9,
+		Name:           "Existing Quest",
+		Bucket:         "quest",
+		Container:      "inventory",
+		StackCount:     1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	beforeNext, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := sandboxServer(t, store, &fakeDispatcher{})
+
+	for _, tc := range []struct {
+		name string
+		path string
+		body string
+	}{
+		{"grant_item", "/Sandbox/events", `{"type":"grant_item","payload":{"runtime_key_hex":"6fffffffffffffff","public_hash":287454020,"raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`},
+		{"grant_item_selected_ref", "/Sandbox/events", `{"type":"grant_item","payload":{"public_hash":287454020,"raw_bap_kind":36366,"bucket":"primary","container":"backpack","selected_reference":{"runtime_key_hex":"6fffffffffffffff"}}}`},
+		{"item_received", "/Sandbox/item_received", `{"runtime_key_hex":"6fffffffffffffff","compact_item_kind":"0x954b","bucket":"materials","container":"backpack"}`},
+		{"quests_add", "/Sandbox/quests", `{"action":"add","runtime_key_hex":"6fffffffffffffff","public_hash":"0x311c2f0e"}`},
+		{"quests_next_step", "/Sandbox/quests", `{"action":"next_step","runtime_key_hex":"` + existingQuest.RuntimeKeyHex + `","new_runtime_key_hex":"6fffffffffffffff"}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, tc.path, strings.NewReader(tc.body)))
+			if rec.Code != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400 (body=%s)", rec.Code, rec.Body.String())
+			}
+		})
+	}
+
+	afterNext, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if afterNext != beforeNext {
+		t.Fatalf("runtime key high water moved from %s to %s after rejected requests", beforeNext, afterNext)
+	}
+
+	// Normal server-allocated grant still succeeds after blocked exhaustion attempts.
+	rec := httptest.NewRecorder()
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/events", strings.NewReader(`{"type":"grant_item","payload":{"public_hash":287454020,"raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`)))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("legitimate grant after blocked exhaustion failed: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestDebugAPINormalizesRuntimeKeysAndValidatesStackCountAndErrors(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	server := sandboxServer(t, store, &fakeDispatcher{})
+
+	// Negative stack_count / quantity rejected in item_received.
+	for _, body := range []string{
+		`{"compact_item_kind":"0x954b","stack_count":-1,"dry_run":true}`,
+		`{"compact_item_kind":"0x954b","quantity":-5,"dry_run":true}`,
+	} {
+		rec := httptest.NewRecorder()
+		serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", strings.NewReader(body)))
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("negative stack accepted for %s: %d %s", body, rec.Code, rec.Body.String())
+		}
+	}
+
+	// Uppercase / 0x-prefixed runtime_key_hex normalized in move_item, equip_item, and bounties removal.
+	weapon, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		PublicHash:     0x1cba8a98,
+		RawBAPKind:     0x8e0e,
+		Bucket:         "primary",
+		Container:      "backpack",
+		StackCount:     1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	upperWeaponKey := "0x" + strings.ToUpper(weapon.RuntimeKeyHex)
+	rec := httptest.NewRecorder()
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/events", strings.NewReader(`{"type":"move_item","payload":{"runtime_key_hex":"`+upperWeaponKey+`","container":"vault"}}`)))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("move_item with normalized hex failed: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/events", strings.NewReader(`{"type":"move_item","payload":{"runtime_key_hex":"`+upperWeaponKey+`","container":"backpack"}}`)))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("move_item back to backpack failed: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/events", strings.NewReader(`{"type":"equip_item","payload":{"character_id":"titan-light8","runtime_key_hex":"`+upperWeaponKey+`"}}`)))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("equip_item with normalized hex failed: %d %s", rec.Code, rec.Body.String())
+	}
+
+	bounty, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		RawBAPKind:     0x96f3,
+		Bucket:         "bounty",
+		Container:      "inventory",
+		StackCount:     1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	upperBountyKey := "0x" + strings.ToUpper(bounty.RuntimeKeyHex)
+	rec = httptest.NewRecorder()
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/bounties", strings.NewReader(`{"action":"remove","character_id":"titan-light8","runtime_key_hex":"`+upperBountyKey+`"}`)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("bounty remove with normalized hex failed: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Internal DB errors must not leak raw SQLite diagnostics to API clients.
+	rec = httptest.NewRecorder()
+	server.writeError(rec, http.StatusInternalServerError, errRawSQLiteForTest)
+	if rec.Code != http.StatusInternalServerError || strings.Contains(rec.Body.String(), "SQLITE_") || strings.Contains(rec.Body.String(), "items") {
+		t.Fatalf("raw DB error leaked: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+var errRawSQLiteForTest = errors.New("SQLITE_CORRUPT: table items malformed")

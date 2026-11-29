@@ -154,11 +154,11 @@ func fallenSaberSpec() authoredStrikeSpec {
 }
 
 var fallenSaberGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog("fallen-saber")
 	if err != nil {
 		return nil, err
 	}
-	return globalSensorDefinitions(catalogs["fallen-saber"])
+	return globalSensorDefinitions(scenes)
 })
 
 func fallenSaberSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {

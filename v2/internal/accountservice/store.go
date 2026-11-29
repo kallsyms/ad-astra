@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	oauth "github.com/go-oauth2/oauth2/v4"
@@ -232,7 +233,11 @@ func (s *Store) allow(ctx context.Context, key string) bool {
 	var count int
 	now := time.Now().Unix()
 	e := s.row(ctx, `INSERT INTO aa_attempts(key,count,expiry) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN aa_attempts.expiry<=? THEN 1 ELSE aa_attempts.count+1 END,expiry=CASE WHEN aa_attempts.expiry<=? THEN excluded.expiry ELSE aa_attempts.expiry END RETURNING count`, digest(key), now+300, now, now).Scan(&count)
-	return e == nil && count <= 20
+	if e != nil {
+		slog.ErrorContext(ctx, "rate limit check failed", "err", e)
+		return false
+	}
+	return count <= 20
 }
 func (s *Store) Cleanup(ctx context.Context) error {
 	for _, table := range []string{"aa_sessions", "aa_tokens", "aa_states", "aa_attempts"} {

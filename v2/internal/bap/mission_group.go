@@ -114,7 +114,9 @@ func (a *activityInstance) initializeMissionGroup(main *Session) {
 		admitted: map[*activityInstance]bool{a: true},
 		rooms:    make(map[string]*missionReplicationRoom),
 	}
+	a.metaMu.Lock()
 	a.group = g
+	a.metaMu.Unlock()
 	if main != nil && main.server != nil && main.server.Store != nil {
 		g.publicEventStore = &publicEventPersistence{owner: a.owner, instance: a.id, selection: a.selection, store: main.server.Store}
 	}
@@ -124,15 +126,16 @@ func (a *activityInstance) initializeMissionGroup(main *Session) {
 // Caller holds the activity event lock. Membership changes use the same lock
 // after initial reservation, so this ordered snapshot remains valid for a drain.
 func (a *activityInstance) missionParticipants() []*activityInstance {
-	if a.group == nil {
+	g := a.missionGroup()
+	if g == nil {
 		return []*activityInstance{a}
 	}
-	a.group.mu.Lock()
-	defer a.group.mu.Unlock()
+	g.mu.Lock()
+	defer g.mu.Unlock()
 	var participants []*activityInstance
-	for _, participant := range a.group.participants {
-		main := a.group.mains[participant]
-		if a.group.admitted[participant] && !participant.retired && (main == nil || !main.closed.Load()) {
+	for _, participant := range g.participants {
+		main := g.mains[participant]
+		if g.admitted[participant] && !participant.isRetired() && (main == nil || !main.closed.Load()) {
 			participants = append(participants, participant)
 		}
 	}
@@ -140,10 +143,10 @@ func (a *activityInstance) missionParticipants() []*activityInstance {
 }
 
 func (a *activityInstance) investmentSession() *Session {
-	if a.group != nil {
-		a.group.mu.Lock()
-		main := a.group.mains[a]
-		a.group.mu.Unlock()
+	if g := a.missionGroup(); g != nil {
+		g.mu.Lock()
+		main := g.mains[a]
+		g.mu.Unlock()
 		if main != nil && !main.closed.Load() && main.missionInstance() == a {
 			return main
 		}
@@ -155,10 +158,10 @@ func (a *activityInstance) investmentSession() *Session {
 }
 
 func (a *activityInstance) leaveMissionGroup() {
-	if a.group == nil {
+	g := a.missionGroup()
+	if g == nil {
 		return
 	}
-	g := a.group
 	g.mu.Lock()
 	var streams []publicSceneOwner
 	for _, room := range g.rooms {
@@ -190,7 +193,11 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 			a = main.missionInstance()
 		}
 	}
-	if a == nil || a.group == nil {
+	if a == nil {
+		return false, nil
+	}
+	g := a.missionGroup()
+	if g == nil {
 		return false, nil
 	}
 	if a.playerLimit() < 2 {
@@ -209,11 +216,10 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	r := s.server.Registry
 	r.missionMu.Lock()
 	defer r.missionMu.Unlock()
-	g := a.group
 	key := s.missionRoomKey()
 	g.mu.Lock()
 	room := g.rooms[key]
-	if a.retired || room == nil || room.host != s || room.primary && g.host != a || generation != room.state.Groups {
+	if a.isRetired() || room == nil || room.host != s || room.primary && g.host != a || generation != room.state.Groups {
 		g.mu.Unlock()
 		return true, fmt.Errorf("mission reservation is not from current world host")
 	}
@@ -264,12 +270,12 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 			return true, fmt.Errorf("mission peer reservation has no authenticated selected character")
 		}
 		view := match.missionInstance()
-		if view == nil || view.selection != a.selection || view.retired {
+		if view == nil || view.selection != a.selection || view.isRetired() {
 			return true, fmt.Errorf("mission peer selection does not match host")
 		}
 		if !room.primary {
 			g.mu.Lock()
-			admittedParticipant := view.group == g && g.admitted[view]
+			admittedParticipant := view.missionGroup() == g && g.admitted[view]
 			g.mu.Unlock()
 			if !admittedParticipant {
 				return true, fmt.Errorf("auxiliary mission reservation requires an admitted launch participant")
@@ -325,7 +331,7 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 		if accountErr != nil || characterErr != nil || accountKey != admission.identity.AccountKey || characterKey != admission.identity.CharacterKey || view.owner != account.ID+"/"+character.ID {
 			return true, fmt.Errorf("mission peer selected character changed during reservation")
 		}
-		if view.group == g {
+		if view.missionGroup() == g {
 			g.mu.Lock()
 			existingSlot := g.slots[view]
 			g.mu.Unlock()
@@ -333,9 +339,9 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 				return true, fmt.Errorf("mission participant cannot occupy another reserved slot")
 			}
 		}
-		if view.group != g {
+		if view.missionGroup() != g {
 			view.mu.Lock()
-			pristine := !view.retired && view.sockets == [4]*Session{} && view.missionTimer == nil && view.resultsDeadline.IsZero() && len(view.storyApplied) == 0 && len(view.storyPending) == 0
+			pristine := !view.isRetired() && view.sockets == [4]*Session{} && view.missionTimer == nil && view.resultsDeadline.IsZero() && len(view.storyApplied) == 0 && len(view.storyPending) == 0
 			if view.game != nil {
 				snapshot := view.game.Snapshot()
 				pristine = pristine && snapshot.Revision == 1 && snapshot.Seen["created"]
@@ -349,7 +355,7 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	g.mu.Lock()
-	stillCurrent := !a.retired && room.host == s && (!room.primary || g.host == a) && generation == room.state.Groups
+	stillCurrent := !a.isRetired() && room.host == s && (!room.primary || g.host == a) && generation == room.state.Groups
 	if !stillCurrent {
 		g.mu.Unlock()
 		return true, fmt.Errorf("mission host changed during peer reservation")
@@ -367,9 +373,12 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	g.mu.Unlock()
 	for _, admission := range admissions {
 		main, view := admission.main, admission.view
-		if view.group != g {
+		if view.missionGroup() != g {
 			view.mu.bind(&g.events)
-			view.id, view.game, view.startedAt, view.group = a.id, a.game, a.startedAt, g
+			view.game, view.startedAt = a.game, a.startedAt
+			view.metaMu.Lock()
+			view.id, view.group = a.id, g
+			view.metaMu.Unlock()
 			g.mu.Lock()
 			g.participants = append(g.participants, view)
 			g.mains[view], g.slots[view] = main, admission.slot
@@ -468,7 +477,10 @@ func (s *Session) releaseMissionPeerReservation(ctx context.Context, a *activity
 	if err != nil {
 		return err
 	}
-	g := a.group
+	g := a.missionGroup()
+	if g == nil {
+		return nil
+	}
 	s.mu.Lock()
 	core := s.selectedCore
 	if core == nil || core.MissionGroup != g || s.closed.Load() {

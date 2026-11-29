@@ -11,12 +11,14 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/alexedwards/scs/v2"
@@ -61,6 +63,9 @@ type Server struct {
 	Bungie   *oauth2.Config
 	HTTP     *http.Client
 	handler  http.Handler
+
+	inventoryMu    sync.Mutex
+	inventorySlots map[inventorySlotKey]*inventoryTokenSlot
 }
 
 func (s *Server) GetByID(ctx context.Context, id string) (oauth.ClientInfo, error) {
@@ -141,6 +146,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 	s := &Server{Store: store, Config: cfg, HTTP: h}
 	s.Sessions = scs.New()
 	s.Sessions.Store = store
+	s.Sessions.HashTokenInStore = true
 	s.Sessions.Cookie.Name = "ad_astra_session"
 	s.Sessions.Cookie.Secure = strings.HasPrefix(cfg.Origin, "https://")
 	if s.Sessions.Cookie.Secure {
@@ -217,15 +223,13 @@ func New(store *Store, cfg Config) (*Server, error) {
 	mux.HandleFunc("POST /internal/import", s.snapshot)
 	mux.HandleFunc("GET /.well-known/oauth-authorization-server", s.discovery)
 	browser := s.Sessions.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if s.Sessions.GetString(r.Context(), "csrf") == "" {
-			s.Sessions.Put(r.Context(), "csrf", securetoken.New())
-		}
 		if r.Method == "POST" {
 			if r.Header.Get("Origin") != "" && r.Header.Get("Origin") != cfg.Origin {
 				http.Error(w, "invalid origin", http.StatusForbidden)
 				return
 			}
-			if r.ParseForm() != nil || subtle.ConstantTimeCompare([]byte(r.FormValue("csrf")), []byte(s.Sessions.GetString(r.Context(), "csrf"))) != 1 {
+			csrf := s.Sessions.GetString(r.Context(), "csrf")
+			if csrf == "" || r.ParseForm() != nil || subtle.ConstantTimeCompare([]byte(r.FormValue("csrf")), []byte(csrf)) != 1 {
 				http.Error(w, "invalid CSRF token", http.StatusForbidden)
 				return
 			}
@@ -264,6 +268,22 @@ func browserSessionRoute(path string) bool {
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.handler.ServeHTTP(w, r) }
 func (s *Server) uid(r *http.Request) string                       { return s.Sessions.GetString(r.Context(), "uid") }
+func (s *Server) ensureCSRF(ctx context.Context) string {
+	if token := s.Sessions.GetString(ctx, "csrf"); token != "" {
+		return token
+	}
+	token := securetoken.New()
+	s.Sessions.Put(ctx, "csrf", token)
+	return token
+}
+func (s *Server) ensureRPCNLinkChallenge(ctx context.Context) string {
+	if token := s.Sessions.GetString(ctx, "rpcn_link_challenge"); token != "" {
+		return token
+	}
+	token := securetoken.New()
+	s.Sessions.Put(ctx, "rpcn_link_challenge", token)
+	return token
+}
 func (s *Server) require(w http.ResponseWriter, r *http.Request) string {
 	u := s.uid(r)
 	if u == "" {
@@ -287,7 +307,7 @@ var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("nonexistent-account-passw
 func (s *Server) passwordRequest(w http.ResponseWriter, r *http.Request) (string, string, bool) {
 	host := s.clientIP(r)
 	name := strings.ToLower(strings.TrimSpace(r.FormValue("username")))
-	if !s.Store.allow(r.Context(), "ip:"+host) || !s.Store.allow(r.Context(), "user:"+name) {
+	if !s.Store.allow(r.Context(), "ip:"+host) || !s.Store.allow(r.Context(), "ipuser:"+host+":"+name) {
 		http.Error(w, "try again in a few minutes", http.StatusTooManyRequests)
 		return "", "", false
 	}
@@ -309,7 +329,19 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	uid := securetoken.New()
-	if _, e = s.Store.exec(r.Context(), `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, uid, name, string(hash), time.Now().Unix()); e != nil {
+	res, e := s.Store.exec(r.Context(), `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?) ON CONFLICT(username) DO NOTHING`, uid, name, string(hash), time.Now().Unix())
+	if e != nil {
+		slog.ErrorContext(r.Context(), "register user failed", "err", e)
+		http.Error(w, "registration unavailable", http.StatusInternalServerError)
+		return
+	}
+	affected, e := res.RowsAffected()
+	if e != nil {
+		slog.ErrorContext(r.Context(), "register user rows affected failed", "err", e)
+		http.Error(w, "registration unavailable", http.StatusInternalServerError)
+		return
+	}
+	if affected == 0 {
 		http.Error(w, "username unavailable", http.StatusConflict)
 		return
 	}
@@ -342,6 +374,7 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid, destination
 	}
 	s.Sessions.Put(r.Context(), "uid", uid)
 	s.Sessions.Put(r.Context(), "csrf", securetoken.New())
+	s.Sessions.Put(r.Context(), "rpcn_link_challenge", securetoken.New())
 	if target := s.Sessions.PopString(r.Context(), "return_to"); strings.HasPrefix(target, "/oauth/authorize?") {
 		http.Redirect(w, r, target, http.StatusSeeOther)
 		return
@@ -370,9 +403,11 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, e := s.Config.RPCN.Verify(ticket, time.Now())
-	challenge := "ad-astra:link:" + s.Sessions.GetString(r.Context(), "csrf")
-	if e == nil && subtle.ConstantTimeCompare(id.Cookie, []byte(challenge)) != 1 {
-		e = fmt.Errorf("ticket is not bound to this account-linking session")
+	linkChallenge := s.Sessions.GetString(r.Context(), "rpcn_link_challenge")
+	if e == nil {
+		if linkChallenge == "" || subtle.ConstantTimeCompare(id.Cookie, []byte("ad-astra:link:"+linkChallenge)) != 1 {
+			e = fmt.Errorf("ticket is not bound to this account-linking session")
+		}
 	}
 	result := "success"
 	if e != nil {
@@ -387,7 +422,7 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "RPCN account is already linked or could not be saved", http.StatusConflict)
 		return
 	}
-	s.Sessions.Put(r.Context(), "csrf", securetoken.New())
+	s.Sessions.Put(r.Context(), "rpcn_link_challenge", securetoken.New())
 	s.notice(w, r, "RPCN account linked: "+id.OnlineID)
 }
 func (s *Server) links(ctx context.Context, uid string) ([]identity.RPCNLink, error) {
@@ -561,7 +596,14 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == "GET" {
-		data := map[string]any{"CSRF": s.Sessions.GetString(r.Context(), "csrf"), "Client": c.Name, "Fields": r.URL.Query()}
+		fields := url.Values{}
+		query := r.URL.Query()
+		for _, name := range []string{"client_id", "redirect_uri", "response_type", "scope", "state", "code_challenge", "code_challenge_method", "nonce"} {
+			if query.Has(name) {
+				fields.Set(name, query.Get(name))
+			}
+		}
+		data := map[string]any{"CSRF": s.ensureCSRF(r.Context()), "Client": c.Name, "Fields": fields}
 		consentTemplate.Execute(w, data)
 		return
 	}
@@ -642,19 +684,23 @@ func (s *Server) revokeUserTokens(w http.ResponseWriter, r *http.Request) {
 // Trust X-Real-IP only from explicitly configured proxy networks. The proxy
 // must overwrite this header; never derive trust from a forwarded address.
 func (s *Server) clientIP(r *http.Request) string {
-	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
 	remote, e := netip.ParseAddr(host)
 	if e != nil {
 		return host
 	}
+	remote = remote.Unmap()
 	for _, prefix := range s.Config.TrustedProxies {
 		if prefix.Contains(remote) {
-			if client, e := netip.ParseAddr(r.Header.Get("X-Real-IP")); e == nil {
-				return client.String()
+			if client, e := netip.ParseAddr(strings.TrimSpace(r.Header.Get("X-Real-IP"))); e == nil {
+				return client.Unmap().String()
 			}
 		}
 	}
-	return host
+	return remote.String()
 }
 
 func oauthBasic(r *http.Request) (string, string, bool) {

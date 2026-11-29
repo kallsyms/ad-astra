@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -27,6 +28,7 @@ type activityInstance struct {
 	presentationRetired           map[string]bool // Handled stale one-shot intent; separate from successful wire delivery.
 	retiredMissionPublications    map[string]bool // Cancelled delivery IDs; never successful wire receipts.
 	mu                            activityMutex
+	metaMu                        sync.RWMutex // Leaf lock synchronizing id/group/retired for readers that cannot acquire mu.
 	group                         *missionGroup
 	id, owner                     string
 	kind                          string
@@ -40,12 +42,14 @@ type activityInstance struct {
 	resultsOwner                  *Session
 	resultsGeneration             uint64
 	resultsDelivered              bool
+	resultsTimer                  *time.Timer
 	lastSenseStatus               [4]time.Time // activity lock; bounded liveness during active simulation
 	sockets                       [4]*Session
 	streams                       [4]towerBubbleState // accessed with the corresponding Session.mu held
 	missionTimer                  *time.Timer
 	missionTimerID                string
 	missionTimerGeneration        uint64
+	missionTimerRequired          []int
 	startupPresentationTimer      *time.Timer
 	startupPresentationGeneration uint64
 	startupPresentationRetryAt    time.Time
@@ -58,6 +62,104 @@ type activityInstance struct {
 	retired                       bool
 	projectingCommands            bool
 	guardianCompletionRunning     bool
+}
+
+func (a *activityInstance) instanceID() string {
+	a.metaMu.RLock()
+	id := a.id
+	a.metaMu.RUnlock()
+	return id
+}
+
+func (a *activityInstance) missionGroup() *missionGroup {
+	a.metaMu.RLock()
+	g := a.group
+	a.metaMu.RUnlock()
+	return g
+}
+
+func (a *activityInstance) isRetired() bool {
+	a.metaMu.RLock()
+	retired := a.retired
+	a.metaMu.RUnlock()
+	return retired
+}
+
+func (a *activityInstance) setRetired(retired bool) {
+	a.metaMu.Lock()
+	a.retired = retired
+	a.metaMu.Unlock()
+}
+
+func (a *activityInstance) hasLiveSocket() bool {
+	return a.hasLiveSocketExcept(nil)
+}
+
+func (a *activityInstance) hasLiveSocketExcept(excluded *Session) bool {
+	for _, sock := range a.sockets {
+		if sock != nil && sock != excluded && !sock.closed.Load() {
+			return true
+		}
+	}
+	return false
+}
+
+// Caller holds a.mu.
+func (a *activityInstance) retireOnDisconnectLocked(s *Session) {
+	if !a.isRetired() && s != nil && s.server != nil {
+		s.server.Metrics.WorldEvent(a.kind, "retired")
+	}
+	party := a.checkpoint.party
+	a.checkpoint.cancel()
+	a.cancelRespawnRestriction()
+	a.cancelMissionDeadline()
+	a.cancelStartupPresentationTimer()
+	a.cancelMissionResultsTimer()
+	a.setRetired(true)
+	a.leaveMissionGroup()
+	if party != nil && party.committed {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		err := party.resume(ctx)
+		cancel()
+		if err != nil {
+			slog.Warn("party checkpoint disconnect continuation", "instance_id", a.instanceID(), "error", err)
+		}
+	}
+}
+
+// Caller holds a.mu.
+func (a *activityInstance) handleStreamDisconnectLocked(s, main *Session) {
+	owned := false
+	for role, sock := range a.sockets {
+		if sock == s {
+			owned = true
+			for _, required := range a.missionTimerRequired {
+				if required == role {
+					a.cancelMissionDeadline()
+					break
+				}
+			}
+		}
+	}
+	if !owned {
+		return
+	}
+	if a.sockets[0] == s {
+		a.cancelStartupPresentationTimer()
+		a.cancelMissionResultsTimer()
+	}
+	if a.respawnRestriction != nil && a.respawnRestriction.scope.session == s {
+		a.cancelRespawnRestriction()
+	}
+	if !a.hasLiveSocketExcept(s) {
+		a.cancelMissionDeadline()
+		a.cancelStartupPresentationTimer()
+		a.cancelMissionResultsTimer()
+		a.cancelRespawnRestriction()
+		if main == nil || main.closed.Load() {
+			a.retireOnDisconnectLocked(s)
+		}
+	}
 }
 
 func (s *Session) missionInstance() *activityInstance {
@@ -123,7 +225,7 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 	var departErr error
 	if old != nil {
 		old.mu.Lock()
-		if !old.retired && s.server != nil {
+		if !old.isRetired() && s.server != nil {
 			s.server.Metrics.WorldEvent(old.kind, "retired")
 		}
 		party := old.checkpoint.party
@@ -131,7 +233,8 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 		old.cancelRespawnRestriction()
 		old.cancelMissionDeadline()
 		old.cancelStartupPresentationTimer()
-		old.retired = true
+		old.cancelMissionResultsTimer()
+		old.setRetired(true)
 		old.leaveMissionGroup()
 		if party != nil && party.committed {
 			if err := party.resume(ctx); err != nil {
@@ -215,8 +318,12 @@ func (a *activityInstance) drain(ctx context.Context) error {
 			}
 		}
 		coordinator := a
-		if a.group != nil {
-			coordinator = a.group.host
+		if g := a.missionGroup(); g != nil {
+			g.mu.Lock()
+			if g.host != nil {
+				coordinator = g.host
+			}
+			g.mu.Unlock()
 		}
 		coordinator.scheduleRestorationScan(ctx)
 		coordinator.scheduleWarmindScan(ctx)
@@ -286,7 +393,7 @@ func (a *activityInstance) deliverMissionCommand(ctx context.Context, c game.Com
 // Full decoding must succeed before any record is applied. Unknown families and
 // event-specific incident payloads never acquire guessed mission semantics.
 func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAccountRequest) error {
-	if a.retired {
+	if a.isRetired() {
 		return nil
 	}
 	if a.game == nil {

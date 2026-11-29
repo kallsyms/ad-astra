@@ -288,15 +288,23 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 			if a.sensorOwnership != nil {
 				owners = *a.sensorOwnership
 			}
-			oldSlot, newSlot := a.streams[a.world], a.streams[successor]
-			oldOwner := binary.BigEndian.Uint64(a.state.Slots[oldSlot].Identity[:8])
-			newOwner := binary.BigEndian.Uint64(a.state.Slots[newSlot].Identity[:8])
+			var oldOwner, newOwner uint64
+			if a.world != nil {
+				if oldSlot, ok := a.streams[a.world]; ok && oldSlot >= 0 && oldSlot < len(a.state.Slots) && len(a.state.Slots[oldSlot].Identity) >= 8 {
+					oldOwner = binary.BigEndian.Uint64(a.state.Slots[oldSlot].Identity[:8])
+				}
+			}
+			if newSlot, ok := a.streams[successor]; ok && newSlot >= 0 && newSlot < len(a.state.Slots) && len(a.state.Slots[newSlot].Identity) >= 8 {
+				newOwner = binary.BigEndian.Uint64(a.state.Slots[newSlot].Identity[:8])
+			}
 			a.clock.retain(clock)
 			clock = a.clock
-			for i := range owners {
-				if owners[i].owner == oldOwner && oldOwner != 0 {
-					owners[i].owner = newOwner
-					owners[i].generation++
+			if oldOwner != 0 && newOwner != 0 {
+				for i := range owners {
+					if owners[i].owner == oldOwner {
+						owners[i].owner = newOwner
+						owners[i].generation++
+					}
 				}
 			}
 			a.migratedSensors = &owners

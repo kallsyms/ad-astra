@@ -156,7 +156,7 @@ func (a *activityInstance) retainShrineOryxCoreObservation(s *Session, req Selec
 		return // An unchanged failed write holds evidence; it does not admit it.
 	}
 	player := core.Senses[core.primaryPlayerSensorKey()]
-	if player.PlayerState.Core.Started() {
+	if player.PlayerState == nil || player.PlayerState.Core.Started() {
 		return // The ordinary admitted object path already handles new input.
 	}
 	if cache == nil {
@@ -190,9 +190,9 @@ func (a *activityInstance) retainShrineOryxCoreObservation(s *Session, req Selec
 		return
 	}
 	cache.sequence = record.Sequence
-	demand := core.MissionAuthority[shrineOryxCoreKey].(ObjectInitialState)
+	demand, ok := core.MissionAuthority[shrineOryxCoreKey].(ObjectInitialState)
 	cache.pending = nil
-	if shrineOryxCoreObservationLive(record, demand) {
+	if ok && shrineOryxCoreObservationLive(record, demand) {
 		cache.pending = &record
 	}
 }
@@ -217,16 +217,21 @@ func (a *activityInstance) reconcileShrineOryxCoreObservation(ctx context.Contex
 		return nil
 	}
 	player := core.Senses[core.primaryPlayerSensorKey()]
-	lifetime := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	lifetime, hasLifetime := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
 	epoch, validEpoch := authoredStrikeCohortUint(snapshot.State["sceneEpoch"], true)
 	ready := cache.pending != nil && validEpoch && epoch == cache.targetEpoch && snapshot.State["scene"] == "shrine" &&
 		snapshot.State["needsRestore"] != true && core.Story != nil && core.Story.Started &&
-		player.PlayerState.Core.Started() && lifetime.Phase == ActivityLifetimePlaying && shrineOryxCorePublicationSettled(a, core)
+		player.PlayerState != nil && player.PlayerState.Core.Started() && hasLifetime && lifetime.Phase == ActivityLifetimePlaying && shrineOryxCorePublicationSettled(a, core)
 	if !ready {
 		s.mu.Unlock()
 		return nil
 	}
-	demand := core.MissionAuthority[shrineOryxCoreKey].(ObjectInitialState)
+	demand, hasDemand := core.MissionAuthority[shrineOryxCoreKey].(ObjectInitialState)
+	if !hasDemand {
+		core.shrineCoreObservation = nil
+		s.mu.Unlock()
+		return nil
+	}
 	_, data, accepted := authoredStrikeSenseData(*cache.pending, demand)
 	if !accepted || !shrineOryxCoreObservationLive(*cache.pending, demand) {
 		core.shrineCoreObservation = nil

@@ -99,12 +99,12 @@ func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, err
 	if command.Cinematic != cinematicUnchanged && command.Family != 6 {
 		return StorySensorKey{}, fmt.Errorf("cinematic intent requires family6")
 	}
-	scenes, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog(catalog)
 	if err != nil {
 		return StorySensorKey{}, err
 	}
 	registry := fmt.Sprintf("%08x", command.Registry)
-	for _, scene := range scenes[catalog] {
+	for _, scene := range scenes {
 		if def, err := scene.sensorNamed(registry, command.Name, command.Family); err == nil {
 			return def.sensorKey()
 		}

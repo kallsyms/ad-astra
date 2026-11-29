@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -289,7 +290,13 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not authorize import", http.StatusInternalServerError)
 		return
 	}
-	defer s.Manager.RemoveAccessToken(r.Context(), token)
+	defer func() {
+		cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
+		defer cancel()
+		if err := s.Manager.RemoveAccessToken(cleanupCtx, token); err != nil {
+			slog.Warn("failed to remove temporary import access token", "err", err)
+		}
+	}()
 	b, _ := json.Marshal(in)
 	req, e := http.NewRequestWithContext(r.Context(), "POST", strings.TrimRight(c.APIURL, "/")+"/AdAstra/Import/", strings.NewReader(string(b)))
 	if e != nil {

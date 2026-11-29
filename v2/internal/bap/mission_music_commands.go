@@ -111,11 +111,11 @@ func primaryMusicCommand(registry uint32, name string, arguments ...uint32) (sto
 			return storySensorCommand{}, fmt.Errorf("music %08x/%s argument%d permits undeclared choices", registry, name, index)
 		}
 	}
-	catalogs, err := loadPackageScenes()
+	scenes, err := loadPackageSceneCatalog(source.Catalog)
 	if err != nil {
 		return storySensorCommand{}, err
 	}
-	for _, scene := range catalogs[source.Catalog] {
+	for _, scene := range scenes {
 		definition, err := scene.sensorNamed(source.Registry, source.Name, 11)
 		if err != nil {
 			continue

@@ -20,10 +20,22 @@ type missionDeadline struct {
 const missionDeadlineRetryInitial = time.Second
 const missionDeadlineRetryMaximum = 30 * time.Second
 
+func (a *activityInstance) hasRequiredDeadlineStreams(required []int) bool {
+	if len(required) == 0 {
+		return a.hasLiveSocket()
+	}
+	for _, role := range required {
+		if role < 0 || role >= len(a.sockets) || a.sockets[role] == nil || a.sockets[role].closed.Load() {
+			return false
+		}
+	}
+	return true
+}
+
 // Caller holds the activity lock. The event ID includes its stage and deadline,
 // so replacing a deadline also invalidates a callback already waiting on mu.
 func (a *activityInstance) scheduleMissionDeadline(ctx context.Context, next *missionDeadline, rearm func(context.Context)) {
-	if a.retired || ctx.Err() != nil || next == nil {
+	if a.isRetired() || ctx.Err() != nil || next == nil {
 		a.cancelMissionDeadline()
 		return
 	}
@@ -43,6 +55,7 @@ func (a *activityInstance) armMissionDeadline(ctx context.Context, next *mission
 	// the timer, so it must not inherit that request's cancellation.
 	ctx = context.WithoutCancel(ctx)
 	a.missionTimerID = next.Event.ID
+	a.missionTimerRequired = append([]int(nil), next.RequiredStreams...)
 	generation := a.missionTimerGeneration
 	a.missionTimer = time.AfterFunc(delay, func() {
 		a.mu.Lock()
@@ -50,14 +63,12 @@ func (a *activityInstance) armMissionDeadline(ctx context.Context, next *mission
 		if a.missionTimerGeneration != generation || a.missionTimerID != next.Event.ID {
 			return
 		}
-		a.missionTimer, a.missionTimerID = nil, ""
-		if a.retired || ctx.Err() != nil {
+		a.missionTimer, a.missionTimerID, a.missionTimerRequired = nil, "", nil
+		if a.isRetired() || ctx.Err() != nil {
 			return
 		}
-		for _, role := range next.RequiredStreams {
-			if a.sockets[role] == nil || a.sockets[role].closed.Load() {
-				return
-			}
+		if !a.hasRequiredDeadlineStreams(next.RequiredStreams) {
+			return
 		}
 		now := time.Now().UnixMilli()
 		if now < next.At {
@@ -75,8 +86,8 @@ func (a *activityInstance) armMissionDeadline(ctx context.Context, next *mission
 			err = a.drain(ctx)
 		}
 		if err != nil {
-			slog.Warn("Mission deadline delivery", "instance_id", a.id, "event", event.ID, "error", err)
-			if a.missionTimerGeneration == generation && !a.retired && ctx.Err() == nil {
+			slog.Warn("Mission deadline delivery", "instance_id", a.instanceID(), "event", event.ID, "error", err)
+			if a.missionTimerGeneration == generation && !a.isRetired() && ctx.Err() == nil && a.hasRequiredDeadlineStreams(next.RequiredStreams) {
 				a.armMissionDeadline(ctx, next, rearm, retry, min(2*retry, missionDeadlineRetryMaximum))
 			}
 		}
@@ -88,5 +99,5 @@ func (a *activityInstance) cancelMissionDeadline() {
 	if a.missionTimer != nil {
 		a.missionTimer.Stop()
 	}
-	a.missionTimer, a.missionTimerID = nil, ""
+	a.missionTimer, a.missionTimerID, a.missionTimerRequired = nil, "", nil
 }

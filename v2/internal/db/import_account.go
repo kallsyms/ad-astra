@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 
@@ -157,6 +158,9 @@ func (s *Store) AccountCurrencies(ctx context.Context) ([]identity.Currency, err
 }
 
 func (s *Store) HasAccountImport(ctx context.Context) (bool, error) {
+	if s.accountID == "" {
+		return false, errors.New("authenticated account required")
+	}
 	var n int
 	err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM bungie_account_imports WHERE account_id=?`, s.accountID).Scan(&n)
 	return n > 0, err

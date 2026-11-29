@@ -3,6 +3,8 @@ package destinyapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
@@ -107,7 +109,7 @@ func TestAnonymousProjectionAndOwnedMutations(t *testing.T) {
 }
 func TestSandboxFlagAndNestedOwnership(t *testing.T) {
 	s, alice, bob := apiSetup(t)
-	body := `{"type":"grant_item","payload":{"character_id":"` + alice.ID + `","runtime_key_hex":"60000020ffffffff","raw_bap_kind":36366,"public_hash":481674904,"bucket":"primary","container":"backpack"}}`
+	body := `{"type":"grant_item","payload":{"character_id":"` + alice.ID + `","raw_bap_kind":36366,"public_hash":481674904,"bucket":"primary","container":"backpack"}}`
 	s.Sandbox = false
 	w := call(s, "POST", "/Sandbox/events", "alice", body)
 	if w.Code != 404 {
@@ -189,6 +191,70 @@ func TestVaultFullResponseIncludesEmptyDefinedGroups(t *testing.T) {
 		definition := result.Response.Definitions.Buckets[group.Hash]
 		if !found || definition.Name != group.Name || definition.Capacity <= 0 {
 			t.Fatalf("vault group %d: found=%v, definition=%+v", group.Hash, found, definition)
+		}
+	}
+}
+
+func TestAccountItemsExcludesPrivateVault(t *testing.T) {
+	s, alice, _ := apiSetup(t)
+	ctx := context.Background()
+	a, err := s.Store.Account(ctx, alice.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scoped, err := s.Store.WithAccount(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	carried, err := scoped.GrantItem(ctx, db.GrantItemInput{CharacterID: alice.ID, PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "backpack", StackCount: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	vaulted, err := scoped.GrantItem(ctx, db.GrantItemInput{CharacterID: alice.ID, PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "vault", StackCount: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	w := call(s, "GET", "/D1/Platform/Destiny/2/Account/"+id(a.ParentKeyHex)+"/Items/", "", "")
+	if w.Code != 200 {
+		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
+	}
+	body := w.Body.String()
+	if !strings.Contains(body, `"itemInstanceId":"`+id(carried.RuntimeKeyHex)+`"`) {
+		t.Fatalf("carried item missing from /Account/{id}/Items/: %s", body)
+	}
+	if strings.Contains(body, `"itemInstanceId":"`+id(vaulted.RuntimeKeyHex)+`"`) {
+		t.Fatalf("private vault item leaked in anonymous /Account/{id}/Items/: %s", body)
+	}
+
+	vaultResp := call(s, "GET", "/D1/Platform/Destiny/2/MyAccount/Vault/?membershipId="+id(a.ParentKeyHex), "alice", "")
+	if vaultResp.Code != 200 || !strings.Contains(vaultResp.Body.String(), `"itemInstanceId":"`+id(vaulted.RuntimeKeyHex)+`"`) {
+		t.Fatalf("authenticated MyAccount/Vault missing vaulted item: %d %s", vaultResp.Code, vaultResp.Body.String())
+	}
+}
+
+type failingRoundTripper struct{}
+
+func (failingRoundTripper) RoundTrip(*http.Request) (*http.Response, error) {
+	return nil, errors.New("dial tcp 10.99.0.5:8090: connect: connection refused")
+}
+
+func TestImportSanitizesIdentityTransportErrors(t *testing.T) {
+	s, _, _ := apiSetup(t)
+	s.Identity = identity.Client{
+		URL:    "http://internal-auth.local:8090",
+		ID:     "live",
+		Secret: strings.Repeat("s", 32),
+		HTTP:   &http.Client{Transport: failingRoundTripper{}},
+	}
+	body := `{"membershipType":1,"membershipId":"member","characterId":"char","rpcnIssuer":"issuer","rpcnUserId":"alice"}`
+	w := call(s, "POST", "/AdAstra/Import/", "alice", body)
+	if w.Code != http.StatusBadGateway {
+		t.Fatalf("status = %d, want 502 (body=%s)", w.Code, w.Body.String())
+	}
+	for _, secret := range []string{"internal-auth.local", "10.99.0.5", "8090", "connection refused"} {
+		if strings.Contains(w.Body.String(), secret) {
+			t.Fatalf("internal identity transport detail %q leaked in response: %s", secret, w.Body.String())
 		}
 	}
 }

@@ -14,8 +14,9 @@ type choice struct{ Label, Value string }
 
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	uid := s.uid(r)
-	data := map[string]any{"SignedIn": uid != "", "Page": "account", "CSRF": s.Sessions.GetString(r.Context(), "csrf"), "Notice": s.Sessions.PopString(r.Context(), "notice"), "Consumers": s.Config.Consumers}
+	data := map[string]any{"SignedIn": uid != "", "Page": "account", "CSRF": s.ensureCSRF(r.Context()), "Notice": s.Sessions.PopString(r.Context(), "notice"), "Consumers": s.Config.Consumers}
 	if uid != "" {
+		data["RPCNChallenge"] = s.ensureRPCNLinkChallenge(r.Context())
 		var warnings []string
 		if json.Unmarshal([]byte(s.Sessions.PopString(r.Context(), "import_warnings")), &warnings) == nil {
 			data["ImportWarnings"] = warnings

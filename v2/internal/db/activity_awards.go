@@ -152,6 +152,8 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	if err = claimAccountWeeklyAwardsTx(ctx, tx, &award); err != nil {
 		return fail(err)
 	}
+	discoveryAlreadyComplete := false
+	skippedDiscoverySlot := 0
 	if award.Discovery != nil {
 		var raw string
 		if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, award.CharacterID).Scan(&raw); err != nil {
@@ -176,10 +178,13 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 			return fail(fmt.Errorf("invalid discovery reward sequence"))
 		}
 		if history[discovery.Slot] == investment.HistoryTrue {
-			return ActivityAward{InstanceID: award.InstanceID, EventID: award.EventID, AccountID: award.AccountID, CharacterID: award.CharacterID, CompletedHistory: []int{discovery.Slot}}, false, nil
+			discoveryAlreadyComplete = true
+			skippedDiscoverySlot = discovery.Slot
+			award.Discovery = nil
+		} else {
+			award.Stacks = append(append([]StackAward(nil), award.Stacks...), discovery.Rewards[completed]...)
+			award.CompletedHistory = append(append([]int(nil), award.CompletedHistory...), discovery.Slot)
 		}
-		award.Stacks = append(append([]StackAward(nil), award.Stacks...), discovery.Rewards[completed]...)
-		award.CompletedHistory = append(append([]int(nil), award.CompletedHistory...), discovery.Slot)
 	}
 	if award.EventID == "mission-complete" {
 		if instance.ActivityHash != 0 {
@@ -212,7 +217,10 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 			award.Progressions = progressions
 		}
 	}
-	if award.Checkpoint == nil && len(award.Weekly) == 0 && len(award.AccountWeekly) == 0 && len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.Stacks) == 0 && len(award.CompletedHistory) == 0 && award.Glimmer == 0 {
+	if award.Checkpoint == nil && len(award.Weekly) == 0 && len(award.AccountWeekly) == 0 && len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.Stacks) == 0 && len(award.CompletedHistory) == 0 && award.Glimmer == 0 && !award.CompleteGuardianIntro {
+		if discoveryAlreadyComplete {
+			return ActivityAward{InstanceID: award.InstanceID, EventID: award.EventID, AccountID: award.AccountID, CharacterID: award.CharacterID, CompletedHistory: []int{skippedDiscoverySlot}}, false, nil
+		}
 		return fail(fmt.Errorf("empty activity award"))
 	}
 	const glimmerHash, glimmerCap = 3159615086, 25000
@@ -438,16 +446,13 @@ func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eve
 		return false, err
 	}
 	defer tx.Rollback()
-	var owned string
-	if err = tx.QueryRowContext(ctx, `SELECT id FROM characters WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID).Scan(&owned); err != nil {
+	var owner string
+	if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID).Scan(&owner); err != nil {
 		return false, err
 	}
-	// Serialize delivery with other character inventory mutations on PostgreSQL.
-	if tx.postgres {
-		var locked string
-		if err := tx.QueryRowContext(ctx, `SELECT id FROM characters WHERE id=? FOR UPDATE`, characterID).Scan(&locked); err != nil {
-			return false, err
-		}
+	// Serialize delivery with other character inventory mutations in accounts -> characters order.
+	if _, err := lockQuestCharacterTx(ctx, tx, owner, characterID); err != nil {
+		return false, err
 	}
 	var pending int
 	if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM activity_pending_rewards WHERE instance_id=? AND event_id=? AND character_id=?`, instanceID, eventID, characterID).Scan(&pending); err != nil {
@@ -468,6 +473,7 @@ func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eve
 		return false, fmt.Errorf("incomplete pending activity award")
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
+	equippedAny := false
 	for i, item := range award.Items {
 		ref := destinations[i]
 		if ref.CharacterID != characterID || ref.RuntimeKeyHex != item.RuntimeKeyHex || ref.RawBAPKind != item.RawBAPKind || ref.Slot < 0 || ref.Slot >= investment.SelectedReferenceCapacity || ref.Slot == item.SelectedRef.Slot {
@@ -512,9 +518,15 @@ func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eve
 				if _, err = tx.ExecContext(ctx, `INSERT INTO character_equipment(character_id,bucket,item_id,created_at,updated_at) VALUES(?,?,(SELECT id FROM items WHERE runtime_key_hex=?),?,?)`, characterID, item.Bucket, item.RuntimeKeyHex, now, now); err != nil {
 					return false, err
 				}
+				equippedAny = true
 			}
 		}
 		if err = discoverOwnedInventoryItemTx(ctx, tx, award.AccountID, characterID, item.RuntimeKeyHex); err != nil {
+			return false, err
+		}
+	}
+	if equippedAny {
+		if err = updateCharacterLightTx(ctx, tx, characterID, now); err != nil {
 			return false, err
 		}
 	}

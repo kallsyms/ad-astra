@@ -7,7 +7,9 @@ ad-astra.ghost.enterprises {
 	}
 }
 sandbox.ad-astra.ghost.enterprises {
-	reverse_proxy 127.0.0.1:8081
+	reverse_proxy 127.0.0.1:8081 {
+		header_up X-Real-IP {remote_host}
+	}
 }
 # Retail content is intentionally HTTP. The patched game does not use browser
 # HTTPS origins for these requests. SignOn remains on the game TLS listener.

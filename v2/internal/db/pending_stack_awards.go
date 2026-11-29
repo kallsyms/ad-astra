@@ -86,15 +86,11 @@ func (s *Store) deliverPendingStackAward(ctx context.Context, characterID, insta
 		return err
 	}
 	defer tx.Rollback()
-	result, err := tx.ExecContext(ctx, `UPDATE characters SET updated_at=updated_at WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID)
-	if err != nil {
-		return err
+	var owner string
+	if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID).Scan(&owner); err != nil {
+		return fmt.Errorf("pending award character ownership mismatch")
 	}
-	n, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if n != 1 {
+	if _, err = lockQuestCharacterTx(ctx, tx, owner, characterID); err != nil {
 		return fmt.Errorf("pending award character ownership mismatch")
 	}
 	var count int

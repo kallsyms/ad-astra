@@ -2,7 +2,7 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
 // Native gameplay indices, distinct from public stat hashes and display bars.
@@ -16,31 +16,29 @@ type NativeStat struct {
 	Value int32 `json:"value"`
 }
 
-//go:embed weapon_stats.json
-var weaponStatsJSON []byte
-var weaponStats = func() map[uint16][]NativeStat {
-	var doc struct {
+//go:embed weapon_stats.json.gz
+var weaponStatsGzip []byte
+
+var loadWeaponStats = sync.OnceValue(func() map[uint16][]NativeStat {
+	doc := decodeEmbeddedGzipJSON[struct {
 		Weapons []struct {
 			RawKind uint16       `json:"rawKind"`
 			Stats   []NativeStat `json:"stats"`
 		}
-	}
-	if err := json.Unmarshal(weaponStatsJSON, &doc); err != nil {
-		panic(err)
-	}
-	out := map[uint16][]NativeStat{}
+	}](weaponStatsGzip)
+	out := make(map[uint16][]NativeStat, len(doc.Weapons))
 	for _, row := range doc.Weapons {
 		out[row.RawKind] = row.Stats
 	}
 	return out
-}()
+})
 
 // BaseWeaponStats copies package base values and inserts attack unchanged at
 // the native Attack index. It performs no creation-level or display-bar conversion.
 // Additional talent-stat arithmetic is not inferred here from display metadata.
 func BaseWeaponStats(kind uint16, attack int) []NativeStat {
 	var out []NativeStat
-	for _, stat := range weaponStats[kind] {
+	for _, stat := range loadWeaponStats()[kind] {
 		if stat.Index == NativeStatLight {
 			continue
 		}

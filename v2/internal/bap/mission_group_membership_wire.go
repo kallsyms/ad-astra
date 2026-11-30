@@ -14,11 +14,25 @@ func (s *Session) prepareMissionMembershipWireRows(rows []SelectedAccountRespons
 		return nil, nil
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	core := s.selectedCore
 	if core == nil || core.MissionGroup != g || s.closed.Load() {
+		s.mu.Unlock()
 		return nil, nil
 	}
+	revision := core.MembershipWireRevision
+	var current, requested *bubbleReference
+	if s.towerBubble.current != nil {
+		copyRef := *s.towerBubble.current
+		current = &copyRef
+	}
+	if s.towerBubble.requested != nil {
+		copyRef := *s.towerBubble.requested
+		requested = &copyRef
+	}
+	memberVersion := s.towerBubble.memberVersion
+	loadBytes := core.Load.Marshal()
+	s.mu.Unlock()
+
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.rooms[core.MissionRoomKey] != room || room.cores[s] != core {
@@ -26,7 +40,6 @@ func (s *Session) prepareMissionMembershipWireRows(rows []SelectedAccountRespons
 	}
 	shared := len(g.participants) > 1
 	canonical := cloneMembershipDelta(room.state)
-	revision := core.MembershipWireRevision
 	for index := range rows {
 		row := &rows[index]
 		if row.RowKind != SAReplicateMembership {
@@ -43,10 +56,10 @@ func (s *Session) prepareMissionMembershipWireRows(rows []SelectedAccountRespons
 			delta = cloneMembershipDelta(canonical)
 			delta.Slots[core.MissionGroupSlot] = towerGroup{}
 			members := towerBubbleState{localGroup: core.MissionGroupSlot,
-				current: s.towerBubble.current, requested: s.towerBubble.requested,
-				memberVersion: s.towerBubble.memberVersion, members: delta.Members}
+				current: current, requested: requested,
+				memberVersion: memberVersion, members: delta.Members}
 			members.reconcileMembers(nil)
-			delta.Members, delta.Load = members.members, core.Load.Marshal()
+			delta.Members, delta.Load = members.members, loadBytes
 		}
 		if shared && delta.Revision <= revision {
 			if revision == math.MaxUint32 {

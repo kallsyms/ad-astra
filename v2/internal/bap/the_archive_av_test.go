@@ -595,7 +595,7 @@ func TestTheArchiveAVReplacementRetainsSteadyMusicAndColdNeverInventsPlayback(t 
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: "the-archive", Selection: theArchiveSelection, Role: SelectedAccountPrimaryStream}
-		if err := theArchiveDefinition().Mission.InitializeScene(core, scene); err != nil {
+		if err := theArchiveDefinition().Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		for _, index := range []int{22, 23, 24, 25} {

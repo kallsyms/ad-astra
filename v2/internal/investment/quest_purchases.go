@@ -44,7 +44,7 @@ func validateQuestVendorPurchasePolicies(policies []QuestVendorPurchasePolicy) {
 }
 
 func QuestVendorPurchasePolicyBySale(vendor, sale int) (QuestVendorPurchasePolicy, bool) {
-	for _, policy := range questProgressionPolicies.Purchases {
+	for _, policy := range loadQuestProgressionPolicies().Purchases {
 		if policy.VendorIndex == vendor && policy.SaleIndex == sale {
 			return cloneQuestVendorPurchasePolicy(policy), true
 		}
@@ -53,8 +53,9 @@ func QuestVendorPurchasePolicyBySale(vendor, sale int) (QuestVendorPurchasePolic
 }
 
 func QuestVendorPurchasePolicies() []QuestVendorPurchasePolicy {
-	out := make([]QuestVendorPurchasePolicy, len(questProgressionPolicies.Purchases))
-	for index, policy := range questProgressionPolicies.Purchases {
+	purchases := loadQuestProgressionPolicies().Purchases
+	out := make([]QuestVendorPurchasePolicy, len(purchases))
+	for index, policy := range purchases {
 		out[index] = cloneQuestVendorPurchasePolicy(policy)
 	}
 	return out

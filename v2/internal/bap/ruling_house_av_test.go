@@ -80,7 +80,7 @@ func (a *rulingHouseAVTrial) send(kind string, values map[string]any) {
 		if c.Type == "activity.complete" || c.Type == "activity.results" || c.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(a.trial.ctx, activity, c, state)
+		return activity.policy.Adapter.Project(a.trial.ctx, activity, c, state)
 	}); err != nil {
 		a.t.Fatal("registered projector", err)
 	}

@@ -30,7 +30,7 @@ func TestDarkBeyondEverySceneConstructorRespectsServiceOwnership(t *testing.T) {
 		t.Run(fmt.Sprintf("%d/%d", scene.MapBubble, scene.StateIndex), func(t *testing.T) {
 			core := &selectedAccountCore{Catalog: "moon", Role: SelectedAccountPrimaryStream,
 				Selection: moonDarkBeyondActivity, Definition: definition.Global}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("primary entry crossed the authored service scope", err)
 			}
 			if scene.MapBubble == 6 {

@@ -4,7 +4,7 @@ import "testing"
 
 func TestAPIItemResolutionPrefersStoredPublicIdentity(t *testing.T) {
 	var first, second APIItemDefinition
-	for _, d := range apiItems {
+	for _, d := range loadAPIItems().byHash {
 		if d.RawKind == 0 {
 			continue
 		}

@@ -16,8 +16,8 @@ func darkBeyondTemplePolicyTrial(t *testing.T) (actorLifecycleTrial, *[]game.Com
 	fixture := loadActorLifecycleFixture(t)
 	trial := newActorLifecycleTrial(t, fixture.Cases[0])
 	definition := darkBeyondDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "guardian", adapter.Definition(), nil)
 	if err != nil {
 		t.Fatal(err)

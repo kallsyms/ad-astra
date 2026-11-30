@@ -5,6 +5,7 @@ Historical mission XP is an explicit preservation fallback. Never convert a
 zero-valued reward declaration into an item or reputation quantity.
 """
 import argparse
+import gzip
 import json
 import sqlite3
 import struct
@@ -15,9 +16,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def load_json_maybe_gz(path):
+    if path.suffix == '.gz':
+        with gzip.open(path, 'rt', encoding='utf-8') as f:
+            return json.load(f)
+    gz_path = path.with_suffix(path.suffix + '.gz')
+    if not path.exists() and gz_path.exists():
+        with gzip.open(gz_path, 'rt', encoding='utf-8') as f:
+            return json.load(f)
+    return json.loads(path.read_text())
+
+
 def generate(manifest, vendor_table, vendor_rows):
     evidence = json.loads((ROOT / 'notes/generated/quest-reward-web-evidence.json').read_text())
-    items = {i['itemHash']: i for i in json.loads((ROOT / 'v2/internal/investment/api_items.json').read_text())['items']}
+    items = {i['itemHash']: i for i in load_json_maybe_gz(ROOT / 'v2/internal/investment/api_items.json.gz')['items']}
     chains = json.loads((ROOT / 'captures/ps3/analysis/20260912-quest-rules/catalog.json').read_text())['chains']
     story = json.loads((ROOT / 'v2/internal/investment/story_rewards.json').read_text())
     with sqlite3.connect(f'file:{manifest}?mode=ro', uri=True) as db:

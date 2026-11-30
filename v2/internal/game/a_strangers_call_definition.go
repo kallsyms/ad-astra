@@ -9,7 +9,7 @@ var aStrangersCallSource string
 // conflux scan and three defenses before the authored outro.
 func AStrangersCallDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "a-strangers-call", Source: AuthoredStrikeScript(aStrangersCallSource),
+		Activity: "a-strangers-call", Source: AuthoredStrikeScript(MustLoadScript("a_strangers_call.js", aStrangersCallSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"sensor_1", "sensor_2", "academy", "entry_clear", "conflux", "defense"}},
 			{Type: "encounter.activate", Names: []string{"presentation/md_vn01_010_15", "presentation/md_vn01_010_70", "presentation/md_vn01_020_30", "presentation/md_vn01_010_60", "presentation/md_vn01_010_80", "presentation/md_vn01_020_60", "presentation_triggers", "retire_legacy_entry", "retire_first_defense", "music/intro", "music/approach", "music/defense", "music/final", "music/stop", "sensor_1", "sensor_2", "academy", "entry_clear", "conflux", "wave_1", "wave_2", "wave_3", "finished"}},

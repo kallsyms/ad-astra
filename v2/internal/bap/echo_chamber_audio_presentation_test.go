@@ -139,7 +139,7 @@ func TestEchoAudioColdConstructorKeepsCapacitorStopped(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: "echo-chamber", Role: SelectedAccountPrimaryStream}
-	if err := echoChamberDefinition().Mission.InitializeScene(core, scene); err != nil {
+	if err := echoChamberDefinition().Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	state, found := core.MissionAuthority[StorySensorKey{0xde6a20d5, 5, 8}].(SequenceSensorState)

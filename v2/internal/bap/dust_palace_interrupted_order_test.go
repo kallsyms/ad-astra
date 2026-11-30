@@ -69,7 +69,7 @@ func TestDustPalacePendingCheckpointThenNativeFlayerRetirement(t *testing.T) {
 				// Duplicate raw delivery cannot substitute for a fresh accepted
 				// native getter. Test whether the latest core state is replayed.
 				dustSecondInput(t, trial, request)
-				if err := activity.policy.Mission.Resume(trial.ctx, activity, "pending-order-first-resume"); err != nil {
+				if err := activity.policy.Adapter.Resume(trial.ctx, activity, "pending-order-first-resume"); err != nil {
 					t.Fatal(err)
 				}
 				trial.scene(t, 40, "cortex")
@@ -88,7 +88,7 @@ func TestDustPalacePendingCheckpointThenNativeFlayerRetirement(t *testing.T) {
 				// necessarily retransmits a retired actor after the lost delta.
 				dustSecondActor(t, trial, 1, body, retired)
 				afterFresh := core.MissionAuthority[key].(ActorSensorState)
-				if err := activity.policy.Mission.Resume(trial.ctx, activity, "pending-order-after-fresh-getter"); err != nil {
+				if err := activity.policy.Adapter.Resume(trial.ctx, activity, "pending-order-after-fresh-getter"); err != nil {
 					t.Fatal(err)
 				}
 				trial.scene(t, 40, "cortex")
@@ -126,7 +126,7 @@ func TestDustPalacePendingCheckpointNativeRetirementResumeBeforeCancel(t *testin
 					body = 0
 				}
 				dustSecondActor(t, trial, 1, body, retired)
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "resume-before-explicit-cancel"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "resume-before-explicit-cancel"); err != nil {
 					t.Fatal(err)
 				}
 				trial.scene(t, 40, "cortex")

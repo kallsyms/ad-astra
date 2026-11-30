@@ -62,6 +62,8 @@ func (trial *wolvesAVTrial) send(kind string, fields map[string]any) {
 func (trial *wolvesAVTrial) drain() {
 	trial.t.Helper()
 	activity := trial.serving.activity
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
 	trial.commands = append(trial.commands, activity.game.Snapshot().Pending...)
 	if err := activity.drain(trial.serving.ctx); err != nil {
 		trial.t.Fatal("production activity delivery/projector/actual selected writer", err)

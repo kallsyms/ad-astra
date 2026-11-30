@@ -63,7 +63,7 @@ func (trial *aKellAVTrial) drain() {
 			// requests; the existing DB quest tests assess eligibility/awards.
 			return nil
 		default:
-			return a.policy.Mission.Project(trial.serving.ctx, a, command, state)
+			return a.policy.Adapter.Project(trial.serving.ctx, a, command, state)
 		}
 	}); err != nil {
 		trial.t.Fatal("actual registered projector/selected writer", err)

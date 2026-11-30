@@ -97,7 +97,7 @@ func ishtarHex(t *testing.T, value string) uint32 {
 func TestIshtarCollectiveInstalledIdentityStartsBeforeCoreRecovery(t *testing.T) {
 	fixture := ishtarFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -116,7 +116,7 @@ func TestIshtarCollectiveInstalledIdentityStartsBeforeCoreRecovery(t *testing.T)
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: ishtarCollectiveSelection,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup == nil || startup.Complete || !startup.InitialLoadComplete ||
 		startup.CinematicKey != nil || startup.Playable.Index != 80 || startup.Playable.Hash != 0xbac57d4b ||
 		startup.ObjectiveKey != (StorySensorKey{ishtarMission, 32, 0}) || startup.Lifetime.Phase != ActivityLifetimeInitial {

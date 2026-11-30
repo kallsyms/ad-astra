@@ -41,7 +41,7 @@ func fistOfCrotaDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: earthMoonRespawnRestriction("fist-of-crota"),
 		Kind:               "fist-of-crota", Catalog: "fist-of-crota", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: 10, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 10, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 204, ActivityIdentifier: "quest_bonzo_dlc01", BubbleCount: 22,

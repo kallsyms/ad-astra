@@ -2,9 +2,9 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
 	"maps"
 	"slices"
+	"sync"
 )
 
 // DemoInventorySeed is explicit initial database data for the capture-derived
@@ -31,16 +31,12 @@ type DemoInventoryItem struct {
 	Objectives [8]int32    `json:"objectives"`
 }
 
-//go:embed demo_inventory.json
-var demoInventoryJSON []byte
+//go:embed demo_inventory.json.gz
+var demoInventoryGzip []byte
 
-var demoInventories = func() map[string]DemoInventorySeed {
-	var seeds map[string]DemoInventorySeed
-	if err := json.Unmarshal(demoInventoryJSON, &seeds); err != nil {
-		panic(err)
-	}
-	return seeds
-}()
+var loadDemoInventories = sync.OnceValue(func() map[string]DemoInventorySeed {
+	return decodeEmbeddedGzipJSON[map[string]DemoInventorySeed](demoInventoryGzip)
+})
 
 func demoProfileName(intro bool) string {
 	if intro {
@@ -50,7 +46,7 @@ func demoProfileName(intro bool) string {
 }
 
 func DemoInventory(intro bool) DemoInventorySeed {
-	seed := demoInventories[demoProfileName(intro)]
+	seed := loadDemoInventories()[demoProfileName(intro)]
 	seed.UnlockFlags = maps.Clone(seed.UnlockFlags)
 	seed.Progressions = slices.Clone(seed.Progressions)
 	seed.History = slices.Clone(seed.History)

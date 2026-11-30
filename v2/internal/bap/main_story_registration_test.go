@@ -58,7 +58,7 @@ func TestMainStoryRegistrationKeepsExactOrdinaryAdaptersAndStartup(t *testing.T)
 		registeredSelections[test.Selection] = true
 		definition, ok := definitions[test.Selection]
 		if !ok || definition.Kind != test.Kind || definition.Global.ActivityIndex != test.Node || definition.MissionLevel != test.Level ||
-			!definition.StoryProtocol || !definition.Completes || definition.Mission == nil || definition.Mission.Definition == nil || definition.Mission.Startup == nil {
+			!definition.StoryProtocol || !definition.Completes || definition.Adapter == nil || definition.Adapter.Definition == nil || definition.Adapter.Startup == nil {
 			t.Fatal("ordinary story adapter is missing", test.Kind, definition)
 		}
 		gameDefinition, ok := definition.gameDefinition()
@@ -69,7 +69,7 @@ func TestMainStoryRegistrationKeepsExactOrdinaryAdaptersAndStartup(t *testing.T)
 	moon := definitions[moonDarkBeyondActivity]
 	if moon.Catalog != "moon" || moon.WorldCatalog != "moon_world" || moon.Global.InitialInsertion != 9 ||
 		moon.Global.InitialSpawnHash != 0x87875158 || moon.Global.PrimaryChecksum != 0xde8eb9b4 ||
-		moon.Global.WorldChecksum != 0x4776b394 || moon.Global.InitialLoad != InitialActivityLoadCinematic || moon.Mission.Startup.Playable.Index != 8 {
+		moon.Global.WorldChecksum != 0x4776b394 || moon.Global.InitialLoad != InitialActivityLoadCinematic || moon.Adapter.Startup.Playable.Index != 8 {
 		t.Fatal("Dark Beyond registration replaced authored startup identity")
 	}
 	for selection, definition := range builtinActivityDefinitions() {
@@ -88,7 +88,7 @@ func TestShrineOryxOrdinaryRegistrationHasQualifiedCompletionAuthority(t *testin
 	if !ok || shrineOryxSelection.ActivityHash != 0xdd37b123 || shrineOryxSelection.ActivityType != directorActivityTypeStory ||
 		definition.Global.ActivityIndex != 179 || definition.MissionLevel != 9 || definition.Catalog != "shrine-oryx" ||
 		!definition.StoryProtocol || !definition.Completes || len(definition.RewardItems) != 0 ||
-		definition.Mission == nil || definition.Mission.Startup == nil {
+		definition.Adapter == nil || definition.Adapter.Startup == nil {
 		t.Fatal("ordinary Shrine registration lacks qualified completion or infers items", definition)
 	}
 	gameDefinition, ok := definition.gameDefinition()

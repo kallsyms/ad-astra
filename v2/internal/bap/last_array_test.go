@@ -70,7 +70,7 @@ func lastArrayRawWord(t *testing.T, blob []byte, offset int) uint32 {
 func TestLastArrayInstalledIdentityScopeAndNoLootSense(t *testing.T) {
 	fixture := lastArrayFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -81,7 +81,7 @@ func TestLastArrayInstalledIdentityScopeAndNoLootSense(t *testing.T) {
 	}
 	definition := activityDefinitions[lastArraySelection]
 	scenario := fixture.raw(t, "80cb8089")
-	if definition.Kind != "last-array" || definition.Mission == nil || definition.Global.ActivityIndex != 169 || definition.MissionLevel != 6 ||
+	if definition.Kind != "last-array" || definition.Adapter == nil || definition.Global.ActivityIndex != 169 || definition.MissionLevel != 6 ||
 		definition.Global.ActivityIdentifier != "act_cosmo_m4_dome_c" ||
 		definition.Global.PrimaryChecksum != lastArrayRawWord(t, scenario, 8) ||
 		definition.Global.WorldChecksum != lastArrayRawWord(t, scenario, 12) ||

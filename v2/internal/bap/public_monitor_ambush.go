@@ -73,7 +73,7 @@ func (core *selectedAccountCore) initializePublicMonitorAmbushes(scene packageSc
 	if err != nil {
 		return err
 	}
-	data, err := sensorCatalogFiles.ReadFile("content/patrol_world_sensor_catalog.json")
+	data, err := readEmbeddedContentJSON(sensorCatalogFiles, "content/patrol_world_sensor_catalog.json.gz")
 	if err != nil {
 		return err
 	}

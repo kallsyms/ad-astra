@@ -36,16 +36,17 @@ func (s *Session) advanceGuardianFinalLoad(ctx context.Context, req SelectedAcco
 			return true, fmt.Errorf("invalid Guardian content refresh")
 		}
 		ordinal := refresh.MapBubbleIndex
-		s.guardianShipContentOrdinal = nil
+		g := s.guardianState()
+		g.shipContentOrdinal = nil
 		if ordinal >= 0 {
-			s.guardianShipContentOrdinal = &ordinal
+			g.shipContentOrdinal = &ordinal
 		}
 	}
 	ready := core.Load.Goal.Index == guardianShipCinematicBubble && core.Load.GoalPhase == 0 && !core.Publication.loadPending()
-	newlyReady := ready && !s.guardianShipGoalReady
+	newlyReady := ready && (s.guardian == nil || !s.guardian.shipGoalReady)
 	generation := s.resourceJoinGeneration
-	if !ready {
-		s.guardianShipGoalReady = false
+	if !ready && s.guardian != nil {
+		s.guardian.shipGoalReady = false
 	}
 	s.mu.Unlock()
 	if newlyReady {
@@ -71,7 +72,7 @@ func (s *Session) advanceGuardianFinalLoad(ctx context.Context, req SelectedAcco
 			if s.selectedCore != core || s.resourceJoinGeneration != generation || s.closed.Load() || core.Load.Goal.Index != guardianShipCinematicBubble || core.Load.GoalPhase != 0 || core.Publication.loadPending() {
 				err = errStoryStreamPending
 			} else {
-				s.guardianShipGoalReady = true
+				s.guardianState().shipGoalReady = true
 			}
 			s.mu.Unlock()
 		}
@@ -103,7 +104,7 @@ func (s *Session) sendGuardianShipPlayer(ctx context.Context, req SelectedAccoun
 		return err
 	}
 	core := s.selectedCore
-	if core == nil || s.guardianShipContentOrdinal == nil {
+	if core == nil || s.guardian == nil || s.guardian.shipContentOrdinal == nil {
 		unlock()
 		return nil
 	}
@@ -114,7 +115,7 @@ func (s *Session) sendGuardianShipPlayer(ctx context.Context, req SelectedAccoun
 	}
 	state := initialPlayerSensorState(core.Join.Identity.CharacterKey)
 	state.Core = observed.PlayerState.Core
-	state.Core.ContentOrdinal = *s.guardianShipContentOrdinal
+	state.Core.ContentOrdinal = *s.guardian.shipContentOrdinal
 	fractionalLevel := float32(character.Level) + storedLevelFraction(values)
 	state.LevelMetric = characterEffectiveRank(fractionalLevel, character.Light)
 	state.Unknown44 = 1
@@ -136,9 +137,9 @@ func (s *Session) tryGuardianShipCinematic(ctx context.Context, req SelectedAcco
 	s.mu.Lock()
 	core := s.selectedCore
 	ready := false
-	if core != nil && !core.Publication.loadPending() && s.guardianShipGoalReady && s.guardianShipContentOrdinal != nil {
+	if core != nil && !core.Publication.loadPending() && s.guardian != nil && s.guardian.shipGoalReady && s.guardian.shipContentOrdinal != nil {
 		player, ok := core.Senses[StorySensorKey{storyCommonRegistry, 12, 5}]
-		ready = ok && player.PlayerState != nil && player.PlayerState.Core.ContentOrdinal == *s.guardianShipContentOrdinal && player.PlayerState.Core.DefinitionHash == EmptyDefinitionHash && player.PlayerState.Core.Started()
+		ready = ok && player.PlayerState != nil && player.PlayerState.Core.ContentOrdinal == *s.guardian.shipContentOrdinal && player.PlayerState.Core.DefinitionHash == EmptyDefinitionHash && player.PlayerState.Core.Started()
 	}
 	s.mu.Unlock()
 	if !ready {
@@ -147,11 +148,16 @@ func (s *Session) tryGuardianShipCinematic(ctx context.Context, req SelectedAcco
 	return s.sendGuardianEffect(ctx, req, "ship-cinematic")
 }
 
+type guardianCompletionState struct {
+	running bool
+}
+
 // Called with activity.mu held, after the owning frozen plan is removed. The
 // runtime cannot be entered from its own outbox callback, and nested countdown
 // or results publication must not recursively resume this same continuation.
 func (a *activityInstance) resumeGuardianCompletion(ctx context.Context) error {
-	if a.kind != "guardian-intro" || a.retired || a.projectingCommands || a.guardianCompletionRunning || len(a.storyPending) != 0 {
+	completion := getActivityExtension[guardianCompletionState](&a.extensions)
+	if a.kind != "guardian-intro" || a.retired || a.projectingCommands || (completion != nil && completion.running) || len(a.storyPending) != 0 {
 		return nil
 	}
 	s := a.sockets[0]
@@ -168,8 +174,12 @@ func (a *activityInstance) resumeGuardianCompletion(ctx context.Context) error {
 	if a.game == nil {
 		return fmt.Errorf("guardian completion has no owned gameplay instance")
 	}
-	a.guardianCompletionRunning = true
-	defer func() { a.guardianCompletionRunning = false }()
+	if completion == nil {
+		completion = &guardianCompletionState{}
+		setActivityExtension(&a.extensions, completion)
+	}
+	completion.running = true
+	defer func() { completion.running = false }()
 	if err := a.publishGuardianCompletionCountdown(ctx); err != nil {
 		return err
 	}

@@ -27,7 +27,7 @@ func prometheanCodeDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: "promethean-code", Catalog: "promethean-code", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: 32, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 32, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 274, ActivityIdentifier: "mission_turing", BubbleCount: 22,

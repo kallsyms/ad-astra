@@ -527,6 +527,7 @@ func TestConsentFormAllowlistsOAuthQueryParams(t *testing.T) {
 func TestImportCharacterRemovesTokenOnCanceledRequest(t *testing.T) {
 	s, ts := testService(t)
 	c, csrf := registerBrowser(t, ts, "cancelimport")
+	linkMockBungieCharacter(t, s, "cancelimport", "member", "char")
 	entered := make(chan struct{})
 	release := make(chan struct{})
 	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

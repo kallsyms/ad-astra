@@ -69,9 +69,9 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 		return nil
 	}
 	previous.mu.Lock()
-	defer previous.mu.Unlock()
 	old := previous.selectedCore
 	if !previous.closed.Load() || a.retired || old == nil || old.Catalog != core.Catalog || old.Join.Identity.AccountKey != core.Join.Identity.AccountKey || old.Join.Identity.CharacterKey != core.Join.Identity.CharacterKey || previous.resourceJoinGeneration != s.resourceJoinGeneration {
+		previous.mu.Unlock()
 		return fmt.Errorf("replacement mission does not match retired primary ownership")
 	}
 	// Player authority is keyed by the authenticated participant slot. Retain
@@ -201,28 +201,46 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 		core.Publication.loadBaseline = &selectedAccountPreparedPublication{}
 	}
 	if err := a.resumeStoryDelivery(previous, s, core, 1, core.ResumedScene); err != nil {
+		previous.mu.Unlock()
 		return err
 	}
-	if adapter := a.missionAdapter(); adapter != nil && adapter.Resume != nil {
+	if adapter := a.activityAdapter(); adapter != nil && adapter.Resume != nil {
 		if err := adapter.Resume(ctx, a, s.id); err != nil {
+			previous.mu.Unlock()
 			return err
 		}
 	}
+	prevRestorationSent := previous.restorationSent
+	var prevGuardian *guardianSessionState
+	if previous.guardian != nil {
+		prevGuardian = &guardianSessionState{
+			sceneStarted:  previous.guardian.sceneStarted,
+			lightsStarted: previous.guardian.lightsStarted,
+			dockStarted:   previous.guardian.dockStarted,
+			dropships:     previous.guardian.dropships,
+			shipGoalReady: previous.guardian.shipGoalReady,
+		}
+	}
+	prevEpoch := previous.towerBubble.epoch
+	prevSensorEpoch := previous.towerBubble.sensorEpoch
+	prevSensorOwners := previous.towerBubble.sensorOwners
+	prevSensorSequence := previous.towerBubble.sensorSequence
+	prevSensorClockAt := previous.towerBubble.sensorClockAt
+	prevSensorClockFrame := previous.towerBubble.sensorClockFrame
+	previous.mu.Unlock()
 	s.mu.Lock()
 	s.activity, s.restorationSocket = a, 1
-	s.restorationSent = previous.restorationSent
-	s.guardianDropships = previous.guardianDropships
-	s.guardianSceneStarted, s.guardianLightsStarted, s.guardianDockStarted = previous.guardianSceneStarted, previous.guardianLightsStarted, previous.guardianDockStarted
-	s.guardianShipGoalReady = previous.guardianShipGoalReady
+	s.restorationSent = prevRestorationSent
+	s.guardian = prevGuardian
 	// Checkpoint retries advance the native scene lifetime. A replacement
 	// transport must publish into that lifetime; epoch zero leaves the client
 	// waiting for every initial record after an otherwise successful rejoin.
-	s.towerBubble.epoch = previous.towerBubble.epoch
-	s.towerBubble.sensorEpoch = previous.towerBubble.sensorEpoch
-	s.towerBubble.sensorOwners = previous.towerBubble.sensorOwners
-	s.towerBubble.sensorSequence = previous.towerBubble.sensorSequence
-	s.towerBubble.sensorClockAt = previous.towerBubble.sensorClockAt
-	s.towerBubble.sensorClockFrame = previous.towerBubble.sensorClockFrame
+	s.towerBubble.epoch = prevEpoch
+	s.towerBubble.sensorEpoch = prevSensorEpoch
+	s.towerBubble.sensorOwners = prevSensorOwners
+	s.towerBubble.sensorSequence = prevSensorSequence
+	s.towerBubble.sensorClockAt = prevSensorClockAt
+	s.towerBubble.sensorClockFrame = prevSensorClockFrame
 	s.mu.Unlock()
 	a.sockets[0] = s
 	main.mu.Lock()

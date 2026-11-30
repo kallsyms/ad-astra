@@ -10,7 +10,7 @@ var shrineOryxSource string
 // newer removal of the same current core; allocation removal alone is diagnostic.
 func ShrineOryxDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "shrine-oryx", Source: AuthoredStrikeScript(shrineOryxSource),
+		Activity: "shrine-oryx", Source: AuthoredStrikeScript(MustLoadScript("shrine_oryx.js", shrineOryxSource)),
 		Commands: []CommandCapability{
 			{Type: "encounter.activate", Names: []string{"recover-actor/frigoris", "recover-actor/sardok"}},
 			{Type: "objective.activate", Names: []string{"hellmouth", "baron", "wisdom", "shrine", "hive", "ghost", "sardok", "core"}},

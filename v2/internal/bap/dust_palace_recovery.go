@@ -34,7 +34,7 @@ func dustPalaceFlayerRecoveryCommands(command game.Command, snapshot map[string]
 
 // Each Flayer has its own member/combatant identity. A qualified unavailable
 // life is renewed independently; earned peers, living peers and F1 parents stay.
-func dustPalaceRequiredFlayerAdapter(adapter *missionAdapter) *missionAdapter {
+func dustPalaceRequiredFlayerAdapter(adapter *activityAdapter) *activityAdapter {
 	input := adapter.Input
 	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
 		before := activity.game.Snapshot().State

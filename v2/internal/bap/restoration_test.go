@@ -49,7 +49,7 @@ func TestRestorationDirectorAndReturnToTower(t *testing.T) {
 	venus := s.missionInstance()
 	if !activity.generatedStoryActive() || venus == nil ||
 		venus.kind != "ishtar-collective" || venus.selection != venusIshtarActivity ||
-		venus.policy == nil || !venus.policy.StoryProtocol || venus.policy.Mission == nil {
+		venus.policy == nil || !venus.policy.StoryProtocol || venus.policy.Adapter == nil {
 		t.Fatal("ordinary184 did not bind its registered Venus mission adapter")
 	}
 	// Another Earth story node must not silently become Venus.

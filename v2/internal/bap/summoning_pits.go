@@ -30,7 +30,7 @@ func summoningPitsDefinitionFor(node int16, level uint8) activityDefinition {
 		Kind: "summoning-pits", Catalog: "summoning-pits", Destination: "moon", WorldCatalog: "moon_world",
 		RespawnRestriction: summoningPitsRespawnRestrictionPolicy(),
 		// The level is the exact manifest activityLevel for the selected node.
-		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		MissionLevel: level, Adapter: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"gatehouse": {Scene: checkpointScenePolicy{Index: 96, Registry: summoningPitsGate, EntryPhaseIndex: 0}, Phases: []string{"deploy-ghost", "gate-defense", "reach-phogoth"}},

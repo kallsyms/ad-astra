@@ -2,8 +2,8 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
 	"slices"
+	"sync"
 )
 
 // RelicTalentPolicy describes an inventory puzzle, independently of subclass
@@ -26,17 +26,14 @@ type RelicTalentNodePolicy struct {
 	SuccessorKind  uint16   `json:"successorKind,omitempty"`
 }
 
-//go:embed relic_talent_policies.json
-var relicTalentPoliciesJSON []byte
+//go:embed relic_talent_policies.json.gz
+var relicTalentPoliciesGzip []byte
 
-var relicTalentPolicies = func() map[uint16]RelicTalentPolicy {
-	var catalog struct {
+var loadRelicTalentPolicies = sync.OnceValue(func() map[uint16]RelicTalentPolicy {
+	catalog := decodeEmbeddedGzipJSON[struct {
 		Version  int                 `json:"version"`
 		Policies []RelicTalentPolicy `json:"policies"`
-	}
-	if err := json.Unmarshal(relicTalentPoliciesJSON, &catalog); err != nil {
-		panic(err)
-	}
+	}](relicTalentPoliciesGzip)
 	if catalog.Version != 1 {
 		panic("unsupported relic talent policy version")
 	}
@@ -83,10 +80,10 @@ var relicTalentPolicies = func() map[uint16]RelicTalentPolicy {
 		result[policy.RawKind] = policy
 	}
 	return result
-}()
+})
 
 func RelicTalentPolicyByKind(kind uint16) (RelicTalentPolicy, bool) {
-	policy, known := relicTalentPolicies[kind]
+	policy, known := loadRelicTalentPolicies()[kind]
 	policy.Nodes = slices.Clone(policy.Nodes)
 	for index := range policy.Nodes {
 		policy.Nodes[index].ExclusiveNodes = slices.Clone(policy.Nodes[index].ExclusiveNodes)

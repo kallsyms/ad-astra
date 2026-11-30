@@ -258,3 +258,187 @@ func TestImportSanitizesIdentityTransportErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestDeclarativeRoutingPrefixesTrailingSlashesAndEnvelopes(t *testing.T) {
+	s, alice, _ := apiSetup(t)
+	ctx := context.Background()
+	a, err := s.Store.Account(ctx, alice.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	memberID := id(a.ParentKeyHex)
+	charID := id(alice.RuntimeKeyHex)
+	scoped, err := s.Store.WithAccount(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	item, err := scoped.GrantItem(ctx, db.GrantItemInput{
+		CharacterID: alice.ID,
+		PublicHash:  0x1cba8a98,
+		RawBAPKind:  0x8e0e,
+		Bucket:      "primary",
+		Container:   "backpack",
+		StackCount:  1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	itemID := id(item.RuntimeKeyHex)
+
+	// Verify both /D1 and non-/D1 prefixes, and both with and without trailing slashes.
+	getPaths := []string{
+		"/Platform/Destiny/SearchDestinyPlayer/2/alice",
+		"/D1/Platform/Destiny/SearchDestinyPlayer/2/alice/",
+		"/Platform/Destiny/2/Account/" + memberID,
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Summary",
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Summary/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Items",
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Items/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID,
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Inventory",
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Inventory/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Inventory/Summary",
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Inventory/Summary/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Inventory/" + itemID,
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Inventory/" + itemID + "/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Activities",
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Activities/",
+		"/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Progression",
+		"/D1/Platform/Destiny/2/Account/" + memberID + "/Character/" + charID + "/Progression/",
+	}
+	for _, p := range getPaths {
+		w := call(s, http.MethodGet, p, "", "")
+		if w.Code != http.StatusOK {
+			t.Fatalf("GET %s: status=%d body=%s", p, w.Code, w.Body.String())
+		}
+		var env apiResponse
+		if err := json.Unmarshal(w.Body.Bytes(), &env); err != nil || env.ErrorCode != 1 || env.ErrorStatus != "Success" {
+			t.Fatalf("GET %s: invalid envelope: %s", p, w.Body.String())
+		}
+	}
+
+	// Authenticated GET endpoints (with and without /D1 and trailing slash where supported).
+	authGetPaths := []string{
+		"/Platform/User/GetMembershipsForCurrentUser/",
+		"/D1/Platform/User/GetMembershipsForCurrentUser/",
+		"/Platform/Destiny/2/MyAccount/Vault",
+		"/D1/Platform/Destiny/2/MyAccount/Vault/",
+		"/Platform/Destiny/2/MyAccount/Vault/Summary",
+		"/D1/Platform/Destiny/2/MyAccount/Vault/Summary/",
+	}
+	for _, p := range authGetPaths {
+		if w := call(s, http.MethodGet, p, "", ""); w.Code != http.StatusUnauthorized {
+			t.Fatalf("unauthenticated GET %s: status=%d, want 401", p, w.Code)
+		}
+		if w := call(s, http.MethodGet, p, "alice", ""); w.Code != http.StatusOK {
+			t.Fatalf("authenticated GET %s: status=%d body=%s", p, w.Code, w.Body.String())
+		}
+	}
+
+	// 405 Method Not Allowed must always return the Destiny JSON error envelope.
+	methodErrors := []struct {
+		method, path string
+	}{
+		{http.MethodPost, "/D1/Platform/Destiny/2/Account/" + memberID + "/"},
+		{http.MethodGet, "/D1/Platform/Destiny/EquipItem/"},
+		{http.MethodPost, "/Platform/User/GetMembershipsForCurrentUser/"},
+		{http.MethodDelete, "/AdAstra/Import/"},
+		{http.MethodPost, "/AdAstra/Authorize/"},
+	}
+	for _, tc := range methodErrors {
+		w := call(s, tc.method, tc.path, "alice", "")
+		if w.Code != http.StatusMethodNotAllowed {
+			t.Fatalf("%s %s: status=%d, want 405 (body=%s)", tc.method, tc.path, w.Code, w.Body.String())
+		}
+		var env apiError
+		if err := json.Unmarshal(w.Body.Bytes(), &env); err != nil || env.ErrorCode != http.StatusMethodNotAllowed || env.ErrorStatus != "Method Not Allowed" {
+			t.Fatalf("%s %s: invalid 405 JSON envelope: %s", tc.method, tc.path, w.Body.String())
+		}
+	}
+
+	// 404 Not Found must always return the Destiny JSON error envelope (never plain text or 301).
+	for _, p := range []string{"/Unknown/", "/Sandbox", "/D1/Platform/Destiny/UnknownRoute/"} {
+		w := call(s, http.MethodGet, p, "alice", "")
+		if w.Code != http.StatusNotFound {
+			t.Fatalf("GET %s: status=%d, want 404 (body=%s)", p, w.Code, w.Body.String())
+		}
+		var env apiError
+		if err := json.Unmarshal(w.Body.Bytes(), &env); err != nil || env.ErrorCode != http.StatusNotFound {
+			t.Fatalf("GET %s: invalid 404 JSON envelope: %s", p, w.Body.String())
+		}
+	}
+}
+
+func TestOAuthResultTemplateEmbedded(t *testing.T) {
+	var b strings.Builder
+	if err := apiTokenTemplate.Execute(&b, "tok-example-123"); err != nil {
+		t.Fatal(err)
+	}
+	html := b.String()
+	if !strings.Contains(html, "tok-example-123") || !strings.Contains(html, "API access authorized") {
+		t.Fatalf("unexpected oauth result template output: %s", html)
+	}
+}
+
+func TestInventoryProjectsMultipleQuestObjectivesWithHoistedCache(t *testing.T) {
+	s, alice, _ := apiSetup(t)
+	ctx := context.Background()
+	a, err := s.Store.Account(ctx, alice.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scoped, err := s.Store.WithAccount(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const bountyKey = "60000019f2000010"
+	const questKey = "60000019f2000011"
+	if _, err := scoped.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: alice.AccountID, CharacterID: alice.ID,
+		RuntimeKeyHex: bountyKey, RawBAPKind: 0x96fe, PublicHash: 1005944510,
+		Bucket: "bounty", Container: "inventory", StackCount: 1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	questDef, ok := investment.QuestByRawKind(0x9738)
+	if !ok {
+		t.Fatal("missing quest definition 0x9738")
+	}
+	if _, err := scoped.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: alice.AccountID, CharacterID: alice.ID,
+		RuntimeKeyHex: questKey, RawBAPKind: 0x9738, PublicHash: int64(questDef.PublicHash),
+		Bucket: "quest", Container: "inventory", StackCount: 1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := scoped.ApplyQuestProgress(ctx, db.QuestProgressMutation{
+		CharacterID: alice.ID, RuntimeKeyHex: bountyKey, EventID: "b1", Mode: "set",
+		Objectives: []db.QuestObjectiveChange{{Hash: 1730759188, Value: 12}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := scoped.ApplyQuestProgress(ctx, db.QuestProgressMutation{
+		CharacterID: alice.ID, RuntimeKeyHex: questKey, EventID: "q1", Mode: "set",
+		Objectives: []db.QuestObjectiveChange{
+			{Hash: 2634200877, Value: 4},
+			{Hash: 2392690548, Value: 100},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	path := "/D1/Platform/Destiny/2/Account/" + id(a.ParentKeyHex) + "/Character/" + id(alice.RuntimeKeyHex) + "/Inventory/Summary/"
+	w := call(s, http.MethodGet, path, "", "")
+	if w.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", w.Code, w.Body.String())
+	}
+	body := w.Body.String()
+	if !strings.Contains(body, `"objectiveHash":1730759188,"progress":12`) {
+		t.Fatalf("bounty objective missing: %s", body)
+	}
+	if !strings.Contains(body, `"objectiveHash":2634200877,"progress":4`) {
+		t.Fatalf("quest objective missing: %s", body)
+	}
+}

@@ -114,7 +114,7 @@ func TestSiegeOfTheWarmindOrdinaryIdentityAndReconstructedStartup(t *testing.T) 
 		}
 	}
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -125,7 +125,7 @@ func TestSiegeOfTheWarmindOrdinaryIdentityAndReconstructedStartup(t *testing.T) 
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: siegeOfTheWarmindSelection,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup.Complete || startup.CinematicKey != nil || startup.Playable.Index != 56 ||
 		startup.Playable.Hash != 0x2ea8fb98 || startup.Lifetime.Phase != ActivityLifetimeInitial {
 		t.Fatal("reconstructed Steppes insertion fabricated readiness", startup, err)
@@ -250,7 +250,7 @@ func TestSiegeOfTheWarmindColdConstructorsAndTypedGateMerges(t *testing.T) {
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: siegeOfTheWarmindSelection,
 				Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			cold := make(map[StorySensorKey]missionSensorState)
@@ -263,7 +263,7 @@ func TestSiegeOfTheWarmindColdConstructorsAndTypedGateMerges(t *testing.T) {
 					t.Fatal("cold constructor armed a future approach", key)
 				}
 			}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(cold, core.MissionAuthority) {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(cold, core.MissionAuthority) {
 				t.Fatal("cold constructor is not idempotent", err)
 			}
 			// This isolated delivery context uses the real serving projector and

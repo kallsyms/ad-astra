@@ -302,7 +302,7 @@ func TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart(t *testi
 		session.selectedCore.ClientSceneInitialized = false
 		session.mu.Unlock()
 		trial.activity.mu.Lock()
-		adapter := trial.activity.missionAdapter()
+		adapter := trial.activity.activityAdapter()
 		err := adapter.Resume(trial.ctx, trial.activity, "test-same-native-occurrence")
 		if err == nil {
 			err = trial.activity.drain(trial.ctx)
@@ -371,7 +371,7 @@ func TestStartupPresentationEmptyScriptSceneDoesNotHideNativeSupersession(t *tes
 				time.Sleep(time.Until(deadline))
 				synctest.Wait()
 				trial.activity.mu.Lock()
-				err := trial.activity.missionAdapter().Resume(trial.ctx, trial.activity, "test-retired-native-source")
+				err := trial.activity.activityAdapter().Resume(trial.ctx, trial.activity, "test-retired-native-source")
 				trial.activity.mu.Unlock()
 				if err != nil {
 					t.Fatal(err)

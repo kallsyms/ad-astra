@@ -307,7 +307,7 @@ func TestSceneObservationExplicitResumeRestoresOnlyItsFreshParticipant(t *testin
 		observeMissionScene(t, member)
 	}
 	host, guest := trials[0], trials[1]
-	adapter := host.activity.missionAdapter()
+	adapter := host.activity.activityAdapter()
 	host.activity.mu.Lock()
 	err := adapter.Resume(t.Context(), host.activity, "same-core-explicit-restore")
 	host.activity.mu.Unlock()
@@ -359,7 +359,7 @@ func TestSceneObservationRestoreFloorPrecedesOneShotStarted(t *testing.T) {
 	}
 	trial.activity.commitMissionSceneRestore(demand)
 	// A retransmitted Resume cannot move the floor past the received report.
-	if err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "one-shot-during-resume"); err != nil {
+	if err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "one-shot-during-resume"); err != nil {
 		t.Fatal(err)
 	}
 	if trial.session.selectedCore.missionSceneRestore != demand || demand.after != 1 {
@@ -376,7 +376,7 @@ func TestSceneObservationRestoreRejectsFailedDispatchAndChangedCurrent(t *testin
 	observeMissionScene(t, trial)
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if err := trial.activity.missionAdapter().Resume(ctx, trial.activity, "failed-restore"); err == nil {
+	if err := trial.activity.activityAdapter().Resume(ctx, trial.activity, "failed-restore"); err == nil {
 		t.Fatal("canceled Resume dispatch succeeded")
 	}
 	if trial.session.selectedCore.missionSceneRestore != nil {

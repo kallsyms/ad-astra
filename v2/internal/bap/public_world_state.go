@@ -21,7 +21,7 @@ type publicWorldScope struct {
 }
 
 type publicWorldState struct {
-	mu                sync.Mutex
+	mu                tieredMutex[rankPublicWorldMu] // Tier 2 (rank 220): Shared public-world scene claims and owners.
 	Seed              uint64
 	PopulationBudget  int
 	Scenes            map[int32]*publicSceneState
@@ -131,7 +131,7 @@ func hasPublicEncounters(catalog string) bool {
 var publicEncounterCatalogs = sync.OnceValues(func() (map[string][]publicEncounterScene, error) {
 	result := map[string][]publicEncounterScene{}
 	for _, catalog := range publicEncounterCatalogNames {
-		data, err := sensorCatalogFiles.ReadFile("content/" + catalog + "_encounters.json")
+		data, err := readEmbeddedContentJSON(sensorCatalogFiles, "content/"+catalog+"_encounters.json.gz")
 		if err != nil {
 			return nil, err
 		}

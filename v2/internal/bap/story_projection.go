@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"sort"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -306,17 +307,35 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			return err
 		}
 	}
-	var locked []*pendingStream
+	var toLock []*pendingStream
 	for role := 1; role <= len(a.sockets); role++ {
-		p := pending[role]
-		if p == nil {
-			continue
+		if p := pending[role]; p != nil {
+			toLock = append(toLock, p)
 		}
-		p.target.mu.Lock()
+	}
+	sort.Slice(toLock, func(i, j int) bool {
+		return sessionLockOrderKey(toLock[i].target) < sessionLockOrderKey(toLock[j].target)
+	})
+	var guardSets [][]storyPublicationGuard
+	for _, publication := range publications {
+		if len(publication.guards) > 0 {
+			guardSets = append(guardSets, publication.guards)
+		}
+	}
+	unlockGroups := lockStoryPublicationGroups(guardSets...)
+	groupsReleased := false
+	defer func() {
+		if !groupsReleased {
+			unlockGroups()
+		}
+	}()
+	var locked []*pendingStream
+	for _, p := range toLock {
+		p.target.mu.LockOrdered(sessionLockOrderKey(p.target))
 		locked = append(locked, p)
 		if p.target.closed.Load() || p.target.selectedCore != p.core || p.target.resourceJoinGeneration != p.generation {
-			for _, held := range locked {
-				held.target.mu.Unlock()
+			for index := len(locked) - 1; index >= 0; index-- {
+				locked[index].target.mu.Unlock()
 			}
 			return fmt.Errorf("%w: owner changed before commit", errStoryStreamPending)
 		}
@@ -393,7 +412,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	}
 	for _, publication := range publications {
 		for _, guard := range publication.guards {
-			if err := guard.validateStoryPublication(publication.stream.target, publication.stream.core); err != nil {
+			if err := validateStoryPublicationGuardWithGroupLocked(guard, publication.stream.target, publication.stream.core); err != nil {
 				for _, held := range locked {
 					held.target.mu.Unlock()
 				}
@@ -410,6 +429,8 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	for _, p := range locked {
 		p.target.mu.Unlock()
 	}
+	unlockGroups()
+	groupsReleased = true
 	plan := &storyDeliveryPlan{owners: make(map[int]*storyDeliveryOwner)}
 	for role, p := range pending {
 		baseline := make(map[StorySensorKey]missionSensorState, len(p.commands.changed))

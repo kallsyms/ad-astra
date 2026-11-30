@@ -1,4 +1,5 @@
 import copy
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -76,7 +77,8 @@ class PrimaryDependencyTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
                          '513d41ca00588eb35247c73fbd39688ad1919911e0dd9d10420fb81a2d1323e0')
         fixture = json.loads(raw)
-        normalized = json.loads((root / 'v2/internal/bap/content/cerberus-vae-iii_sensor_catalog.json').read_text())
+        with gzip.open(root / 'v2/internal/bap/content/cerberus-vae-iii_sensor_catalog.json.gz', 'rt', encoding='utf-8') as f:
+            normalized = json.load(f)
         identity = lambda d: f"{d['key']}:{d['variant']}:{d['index']}"
         dependencies = {identity(d['definition']): d['definition'] for d in fixture['dependencies']}
         self.assertEqual(len(dependencies), 23)

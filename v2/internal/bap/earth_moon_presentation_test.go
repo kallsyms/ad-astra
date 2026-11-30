@@ -45,7 +45,7 @@ func TestEarthMoonPresentationUsesInstalledSpeechAndColdStoppedAuthority(t *test
 	sources := earthMoonPresentationSources(t)
 	for kind, presentation := range earthMoonPresentations {
 		definition, exists := activityDefinitionByKind(kind)
-		if !exists || definition.Mission == nil {
+		if !exists || definition.Adapter == nil {
 			t.Fatal("missing registered story", kind)
 		}
 		for cue, name := range presentation.Cues {
@@ -98,7 +98,7 @@ func TestEarthMoonPresentationUsesInstalledSpeechAndColdStoppedAuthority(t *test
 						continue
 					}
 					core := &selectedAccountCore{Catalog: source.Catalog, Role: SelectedAccountPrimaryStream}
-					if err := definition.Mission.InitializeScene(core, scene); err != nil {
+					if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 						t.Fatal(err)
 					}
 					state, ok := core.MissionAuthority[key].(SequenceSensorState)

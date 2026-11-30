@@ -315,7 +315,7 @@ func TestWolvesGambitAVRetiredSpearRefightFailedWriteFreezesGeneration(t *testin
 			if command.Type == "encounter.activate" && command.Objective == "spear-restore" {
 				connection.fail.Store(true)
 			}
-			return activity.policy.Mission.Project(trial.serving.ctx, activity, command, state)
+			return activity.policy.Adapter.Project(trial.serving.ctx, activity, command, state)
 		})
 		if !errors.Is(err, io.ErrClosedPipe) {
 			t.Fatal("did not fault the actual Spear refight writer", err)

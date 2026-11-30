@@ -163,7 +163,7 @@ func TestWillMusicRetainsAgeAcrossReplacementInterruptionAndRetry(t *testing.T) 
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := willOfCrotaDefinition().Mission.InitializeScene(session.selectedCore, scene); err != nil {
+		if err := willOfCrotaDefinition().Adapter.InitializeScene(session.selectedCore, scene); err != nil {
 			t.Fatal(err)
 		}
 		session.selectedCore.Published, session.selectedCore.ClientSceneInitialized = true, true

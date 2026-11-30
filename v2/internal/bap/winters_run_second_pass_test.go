@@ -72,7 +72,7 @@ func TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic(t
 				}
 				assertRetained("pending VM reopen")
 				activity.mu.Lock()
-				err = activity.policy.Mission.Resume(trial.trial.ctx, activity, fmt.Sprintf("pending-%s-%d", stage, trial.serial))
+				err = activity.policy.Adapter.Resume(trial.trial.ctx, activity, fmt.Sprintf("pending-%s-%d", stage, trial.serial))
 				if err == nil {
 					err = activity.drain(trial.trial.ctx)
 				}

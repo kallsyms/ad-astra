@@ -42,7 +42,7 @@ func siegeOfTheWarmindDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: earthMoonRespawnRestriction("siege-warmind"),
 		Kind:               "siege-warmind", Catalog: "siege-warmind", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: 12, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 12, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 206, ActivityIdentifier: "act_cosmo_m6_rasputin", BubbleCount: 22,

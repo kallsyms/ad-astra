@@ -3,6 +3,7 @@ package investment
 import (
 	_ "embed"
 	"encoding/json"
+	"sync"
 )
 
 type InventoryBucketLayout struct {
@@ -15,20 +16,21 @@ type InventoryBucketLayout struct {
 
 //go:embed import_buckets.json
 var importBucketsJSON []byte
-var importBuckets = func() map[uint32]InventoryBucketLayout {
+
+var loadImportBuckets = sync.OnceValue(func() map[uint32]InventoryBucketLayout {
 	var c struct{ Buckets []InventoryBucketLayout }
 	if err := json.Unmarshal(importBucketsJSON, &c); err != nil {
 		panic(err)
 	}
-	out := map[uint32]InventoryBucketLayout{}
+	out := make(map[uint32]InventoryBucketLayout, len(c.Buckets))
 	for _, d := range c.Buckets {
 		out[d.Hash] = d
 	}
 	return out
-}()
+})
 
 func InventoryLayout(hash uint32) (InventoryBucketLayout, bool) {
-	d, ok := importBuckets[hash]
+	d, ok := loadImportBuckets()[hash]
 	return d, ok
 }
 

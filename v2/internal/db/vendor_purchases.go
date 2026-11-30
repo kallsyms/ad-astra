@@ -3,7 +3,6 @@ package db
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -64,20 +63,19 @@ func (s *Store) purchaseEngramAttempt(ctx context.Context, requestID string, req
 	if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
 	}
-	var encoded string
-	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM vendor_purchases WHERE account_id=? AND request_id=?`, owner, requestID).Scan(&encoded)
-	if err == nil {
-		var stored VendorPurchase
-		if err = json.Unmarshal([]byte(encoded), &stored); err != nil {
-			return fail(err)
-		}
+	stored, found, err := loadJSONReceiptTx[VendorPurchase](
+		ctx, tx,
+		`SELECT receipt_json FROM vendor_purchases WHERE account_id=? AND request_id=?`,
+		owner, requestID,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	if found {
 		if stored.CharacterID != request.CharacterID || stored.Vendor != request.Vendor || stored.Sale != request.Sale || stored.HasTimestamp != request.HasTimestamp || stored.Timestamp != request.Timestamp {
 			return fail(errors.New("purchase request identity reused"))
 		}
 		return stored, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return fail(err)
 	}
 	cost, _ := investment.APIItemByRawKind(sale.CostKind)
 	// Engrams are individual runtime items. Refuse malformed stacks rather than
@@ -107,11 +105,11 @@ func (s *Store) purchaseEngramAttempt(ctx context.Context, requestID string, req
 	}
 	receipt := request
 	receipt.ConsumedKey, receipt.GrantedKey, receipt.GrantedKind = consumed, granted, reward.RawKind
-	data, err := json.Marshal(receipt)
-	if err != nil {
-		return fail(err)
-	}
-	if _, err = tx.ExecContext(ctx, `INSERT INTO vendor_purchases(account_id,request_id,character_id,consumed_key,granted_key,receipt_json) VALUES(?,?,?,?,?,?)`, owner, requestID, request.CharacterID, consumed, granted, string(data)); err != nil {
+	if err = saveJSONReceiptTx(
+		ctx, tx, receipt,
+		`INSERT INTO vendor_purchases(account_id,request_id,character_id,consumed_key,granted_key,receipt_json) VALUES(?,?,?,?,?,?)`,
+		owner, requestID, request.CharacterID, consumed, granted,
+	); err != nil {
 		return fail(err)
 	}
 	if err = tx.Commit(); err != nil {

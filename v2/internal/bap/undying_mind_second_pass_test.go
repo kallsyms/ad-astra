@@ -242,7 +242,7 @@ func TestUndyingMindSecondPassPendingProposalVMReopenAndActualResumeKeepAge(t *t
 				t.Fatal("reopen dropped classified pending proposal")
 			}
 			trial.activity.mu.Lock()
-			err = trial.activity.missionAdapter().Resume(trial.ctx, trial.activity, fmt.Sprintf("pending-resume/%d", replacement))
+			err = trial.activity.activityAdapter().Resume(trial.ctx, trial.activity, fmt.Sprintf("pending-resume/%d", replacement))
 			if err == nil {
 				err = trial.activity.drain(trial.ctx)
 			}

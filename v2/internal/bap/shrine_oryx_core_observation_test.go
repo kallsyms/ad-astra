@@ -30,7 +30,7 @@ func newShrineColdCoreTrial(t *testing.T) shrineColdCoreTrial {
 	definition.Global.InitialInsertion = 72
 	definition.Global.InitialSpawnHash = 0x21b54d87
 	definition.Global.InitialLoad = InitialActivityLoadIdle
-	definition.Mission.Startup = nil
+	definition.Adapter.Startup = nil
 	activityDefinitions[shrineOryxSelection] = definition
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
@@ -105,7 +105,7 @@ func TestShrineOryxColdCoreActualReadyBirthStarted(t *testing.T) {
 				if err := trial.activity.game.Dispatch(t.Context(), game.Event{ID: "fixture/shrine", Type: "strike.scene.ready", Data: map[string]any{"id": "shrine", "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"]}}); err != nil {
 					t.Fatal(err)
 				}
-				if err := trial.activity.policy.Mission.Resume(t.Context(), trial.activity, "cold-core-before-ready"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(t.Context(), trial.activity, "cold-core-before-ready"); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -164,12 +164,12 @@ func TestShrineOryxColdCoreInvalidation(t *testing.T) {
 			runTriggerAdmissionRequest(t, x.primary, NewSelectedAccountRequest(x.primary.serviceToken, SAKind06, body, 0))
 		}},
 		{"observation_restart", func(t *testing.T, x shrineColdCoreTrial) {
-			if err := x.activity.policy.Mission.Resume(t.Context(), x.activity, "invalidate-cold-core"); err != nil {
+			if err := x.activity.policy.Adapter.Resume(t.Context(), x.activity, "invalidate-cold-core"); err != nil {
 				t.Fatal(err)
 			}
 		}},
 		{"restart_then_old_input_replay", func(t *testing.T, x shrineColdCoreTrial) {
-			if err := x.activity.policy.Mission.Resume(t.Context(), x.activity, "cold-core-old-replay"); err != nil {
+			if err := x.activity.policy.Adapter.Resume(t.Context(), x.activity, "cold-core-old-replay"); err != nil {
 				t.Fatal(err)
 			}
 			x.input(t, 440)
@@ -201,21 +201,21 @@ func TestShrineOryxColdCoreInvalidation(t *testing.T) {
 			trial := newShrineColdCoreTrial(t)
 			trial.input(t, 440)
 			trial.input(t, 442)
-			if cache := trial.primary.selectedCore.shrineCoreObservation; cache == nil || cache.pending == nil {
+			if cache := getActivityExtension[shrineOryxCoreObservationCache](&trial.primary.selectedCore.extensions); cache == nil || cache.pending == nil {
 				t.Fatal("invalidation fixture lacks the actual pending birth")
 			}
 			c.invalidate(t, trial)
 			// Use the owned adapter directly for deliberately invalid transport seams;
 			// positive admission above and the actual Started body remain real handlers.
 			if c.name == "join_replacement" || c.name == "withdrawn_core" {
-				if err := trial.activity.policy.Mission.Input(t.Context(), trial.activity, trial.primary, NewSelectedAccountRequest(trial.primary.serviceToken, SAKind06, trial.inputs[481], 0)); err != nil {
+				if err := trial.activity.policy.Adapter.Input(t.Context(), trial.activity, trial.primary, NewSelectedAccountRequest(trial.primary.serviceToken, SAKind06, trial.inputs[481], 0)); err != nil {
 					t.Fatal(err)
 				}
 			} else {
 				trial.input(t, 481)
 			}
 			shrineColdCoreWitness(t, trial, false)
-			if cache := trial.primary.selectedCore.shrineCoreObservation; cache != nil && cache.pending != nil {
+			if cache := getActivityExtension[shrineOryxCoreObservationCache](&trial.primary.selectedCore.extensions); cache != nil && cache.pending != nil {
 				t.Fatal("invalidated evidence remained pending", c.name)
 			}
 		})
@@ -242,7 +242,7 @@ func TestShrineOryxColdCoreFailedStartedWriteRetainsEvidence(t *testing.T) {
 		t.Fatal("failed whole startup write did not refuse", err)
 	}
 	shrineColdCoreWitness(t, trial, false)
-	cache := trial.primary.selectedCore.shrineCoreObservation
+	cache := getActivityExtension[shrineOryxCoreObservationCache](&trial.primary.selectedCore.extensions)
 	if cache == nil || cache.pending == nil || cache.pending.Sequence != 1 {
 		t.Fatal("failed startup publication discarded received evidence")
 	}

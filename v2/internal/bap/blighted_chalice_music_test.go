@@ -316,7 +316,7 @@ func TestBlightedChaliceMusicOrdinaryAliasAndConstructorScope(t *testing.T) {
 	for _, node := range []int16{87, 327, 335, 336} {
 		definition := activityDefinitions[installedStrikeActivities[node].Selection]
 		caps := map[string]bool{}
-		for _, capability := range definition.Mission.Definition().Commands {
+		for _, capability := range definition.Adapter.Definition().Commands {
 			for _, name := range capability.Names {
 				if strings.HasPrefix(name, "chalice-music-") {
 					caps[name] = true

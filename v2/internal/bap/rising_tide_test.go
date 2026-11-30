@@ -128,7 +128,7 @@ func risingTideSourceWord(t *testing.T, fixture risingTideSourceFixture, tag str
 func TestRisingTideFullRawRosterPhaseOrderAndHeaderChecksum(t *testing.T) {
 	fixture := risingTideFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		bytes, err := os.ReadFile(content.Path)
+		bytes, err := readDiskContentJSON(content.Path)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(bytes)) != content.SHA256 {
 			t.Fatal("serving content differs from the qualified raw source", content.Path, err)
 		}
@@ -179,7 +179,7 @@ func TestRisingTideEveryColdConstructorPublishesDeclaredMapAndNoFutureMechanic(t
 			}
 			core := &selectedAccountCore{Catalog: "rising-tide", Selection: marsRisingTideActivity,
 				Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("actual cold constructor", err)
 			}
 			body, err := core.destinationSensorSnapshot(declared.Index, true)

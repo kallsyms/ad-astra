@@ -10,7 +10,7 @@ var lostToLightSource string
 // Optional room populations and the returned Taken Ogre are not kill gates.
 func LostToLightDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "lost-to-light", Source: AuthoredStrikeScript(lostToLightSource),
+		Activity: "lost-to-light", Source: AuthoredStrikeScript(MustLoadScript("lost_to_light.js", lostToLightSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"travel", "weaken", "crystal", "escape", "relic", "exit"}},
 			{Type: "encounter.activate", Names: []string{"restore", "finished", "presentation/crystal", "presentation/door-1", "presentation/door-2", "presentation/door-3", "presentation/exit",

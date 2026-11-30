@@ -9,7 +9,7 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 	if core.Role != SelectedAccountPrimaryStream {
 		return nil // Shared world lifetime owns entry state across all mission labels.
 	}
-	if adapter := core.missionAdapter(); adapter != nil && adapter.InitializeScene != nil {
+	if adapter := core.activityAdapter(); adapter != nil && adapter.InitializeScene != nil {
 		return adapter.InitializeScene(core, scene)
 	}
 	return core.initializeLegacyStoryScene(scene)

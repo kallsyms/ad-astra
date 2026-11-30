@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -212,5 +214,123 @@ func TestAccountServiceToGameImport(t *testing.T) {
 	account, e := gameDB.AuthenticateLogin(ctx, login)
 	if e != nil || account != a.ID {
 		t.Fatal(account, e)
+	}
+}
+
+func linkMockBungieCharacter(t *testing.T, s *Server, username, membershipID, characterID string) {
+	t.Helper()
+	ctx := context.Background()
+	var uid string
+	if err := s.Store.row(ctx, `SELECT id FROM aa_users WHERE username=?`, username).Scan(&uid); err != nil {
+		t.Fatal(err)
+	}
+	bt, _ := json.Marshal(oauth2.Token{AccessToken: "provider-token", TokenType: "Bearer", Expiry: time.Now().Add(time.Hour)})
+	if err := s.Store.link(ctx, uid, "bungie", "bungie.net", "bungie-"+username, username, s.Store.encrypt(bt)); err != nil {
+		t.Fatal(err)
+	}
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var response any
+		switch r.URL.Path {
+		case "/Platform/User/GetMembershipsForCurrentUser/":
+			response = map[string]any{"destinyMemberships": []map[string]any{{"membershipType": 1, "membershipId": membershipID}}}
+		case "/D1/Platform/Destiny/1/Account/" + membershipID + "/":
+			response = map[string]any{"data": map[string]any{
+				"inventory":  map[string]any{"currencies": []map[string]any{}},
+				"characters": []map[string]any{{"characterBase": map[string]any{"membershipId": membershipID, "characterId": characterID, "classType": 0, "raceHash": uint32(3887404748), "genderType": 0, "powerLevel": 100}, "characterLevel": 20}},
+			}}
+		case "/D1/Platform/Destiny/1/MyAccount/Vault/":
+			response = map[string]any{"data": map[string]any{"buckets": []any{}}}
+		case "/D1/Platform/Destiny/1/Account/" + membershipID + "/Character/" + characterID + "/Inventory/":
+			response = map[string]any{"data": map[string]any{"buckets": map[string]any{}}}
+		case "/D1/Platform/Destiny/1/Account/" + membershipID + "/Character/" + characterID + "/Progression/":
+			response = map[string]any{"data": map[string]any{"levelProgression": map[string]any{"progressionHash": uint32(1716568313), "currentProgress": 150000}}}
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		send(w, http.StatusOK, map[string]any{"ErrorCode": 1, "Response": response})
+	}))
+	t.Cleanup(provider.Close)
+	s.Config.BungieBaseURL = provider.URL
+	s.Config.BungieAPIKey = "test-key"
+}
+
+func TestBrowserImportPushesSignedSnapshotWithoutReenteringInternalImport(t *testing.T) {
+	store, err := Open(authTestPath(t), []byte(strings.Repeat("k", 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { store.SQL.Close() })
+	auth, err := New(store, Config{
+		Origin: "http://127.0.0.1:8090",
+		Consumers: []Consumer{{
+			ID:          "live",
+			Name:        "Live",
+			Secret:      strings.Repeat("l", 32),
+			RedirectURI: "http://127.0.0.1:8080/callback",
+			APIURL:      "http://127.0.0.1:8080",
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var internalImportCalls atomic.Int32
+	authServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/internal/import" {
+			internalImportCalls.Add(1)
+		}
+		auth.ServeHTTP(w, r)
+	}))
+	t.Cleanup(authServer.Close)
+
+	client, csrf := registerBrowser(t, authServer, "alice")
+	ctx := context.Background()
+	var uid string
+	if err := auth.Store.row(ctx, `SELECT id FROM aa_users WHERE username='alice'`).Scan(&uid); err != nil {
+		t.Fatal(err)
+	}
+	if err := auth.Store.link(ctx, uid, "rpcn", "issuer", "42", "Alice", ""); err != nil {
+		t.Fatal(err)
+	}
+	linkMockBungieCharacter(t, auth, "alice", "member", "char")
+
+	gameDB, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { gameDB.Close() })
+	c := auth.Config.Consumers[0]
+	ic := identity.Client{URL: authServer.URL, ID: c.ID, Secret: c.Secret}
+	game := httptest.NewServer(&destinyapi.Server{Store: gameDB, Auth: ic, Identity: ic})
+	t.Cleanup(game.Close)
+	auth.Config.Consumers[0].APIURL = game.URL
+
+	resp, err := client.PostForm(authServer.URL+"/imports", url.Values{
+		"csrf":        {csrf},
+		"environment": {c.ID},
+		"character":   {`{"membershipType":1,"membershipId":"member","characterId":"char"}`},
+		"rpcn":        {`{"issuer":"issuer","user_id":"42","online_id":"Alice"}`},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("browser import status = %d, want 303", resp.StatusCode)
+	}
+	if got := internalImportCalls.Load(); got != 0 {
+		t.Fatalf("browser import re-entered /internal/import %d times, want 0", got)
+	}
+	a, err := gameDB.FindRPCNAccount(ctx, "issuer", "42")
+	if err != nil {
+		t.Fatalf("imported RPCN account missing: %v", err)
+	}
+	scoped, err := gameDB.WithAccount(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	chars, err := scoped.ListCharacters(ctx)
+	if err != nil || len(chars) != 1 || chars[0].Level != 20 {
+		t.Fatalf("imported character unexpected: chars=%+v err=%v", chars, err)
 	}
 }

@@ -83,98 +83,71 @@ type outboundBatch struct {
 	done     chan error
 }
 
+// guardianSessionState holds per-connection state used only by the Guardian
+// intro mission, allocated lazily via Session.guardianState under Session.mu.
+type guardianSessionState struct {
+	sceneStarted       time.Time
+	lightsStarted      time.Time
+	dockStarted        time.Time
+	shipContentOrdinal *int32
+	dropships          map[int]*guardianDropshipState
+	shipGoalReady      bool
+}
+
+// Session owns one client TCP connection's wire state, activity bindings, and
+// per-connection caches.
+//
+// Lock-ordering hierarchy across tiers (acquire strictly increasing ranks):
+//   - Tier 1: fireteamEvents (110)
+//   - Tier 2: bubbleMu (210), resourcePublishMu (220), questSyncMu (240),
+//     peerSendMu (250), projectionMu (260)
+//   - Tier 3: mu (300) — mutable per-session state
+//   - Tier 4: outboundMu (430) — leaf outbound channel send/close lock
 type Session struct {
-	lifetime                context.Context        // connection lifetime, independent of operation cancellation
-	sensorIdle              *sensorIdlePublication // protected by mu; exact admitted stream ownership
-	resourcePublishMu       sync.Mutex
-	activityServiceEntropy  io.Reader // Optional owner entropy source; nil uses crypto/rand.
-	selectedCore            *selectedAccountCore
-	selectedDeparture       *selectedAccountDeparture // Successful leave permits only its final membership acknowledgement.
-	selectedCoreOwned       bool                      // Latched until this activity connection closes.
-	resourceJoin            *SelectedAccountJoin
-	resourceJoinGeneration  uint64
-	resourceJoinRole        SelectedAccountStreamRole
-	resourceServiceOwned    bool
-	activityServiceLeases   map[string]activityServiceLease
-	publicWorlds            map[publicWorldScope]*publicWorldState
-	publicPeers             publicPeerSelection // investment resourcePublishMu owns this state
-	announcement            announcementState
-	metricsAccountID        string // immutable; no identity labels are exported
-	metricsActivity         string // protected by mu; bounded activity name
-	metricsDestination      string // protected by mu; set after successful activity admission
-	authenticatedAccountID  string // immutable after credential verification
-	sharedTower             *towerInstance
-	sharedTowerMain         *Session // activity binding is immutable; main may leave/rejoin under Registry.towerMu
-	sharedTowerDeparted     bool     // prevents late activity cleanup from removing a new admission; protected by Registry.towerMu
-	sharedTowerLeaving      bool     // native leave handshake in progress; protected by Registry.towerMu
-	sharedTowerSelected     bool
-	sharedTowerPeer         []byte
-	sharedTowerName         string
-	localOnlineName         string     // protected by mu; authenticated or explicitly bound account name
-	fireteamEvents          sync.Mutex // target changes and subscription snapshots
-	fireteamSendMu          sync.Mutex // resource7 revision and publication order
-	fireteamTarget          fireteamTarget
-	publicJoinState         []byte // live 808018db participation; protected by mu
-	resourceActivity        activityResourceState
-	participationRoster     bapwire.ParticipationRoster // current client report; protected by mu
-	fireteamSubscriptions   map[uint64]bool
-	publicResources         map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
-	publicPeerSendMu        sync.Mutex                           // compact subscription snapshots, live deltas, and unsubscription
-	publicPeerSubscriptions map[publicResourceKey]bool           // protected by mu
-	peerDetailsSendMu       sync.Mutex                           // public profile/details snapshots, updates and withdrawals
-	peerDetails             map[uint64]*peerDetailsSubscription  // bounded, including inactive sequence owners; protected by mu
-	peerProfiles            map[uint64]*peerDetailsSubscription  // resource1, separate sequence owners; protected by mu
-	id                      string
-	role                    string
-	remote                  string
-	local                   string
-	server                  *Server
-	conn                    net.Conn
-	outbound                chan outboundBatch
-	outboundMu              sync.RWMutex
-	projectionMu            sync.Mutex
-	questSyncMu             sync.Mutex
-	questConflictWarnings   sync.Map // character/parent identities already reported by this session
-	connIndex               int
-	closed                  atomic.Bool
+	// --- Identity & lifecycle ---
+	id                     string
+	role                   string
+	remote                 string
+	local                  string
+	server                 *Server
+	lifetime               context.Context // connection lifetime, independent of operation cancellation
+	closed                 atomic.Bool
+	authenticatedAccountID string                     // immutable after credential verification
+	metricsAccountID       string                     // immutable; no identity labels are exported
+	metricsActivity        string                     // protected by mu; bounded activity name
+	metricsDestination     string                     // protected by mu; set after successful activity admission
+	indexedAccountKey      uint64                     // protected by Registry.mu; current key in Registry.accountKeyMains
+	identityCache          cachedSessionIdentity      // protected by mu; cached parsed account/character runtime keys
+	announcement           announcementState          // protected by mu
+	mu                     tieredMutex[rankSessionMu] // Tier 3 (rank 300): mutable per-session state (crypto, core, bubble, caches)
 
-	mu                     sync.Mutex
-	bubbleMu               sync.Mutex
-	crypto                 sessionCrypto
-	cryptoReady            bool
-	serviceToken           [8]byte
-	nextGeneratedSeq       uint32
-	nextResourceSequence   uint32
-	resourceSequences      map[publicResourceKey]uint32          // next revision after actual outbound pages; protected by mu
-	characterResourceKeys  map[publicResourceKey]map[uint64]bool // installed character rows on this connection; protected by mu
-	publishedMissionLevels map[missionWorldLevelKey]int          // successfully written p0 integer levels; protected by mu
-	nextAppSequence        uint32
-	generatedTokenCounts   map[uint16]int
-	selectedKindCounts     map[SelectedAccountKind]int
+	// --- Transport & wire framing ---
+	conn                          net.Conn
+	connIndex                     int
+	outbound                      chan outboundBatch
+	outboundMu                    tieredRWMutex[rankSessionOutboundMu] // Tier 4 (rank 430): outbound channel send/close leaf lock
+	crypto                        sessionCrypto                        // protected by mu
+	cryptoReady                   bool                                 // protected by mu
+	serviceToken                  [8]byte                              // protected by mu
+	clientIDs                     []uint16                             // protected by mu
+	serverIDs                     []uint16                             // protected by mu
+	nextGeneratedSeq              uint32                               // protected by mu
+	nextResourceSequence          uint32                               // protected by mu
+	nextAppSequence               uint32                               // protected by mu
+	generatedTokenCounts          map[uint16]int                       // protected by mu
+	selectedKindCounts            map[SelectedAccountKind]int          // protected by mu
+	selectedAccountLatePollStatus bool                                 // protected by mu
+	bootstrapResourcePushed       bool                                 // protected by mu
+	ackGateResourcePending        bool                                 // protected by mu
+	ackGateSeen                   int                                  // protected by mu
+	ackGateResourcesSent          bool                                 // protected by mu
+	lastSenseStatus               time.Time                            // protected by mu
 
-	selectedAccountLatePollStatus bool
-
-	towerBubble                    towerBubbleState
-	bootstrapResourcePushed        bool
-	ackGateResourcePending         bool
-	ackGateSeen                    int
-	ackGateResourcesSent           bool
-	directorResourcePushed         bool
-	directorPeerName               string
+	// --- Director & launch flow (protected by mu) ---
 	activity                       *activityInstance
 	activityLaunchContext          uint32
-	towerSelected                  bool
-	restorationSelected            bool
-	restorationSocket              int
-	restorationSent                map[string]bool
-	guardianSceneStarted           time.Time
-	guardianLightsStarted          time.Time
-	guardianDockStarted            time.Time
-	guardianShipContentOrdinal     *int32
-	guardianDropships              map[int]*guardianDropshipState
-	guardianShipGoalReady          bool
-	lastSenseStatus                time.Time
-	cosmodromePatrolSelected       bool
+	directorResourcePushed         bool
+	directorPeerName               string
 	pendingDirectorStatus20        bool
 	pendingDirectorStatus20Context uint32
 	pendingDirector0068            bool
@@ -182,8 +155,71 @@ type Session struct {
 	createFlowActive               bool
 	pendingCreateRoster            bool
 	createdCharacterID             string
-	clientIDs                      []uint16
-	serverIDs                      []uint16
+
+	// --- Destination & shared-space state ---
+	// Shared destination admission state (Tower rooms; synchronized under Registry.towerMu).
+	sharedTower         *towerInstance
+	sharedTowerMain     *Session                               // activity binding is immutable; main may leave/rejoin under Registry.towerMu
+	sharedTowerDeparted bool                                   // prevents late activity cleanup from removing a new admission; protected by Registry.towerMu
+	sharedTowerLeaving  bool                                   // native leave handshake in progress; protected by Registry.towerMu
+	sharedTowerSelected bool                                   // protected by Registry.towerMu
+	sharedTowerPeer     []byte                                 // protected by Registry.towerMu
+	sharedTowerName     string                                 // protected by Registry.towerMu
+	towerBubble         towerBubbleState                       // protected by mu (activity stream)
+	towerSelected       bool                                   // protected by mu
+	publicWorlds        map[publicWorldScope]*publicWorldState // protected by mu
+
+	// --- Replication & activity streams ---
+	bubbleMu               tieredMutex[rankSessionBubbleMu]          // Tier 2 (rank 210): activity-stream bubble and entity authority transitions
+	resourcePublishMu      tieredMutex[rankSessionResourcePublishMu] // Tier 2 (rank 220): selected-account investment/activity resource publication and lease validation
+	questSyncMu            tieredMutex[rankSessionQuestSyncMu]       // Tier 2 (rank 240): quest and inventory DB reconciliation
+	projectionMu           tieredMutex[rankSessionProjectionMu]      // Tier 2 (rank 260): DB projection and outbound queue insertion order
+	questConflictWarnings  sync.Map                                  // lock-free deduplication of reported character/parent conflicts
+	activityServiceEntropy io.Reader                                 // optional owner entropy source; nil uses crypto/rand
+	selectedCore           *selectedAccountCore                      // protected by mu
+	selectedDeparture      *selectedAccountDeparture                 // protected by mu; successful leave permits only its final membership acknowledgement
+	selectedCoreOwned      bool                                      // protected by mu; latched until this activity connection closes
+	resourceJoin           *SelectedAccountJoin                      // protected by mu
+	resourceJoinGeneration uint64                                    // protected by mu
+	resourceJoinRole       SelectedAccountStreamRole                 // protected by mu
+	resourceServiceOwned   bool                                      // protected by mu
+	activityServiceLeases  map[string]activityServiceLease           // protected by mu
+	resourceActivity       activityResourceState                     // protected by mu
+	sensorIdle             *sensorIdlePublication                    // protected by mu; exact admitted stream ownership
+	resourceSequences      map[publicResourceKey]uint32              // protected by mu; next revision after actual outbound pages
+	characterResourceKeys  map[publicResourceKey]map[uint64]bool     // protected by mu; installed character rows on this connection
+	publishedMissionLevels map[missionWorldLevelKey]int              // protected by mu; successfully written p0 integer levels
+
+	// --- Social & peers ---
+	fireteamEvents          tieredMutex[rankSessionFireteamEvents] // Tier 1 (rank 110): subject target changes and subscription snapshots
+	peerSendMu              tieredMutex[rankSessionPeerSendMu]     // Tier 2 (rank 250): outbound peer pages (resource1/2/6/7) revision and send order
+	localOnlineName         string                                 // protected by mu; authenticated or explicitly bound account name
+	fireteamTarget          fireteamTarget                         // protected by fireteamEvents / mu
+	fireteamSubscriptions   map[uint64]bool                        // protected by mu
+	publicPeers             publicPeerSelection                    // protected by resourcePublishMu
+	publicJoinState         []byte                                 // protected by mu; live 808018db participation
+	participationRoster     bapwire.ParticipationRoster            // protected by mu; current client report
+	publicResources         map[publicResourceKey]ResourceParent   // protected by mu; public pages 0/2 only
+	publicPeerSubscriptions map[publicResourceKey]bool             // protected by mu
+	peerDetails             map[uint64]*peerDetailsSubscription    // protected by mu; bounded, including inactive sequence owners
+	peerProfiles            map[uint64]*peerDetailsSubscription    // protected by mu; resource1, separate sequence owners
+	peerDetailsVersion      atomic.Uint64                          // incremented on subject character/roster/equipment changes
+	peerDetailsGuardHook    func()                                 // test-only hook invoked mid-guard in validPeerDetailsPublication
+
+	// --- Legacy story/patrol compatibility (protected by mu) ---
+	restorationSelected      bool
+	restorationSocket        int
+	restorationSent          map[string]bool
+	cosmodromePatrolSelected bool
+	guardian                 *guardianSessionState // allocated lazily via guardianState() for Guardian intro only
+}
+
+// Caller holds s.mu.
+func (s *Session) guardianState() *guardianSessionState {
+	if s.guardian == nil {
+		s.guardian = &guardianSessionState{}
+	}
+	return s.guardian
 }
 
 type SessionInfo struct {
@@ -204,14 +240,24 @@ type SessionInfo struct {
 	Closed               bool     `json:"closed"`
 }
 
+type cachedSessionIdentity struct {
+	populated    bool
+	accountID    string
+	accountKey   uint64
+	characterID  string
+	characterKey uint64
+}
+
 type Registry struct {
-	missionMu                 sync.Mutex // Authenticated pending fireteam reservations and cold facade adoption.
+	missionMu                 tieredMutex[rankRegistryMissionMu] // Tier 1 (rank 100): Authenticated pending fireteam reservations and cold facade adoption.
 	matchmaker                strikeMatchmaker
-	towerMu                   sync.Mutex
-	towers                    []*towerInstance // creation order; first available room wins
-	mu                        sync.RWMutex
+	towerMu                   tieredMutex[rankRegistryTowerMu] // Tier 2 (rank 270): Shared Tower room list and session Tower bindings.
+	towers                    []*towerInstance                 // creation order; first available room wins
+	mu                        tieredRWMutex[rankRegistryMu]    // Tier 4 (rank 420): Leaf lock for session registration, account clocks, peer publications.
 	sessions                  map[string]*Session
 	mainSessions              map[string]map[string]*Session
+	accountKeyMains           map[uint64]map[string]*Session // account runtime key -> sessionID -> main *Session
+	unindexedMains            map[string]*Session            // main sessions whose accountKey has not yet been populated
 	startedAt                 time.Time
 	accountClocks             map[string]*accountClockState
 	peerPublications          map[string]*peerPublication
@@ -304,6 +350,9 @@ func (r *Registry) allocateDirectorPeerHandle() uint64 {
 }
 
 func (r *Registry) register(session *Session) {
+	session.mu.Lock()
+	cachedKey := session.identityCache.accountKey
+	session.mu.Unlock()
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.sessions == nil {
@@ -319,7 +368,76 @@ func (r *Registry) register(session *Session) {
 			r.mainSessions[key] = make(map[string]*Session)
 		}
 		r.mainSessions[key][session.id] = session
+		r.setMainAccountKeyLocked(session, cachedKey)
 	}
+}
+
+func (r *Registry) setMainAccountKeyLocked(session *Session, accountKey uint64) {
+	if old := session.indexedAccountKey; old != 0 {
+		if bucket := r.accountKeyMains[old]; bucket != nil {
+			delete(bucket, session.id)
+			if len(bucket) == 0 {
+				delete(r.accountKeyMains, old)
+			}
+		}
+	}
+	delete(r.unindexedMains, session.id)
+	session.indexedAccountKey = accountKey
+	if accountKey == 0 {
+		if r.unindexedMains == nil {
+			r.unindexedMains = make(map[string]*Session)
+		}
+		r.unindexedMains[session.id] = session
+		return
+	}
+	if r.accountKeyMains == nil {
+		r.accountKeyMains = make(map[uint64]map[string]*Session)
+	}
+	if r.accountKeyMains[accountKey] == nil {
+		r.accountKeyMains[accountKey] = make(map[string]*Session)
+	}
+	r.accountKeyMains[accountKey][session.id] = session
+}
+
+func (r *Registry) indexMainAccountKey(session *Session, accountKey uint64) {
+	if r == nil || session == nil || session.role != "main" {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.sessions[session.id] != session {
+		return
+	}
+	if session.indexedAccountKey == accountKey && (accountKey != 0 || r.unindexedMains[session.id] == session) {
+		return
+	}
+	r.setMainAccountKeyLocked(session, accountKey)
+}
+
+// candidateMainsForAccountKey returns live main sessions indexed under
+// accountKey plus any main sessions whose identity cache has not yet been
+// populated (e.g., white-box unit test fixtures). Callers still verify
+// authoritative DB state on the returned candidate(s) rather than scanning
+// every unrelated logged-in session.
+func (r *Registry) candidateMainsForAccountKey(accountKey uint64) []*Session {
+	if r == nil {
+		return nil
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	indexed := r.accountKeyMains[accountKey]
+	out := make([]*Session, 0, len(indexed)+len(r.unindexedMains))
+	for _, session := range indexed {
+		if !session.closed.Load() {
+			out = append(out, session)
+		}
+	}
+	for _, session := range r.unindexedMains {
+		if !session.closed.Load() {
+			out = append(out, session)
+		}
+	}
+	return out
 }
 
 func (r *Registry) unregister(id string) {
@@ -333,6 +451,16 @@ func (r *Registry) unregister(id string) {
 			delete(r.mainSessions[key], id)
 			if len(r.mainSessions[key]) == 0 {
 				delete(r.mainSessions, key)
+			}
+			delete(r.unindexedMains, id)
+			if old := session.indexedAccountKey; old != 0 {
+				if bucket := r.accountKeyMains[old]; bucket != nil {
+					delete(bucket, id)
+					if len(bucket) == 0 {
+						delete(r.accountKeyMains, old)
+					}
+				}
+				session.indexedAccountKey = 0
 			}
 		} else {
 			for _, main := range r.mainSessions[key] {
@@ -396,24 +524,6 @@ func (r *Registry) hasCosmodromePatrolSelection(account ...string) bool {
 		}
 	}
 	return false
-}
-
-func (r *Registry) DispatchDebugEvent(ctx context.Context, event DebugEvent) (map[string]any, error) {
-	r.mu.RLock()
-	var targets []*Session
-	for _, session := range r.sessions {
-		if event.SessionID == "" || event.SessionID == session.id {
-			targets = append(targets, session)
-		}
-	}
-	r.mu.RUnlock()
-	result := map[string]any{"sessions": len(targets)}
-	for _, session := range targets {
-		if err := session.dispatchDebugEvent(ctx, event); err != nil {
-			return result, err
-		}
-	}
-	return result, nil
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -1102,7 +1212,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	switch plain.ID {
 	case MsgServiceSelectRequest:
 		selection := s.ownedActivitySelection()
-		if s.role == "activity" && (selection == towerActivity || destinationCatalog(selection) != "") {
+		if s.role == "activity" && usesSelectedAccountCore(selection) {
 			request, err := ParseServiceSelectRequest(plain.Payload)
 			if err != nil {
 				return err
@@ -1110,7 +1220,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 			if err := s.issueActivityServiceLease(&request); err != nil {
 				return err
 			}
-			if selection == towerActivity {
+			if isSharedSocialDestination(selection) {
 				s.bindTowerStream()
 			}
 			status := NewServiceSelectStatus(s.currentServiceToken(), s.serviceSelectLocator())
@@ -1366,6 +1476,7 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 		return err
 	}
 	s.markCreateFlow(created.Character.ID)
+	s.invalidateCachedCharacter()
 	resourceSequence, sequenceErr := s.nextResourceSeq(ctx)
 	if sequenceErr != nil {
 		return sequenceErr
@@ -1827,7 +1938,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			// admission profile. Never silently launch the Tower fallback here.
 			selection, _ := ParseDirectorSelection(req.SelectionRaw)
 			definition, supported := activityDefinitions[selection]
-			if !supported || definition.Catalog == "" || definition.Mission == nil {
+			if !supported || definition.Catalog == "" || definition.Adapter == nil {
 				return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", hash)
 			}
 		}
@@ -1862,7 +1973,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		kind := definition.Kind
 		s.mu.Lock()
 		s.restorationSelected = definition.StoryProtocol && (selection.ActivityType == directorActivityTypeStory || isStrikeActivityType(selection.ActivityType))
-		s.towerSelected = kind == "tower"
+		s.towerSelected = definition.isSharedSocialDestination()
 		s.mu.Unlock()
 		selected := definition.Catalog != ""
 		if kind == "guardian-intro" {
@@ -2215,6 +2326,7 @@ func (s *Session) selectCharacterByRuntimeKey(ctx context.Context, runtimeKey ui
 			if err := s.server.Store.SelectCharacter(ctx, character.ID); err != nil {
 				return err
 			}
+			s.invalidateCachedCharacter()
 			if s.role == "main" {
 				// A successful C01f8 ends the old character's cleanup window,
 				// including when the client selects that same character again.

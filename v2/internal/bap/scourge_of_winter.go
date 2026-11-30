@@ -47,7 +47,7 @@ func scourgeOfWinterDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: scourgeRespawnRestriction},
 		Kind:               "scourge-of-winter", Catalog: "scourge-of-winter", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: 14, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 14, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 188, ActivityIdentifier: "act_venus_m06_ketch", BubbleCount: 29,

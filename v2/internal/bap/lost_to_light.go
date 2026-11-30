@@ -52,7 +52,7 @@ func lostToLightDefinition() activityDefinition {
 	}
 	definition := activityDefinition{
 		Kind: "lost-to-light", Catalog: "lost-to-light", WorldCatalog: "moon_world", Destination: "moon",
-		MissionLevel: 31, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 31, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		RespawnRestriction: lostToLightRespawnRestriction(),
 		Global: ActivityGlobalDefinition{

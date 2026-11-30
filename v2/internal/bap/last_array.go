@@ -42,7 +42,7 @@ func lastArrayDefinition() activityDefinition {
 		RespawnRestriction: earthMoonRespawnRestriction("last-array"),
 		Kind:               "last-array", Catalog: "last-array", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		MissionLevel: 6, StoryProtocol: true, Completes: true,
-		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, Mission: adapter,
+		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, Adapter: adapter,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 169, ActivityIdentifier: "act_cosmo_m4_dome_c", BubbleCount: 22,
 			// The ordinary Mothyards insertion/spawn is reconstructed from the

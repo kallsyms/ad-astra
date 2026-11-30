@@ -92,7 +92,7 @@ func TestShrineOryxAllThirteenActualConstructorsUseOwnMapAndAuthority(t *testing
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: shrineOryxSelection,
 				Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			body, err := core.destinationSensorSnapshot(index, true)
@@ -367,7 +367,7 @@ func TestShrineOryxPopulationProjectsAllSourceMemberCategories(t *testing.T) {
 				definition := shrineOryxDefinition()
 				core := &selectedAccountCore{Catalog: definition.Catalog, Selection: shrineOryxSelection,
 					Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-				if err := definition.Mission.InitializeScene(core, scene); err != nil {
+				if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 					t.Fatal(err)
 				}
 				for index, command := range commands {

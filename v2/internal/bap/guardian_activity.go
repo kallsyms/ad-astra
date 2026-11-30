@@ -44,8 +44,8 @@ func (s *Session) guardianActivityInput(ctx context.Context, req SelectedAccount
 			return err
 		}
 		s.mu.Lock()
-		if s.guardianDockStarted.IsZero() {
-			s.guardianDockStarted = time.Now()
+		if s.guardianState().dockStarted.IsZero() {
+			s.guardianState().dockStarted = time.Now()
 		}
 		s.mu.Unlock()
 	}

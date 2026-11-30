@@ -102,11 +102,11 @@ func TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects(t *
 					t.Fatal("cue missing from its independently declared scene", index)
 				}
 				definition, registered := definitions[source.Catalog]
-				if !registered || definition.Mission == nil || definition.Mission.InitializeScene == nil {
+				if !registered || definition.Adapter == nil || definition.Adapter.InitializeScene == nil {
 					t.Fatal("normal registered activity lacks its serving initializer")
 				}
 				core := &selectedAccountCore{Catalog: source.Catalog, Selection: selections[source.Catalog], Role: SelectedAccountPrimaryStream}
-				if err := definition.Mission.InitializeScene(core, scene); err != nil {
+				if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 					t.Fatal("cold serving constructor refused source scene", index, err)
 				}
 				initial, ok := core.MissionAuthority[key].(SequenceSensorState)
@@ -115,7 +115,7 @@ func TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects(t *
 				}
 				playing := SequenceSensorState{Marker: 0, StartTick: 123, Source: nullSensorReference()}
 				core.MissionAuthority[key] = playing
-				if err := definition.Mission.InitializeScene(core, scene); err != nil {
+				if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 					t.Fatal("ordinary scene refresh refused", err)
 				}
 				if retained, ok := core.MissionAuthority[key].(SequenceSensorState); !ok || retained.Marker != playing.Marker || retained.StartTick != playing.StartTick {

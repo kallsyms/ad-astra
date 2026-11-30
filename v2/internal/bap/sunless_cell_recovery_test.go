@@ -29,7 +29,7 @@ func TestSunlessCellRecoveryFrozenWriterRejectsStagedAndObsoleteLife(t *testing.
 		core := session.selectedCore
 		key := StorySensorKey{sunlessCrypts, 2, 7}
 		before := core.MissionAuthority[key].(ActorSensorState)
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-frozen-recovery"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "sunless-frozen-recovery"); err != nil {
 			t.Fatal(err)
 		}
 		trial.connections[1].fail.Store(true)
@@ -69,7 +69,7 @@ func TestSunlessCellRecoveryFrozenWriterRejectsStagedAndObsoleteLife(t *testing.
 		if *after.Generation != *before.Generation+1 {
 			t.Fatal("successful frozen retry renewed more than once", before, after)
 		}
-		if err := trial.activity.policy.Mission.Project(trial.ctx, trial.activity,
+		if err := trial.activity.policy.Adapter.Project(trial.ctx, trial.activity,
 			game.Command{ID: "sunless-obsolete", Type: "encounter.activate", Objective: "recover_darkblade"},
 			trial.activity.game.Snapshot().State); err != nil {
 			t.Fatal(err)
@@ -184,7 +184,7 @@ func TestSunlessCellRecoveryWaitsForActualTwiceC03StartedAndEarnsRewards(t *test
 		}
 		trial.input(t, terminal)
 		trial.sense(t, item, *current.Generation, 0, true)
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-completed-resume"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "sunless-completed-resume"); err != nil {
 			t.Fatal(err)
 		}
 		if err := trial.activity.drain(trial.ctx); err != nil {
@@ -231,7 +231,7 @@ func TestSunlessCellRecoveryRequiresPublishedNativeRetirementProof(t *testing.T)
 		if trial.activity.game.Snapshot().State["completed"] == true {
 			t.Fatal("unpaired generic retirement granted a kill")
 		}
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-unqualified-resume"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "sunless-unqualified-resume"); err != nil {
 			t.Fatal(err)
 		}
 		if err := trial.activity.drain(trial.ctx); err != nil {
@@ -255,7 +255,7 @@ func TestSunlessCellRecoveryOriginalDarkbladeGettersThroughResume(t *testing.T) 
 				before := core.MissionAuthority[key].(ActorSensorState)
 				parent := core.MissionAuthority[StorySensorKey{sunlessCrypts, 1, 6}]
 				music := core.MissionAuthority[sunlessMusicKey]
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-native-unpaired-resume"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "sunless-native-unpaired-resume"); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {
@@ -271,7 +271,7 @@ func TestSunlessCellRecoveryOriginalDarkbladeGettersThroughResume(t *testing.T) 
 					!reflect.DeepEqual(music, core.MissionAuthority[sunlessMusicKey]) {
 					t.Fatal("recovery granted a kill or changed parent/score authority")
 				}
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-repeat-without-fresh-getter"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "sunless-repeat-without-fresh-getter"); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {

@@ -306,7 +306,7 @@ func TestWolvesGambitEveryColdScenePublishesItsOwnMapWithoutFutureActors(t *test
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: wolvesGambitSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			life, ok := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
@@ -325,7 +325,7 @@ func TestWolvesGambitEveryColdScenePublishesItsOwnMapWithoutFutureActors(t *test
 				}
 			}
 			prior := maps.Clone(core.MissionAuthority)
-			if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(prior, core.MissionAuthority) {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(prior, core.MissionAuthority) {
 				t.Fatal("cold idempotence", err)
 			}
 		})
@@ -372,7 +372,7 @@ func TestWolvesGambitOracleResetWholeWriteFailedRetryIsIdentical(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: wolvesGambitSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	activity := &activityInstance{kind: d.Kind}
@@ -532,7 +532,7 @@ func TestWolvesGambitColdCohortsAreSeededWithoutSpawningOrBorrowingIntro(t *test
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: wolvesGambitSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	body, err := core.buildDestinationSensorSnapshot(128, true, true)
@@ -576,7 +576,7 @@ func TestWolvesGambitColdCohortsAreSeededWithoutSpawningOrBorrowingIntro(t *test
 		t.Fatal("intro fixed actor was bound alongside its dynamic quota", intro)
 	}
 	prior := maps.Clone(core.MissionAuthority)
-	if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(prior, core.MissionAuthority) {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(prior, core.MissionAuthority) {
 		t.Fatal("refresh regenerated cold identities", err)
 	}
 	other, err := destinationPackageScene(d.Catalog, 24)
@@ -885,7 +885,7 @@ func TestWolvesGambitFinalActorsActivateInTheirColdGeneration(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	for _, actor := range wolvesGambitActors {
@@ -1099,7 +1099,7 @@ func TestWolvesGambitCheckpointGenerateAndResetPublishColdIdentity(t *testing.T)
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: wolvesGambitSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	foreign := StorySensorKey{0x12345678, 1, 100}
@@ -1120,7 +1120,7 @@ func TestWolvesGambitCheckpointGenerateAndResetPublishColdIdentity(t *testing.T)
 		t.Fatal("checkpoint seeding changed foreign authority or the retained scoreboard")
 	}
 	prior := maps.Clone(core.MissionAuthority)
-	if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(core.MissionAuthority, prior) {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(core.MissionAuthority, prior) {
 		t.Fatal("same-attempt refresh reseeded a checkpoint cohort", err)
 	}
 }

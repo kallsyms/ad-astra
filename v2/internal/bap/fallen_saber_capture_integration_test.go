@@ -130,9 +130,9 @@ func TestFallenSaberNativeOwnerFixtureServesPersistsAndPublishesShoreScan(t *tes
 	// the live download deadline is already due and would accrue wall-clock
 	// time while the test runs. This test checks the input-driven terminal
 	// only; disable the adapter's deadline scheduling on its private copy.
-	adapter := *policy.Mission
+	adapter := *policy.Adapter
 	adapter.Schedule = nil
-	policy.Mission = &adapter
+	policy.Adapter = &adapter
 	scene, err := destinationPackageScene(spec.Catalog, 120)
 	if err != nil {
 		t.Fatal(err)
@@ -145,7 +145,7 @@ func TestFallenSaberNativeOwnerFixtureServesPersistsAndPublishesShoreScan(t *tes
 		Published: true, ClientSceneInitialized: true, Story: &storyMissionState{Started: true}, Admission: &layout,
 		Senses: map[StorySensorKey]StorySenseRecord{}}
 	core.Join.Identity.CharacterKey = 22
-	if err := policy.Mission.InitializeScene(core, scene); err != nil {
+	if err := policy.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	player := initialPlayerSensorState(22)
@@ -163,7 +163,7 @@ func TestFallenSaberNativeOwnerFixtureServesPersistsAndPublishesShoreScan(t *tes
 		t.Fatal(err)
 	}
 	_, err = runSaberShorePublication(t, session, func(ctx context.Context) error {
-		return policy.Mission.Project(ctx, activity, game.Command{ID: "release-capture", Type: "objective.activate", Objective: "warsat"}, runtime.Snapshot().State)
+		return policy.Adapter.Project(ctx, activity, game.Command{ID: "release-capture", Type: "objective.activate", Objective: "warsat"}, runtime.Snapshot().State)
 	})
 	if err != nil {
 		t.Fatal(err)

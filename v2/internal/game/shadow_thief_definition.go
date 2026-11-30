@@ -7,7 +7,7 @@ var shadowThiefSource string
 
 func ShadowThiefDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "shadow-thief", Source: AuthoredStrikeScript(shadowThiefSource),
+		Activity: "shadow-thief", Source: AuthoredStrikeScript(MustLoadScript("shadow_thief.js", shadowThiefSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "warrens", "board", "eye", "pretank", "walker", "chase", "taniks"}},
 			{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/lift-field", "presentation/challenge", "presentation/boarding", "presentation/complete",

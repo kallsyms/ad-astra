@@ -40,7 +40,7 @@ func awokenDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: awokenCatalog, Catalog: awokenCatalog, Destination: "cinematic_queen",
-		StoryProtocol: true, Mission: adapter,
+		StoryProtocol: true, Adapter: adapter,
 		RespawnRestriction:       unrestrictedRespawnPolicy(),
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{

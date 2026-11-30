@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
-	"sync"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -16,7 +15,7 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
-	wolvesPreload                 *wolvesGambitDoorPreload
+	extensions                    activityExtensions // Per-activity state protected by mu.
 	actorCohorts                  map[string]*authoredStrikeActorCohortState
 	cinematic                     *missionCinematicState
 	checkpointAdmission           *int8
@@ -28,7 +27,7 @@ type activityInstance struct {
 	presentationRetired           map[string]bool // Handled stale one-shot intent; separate from successful wire delivery.
 	retiredMissionPublications    map[string]bool // Cancelled delivery IDs; never successful wire receipts.
 	mu                            activityMutex
-	metaMu                        sync.RWMutex // Leaf lock synchronizing id/group/retired for readers that cannot acquire mu.
+	metaMu                        tieredRWMutex[rankActivityMetaMu] // Tier 4 (rank 400): Leaf lock synchronizing id/group/retired for readers that cannot acquire mu.
 	group                         *missionGroup
 	id, owner                     string
 	kind                          string
@@ -53,7 +52,6 @@ type activityInstance struct {
 	startupPresentationTimer      *time.Timer
 	startupPresentationGeneration uint64
 	startupPresentationRetryAt    time.Time
-	devilsInteraction             devilsInteractionEvidence
 	checkpoint                    checkpointSession
 	checkpointLife                missionCheckpointLife
 	playerLifecycle               *missionPlayerLifecycleEvidence
@@ -61,7 +59,6 @@ type activityInstance struct {
 	respawnRestriction            *missionRespawnRestrictionPublication
 	retired                       bool
 	projectingCommands            bool
-	guardianCompletionRunning     bool
 }
 
 func (a *activityInstance) instanceID() string {
@@ -325,16 +322,16 @@ func (a *activityInstance) drain(ctx context.Context) error {
 			}
 			g.mu.Unlock()
 		}
-		coordinator.scheduleRestorationScan(ctx)
-		coordinator.scheduleWarmindScan(ctx)
 		coordinator.scheduleStartupPresentation(ctx)
-		if adapter := coordinator.missionAdapter(); adapter != nil && adapter.Schedule != nil {
+		if adapter := coordinator.activityAdapter(); adapter != nil && adapter.Schedule != nil {
 			adapter.Schedule(ctx, coordinator)
 		}
 		for _, participant := range a.missionParticipants() {
 			participant.resumeMissionResults(ctx)
-			if err = participant.resumeGuardianCompletion(ctx); err != nil {
-				return err
+			if adapter := participant.activityAdapter(); adapter != nil && adapter.PostDelivery != nil {
+				if err = adapter.PostDelivery(ctx, participant); err != nil {
+					return err
+				}
 			}
 		}
 	}
@@ -352,21 +349,6 @@ func (a *activityInstance) deliverMissionCommand(ctx context.Context, c game.Com
 	if err := a.persistMissionCheckpoint(ctx, c); err != nil {
 		return err
 	}
-	if c.Type == "guardian.effect" {
-		s := a.sockets[0]
-		if s == nil {
-			return fmt.Errorf("guardian activity stream unavailable")
-		}
-		s.mu.Lock()
-		token := s.serviceToken
-		s.mu.Unlock()
-		if c.Objective == "ship-results" {
-			if err := a.publishGuardianCompletionCountdown(ctx); err != nil {
-				return err
-			}
-		}
-		return a.sendGuardianEffectLocked(ctx, s, SelectedAccountRequest{ServiceToken: token}, c.Objective)
-	}
 	if c.Type == "activity.complete" {
 		return a.completeMissionForSnapshot(ctx, project, c, state)
 	}
@@ -378,14 +360,6 @@ func (a *activityInstance) deliverMissionCommand(ctx context.Context, c game.Com
 	}
 	if c.Type == "activity.stats" {
 		return a.projectParticipantMissionStats(ctx, state)
-	}
-	if a.kind == "warmind" && c.Type == "objective.activate" && c.Objective == "warmind_reach_shore" {
-		if err := a.awardWarmindSparrow(ctx); err != nil {
-			return err
-		}
-	}
-	if a.kind == "warmind" && isWarmindAmplifierCommand(c) {
-		return a.projectWarmindAmplifier(ctx, c, state)
 	}
 	return project(ctx, c)
 }
@@ -399,31 +373,13 @@ func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAc
 	if a.game == nil {
 		return a.unscriptedQuestKillInput(ctx, s, req)
 	}
-	if adapter := a.missionAdapter(); adapter != nil && adapter.Input != nil {
-		if a.game == nil {
-			return nil
-		}
+	if adapter := a.activityAdapter(); adapter != nil && adapter.Input != nil {
 		if adapter.CombatInput {
 			if err := a.missionCombatInput(ctx, s, req); err != nil {
 				return err
 			}
 		}
 		return adapter.Input(ctx, a, s, req)
-	}
-	if a.kind == "warmind" {
-		if err := a.missionCombatInput(ctx, s, req); err != nil {
-			return err
-		}
-		return a.warmindObjectiveInput(ctx, s, req)
-	}
-	if a.kind == "dark-within" {
-		if err := a.missionCombatInput(ctx, s, req); err != nil {
-			return err
-		}
-		return a.darkWithinObjectiveInput(ctx, s, req)
-	}
-	if a.kind == "restoration" {
-		return a.restorationMissionInput(ctx, s, req)
 	}
 	return nil
 }

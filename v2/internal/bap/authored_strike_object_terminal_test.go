@@ -270,13 +270,13 @@ func newSaberCoolantPublicationTrial(t *testing.T) (*earnedCheckpointTrial, *act
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := activity.policy.Mission.InitializeScene(core, scene); err != nil {
+	if err := activity.policy.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	session.towerBubble.current = &bubbleReference{Index: 128, Hash: 0x811c9dc5}
 	session.towerBubble.purgeReceived = true
 	_, err = runSaberShorePublication(t, session, func(ctx context.Context) error {
-		return activity.policy.Mission.Project(ctx, activity, game.Command{ID: "earned-coolant", Type: "objective.activate", Objective: "coolant"}, trial.runtime.Snapshot().State)
+		return activity.policy.Adapter.Project(ctx, activity, game.Command{ID: "earned-coolant", Type: "objective.activate", Objective: "coolant"}, trial.runtime.Snapshot().State)
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -290,7 +290,7 @@ func TestFallenSaberRecordedObjectTerminalPublishesCarryWithFrozenRetry(t *testi
 	beforeStats := maps.Clone(trial.runtime.Snapshot().State["stats"].(map[string]any))
 	conn := session.conn.(*storyPartialWriteConn)
 	conn.fail = true
-	first, err := runSaberShorePublication(t, session, func(ctx context.Context) error { return activity.policy.Mission.Input(ctx, activity, session, request) })
+	first, err := runSaberShorePublication(t, session, func(ctx context.Context) error { return activity.policy.Adapter.Input(ctx, activity, session, request) })
 	if !errors.Is(err, io.ErrClosedPipe) || len(first) == 0 || len(activity.storyPending) != 1 {
 		t.Fatal("actual terminal lost frozen failed-write delivery", len(first), err)
 	}
@@ -320,7 +320,7 @@ func TestFallenSaberRecordedObjectTerminalPublishesCarryWithFrozenRetry(t *testi
 	}
 	before := trial.runtime.Snapshot()
 	for _, input := range recordedCoolantTerminalRequests(t) {
-		records, err := runSaberShorePublication(t, session, func(ctx context.Context) error { return activity.policy.Mission.Input(ctx, activity, session, input) })
+		records, err := runSaberShorePublication(t, session, func(ctx context.Context) error { return activity.policy.Adapter.Input(ctx, activity, session, input) })
 		if err != nil || len(records) != 0 {
 			t.Fatal("duplicate terminal/player echo republished coolant effects", len(records), err)
 		}

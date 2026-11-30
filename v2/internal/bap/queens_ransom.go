@@ -43,7 +43,7 @@ func queensRansomDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: queensRansomRespawnRestriction},
 		Kind:               "queens-ransom", Catalog: "queens-ransom", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: 24, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		MissionLevel: 24, Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 215, ActivityIdentifier: "mission_traitor", BubbleCount: 29, DisabledBubbles: []int{14, 19},

@@ -115,10 +115,10 @@ func TestShadowWalkerNativeDestructionOpensChaseOnceWithoutPlayerCredit(t *testi
 				t.Fatal(err)
 			}
 			published := make(map[string]int)
-			project := policy.Mission.Project
+			project := policy.Adapter.Project
 			publicationError := errors.New("test: Walker publication interrupted")
 			failed := false
-			policy.Mission.Project = func(ctx context.Context, instance *activityInstance, command game.Command, state map[string]any) error {
+			policy.Adapter.Project = func(ctx context.Context, instance *activityInstance, command game.Command, state map[string]any) error {
 				if failPublication && !failed && command.Type == "encounter.activate" && command.Objective == "walker-cleared" {
 					failed = true
 					return publicationError

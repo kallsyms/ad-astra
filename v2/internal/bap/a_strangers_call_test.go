@@ -98,7 +98,7 @@ func (fixture strangerSourceFixture) word(t *testing.T, tag string, offset int) 
 func TestAStrangersCallInstalledIdentityVariablesAndMovieBindings(t *testing.T) {
 	fixture := strangerFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -301,7 +301,7 @@ func TestAStrangersCallColdSceneAndFirstCohortAdmission(t *testing.T) {
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: definition.Catalog, Selection: selection, Role: SelectedAccountPrimaryStream, Definition: definition.Global}
-		if err := definition.Mission.InitializeScene(core, scene); err != nil {
+		if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal("cold initialization", current, err)
 		}
 		for key, authority := range core.MissionAuthority {
@@ -337,7 +337,7 @@ func TestAStrangersCallColdSceneAndFirstCohortAdmission(t *testing.T) {
 		if state.Generation == nil || *state.Generation != 1 || state.DesiredMemberCounts == nil || (*state.DesiredMemberCounts)[0] != 4 {
 			t.Fatal("first post-scan cohort lacks finite current-life demand", state)
 		}
-		if err := definition.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(retained, core.MissionAuthority[key]) {
+		if err := definition.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(retained, core.MissionAuthority[key]) {
 			t.Fatal("ordinary scene refresh reset the admitted cohort", err)
 		}
 	}

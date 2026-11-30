@@ -157,16 +157,17 @@ func (s *Session) completeDeferredTowerAdmission(ctx context.Context, a *towerIn
 	if main == nil || s.associatedMain() != main {
 		return fmt.Errorf("deferred Tower admission lost investment owner")
 	}
+	a.events.Lock()
+	defer a.events.Unlock()
 	main.resourcePublishMu.Lock()
-	defer main.resourcePublishMu.Unlock()
-	if err := s.validateActivityServiceLease(join); err != nil {
-		return err
+	leaseErr := s.validateActivityServiceLease(join)
+	main.resourcePublishMu.Unlock()
+	if leaseErr != nil {
+		return leaseErr
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	a.events.Lock()
-	defer a.events.Unlock()
 	if err := a.flushDepartures(ctx); err != nil {
 		return err
 	}

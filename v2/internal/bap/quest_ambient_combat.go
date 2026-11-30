@@ -20,9 +20,13 @@ func (a *activityInstance) ambientQuestKillInput(ctx context.Context, main, sour
 	lease, found := main.activityServiceLeases[source.id]
 	current := found && lease.Session == source && lease.Role == SelectedAccountCurrentWorldStream &&
 		lease.Generation == main.resourceActivity.Generation && main.resourceActivity.Selection == a.selection
+	main.mu.Unlock()
+	if !current {
+		return nil
+	}
 	source.mu.Lock()
 	core := source.selectedCore
-	current = current && source.resourceServiceOwned && source.resourceJoinRole == SelectedAccountCurrentWorldStream &&
+	current = source.resourceServiceOwned && source.resourceJoinRole == SelectedAccountCurrentWorldStream &&
 		source.resourceJoinGeneration == lease.Generation && source.activity == nil && source.restorationSocket == 0 &&
 		core != nil && source.serviceToken == lease.Token && core.Join.ServiceToken == binary.BigEndian.Uint64(lease.Token[:])
 	var generation uint64
@@ -31,7 +35,6 @@ func (a *activityInstance) ambientQuestKillInput(ctx context.Context, main, sour
 		generation, admission = source.resourceJoinGeneration, core.combatAdmissionIdentity
 	}
 	source.mu.Unlock()
-	main.mu.Unlock()
 	if !current {
 		return nil
 	}

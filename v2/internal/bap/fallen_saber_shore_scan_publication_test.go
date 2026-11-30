@@ -38,7 +38,7 @@ func saberShorePublicationTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	activity := &activityInstance{id: t.Name(), kind: spec.Catalog, policy: &definition, game: trial.runtime}
@@ -117,7 +117,7 @@ func TestFallenSaberShoreEncodedProgressRequiresPublishedEnabledDemand(t *testin
 			t.Fatal("encoded native Ghost-link schema did not decode", decoded, err)
 		}
 		records, err := runSaberShorePublication(t, session, func(ctx context.Context) error {
-			return activity.policy.Mission.Input(ctx, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
+			return activity.policy.Adapter.Input(ctx, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -130,7 +130,7 @@ func TestFallenSaberShoreEncodedProgressRequiresPublishedEnabledDemand(t *testin
 	}
 	command := game.Command{ID: "arm", Type: "objective.activate", Objective: "shore_scan"}
 	session.selectedCore.PeerWithdrawn = true
-	if err := activity.policy.Mission.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); !errors.Is(err, errStoryStreamPending) {
+	if err := activity.policy.Adapter.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); !errors.Is(err, errStoryStreamPending) {
 		t.Fatal("withdrawn stream accepted arming publication", err)
 	}
 	session.selectedCore.PeerWithdrawn = false
@@ -142,7 +142,7 @@ func TestFallenSaberShoreEncodedProgressRequiresPublishedEnabledDemand(t *testin
 		t.Fatal("rejected arming authorized progress")
 	}
 	records, err := runSaberShorePublication(t, session, func(ctx context.Context) error {
-		return activity.policy.Mission.Project(ctx, activity, command, trial.runtime.Snapshot().State)
+		return activity.policy.Adapter.Project(ctx, activity, command, trial.runtime.Snapshot().State)
 	})
 	if err != nil || len(records) == 0 || session.selectedCore.MissionAuthority[key] != (GhostLinkState{RestartRevision: 1, Enabled: true}) || len(activity.storyPending) != 0 {
 		t.Fatal("right-link arming was not delivered", records, err)
@@ -186,7 +186,7 @@ func TestFallenSaberShoreArmingWriteRetriesFrozenRevision(t *testing.T) {
 	conn.fail = true
 	command := game.Command{ID: "arm", Type: "objective.activate", Objective: "shore_scan"}
 	project := func(ctx context.Context) error {
-		return activity.policy.Mission.Project(ctx, activity, command, trial.runtime.Snapshot().State)
+		return activity.policy.Adapter.Project(ctx, activity, command, trial.runtime.Snapshot().State)
 	}
 	first, err := runSaberShorePublication(t, session, project)
 	if !errors.Is(err, io.ErrClosedPipe) || len(first) == 0 || len(activity.storyPending) != 1 {

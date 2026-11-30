@@ -56,7 +56,7 @@ func TestShrineOryxColdResumeRequiresStartedAndRetriesIdenticalGateGhostWrite(t 
 	shrineOryxRegisterForTest(t)
 	run := shrineOryxEarnedGhostPolicy(t)
 	definition := shrineOryxDefinition()
-	adapter := definition.Mission
+	adapter := definition.Adapter
 	scene, err := destinationPackageScene(definition.Catalog, 72)
 	if err != nil {
 		t.Fatal(err)

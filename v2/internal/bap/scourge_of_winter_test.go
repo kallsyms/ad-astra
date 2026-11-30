@@ -27,7 +27,7 @@ func scourgeFixture(t *testing.T) archiveSourceFixture {
 func TestScourgeOfWinterInstalledMetadataStartupAndSourceContent(t *testing.T) {
 	fixture := scourgeFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -49,7 +49,7 @@ func TestScourgeOfWinterInstalledMetadataStartupAndSourceContent(t *testing.T) {
 		}
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: scourgeOfWinterSelection, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup == nil || startup.Complete || startup.CinematicKey != nil || startup.Playable.Index != 24 ||
 		startup.Playable.Hash != 0x2ea8fb98 || startup.Lifetime.Phase != ActivityLifetimeInitial {
 		t.Fatal("startup copied a foreign insertion or invented a cinematic/readiness", startup, err)

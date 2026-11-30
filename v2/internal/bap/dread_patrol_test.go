@@ -184,7 +184,7 @@ func TestDreadPatrolSelectionRetainsInstalledQuestCategory(t *testing.T) {
 		definition := dreadPatrolDefinition()
 		if dreadPatrolSelection != (DirectorSelection{ActivityHash: uint32(hash), ActivityType: uint32(category)}) ||
 			definition.Global.ActivityIndex != 234 || definition.Global.ActivityIdentifier != row.Identifier ||
-			!definition.Completes || definition.Mission == nil || !definition.StoryProtocol {
+			!definition.Completes || definition.Adapter == nil || !definition.StoryProtocol {
 			t.Fatal("normal installed quest activity registration")
 		}
 		registered, ok := activityDefinitions[dreadPatrolSelection]

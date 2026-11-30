@@ -4,8 +4,8 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/binary"
-	"encoding/json"
 	"fmt"
+	"sync"
 )
 
 // CryptarchSale is an authored vendor index and sale index, not an item index.
@@ -17,8 +17,8 @@ type CryptarchSale struct {
 	RewardProxyKind uint16 `json:"rewardProxyKind"`
 }
 
-//go:embed cryptarch_policy.json
-var cryptarchPolicyJSON []byte
+//go:embed cryptarch_policy.json.gz
+var cryptarchPolicyGzip []byte
 
 type cryptarchPolicyData struct {
 	Sales []CryptarchSale     `json:"sales"`
@@ -30,16 +30,12 @@ type cryptarchPoolItem struct {
 	Hash uint32 `json:"hash"`
 }
 
-var cryptarchPolicy = func() cryptarchPolicyData {
-	var policy cryptarchPolicyData
-	if err := json.Unmarshal(cryptarchPolicyJSON, &policy); err != nil {
-		panic(err)
-	}
-	return policy
-}()
+var loadCryptarchPolicy = sync.OnceValue(func() cryptarchPolicyData {
+	return decodeEmbeddedGzipJSON[cryptarchPolicyData](cryptarchPolicyGzip)
+})
 
 func CryptarchSaleByIndex(vendor, sale int) (CryptarchSale, bool) {
-	for _, s := range cryptarchPolicy.Sales {
+	for _, s := range loadCryptarchPolicy().Sales {
 		if s.Vendor == vendor && s.Sale == sale {
 			return s, true
 		}
@@ -58,7 +54,7 @@ func CryptarchReward(sale CryptarchSale, className, consumedKey string) (APIItem
 		return APIItemDefinition{}, fmt.Errorf("invalid cryptarch input")
 	}
 	var pool []APIItemDefinition
-	for _, entry := range cryptarchPolicy.Pool {
+	for _, entry := range loadCryptarchPolicy().Pool {
 		d, ok := APIItemByRawKind(entry.Kind)
 		if !ok || d.Hash != entry.Hash {
 			return APIItemDefinition{}, fmt.Errorf("cryptarch definition mismatch: %04x", entry.Kind)

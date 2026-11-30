@@ -154,9 +154,7 @@ func TestCryptarchFullBucketExchange(t *testing.T) {
 func TestCryptarchGrantFailureRestoresCost(t *testing.T) {
 	s, cid, grant := cryptarchFixture(t)
 	cost := grant()
-	if _, err := s.db.Exec(`UPDATE runtime_key_high_water SET last_key=? WHERE resource_type=6`, uint64(0x6fffffffffffffff)); err != nil {
-		t.Fatal(err)
-	}
+	setRuntimeKeyWatermarkForTest(t, context.Background(), s, itemRuntimeKeys, itemRuntimeKeys.last)
 	if _, _, err := s.PurchaseEngram(context.Background(), "exhausted/1", VendorPurchase{CharacterID: cid, Vendor: 17, Sale: 113}); err == nil {
 		t.Fatal("exhausted allocator accepted purchase")
 	}

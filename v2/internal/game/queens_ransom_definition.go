@@ -9,7 +9,7 @@ var queensRansomSource string
 // capture. Source registrations are independent of the selected finite policy.
 func QueensRansomDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "queens-ransom", Source: AuthoredStrikeScript(queensRansomSource),
+		Activity: "queens-ransom", Source: AuthoredStrikeScript(MustLoadScript("queens_ransom.js", queensRansomSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"lower", "clear", "lift", "ascend", "chasm", "boss", "capture"}},
 			{Type: "encounter.activate", Names: []string{

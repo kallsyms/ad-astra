@@ -9,7 +9,6 @@ import (
 	"math/bits"
 	"net"
 	"slices"
-	"sync"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/worldwire"
@@ -18,8 +17,8 @@ import (
 // towerInstance owns admission and the lifetime of the client's world host.
 // Host departure promotes a loaded survivor, or retires an empty/unready room.
 type towerInstance struct {
-	mu                         sync.Mutex
-	events                     sync.Mutex // serialize state changes and their wire publication
+	mu                         tieredMutex[rankTowerMu]     // Tier 2 (rank 210): Tower room membership, streams, and state.
+	events                     tieredMutex[rankTowerEvents] // Tier 2 (rank 200): serialize state changes and their wire publication
 	host                       *Session
 	members                    map[*Session]bool
 	retired                    bool
@@ -353,10 +352,12 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 			withdrawing[peer] = authority != nil && authority.Current != nil && authority.Current.Index < 0
 		}
 	}
+	retired := a.retired
+	a.mu.Unlock()
 	var closing []*Session
 	r.mu.RLock()
 	for _, peer := range r.sessions {
-		if peer.sharedTower != a || (!a.retired && peer.sharedTowerMain != main) {
+		if peer.sharedTower != a || (!retired && peer.sharedTowerMain != main) {
 			continue
 		}
 		if keepMain && (nativeRetirement || peer.sharedTowerMain == main) {
@@ -379,8 +380,6 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 		s.sharedTowerDeparted = true
 		main.sharedTower, main.sharedTowerMain = nil, nil
 	}
-	retired := a.retired
-	a.mu.Unlock()
 	if successor != nil {
 		successor.mu.Lock()
 		clock.retain(successor.towerBubble.sensorClock())

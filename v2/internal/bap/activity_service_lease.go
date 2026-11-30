@@ -29,30 +29,35 @@ func (s *Session) issueActivityServiceLease(request *ServiceSelectRequest) error
 	main.resourcePublishMu.Lock()
 	defer main.resourcePublishMu.Unlock()
 	main.mu.Lock()
-	defer main.mu.Unlock()
 	activity := main.resourceActivity
 	if activity.Selection == (DirectorSelection{}) {
+		main.mu.Unlock()
 		return fmt.Errorf("activity service issued before selection")
 	}
 	var descriptor *ActivityDescriptor
 	if request != nil {
 		value := request.HostRequest.Descriptor
 		if value.ResolvedIndex != activity.Activity.ActivityIndex || value.CheckpointOrdinal < -1 {
+			main.mu.Unlock()
 			return fmt.Errorf("requested activity/checkpoint does not match selection")
 		}
 		descriptor = &value
 	}
 	if lease, exists := main.activityServiceLeases[s.id]; exists {
 		if lease.Generation != activity.Generation {
+			main.mu.Unlock()
 			return fmt.Errorf("activity service belongs to a retired selection")
 		}
 		if descriptor != nil && (lease.RequestedActivity == nil || *lease.RequestedActivity != *descriptor) {
+			main.mu.Unlock()
 			return fmt.Errorf("service retry changes requested activity")
 		}
+		main.mu.Unlock()
 		return nil
 	}
 	role := main.nextActivityServiceRoleLocked(activity.Generation)
 	if role == SelectedAccountPrimaryStream && descriptor != nil && activity.RequestedActivity != nil && *activity.RequestedActivity != *descriptor {
+		main.mu.Unlock()
 		return fmt.Errorf("replacement service changes this selection's launch intent")
 	}
 	lease := activityServiceLease{Session: s, Generation: activity.Generation, Role: role, RequestedActivity: descriptor}
@@ -62,6 +67,7 @@ func (s *Session) issueActivityServiceLease(request *ServiceSelectRequest) error
 	}
 	for binary.BigEndian.Uint64(lease.Token[:]) == 0 {
 		if _, err := io.ReadFull(entropy, lease.Token[:]); err != nil {
+			main.mu.Unlock()
 			return err
 		}
 	}
@@ -73,6 +79,7 @@ func (s *Session) issueActivityServiceLease(request *ServiceSelectRequest) error
 		value := *descriptor
 		main.resourceActivity.RequestedActivity = &value
 	}
+	main.mu.Unlock()
 	s.mu.Lock()
 	s.serviceToken = lease.Token
 	s.resourceServiceOwned = true

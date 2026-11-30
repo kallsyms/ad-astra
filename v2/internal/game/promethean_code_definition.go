@@ -9,7 +9,7 @@ var prometheanCodeSource string
 // code-terminal scan. The separate monitor scan is observational, not a gate.
 func PrometheanCodeDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "promethean-code", Source: AuthoredStrikeScript(prometheanCodeSource),
+		Activity: "promethean-code", Source: AuthoredStrikeScript(MustLoadScript("promethean_code.js", prometheanCodeSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "bunker", "enter-mine", "entry", "hall", "depths", "codes"}},
 			{Type: "encounter.activate", Names: []string{

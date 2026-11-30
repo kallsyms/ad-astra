@@ -85,7 +85,7 @@ func TestLastRitesAVColdAndRetainedMusicConstructors(t *testing.T) {
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: "last-rites", Selection: lastRitesSelection, Role: SelectedAccountPrimaryStream}
-		initialize := lastRitesDefinition().Mission.InitializeScene
+		initialize := lastRitesDefinition().Adapter.InitializeScene
 		if err := initialize(core, scene); err != nil {
 			t.Fatal(err)
 		}

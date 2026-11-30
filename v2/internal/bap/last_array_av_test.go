@@ -732,7 +732,7 @@ func TestLastArrayAVActualPrimaryReplacementRestoresOptionalCohortWithoutRefillO
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := trial.activity.policy.Mission.InitializeScene(replacement.selectedCore, scene); err != nil {
+		if err := trial.activity.policy.Adapter.InitializeScene(replacement.selectedCore, scene); err != nil {
 			t.Fatal(err)
 		}
 		replacement.selectedCore.Published, replacement.selectedCore.ClientSceneInitialized = true, true

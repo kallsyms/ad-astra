@@ -9,7 +9,7 @@ var caydeStashSource string
 // and the owned cache interaction. Installed quest credit does not imply loot.
 func CaydeStashDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "cayde-stash", Source: AuthoredStrikeScript(caydeStashSource),
+		Activity: "cayde-stash", Source: AuthoredStrikeScript(MustLoadScript("cayde_stash.js", caydeStashSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "spire", "elevator", "bridge", "scan", "climb", "boss", "cache"}},
 			{Type: "encounter.activate", Names: []string{

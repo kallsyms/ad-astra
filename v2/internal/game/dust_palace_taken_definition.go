@@ -6,7 +6,7 @@ import _ "embed"
 var dustPalaceTakenSource string
 
 func DustPalaceTakenDefinition() Definition {
-	definition := dustPalaceDefinition("dust-palace-taken", dustPalaceTakenSource+"\n"+dustPalaceSource)
+	definition := dustPalaceDefinition("dust-palace-taken", MustLoadScript("dust_palace_taken.js", dustPalaceTakenSource)+"\n"+MustLoadScript("dust_palace.js", dustPalaceSource))
 	definition.Commands = append(definition.Commands, CommandCapability{Type: "encounter.activate", Names: []string{
 		"vex-palace-entrance", "vex-defense-1", "vex-clear-atrium", "vex-defense-2", "vex-clear-overwatch", "vex-defense-3",
 		"blight-cleared-office-0", "blight-cleared-office-1", "blight-cleared-office-miniboss",

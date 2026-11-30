@@ -86,6 +86,7 @@ func (a *activityInstance) currentWorldPlayerAdmission(source *Session, request 
 		lease.Generation == primaryGeneration && main.resourceActivity.Selection == a.selection &&
 		primaryLeased && primaryLease.Session == primary && primaryLease.Generation == primaryGeneration &&
 		primaryLease.Role == SelectedAccountPrimaryStream && primaryLease.Token == primaryToken
+	main.mu.Unlock()
 	source.mu.Lock()
 	core, wire := source.selectedCore, source.restorationWire()
 	bound := source.activity == nil && source.restorationSocket == 0
@@ -105,7 +106,6 @@ func (a *activityInstance) currentWorldPlayerAdmission(source *Session, request 
 	live = live && a.policy != nil && core != nil && primaryCatalog == a.policy.Catalog &&
 		a.policy.WorldCatalog != "" && core.Catalog == a.policy.WorldCatalog
 	source.mu.Unlock()
-	main.mu.Unlock()
 	return admission, live
 }
 

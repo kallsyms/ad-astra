@@ -54,7 +54,7 @@ func shrineOryxDefinition() activityDefinition {
 			"shrine": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"find-shrine", "take-out-hive", "weaken-shrine", "kill-sardok", "destroy-shrine"}},
 		}, 4*time.Second, shrineOryxLifetime),
 		Kind: "shrine-oryx", Catalog: "shrine-oryx", WorldCatalog: "moon_world", Destination: "moon",
-		MissionLevel: 9, Mission: adapter, StoryProtocol: true,
+		MissionLevel: 9, Adapter: adapter, StoryProtocol: true,
 		// The source half-health death response is corroborated by the actual
 		// bare-object terminal and a newer current-core bound report.
 		Completes: true, RewardItems: []uint16{},

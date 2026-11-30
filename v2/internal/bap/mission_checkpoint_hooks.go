@@ -117,28 +117,33 @@ func (a *activityInstance) admittedCheckpointSolo(s, main *Session) bool {
 		return false
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	core := s.selectedCore
 	if core == nil || !core.Published || !core.ClientSceneInitialized || core.Role != SelectedAccountPrimaryStream || core.Catalog != definition.Catalog ||
 		core.Join.Identity.AccountKey == 0 || core.Join.Identity.CharacterKey == 0 {
+		s.mu.Unlock()
 		return false
 	}
 	membership := core.Membership
 	if core.MissionGroupSlot < 0 || core.MissionGroupSlot >= len(membership.Slots) {
+		s.mu.Unlock()
 		return false
 	}
 	bit := uint32(1) << core.MissionGroupSlot
 	if membership.Counters[0] == nil || *membership.Counters[0] != bit || membership.Counters[1] == nil || *membership.Counters[1] & ^bit != 0 {
+		s.mu.Unlock()
 		return false
 	}
 	if membership.Counters[2] != nil && *membership.Counters[2] & ^bit != 0 {
+		s.mu.Unlock()
 		return false
 	}
 	member := membership.Slots[core.MissionGroupSlot]
 	identity, err := ParseSelectedAccountJoinIdentity(member.Identity)
 	if err != nil || identity != core.Join.Identity || member.DisconnectReason != nil && *member.DisconnectReason != towerDisconnectNone {
+		s.mu.Unlock()
 		return false
 	}
+	s.mu.Unlock()
 	if reported.Members != nil {
 		for _, member := range reported.Members {
 			if member.AccountKey != nil && *member.AccountKey != 0 && *member.AccountKey != identity.AccountKey {
@@ -151,10 +156,10 @@ func (a *activityInstance) admittedCheckpointSolo(s, main *Session) bool {
 	return true
 }
 
-// Caller holds the activity event lock and the survivor's Session.mu. An old
-// report can retain an account after its authenticated primary has departed.
-// Only that exact same-room retirement plus released reservation may be ignored;
-// an unknown report or any renewed/live/pending slot still vetoes solo recovery.
+// Caller holds the activity event lock (not Session.mu). An old report can
+// retain an account after its authenticated primary has departed. Only that
+// exact same-room retirement plus released reservation may be ignored; an
+// unknown report or any renewed/live/pending slot still vetoes solo recovery.
 func (a *activityInstance) releasedCheckpointParticipant(s *Session, core *selectedAccountCore, account uint64) bool {
 	g := a.missionGroup()
 	if g == nil || core.MissionGroup != g {

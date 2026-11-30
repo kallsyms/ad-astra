@@ -491,7 +491,7 @@ func TestAKellRisingAVColdAndLegacyStatesDoNotReplayArrivalOrEnding(t *testing.T
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: "a-kell-rising", Selection: aKellRisingSelection, Role: SelectedAccountPrimaryStream}
-		if err := aKellRisingDefinition().Mission.InitializeScene(core, scene); err != nil {
+		if err := aKellRisingDefinition().Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		for _, cue := range []int{15, 16, 17} {
@@ -539,7 +539,7 @@ func TestAKellRisingAVFailedWriterRetainsOneEarnedMusicAndVoiceIntent(t *testing
 		trial.serving.connections[1].fail.Store(true)
 		projectedState := trial.serving.activity.game.Snapshot().State
 		err := trial.serving.activity.game.Drain(trial.serving.ctx, func(command game.Command) error {
-			return trial.serving.activity.policy.Mission.Project(trial.serving.ctx, trial.serving.activity, command, projectedState)
+			return trial.serving.activity.policy.Adapter.Project(trial.serving.ctx, trial.serving.activity, command, projectedState)
 		})
 		trial.serving.connections[1].fail.Store(false)
 		if err == nil || trial.serving.activity.game.Snapshot().State["captainsCleared"] != true {

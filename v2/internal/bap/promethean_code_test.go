@@ -30,7 +30,7 @@ func TestPrometheanCodeExactNormalIdentityAndInitializerDeclarations(t *testing.
 		{"content/promethean-code_sensor_catalog.json", fixture.CatalogSHA},
 		{"content/promethean-code_mission_candidates.json", fixture.CandidatesSHA},
 	} {
-		data, err := os.ReadFile(source.path)
+		data, err := readDiskContentJSON(source.path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -52,7 +52,7 @@ func TestPrometheanCodeExactNormalIdentityAndInitializerDeclarations(t *testing.
 		d.Global.InitialVariables[2].Value.Schema != activityVariableReal || d.Global.InitialVariables[2].Value.Real != -4 {
 		t.Fatal("installed scalar differs from declared reconstruction")
 	}
-	if d.Mission.Startup.CinematicName != "" || d.Mission.Startup.Playable.Index != 88 || d.Global.InitialInsertion != 88 || d.Global.InitialSpawnHash != EmptyDefinitionHash {
+	if d.Adapter.Startup.CinematicName != "" || d.Adapter.Startup.Playable.Index != 88 || d.Global.InitialInsertion != 88 || d.Global.InitialSpawnHash != EmptyDefinitionHash {
 		t.Fatal("startup borrowed an unrelated movie or mission")
 	}
 }
@@ -66,7 +66,7 @@ func TestPrometheanCodeAllDeclaredColdConstructorsPublishTheirOwnMapAndPrimaryTo
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: prometheanCodeSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("actual initializer", err)
 			}
 			if key := core.primaryPlayerSensorKey(); key != (StorySensorKey{storyCommonRegistry, 12, 5}) {

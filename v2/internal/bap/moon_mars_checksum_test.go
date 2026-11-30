@@ -45,7 +45,7 @@ func TestMoonMarsGlobalsMatchAuthoredChecksums(t *testing.T) {
 					t.Fatal(err)
 				}
 			} else {
-				blob, err := sensorCatalogFiles.ReadFile("content/" + variant.catalog + "_sensor_catalog.json")
+				blob, err := readEmbeddedContentJSON(sensorCatalogFiles, "content/"+variant.catalog+"_sensor_catalog.json.gz")
 				if err != nil {
 					t.Fatal(err)
 				}

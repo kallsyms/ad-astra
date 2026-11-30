@@ -10,7 +10,7 @@ func TestBlightedChaliceAudioScopeAndProductionProjection(t *testing.T) {
 	for _, node := range []int16{87, 327, 335, 336} {
 		definition := activityDefinitions[installedStrikeActivities[node].Selection]
 		grants := map[string]bool{}
-		for _, capability := range definition.Mission.Definition().Commands {
+		for _, capability := range definition.Adapter.Definition().Commands {
 			if capability.Type == "encounter.activate" {
 				for _, name := range capability.Names {
 					grants[name] = true

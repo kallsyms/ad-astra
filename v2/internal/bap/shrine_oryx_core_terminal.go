@@ -88,13 +88,17 @@ func (activity *activityInstance) shrineOryxCoreTerminalInput(ctx context.Contex
 			eligible = scoped
 		}
 	}
-	proofValid := eligible && core.shrineCoreTerminal != nil &&
-		core.shrineCoreTerminal.scope == source && core.shrineCoreTerminal.epoch == admission.epoch
+	var terminalProof *shrineOryxCoreTerminalProof
+	if core != nil {
+		terminalProof = getActivityExtension[shrineOryxCoreTerminalProof](&core.extensions)
+	}
+	proofValid := eligible && terminalProof != nil &&
+		terminalProof.scope == source && terminalProof.epoch == admission.epoch
 	if pending, present := state["pendingCoreTerminal"].(map[string]any); proofValid {
-		proofValid = present && pending["serial"] == core.shrineCoreTerminal.serial
+		proofValid = present && pending["serial"] == terminalProof.serial
 	}
 	if admitted && !proofValid {
-		core.shrineCoreTerminal = nil
+		clearActivityExtension[shrineOryxCoreTerminalProof](&core.extensions)
 	}
 	character, join := admission.character, fmt.Sprintf("%016x", session.resourceJoinGeneration)
 	session.mu.Unlock()
@@ -135,9 +139,9 @@ func (activity *activityInstance) shrineOryxCoreTerminalInput(ctx context.Contex
 		pending, _ := after.State["pendingCoreTerminal"].(map[string]any)
 		session.mu.Lock()
 		if after.Revision > snapshot.Revision && pending["serial"] == serial && qualified && eligible && session.selectedCore == core {
-			core.shrineCoreTerminal = &shrineOryxCoreTerminalProof{scope: source, epoch: admission.epoch, serial: serial}
+			setActivityExtension(&core.extensions, &shrineOryxCoreTerminalProof{scope: source, epoch: admission.epoch, serial: serial})
 		} else if after.Revision > snapshot.Revision {
-			core.shrineCoreTerminal = nil
+			clearActivityExtension[shrineOryxCoreTerminalProof](&core.extensions)
 		}
 		session.mu.Unlock()
 		return nil
@@ -162,7 +166,7 @@ func (activity *activityInstance) shrineOryxCoreTerminalInput(ctx context.Contex
 	invalidate := func() error {
 		session.mu.Lock()
 		if session.selectedCore == core {
-			core.shrineCoreTerminal = nil
+			clearActivityExtension[shrineOryxCoreTerminalProof](&core.extensions)
 		}
 		session.mu.Unlock()
 		return event("shrine-oryx.core-terminal.invalidated", fmt.Sprintf("shrine/core-invalidation/%d/%s/%d", snapshot.Revision, join, record.Sequence), nil)

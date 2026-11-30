@@ -93,13 +93,15 @@ func darknessPairTrial(t *testing.T, currentHash ...uint32) []darknessParticipan
 		wire.sensorOwner = binary.BigEndian.Uint64(core.Join.Identity.HardwareID[:])
 		wire.sensorOwners[8] = bubbleSensorOwner{owner: hostSensorOwner, enabled: session == host, generation: 1}
 		wire.sensorSequence = 14842
+		currentRef := *wire.current
+		slot := core.MissionGroupSlot
+		session.mu.Unlock()
 		// This direct-policy fixture settles the local and canonical reference
 		// together. The separate liveAsymmetricCheckpointPair regression earns
 		// these rows through C15 and runs the real membership publisher.
 		view.group.mu.Lock()
-		view.group.rooms["primary"].state.Slots[core.MissionGroupSlot].Authority.Current = &worldReference{bubbleReference: *wire.current}
+		view.group.rooms["primary"].state.Slots[slot].Authority.Current = &worldReference{bubbleReference: currentRef}
 		view.group.mu.Unlock()
-		session.mu.Unlock()
 		commands, err := storyEffectCommands("activity.player-ready/dark-within")
 		if err != nil {
 			t.Fatal(err)

@@ -1,6 +1,9 @@
 package investment
 
-import "fmt"
+import (
+	"fmt"
+	"sync"
+)
 
 type questChainEntry struct {
 	Step   QuestChainStep
@@ -11,7 +14,7 @@ type questChainEntry struct {
 // The evidence documents may repeat an already established chain. Merge at the boundary so
 // every successor lookup uses one catalog, without discarding story declarations
 // or their package provenance. Duplicate identities are a content error.
-var questChainsByKind = func() map[uint16]questChainEntry {
+var loadQuestChainsByKind = sync.OnceValue(func() map[uint16]questChainEntry {
 	entries := make(map[uint16]questChainEntry)
 	add := func(entry questChainEntry) {
 		if _, exists := entries[entry.Step.RawKind]; exists {
@@ -19,17 +22,17 @@ var questChainsByKind = func() map[uint16]questChainEntry {
 		}
 		entries[entry.Step.RawKind] = entry
 	}
-	for _, chain := range storyRewards.Chains {
+	for _, chain := range loadStoryRewardsCatalog().Chains {
 		for _, step := range chain.Steps {
 			add(questChainEntry{Step: QuestChainStep{PublicHash: step.Item.Hash, Name: step.Item.Name, RawKind: step.Item.RawKind, SuccessorHash: step.SuccessorHash}, Parent: chain.Item.Hash, Story: &step})
 		}
 	}
-	for _, chain := range rewardPolicies.Chains {
+	for _, chain := range loadRewardPolicies().Chains {
 		for _, step := range chain.Steps {
 			add(questChainEntry{Step: step, Parent: chain.PublicHash})
 		}
 	}
-	for _, chain := range questProgressionPolicies.Chains {
+	for _, chain := range loadQuestProgressionPolicies().Chains {
 		for _, step := range chain.Steps {
 			if previous, exists := entries[step.RawKind]; exists {
 				if previous.Parent != chain.PublicHash || previous.Step.PublicHash != step.PublicHash || previous.Step.SuccessorHash != step.SuccessorHash {
@@ -41,4 +44,4 @@ var questChainsByKind = func() map[uint16]questChainEntry {
 		}
 	}
 	return entries
-}()
+})

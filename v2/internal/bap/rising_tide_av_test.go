@@ -65,7 +65,7 @@ func (a *risingTideAVTrial) send(kind string, values map[string]any) {
 		if c.Type == "activity.complete" || c.Type == "activity.results" || c.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(a.trial.ctx, activity, c, state)
+		return activity.policy.Adapter.Project(a.trial.ctx, activity, c, state)
 	}); err != nil {
 		a.t.Fatal("registered projector", err)
 	}
@@ -476,7 +476,7 @@ func TestRisingTideAVNativeStageNeedsWholeWriteAndAllowsUnrelatedPendingOutput(t
 		a.trial.connections[1].fail.Store(true)
 		// This supported command leaves the controller's earlier receipt intact.
 		if err == nil {
-			err = activity.policy.Mission.Project(a.trial.ctx, activity, game.Command{Type: "encounter.activate", Objective: "presentation/seq_d_lobby_to_subway_s01"}, state)
+			err = activity.policy.Adapter.Project(a.trial.ctx, activity, game.Command{Type: "encounter.activate", Objective: "presentation/seq_d_lobby_to_subway_s01"}, state)
 		}
 		activity.mu.Unlock()
 		if err == nil {

@@ -158,7 +158,7 @@ func TestShrineOryxCoreTerminalThroughNormalHandler(t *testing.T) {
 				shrineOryxCoreHandlerInput(t, primary, requests["removal"])
 			}
 			if scenario == "rejected pending drain replay" {
-				ordinary := activity.policy.Mission.Input
+				ordinary := activity.policy.Adapter.Input
 				failure := errors.New("ordinary pending write failed")
 				input := shrineOryxCoreTerminalInput(func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error { return failure })
 				if err := input(t.Context(), activity, primary, requests["terminal"]); !errors.Is(err, failure) {
@@ -186,7 +186,7 @@ func TestShrineOryxCoreTerminalThroughNormalHandler(t *testing.T) {
 			case "new join":
 				primary.resourceJoinGeneration++
 			case "Resume":
-				if err := activity.policy.Mission.Resume(t.Context(), activity, "terminal-before-Resume"); err != nil {
+				if err := activity.policy.Adapter.Resume(t.Context(), activity, "terminal-before-Resume"); err != nil {
 					t.Fatal(err)
 				}
 			case "missing getter", "duplicate getter":

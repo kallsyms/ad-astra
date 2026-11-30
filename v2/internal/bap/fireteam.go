@@ -117,6 +117,7 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 		s.fireteamTarget = target
 		s.publicJoinState = public
 		s.participationRoster = roster
+		s.notePeerDetailsChanged()
 	}
 	publicChanged := !bytes.Equal(previousPublic, s.publicJoinState)
 	publicState := append([]byte(nil), s.publicJoinState...)
@@ -209,8 +210,8 @@ func publicJoinStateChild(character uint64, state []byte) (ResourceChild, error)
 }
 
 func (s *Session) sendFireteamTarget(ctx context.Context, key uint64, target fireteamTarget) error {
-	s.fireteamSendMu.Lock()
-	defer s.fireteamSendMu.Unlock()
+	s.peerSendMu.Lock()
+	defer s.peerSendMu.Unlock()
 	p := target.resource(key)
 	// These keys belong to the requested peer, not the calling account projection.
 	s.mu.Lock()
@@ -248,11 +249,11 @@ func (s *Session) subscribeFireteamTarget(ctx context.Context, p []byte) (bool, 
 	}
 	s.fireteamSubscriptions[key] = true
 	s.mu.Unlock()
-	for _, peer := range s.server.Registry.sessionsForRole("main") {
+	for _, peer := range s.server.Registry.candidateMainsForAccountKey(key) {
 		if peer.server == nil || peer.server.Store == nil {
 			continue
 		}
-		account, _, err := peer.server.Store.SelectedAccount(ctx)
+		account, _, err := peer.accountProjectionState(ctx)
 		if err != nil {
 			continue
 		}
@@ -273,8 +274,8 @@ func (s *Session) subscribeFireteamTarget(ctx context.Context, p []byte) (bool, 
 func (s *Session) unsubscribeFireteamTarget(p []byte) {
 	request, err := ParseResourceSubscriptionRequest(p)
 	if err == nil && uint32(request.ParentKind) == ResourceParentJoinTarget {
-		s.fireteamSendMu.Lock()
-		defer s.fireteamSendMu.Unlock()
+		s.peerSendMu.Lock()
+		defer s.peerSendMu.Unlock()
 		s.mu.Lock()
 		delete(s.fireteamSubscriptions, request.ParentKey)
 		delete(s.resourceSequences, publicResourceKey{ResourceParentJoinTarget, request.ParentKey})

@@ -10,7 +10,7 @@ var darkBeyondSource string
 // declarations do not authorize automatic item grants.
 func DarkBeyondDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "dark-beyond", Source: AuthoredStrikeScript(darkBeyondSource),
+		Activity: "dark-beyond", Source: AuthoredStrikeScript(MustLoadScript("dark_beyond.js", darkBeyondSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"accelerator", "scan-accelerator", "defend", "moonbase", "temple", "guardian", "hive", "find-ghost", "wizard", "ghost"}},
 			{Type: "encounter.activate", Names: []string{"accelerator-terminal", "accelerator-residents", "restore-accelerator-residents", "restore-defense-1", "restore-defense-2", "restore-temple-hive", "restore-temple-court", "music/accelerator/2", "music/accelerator/stop", "music/temple/2", "music/temple/8", "music/temple/64", "music/temple/stop", "defense-1", "defense-2", "accelerator-finished", "anchor-terminal", "dead-guardian", "temple-hive", "temple-court", "final-ghost", "cleanup"}},

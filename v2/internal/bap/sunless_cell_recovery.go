@@ -10,7 +10,7 @@ import (
 // The script retains the unavailable F2 lifetime until a new allocation's
 // admitted getter acknowledges it. Delay valid intent through readiness or
 // writer failures, and ignore obsolete requests.
-func sunlessCellRecoveryAdapter(adapter *missionAdapter) *missionAdapter {
+func sunlessCellRecoveryAdapter(adapter *activityAdapter) *activityAdapter {
 	input := adapter.Input
 	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
 		if activity.game == nil {

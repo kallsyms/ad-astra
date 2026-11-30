@@ -303,7 +303,7 @@ func TestPassengerSquadRetiredCarrierReplacementNeedsItsOwnSuccessfulInitializer
 		if len(core.squadGenerationProofs) != 0 {
 			t.Fatal("sent initializer fabricated an explicit native F1 receive")
 		}
-		if err := a.trial.activity.policy.Mission.Input(a.trial.ctx, a.trial.activity, replacement, native); err != nil {
+		if err := a.trial.activity.policy.Adapter.Input(a.trial.ctx, a.trial.activity, replacement, native); err != nil {
 			t.Fatal(err)
 		}
 		if a.trial.activity.game.Snapshot().State["clearedGroups"].(map[string]any)["sq_base_phalanx"] != true {

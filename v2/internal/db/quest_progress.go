@@ -173,20 +173,19 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 	}
 	// An automatic step award retires its old runtime row. Preserve exact
 	// final-event retry semantics using the durable claim instead of resurrecting it.
-	var claimJSON string
-	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND runtime_key_hex=?`, input.CharacterID, input.RuntimeKeyHex).Scan(&claimJSON)
-	if err == nil {
-		var claim QuestRewardClaim
-		if err = json.Unmarshal([]byte(claimJSON), &claim); err != nil {
-			return fail(err)
-		}
+	claim, found, err := loadJSONReceiptTx[QuestRewardClaim](
+		ctx, tx,
+		`SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND runtime_key_hex=?`,
+		input.CharacterID, input.RuntimeKeyHex,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	if found {
 		if claim.CompletionRequest != string(request) && claim.ProgressRequests[input.EventID] != string(request) {
 			return fail(fmt.Errorf("quest instance already redeemed"))
 		}
 		return claim.CompletedProgress, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return fail(err)
 	}
 	var kind int
 	var publicHash int64
@@ -222,8 +221,8 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 	var prior string
 	err = tx.QueryRowContext(ctx, `SELECT request_json FROM quest_progress_events WHERE runtime_key_hex=? AND event_id=?`, input.RuntimeKeyHex, input.EventID).Scan(&prior)
 	if err == nil {
-		if prior != string(request) {
-			return fail(fmt.Errorf("event_id reused with a different mutation"))
+		if err := checkReceiptRequestConflict(prior, string(request), "event_id reused with a different mutation"); err != nil {
+			return fail(err)
 		}
 		return state, false, nil
 	}
@@ -282,8 +281,7 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 			return fail(e)
 		}
 		claim.CompletionRequest = string(request)
-		encoded, _ := json.Marshal(claim)
-		if _, err = tx.ExecContext(ctx, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, string(encoded), input.CharacterID, transition.StepHash); err != nil {
+		if err = updateJSONReceiptTx(ctx, tx, claim, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, input.CharacterID, transition.StepHash); err != nil {
 			return fail(err)
 		}
 	}

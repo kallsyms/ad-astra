@@ -65,7 +65,7 @@ func TestRegisteredStoryInitialLifetimeUsesDeclaredScene(t *testing.T) {
 					}
 					core := &selectedAccountCore{Catalog: story.definition.Catalog, Selection: story.selection,
 						Definition: story.definition.Global, Role: SelectedAccountPrimaryStream}
-					if err := story.definition.Mission.InitializeScene(core, scene); err != nil {
+					if err := story.definition.Adapter.InitializeScene(core, scene); err != nil {
 						t.Fatal("actual cold constructor", err)
 					}
 					body, err := core.destinationSensorSnapshot(int32(index), true)

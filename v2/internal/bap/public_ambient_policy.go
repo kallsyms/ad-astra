@@ -29,7 +29,7 @@ type publicAmbientSceneKey struct {
 }
 
 var publicAmbientPolicies = sync.OnceValues(func() (map[publicAmbientSceneKey]map[StorySensorKey]publicAmbientSquadPolicy, error) {
-	data, err := sensorCatalogFiles.ReadFile("content/public_ambient_policy.json")
+	data, err := readEmbeddedContentJSON(sensorCatalogFiles, "content/public_ambient_policy.json.gz")
 	if err != nil {
 		return nil, err
 	}

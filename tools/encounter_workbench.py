@@ -6,6 +6,7 @@ mission VM and projection. The HTML is a review aid, not a gameplay validator.
 """
 import argparse
 from collections import Counter, defaultdict
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -55,7 +56,16 @@ def squad_authority(record, previous):
 
 def catalog_names(path):
     names = {}
-    for scene in json.loads(path.read_text())["scenario"]["scenes"]:
+    if not path.exists() and path.suffix != ".gz":
+        gz_path = path.with_suffix(path.suffix + ".gz")
+        if gz_path.exists():
+            path = gz_path
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            data = json.load(handle)
+    else:
+        data = json.loads(path.read_text())
+    for scene in data["scenario"]["scenes"]:
         for sensor in scene["sensors"]:
             key = f"{sensor['key']}:{sensor['variant']}:{sensor['index']}"
             name = sensor["name"]
@@ -316,7 +326,7 @@ def main():
     extract_parser = commands.add_parser("extract-spire", help="fixed ordinary Iron Line prototype scope")
     extract_parser.add_argument("--input", type=Path, required=True)
     extract_parser.add_argument("--original-pcap", type=Path)
-    extract_parser.add_argument("--catalog", type=Path, default=Path("v2/internal/bap/content/gardens-spire_sensor_catalog.json"))
+    extract_parser.add_argument("--catalog", type=Path, default=Path("v2/internal/bap/content/gardens-spire_sensor_catalog.json.gz"))
     extract_parser.add_argument("--connection", type=int, default=24)
     extract_parser.add_argument("--registry", default="db9e22b4")
     extract_parser.add_argument("--first", type=int, default=56734)

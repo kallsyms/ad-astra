@@ -254,7 +254,7 @@ func TestLostToLightAllThirteenColdConstructorsNameOwnMapAndDisarmFutureInputs(t
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: lostToLightSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			before := make(map[StorySensorKey]missionSensorState)
@@ -289,7 +289,7 @@ func TestLostToLightAllThirteenColdConstructorsNameOwnMapAndDisarmFutureInputs(t
 			if !lifeFound {
 				t.Fatal("cold scene omitted its own lifetime")
 			}
-			if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
 				t.Fatal("duplicate cold constructor mutated authority", err)
 			}
 		})
@@ -351,7 +351,7 @@ func TestLostToLightEveryRelicRequiresCurrentNativeParent(t *testing.T) {
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: "lost-to-light", ClientSceneInitialized: true}
-			if err := lostToLightDefinition().Mission.InitializeScene(core, scene); err != nil {
+			if err := lostToLightDefinition().Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			player, err := scene.sensorNamed(fmt.Sprintf("%08x", storyCommonRegistry), "players[0]", 12)
@@ -415,7 +415,7 @@ func TestLostToLightDoorMotionUsesWholeWriteReceiptAndIdempotentRetry(t *testing
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: lostToLightSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			controller, err := scene.sensorNamed(fmt.Sprintf("%08x", relic.Registry), relic.Prefix+".lock_device", 22)
@@ -498,7 +498,7 @@ func TestLostToLightRelicDoorsOpenInboundAndRequireEscapeDeposits(t *testing.T) 
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: lostToLightSelection,
 				Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			activity := &activityInstance{kind: definition.Kind}

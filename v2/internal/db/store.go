@@ -922,8 +922,8 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 			accountID = "local-account"
 		}
 	}
-	// Lock the account before characters and runtime_key_high_water to match the
-	// canonical accounts -> characters -> runtime_key_high_water lock order.
+	// Lock the account before characters to keep canonical accounts -> characters
+	// lock order on PostgreSQL; runtime-key allocation uses native sequences.
 	if err := lockAccountTx(ctx, tx, accountID); err != nil {
 		return "", err
 	}
@@ -1083,7 +1083,7 @@ func (s *Store) grantItemAttempt(ctx context.Context, item GrantItemInput) (Item
 			}
 		}
 	} else if tx.postgres && item.OwnerAccountID != "" {
-		// Enforce accounts -> characters -> runtime_key_high_water lock order on PostgreSQL.
+		// Enforce canonical accounts -> characters lock order on PostgreSQL.
 		if err := lockAccountTx(ctx, tx, item.OwnerAccountID); err != nil {
 			return Item{}, err
 		}
@@ -1141,15 +1141,11 @@ func (s *Store) grantItemAttempt(ctx context.Context, item GrantItemInput) (Item
 // NextItemRuntimeKey previews an identity without reserving it. Mutation callers
 // must still check/allocate inside their transaction; a preview can become stale.
 func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
-	var last uint64
-	err := s.db.QueryRowContext(ctx, `SELECT last_key FROM runtime_key_high_water WHERE resource_type=?`, itemRuntimeKeys.resourceType).Scan(&last)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	next, err := previewRuntimeKey(ctx, s.db, itemRuntimeKeys)
+	if err != nil {
 		return "", err
 	}
-	if last >= itemRuntimeKeys.last {
-		return "", errors.New("type 6 runtime key space exhausted")
-	}
-	return fmt.Sprintf("%016x", max(itemRuntimeKeys.first, last+itemRuntimeKeys.step)), nil
+	return fmt.Sprintf("%016x", next), nil
 }
 
 // insertItemTx creates a new runtime item without adopting an existing identity.

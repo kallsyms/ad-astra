@@ -49,10 +49,13 @@ func (s *Session) validatePublicWorldReferences(core *selectedAccountCore, autho
 		if main == nil {
 			return fmt.Errorf("world reference has no investment owner")
 		}
+		s.mu.Lock()
+		sGen := s.resourceJoinGeneration
+		s.mu.Unlock()
 		main.mu.Lock()
 		var owner *Session
 		for _, lease := range main.activityServiceLeases {
-			if lease.Generation == s.resourceJoinGeneration && lease.Role != SelectedAccountPrimaryStream && binary.BigEndian.Uint64(lease.Token[:]) == peer.Owner {
+			if lease.Generation == sGen && lease.Role != SelectedAccountPrimaryStream && binary.BigEndian.Uint64(lease.Token[:]) == peer.Owner {
 				owner = lease.Session
 				break
 			}
@@ -61,14 +64,10 @@ func (s *Session) validatePublicWorldReferences(core *selectedAccountCore, autho
 		if owner == nil || owner.closed.Load() {
 			return fmt.Errorf("world peer owner has no live auxiliary lease")
 		}
-		if owner != s {
-			owner.mu.Lock()
-		}
+		owner.mu.Lock()
 		ownerCore := owner.selectedCore
-		owned := ownerCore != nil && ownerCore.PlayerCharacterKey == core.PlayerCharacterKey && owner.resourceJoinGeneration == s.resourceJoinGeneration
-		if owner != s {
-			owner.mu.Unlock()
-		}
+		owned := ownerCore != nil && ownerCore.PlayerCharacterKey == core.PlayerCharacterKey && owner.resourceJoinGeneration == sGen
+		owner.mu.Unlock()
 		if !owned {
 			return fmt.Errorf("world peer owner does not match admitted character")
 		}

@@ -58,58 +58,55 @@ func (s *Store) dismantleWeaponAttempt(ctx context.Context, request ItemDismantl
 		return fail(err)
 	}
 	requestIdentity := fmt.Sprintf("dismantle-request/%x", sha256.Sum256([]byte(request.AccountID+"\x00"+request.RequestID)))
-	encodedRequest, _ := json.Marshal(request)
-	var previous, raw string
-	err = tx.QueryRowContext(ctx, `SELECT r.request_json,r.receipt_json FROM quest_fact_receipts r JOIN characters c ON c.id=r.character_id WHERE c.account_id=? AND r.event_id=?`, request.AccountID, requestIdentity).Scan(&previous, &raw)
-	if err == nil {
-		if previous != string(encodedRequest) {
-			return fail(fmt.Errorf("dismantle request identity reused with different action"))
-		}
-		var decision itemDismantleDecision
-		if err := json.Unmarshal([]byte(raw), &decision); err != nil {
-			return fail(err)
-		}
+	encodedRequest, err := marshalReceiptRequest(request)
+	if err != nil {
+		return fail(err)
+	}
+	decision, found, err := loadCheckedJSONReceiptTx[itemDismantleDecision](
+		ctx, tx, encodedRequest, "dismantle request identity reused with different action",
+		`SELECT r.request_json,r.receipt_json FROM quest_fact_receipts r JOIN characters c ON c.id=r.character_id WHERE c.account_id=? AND r.event_id=?`,
+		request.AccountID, requestIdentity,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	if found {
 		if decision.Rejection != "" {
 			return fail(fmt.Errorf("%s", decision.Rejection))
 		}
 		return decision.Result, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return fail(err)
 	}
 	// A new RPC alias for a consumed runtime identity retains the old source
 	// decision. Acquiring a core later cannot turn old salvage into a component.
 	sourceIdentity := "dismantle-item/" + request.ItemKey
 	sourceRequest := request
 	sourceRequest.RequestID = ""
-	encodedSource, _ := json.Marshal(sourceRequest)
-	decision := itemDismantleDecision{}
-	applied := false
-	err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, sourceIdentity).Scan(&previous, &raw)
-	if err == nil {
-		if previous != string(encodedSource) {
-			return fail(fmt.Errorf("dismantled source identity mismatch"))
-		}
-		if err := json.Unmarshal([]byte(raw), &decision); err != nil {
-			return fail(err)
-		}
-	} else if !errors.Is(err, sql.ErrNoRows) {
+	encodedSource, err := marshalReceiptRequest(sourceRequest)
+	if err != nil {
 		return fail(err)
-	} else {
+	}
+	decision, found, err = loadCheckedJSONReceiptTx[itemDismantleDecision](
+		ctx, tx, encodedSource, "dismantled source identity mismatch",
+		`SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`,
+		request.CharacterID, sourceIdentity,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	applied := false
+	if !found {
 		decision, err = dismantleOwnedWeaponTx(ctx, tx, request)
 		if err != nil {
 			return fail(err)
 		}
 		if decision.Rejection == "" {
 			applied = true
-			encoded, _ := json.Marshal(decision)
-			if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, sourceIdentity, string(encodedSource), string(encoded)); err != nil {
+			if err := saveQuestFactReceiptTx(ctx, tx, request.CharacterID, sourceIdentity, encodedSource, decision); err != nil {
 				return fail(err)
 			}
 		}
 	}
-	encoded, _ := json.Marshal(decision)
-	if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, requestIdentity, string(encodedRequest), string(encoded)); err != nil {
+	if err := saveQuestFactReceiptTx(ctx, tx, request.CharacterID, requestIdentity, encodedRequest, decision); err != nil {
 		return fail(err)
 	}
 	if err := tx.Commit(); err != nil {

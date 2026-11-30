@@ -16,10 +16,12 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/manifest"
@@ -28,6 +30,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/changelog"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
@@ -62,6 +65,7 @@ type Config struct {
 	STUNAddrs                string
 	WorldUDPAddrs            string
 	TraceDir                 string
+	ScriptsDir               string
 	Seed                     string
 	ServiceLocator           string
 	ContentManifest          string
@@ -90,6 +94,15 @@ func Run(ctx context.Context, cfg Config) error {
 
 	if cfg.WorldPopulationBudget < 0 || cfg.WorldPopulationBudget > 256 {
 		return fmt.Errorf("world population budget must be between 0 and 256")
+	}
+
+	if err := game.SetScriptsDir(cfg.ScriptsDir); err != nil {
+		return fmt.Errorf("scripts dir: %w", err)
+	}
+	if cfg.ScriptsDir != "" {
+		defer func() {
+			_ = game.SetScriptsDir("")
+		}()
 	}
 
 	var history *changelog.History
@@ -169,13 +182,7 @@ func Run(ctx context.Context, cfg Config) error {
 		}
 	}
 	api := &destinyapi.Server{Metrics: metrics, APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox}
-	mux := http.NewServeMux()
-	for _, prefix := range []string{"/D1/Platform/Destiny/", "/Platform/Destiny/", "/D1/Platform/User/", "/Platform/User/", "/Sandbox/", "/AdAstra/"} {
-		mux.Handle(prefix, api)
-	}
-	mux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
-	mux.Handle("/", gameHandler)
-	handler := metrics.HTTP(mux, observability.GameRoute)
+	handler, legacyHTTPSHandler := newHTTPHandlers(metrics, api, gameHandler)
 	metricsFailed, stopMetrics, err := metrics.Listen(cfg.MetricsAddr)
 	if err != nil {
 		return fmt.Errorf("metrics listener: %w", err)
@@ -185,6 +192,30 @@ func Run(ctx context.Context, cfg Config) error {
 	var wg sync.WaitGroup
 	errs := make(chan error, 16)
 	var httpServers []*http.Server
+
+	if cfg.ScriptsDir != "" {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			watchScriptsDir(ctx, cfg.ScriptsDir, 500*time.Millisecond, registry)
+		}()
+	}
+
+	sighup := make(chan os.Signal, 1)
+	signal.Notify(sighup, syscall.SIGHUP)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		defer signal.Stop(sighup)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-sighup:
+				triggerScriptReload(ctx, registry, "sighup")
+			}
+		}
+	}()
 
 	worldEndpoints := splitCSV(cfg.WorldUDPAddrs)
 	worldEndpoint := ""
@@ -224,7 +255,7 @@ func Run(ctx context.Context, cfg Config) error {
 			return err
 		}
 		tlsConfig := legacyTLSConfig(cert)
-		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: handler, ConnState: metrics.HTTPConnState("https"), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second, TLSConfig: tlsConfig}
+		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: legacyHTTPSHandler, ConnState: metrics.HTTPConnState("https"), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second, TLSConfig: tlsConfig}
 		httpServers = append(httpServers, srv)
 		wg.Add(1)
 		go func() {
@@ -324,6 +355,24 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	wg.Wait()
 	return runErr
+}
+
+// newHTTPHandlers separates the full loopback HTTP mux (modern Destiny API,
+// OAuth/Bearer, Sandbox, AdAstra, and game routes) from the legacy PS3 TLS
+// 1.0/3DES listener mux, which serves only game endpoints and /debug/ 404.
+func newHTTPHandlers(metrics *observability.Metrics, api, gameHandler http.Handler) (httpHandler, legacyHTTPSHandler http.Handler) {
+	mux := http.NewServeMux()
+	for _, prefix := range []string{"/D1/Platform/Destiny/", "/Platform/Destiny/", "/D1/Platform/User/", "/Platform/User/", "/Sandbox/", "/AdAstra/"} {
+		mux.Handle(prefix, api)
+	}
+	mux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+	mux.Handle("/", gameHandler)
+
+	gameMux := http.NewServeMux()
+	gameMux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+	gameMux.Handle("/", gameHandler)
+
+	return metrics.HTTP(mux, observability.GameRoute), metrics.HTTP(gameMux, observability.GameRoute)
 }
 
 // Normalize once before the same binding map is supplied to HTTP and BAP.

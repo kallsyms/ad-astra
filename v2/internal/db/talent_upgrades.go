@@ -2,9 +2,7 @@ package db
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -52,26 +50,25 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 		if err != nil {
 			return fail(err)
 		}
-		encodedRequest, _ := json.Marshal(request)
-		var previous, raw string
-		err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM item_talent_upgrades WHERE account_id=? AND request_id=?`, request.AccountID, request.RequestID).Scan(&previous, &raw)
-		if err == nil {
-			if previous != string(encodedRequest) {
-				return fail(fmt.Errorf("talent request identity reused with different operation"))
-			}
-			var decision talentUpgradeDecision
-			if err := json.Unmarshal([]byte(raw), &decision); err != nil {
-				return fail(err)
-			}
-			if decision.Rejection != "" {
-				return fail(fmt.Errorf("%s", decision.Rejection))
-			}
-			return decision.Result, false, nil
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
+		encodedRequest, err := marshalReceiptRequest(request)
+		if err != nil {
 			return fail(err)
 		}
-		var itemID, bucket string
+		existing, found, err := loadCheckedJSONReceiptTx[talentUpgradeDecision](
+			ctx, tx, encodedRequest, "talent request identity reused with different operation",
+			`SELECT request_json,receipt_json FROM item_talent_upgrades WHERE account_id=? AND request_id=?`,
+			request.AccountID, request.RequestID,
+		)
+		if err != nil {
+			return fail(err)
+		}
+		if found {
+			if existing.Rejection != "" {
+				return fail(fmt.Errorf("%s", existing.Rejection))
+			}
+			return existing.Result, false, nil
+		}
+		var itemID, bucket, raw string
 		var kind uint16
 		var hash uint32
 		if err := tx.QueryRowContext(ctx, `SELECT i.id,i.raw_bap_kind,i.public_hash,i.bucket,t.state_json FROM items i JOIN item_talent_state t ON t.item_id=i.id WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.container IN ('inventory','backpack','equipped')`, request.ItemKey, request.AccountID, request.CharacterID).Scan(&itemID, &kind, &hash, &bucket, &raw); err != nil {
@@ -258,12 +255,12 @@ func selectedTalentStepAbilities(step investment.TalentStep) ([][2]int, error) {
 	return selected, nil
 }
 
-func finishTalentUpgradeTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, encodedRequest []byte, decision talentUpgradeDecision, changed bool) (QuestVendorActionResult, bool, error) {
-	encoded, err := json.Marshal(decision)
-	if err != nil {
-		return QuestVendorActionResult{}, false, err
-	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO item_talent_upgrades(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
+func finishTalentUpgradeTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, encodedRequest string, decision talentUpgradeDecision, changed bool) (QuestVendorActionResult, bool, error) {
+	if err := saveJSONReceiptTx(
+		ctx, tx, decision,
+		`INSERT INTO item_talent_upgrades(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`,
+		request.AccountID, request.RequestID, request.CharacterID, encodedRequest,
+	); err != nil {
 		return QuestVendorActionResult{}, false, err
 	}
 	if err := tx.Commit(); err != nil {

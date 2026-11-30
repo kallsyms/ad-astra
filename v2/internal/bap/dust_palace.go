@@ -84,7 +84,7 @@ func (policy dustPalacePolicy) definition(node int16, level uint8) activityDefin
 	return activityDefinition{
 		Kind: policy.Catalog, Catalog: policy.Catalog, Destination: "mars", WorldCatalog: "mars_world",
 		RespawnRestriction: dustPalaceRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"palace":    {Scene: checkpointScenePolicy{Index: 0, Registry: policy.Atrium, EntryPhaseIndex: 1}, Phases: []string{"deploy-ghost", "defend-gate", "clear-approach", "travel"}},

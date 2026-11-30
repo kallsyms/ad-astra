@@ -197,10 +197,6 @@ func (r RetailPrefaceResponse) Marshal() []byte {
 	return out
 }
 
-func NewApplicationChallenge(body []byte) ApplicationChallenge {
-	return ApplicationChallenge{Body: append([]byte(nil), body...)}
-}
-
 func ParseApplicationChallenge(payload []byte) (ApplicationChallenge, error) {
 	body, err := parseLengthPrefixedOpaqueBody(payload, "application challenge")
 	if err != nil {
@@ -211,10 +207,6 @@ func ParseApplicationChallenge(payload []byte) (ApplicationChallenge, error) {
 
 func (c ApplicationChallenge) Marshal() []byte {
 	return marshalLengthPrefixedOpaqueBody(c.Body)
-}
-
-func NewApplicationChallengeResponse(body []byte) ApplicationChallengeResponse {
-	return ApplicationChallengeResponse{Body: append([]byte(nil), body...)}
 }
 
 func ParseApplicationChallengeResponse(payload []byte) (ApplicationChallengeResponse, error) {
@@ -270,47 +262,11 @@ type SelectedAccountResponse struct {
 	Body         []byte
 }
 
-type SelectedAccountUint32Body struct {
-	Value uint32
-}
-
-type SelectedAccountByteBody struct {
-	Value byte
-}
-
-type SelectedAccountUint64Body struct {
-	Value uint64
-}
-
-type SelectedAccountUint32PairBody struct {
-	Word0 uint32
-	Word1 uint32
-}
-
 type SelectedAccountPeerLeaveBody struct {
 	Word0    uint32
 	Word1    uint32
 	Selector uint32
 	TailKey  [8]byte
-}
-
-type SelectedAccountClientAuthoritativeDataUpdateBody struct {
-	HasSelector bool
-	Selector    uint32
-	OpaqueTail  []byte
-}
-
-type SelectedAccountClientIdentityUpdateBody struct {
-	Word0           uint32
-	SelectedKey     [8]byte
-	AccountMaterial [16]byte
-	CharacterKey    [8]byte
-	TailWord        uint32
-}
-
-type SelectedAccountSensorSenseUpdateBody struct {
-	Word0      uint32
-	OpaqueBody []byte
 }
 
 type SelectedAccountStatus05Body struct {
@@ -367,60 +323,6 @@ func ParseSelectedAccountResponse(payload []byte) (SelectedAccountResponse, erro
 	return out, nil
 }
 
-func ParseSelectedAccountUint32Body(body []byte) (SelectedAccountUint32Body, error) {
-	if len(body) != 4 {
-		return SelectedAccountUint32Body{}, fmt.Errorf("selected-account u32 body len = %d, want 4", len(body))
-	}
-	return SelectedAccountUint32Body{Value: binary.BigEndian.Uint32(body)}, nil
-}
-
-func (b SelectedAccountUint32Body) Marshal() []byte {
-	out := make([]byte, 4)
-	binary.BigEndian.PutUint32(out, b.Value)
-	return out
-}
-
-func ParseSelectedAccountByteBody(body []byte) (SelectedAccountByteBody, error) {
-	if len(body) != 1 {
-		return SelectedAccountByteBody{}, fmt.Errorf("selected-account byte body len = %d, want 1", len(body))
-	}
-	return SelectedAccountByteBody{Value: body[0]}, nil
-}
-
-func (b SelectedAccountByteBody) Marshal() []byte {
-	return []byte{b.Value}
-}
-
-func ParseSelectedAccountUint64Body(body []byte) (SelectedAccountUint64Body, error) {
-	if len(body) != 8 {
-		return SelectedAccountUint64Body{}, fmt.Errorf("selected-account u64 body len = %d, want 8", len(body))
-	}
-	return SelectedAccountUint64Body{Value: binary.BigEndian.Uint64(body)}, nil
-}
-
-func (b SelectedAccountUint64Body) Marshal() []byte {
-	out := make([]byte, 8)
-	binary.BigEndian.PutUint64(out, b.Value)
-	return out
-}
-
-func ParseSelectedAccountUint32PairBody(body []byte) (SelectedAccountUint32PairBody, error) {
-	if len(body) != 8 {
-		return SelectedAccountUint32PairBody{}, fmt.Errorf("selected-account u32-pair body len = %d, want 8", len(body))
-	}
-	return SelectedAccountUint32PairBody{
-		Word0: binary.BigEndian.Uint32(body[0:4]),
-		Word1: binary.BigEndian.Uint32(body[4:8]),
-	}, nil
-}
-
-func (b SelectedAccountUint32PairBody) Marshal() []byte {
-	out := make([]byte, 8)
-	binary.BigEndian.PutUint32(out[0:4], b.Word0)
-	binary.BigEndian.PutUint32(out[4:8], b.Word1)
-	return out
-}
-
 func ParseSelectedAccountPeerLeaveBody(body []byte) (SelectedAccountPeerLeaveBody, error) {
 	if len(body) != 20 {
 		return SelectedAccountPeerLeaveBody{}, fmt.Errorf("selected-account peer-leave body len = %d, want 20", len(body))
@@ -440,89 +342,6 @@ func (b SelectedAccountPeerLeaveBody) Marshal() []byte {
 	binary.BigEndian.PutUint32(out[8:12], b.Selector)
 	copy(out[12:20], b.TailKey[:])
 	return out
-}
-
-func ParseSelectedAccountClientAuthoritativeDataUpdateBody(body []byte) (SelectedAccountClientAuthoritativeDataUpdateBody, error) {
-	if len(body) < 4 {
-		return SelectedAccountClientAuthoritativeDataUpdateBody{
-			OpaqueTail: append([]byte(nil), body...),
-		}, nil
-	}
-	return SelectedAccountClientAuthoritativeDataUpdateBody{
-		HasSelector: true,
-		Selector:    binary.BigEndian.Uint32(body[0:4]),
-		OpaqueTail:  append([]byte(nil), body[4:]...),
-	}, nil
-}
-
-func (b SelectedAccountClientAuthoritativeDataUpdateBody) Marshal() []byte {
-	if !b.HasSelector {
-		return append([]byte(nil), b.OpaqueTail...)
-	}
-	out := make([]byte, 4+len(b.OpaqueTail))
-	binary.BigEndian.PutUint32(out[0:4], b.Selector)
-	copy(out[4:], b.OpaqueTail)
-	return out
-}
-
-func ParseSelectedAccountClientIdentityUpdateBody(body []byte) (SelectedAccountClientIdentityUpdateBody, error) {
-	if len(body) != 40 {
-		return SelectedAccountClientIdentityUpdateBody{}, fmt.Errorf("selected-account client-identity update body len = %d, want 40", len(body))
-	}
-	var out SelectedAccountClientIdentityUpdateBody
-	out.Word0 = binary.BigEndian.Uint32(body[0:4])
-	copy(out.SelectedKey[:], body[4:12])
-	copy(out.AccountMaterial[:], body[12:28])
-	copy(out.CharacterKey[:], body[28:36])
-	out.TailWord = binary.BigEndian.Uint32(body[36:40])
-	return out, nil
-}
-
-func (b SelectedAccountClientIdentityUpdateBody) Marshal() []byte {
-	out := make([]byte, 40)
-	binary.BigEndian.PutUint32(out[0:4], b.Word0)
-	copy(out[4:12], b.SelectedKey[:])
-	copy(out[12:28], b.AccountMaterial[:])
-	copy(out[28:36], b.CharacterKey[:])
-	binary.BigEndian.PutUint32(out[36:40], b.TailWord)
-	return out
-}
-
-func ParseSelectedAccountSensorSenseUpdateRequest(payload []byte) (SelectedAccountRequest, SelectedAccountSensorSenseUpdateBody, error) {
-	request, err := ParseSelectedAccountRequest(payload)
-	if err != nil {
-		return SelectedAccountRequest{}, SelectedAccountSensorSenseUpdateBody{}, err
-	}
-	if request.Kind != SAKind06 {
-		return SelectedAccountRequest{}, SelectedAccountSensorSenseUpdateBody{}, fmt.Errorf("selected-account sensor/sense request kind = %#x, want %#x", request.Kind, SAKind06)
-	}
-	body, err := ParseSelectedAccountSensorSenseUpdateBody(request.Body)
-	if err != nil {
-		return SelectedAccountRequest{}, SelectedAccountSensorSenseUpdateBody{}, err
-	}
-	return request, body, nil
-}
-
-func ParseSelectedAccountSensorSenseUpdateBody(body []byte) (SelectedAccountSensorSenseUpdateBody, error) {
-	if len(body) < 4 {
-		return SelectedAccountSensorSenseUpdateBody{}, fmt.Errorf("selected-account sensor/sense body len = %d, want >= 4", len(body))
-	}
-	return SelectedAccountSensorSenseUpdateBody{
-		Word0:      binary.BigEndian.Uint32(body[0:4]),
-		OpaqueBody: append([]byte(nil), body...),
-	}, nil
-}
-
-func (b SelectedAccountSensorSenseUpdateBody) Marshal() []byte {
-	out := append([]byte(nil), b.OpaqueBody...)
-	if len(out) >= 4 {
-		binary.BigEndian.PutUint32(out[0:4], b.Word0)
-	}
-	return out
-}
-
-func (b SelectedAccountSensorSenseUpdateBody) BodyLen() int {
-	return len(b.OpaqueBody)
 }
 
 func ParseSelectedAccountStatus05Body(body []byte) (SelectedAccountStatus05Body, error) {

@@ -106,7 +106,7 @@ func newGardensSpireAVTrial(t *testing.T) *gardensSpireAVTrial {
 	trial.Input(t, 1, ready)
 	trial.AssertNone(t, mark, StorySensorKey{gardensSpireNarrative, 5, 0}, StorySensorKey{gardensSpireNarrative, 5, 4}, StorySensorKey{gardensSpireNarrative, 5, 6})
 	trial.Input(t, 1, started)
-	if trial.activity.policy.Mission.StartupPresentation != nil {
+	if trial.activity.policy.Adapter.StartupPresentation != nil {
 		deadline := startupPresentationDeadline(t, trial)
 		time.Sleep(time.Until(deadline))
 		synctest.Wait()
@@ -143,7 +143,7 @@ func (trial *gardensSpireAVTrial) send(kind string, values map[string]any) {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(trial.trial.ctx, activity, command, snapshot)
+		return activity.policy.Adapter.Project(trial.trial.ctx, activity, command, snapshot)
 	}); err != nil {
 		trial.t.Fatal("actual Spire projection", err)
 	}

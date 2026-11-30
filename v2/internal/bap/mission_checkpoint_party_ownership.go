@@ -262,7 +262,22 @@ type checkpointPublicationScope struct {
 	precommit  *missionCheckpointOwnership
 }
 
+func (scope checkpointPublicationScope) storyPublicationGroup() *missionGroup {
+	if scope.room == nil {
+		return nil
+	}
+	return scope.group
+}
+
 func (scope checkpointPublicationScope) validateStoryPublication(s *Session, core *selectedAccountCore) error {
+	if scope.room != nil {
+		scope.group.mu.Lock()
+		defer scope.group.mu.Unlock()
+	}
+	return scope.validateStoryPublicationGroupLocked(s, core)
+}
+
+func (scope checkpointPublicationScope) validateStoryPublicationGroupLocked(s *Session, core *selectedAccountCore) error {
 	wire := s.restorationWire()
 	if s != scope.session || core != scope.core || s.resourceJoinGeneration != scope.generation || s.closed.Load() ||
 		core.PhaseScenes.occurrence != scope.occurrence || wire.sensorEpoch != scope.epoch ||
@@ -273,8 +288,6 @@ func (scope checkpointPublicationScope) validateStoryPublication(s *Session, cor
 		return nil
 	}
 	g := scope.group
-	g.mu.Lock()
-	defer g.mu.Unlock()
 	if g.rooms[core.MissionRoomKey] != scope.room || scope.room.cores[s] != core || scope.room.streams[s] != scope.slot {
 		return errStoryPublicationScope
 	}

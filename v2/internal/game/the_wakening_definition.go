@@ -10,7 +10,7 @@ var theWakeningSource string
 // the separately unique Soul's native terminal ends the mission without Square.
 func TheWakeningDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "the-wakening", Source: AuthoredStrikeScript(theWakeningSource),
+		Activity: "the-wakening", Source: AuthoredStrikeScript(MustLoadScript("the_wakening.js", theWakeningSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"temple", "selection", "hall", "soul"}},
 			{Type: "encounter.activate", Names: []string{"temple", "temple-open", "grave", "grave-open", "twist", "cave", "hall", "ogre", "wakers", "soul", "finished"}},

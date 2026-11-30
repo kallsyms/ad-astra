@@ -46,7 +46,7 @@ func (p undyingMindPolicy) definition(node int16, level uint8) activityDefinitio
 	return activityDefinition{
 		Kind: p.catalog, Catalog: p.catalog, WorldCatalog: "mars_world", Destination: "mars",
 		RespawnRestriction: undyingMindRespawnRestrictionPolicy(p.taken),
-		MissionLevel:       level, StoryProtocol: true, Completes: true, Mission: spec.adapter(),
+		MissionLevel:       level, StoryProtocol: true, Completes: true, Adapter: spec.adapter(),
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(selection, map[string]checkpointEncounter{
 			"lower": {Scene: checkpointScenePolicy{Index: 104, Registry: p.lower, EntryPhaseIndex: 0},

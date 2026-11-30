@@ -406,7 +406,7 @@ func darkBeyondAVResume(t *testing.T, trial *darkBeyondAVTrial, scene string, in
 	t.Helper()
 	trial.serial++
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, fmt.Sprintf("dark-av-resume/%d", trial.serial))
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, fmt.Sprintf("dark-av-resume/%d", trial.serial))
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)

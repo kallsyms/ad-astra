@@ -9,7 +9,7 @@ var lastRitesSource string
 // observation separate. Survival supply is finite and is not a kill quota.
 func LastRitesDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "last-rites", Source: AuthoredStrikeScript(lastRitesSource),
+		Activity: "last-rites", Source: AuthoredStrikeScript(MustLoadScript("last_rites.js", lastRitesSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"abyss", "husk", "deposit", "bridge", "hallway", "coffin", "survive", "extract"}},
 			{Type: "encounter.activate", Names: []string{"restore", "finished", "music/0", "music/1", "music/4", "music/16", "music/32",

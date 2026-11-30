@@ -191,7 +191,7 @@ func TestWakeningAVNativeRouteOwnershipAndPublication(t *testing.T) {
 			} else {
 				// Registered collector boundary; full ingress can reject sooner.
 				trial.activity.mu.Lock()
-				err := trial.activity.policy.Mission.Input(trial.ctx, trial.activity, session, request)
+				err := trial.activity.policy.Adapter.Input(trial.ctx, trial.activity, session, request)
 				trial.activity.mu.Unlock()
 				if err != nil && !errors.Is(err, io.ErrClosedPipe) && !errors.Is(err, errStoryStreamPending) {
 					t.Fatal(err)
@@ -227,7 +227,7 @@ func TestWakeningAVPreparedRouteEnableRequiresSuccessfulWrite(t *testing.T) {
 	input := func(serial uint32) {
 		t.Helper()
 		trial.activity.mu.Lock()
-		err := trial.activity.policy.Mission.Input(trial.ctx, trial.activity, session, wakeningAVTriggerRequest(t, trial, key, serial, session.selectedCore.Join.Identity.CharacterKey))
+		err := trial.activity.policy.Adapter.Input(trial.ctx, trial.activity, session, wakeningAVTriggerRequest(t, trial, key, serial, session.selectedCore.Join.Identity.CharacterKey))
 		trial.activity.mu.Unlock()
 		if err != nil && !errors.Is(err, io.ErrClosedPipe) && !errors.Is(err, errStoryStreamPending) {
 			t.Fatal(err)

@@ -9,7 +9,7 @@ var aKellRisingSource string
 // finite defense. Vehicle/relic use does not stand in for encounter evidence.
 func AKellRisingDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "a-kell-rising", Source: AuthoredStrikeScript(aKellRisingSource),
+		Activity: "a-kell-rising", Source: AuthoredStrikeScript(MustLoadScript("a_kell_rising.js", aKellRisingSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"pikes", "pool", "walker", "skolas", "damage", "summit", "summit-clear", "ledge", "pit", "mesa"}},
 			{Type: "encounter.activate", Names: []string{

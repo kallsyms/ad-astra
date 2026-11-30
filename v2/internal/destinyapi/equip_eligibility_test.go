@@ -34,8 +34,8 @@ func TestEquipProjectionAgreesWithMutation(t *testing.T) {
 				t.Fatal(err)
 			}
 			view := itemView(ctx, store, item)
-			if view["canEquip"] != (tc.want == 0) || view["cannotEquipReason"] != tc.want {
-				t.Fatalf("eligibility: %v / %v", view["canEquip"], view["cannotEquipReason"])
+			if view.CanEquip != (tc.want == 0) || view.CannotEquipReason != tc.want {
+				t.Fatalf("eligibility: %v / %v", view.CanEquip, view.CannotEquipReason)
 			}
 			err = store.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: item.RuntimeKeyHex})
 			if (err == nil) != (tc.want == 0) {
@@ -73,13 +73,13 @@ func TestExoticProjectionAndAtomicLoadoutSwap(t *testing.T) {
 	if err := equip(hardLight); err != nil {
 		t.Fatal(err)
 	}
-	if v := itemView(ctx, store, planC); v["canEquip"] != false || v["cannotEquipReason"] != db.EquipUniqueRestricted {
+	if v := itemView(ctx, store, planC); v.CanEquip != false || v.CannotEquipReason != db.EquipUniqueRestricted {
 		t.Fatal("second exotic advertised eligible", v)
 	}
 	if err := equip(planC); err == nil {
 		t.Fatal("second exotic accepted")
 	}
-	if v := itemView(ctx, store, suros); v["canEquip"] != true {
+	if v := itemView(ctx, store, suros); v.CanEquip != true {
 		t.Fatal("same-slot replacement blocked", v)
 	}
 	if err := equip(suros); err != nil {

@@ -99,7 +99,7 @@ func (a *exclusionZoneAVTrial) send(kind string, values map[string]any) {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(a.trial.ctx, activity, command, snapshot)
+		return activity.policy.Adapter.Project(a.trial.ctx, activity, command, snapshot)
 	}); err != nil {
 		a.t.Fatal("registered Exclusion projector", err)
 	}
@@ -135,7 +135,7 @@ func (a *exclusionZoneAVTrial) adapterInput(input retailPresentationInput) {
 	activity := a.trial.activity
 	activity.mu.Lock()
 	defer activity.mu.Unlock()
-	if err := activity.policy.Mission.Input(a.trial.ctx, activity, session, request); err != nil {
+	if err := activity.policy.Adapter.Input(a.trial.ctx, activity, session, request); err != nil {
 		a.t.Fatal("registered adapter", input.ID, err)
 	}
 }

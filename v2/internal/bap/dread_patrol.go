@@ -44,7 +44,7 @@ func dreadPatrolDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: "dread-patrol", Catalog: "dread-patrol", Destination: "dreadnaught",
-		MissionLevel: 35, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 35, Adapter: adapter, StoryProtocol: true, Completes: true,
 		// Own every declared resource of the current private scene. A
 		// placement's map=-1 remains scoped by its scene object table;
 		// native Hull340/Hold149 do not load other scenes' resident globals.

@@ -225,20 +225,19 @@ func completeVendorQuestStepTx(ctx context.Context, tx *transaction, account, ci
 	if err != nil {
 		return QuestRewardClaim{}, false, err
 	}
-	var raw string
-	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`, cid, transition.StepHash).Scan(&raw)
-	if err == nil {
-		var previous QuestRewardClaim
-		if err := json.Unmarshal([]byte(raw), &previous); err != nil {
-			return QuestRewardClaim{}, false, err
-		}
+	previous, found, err := loadJSONReceiptTx[QuestRewardClaim](
+		ctx, tx,
+		`SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`,
+		cid, transition.StepHash,
+	)
+	if err != nil {
+		return QuestRewardClaim{}, false, err
+	}
+	if found {
 		if previous.ChoiceHash != binding.ChoiceHash {
 			return QuestRewardClaim{}, false, fmt.Errorf("quest already redeemed with another choice")
 		}
 		return previous, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return QuestRewardClaim{}, false, err
 	}
 	key, eligible, reason, err := vendorQuestEligibilityTx(ctx, tx, account, cid, character, transition, binding)
 	if err != nil {
@@ -295,25 +294,24 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 	if err != nil {
 		return fail(err)
 	}
-	encodedRequest, _ := json.Marshal(request)
+	encodedRequest, err := marshalReceiptRequest(request)
+	if err != nil {
+		return fail(err)
+	}
 	if request.RequestID != "" {
-		var oldRequest, raw string
-		err := tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_vendor_requests WHERE account_id=? AND request_id=?`, request.AccountID, request.RequestID).Scan(&oldRequest, &raw)
-		if err == nil {
-			if oldRequest != string(encodedRequest) {
-				return fail(fmt.Errorf("quest request identity reused with different action"))
-			}
-			var decision questVendorDecision
-			if err := json.Unmarshal([]byte(raw), &decision); err != nil {
-				return fail(err)
-			}
-			if decision.Rejection != "" {
-				return fail(fmt.Errorf("%s", decision.Rejection))
-			}
-			return decision.Result, false, nil
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
+		existing, found, err := loadCheckedJSONReceiptTx[questVendorDecision](
+			ctx, tx, encodedRequest, "quest request identity reused with different action",
+			`SELECT request_json,receipt_json FROM quest_vendor_requests WHERE account_id=? AND request_id=?`,
+			request.AccountID, request.RequestID,
+		)
+		if err != nil {
 			return fail(err)
+		}
+		if found {
+			if existing.Rejection != "" {
+				return fail(fmt.Errorf("%s", existing.Rejection))
+			}
+			return existing.Result, false, nil
 		}
 	}
 	if policy, known := investment.RelicTurnInFor(request.Vendor, request.Event, request.Action, request.Sale); known {
@@ -347,19 +345,17 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 			eligible = append(eligible, candidate{transition: &copy, binding: binding})
 		} else {
 			rejection = reason
-			var raw string
-			err := tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`, request.CharacterID, transition.StepHash).Scan(&raw)
-			if err == nil {
-				var claim QuestRewardClaim
-				if err := json.Unmarshal([]byte(raw), &claim); err != nil {
-					return fail(err)
-				}
-				if claim.ChoiceHash == binding.ChoiceHash {
-					copy := transition
-					retained = append(retained, candidate{transition: &copy, binding: binding})
-				}
-			} else if !errors.Is(err, sql.ErrNoRows) {
+			claim, found, err := loadJSONReceiptTx[QuestRewardClaim](
+				ctx, tx,
+				`SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`,
+				request.CharacterID, transition.StepHash,
+			)
+			if err != nil {
 				return fail(err)
+			}
+			if found && claim.ChoiceHash == binding.ChoiceHash {
+				copy := transition
+				retained = append(retained, candidate{transition: &copy, binding: binding})
 			}
 		}
 	}
@@ -386,19 +382,17 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 		} else {
 			rejection = reason
 			if policy.Reacquire == investment.QuestReacquireNever {
-				var raw string
-				err := tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_acquisitions WHERE character_id=? AND quest_hash=?`, request.CharacterID, policy.QuestHash).Scan(&raw)
-				if err == nil {
-					var receipt QuestAcquisitionReceipt
-					if err := json.Unmarshal([]byte(raw), &receipt); err != nil {
-						return fail(err)
-					}
-					if receipt.PolicyID == policy.ID {
-						copy := policy
-						retained = append(retained, candidate{acquisition: &copy})
-					}
-				} else if !errors.Is(err, sql.ErrNoRows) {
+				receipt, found, err := loadJSONReceiptTx[QuestAcquisitionReceipt](
+					ctx, tx,
+					`SELECT receipt_json FROM quest_acquisitions WHERE character_id=? AND quest_hash=?`,
+					request.CharacterID, policy.QuestHash,
+				)
+				if err != nil {
 					return fail(err)
+				}
+				if found && receipt.PolicyID == policy.ID {
+					copy := policy
+					retained = append(retained, candidate{acquisition: &copy})
 				}
 			}
 		}
@@ -481,12 +475,15 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 	return finishQuestVendorDecisionTx(ctx, tx, request, encodedRequest, decision, applied)
 }
 
-func finishQuestVendorDecisionTx(ctx context.Context, tx *transaction, request QuestVendorActionRequest, encodedRequest []byte, decision questVendorDecision, applied bool) (QuestVendorActionResult, bool, error) {
+func finishQuestVendorDecisionTx(ctx context.Context, tx *transaction, request QuestVendorActionRequest, encodedRequest string, decision questVendorDecision, applied bool) (QuestVendorActionResult, bool, error) {
 	fail := func(err error) (QuestVendorActionResult, bool, error) { return QuestVendorActionResult{}, false, err }
 
 	if request.RequestID != "" {
-		raw, _ := json.Marshal(decision)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_vendor_requests(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(raw)); err != nil {
+		if err := saveJSONReceiptTx(
+			ctx, tx, decision,
+			`INSERT INTO quest_vendor_requests(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`,
+			request.AccountID, request.RequestID, request.CharacterID, encodedRequest,
+		); err != nil {
 			return fail(err)
 		}
 	}

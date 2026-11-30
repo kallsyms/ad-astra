@@ -224,8 +224,8 @@ func (core *selectedAccountCore) activityPlayerEvent(selection DirectorSelection
 		return event, fmt.Errorf("activity event has %d retained players for admitted character", count)
 	}
 	var scene packageSceneDefinition
-	if selection == towerActivity {
-		scene, err = towerPackageScene(core.Definition.InitialInsertion)
+	if adapter := selectionActivityAdapter(selection); adapter != nil && adapter.Social != nil && adapter.Social.PackageScene != nil {
+		scene, err = adapter.Social.PackageScene(core.Definition.InitialInsertion)
 	} else {
 		scene, err = destinationPackageScene(core.Catalog, core.Definition.InitialInsertion)
 	}
@@ -267,16 +267,10 @@ func (core *selectedAccountCore) activityPlayerEvent(selection DirectorSelection
 }
 
 func (core *selectedAccountCore) activityEntryAuthorities(selection DirectorSelection) (map[StorySensorKey]missionSensorState, error) {
-	if selection != towerActivity {
-		return core.storyBaselineAuthorities()
+	if adapter := selectionActivityAdapter(selection); adapter != nil && adapter.Social != nil && adapter.Social.EntryAuthorities != nil {
+		return adapter.Social.EntryAuthorities(core)
 	}
-	// Solo Tower uses the same membership-slot assignment and common initializer
-	// as its admission. Retained authority takes precedence over fresh defaults.
-	states := activityAdmissionAuthorities(core.activeAmbientCharacters(), towerAdmissionLayout())
-	for key, state := range core.MissionAuthority {
-		states[key] = state
-	}
-	return states, nil
+	return core.storyBaselineAuthorities()
 }
 
 func (core *selectedAccountCore) activityResultEvent(selection DirectorSelection) (ActivityResultIncident, error) {

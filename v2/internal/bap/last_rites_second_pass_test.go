@@ -71,7 +71,7 @@ func TestLastRitesSecondPassCloakReplaysOnlyCommittedEarlyRetry(t *testing.T) {
 		if !reflect.DeepEqual(before, lastRitesSecondPassCloakStarts(t, trial)) {
 			t.Fatal("cancelled wipe replayed cloak speech")
 		}
-		if err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "second-pass-observer"); err != nil {
+		if err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "second-pass-observer"); err != nil {
 			t.Fatal(err)
 		}
 		trial.advance(startupPlayerSensorRequest(t, trial.join, trial.core.primaryPlayerSensorKey(), 4, 5, true, true))

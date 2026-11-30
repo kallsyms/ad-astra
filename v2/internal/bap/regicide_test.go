@@ -289,7 +289,7 @@ func TestRegicideAllTwentyColdConstructorsOwnMapAndDisarmFutureInputs(t *testing
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: regicideSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			before := make(map[StorySensorKey]missionSensorState)
@@ -324,7 +324,7 @@ func TestRegicideAllTwentyColdConstructorsOwnMapAndDisarmFutureInputs(t *testing
 			if !lifeFound {
 				t.Fatal("cold scene omitted its own lifetime")
 			}
-			if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
 				t.Fatal("duplicate constructor mutated cold authority", err)
 			}
 		})
@@ -387,7 +387,7 @@ func TestRegicideDoorServingWaitsWholeWriteAndRetriesIdenticalAuthority(t *testi
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: regicideSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			controller, err := scene.sensorNamed(fmt.Sprintf("%08x", door.Registry), door.Name, 22)
@@ -549,7 +549,7 @@ func TestRegicideNamedLoadsMatchIndependentDestinationNames(t *testing.T) {
 		t.Fatal("Founts player-source placement is not the qualified typed roster")
 	}
 	definition := regicideDefinition()
-	if len(definition.Mission.Cinematics) != 1 || definition.Mission.Cinematics[0].Scene.Index != 105 ||
+	if len(definition.Adapter.Cinematics) != 1 || definition.Adapter.Cinematics[0].Scene.Index != 105 ||
 		resolved[105].ID != "outro" || resolved[104].ID != "altar" {
 		t.Fatal("outro borrowed another map instead of Altar state1")
 	}
@@ -580,7 +580,7 @@ func TestRegicideEarnedWallLoadZeroWaitsWholeWriteAndNativeArrival(t *testing.T)
 	command := game.Command{ID: "earned-wall", Type: "encounter.activate", Objective: "restore"}
 	state := map[string]any{"scene": "mausoleum", "phase": "tower-approach", "wallPortalEntered": true}
 	done := make(chan error, 1)
-	go func() { done <- definition.Mission.Project(ctx, activity, command, state) }()
+	go func() { done <- definition.Adapter.Project(ctx, activity, command, state) }()
 	failed := nextStoryBatch(t, ctx, primary)
 	first := feedbackBatchRows(t, failed)
 	if len(first) != 2 || first[0].RowKind != SAGlobalActivityState || first[1].RowKind != SAReplicateMembership {
@@ -605,7 +605,7 @@ func TestRegicideEarnedWallLoadZeroWaitsWholeWriteAndNativeArrival(t *testing.T)
 		t.Fatal("failed write fabricated Founts arrival or lost the frozen retry")
 	}
 	primary.conn = &storyPartialWriteConn{}
-	go func() { done <- definition.Mission.Project(ctx, activity, command, state) }()
+	go func() { done <- definition.Adapter.Project(ctx, activity, command, state) }()
 	retried := nextStoryBatch(t, ctx, primary)
 	rows := feedbackBatchRows(t, retried)
 	if len(rows) != len(first) {
@@ -625,7 +625,7 @@ func TestRegicideEarnedWallLoadZeroWaitsWholeWriteAndNativeArrival(t *testing.T)
 	if primary.towerBubble.current.Index != 152 || !activity.storyApplied["mission-load/earned-wall"] {
 		t.Fatal("delivery was mistaken for native arrival")
 	}
-	if err := definition.Mission.Project(ctx, activity, command, state); err != nil || len(primary.outbound) != 0 || len(activity.storyPending) != 0 {
+	if err := definition.Adapter.Project(ctx, activity, command, state); err != nil || len(primary.outbound) != 0 || len(activity.storyPending) != 0 {
 		t.Fatal("delivered portal load was repeated", err)
 	}
 }

@@ -57,7 +57,7 @@ func newChaliceActorProjectionTrial(t *testing.T, node int16) (*earnedCheckpoint
 			t.Fatal(err)
 		}
 		core.Admission = &layout
-		if err := trial.activity.Mission.InitializeScene(core, scene); err != nil {
+		if err := trial.activity.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		session.towerBubble.current = &bubbleReference{Index: current, Ordinal: current, Hash: EmptyDefinitionHash}
@@ -72,7 +72,7 @@ func newChaliceActorProjectionTrial(t *testing.T, node int16) (*earnedCheckpoint
 			if command.Type == "activity.stats" {
 				return activity.projectMissionStatsState(ctx, state["stats"])
 			}
-			return trial.activity.Mission.Project(ctx, activity, command, state)
+			return trial.activity.Adapter.Project(ctx, activity, command, state)
 		}); err != nil {
 			t.Fatal(err)
 		}
@@ -137,7 +137,7 @@ func TestBlightedChaliceIntroductionEstablishesActorLifetime(t *testing.T) {
 			requireChaliceActorAdmission(t, core, 112, blightedChalicePits, "sq_boss__knight")
 			for _, command := range commands {
 				if command.Type == "encounter.activate" && command.Objective == "chalice-introduction" {
-					if err := trial.activity.Mission.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
+					if err := trial.activity.Adapter.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
 						t.Fatal(err)
 					}
 				}
@@ -220,7 +220,7 @@ func TestBlightedChaliceMalokSummonAndContinuationsKeepActorLifetime(t *testing.
 	}
 	for _, command := range commands {
 		if command.Type == "encounter.activate" && command.Objective == "chalice-malok" {
-			if err := trial.activity.Mission.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
+			if err := trial.activity.Adapter.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
 				t.Fatal(err)
 			}
 		}

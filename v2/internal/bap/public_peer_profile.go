@@ -107,25 +107,11 @@ func writePublicEquipmentReferences(w *SchemaBitWriter, entries [20]SelectedRefe
 	}
 }
 
-func peerPageSource(ctx context.Context, sub *peerDetailsSubscription) ([]byte, error) {
-	if sub.kind == ResourceParentProfile {
-		parent, err := publicPeerProfile(ctx, sub.scope.subject, sub.account)
-		if err != nil {
-			return nil, err
-		}
-		return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
-	}
-	roster, err := publicDetailsRoster(ctx, sub.scope.subject, sub.account)
-	if err != nil {
-		return nil, err
-	}
-	return detailsRosterBytes(roster)
-}
-
 func (s *Session) sendPeerProfile(ctx context.Context, sub *peerDetailsSubscription) (bool, error) {
 	parent := ResourceParent{Type: ResourceParentProfile, Key: sub.account, Flags: 1}
 	receipt := &peerDetailsPublication{subscription: sub, withdrawal: !sub.active.Load()}
 	if !receipt.withdrawal {
+		receipt.captureSubjectSnapshot(sub.scope.subject, false)
 		var err error
 		parent, err = publicPeerProfile(ctx, sub.scope.subject, sub.account)
 		if err != nil {
@@ -166,6 +152,7 @@ func (s *Session) sendPeerPageWithdrawal(ctx context.Context, sub *peerDetailsSu
 // Called after committed owned equipment publication. Shared lifetime hooks
 // already withdraw these pages on selection, departure and session retirement.
 func (s *Session) refreshPeerProfiles(ctx context.Context) error {
+	s.notePeerDetailsChanged()
 	if s.server == nil || s.server.Registry == nil {
 		return nil
 	}

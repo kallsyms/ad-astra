@@ -40,7 +40,7 @@ func TestLaunchRetainsExactAliasPolicy(t *testing.T) {
 	for i, selection := range selections {
 		definition := prior[0]
 		definition.Kind = kind
-		definition.Mission = &missionAdapter{Definition: func() game.Definition {
+		definition.Adapter = &activityAdapter{Definition: func() game.Definition {
 			return game.Definition{Activity: kind, Source: `(function(ctx) {})`}
 		}}
 		definition.MissionLevel = uint8(8 + i*32)
@@ -92,7 +92,7 @@ func TestRegisteredMissionRetriesProjectionWithoutRepeatingProgress(t *testing.T
 	failure := errors.New("publication unavailable")
 	var delivered []game.Command
 	var scheduled int
-	adapter := &missionAdapter{
+	adapter := &activityAdapter{
 		Definition: func() game.Definition {
 			return game.Definition{Activity: kind, Source: `(function(ctx) {
 				ctx.on("activity.created", function() { ctx.state.phase = "loading"; ctx.state.progress = 0; });
@@ -112,7 +112,7 @@ func TestRegisteredMissionRetriesProjectionWithoutRepeatingProgress(t *testing.T
 		},
 		Schedule: func(context.Context, *activityInstance) { scheduled++ },
 	}
-	activityDefinitions[selection] = activityDefinition{Kind: kind, Mission: adapter}
+	activityDefinitions[selection] = activityDefinition{Kind: kind, Adapter: adapter}
 	s := &Session{id: "adapter-owner"}
 	if err := s.selectStoryInstance(t.Context(), true, 1, kind); err != nil {
 		t.Fatal(err)
@@ -162,5 +162,42 @@ func TestStrikeEntryUsesRegisteredDescriptorCategory(t *testing.T) {
 	delete(activityDefinitions, selection)
 	if _, err := s.selectedCore.activityPlayerEvent(selection); err == nil {
 		t.Fatal("entry admitted an unregistered strike")
+	}
+}
+
+func TestActivityAdapterSocialDestinationsAndLegacyHooks(t *testing.T) {
+	tower := activityDefinitions[towerActivity]
+	if !tower.isSocialDestination() || !tower.isSharedSocialDestination() || !tower.usesSelectedAccountCore() {
+		t.Fatalf("tower social adapter capabilities = %+v", tower.Adapter)
+	}
+	if _, hasScript := tower.gameDefinition(); hasScript {
+		t.Fatal("tower social destination unexpectedly exposed a gameplay script")
+	}
+	reef := activityDefinitions[reefActivity]
+	if !reef.isSocialDestination() || reef.isSharedSocialDestination() || !reef.usesSelectedAccountCore() {
+		t.Fatalf("reef social adapter capabilities = %+v", reef.Adapter)
+	}
+	if _, hasScript := reef.gameDefinition(); hasScript {
+		t.Fatal("reef social destination unexpectedly exposed a gameplay script")
+	}
+	// An empty core without a selection must not fall back to Tower's empty catalog.
+	if got := (&selectedAccountCore{}).activityAdapter(); got != nil {
+		t.Fatalf("zero core matched adapter %+v", got)
+	}
+	if got := (&selectedAccountCore{Selection: towerActivity}).activityAdapter(); got == nil || got.Social == nil {
+		t.Fatalf("tower core failed to resolve social adapter: %+v", got)
+	}
+
+	if adapter := activityDefinitions[restorationActivity].Adapter; adapter == nil || adapter.Schedule == nil || adapter.Input == nil {
+		t.Fatalf("restoration adapter missing Schedule/Input hooks: %+v", adapter)
+	}
+	if adapter := activityDefinitions[warmindActivity].Adapter; adapter == nil || adapter.Schedule == nil || adapter.Input == nil || adapter.Project == nil || !adapter.CombatInput {
+		t.Fatalf("warmind adapter missing Schedule/Input/Project/CombatInput hooks: %+v", adapter)
+	}
+	if adapter := activityDefinitions[darkWithinActivity].Adapter; adapter == nil || adapter.Input == nil || !adapter.CombatInput {
+		t.Fatalf("dark-within adapter missing Input/CombatInput hooks: %+v", adapter)
+	}
+	if adapter := activityDefinitions[guardianActivity].Adapter; adapter == nil || adapter.Project == nil || adapter.PostDelivery == nil {
+		t.Fatalf("guardian adapter missing Project/PostDelivery hooks: %+v", adapter)
 	}
 }

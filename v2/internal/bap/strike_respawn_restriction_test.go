@@ -182,7 +182,7 @@ func TestUndyingRestrictionEarnedOculatorExitAndFinalReadmission(t *testing.T) {
 				}
 			}
 			assertRestriction(104, true)
-			commands, err := trial.activity.Mission.inventorySpec.Effects(game.Command{Type: "objective.activate", Objective: "upper"}, state)
+			commands, err := trial.activity.Adapter.inventorySpec.Effects(game.Command{Type: "objective.activate", Objective: "upper"}, state)
 			if err != nil {
 				t.Fatal(err)
 			}

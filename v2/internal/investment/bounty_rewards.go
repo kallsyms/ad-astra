@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"sync"
 )
 
 // PackageReward is a declaration in an active 80801908 component. Zero values
@@ -26,16 +27,16 @@ type BountyRewardDeclaration struct {
 // Generated from package rows and checked against the manifest. See
 // tools/generate_bounty_rewards.py. No package files are needed at runtime.
 //
-//go:embed bounty_rewards.json
-var bountyRewardCatalog []byte
+//go:embed bounty_rewards.json.gz
+var bountyRewardCatalogGzip []byte
 
-var bountyRewardDefinitions = func() map[uint16]BountyRewardDeclaration {
-	definitions, err := loadBountyRewardDefinitions(bountyRewardCatalog)
+var loadBountyRewardCatalog = sync.OnceValue(func() map[uint16]BountyRewardDeclaration {
+	definitions, err := loadBountyRewardDefinitions(mustGunzipBytes(bountyRewardCatalogGzip))
 	if err != nil {
 		panic(err)
 	}
 	return definitions
-}()
+})
 
 func loadBountyRewardDefinitions(data []byte) (map[uint16]BountyRewardDeclaration, error) {
 	var catalog struct {
@@ -66,7 +67,7 @@ func loadBountyRewardDefinitions(data []byte) (map[uint16]BountyRewardDeclaratio
 }
 
 func BountyRewardsByRawKind(kind uint16) (BountyRewardDeclaration, bool) {
-	d, ok := bountyRewardDefinitions[kind]
+	d, ok := loadBountyRewardCatalog()[kind]
 	d.Rewards = append([]PackageReward(nil), d.Rewards...)
 	return d, ok
 }

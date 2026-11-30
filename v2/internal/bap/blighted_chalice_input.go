@@ -12,7 +12,7 @@ import (
 // Replacements start after the entire admitted C06 has settled. Every getter
 // in that packet describes the authority copied before record dispatch, so an
 // old polyp death must finish before a same-packet Malok refresh rearms it.
-func blightedChaliceAdapter(spec authoredStrikeSpec) *missionAdapter {
+func blightedChaliceAdapter(spec authoredStrikeSpec) *activityAdapter {
 	adapter := spec.adapter()
 	input := adapter.Input
 	scenes := sync.OnceValues(spec.resolve)

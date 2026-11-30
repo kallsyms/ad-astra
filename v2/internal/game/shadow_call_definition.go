@@ -15,7 +15,7 @@ var shadowCallSource string
 // Chest interaction alone is not completion and reconnect never renews time.
 func ShadowCallDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "shadow-call", Source: AuthoredStrikeScript(fmt.Sprintf("var ShadowCallDurationMillis = %d;\n", ShadowCallDuration.Milliseconds()) + shadowCallSource),
+		Activity: "shadow-call", Source: AuthoredStrikeScript(fmt.Sprintf("var ShadowCallDurationMillis = %d;\n", ShadowCallDuration.Milliseconds()) + MustLoadScript("shadow_call.js", shadowCallSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"race", "failed", "complete"}},
 			{Type: "encounter.activate", Names: []string{"current", "finished", "music/0", "music/1", "music/2", "music/4"}},

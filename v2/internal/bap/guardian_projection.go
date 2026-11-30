@@ -113,8 +113,10 @@ func (c *guardianEffectContinuation) finish(ctx context.Context, owner *storyDel
 				s.mu.Unlock()
 				return fmt.Errorf("%w: Guardian ship-load owner changed", errStoryStreamPending)
 			}
-			s.guardianShipGoalReady = false
-			s.guardianShipContentOrdinal = nil
+			if s.guardian != nil {
+				s.guardian.shipGoalReady = false
+				s.guardian.shipContentOrdinal = nil
+			}
 			s.mu.Unlock()
 			c.load = &missionLoadContinuation{target: WorldLoadReference{Unknown00: 3, Index: guardianShipCinematicBubble, Hash: EmptyDefinitionHash}}
 		}

@@ -55,7 +55,7 @@ func TestSpeakerCompleteInstalledSource(t *testing.T) {
 		}
 		sources[span.Tag] = data
 	}
-	catalog, err := os.ReadFile("content/speaker_sensor_catalog.json")
+	catalog, err := readDiskContentJSON("content/speaker_sensor_catalog.json.gz")
 	if hash := sha256.Sum256(catalog); err != nil || hex.EncodeToString(hash[:]) != fixture.CatalogHash {
 		t.Fatal("serving Speaker catalog differs from independently qualified source", err)
 	}
@@ -98,7 +98,7 @@ func TestSpeakerCompleteInstalledSource(t *testing.T) {
 	definition := speakerDefinition()
 	if definition.Global.InitialInsertion != 8 || definition.Global.ActivityIndex != 164 || definition.Global.ActivityIdentifier != "cine_speaker" ||
 		definition.Global.PrimaryChecksum != binary.BigEndian.Uint32(root[8:12]) || definition.Global.WorldChecksum != binary.BigEndian.Uint32(root[12:16]) ||
-		binary.BigEndian.Uint32(root[4:8]) != speakerMovie || definition.Completes || definition.Mission.CombatInput || definition.Mission.PrepareResults {
+		binary.BigEndian.Uint32(root[4:8]) != speakerMovie || definition.Completes || definition.Adapter.CombatInput || definition.Adapter.PrepareResults {
 		t.Fatal("Speaker borrowed another activity, result policy or movie")
 	}
 	life := speakerFilm.lifetime(ActivityLifetimeInitial)
@@ -109,7 +109,7 @@ func TestSpeakerCompleteInstalledSource(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	movie := definition.Mission.Cinematics[0]
+	movie := definition.Adapter.Cinematics[0]
 	controller, err := scene.sensorNamed("796b3b8c", movie.SensorName, 6)
 	if err != nil || controller.Index != 0 || movie.Scene.Index != 1 || movie.Result != missionCinematicResultBeforePlayback {
 		t.Fatal("Speaker movie/result boundary differs from source", movie, err)

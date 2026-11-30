@@ -2,11 +2,11 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
-//go:embed api_items.json
-var apiItemsJSON []byte
+//go:embed api_items.json.gz
+var apiItemsGzip []byte
 
 type APIItemDefinition struct {
 	Hash            uint32                `json:"itemHash"`
@@ -65,21 +65,28 @@ func (v ItemVisualDefinition) ArrangementForClass(class string) int {
 	return v.ArtArrangement
 }
 
-var apiItems = func() map[uint32]APIItemDefinition {
-	var v struct {
-		Items []APIItemDefinition `json:"items"`
-	}
-	if e := json.Unmarshal(apiItemsJSON, &v); e != nil {
-		panic(e)
-	}
-	out := map[uint32]APIItemDefinition{}
-	for _, d := range v.Items {
-		out[d.Hash] = d
-	}
-	return out
-}()
+type apiItemCatalog struct {
+	byHash map[uint32]APIItemDefinition
+	byKind map[uint16]APIItemDefinition
+}
 
-func APIItemByHash(hash uint32) (APIItemDefinition, bool) { d, ok := apiItems[hash]; return d, ok }
+var loadAPIItems = sync.OnceValue(func() apiItemCatalog {
+	v := decodeEmbeddedGzipJSON[struct {
+		Items []APIItemDefinition `json:"items"`
+	}](apiItemsGzip)
+	byHash := make(map[uint32]APIItemDefinition, len(v.Items))
+	byKind := make(map[uint16]APIItemDefinition, len(v.Items))
+	for _, d := range v.Items {
+		byHash[d.Hash] = d
+		byKind[d.RawKind] = d
+	}
+	return apiItemCatalog{byHash: byHash, byKind: byKind}
+})
+
+func APIItemByHash(hash uint32) (APIItemDefinition, bool) {
+	d, ok := loadAPIItems().byHash[hash]
+	return d, ok
+}
 
 var BucketHashes = map[string]uint32{
 	"primary": 1498876634, "special": 2465295065, "heavy": 953998645,
@@ -121,16 +128,8 @@ func BucketName(hash uint32) string {
 	return bucketNamesByHash[hash]
 }
 
-var apiItemsByKind = func() map[uint16]APIItemDefinition {
-	out := map[uint16]APIItemDefinition{}
-	for _, d := range apiItems {
-		out[d.RawKind] = d
-	}
-	return out
-}()
-
 func APIItemByRawKind(kind uint16) (APIItemDefinition, bool) {
-	d, ok := apiItemsByKind[kind]
+	d, ok := loadAPIItems().byKind[kind]
 	return d, ok
 }
 

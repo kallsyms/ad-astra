@@ -118,9 +118,9 @@ func (s *Session) departMissionTransport() {
 	}
 	s.mu.Lock()
 	core := s.selectedCore
-	retired := s.retireMissionGroupStreamLocked(core)
 	activity := s.activity
 	s.mu.Unlock()
+	retired := s.retireMissionGroupStreamLocked(core)
 	var instanceID, ownerID string
 	if activity != nil {
 		activity.mu.Lock()

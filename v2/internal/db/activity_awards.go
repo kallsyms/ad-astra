@@ -123,17 +123,16 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	if award.ActivityHash != 0 && instance.ActivityHash != 0 && award.ActivityHash != instance.ActivityHash {
 		return fail(fmt.Errorf("mission reward activity mismatch"))
 	}
-	var stored string
-	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?`, award.InstanceID, award.EventID, award.CharacterID).Scan(&stored)
-	if err == nil {
-		var receipt ActivityAward
-		if err = json.Unmarshal([]byte(stored), &receipt); err != nil {
-			return fail(err)
-		}
-		return receipt, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
+	receipt, found, err := loadJSONReceiptTx[ActivityAward](
+		ctx, tx,
+		`SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?`,
+		award.InstanceID, award.EventID, award.CharacterID,
+	)
+	if err != nil {
 		return fail(err)
+	}
+	if found {
+		return receipt, false, nil
 	}
 	if instance.Owner != award.AccountID+"/"+award.CharacterID {
 		if err := validateParticipantAwardTx(ctx, tx, award, instance.Pending); err != nil {
@@ -348,11 +347,7 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 			return fail(err)
 		}
 	}
-	encoded, err := json.Marshal(award)
-	if err != nil {
-		return fail(err)
-	}
-	if _, err = tx.ExecContext(ctx, `INSERT INTO activity_awards(instance_id,event_id,character_id,receipt_json) VALUES(?,?,?,?)`, award.InstanceID, award.EventID, award.CharacterID, string(encoded)); err != nil {
+	if err = saveJSONReceiptTx(ctx, tx, award, `INSERT INTO activity_awards(instance_id,event_id,character_id,receipt_json) VALUES(?,?,?,?)`, award.InstanceID, award.EventID, award.CharacterID); err != nil {
 		return fail(err)
 	}
 	if pendingStacks {
@@ -381,11 +376,7 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 		}
 		mergeQuestChanges(&changes, current)
 		award.QuestChanges = &changes
-		encoded, err = json.Marshal(award)
-		if err != nil {
-			return fail(err)
-		}
-		if _, err := tx.ExecContext(ctx, `UPDATE activity_awards SET receipt_json=? WHERE instance_id=? AND event_id=? AND character_id=?`, string(encoded), award.InstanceID, award.EventID, award.CharacterID); err != nil {
+		if err := updateJSONReceiptTx(ctx, tx, award, `UPDATE activity_awards SET receipt_json=? WHERE instance_id=? AND event_id=? AND character_id=?`, award.InstanceID, award.EventID, award.CharacterID); err != nil {
 			return fail(err)
 		}
 	}
@@ -395,11 +386,7 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 			return fail(err)
 		}
 		award.QuestChanges = &changes
-		encoded, err = json.Marshal(award)
-		if err != nil {
-			return fail(err)
-		}
-		if _, err := tx.ExecContext(ctx, `UPDATE activity_awards SET receipt_json=? WHERE instance_id=? AND event_id=? AND character_id=?`, string(encoded), award.InstanceID, award.EventID, award.CharacterID); err != nil {
+		if err := updateJSONReceiptTx(ctx, tx, award, `UPDATE activity_awards SET receipt_json=? WHERE instance_id=? AND event_id=? AND character_id=?`, award.InstanceID, award.EventID, award.CharacterID); err != nil {
 			return fail(err)
 		}
 	}

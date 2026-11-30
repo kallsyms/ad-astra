@@ -10,7 +10,7 @@ var worldsGraveSource string
 // Encounter quantities and scheduling are reconstructed mission policy.
 func WorldsGraveDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "worlds-grave", Source: AuthoredStrikeScript(worldsGraveSource),
+		Activity: "worlds-grave", Source: AuthoredStrikeScript(MustLoadScript("worlds_grave.js", worldsGraveSource)),
 		Commands: []CommandCapability{
 			{Type: "encounter.activate", Names: []string{"recover-actor/pool-thrall-a", "recover-actor/pool-thrall-b", "recover-actor/pool-thrall-c", "recover-actor/pool-thrall-d", "recover-actor/late-cleaver-1", "recover-actor/late-cleaver-2"}},
 			{Type: "objective.activate", Names: []string{"wisdom", "kranox", "key", "grave", "console", "defend"}},

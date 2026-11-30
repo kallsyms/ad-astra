@@ -28,7 +28,12 @@ func CrotasEndDefinition(hard bool) Definition {
         (%s)(ctx, policy, raid);
         (%s)(ctx, policy, raid);
         (%s)(ctx);
-    })`, hard, crotasEndSource, crotasEndCouncilSource, crotasEndFinaleSource, crotasEndChestsSource)), Commands: []CommandCapability{
+    })`, hard,
+		MustLoadScript("crotas_end.js", crotasEndSource),
+		MustLoadScript("crotas_end_council.js", crotasEndCouncilSource),
+		MustLoadScript("crotas_end_finale.js", crotasEndFinaleSource),
+		MustLoadScript("crotas_end_chests.js", crotasEndChestsSource),
+	)), Commands: []CommandCapability{
 		{Type: "activity.stats", Names: []string{"current"}},
 		{Type: "objective.activate", Names: []string{"hellmouth-descent", "abyss", "bridge", "hall", "council", "finale"}},
 		{Type: "objective.complete", Names: []string{"hellmouth-descent", "abyss", "bridge", "hall", "council", "finale"}},

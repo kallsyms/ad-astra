@@ -30,7 +30,7 @@ func undyingMindDefinition(taken, requireMorgath bool) Definition {
 		encounters = append(encounters, "presentation/arrival", "presentation/complete", "music-state", "music-stop", "lower-wave-1", "lower-wave-2", "lower-wave-3")
 	}
 	source := fmt.Sprintf("var UndyingMindPolicy = {taken:%t, requireMorgath:%t, morgathCombatant:0x915f60d2, activity:%q};\n", taken, requireMorgath, activity)
-	definition := Definition{Activity: activity, Source: AuthoredStrikeScript(source + undyingMindSource), Commands: []CommandCapability{
+	definition := Definition{Activity: activity, Source: AuthoredStrikeScript(source + MustLoadScript("undying_mind.js", undyingMindSource)), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: objectives},
 		{Type: "encounter.activate", Names: encounters},
 		{Type: "activity.stats", Names: []string{"current"}},

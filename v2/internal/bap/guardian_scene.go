@@ -61,7 +61,10 @@ func guardianDueCues(now, start time.Time, cues []guardianSceneCue) []string {
 // the scene or resend effects. A late tick preserves capture ordering.
 func (s *Session) advanceGuardianScene(ctx context.Context, req SelectedAccountRequest, now time.Time) error {
 	s.mu.Lock()
-	ghost, lights, dock := s.guardianSceneStarted, s.guardianLightsStarted, s.guardianDockStarted
+	var ghost, lights, dock time.Time
+	if s.guardian != nil {
+		ghost, lights, dock = s.guardian.sceneStarted, s.guardian.lightsStarted, s.guardian.dockStarted
+	}
 	s.mu.Unlock()
 	effects := guardianDueCues(now, dock, []guardianSceneCue{{4300 * time.Millisecond, "dock-reinforcements"}})
 	effects = append(effects, guardianDueCues(now, ghost, guardianGhostCues)...)

@@ -47,7 +47,7 @@ func shadowThiefRecoveryPhase(id, phase string) bool {
 // Recovery is a durable named request retaining the unavailable generation.
 // Revalidate before preparing it; a valid temporarily unready owner must retry,
 // while an obsolete generation/phase cannot renew a different required life.
-func shadowThiefRecoveryAdapter(adapter *missionAdapter) *missionAdapter {
+func shadowThiefRecoveryAdapter(adapter *activityAdapter) *activityAdapter {
 	input := adapter.Input
 	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
 		if activity.game == nil {

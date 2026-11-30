@@ -48,7 +48,7 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 		terminal := receipt.core != nil && receipt.core.Role == SelectedAccountCurrentWorldStream && terminalDepartedWorldWithdrawal(req.Body)
 		if receipt.core != nil && receipt.core.Role == SelectedAccountPrimaryStream {
 			terminal = terminalDepartedPrimaryWithdrawal(req.Body)
-			terminalTowerWithdrawal = terminal && receipt.selection == towerActivity
+			terminalTowerWithdrawal = terminal && isSharedSocialDestination(receipt.selection)
 		}
 		if !terminal {
 			s.mu.Lock()

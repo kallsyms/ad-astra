@@ -71,7 +71,7 @@ func darkBeyondDefinition() activityDefinition {
 			"temple": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 6}, Phases: []string{"temple-hive", "temple-court", "collect-ghost"}},
 		}, 4*time.Second, darkBeyondLifetime),
 		Kind: "dark-beyond", Catalog: "moon", WorldCatalog: "moon_world", Destination: "moon",
-		MissionLevel: 7, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 7, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 171, ActivityIdentifier: "act_moon_m1_launchtubes", InitialLoad: InitialActivityLoadCinematic,

@@ -91,7 +91,7 @@ func TestEarthStrikeGlobalsMatchAuthoredChecksums(t *testing.T) {
 		definition activityDefinition
 	}{{"will-of-crota", willOfCrotaDefinition()}, {"fallen-saber", fallenSaberDefinition()}} {
 		t.Run(trial.catalog, func(t *testing.T) {
-			blob, err := sensorCatalogFiles.ReadFile("content/" + trial.catalog + "_sensor_catalog.json")
+			blob, err := readEmbeddedContentJSON(sensorCatalogFiles, "content/"+trial.catalog+"_sensor_catalog.json.gz")
 			if err != nil {
 				t.Fatal(err)
 			}

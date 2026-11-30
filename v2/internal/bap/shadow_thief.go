@@ -32,7 +32,7 @@ func shadowThiefDefinitionFor(node int16, level uint8) activityDefinition {
 	return activityDefinition{
 		Kind: "shadow-thief", Catalog: "shadow-thief", Destination: "moon", WorldCatalog: "moon_world",
 		RespawnRestriction: shadowThiefRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: shadowThiefRecoveryAdapter(spec.adapter()), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Adapter: shadowThiefRecoveryAdapter(spec.adapter()), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{BubbleCount: 15, DisabledBubbles: []int{0, 4},
 			InitialInsertion: 24, InitialSpawnHash: EmptyDefinitionHash,

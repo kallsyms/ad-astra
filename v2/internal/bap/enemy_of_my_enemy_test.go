@@ -30,7 +30,7 @@ func TestEnemyOfMyEnemyInstalledIdentityAndDeclarations(t *testing.T) {
 		{"content/enemy-of-my-enemy_sensor_catalog.json", fixture.CatalogSHA},
 		{"content/enemy-of-my-enemy_mission_candidates.json", fixture.CandidatesSHA},
 	} {
-		blob, err := os.ReadFile(source.path)
+		blob, err := readDiskContentJSON(source.path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -72,7 +72,7 @@ func TestEnemyOfMyEnemyAllDeclaredScenesConstructColdWholeLifetime(t *testing.T)
 				t.Fatal("private scene changed ownership")
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: enemyOfMyEnemySelection, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("actual cold initializer", err)
 			}
 			body, err := core.destinationSensorSnapshot(mapID*8, true)

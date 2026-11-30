@@ -100,7 +100,7 @@ func TestCheckpointTargetColdAdapterResume(t *testing.T) {
 				t.Fatal("cold open changed durable state")
 			}
 			activity := &activityInstance{kind: test.definition.Kind, policy: &test.definition, game: cold}
-			if err := test.definition.Mission.Resume(t.Context(), activity, "replacement-transport"); err != nil {
+			if err := test.definition.Adapter.Resume(t.Context(), activity, "replacement-transport"); err != nil {
 				t.Fatal(err)
 			}
 			after := cold.Snapshot()
@@ -157,7 +157,7 @@ func TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer(t *testing.T) {
 	}
 	trial.activity.game = cold
 	trial.activity.mu.Lock()
-	err = definition.Mission.Resume(t.Context(), trial.activity, "fresh-current-resume")
+	err = definition.Adapter.Resume(t.Context(), trial.activity, "fresh-current-resume")
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)

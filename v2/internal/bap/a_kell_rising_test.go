@@ -93,7 +93,7 @@ func TestAKellRisingAllRawRostersAndLoadedAlternativesEqual(t *testing.T) {
 	}
 	for name, want := range map[string]string{"content/a-kell-rising_sensor_catalog.json": fixture.CatalogSHA,
 		"content/a-kell-rising_mission_candidates.json": fixture.MembersSHA} {
-		blob, err := os.ReadFile(name)
+		blob, err := readDiskContentJSON(name)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(blob)) != want {
 			t.Fatal("serving source file changed", name, err)
 		}
@@ -137,7 +137,7 @@ func TestAKellRisingAllActualConstructorsUseOwnMapBeforeAdmission(t *testing.T) 
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: aKellRisingSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			body, err := core.destinationSensorSnapshot(index, true)
@@ -263,7 +263,7 @@ func TestAKellRisingPublishedInsertionUsesNamedPrimarySource(t *testing.T) {
 	published, err := ParseGlobalActivityState(body)
 	if err != nil || !primary.selectedCore.Published || published.ReferenceIndex != 8 ||
 		published.ReferenceHash != sourceGroup || published.ResourceChecksum != 0x894f8cef ||
-		aKellRisingDefinition().Mission.Startup.Playable.Hash != sourceGroup {
+		aKellRisingDefinition().Adapter.Startup.Playable.Hash != sourceGroup {
 		t.Fatal("ordinary authenticated publication did not retain the source-named insertion", published, err)
 	}
 }
@@ -291,7 +291,7 @@ func TestAKellRisingAllCohortsApplyExactCategoryWidths(t *testing.T) {
 					t.Fatal(err)
 				}
 				core := &selectedAccountCore{Catalog: d.Catalog, Selection: aKellRisingSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-				if err := d.Mission.InitializeScene(core, scene); err != nil {
+				if err := d.Adapter.InitializeScene(core, scene); err != nil {
 					t.Fatal(err)
 				}
 				for i, command := range commands {
@@ -337,7 +337,7 @@ func TestAKellRisingEscapeWholeWriteRetryPreservesCommittedAuthority(t *testing.
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: aKellRisingSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	connection := &storyPartialWriteConn{fail: true}

@@ -2,7 +2,7 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
 // An objective event binding names a factual server event, not quest display
@@ -23,17 +23,14 @@ type QuestObjectiveEventBinding struct {
 	Sources        []string             `json:"sources,omitempty"`
 }
 
-//go:embed quest_objective_events.json
-var questObjectiveEventsJSON []byte
+//go:embed quest_objective_events.json.gz
+var questObjectiveEventsGzip []byte
 
-var questObjectiveEventBindings = func() []QuestObjectiveEventBinding {
-	var catalog struct {
+var loadQuestObjectiveEventBindings = sync.OnceValue(func() []QuestObjectiveEventBinding {
+	catalog := decodeEmbeddedGzipJSON[struct {
 		Version  int                          `json:"version"`
 		Bindings []QuestObjectiveEventBinding `json:"bindings"`
-	}
-	if err := json.Unmarshal(questObjectiveEventsJSON, &catalog); err != nil {
-		panic(err)
-	}
+	}](questObjectiveEventsGzip)
 	if catalog.Version != 1 {
 		panic("unsupported quest objective event catalog")
 	}
@@ -64,10 +61,10 @@ var questObjectiveEventBindings = func() []QuestObjectiveEventBinding {
 		}
 	}
 	return catalog.Bindings
-}()
+})
 
 func QuestObjectiveEventBindings() []QuestObjectiveEventBinding {
-	out := append([]QuestObjectiveEventBinding(nil), questObjectiveEventBindings...)
+	out := append([]QuestObjectiveEventBinding(nil), loadQuestObjectiveEventBindings()...)
 	for i := range out {
 		out[i].Sources = append([]string(nil), out[i].Sources...)
 		out[i].VendorBindings = cloneQuestVendorBindings(out[i].VendorBindings)

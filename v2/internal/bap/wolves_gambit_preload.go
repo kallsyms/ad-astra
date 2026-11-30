@@ -152,7 +152,7 @@ func (a *activityInstance) wolvesGambitPreloadRequest(session *Session, request 
 // original gate baseline even after successful delivery, so request withdrawal
 // cannot leave speculative authority behind. Actual map2 initialization wins.
 func (a *activityInstance) cancelWolvesGambitPreload(session *Session) error {
-	active := a.wolvesPreload
+	active := getActivityExtension[wolvesGambitDoorPreload](&a.extensions)
 	if active == nil || !a.wolvesGambitPreloadActivity(session) {
 		return nil
 	}
@@ -222,7 +222,7 @@ func (a *activityInstance) cancelWolvesGambitPreload(session *Session) error {
 	}
 	session.mu.Unlock()
 	delete(a.storyPending, active.id)
-	a.wolvesPreload = nil
+	clearActivityExtension[wolvesGambitDoorPreload](&a.extensions)
 	return nil
 }
 
@@ -247,8 +247,9 @@ func (a *activityInstance) publishWolvesGambitPreload(ctx context.Context, sessi
 		account: core.Join.Identity.AccountKey, character: core.Join.Identity.CharacterKey, token: session.serviceToken,
 		requestGeneration: core.Story.RequestGeneration, current: *wire.current, requested: *wire.requested}
 	id := fmt.Sprintf("%s%p/%d/%d", wolvesGambitPreloadPrefix, core, session.resourceJoinGeneration, core.MissionClock)
-	if a.wolvesPreload != nil {
-		id = a.wolvesPreload.id
+	preload := getActivityExtension[wolvesGambitDoorPreload](&a.extensions)
+	if preload != nil {
+		id = preload.id
 	}
 	if plan := a.storyPending[id]; plan != nil {
 		session.mu.Unlock()
@@ -290,14 +291,15 @@ func (a *activityInstance) publishWolvesGambitPreload(ctx context.Context, sessi
 	if opened {
 		return nil
 	}
-	if a.wolvesPreload == nil {
-		a.wolvesPreload = &wolvesGambitDoorPreload{id: id, scope: scope}
+	if preload == nil {
+		preload = &wolvesGambitDoorPreload{id: id, scope: scope}
+		setActivityExtension(&a.extensions, preload)
 	}
 	commands := wolvesGambitPublicGateConstructors()
 	commands = append(commands, storySensorCommand{Role: 1, Registry: wolvesGambitPublicGateRegistry, Name: wolvesGambitPublicGateName, Family: 4,
 		DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: 1}}})
 	for i := range commands {
-		commands[i].PublicationGuard = a.wolvesPreload.scope
+		commands[i].PublicationGuard = preload.scope
 	}
 	err := a.projectStoryCommands(ctx, id, commands)
 	if errors.Is(err, errStoryPublicationScope) {

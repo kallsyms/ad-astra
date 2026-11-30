@@ -83,7 +83,7 @@ func TestWorldsGraveInstalledIdentityPhaseFixedMembersAndProducer(t *testing.T) 
 	if definition.Global.ActivityIndex != 173 || worldsGraveSelection.ActivityHash != 0xdd37b126 ||
 		definition.Global.PrimaryChecksum != 0x5ebccaa0 || definition.MissionLevel != 8 ||
 		definition.Global.InitialInsertion != 8 || definition.Global.InitialLoad == InitialActivityLoadCinematic ||
-		definition.Mission.Startup.CinematicName != "" || len(source.Phases) != len(worldsGravePhases) {
+		definition.Adapter.Startup.CinematicName != "" || len(source.Phases) != len(worldsGravePhases) {
 		t.Fatal("normal identity inherited another mission's startup")
 	}
 	for index, phase := range source.Phases {
@@ -130,7 +130,7 @@ func TestWorldsGraveAllDeclaredSceneConstructorsKeepServiceScope(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("authored primary constructor refused its own scope", err)
 			}
 			for _, sensor := range scene.Sensors {
@@ -222,8 +222,8 @@ func worldsGraveEarnedPolicy(t *testing.T) *game.Instance {
 func TestWorldsGraveColdReentryRestoresEarnedGatesAndConsoleAfterActualReady(t *testing.T) {
 	run := worldsGraveEarnedPolicy(t)
 	definition := worldsGraveDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	scene, err := destinationPackageScene(definition.Catalog, 88)
 	if err != nil {
 		t.Fatal(err)

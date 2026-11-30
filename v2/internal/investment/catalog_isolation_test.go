@@ -52,6 +52,7 @@ func TestLegacyHistoryValuesRemainDistinctInStorage(t *testing.T) {
 }
 
 func TestRewardsResolveProgressionSlotsFromCatalog(t *testing.T) {
+	ensureProgressionsLoaded()
 	original := progressionDefinitions
 	progressionDefinitions = ProgressionDefinitions()
 	defer func() { progressionDefinitions = original }()

@@ -43,7 +43,7 @@ func wolvesGambitDefinition() activityDefinition {
 	d := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: wolvesGambitRespawnRestriction},
 		Kind:               "wolves-gambit", Catalog: "wolves-gambit", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: 22, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 22, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 220, ActivityIdentifier: "quest_safari", BubbleCount: 29, DisabledBubbles: []int{14, 19},

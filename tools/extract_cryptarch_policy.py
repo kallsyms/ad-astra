@@ -5,6 +5,7 @@ Vendor rows must come from the validated active PS3 1.24 package chain. The
 manifest supplies names/source attribution, not a recovered retail roll table.
 """
 import argparse
+import gzip
 import hashlib
 import json
 import sqlite3
@@ -27,10 +28,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--vendor-rows', type=Path, required=True)
     parser.add_argument('--manifest', type=Path, required=True)
-    parser.add_argument('--items', type=Path, default=Path('v2/internal/investment/api_items.json'))
+    parser.add_argument('--items', type=Path, default=Path('v2/internal/investment/api_items.json.gz'))
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    items = json.loads(args.items.read_text())['items']
+    items_path = args.items
+    if not items_path.exists() and items_path.suffix != '.gz':
+        gz_path = items_path.with_suffix(items_path.suffix + '.gz')
+        if gz_path.exists():
+            items_path = gz_path
+    if items_path.suffix == '.gz':
+        with gzip.open(items_path, 'rt', encoding='utf-8') as handle:
+            items = json.load(handle)['items']
+    else:
+        items = json.loads(items_path.read_text())['items']
     by_kind = {d['rawBAPKind']: d for d in items}
     by_hash = {d['itemHash']: d for d in items}
     sales, provenance = [], []

@@ -27,7 +27,7 @@ func testNormalMissionPlayerReadmission(t *testing.T, completed bool) {
 	defer cancel()
 	original := activityDefinitions[theArchiveSelection]
 	fixture := original
-	adapter := *original.Mission
+	adapter := *original.Adapter
 	adapter.Definition = func() game.Definition {
 		return game.Definition{
 			Activity: "the-archive",
@@ -54,7 +54,7 @@ func testNormalMissionPlayerReadmission(t *testing.T, completed bool) {
 			},
 		}
 	}
-	fixture.Mission = &adapter
+	fixture.Adapter = &adapter
 	activityDefinitions[theArchiveSelection] = fixture
 	t.Cleanup(func() { activityDefinitions[theArchiveSelection] = original })
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())

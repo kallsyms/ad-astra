@@ -100,7 +100,7 @@ func (trial *firewallAVTrial) drain() {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil // Investment transactions have independent unchanged regressions.
 		}
-		return activity.policy.Mission.Project(trial.serving.ctx, activity, command, state)
+		return activity.policy.Adapter.Project(trial.serving.ctx, activity, command, state)
 	}); err != nil {
 		trial.t.Fatal("real First Firewall projection", err)
 	}

@@ -95,8 +95,8 @@ func TestCaydeStashRecoveryUsesIndependentEarnedSpawnGroups(t *testing.T) {
 
 func TestCaydeStashSpawnOverrideWaitsForActualSpireAdmission(t *testing.T) {
 	definition := caydeStashDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "owner", adapter.Definition(), nil)
 	if err != nil {
 		t.Fatal(err)

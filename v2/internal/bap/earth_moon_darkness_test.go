@@ -483,9 +483,9 @@ func TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset(t *testing.T
 			session.restorationWire().active = true
 			// Test the production input and core admission here. Native control
 			// delivery is independently exercised by the common wire tests.
-			adapter := *definition.Mission
+			adapter := *definition.Adapter
 			adapter.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }
-			definition.Mission, definition.RespawnRestriction = &adapter, nil
+			definition.Adapter, definition.RespawnRestriction = &adapter, nil
 			activity := &activityInstance{kind: test.kind, game: run, policy: &definition, sockets: [4]*Session{session}}
 			session.activity = activity
 			if _, err := session.destinationCoreSensorFeedback(request); err != nil {

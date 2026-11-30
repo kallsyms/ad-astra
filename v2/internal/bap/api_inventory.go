@@ -228,6 +228,7 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	if err := s.enqueueBatchAndWait(ctx, messages); err != nil {
 		return err
 	}
+	s.notePeerDetailsChanged()
 	if err := s.refreshPeerProfiles(ctx); err != nil {
 		// The caller's inventory is already committed. A remote observer's
 		// failed publication must not turn a successful owned action into an error.

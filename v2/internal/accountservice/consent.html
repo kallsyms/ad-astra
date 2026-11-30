@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Authorize · Ad Astra</title>
+</head>
+<body>
+  <h1>Authorize {{.Client}}</h1>
+  <p>This environment may manage the Destiny account associated with your linked RPCN identity.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    {{- range $key, $values := .Fields}}
+    {{- range $values}}
+    <input type="hidden" name="{{$key}}" value="{{.}}">
+    {{- end}}
+    {{- end}}
+    <button name="approve" value="yes">Authorize</button>
+  </form>
+  <a href="/">Cancel</a>
+</body>
+</html>

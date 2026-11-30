@@ -3,7 +3,6 @@ package bap
 import (
 	"embed"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io/fs"
 	"reflect"
@@ -15,7 +14,7 @@ import (
 // Only normalized content identifiers/names/schema bindings are embedded.
 // Raw package assets are not needed by the server.
 //
-//go:embed content/*_sensor_catalog.json content/*_sensor_defaults.json content/*_world_encounters.json content/*_world_collectibles.json content/public_ambient_policy.json
+//go:embed content/*_sensor_catalog.json.gz content/*_sensor_defaults.json.gz content/*_world_encounters.json.gz content/*_world_collectibles.json.gz content/public_ambient_policy.json.gz
 var sensorCatalogFiles embed.FS
 
 var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialState, error) {
@@ -27,7 +26,7 @@ var loadReefSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialSta
 })
 
 func loadSensorDefaults(catalog string) (map[string]SensorInitialState, error) {
-	blob, err := sensorCatalogFiles.ReadFile("content/" + catalog + "_sensor_defaults.json")
+	blob, err := readEmbeddedContentJSON(sensorCatalogFiles, "content/"+catalog+"_sensor_defaults.json.gz")
 	if err != nil {
 		return nil, err
 	}
@@ -140,11 +139,11 @@ func (c *packageSceneCatalogCache) load(name string) ([]packageSceneDefinition, 
 	if name == "" || strings.ContainsAny(name, "/\\") {
 		return nil, nil
 	}
-	path := "content/" + name + "_sensor_catalog.json"
+	path := "content/" + name + "_sensor_catalog.json.gz"
 	c.mu.Lock()
 	entry, ok := c.entries[name]
 	if !ok {
-		if _, err := fs.Stat(c.files, path); errors.Is(err, fs.ErrNotExist) {
+		if !embeddedContentExists(c.files, path) {
 			c.mu.Unlock()
 			return nil, nil
 		}
@@ -216,7 +215,7 @@ var loadPatrolGlobalDefinitions = sync.OnceValues(func() (map[string]map[StorySe
 })
 
 var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinition, error) {
-	paths, err := fs.Glob(sensorCatalogFiles, "content/*_sensor_catalog.json")
+	paths, err := fs.Glob(sensorCatalogFiles, "content/*_sensor_catalog.json.gz")
 	if err != nil {
 		return nil, err
 	}
@@ -225,7 +224,7 @@ var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinit
 	}
 	all := make(map[string][]packageSceneDefinition, len(paths))
 	for _, path := range paths {
-		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_sensor_catalog.json")
+		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_sensor_catalog.json.gz")
 		scenes, err := loadPackageSceneCatalog(name)
 		if err != nil {
 			return nil, err
@@ -317,8 +316,8 @@ func catalogSensedSchemas(scenes map[string][]packageSceneDefinition) (map[int]u
 }
 
 func readPackageSceneCatalog(files fs.FS, name string) ([]packageSceneDefinition, error) {
-	path := "content/" + name + "_sensor_catalog.json"
-	blob, err := fs.ReadFile(files, path)
+	path := "content/" + name + "_sensor_catalog.json.gz"
+	blob, err := readEmbeddedContentJSON(files, path)
 	if err != nil {
 		return nil, err
 	}
@@ -363,7 +362,7 @@ func readPackageSceneCatalog(files fs.FS, name string) ([]packageSceneDefinition
 
 func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error) {
 	all := make(map[string][]packageSceneDefinition)
-	paths, err := fs.Glob(files, "content/*_sensor_catalog.json")
+	paths, err := globEmbeddedContentJSON(files, "content/*_sensor_catalog.json")
 	if err != nil {
 		return nil, err
 	}
@@ -371,7 +370,7 @@ func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error)
 		return nil, fmt.Errorf("no package scene catalogs")
 	}
 	for _, path := range paths {
-		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_sensor_catalog.json")
+		name := trimEmbeddedContentSuffix(strings.TrimPrefix(path, "content/"), "_sensor_catalog.json")
 		scenes, err := readPackageSceneCatalog(files, name)
 		if err != nil {
 			return nil, err

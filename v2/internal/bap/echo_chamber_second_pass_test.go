@@ -310,7 +310,7 @@ func TestEchoSecondPassTravelNarrationFrozenWriterSurvivesVMReopen(t *testing.T)
 			trial.trial.connections[1].fail.Store(true)
 			defer trial.trial.connections[1].fail.Store(false)
 		}
-		return activity.policy.Mission.Project(trial.trial.ctx, activity, command, projectionState)
+		return activity.policy.Adapter.Project(trial.trial.ctx, activity, command, projectionState)
 	})
 	if !failedCue || !errors.Is(err, io.ErrClosedPipe) || len(activity.storyPending) == 0 ||
 		!reflect.DeepEqual(before, activity.publishedStrikeCaptureAuthority(primary, primary.selectedCore, key)) {
@@ -331,7 +331,7 @@ func TestEchoSecondPassTravelNarrationFrozenWriterSurvivesVMReopen(t *testing.T)
 	activity.game = reopened
 	projectionState = activity.game.Snapshot().State
 	err = activity.game.Drain(trial.trial.ctx, func(command game.Command) error {
-		return activity.policy.Mission.Project(trial.trial.ctx, activity, command, projectionState)
+		return activity.policy.Adapter.Project(trial.trial.ctx, activity, command, projectionState)
 	})
 	if err != nil || len(activity.storyPending) != 0 {
 		t.Fatal("reopened VM lost the frozen cue retry", err)

@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"sync"
 	"testing"
 	"time"
 
@@ -324,7 +323,7 @@ func TestMissionGroupGuestPrimaryReplacementResetsOnlyOwnPlayerSlot(t *testing.T
 
 func TestActivityMutexRebindingWaitsForOldHolder(t *testing.T) {
 	var old activityMutex
-	var target sync.Mutex
+	var target tieredMutex[rankActivityEvents]
 	old.Lock()
 	started, rebound := make(chan struct{}), make(chan struct{})
 	go func() { close(started); old.bind(&target); close(rebound) }()

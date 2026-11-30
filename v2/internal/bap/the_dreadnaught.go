@@ -41,7 +41,7 @@ func theDreadnaughtDefinition() activityDefinition {
 	}}
 	return activityDefinition{
 		Kind: "the-dreadnaught", Catalog: "the-dreadnaught", Destination: "dreadnaught",
-		MissionLevel: 28, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 28, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 272, ActivityIdentifier: "mission_touchdown", BubbleCount: 20, DisabledBubbles: []int{7},

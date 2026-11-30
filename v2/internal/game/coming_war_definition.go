@@ -9,7 +9,7 @@ var comingWarSource string
 // and the final authored cinematic. Unknown retail XP and loot are not grants.
 func ComingWarDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "coming-war", Source: AuthoredStrikeScript(comingWarSource),
+		Activity: "coming-war", Source: AuthoredStrikeScript(MustLoadScript("coming_war.js", comingWarSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"infiltrate", "investigate", "survive", "escape", "ship"}},
 			{Type: "encounter.activate", Names: []string{

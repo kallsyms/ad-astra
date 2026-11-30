@@ -91,7 +91,7 @@ func TestWillOfCrotaHillsideThrallsUseFixedSourceAndColdAliases(t *testing.T) {
 		}
 		core := &selectedAccountCore{Catalog: definition.Catalog, Selection: installed.Selection,
 			Role: SelectedAccountPrimaryStream, Definition: definition.Global, Admission: &layout}
-		if err := definition.Mission.InitializeScene(core, scene); err != nil {
+		if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := core.buildDestinationSensorSnapshot(80, true, true); err != nil {
@@ -147,7 +147,7 @@ func TestWillOfCrotaHillsideThrallsUseFixedSourceAndColdAliases(t *testing.T) {
 		// Same-scene refresh and a returning scene use the same retained owned
 		// authority. They do not request another generation for a spent actor.
 		before := core.MissionAuthority[StorySensorKey{willJovian, 2, source.Groups[0].Actor.Index}].(ActorSensorState)
-		if err := definition.Mission.InitializeScene(core, scene); err != nil {
+		if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		after := core.MissionAuthority[StorySensorKey{willJovian, 2, source.Groups[0].Actor.Index}].(ActorSensorState)

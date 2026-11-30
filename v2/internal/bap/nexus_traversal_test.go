@@ -172,14 +172,14 @@ func TestNexusTraversalRemainsScopedToInstalledNexusAliases(t *testing.T) {
 			}
 			continue
 		}
-		if !hasUpper || definition.Mission == nil || definition.Mission.inventorySpec == nil {
+		if !hasUpper || definition.Adapter == nil || definition.Adapter.inventorySpec == nil {
 			t.Fatal("installed Nexus alias lost its traversal adapter", selection)
 		}
 		node := definition.Global.ActivityIndex
 		if node != 306 && node != 85 && node != 315 {
 			t.Fatal("unqualified Nexus mode gained traversal policy", node)
 		}
-		spec := definition.Mission.inventorySpec
+		spec := definition.Adapter.inventorySpec
 		for _, sceneIndex := range []int32{nexusEngineeringScene, nexusRuinsScene} {
 			scene, err := destinationPackageScene(definition.Catalog, sceneIndex)
 			if err != nil {

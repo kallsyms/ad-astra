@@ -54,7 +54,7 @@ func passiveAvailabilityHold(t *testing.T, trial *dustMusicTrial) {
 func passiveAvailabilityCancelAndResume(t *testing.T, trial *dustMusicTrial, label string) {
 	t.Helper()
 	trial.send(t, "player.respawned", map[string]any{"checkpointCancelled": true})
-	if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, label); err != nil {
+	if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, label); err != nil {
 		t.Fatal(err)
 	}
 	trial.scene(t, 40, "cortex")
@@ -98,7 +98,7 @@ func TestAuthoredStrikePassiveActorAvailabilitySamePacketSparseAndSecondLife(t *
 		if *after.Generation != *renewed.Generation+1 {
 			t.Fatal("older issued request blocked newer unavailable life", before, renewed, after)
 		}
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "repeat-second-life"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "repeat-second-life"); err != nil {
 			t.Fatal(err)
 		}
 		trial.scene(t, 40, "cortex")

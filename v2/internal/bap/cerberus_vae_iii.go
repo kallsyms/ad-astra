@@ -29,7 +29,7 @@ func cerberusVaeIIIDefinitionFor(node int16, level uint8) activityDefinition {
 	return activityDefinition{
 		Kind: "cerberus-vae-iii", Catalog: "cerberus-vae-iii", Destination: "mars", WorldCatalog: "mars_world",
 		RespawnRestriction: cerberusRespawnRestrictionPolicy(false),
-		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Adapter: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"trenchworks": {Scene: checkpointScenePolicy{Index: 80, Registry: cerberusTrenchworks, EntryPhaseIndex: 2}, Phases: []string{"guards", "goliath", "travel"}},

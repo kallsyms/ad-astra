@@ -9,7 +9,7 @@ import (
 
 // Only the final incarnation is required. Intro Omnigul and the optional fixed
 // pursuit actors keep their own existing allocation and retirement policy.
-func willOfCrotaRecoveryAdapter(adapter *missionAdapter) *missionAdapter {
+func willOfCrotaRecoveryAdapter(adapter *activityAdapter) *activityAdapter {
 	input := adapter.Input
 	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
 		before := activity.game.Snapshot().State

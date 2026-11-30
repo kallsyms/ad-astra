@@ -2,7 +2,7 @@ package game
 
 // RestorationDefinition grants only this mission's named adapter operations.
 func RestorationDefinition() Definition {
-	return Definition{Activity: "restoration", Source: RestorationScript, Commands: []CommandCapability{
+	return Definition{Activity: "restoration", Source: AuthoredStrikeScript(MustLoadScript("restoration.js", restorationSource)), Commands: []CommandCapability{
 		{Type: "objective.complete", Names: []string{"crash_site", "restoration_ship_scan", "restoration_network", "restoration_fallen"}},
 		{Type: "objective.activate", Names: []string{"access_cosmodrome_network", "restoration_ship_scan_return", "restoration_warp_drive", "restoration_archon"}},
 		{Type: "encounter.activate", Names: []string{"restoration_checkpoint_entry", "restoration_network_target_acknowledged", "restoration_dock_entry", "restoration_archon", "restoration_archon_wave",

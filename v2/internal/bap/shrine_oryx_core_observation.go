@@ -38,7 +38,7 @@ type shrineOryxCoreObservationScope struct {
 
 // Ordinary input and scene reconciliation still own Ready/Started and all
 // effects. Only the exact core's earlier live report is reconsidered afterward.
-func shrineOryxCoreObservationAdapter(adapter *missionAdapter) *missionAdapter {
+func shrineOryxCoreObservationAdapter(adapter *activityAdapter) *activityAdapter {
 	resolve := sync.OnceValues(shrineOryxSpec().resolve)
 	input, reconcile := adapter.Input, adapter.ReconcileScene
 	adapter.Input = func(ctx context.Context, a *activityInstance, s *Session, req SelectedAccountRequest) error {
@@ -141,9 +141,9 @@ func (a *activityInstance) retainShrineOryxCoreObservation(s *Session, req Selec
 		return
 	}
 	scope, admitted := a.shrineOryxCoreObservationScope(s, scene, snapshot)
-	cache := core.shrineCoreObservation
+	cache := getActivityExtension[shrineOryxCoreObservationCache](&core.extensions)
 	if !admitted || cache != nil && (cache.scope != scope || !cache.epochMatches(snapshot.State)) {
-		core.shrineCoreObservation = nil
+		clearActivityExtension[shrineOryxCoreObservationCache](&core.extensions)
 		cache = nil
 	}
 	if !admitted {
@@ -174,9 +174,9 @@ func (a *activityInstance) retainShrineOryxCoreObservation(s *Session, req Selec
 		if sourceScene != "shrine" && !(snapshot.State["needsRestore"] == true && snapshot.State["sceneToRestore"] == "shrine") {
 			targetEpoch++
 		}
-		core.shrineCoreObservation = &shrineOryxCoreObservationCache{scope: scope,
+		setActivityExtension(&core.extensions, &shrineOryxCoreObservationCache{scope: scope,
 			sourceScene: sourceScene, sourceEpoch: epoch, targetEpoch: targetEpoch,
-			sequence: core.Senses[shrineOryxCoreKey].Sequence}
+			sequence: core.Senses[shrineOryxCoreKey].Sequence})
 		return
 	}
 	if count == 0 {
@@ -204,15 +204,18 @@ func (a *activityInstance) reconcileShrineOryxCoreObservation(ctx context.Contex
 	snapshot := a.game.Snapshot()
 	s.mu.Lock()
 	core := s.selectedCore
-	if core == nil || core.shrineCoreObservation == nil {
+	var cache *shrineOryxCoreObservationCache
+	if core != nil {
+		cache = getActivityExtension[shrineOryxCoreObservationCache](&core.extensions)
+	}
+	if core == nil || cache == nil {
 		s.mu.Unlock()
 		return nil
 	}
-	cache := core.shrineCoreObservation
 	scope, admitted := a.shrineOryxCoreObservationScope(s, scene, snapshot)
 	if !admitted || cache.scope != scope || !cache.epochMatches(snapshot.State) ||
 		cache.pending != nil && !reflect.DeepEqual(*cache.pending, core.Senses[shrineOryxCoreKey]) {
-		core.shrineCoreObservation = nil
+		clearActivityExtension[shrineOryxCoreObservationCache](&core.extensions)
 		s.mu.Unlock()
 		return nil
 	}
@@ -228,13 +231,13 @@ func (a *activityInstance) reconcileShrineOryxCoreObservation(ctx context.Contex
 	}
 	demand, hasDemand := core.MissionAuthority[shrineOryxCoreKey].(ObjectInitialState)
 	if !hasDemand {
-		core.shrineCoreObservation = nil
+		clearActivityExtension[shrineOryxCoreObservationCache](&core.extensions)
 		s.mu.Unlock()
 		return nil
 	}
 	_, data, accepted := authoredStrikeSenseData(*cache.pending, demand)
 	if !accepted || !shrineOryxCoreObservationLive(*cache.pending, demand) {
-		core.shrineCoreObservation = nil
+		clearActivityExtension[shrineOryxCoreObservationCache](&core.extensions)
 		s.mu.Unlock()
 		return nil
 	}
@@ -249,7 +252,7 @@ func (a *activityInstance) reconcileShrineOryxCoreObservation(ctx context.Contex
 		return err
 	}
 	s.mu.Lock()
-	if s.selectedCore == core && core.shrineCoreObservation == cache {
+	if s.selectedCore == core && getActivityExtension[shrineOryxCoreObservationCache](&core.extensions) == cache {
 		cache.pending = nil
 	}
 	s.mu.Unlock()

@@ -62,14 +62,18 @@ type patrolDestinationDefinition struct {
 	Missions  []patrolMissionDefinition `json:"missions"`
 }
 
-//go:embed content/patrol_missions.json
+//go:embed content/patrol_missions.json.gz
 var patrolMissionJSON []byte
 
 var patrolDestinations = func() map[string]*patrolDestinationDefinition {
+	raw, err := gunzipContentBytes(patrolMissionJSON)
+	if err != nil {
+		panic(err)
+	}
 	var catalog struct {
 		Destinations map[string]*patrolDestinationDefinition `json:"destinations"`
 	}
-	if err := json.Unmarshal(patrolMissionJSON, &catalog); err != nil {
+	if err := json.Unmarshal(raw, &catalog); err != nil {
 		panic(err)
 	}
 	for name, destination := range catalog.Destinations {

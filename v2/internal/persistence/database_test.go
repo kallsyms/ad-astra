@@ -2,6 +2,7 @@ package persistence
 
 import (
 	"context"
+	"database/sql"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -132,5 +133,38 @@ func TestSQLiteConcurrentOpenAndReplacementConnections(t *testing.T) {
 		if err := db.QueryRow(`PRAGMA journal_mode`).Scan(&journal); err != nil || journal != "wal" {
 			t.Fatalf("replacement lost WAL: %q %v", journal, err)
 		}
+	}
+}
+
+func TestTxOptionsIsolationPolicy(t *testing.T) {
+	sqliteReadOnly := &sql.TxOptions{ReadOnly: true}
+	if got := txOptions(false, nil); got != nil {
+		t.Fatalf("sqlite nil options = %+v, want nil", got)
+	}
+	if got := txOptions(false, sqliteReadOnly); got != sqliteReadOnly || got.Isolation != sql.LevelDefault {
+		t.Fatalf("sqlite read-only options mutated: %+v", got)
+	}
+
+	pgDefault := txOptions(true, nil)
+	if pgDefault == nil || pgDefault.ReadOnly || pgDefault.Isolation != sql.LevelSerializable {
+		t.Fatalf("postgres write default = %+v, want read-write LevelSerializable", pgDefault)
+	}
+
+	callerWrite := &sql.TxOptions{Isolation: sql.LevelReadCommitted}
+	pgWrite := txOptions(true, callerWrite)
+	if pgWrite.ReadOnly || pgWrite.Isolation != sql.LevelSerializable {
+		t.Fatalf("postgres write = %+v, want LevelSerializable", pgWrite)
+	}
+	if callerWrite.Isolation != sql.LevelReadCommitted {
+		t.Fatalf("txOptions mutated caller write options: %+v", callerWrite)
+	}
+
+	callerRead := &sql.TxOptions{ReadOnly: true}
+	pgRead := txOptions(true, callerRead)
+	if !pgRead.ReadOnly || pgRead.Isolation != sql.LevelRepeatableRead {
+		t.Fatalf("postgres read-only = %+v, want ReadOnly LevelRepeatableRead", pgRead)
+	}
+	if callerRead.Isolation != sql.LevelDefault {
+		t.Fatalf("txOptions mutated caller read-only options: %+v", callerRead)
 	}
 }

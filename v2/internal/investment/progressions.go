@@ -3,6 +3,7 @@ package investment
 import (
 	_ "embed"
 	"encoding/json"
+	"sync"
 )
 
 // Public progression hashes, resolved to native slots through the package catalog.
@@ -23,21 +24,32 @@ type ProgressionDefinition struct {
 
 //go:embed import_progressions.json
 var progressionJSON []byte
-var progressionDefinitions, progressionIndexByHash = func() ([]ProgressionDefinition, map[uint32]int) {
-	var c struct{ Progressions []ProgressionDefinition }
-	if err := json.Unmarshal(progressionJSON, &c); err != nil {
-		panic(err)
-	}
-	byHash := make(map[uint32]int, len(c.Progressions))
-	for i, d := range c.Progressions {
-		if _, exists := byHash[d.Hash]; !exists {
-			byHash[d.Hash] = i
+
+var (
+	progressionsOnce       sync.Once
+	progressionDefinitions []ProgressionDefinition
+	progressionIndexByHash map[uint32]int
+)
+
+func ensureProgressionsLoaded() {
+	progressionsOnce.Do(func() {
+		var c struct{ Progressions []ProgressionDefinition }
+		if err := json.Unmarshal(progressionJSON, &c); err != nil {
+			panic(err)
 		}
-	}
-	return c.Progressions, byHash
-}()
+		byHash := make(map[uint32]int, len(c.Progressions))
+		for i, d := range c.Progressions {
+			if _, exists := byHash[d.Hash]; !exists {
+				byHash[d.Hash] = i
+			}
+		}
+		progressionDefinitions = c.Progressions
+		progressionIndexByHash = byHash
+	})
+}
 
 func ProgressionDefinitions() []ProgressionDefinition {
+	ensureProgressionsLoaded()
 	out := make([]ProgressionDefinition, len(progressionDefinitions))
 	for i, d := range progressionDefinitions {
 		out[i] = cloneProgressionDefinition(d)
@@ -45,6 +57,7 @@ func ProgressionDefinitions() []ProgressionDefinition {
 	return out
 }
 func ProgressionByHash(hash uint32) (ProgressionDefinition, bool) {
+	ensureProgressionsLoaded()
 	if idx, ok := progressionIndexByHash[hash]; ok && idx < len(progressionDefinitions) && progressionDefinitions[idx].Hash == hash {
 		return cloneProgressionDefinition(progressionDefinitions[idx]), true
 	}

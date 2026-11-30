@@ -394,7 +394,7 @@ func (trial *worldsGraveAVTrial) sequence(t *testing.T, index int, marker uint8,
 func worldsGraveAVResume(t *testing.T, trial *worldsGraveAVTrial) {
 	t.Helper()
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "worlds-grave-av-resume")
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "worlds-grave-av-resume")
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal("real mission resume", err)

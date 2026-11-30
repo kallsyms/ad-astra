@@ -5,7 +5,7 @@ import (
 )
 
 func moonStartupDefinitionForTest() destinationStartupDefinition {
-	return *darkBeyondDefinition().Mission.Startup
+	return *darkBeyondDefinition().Adapter.Startup
 }
 
 func TestConfiguredDestinationStartupOptInUsesNormalHandshake(t *testing.T) {

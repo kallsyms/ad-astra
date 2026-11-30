@@ -132,14 +132,14 @@ func runCinematicStoryOperation(t *testing.T, session *Session, operation func(c
 // Test-only policy proves attachment by Kind rather than Catalog and records
 // the actual activity.ready transition. Transport and all scene authority are
 // the installed Moon's ordinary construction, not hand-seeded Ready or globals.
-func cinematicStoryTrial(t *testing.T, configure ...func(*missionAdapter)) (*Session, SelectedAccountRequest, map[int]SelectedAccountRequest) {
+func cinematicStoryTrial(t *testing.T, configure ...func(*activityAdapter)) (*Session, SelectedAccountRequest, map[int]SelectedAccountRequest) {
 	t.Helper()
 	selection := moonDarkBeyondActivity
 	previous := activityDefinitions[selection]
 	definition := previous
 	definition.Kind, definition.StoryProtocol = "cinematic-story-order-test", true
-	definition.Mission = &missionAdapter{
-		Startup: previous.Mission.Startup,
+	definition.Adapter = &activityAdapter{
+		Startup: previous.Adapter.Startup,
 		Definition: func() game.Definition {
 			return game.Definition{Activity: definition.Kind, Source: `(function(ctx) {
 				ctx.on("activity.created", function() { ctx.state.starts = 0; });
@@ -154,7 +154,7 @@ func cinematicStoryTrial(t *testing.T, configure ...func(*missionAdapter)) (*Ses
 		},
 	}
 	for _, apply := range configure {
-		apply(definition.Mission)
+		apply(definition.Adapter)
 	}
 	activityDefinitions[selection] = definition
 	t.Cleanup(func() { activityDefinitions[selection] = previous })

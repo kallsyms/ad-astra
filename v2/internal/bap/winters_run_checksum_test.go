@@ -21,7 +21,7 @@ func TestWintersRunGlobalsMatchAuthoredChecksums(t *testing.T) {
 		{"winters-run-taken", wintersRunTakenDefinition, []activityNode{{88, 42}, {328, 41}, {337, 36}}},
 	} {
 		t.Run(variant.catalog, func(t *testing.T) {
-			blob, err := sensorCatalogFiles.ReadFile("content/" + variant.catalog + "_sensor_catalog.json")
+			blob, err := readEmbeddedContentJSON(sensorCatalogFiles, "content/"+variant.catalog+"_sensor_catalog.json.gz")
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -48,8 +48,8 @@ func registerMainStoryActivities(definitions map[DirectorSelection]activityDefin
 			return fmt.Errorf("duplicate main story selection: %+v", mission.selection)
 		}
 		definition := mission.definition
-		if !definition.StoryProtocol || !definition.Completes || definition.Mission == nil ||
-			definition.Mission.Definition == nil || definition.Global.ActivityIndex == 0 || definition.Global.ActivityIdentifier == "" {
+		if !definition.StoryProtocol || !definition.Completes || definition.Adapter == nil ||
+			definition.Adapter.Definition == nil || definition.Global.ActivityIndex == 0 || definition.Global.ActivityIdentifier == "" {
 			return fmt.Errorf("main story adapter has incomplete ordinary registration: %s", definition.Kind)
 		}
 		definitions[mission.selection] = definition

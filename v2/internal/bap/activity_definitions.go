@@ -10,7 +10,7 @@ type activityDefinition struct {
 	WorldCatalog               string
 	PatrolController           *patrolControllerDefinition
 	Availability               *activityAvailability
-	Mission                    *missionAdapter
+	Adapter                    *activityAdapter
 	EntryUnknown48             uint32 // Authored activity descriptor+0x5c; incident field intent remains unresolved.
 	Checkpoints                *missionCheckpointPolicy
 	RespawnRestriction         *missionRespawnRestrictionPolicy
@@ -124,6 +124,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		crotasEndHardActivity: crotasEndDefinition(true),
 
 		towerActivity: {
+			Adapter:       towerActivityAdapter(),
 			Kind:          "tower",
 			Catalog:       "",
 			WorldCatalog:  "",
@@ -145,7 +146,8 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		reefActivity: {
-			Kind: "reef", Catalog: "reef", WorldCatalog: "reef_world", Destination: "reef",
+			Adapter: reefActivityAdapter(),
+			Kind:    "reef", Catalog: "reef", WorldCatalog: "reef_world", Destination: "reef",
 			PrimaryHostsPrivateAreas:   true,
 			PrimaryHostsPrivateGlobals: true,
 			StoryProtocol:              true,
@@ -158,6 +160,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		guardianActivity: {
+			Adapter:            guardianActivityAdapter(),
 			RespawnRestriction: earthMoonRespawnRestriction("guardian-intro"),
 			Kind:               "guardian-intro",
 			Catalog:            "guardian",
@@ -209,7 +212,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		restorationActivity: {
-			Mission: restorationPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("restoration"),
+			Adapter: restorationPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("restoration"),
 			RespawnRestriction:         earthMoonRespawnRestriction("restoration"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "restoration",
@@ -233,7 +236,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		darkWithinActivity: {
-			Mission: darkWithinPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("dark-within"),
+			Adapter: darkWithinPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("dark-within"),
 			RespawnRestriction:         earthMoonRespawnRestriction("dark-within"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "dark-within",
@@ -257,7 +260,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		warmindActivity: {
-			Mission: warmindPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("warmind"),
+			Adapter: warmindPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("warmind"),
 			RespawnRestriction:         earthMoonRespawnRestriction("warmind"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "warmind",
@@ -379,7 +382,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 
 		devilsLairActivity: {
 			RespawnRestriction: devilsLairRespawnRestrictionPolicy(),
-			Mission:            devilsLairMissionAdapter(), EntryUnknown48: strikeEntryUnknown48,
+			Adapter:            devilsLairActivityAdapter(), EntryUnknown48: strikeEntryUnknown48,
 			Checkpoints: &missionCheckpointPolicy{
 				Roster: checkpointMatchmakingRoster, RetryType: "strike.checkpoint.retry",
 				Countdown: game.DevilsLairSoloWipeCountdown,

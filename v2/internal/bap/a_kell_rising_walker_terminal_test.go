@@ -251,15 +251,15 @@ func TestAKellRisingWalkerTerminalThroughActualHandler(t *testing.T) {
 				cancelled, cancel := context.WithCancel(t.Context())
 				cancel()
 				before := activity.game.Snapshot().Revision
-				if err := activity.policy.Mission.Input(cancelled, activity, primary, terminal); !errors.Is(err, context.Canceled) ||
-					activity.game.Snapshot().Revision != before || core.aKellRisingWalkerTerminal != nil {
+				if err := activity.policy.Adapter.Input(cancelled, activity, primary, terminal); !errors.Is(err, context.Canceled) ||
+					activity.game.Snapshot().Revision != before || getActivityExtension[aKellRisingWalkerTerminalProof](&core.extensions) != nil {
 					t.Fatal("failed event dispatch consumed serial or retained proof", err)
 				}
 			}
 			if scenario == "failed ordinary drain retry" {
 				failure := errors.New("ordinary pending write failed")
 				input := aKellRisingWalkerTerminalInput(func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error { return failure })
-				if err := input(t.Context(), activity, primary, terminal); !errors.Is(err, failure) || core.aKellRisingWalkerTerminal == nil {
+				if err := input(t.Context(), activity, primary, terminal); !errors.Is(err, failure) || getActivityExtension[aKellRisingWalkerTerminalProof](&core.extensions) == nil {
 					t.Fatal("committed terminal proof was lost on ordinary failure", err)
 				}
 			}
@@ -289,7 +289,7 @@ func TestAKellRisingWalkerTerminalThroughActualHandler(t *testing.T) {
 			case "new join":
 				primary.resourceJoinGeneration++
 			case "Resume":
-				if err := activity.policy.Mission.Resume(t.Context(), activity, "terminal-before-Resume"); err != nil {
+				if err := activity.policy.Adapter.Resume(t.Context(), activity, "terminal-before-Resume"); err != nil {
 					t.Fatal(err)
 				}
 			case "scene reset":

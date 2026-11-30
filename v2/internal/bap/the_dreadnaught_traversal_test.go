@@ -173,7 +173,7 @@ func dreadnaughtTraversalPublicationTrial(t *testing.T) (*earnedCheckpointTrial,
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	// This fixture calls the scene adapter directly. Match the managed cold
@@ -200,7 +200,7 @@ func TestTheDreadnaughtTraversalWholeWriteAndFreshInputCannotCreditFutureCores(t
 	conn := session.conn.(*storyPartialWriteConn)
 	conn.fail = true
 	first, err := runSaberShorePublication(t, session, func(ctx context.Context) error {
-		return activity.policy.Mission.Project(ctx, activity, command, trial.runtime.Snapshot().State)
+		return activity.policy.Adapter.Project(ctx, activity, command, trial.runtime.Snapshot().State)
 	})
 	if !errors.Is(err, io.ErrClosedPipe) || len(first) != 3 || len(activity.storyPending) != 1 || !session.selectedCore.MissionPublishing {
 		t.Fatal("failed whole write did not retain frozen traversal delivery", len(first), err)
@@ -217,7 +217,7 @@ func TestTheDreadnaughtTraversalWholeWriteAndFreshInputCannotCreditFutureCores(t
 			t.Fatal(err)
 		}
 		if _, err := runSaberShorePublication(t, session, func(ctx context.Context) error {
-			return activity.policy.Mission.Input(ctx, activity, session, NewSelectedAccountRequest([8]byte{}, SAKind06, body, 0))
+			return activity.policy.Adapter.Input(ctx, activity, session, NewSelectedAccountRequest([8]byte{}, SAKind06, body, 0))
 		}); err != nil {
 			t.Fatal(err)
 		}
@@ -273,7 +273,7 @@ func TestTheDreadnaughtTraversalWholeWriteAndFreshInputCannotCreditFutureCores(t
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := activity.policy.Mission.InitializeScene(fresh, scene); err != nil {
+	if err := activity.policy.Adapter.InitializeScene(fresh, scene); err != nil {
 		t.Fatal(err)
 	}
 	fresh.Senses = old.Senses

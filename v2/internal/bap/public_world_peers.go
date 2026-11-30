@@ -70,16 +70,19 @@ func (s *Session) publishGeneratedWorldPeer(ctx context.Context, authority world
 		return true, err
 	}
 	s.mu.Lock()
-	if s.selectedCore != core {
-		s.mu.Unlock()
+	stillCurrent := s.selectedCore == core
+	var role SelectedAccountStreamRole
+	var origin uint64
+	if stillCurrent {
+		role, origin = core.Role, core.Join.ServiceToken
+	}
+	s.mu.Unlock()
+	if !stillCurrent {
 		return true, fmt.Errorf("world peer admission replaced")
 	}
 	if err := s.validatePublicWorldReferences(core, authority); err != nil {
-		s.mu.Unlock()
 		return true, err
 	}
-	role, origin := core.Role, core.Join.ServiceToken
-	s.mu.Unlock()
 	state := &main.publicPeers
 	if state.Generation != scope.Generation {
 		*state = publicPeerSelection{Generation: scope.Generation, References: map[bubbleReference]publicPeerReference{}}

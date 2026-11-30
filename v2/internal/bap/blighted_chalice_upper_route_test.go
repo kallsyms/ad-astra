@@ -39,7 +39,7 @@ func TestBlightedChaliceWaveTwoPublishesArenaRouteWithoutChangingQuota(t *testin
 			}
 			for _, command := range commands {
 				if command.Type == "encounter.activate" && command.Objective == "chalice-hive-2" {
-					if err := trial.activity.Mission.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
+					if err := trial.activity.Adapter.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
 						t.Fatal(err)
 					}
 				}
@@ -90,7 +90,7 @@ func TestBlightedChaliceWaveTwoPublishesArenaRouteWithoutChangingQuota(t *testin
 			}
 			for _, command := range commands {
 				if command.Type == "encounter.activate" && command.Objective == "chalice-hive-3" {
-					if err := trial.activity.Mission.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
+					if err := trial.activity.Adapter.Project(t.Context(), activity, command, trial.runtime.Snapshot().State); err != nil {
 						t.Fatal(err)
 					}
 				}

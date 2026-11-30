@@ -105,7 +105,7 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		// Authored scenes reconcile retained player readiness after a successful
 		// crossing acknowledgement. Other adapters keep their existing flow.
 		if crossingHandled {
-			adapter := core.missionAdapter()
+			adapter := core.activityAdapter()
 			if adapter == nil || adapter.ReconcileScene == nil {
 				return nil
 			}
@@ -208,7 +208,7 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 	if err := a.advanceStoryStartup(ctx, s, req, core); err != nil {
 		return err
 	}
-	if adapter := a.missionAdapter(); !movieActive && adapter != nil && adapter.ReconcileScene != nil {
+	if adapter := a.activityAdapter(); !movieActive && adapter != nil && adapter.ReconcileScene != nil {
 		if err := adapter.ReconcileScene(ctx, a, s); err != nil {
 			return err
 		}
@@ -299,7 +299,7 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 					return err
 				}
 				if stage == "player-ready" {
-					if adapter := a.missionAdapter(); adapter != nil && adapter.StartupPresentation != nil && len(adapter.StartupPresentation.InitialCommands) != 0 {
+					if adapter := a.activityAdapter(); adapter != nil && adapter.StartupPresentation != nil && len(adapter.StartupPresentation.InitialCommands) != 0 {
 						if err := a.projectStoryCommands(ctx, "activity.startup-presentation-initial", adapter.StartupPresentation.InitialCommands); err != nil {
 							return err
 						}
@@ -427,7 +427,7 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 		return err
 	}
 	role := 0
-	if adapter := a.missionAdapter(); adapter != nil && adapter.WorldSceneRole != nil {
+	if adapter := a.activityAdapter(); adapter != nil && adapter.WorldSceneRole != nil {
 		role = adapter.WorldSceneRole(core, reference.Index)
 	}
 	if role == 0 && activityDefinitions[core.Selection].Destination == "cosmodrome" {
@@ -466,17 +466,23 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 			// publication; the group's private Current is only context.
 			if target != nil {
 				s.mu.Lock()
+				stillCurrent := s.selectedCore == core
+				s.mu.Unlock()
+				if !stillCurrent {
+					return fmt.Errorf("public target admission retired")
+				}
+				if err := s.validatePublicWorldReferences(core, authority); err != nil {
+					return err
+				}
+				s.mu.Lock()
 				if s.selectedCore != core {
 					s.mu.Unlock()
 					return fmt.Errorf("public target admission retired")
 				}
-				err := s.validatePublicWorldReferences(core, authority)
-				if err == nil {
-					core.AuxiliaryTarget = resourcePointer(target.bubbleReference)
-					core.AuxiliaryScene = cloneWorldReference(target)
-				}
+				core.AuxiliaryTarget = resourcePointer(target.bubbleReference)
+				core.AuxiliaryScene = cloneWorldReference(target)
 				s.mu.Unlock()
-				return err
+				return nil
 			}
 			return nil
 		}
@@ -500,24 +506,24 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 			previous.mu.Unlock()
 			return fmt.Errorf("story world replacement does not match admitted ownership")
 		}
-		s.mu.Lock()
-		{
-			core.MissionAuthority, core.SensorAuthority = old.MissionAuthority, old.SensorAuthority
-			core.MissionSeed = old.MissionSeed
-			core.Globals, core.World, core.Load = old.Globals, old.World, old.Load
-			core.Membership.Load = core.Load.Marshal()
-			core.MissionClock = old.MissionClock
-			if err := a.resumeStoryDelivery(previous, s, core, role, reference.Index); err != nil {
-				s.mu.Unlock()
-				previous.mu.Unlock()
-				return err
-			}
-			s.towerBubble.sensorSequence = previous.towerBubble.sensorSequence
-			s.towerBubble.sensorClockAt = previous.towerBubble.sensorClockAt
-			s.towerBubble.sensorClockFrame = previous.towerBubble.sensorClockFrame
+		core.MissionAuthority, core.SensorAuthority = old.MissionAuthority, old.SensorAuthority
+		core.MissionSeed = old.MissionSeed
+		core.Globals, core.World, core.Load = old.Globals, old.World, old.Load
+		core.Membership.Load = core.Load.Marshal()
+		core.MissionClock = old.MissionClock
+		if err := a.resumeStoryDelivery(previous, s, core, role, reference.Index); err != nil {
+			previous.mu.Unlock()
+			return err
 		}
-		s.mu.Unlock()
+		prevSeq := previous.towerBubble.sensorSequence
+		prevClockAt := previous.towerBubble.sensorClockAt
+		prevClockFrame := previous.towerBubble.sensorClockFrame
 		previous.mu.Unlock()
+		s.mu.Lock()
+		s.towerBubble.sensorSequence = prevSeq
+		s.towerBubble.sensorClockAt = prevClockAt
+		s.towerBubble.sensorClockFrame = prevClockFrame
+		s.mu.Unlock()
 		main.mu.Lock()
 		delete(main.activityServiceLeases, previous.id)
 		main.mu.Unlock()

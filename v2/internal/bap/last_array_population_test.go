@@ -65,7 +65,7 @@ func TestLastArrayLunarPopulationMatchesIndependentPrivateSource(t *testing.T) {
 	definition := lastArrayDefinition()
 	core := &selectedAccountCore{Catalog: "last-array", Selection: lastArraySelection,
 		Role: SelectedAccountPrimaryStream, Definition: definition.Global}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	for _, group := range source.Groups {

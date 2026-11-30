@@ -98,19 +98,22 @@ func (core *selectedAccountCore) deferMissionSnapshot(index int32, reset, initia
 func (a *activityInstance) flushStorySnapshots(ctx context.Context, owner *storyDeliveryOwner) error {
 	s := owner.target
 	for {
-
+		unlockGroups := lockStoryPublicationGroups(owner.guards)
 		s.mu.Lock()
 		if s.selectedCore != owner.core || s.resourceJoinGeneration != owner.generation || s.closed.Load() {
 			s.mu.Unlock()
+			unlockGroups()
 			return errStoryStreamPending
 		}
 		core := owner.core
 		for _, guard := range owner.guards {
-			if err := guard.validateStoryPublication(s, core); err != nil {
+			if err := validateStoryPublicationGuardWithGroupLocked(guard, s, core); err != nil {
 				s.mu.Unlock()
+				unlockGroups()
 				return err
 			}
 		}
+		unlockGroups()
 		owner.advanceWrittenSnapshot()
 		// Builders run under this lock; publication ownership remains held while
 		// the resulting frozen batch waits for its writer.

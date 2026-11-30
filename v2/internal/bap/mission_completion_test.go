@@ -400,7 +400,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		if err := primary.resumeStartupAfterLoad(ctx, core); !errors.Is(err, io.ErrClosedPipe) {
 			t.Fatal("failed ship completion wakeup", err)
 		}
-		if primary.guardianShipGoalReady || !core.Publication.startup {
+		if (primary.guardian != nil && primary.guardian.shipGoalReady) || !core.Publication.startup {
 			t.Fatal("failed award publication consumed ship readiness")
 		}
 		completionConn.fail = false
@@ -410,7 +410,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		if err := primary.resumeStartupAfterLoad(ctx, core); err != nil {
 			t.Fatal("ship completion wakeup retry", err)
 		}
-		if !primary.guardianShipGoalReady || core.Publication.startup {
+		if primary.guardian == nil || !primary.guardian.shipGoalReady || core.Publication.startup {
 			t.Fatal("successful ship completion remained due")
 		}
 	} else if kind == "the-archive" {

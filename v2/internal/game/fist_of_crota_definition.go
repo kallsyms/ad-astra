@@ -10,7 +10,7 @@ var fistOfCrotaSource string
 // completes the mission. The native Blade Knight death creates its sword.
 func FistOfCrotaDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "fist-of-crota", Source: AuthoredStrikeScript(fistOfCrotaSource),
+		Activity: "fist-of-crota", Source: AuthoredStrikeScript(MustLoadScript("fist_of_crota.js", fistOfCrotaSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"grotto", "approach", "fight"}},
 			{Type: "encounter.activate", Names: []string{"blast", "ritual", "ritual-restore", "blade", "passage", "approach", "boss", "boss-thrall", "boss-acolytes", "finished"}},

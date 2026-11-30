@@ -126,7 +126,7 @@ func (activity *activityInstance) projectMissionPresentationCommands(ctx context
 	}
 	scene, err := destinationPackageScene(core.Catalog, wire.current.Index)
 	if err == nil {
-		if adapter := core.missionAdapter(); adapter != nil && adapter.SceneGlobals != nil {
+		if adapter := core.activityAdapter(); adapter != nil && adapter.SceneGlobals != nil {
 			scene, err = adapter.SceneGlobals(scene)
 		}
 	}

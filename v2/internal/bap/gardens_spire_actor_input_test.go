@@ -101,7 +101,7 @@ func gardensSpirePrimusInputTrial(t *testing.T) (*actorCohortTrial, actorLifecyc
 	core.Join.ServiceToken = 197001
 	binary.BigEndian.PutUint64(old.session.serviceToken[:], core.Join.ServiceToken)
 	core.MissionAuthority = nil
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	core.MissionAuthority[key] = ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(1))}

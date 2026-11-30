@@ -2,7 +2,7 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
 type TalentStep struct {
@@ -66,24 +66,31 @@ type TalentState struct {
 	Abilities   [5][3]int8 `json:"abilities"`
 }
 
-//go:embed talent_grids.json
-var talentJSON []byte
+//go:embed talent_grids.json.gz
+var talentGzip []byte
 
-var talentGrids, talentGridHashByIndex = func() (map[uint32]TalentGrid, map[int]uint32) {
-	var doc struct{ Grids []TalentGrid }
-	if err := json.Unmarshal(talentJSON, &doc); err != nil {
-		panic(err)
-	}
-	byHash := make(map[uint32]TalentGrid, len(doc.Grids))
-	hashByIndex := make(map[int]uint32, len(doc.Grids))
-	for _, g := range doc.Grids {
-		byHash[g.Hash] = g
-		hashByIndex[g.Index] = g.Hash
-	}
-	return byHash, hashByIndex
-}()
+var (
+	talentGridsOnce       sync.Once
+	talentGrids           map[uint32]TalentGrid
+	talentGridHashByIndex map[int]uint32
+)
+
+func ensureTalentGridsLoaded() {
+	talentGridsOnce.Do(func() {
+		doc := decodeEmbeddedGzipJSON[struct{ Grids []TalentGrid }](talentGzip)
+		byHash := make(map[uint32]TalentGrid, len(doc.Grids))
+		hashByIndex := make(map[int]uint32, len(doc.Grids))
+		for _, g := range doc.Grids {
+			byHash[g.Hash] = g
+			hashByIndex[g.Index] = g.Hash
+		}
+		talentGrids = byHash
+		talentGridHashByIndex = hashByIndex
+	})
+}
 
 func talentGridByIndex(index int) (TalentGrid, bool) {
+	ensureTalentGridsLoaded()
 	if hash, ok := talentGridHashByIndex[index]; ok {
 		if g, exists := talentGrids[hash]; exists && g.Index == index {
 			return g, true
@@ -100,7 +107,11 @@ func talentGridByIndex(index int) (TalentGrid, bool) {
 	return TalentGrid{}, false
 }
 
-func TalentGridByHash(hash uint32) (TalentGrid, bool) { g, ok := talentGrids[hash]; return g, ok }
+func TalentGridByHash(hash uint32) (TalentGrid, bool) {
+	ensureTalentGridsLoaded()
+	g, ok := talentGrids[hash]
+	return g, ok
+}
 
 // InitialTalentState applies only definition-declared automatic zero-XP steps.
 // It chooses the canonical first legal roll; imported or earned state replaces

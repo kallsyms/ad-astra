@@ -192,7 +192,7 @@ func TestAuthoredCarryBatchDepositAcknowledgmentWinsOverDeath(t *testing.T) {
 			}
 			activity.game = runtime
 			recoveries := 0
-			activity.policy = &activityDefinition{Mission: &missionAdapter{Project: func(_ context.Context, _ *activityInstance, command game.Command, snapshot map[string]any) error {
+			activity.policy = &activityDefinition{Adapter: &activityAdapter{Project: func(_ context.Context, _ *activityInstance, command game.Command, snapshot map[string]any) error {
 				if command.Objective == "strike.carry.recover" {
 					commands, err := activity.authoredStrikeCarryRecoveryCommands(snapshot, spec.Carries, scenes)
 					if err != nil {

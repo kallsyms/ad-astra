@@ -10,8 +10,8 @@ import (
 
 func TestDreadPatrolNormalInputRequiresPublishedCurrentScoutChallenge(t *testing.T) {
 	definition := dreadPatrolDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	trial := newEarnedCheckpointTrial(t, definition, dreadPatrolSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "hull"})
 	trial.send("strike.object", map[string]any{"name": "beacon0", "generation": 3, "authorityGeneration": 3,

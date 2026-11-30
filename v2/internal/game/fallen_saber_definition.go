@@ -25,7 +25,7 @@ func FallenSaberSleeperQuestDefinition() Definition {
 }
 
 func fallenSaberDefinition(sleeperQuest bool) Definition {
-	source := fallenSaberSource
+	source := MustLoadScript("fallen_saber.js", fallenSaberSource)
 	if sleeperQuest {
 		source = "(function(ctx) { (" + source + ")(ctx, {sleeperQuest:true}); })"
 	}

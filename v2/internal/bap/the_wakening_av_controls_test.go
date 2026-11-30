@@ -97,7 +97,7 @@ func wakeningAVTriggerRequest(t *testing.T, trial *wakeningAVTrial, key StorySen
 func (trial *wakeningAVTrial) resume(t *testing.T, id string) {
 	t.Helper()
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, id)
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, id)
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)

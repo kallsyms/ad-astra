@@ -19,8 +19,8 @@ import (
 
 func TestCaydeStashNormalInputDecodesMatchedLiftBoarding(t *testing.T) {
 	definition := caydeStashDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	trial := newEarnedCheckpointTrial(t, definition, caydeStashSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "blast"})
 	trial.send("strike.trigger", map[string]any{"name": "goto-ship"})
@@ -167,7 +167,7 @@ func TestCaydeStashColdSpireInitializerKeepsCacheDisabledWithoutTokenUpdate(t *t
 	}
 	core := &selectedAccountCore{Catalog: "cayde-stash", Selection: caydeStashSelection,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal("cold resident scene initializer depends on earlier player authority", err)
 	}
 	key := StorySensorKey{caydeStashMission, 4, 33}
@@ -179,8 +179,8 @@ func TestCaydeStashColdSpireInitializerKeepsCacheDisabledWithoutTokenUpdate(t *t
 
 func TestCaydeStashLiftEarnedArrivalReentryRestoresGantrySpawn(t *testing.T) {
 	definition := caydeStashDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "owner", adapter.Definition(), nil)
 	if err != nil {
 		t.Fatal(err)

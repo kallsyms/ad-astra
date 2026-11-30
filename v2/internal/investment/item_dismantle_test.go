@@ -103,13 +103,14 @@ func TestExoticDismantleUsesEarnedXPIndependentlyOfPurchasedNodes(t *testing.T) 
 }
 
 func TestExoticDismantleWithoutQualifiedGridKeepsBaseShard(t *testing.T) {
+	catalog := loadWeaponDismantleCatalog()
 	checked := 0
-	for kind := range weaponDismantleCatalog.permissions {
+	for kind := range catalog.permissions {
 		definition, _ := APIItemByRawKind(kind)
 		if definition.TierType != TierExotic {
 			continue
 		}
-		if _, qualified := weaponDismantleCatalog.exoticXP[kind]; qualified {
+		if _, qualified := catalog.exoticXP[kind]; qualified {
 			continue
 		}
 		state := InitialTalentState(kind)
@@ -173,13 +174,14 @@ func TestWeaponDismantleThresholdsMatchIndependentNativeSourceRecords(t *testing
 	if len(fixture.Weapons) != 2 {
 		t.Fatal("expected independent legacy and current weapon source records")
 	}
+	catalog := loadWeaponDismantleCatalog()
 	for _, source := range fixture.Weapons {
-		permission, permitted := weaponDismantleCatalog.permissions[source.RawKind]
+		permission, permitted := catalog.permissions[source.RawKind]
 		if !permitted || permission.Hash != source.Hash || source.Action.Name != "Dismantle" ||
 			!source.Action.Has || !source.Action.Deletes || !source.Action.Allows || !source.Action.Instance {
 			t.Fatal("permission differs from the public action source", source.RawKind)
 		}
-		threshold, qualified := weaponDismantleCatalog.exoticXP[source.RawKind]
+		threshold, qualified := catalog.exoticXP[source.RawKind]
 		if !qualified || threshold.GridHash != source.GridHash || threshold.GridIndex != source.GridIndex || threshold.ProgressionIndex != source.ProgressionIndex {
 			t.Fatal("native threshold identity differs", source.RawKind)
 		}

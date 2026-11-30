@@ -11,8 +11,8 @@ import (
 // The original Earth adapters keep their input and projection paths. Only
 // scene observation and true-wipe reconstruction are added here; ordinary
 // refresh/reconnect must not run a checkpoint reset or restart surviving NPCs.
-func legacyEarthCheckpointAdapter(kind string) *missionAdapter {
-	adapter := &missionAdapter{
+func legacyEarthCheckpointAdapter(kind string) *activityAdapter {
+	adapter := &activityAdapter{
 		ReconcileScene: func(ctx context.Context, a *activityInstance, s *Session) error {
 			if a == nil || a.game == nil || s == nil || s.closed.Load() {
 				return nil
@@ -77,7 +77,7 @@ func legacyEarthCheckpointAdapter(kind string) *missionAdapter {
 }
 
 func (a *activityInstance) reconcileLegacyEarthCheckpoint(ctx context.Context, s *Session) error {
-	if adapter := a.missionAdapter(); adapter != nil && adapter.ReconcileScene != nil {
+	if adapter := a.activityAdapter(); adapter != nil && adapter.ReconcileScene != nil {
 		return adapter.ReconcileScene(ctx, a, s)
 	}
 	return nil
@@ -187,7 +187,7 @@ func initializeLegacyEarthCheckpointScene(core *selectedAccountCore, kind string
 	if err := core.initializeMissionScene(source, annotations, storySceneFilters(kind, source.MapBubble)); err != nil {
 		return err
 	}
-	if adapter := core.missionAdapter(); adapter != nil && adapter.InitializeScene != nil {
+	if adapter := core.activityAdapter(); adapter != nil && adapter.InitializeScene != nil {
 		return adapter.InitializeScene(core, source)
 	}
 	return nil

@@ -86,7 +86,7 @@ func regicideDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: "regicide", Catalog: "regicide", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
-		MissionLevel: 34, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 34, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 270, ActivityIdentifier: "mission_topknot", BubbleCount: 20, DisabledBubbles: []int{7},

@@ -78,7 +78,7 @@ func TestBlightedChaliceSecondPassModernProposalRetainsHandleAcrossReopenAndResu
 			trial.refreshMusic(t, 2)
 			trial.reopen(t)
 			trial.activity.mu.Lock()
-			err := trial.activity.missionAdapter().Resume(trial.ctx, trial.activity, fmt.Sprintf("second-pass-resume/%d", cycle))
+			err := trial.activity.activityAdapter().Resume(trial.ctx, trial.activity, fmt.Sprintf("second-pass-resume/%d", cycle))
 			if err == nil {
 				err = trial.activity.drain(trial.ctx)
 			}

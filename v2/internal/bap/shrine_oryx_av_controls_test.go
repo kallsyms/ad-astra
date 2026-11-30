@@ -246,7 +246,7 @@ func TestShrineOryxAVWriterKeepsMusicBeforeDeploymentAndSurvivorsOnResume(t *tes
 		t.Fatal("fixed Ogre did not get one independent zero-demand parent", before[parent], before[actor])
 	}
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "shrine-av-observer")
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "shrine-av-observer")
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)
@@ -293,7 +293,7 @@ func TestShrineOryxAVNativeRoutePublicationAndOwnershipNegatives(t *testing.T) {
 				trial.native(t, request)
 			} else {
 				trial.activity.mu.Lock()
-				err := trial.activity.policy.Mission.Input(trial.ctx, trial.activity, session, request)
+				err := trial.activity.policy.Adapter.Input(trial.ctx, trial.activity, session, request)
 				trial.activity.mu.Unlock()
 				if err != nil && !errors.Is(err, io.ErrClosedPipe) && !errors.Is(err, errStoryStreamPending) {
 					t.Fatal(err)
@@ -331,7 +331,7 @@ func TestShrineOryxAVPreparedRouteMustWaitForWholeWrite(t *testing.T) {
 		t.Helper()
 		trial.activity.mu.Lock()
 		defer trial.activity.mu.Unlock()
-		err := trial.activity.policy.Mission.Input(trial.ctx, trial.activity, trial.sessions[1], shrineOryxAVTriggerRequest(t, trial, key, serial, owner))
+		err := trial.activity.policy.Adapter.Input(trial.ctx, trial.activity, trial.sessions[1], shrineOryxAVTriggerRequest(t, trial, key, serial, owner))
 		if err != nil && !errors.Is(err, io.ErrClosedPipe) && !errors.Is(err, errStoryStreamPending) {
 			t.Fatal(err)
 		}
@@ -375,7 +375,7 @@ func TestShrineOryxAVFreshPlayingArrivalAndLateEntryNegative(t *testing.T) {
 	}
 	mark := trial.Mark()
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "shrine-arrival-resume")
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "shrine-arrival-resume")
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)
@@ -490,7 +490,7 @@ func TestShrineOryxAVColdEarnedRestoreAllocatesOnceWithoutHistoricalVoice(t *tes
 	resume := func(id string) {
 		t.Helper()
 		cold.activity.mu.Lock()
-		err := cold.activity.policy.Mission.Resume(cold.ctx, cold.activity, id)
+		err := cold.activity.policy.Adapter.Resume(cold.ctx, cold.activity, id)
 		cold.activity.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)

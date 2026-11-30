@@ -116,7 +116,7 @@ func moonUniqueActorRecoveryTrial(t *testing.T, kind, target string, owners ...u
 		t.Helper()
 		result.activity.mu.Lock()
 		resumes++
-		err := result.activity.policy.Mission.Resume(result.ctx, result.activity, fmt.Sprintf("unique-actor-observer-proof-loss/%d", resumes))
+		err := result.activity.policy.Adapter.Resume(result.ctx, result.activity, fmt.Sprintf("unique-actor-observer-proof-loss/%d", resumes))
 		result.activity.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)
@@ -340,7 +340,7 @@ func TestEarthMoonRequiredActorRecoveryFrozenWholeWrite(t *testing.T) {
 			trial.sense(t, 800, false)
 			trial.sense(t, 801, true)
 			trial.activity.mu.Lock()
-			err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "frozen-actor-recovery")
+			err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "frozen-actor-recovery")
 			trial.activity.mu.Unlock()
 			if err != nil {
 				t.Fatal(err)

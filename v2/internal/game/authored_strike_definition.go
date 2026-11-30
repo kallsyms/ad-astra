@@ -14,7 +14,7 @@ func AuthoredStrikeScript(source string) string {
 	// Sources may declare variant policy before their final binder expression.
 	// Keep those declarations in the wrapper, then invoke that binder once.
 	source = strings.TrimSuffix(strings.TrimSpace(source), ";")
-	return missionCommonScript(authoredStrikeCommonSource + `
+	return missionCommonScript(MustLoadScript("authored_strike.js", authoredStrikeCommonSource) + `
 (function(ctx) {
     ctx.on("strike.actor.availability", function(event) {
         AuthoredStrikeCommon.recordActorAvailability(ctx.state,event);

@@ -222,7 +222,7 @@ func TestEyeGateLordInstalledMetadataAndActualColdConstructors(t *testing.T) {
 		t.Fatal("ordinary190 differs from installed scenario")
 	}
 	for _, source := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(source.Path)
+		blob, err := readDiskContentJSON(source.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -237,7 +237,7 @@ func TestEyeGateLordInstalledMetadataAndActualColdConstructors(t *testing.T) {
 		}
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: eyeGateLordSelection, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup == nil || startup.Complete || startup.CinematicKey != nil || startup.Playable.Index != 24 || startup.Playable.Hash != 0x2ea8fb98 || startup.Lifetime.Phase != ActivityLifetimeInitial {
 		t.Fatal("startup invented readiness or foreign insertion", startup, err)
 	}
@@ -247,7 +247,7 @@ func TestEyeGateLordInstalledMetadataAndActualColdConstructors(t *testing.T) {
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: definition.Catalog, Selection: eyeGateLordSelection, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-		if err := definition.Mission.InitializeScene(core, scene); err != nil {
+		if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal("normal constructor failed", current, err)
 		}
 		for key, state := range core.MissionAuthority {

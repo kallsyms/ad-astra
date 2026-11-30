@@ -123,7 +123,7 @@ func TestAKellRisingSkolasSparseRetirement(t *testing.T) {
 				demand.Generation = resourcePointer(uint32(2))
 				core.MissionAuthority[key] = demand
 			case "Resume":
-				if err := activity.policy.Mission.Resume(t.Context(), activity, "captured-retirement-after-Resume"); err != nil {
+				if err := activity.policy.Adapter.Resume(t.Context(), activity, "captured-retirement-after-Resume"); err != nil {
 					t.Fatal(err)
 				}
 			case "observation reset":

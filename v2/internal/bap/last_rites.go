@@ -64,7 +64,7 @@ func lastRitesDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: "last-rites", Catalog: "last-rites", WorldCatalog: "crotas-end-world", Destination: "moon",
-		MissionLevel: 33, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 33, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 265, ActivityIdentifier: "mission_souvenir", BubbleCount: 15,

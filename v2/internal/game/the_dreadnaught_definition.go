@@ -9,7 +9,7 @@ var theDreadnaughtSource string
 // an owned beacon interaction, and the current Goliath terminal before outro.
 func TheDreadnaughtDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "the-dreadnaught", Source: AuthoredStrikeScript(theDreadnaughtSource),
+		Activity: "the-dreadnaught", Source: AuthoredStrikeScript(MustLoadScript("the_dreadnaught.js", theDreadnaughtSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"infiltrate", "cores", "beacon", "tank"}},
 			{Type: "encounter.activate", Names: []string{"infiltrate", "cores", "core-state", "beacon", "tank", "traversal", "tank-restore", "goliath-recover", "population-restore", "population-retry", "wave/caves", "wave/hall-intro", "wave/taken-cores", "wave/hull-brawl",

@@ -39,7 +39,7 @@ func TestChamberNightSourceIdentityDistinctWitchesAndFinalToken(t *testing.T) {
 	definition := chamberNightDefinition()
 	if definition.Global.ActivityIndex != 177 || chamberNightSelection.ActivityHash != 0xdd37b120 ||
 		definition.Global.PrimaryChecksum != 0x281235cc || definition.MissionLevel != 9 ||
-		definition.Global.InitialInsertion != 8 || definition.Mission.Startup.CinematicName != "" || len(source.Phases) != 8 {
+		definition.Global.InitialInsertion != 8 || definition.Adapter.Startup.CinematicName != "" || len(source.Phases) != 8 {
 		t.Fatal("ordinary177 identity borrowed a prior mission or heroic alias")
 	}
 	for i, phase := range source.Phases {
@@ -77,7 +77,7 @@ func TestChamberNightSourceIdentityDistinctWitchesAndFinalToken(t *testing.T) {
 	if source.word(t, "80d566e6", 820+0x34) != chamberNightShardToken {
 		t.Fatal("final Ghost target differs from the source object token")
 	}
-	movie := definition.Mission.Cinematics
+	movie := definition.Adapter.Cinematics
 	if len(movie) != 1 || movie[0].Scene.Index != 25 || movie[0].Return == nil || movie[0].Return.Index != 24 ||
 		movie[0].PhaseIndex != 3 || movie[0].PhaseHash != chamberNightPhases[3] {
 		t.Fatal("gate movie lost its own source state/ordinary return")
@@ -99,7 +99,7 @@ func TestChamberNightAllFourteenConstructorsKeepSourceServiceScope(t *testing.T)
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: chamberNightSelection,
 				Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("constructor crossed source service scope", err)
 			}
 			for _, sensor := range scene.Sensors {
@@ -234,8 +234,8 @@ func TestChamberNightColdReentryRestoresAllEarnedGatesAndRetriesWholeWrite(t *te
 			chamberNightRegisterForTest(t)
 			run := chamberNightPolicy(t, phase)
 			definition := chamberNightDefinition()
-			adapter := *definition.Mission
-			definition.Mission = &adapter
+			adapter := *definition.Adapter
+			definition.Adapter = &adapter
 			index, ordinal := int32(88), int32(11)
 			if phase == "temple" {
 				index, ordinal = 24, 3
@@ -484,9 +484,9 @@ func TestChamberNightRealWorldProjectionAndOwnedCrackInput(t *testing.T) {
 			// The production Input validates the fixture context. Projection
 			// after dispatch is suppressed here to keep this ingress test finite.
 			policy := definition
-			adapter := *definition.Mission
+			adapter := *definition.Adapter
 			adapter.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }
-			policy.Mission = &adapter
+			policy.Adapter = &adapter
 			activity.policy = &policy
 			for range 2 {
 				if err := activity.authoredStrikeInput(ctx, world, first, scenes); err != nil {

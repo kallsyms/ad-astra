@@ -1,5 +1,7 @@
 package investment
 
+import "sync"
+
 // These are the installed children of Heroic playlist317/cf3577bb, not every
 // activity sharing a strike script or level40. Sources and reconstruction
 // boundaries are in progress_logs/2026-10-09-heroic-strike-weekly-plan.md.
@@ -28,24 +30,29 @@ const (
 )
 
 func HeroicStrikeActivity(activityHash uint32) (string, bool) {
+	validateHeroicStrikePolicies()
 	kind, ok := heroicStrikeActivities[activityHash]
 	return kind, ok
 }
 
-func init() {
-	marks, ok := APIItemByHash(LegendaryMarksHash)
-	if !ok || marks.RawKind != 37340 || marks.MaxStack != LegendaryMarksCap || marks.TypeName != "Currency" {
-		panic("Heroic strike currency definition mismatch")
-	}
-	engram, ok := APIItemByHash(HeroicStrikeEngramHash)
-	if !ok || engram.RawKind != 37715 || engram.ItemType != 8 || engram.TierType != 5 ||
-		engram.MaxStack != 1 || engram.BucketHash != BucketHash("primary") {
-		panic("Heroic strike engram definition mismatch")
-	}
-	for _, sale := range cryptarchPolicy.Sales {
-		if sale.CostKind == engram.RawKind && sale.Vendor == 17 && sale.Sale == 88 {
-			return
+var heroicStrikePoliciesOnce sync.Once
+
+func validateHeroicStrikePolicies() {
+	heroicStrikePoliciesOnce.Do(func() {
+		marks, ok := APIItemByHash(LegendaryMarksHash)
+		if !ok || marks.RawKind != 37340 || marks.MaxStack != LegendaryMarksCap || marks.TypeName != "Currency" {
+			panic("Heroic strike currency definition mismatch")
 		}
-	}
-	panic("Heroic strike engram has no authored Cryptarch input")
+		engram, ok := APIItemByHash(HeroicStrikeEngramHash)
+		if !ok || engram.RawKind != 37715 || engram.ItemType != 8 || engram.TierType != 5 ||
+			engram.MaxStack != 1 || engram.BucketHash != BucketHash("primary") {
+			panic("Heroic strike engram definition mismatch")
+		}
+		for _, sale := range loadCryptarchPolicy().Sales {
+			if sale.CostKind == engram.RawKind && sale.Vendor == 17 && sale.Sale == 88 {
+				return
+			}
+		}
+		panic("Heroic strike engram has no authored Cryptarch input")
+	})
 }

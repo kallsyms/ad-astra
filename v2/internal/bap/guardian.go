@@ -98,8 +98,8 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 		}
 		if effect == "weapon-objective" {
 			s.mu.Lock()
-			if s.restorationSent["guardian-effect/weapon-objective"] && s.guardianSceneStarted.IsZero() {
-				s.guardianSceneStarted = time.Now()
+			if s.restorationSent["guardian-effect/weapon-objective"] && s.guardianState().sceneStarted.IsZero() {
+				s.guardianState().sceneStarted = time.Now()
 			}
 			s.mu.Unlock()
 		}
@@ -286,8 +286,8 @@ func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plain
 					return err
 				}
 				s.mu.Lock()
-				if s.guardianLightsStarted.IsZero() {
-					s.guardianLightsStarted = time.Now()
+				if s.guardianState().lightsStarted.IsZero() {
+					s.guardianState().lightsStarted = time.Now()
 				}
 				s.mu.Unlock()
 			}

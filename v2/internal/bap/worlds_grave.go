@@ -67,7 +67,7 @@ func worldsGraveDefinition() activityDefinition {
 			"grave":  {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"console", "defend"}},
 		}, 4*time.Second, worldsGraveLifetime),
 		Kind: "worlds-grave", Catalog: "worlds-grave", WorldCatalog: "moon_world", Destination: "moon",
-		MissionLevel: 8, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 8, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 173, ActivityIdentifier: "act_moon_m3_lowercitadel",

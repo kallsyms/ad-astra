@@ -68,7 +68,7 @@ func exclusionZoneDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: exclusionZoneRespawnRestriction},
 		Kind:               "exclusion-zone", Catalog: "exclusion-zone", WorldCatalog: "mars_world", Destination: "mars",
-		MissionLevel: 15, StoryProtocol: true, Completes: true, Mission: adapter, RewardItems: []uint16{},
+		MissionLevel: 15, StoryProtocol: true, Completes: true, Adapter: adapter, RewardItems: []uint16{},
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 193, ActivityIdentifier: "act_mars_m01_valley", BubbleCount: 29,

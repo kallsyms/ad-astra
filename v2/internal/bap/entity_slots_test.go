@@ -64,12 +64,12 @@ func TestTowerReturnsUnusedEntitySlotsAcrossChurn(t *testing.T) {
 
 func TestMissionEntityReturnsCannotFreeAnotherParticipant(t *testing.T) {
 	_, room, host, guest := sharedMissionWorldForTest(t)
-	hostGrant, err := host.updateSelectedEntitySlotsLocked(100, EntitySlotMask{})
+	hostGrant, err := host.updateSelectedEntitySlotsLocked(host.selectedCore.MissionGroup, 100, EntitySlotMask{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for range 100 {
-		grant, err := guest.updateSelectedEntitySlotsLocked(100, EntitySlotMask{})
+		grant, err := guest.updateSelectedEntitySlotsLocked(guest.selectedCore.MissionGroup, 100, EntitySlotMask{})
 		if err != nil {
 			t.Fatal(err)
 		}

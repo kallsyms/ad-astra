@@ -132,7 +132,7 @@ func TestSwordCrotaBanukRealInputPairsOwnedTerminalWithSourceWorldCategory(t *te
 			demand := commands[0].State.(SquadSensorState)
 			demand.Generation = resourcePointer(uint32(1))
 			world.selectedCore.MissionAuthority = map[StorySensorKey]missionSensorState{key: demand}
-			activity := &activityInstance{selection: swordCrotaSelection, game: run, sockets: [4]*Session{primary, world}, policy: &activityDefinition{Mission: &missionAdapter{Project: func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }}}}
+			activity := &activityInstance{selection: swordCrotaSelection, game: run, sockets: [4]*Session{primary, world}, policy: &activityDefinition{Adapter: &activityAdapter{Project: func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }}}}
 			primary.activity, world.activity = activity, activity
 			primary.restorationWire().current = &bubbleReference{Ordinal: 16, Index: 16, Hash: EmptyDefinitionHash}
 			world.restorationWire().current = &bubbleReference{Ordinal: 16, Index: 16, Hash: EmptyDefinitionHash}

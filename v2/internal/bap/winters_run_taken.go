@@ -25,7 +25,7 @@ func wintersRunTakenDefinition(node int16, level uint8) activityDefinition {
 		Kind: "winters-run-taken", Catalog: "winters-run-taken", WorldCatalog: "venus_world", Destination: "venus",
 		RespawnRestriction: wintersRunRespawnRestrictionPolicy(true),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
-		Completes: true, Mission: spec.adapter(),
+		Completes: true, Adapter: spec.adapter(),
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "venus_portal_2_redux", BubbleCount: 29,
 			DisabledBubbles: []int{14, 19}, InitialInsertion: 20 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x9086f7ae, WorldChecksum: 0xe24950ec, InitialVariables: missionObjectiveVariables()},

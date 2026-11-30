@@ -32,7 +32,7 @@ func aStrangersCallDefinitionFor(node int16, level uint8) activityDefinition {
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: aStrangersCallRespawnRestriction},
 		Kind:               "a-strangers-call", Catalog: "a-strangers-call", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
-		Completes: true, Mission: adapter,
+		Completes: true, Adapter: adapter,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: node, ActivityIdentifier: "act_venus_m01_engineering", BubbleCount: 29,
 			DisabledBubbles: []int{14, 19}, InitialLoad: InitialActivityLoadCinematic,

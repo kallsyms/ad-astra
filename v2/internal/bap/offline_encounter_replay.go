@@ -78,10 +78,10 @@ func ReplayOfflineEncounter(ctx context.Context, request OfflineEncounterRequest
 		}
 	}
 	definition, ok := activityDefinitions[DirectorSelection{ActivityHash: request.ActivityHash, ActivityType: request.ActivityType}]
-	if !ok || definition.Mission == nil || definition.Mission.inventorySpec == nil {
+	if !ok || definition.Adapter == nil || definition.Adapter.inventorySpec == nil {
 		return result, fmt.Errorf("activity has no authored offline projection")
 	}
-	spec := definition.Mission.inventorySpec
+	spec := definition.Adapter.inventorySpec
 	scenes, err := spec.resolve()
 	if err != nil {
 		return result, err

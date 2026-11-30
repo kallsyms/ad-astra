@@ -141,8 +141,8 @@ func TestAStrangersCallPhaseTokensPreservePlayerAndRetryWholeWrite(t *testing.T)
 func TestAStrangersCallReconnectPublishesOnlyEarnedPhaseTokensAfterReady(t *testing.T) {
 	selection := DirectorSelection{0xcaa57e48, directorActivityTypeStory}
 	definition := activityDefinitions[selection]
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "owner", adapter.Definition(), nil)
 	if err != nil {
 		t.Fatal(err)

@@ -66,7 +66,7 @@ func TestRulingHouseExactInstalledIdentityArraysAndPhaseOrder(t *testing.T) {
 	if d.Kind != "ruling-house" || d.Global.ActivityIndex != 213 || d.Global.ActivityIdentifier != "mission_pact" ||
 		rulingHouseSelection.ActivityHash != 0xa64dc3f8 || d.MissionLevel != 20 || d.Global.PrimaryChecksum != 0xf4217952 ||
 		d.Global.WorldChecksum != 0xe354f1ea || d.Global.InitialInsertion != 120 || d.Global.InitialSpawnHash != EmptyDefinitionHash ||
-		!d.Completes || len(d.RewardItems) != 0 || d.Mission.Startup.CinematicName != "" || len(source.Phases) != 5 {
+		!d.Completes || len(d.RewardItems) != 0 || d.Adapter.Startup.CinematicName != "" || len(source.Phases) != 5 {
 		t.Fatal("installed identity/reconstructed startup changed")
 	}
 	for i, p := range source.Phases {
@@ -94,7 +94,7 @@ func TestRulingHouseAllRawSceneRostersAndCandidatesRetained(t *testing.T) {
 		t.Fatal("source fixture lost declared scenes/member scopes")
 	}
 	for file, want := range map[string]string{"content/ruling-house_sensor_catalog.json": source.CatalogSHA, "content/ruling-house_mission_candidates.json": source.MembersSHA} {
-		b, err := os.ReadFile(file)
+		b, err := readDiskContentJSON(file)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(b)) != want {
 			t.Fatal("source derivative changed", file, err)
 		}
@@ -137,7 +137,7 @@ func TestRulingHouseEveryActualColdConstructorPublishesOwnMap(t *testing.T) {
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: rulingHouseSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			body, err := core.destinationSensorSnapshot(index, true)
@@ -213,7 +213,7 @@ func TestRulingHousePopulationsHaveLiteralCategoryWidthsAndExistingPairs(t *test
 				t.Fatal("finite population failed", err)
 			}
 			core := &selectedAccountCore{Catalog: "ruling-house", Selection: rulingHouseSelection, Definition: rulingHouseDefinition().Global, Role: SelectedAccountPrimaryStream}
-			if err := rulingHouseDefinition().Mission.InitializeScene(core, scene); err != nil {
+			if err := rulingHouseDefinition().Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			for _, c := range commands {
@@ -286,7 +286,7 @@ func TestRulingHouseFailedWholeWriteRetainsExactPopulationRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: rulingHouseSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	connection := &storyPartialWriteConn{fail: true}

@@ -382,6 +382,7 @@ func TestPeerProfileQueuedOwnerAndSourceChangesRefuseBeforeEncryption(t *testing
 				if _, err := trial.subject.server.Store.CreateCharacter(trial.ctx, db.CreateCharacterInput{Class: "hunter"}); err != nil {
 					t.Fatal(err)
 				}
+				trial.subject.invalidateCachedCharacter()
 			case "equipped-item":
 				_, character, err := trial.subject.accountProjectionState(trial.ctx)
 				if err != nil {
@@ -392,6 +393,7 @@ func TestPeerProfileQueuedOwnerAndSourceChangesRefuseBeforeEncryption(t *testing
 				}); err != nil {
 					t.Fatal(err)
 				}
+				trial.subject.notePeerDetailsChanged()
 			}
 			nonce := append([]byte(nil), trial.requester.crypto.txNonce...)
 			finishProfileBatch(t, trial, batch)
@@ -460,33 +462,42 @@ func TestPeerProfileQueuedUnsubscribeDuringDatabaseRead(t *testing.T) {
 	done := startProfileSubscription(trial)
 	batch := nextDetailsBatch(t, trial)
 	sub := batch.messages[0].peerDetailsPublication.subscription
-	database := trial.subject.server.Store.DB()
-	database.SetMaxOpenConns(1)
-	held, err := database.Conn(trial.ctx)
-	if err != nil {
-		t.Fatal(err)
+	entered, release := make(chan struct{}), make(chan struct{})
+	trial.requester.mu.Lock()
+	trial.requester.peerDetailsGuardHook = func() {
+		close(entered)
+		<-release
 	}
-	defer held.Close()
-	waits := database.Stats().WaitCount
+	trial.requester.mu.Unlock()
+	t.Cleanup(func() {
+		trial.requester.mu.Lock()
+		trial.requester.peerDetailsGuardHook = nil
+		trial.requester.mu.Unlock()
+	})
 	nonce := append([]byte(nil), trial.requester.crypto.txNonce...)
 	written := make(chan error, 1)
 	go func() { written <- trial.requester.writeMessages(batch.messages) }()
-	waitDetailsCondition(t, trial.ctx, func() bool { return database.Stats().WaitCount > waits })
+	select {
+	case <-entered:
+	case <-trial.ctx.Done():
+		t.Fatal("writer did not enter peer profile guard")
+	}
 	unsubscribed := make(chan error, 1)
 	go func() {
 		unsubscribed <- trial.requester.unsubscribePeerDetails(trial.ctx, profileRequest(trial.account))
 	}()
 	waitDetailsCondition(t, trial.ctx, func() bool { return !sub.active.Load() })
-	if err := held.Close(); err != nil {
-		t.Fatal(err)
-	}
+	close(release)
 	if err := <-written; err != nil || batch.messages[0].peerDetailsPublication.written.Load() || !bytes.Equal(nonce, trial.requester.crypto.txNonce) {
-		t.Fatal("unsubscribe during guard DB read committed obsolete profile", err)
+		t.Fatal("unsubscribe during guard committed obsolete profile", err)
 	}
 	batch.done <- nil
 	if err := <-done; err != nil {
 		t.Fatal(err)
 	}
+	trial.requester.mu.Lock()
+	trial.requester.peerDetailsGuardHook = nil
+	trial.requester.mu.Unlock()
 	withdrawal := finishProfileBatch(t, trial, nextDetailsBatch(t, trial))
 	if err := <-unsubscribed; err != nil || len(withdrawal.Children) != 0 {
 		t.Fatal("profile unsubscribe did not withdraw the page", err)

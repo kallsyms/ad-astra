@@ -64,7 +64,7 @@ func gardensSpireDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: gardensSpireRespawnRestriction},
 		Kind:               "gardens-spire", Catalog: "gardens-spire", Destination: "mars", WorldCatalog: "mars_world",
-		MissionLevel: 16, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		MissionLevel: 16, Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 197, ActivityIdentifier: "act_mars_m05_warbase", BubbleCount: 29,

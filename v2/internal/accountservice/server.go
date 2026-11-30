@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	_ "embed"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -604,6 +605,7 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		data := map[string]any{"CSRF": s.ensureCSRF(r.Context()), "Client": c.Name, "Fields": fields}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		consentTemplate.Execute(w, data)
 		return
 	}
@@ -638,7 +640,10 @@ func (s *Server) issueForUI(ctx context.Context, uid string, c Consumer) (string
 	return token, e
 }
 
-var consentTemplate = template.Must(template.New("consent").Parse(`<!doctype html><title>Authorize · Ad Astra</title><h1>Authorize {{.Client}}</h1><p>This environment may manage the Destiny account associated with your linked RPCN identity.</p><form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{range $key,$values:=.Fields}}{{range $values}}<input type="hidden" name="{{$key}}" value="{{.}}">{{end}}{{end}}<button name="approve" value="yes">Authorize</button></form><a href="/">Cancel</a>`))
+//go:embed consent.html
+var consentHTML string
+
+var consentTemplate = template.Must(template.New("consent").Parse(consentHTML))
 
 // Ensure imported payload sizes remain bounded even if upstream misbehaves.
 func decodeResponse(resp *http.Response, out any) error {

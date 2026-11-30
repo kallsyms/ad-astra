@@ -6,7 +6,7 @@ import _ "embed"
 var dustPalaceSource string
 
 func DustPalaceDefinition() Definition {
-	definition := dustPalaceDefinition("dust-palace", dustPalaceSource)
+	definition := dustPalaceDefinition("dust-palace", MustLoadScript("dust_palace.js", dustPalaceSource))
 	definition.Commands = append(definition.Commands, CommandCapability{Type: "encounter.activate", Names: []string{
 		"presentation/arrival", "presentation/complete",
 		"flayer-recover/arc-flayer", "flayer-recover/solar-flayer", "flayer-recover/void-flayer",

@@ -17,7 +17,7 @@ func SunlessCellSwordQuestDefinition() Definition {
 }
 
 func sunlessCellDefinition(swordQuest bool) Definition {
-	source := sunlessCellSource
+	source := MustLoadScript("sunless_cell.js", sunlessCellSource)
 	if swordQuest {
 		source = "(function(ctx) { (" + source + ")(ctx, {swordQuest:true}); })"
 	}

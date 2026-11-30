@@ -57,7 +57,7 @@ func TestBlightedChaliceRegisteredAliasesMatchInstalledManifest(t *testing.T) {
 			}
 			definition, registered := activityDefinitions[selection]
 			if !registered || definition.Kind != "blighted-chalice" || definition.Catalog != "blighted-chalice" ||
-				definition.Mission == nil || definition.Mission.Definition == nil || !definition.StoryProtocol || !definition.Completes {
+				definition.Adapter == nil || definition.Adapter.Definition == nil || !definition.StoryProtocol || !definition.Completes {
 				t.Fatal("installed Chalice alias has no registered mission")
 			}
 			if definition.Global.ActivityIndex != row.Node || definition.Global.ActivityIdentifier != row.Identifier ||
@@ -78,7 +78,7 @@ func TestBlightedChaliceRegisteredAliasesMatchInstalledManifest(t *testing.T) {
 				t.Fatal("registered alias is missing the installed At the Gates completion binding")
 			}
 			capabilities := 0
-			for _, command := range definition.Mission.Definition().Commands {
+			for _, command := range definition.Adapter.Definition().Commands {
 				for _, name := range command.Names {
 					if command.Type == "strike.quest.credit" && name == "chalice.complete" {
 						capabilities++

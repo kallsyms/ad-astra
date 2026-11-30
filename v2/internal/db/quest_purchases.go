@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -116,24 +115,23 @@ func (s *Store) ApplyQuestVendorPurchase(ctx context.Context, request QuestVendo
 		if !errors.Is(err, sql.ErrNoRows) {
 			return fail(err)
 		}
-		encodedRequest, _ := json.Marshal(request)
-		var previous, raw string
-		err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_purchase_requests WHERE account_id=? AND request_id=?`, request.AccountID, request.RequestID).Scan(&previous, &raw)
-		if err == nil {
-			if previous != string(encodedRequest) {
-				return fail(fmt.Errorf("purchase request identity reused with different sale"))
-			}
-			var decision questPurchaseDecision
-			if err := json.Unmarshal([]byte(raw), &decision); err != nil {
-				return fail(err)
-			}
-			if decision.Rejection != "" {
-				return fail(fmt.Errorf("%s", decision.Rejection))
-			}
-			return decision.Result, false, nil
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
+		encodedRequest, err := marshalReceiptRequest(request)
+		if err != nil {
 			return fail(err)
+		}
+		existing, found, err := loadCheckedJSONReceiptTx[questPurchaseDecision](
+			ctx, tx, encodedRequest, "purchase request identity reused with different sale",
+			`SELECT request_json,receipt_json FROM quest_purchase_requests WHERE account_id=? AND request_id=?`,
+			request.AccountID, request.RequestID,
+		)
+		if err != nil {
+			return fail(err)
+		}
+		if found {
+			if existing.Rejection != "" {
+				return fail(fmt.Errorf("%s", existing.Rejection))
+			}
+			return existing.Result, false, nil
 		}
 		decision := questPurchaseDecision{PolicyID: policy.ID, DefinitionVersion: policy.DefinitionVersion, Result: QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "purchased"}}
 		eligible, reason, err := questPurchaseEligibilityTx(ctx, tx, request.AccountID, request.CharacterID, character, policy)
@@ -205,7 +203,7 @@ func (s *Store) ApplyQuestVendorPurchase(ctx context.Context, request QuestVendo
 				if err != nil && !errors.Is(err, sql.ErrNoRows) {
 					return fail(err)
 				}
-				eventID := fmt.Sprintf("quest-purchase/%x", sha256.Sum256(encodedRequest))
+				eventID := fmt.Sprintf("quest-purchase/%x", sha256.Sum256([]byte(encodedRequest)))
 				if _, _, err := s.applyQuestProgressTx(ctx, tx, QuestProgressMutation{CharacterID: request.CharacterID, RuntimeKeyHex: ownedItem.key, EventID: eventID, Mode: "set", Objectives: changes}); err != nil {
 					return fail(err)
 				}
@@ -214,8 +212,11 @@ func (s *Store) ApplyQuestVendorPurchase(ctx context.Context, request QuestVendo
 				}
 			}
 		}
-		encoded, _ := json.Marshal(decision)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_purchase_requests(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
+		if err := saveJSONReceiptTx(
+			ctx, tx, decision,
+			`INSERT INTO quest_purchase_requests(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`,
+			request.AccountID, request.RequestID, request.CharacterID, encodedRequest,
+		); err != nil {
 			return fail(err)
 		}
 		if err := tx.Commit(); err != nil {

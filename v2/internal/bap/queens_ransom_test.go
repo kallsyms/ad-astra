@@ -127,7 +127,7 @@ func TestQueensRansomSourceArtifactPins(t *testing.T) {
 		"content/queens-ransom_sensor_catalog.json":     fixture.CatalogSHA,
 		"content/queens-ransom_mission_candidates.json": fixture.CandidatesSHA,
 	} {
-		blob, err := os.ReadFile(name)
+		blob, err := readDiskContentJSON(name)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(blob)) != expected {
 			t.Fatal("serving source changed", name, err)
 		}
@@ -185,7 +185,7 @@ func TestQueensRansomAllColdConstructorsKeepOwnMapAndInactiveActors(t *testing.T
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: queensRansomSelection,
 				Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			body, err := core.destinationSensorSnapshot(index, true)

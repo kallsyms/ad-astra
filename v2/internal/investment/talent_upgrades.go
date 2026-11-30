@@ -2,7 +2,7 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
 // These policies authorize only the source-qualified free deterministic steps.
@@ -35,18 +35,20 @@ type TalentNodeSwitchPolicy struct {
 // nodes, which must all be acquired (00c54a24).
 const NoRequiredTalentNodeSet uint32 = 0x811c9dc5
 
-//go:embed talent_node_upgrades.json
-var talentNodeUpgradeJSON []byte
+//go:embed talent_node_upgrades.json.gz
+var talentNodeUpgradeGzip []byte
 
-var talentNodeUpgradePolicies, talentNodeSwitchPolicies = func() (map[[2]uint32]TalentNodeUpgradePolicy, map[[2]uint32]TalentNodeSwitchPolicy) {
-	var catalog struct {
+type talentNodePolicyIndex struct {
+	upgrades map[[2]uint32]TalentNodeUpgradePolicy
+	switches map[[2]uint32]TalentNodeSwitchPolicy
+}
+
+var loadTalentNodePolicies = sync.OnceValue(func() talentNodePolicyIndex {
+	catalog := decodeEmbeddedGzipJSON[struct {
 		Version        int                       `json:"version"`
 		Policies       []TalentNodeUpgradePolicy `json:"policies"`
 		SwitchPolicies []TalentNodeSwitchPolicy  `json:"switchPolicies"`
-	}
-	if err := json.Unmarshal(talentNodeUpgradeJSON, &catalog); err != nil {
-		panic(err)
-	}
+	}](talentNodeUpgradeGzip)
 	if catalog.Version != 1 {
 		panic("unsupported native talent upgrade policy version")
 	}
@@ -112,14 +114,14 @@ var talentNodeUpgradePolicies, talentNodeSwitchPolicies = func() (map[[2]uint32]
 		}
 		switches[key] = policy
 	}
-	return upgrades, switches
-}()
+	return talentNodePolicyIndex{upgrades: upgrades, switches: switches}
+})
 
 func TalentNodeUpgradePolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNodeUpgradePolicy, bool) {
 	if nodeIndex < 0 {
 		return TalentNodeUpgradePolicy{}, false
 	}
-	policy, known := talentNodeUpgradePolicies[[2]uint32{gridHash, uint32(nodeIndex)}]
+	policy, known := loadTalentNodePolicies().upgrades[[2]uint32{gridHash, uint32(nodeIndex)}]
 	if !known {
 		return TalentNodeUpgradePolicy{}, false
 	}
@@ -133,7 +135,7 @@ func TalentNodeSwitchPolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNod
 	if nodeIndex < 0 {
 		return TalentNodeSwitchPolicy{}, false
 	}
-	policy, known := talentNodeSwitchPolicies[[2]uint32{gridHash, uint32(nodeIndex)}]
+	policy, known := loadTalentNodePolicies().switches[[2]uint32{gridHash, uint32(nodeIndex)}]
 	if !known {
 		return TalentNodeSwitchPolicy{}, false
 	}

@@ -32,7 +32,7 @@ func TestSummoningPitsIndependentCampingDeadlines(t *testing.T) {
 			t.Fatal(err)
 		}
 		published := map[string]int{}
-		policy := activityDefinition{Kind: "summoning-pits", Mission: &missionAdapter{
+		policy := activityDefinition{Kind: "summoning-pits", Adapter: &activityAdapter{
 			Project: func(_ context.Context, _ *activityInstance, command game.Command, _ map[string]any) error {
 				published[command.Objective]++
 				return nil

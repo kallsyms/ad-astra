@@ -7,8 +7,8 @@ import (
 	"sync"
 )
 
-//go:embed gold_chest_rewards.json
-var goldChestRewardsJSON []byte
+//go:embed gold_chest_rewards.json.gz
+var goldChestRewardsGzip []byte
 
 type CollectibleRewardItem struct {
 	Name     string `json:"name"`
@@ -18,10 +18,14 @@ type CollectibleRewardItem struct {
 }
 
 var goldChestRewardCatalog = sync.OnceValues(func() (map[string][][3]CollectibleRewardItem, error) {
+	raw, err := gunzipBytes(goldChestRewardsGzip)
+	if err != nil {
+		return nil, err
+	}
 	var catalog struct {
 		Worlds map[string][][3]CollectibleRewardItem `json:"worlds"`
 	}
-	if err := json.Unmarshal(goldChestRewardsJSON, &catalog); err != nil {
+	if err := json.Unmarshal(raw, &catalog); err != nil {
 		return nil, err
 	}
 	for world, steps := range catalog.Worlds {

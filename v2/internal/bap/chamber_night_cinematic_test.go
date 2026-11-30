@@ -97,7 +97,7 @@ func TestChamberNightRealGateApproachMovieRequiresNewManagersAndReturnStarted(t 
 	// assigned state. Their socket ingress is covered separately. Reentry
 	// invalidates its historical observations before the real Temple handlers.
 	activity.game = chamberNightPolicy(t, "gate", activity.id, activity.owner)
-	if err := activity.missionAdapter().Resume(t.Context(), activity, "new-temple-admission"); err != nil {
+	if err := activity.activityAdapter().Resume(t.Context(), activity, "new-temple-admission"); err != nil {
 		t.Fatal(err)
 	}
 	runTriggerAdmissionRequest(t, primary, movieCurrentRequest(join, 24, EmptyDefinitionHash))

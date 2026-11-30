@@ -28,7 +28,7 @@ func TestCaydeStashIndependentSourceIdentityAndConstructorScope(t *testing.T) {
 		{"content/cayde-stash_sensor_catalog.json", fixture.CatalogSHA},
 		{"content/cayde-stash_mission_candidates.json", fixture.CandidatesSHA},
 	} {
-		blob, err := os.ReadFile(source.path)
+		blob, err := readDiskContentJSON(source.path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -78,7 +78,7 @@ func TestCaydeStashIndependentSourceIdentityAndConstructorScope(t *testing.T) {
 		}
 	}
 	core := &selectedAccountCore{Catalog: "cayde-stash", Definition: definition.Global}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup.CinematicKey != nil || startup.Complete || startup.Playable.Index != 16 {
 		t.Fatal("no-movie startup bypasses ordinary admission", err)
 	}

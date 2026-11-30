@@ -181,7 +181,7 @@ func TestSkywatchNativePrivateContextPreloadsUnboundPublicTarget(t *testing.T) {
 				t.Fatal(err)
 			}
 			if private.Public == nil || *private.Public || public.Public == nil || !*public.Public ||
-				a.missionAdapter().WorldSceneRole(core, 0) != 0 {
+				a.activityAdapter().WorldSceneRole(core, 0) != 0 {
 				t.Fatal("authored policy no longer describes an unbound public target")
 			}
 			ledger := core.Allocated
@@ -267,9 +267,7 @@ func TestSkywatchPublicTargetStaysWithFirstAdmission(t *testing.T) {
 	if err := fresh.bindStoryWorld(worldAuthority{Requested: foreign}); err != nil {
 		t.Fatal(err)
 	}
-	fresh.mu.Lock()
 	err = fresh.validatePublicWorldReferences(core, worldAuthority{Requested: foreign})
-	fresh.mu.Unlock()
 	if err == nil || *core.AuxiliaryTarget != target {
 		t.Fatal("late foreign owner acquired the target")
 	}

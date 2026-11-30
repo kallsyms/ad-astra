@@ -46,7 +46,7 @@ func sunlessCellActivityDefinition(node int16, level uint8, swordQuest bool) act
 		Kind: "sunless-cell", Catalog: "sunless-cell", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
 		RespawnRestriction: sunlessCellRespawnRestrictionPolicy(),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
-		Completes: true, Mission: mission,
+		Completes: true, Adapter: mission,
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "strike_pandora", BubbleCount: 20, DisabledBubbles: []int{7},
 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0xb8780178, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},

@@ -2,7 +2,7 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
 // Objective order is the order in the public item's objectiveHashes array.
@@ -19,17 +19,14 @@ type QuestDefinition struct {
 	Objectives []QuestObjective `json:"objectives"`
 }
 
-//go:embed quest_objectives.json
-var questObjectiveCatalog []byte
+//go:embed quest_objectives.json.gz
+var questObjectiveCatalogGzip []byte
 
-var questDefinitions = func() map[uint16]QuestDefinition {
-	var catalog struct {
+var loadQuestDefinitions = sync.OnceValue(func() map[uint16]QuestDefinition {
+	catalog := decodeEmbeddedGzipJSON[struct {
 		Quests []QuestDefinition `json:"quests"`
-	}
-	if err := json.Unmarshal(questObjectiveCatalog, &catalog); err != nil {
-		panic(err)
-	}
-	out := make(map[uint16]QuestDefinition)
+	}](questObjectiveCatalogGzip)
+	out := make(map[uint16]QuestDefinition, len(catalog.Quests))
 	for _, q := range catalog.Quests {
 		if _, exists := out[q.RawKind]; exists {
 			panic("duplicate quest kind")
@@ -47,10 +44,10 @@ var questDefinitions = func() map[uint16]QuestDefinition {
 		out[q.RawKind] = q
 	}
 	return out
-}()
+})
 
 func QuestByRawKind(kind uint16) (QuestDefinition, bool) {
-	q, ok := questDefinitions[kind]
+	q, ok := loadQuestDefinitions()[kind]
 	q.Objectives = append([]QuestObjective(nil), q.Objectives...)
 	return q, ok
 }

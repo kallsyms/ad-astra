@@ -8,9 +8,12 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/dop251/goja"
@@ -46,7 +49,58 @@ type Command struct {
 	IssuedAtUnixMilli int64  `json:"issued_at_unix_milli,omitempty"`
 }
 
-const recentEventCacheSize = 256
+const (
+	recentEventCacheSize = 256
+	maxCompiledPrograms  = 512
+	maxSafeJSInteger     = 9007199254740991
+	maxMigrations        = 256
+	maxRequiredModules   = 64
+	maxRequireDepth      = 16
+)
+
+type programCacheKey struct {
+	name string
+	hash [32]byte
+}
+
+var compiledPrograms = struct {
+	mu       sync.RWMutex
+	programs map[programCacheKey]*goja.Program
+	order    []programCacheKey
+}{
+	programs: make(map[programCacheKey]*goja.Program),
+}
+
+func compileScriptProgram(source string) (*goja.Program, error) {
+	return compileNamedScriptProgram("mission.js", source)
+}
+
+func compileNamedScriptProgram(name, source string) (*goja.Program, error) {
+	key := programCacheKey{name: name, hash: sha256.Sum256([]byte(source))}
+	compiledPrograms.mu.RLock()
+	prog, ok := compiledPrograms.programs[key]
+	compiledPrograms.mu.RUnlock()
+	if ok {
+		return prog, nil
+	}
+	prog, err := goja.Compile(name, source, false)
+	if err != nil {
+		return nil, err
+	}
+	compiledPrograms.mu.Lock()
+	defer compiledPrograms.mu.Unlock()
+	if existing, ok := compiledPrograms.programs[key]; ok {
+		return existing, nil
+	}
+	if len(compiledPrograms.order) >= maxCompiledPrograms {
+		oldest := compiledPrograms.order[0]
+		compiledPrograms.order = compiledPrograms.order[1:]
+		delete(compiledPrograms.programs, oldest)
+	}
+	compiledPrograms.programs[key] = prog
+	compiledPrograms.order = append(compiledPrograms.order, key)
+	return prog, nil
+}
 
 type Snapshot struct {
 	ID             string          `json:"instance_id"`
@@ -55,6 +109,7 @@ type Snapshot struct {
 	Owner          string          `json:"owner"`
 	ScriptHash     string          `json:"script_hash"`
 	DefinitionHash string          `json:"definition_hash,omitempty"`
+	StateVersion   int             `json:"state_version,omitempty"`
 	Revision       uint64          `json:"revision"`
 	State          map[string]any  `json:"state"`
 	Seen           map[string]bool `json:"seen"`
@@ -97,23 +152,48 @@ func CreateUnscriptedActivityWithHash(ctx context.Context, id, owner, activity s
 	return store.CommitGameState(ctx, id, 0, state, event, "created")
 }
 
+// boundRuntime holds a self-contained Goja VM and its bound callbacks so
+// reloads can compile, bind, and migrate state on a scratch VM before swapping.
+type boundRuntime struct {
+	vm            *goja.Runtime
+	host          *goja.Object
+	handlers      map[string][]goja.Callable
+	emitted       []Command
+	jsonParse     goja.Callable
+	targetVersion int
+	versionSet    bool
+	migrations    map[int]goja.Callable
+	migrating     bool
+	moduleCache   map[string]goja.Value
+	moduleStack   map[string]bool
+}
+
 type Instance struct {
-	mu         sync.Mutex
-	drainMu    sync.Mutex
+	mu      sync.Mutex
+	drainMu sync.Mutex
+	*boundRuntime
 	snapshot   Snapshot
 	store      Store
 	source     string
-	vm         *goja.Runtime
-	host       *goja.Object
-	handlers   map[string][]goja.Callable
-	emitted    []Command
-	authority  commandAuthority
+	authority  atomic.Pointer[commandAuthority]
 	legacySeen []string
 	memorySeen map[string]bool
 	now        func() time.Time
 	// bindErr is the last bind failure. A partially bound VM would commit
 	// events that no handler processed, so Dispatch rebinds or refuses them.
 	bindErr error
+}
+
+func (i *Instance) setAuthority(a commandAuthority) {
+	copyAuth := a
+	i.authority.Store(&copyAuth)
+}
+
+func (i *Instance) currentAuthority() commandAuthority {
+	if p := i.authority.Load(); p != nil {
+		return *p
+	}
+	return nil
 }
 
 // Open preserves the existing activity API using trusted built-in capabilities.
@@ -152,19 +232,22 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 	sum := sha256.Sum256([]byte(definition.Source))
 	hash := hex.EncodeToString(sum[:])
 	i := &Instance{
-		store: store, source: definition.Source, authority: authority, now: now,
+		store: store, source: definition.Source, now: now,
 		snapshot: Snapshot{
 			ID: id, Owner: owner, Activity: definition.Activity, ActivityHash: definition.ActivityHash,
 			ScriptHash: hash, DefinitionHash: definitionHash,
 			State: map[string]any{"phase": "loading"}, Seen: map[string]bool{},
 		},
 	}
+	i.setAuthority(authority)
+	restoredFromStore := false
 	if store != nil {
 		b, err := store.LoadGameState(ctx, id)
 		if err != nil {
 			return nil, err
 		}
 		if len(b) > 0 {
+			restoredFromStore = true
 			var restored Snapshot
 			if err = json.Unmarshal(b, &restored); err != nil {
 				return nil, err
@@ -196,76 +279,264 @@ func openDefinition(ctx context.Context, id, owner string, definition Definition
 	} else {
 		i.memorySeen = make(map[string]bool)
 	}
-	if err := i.bind(); err != nil {
+	scratch, err := compileAndBind(definition.Source, i.snapshot, authority)
+	if err != nil {
 		return nil, err
 	}
+	if !restoredFromStore {
+		i.snapshot.StateVersion = scratch.targetVersion
+		i.boundRuntime = scratch
+		return i, nil
+	}
+	if scratch.targetVersion < i.snapshot.StateVersion {
+		return nil, fmt.Errorf("cannot downgrade mission state from version %d to %d", i.snapshot.StateVersion, scratch.targetVersion)
+	}
 	// With unchanged identity and command capabilities, deploy a new binder
-	// atomically while retaining state, pending command IDs and durable receipts.
-	// Failed compilation or a competing revision leaves the stored instance intact.
-	if i.snapshot.ScriptHash != hash {
-		if err := i.Reload(ctx, definition.Source); err != nil {
+	// (and run any required state migrations) atomically while retaining state,
+	// pending command IDs and durable receipts. Failed compilation, migration,
+	// or a competing revision leaves the stored instance intact.
+	if i.snapshot.ScriptHash != hash || scratch.targetVersion > i.snapshot.StateVersion {
+		next := clone(i.snapshot)
+		if scratch.targetVersion > next.StateVersion {
+			migrated, err := runMigrations(scratch, next.State, next.StateVersion)
+			if err != nil {
+				return nil, err
+			}
+			next.State = migrated
+			next.StateVersion = scratch.targetVersion
+		}
+		next.ScriptHash = hash
+		next.DefinitionHash = definitionHash
+		event := Event{
+			ID:   fmt.Sprintf("script.reload/%d/%s", i.snapshot.Revision+1, hash[:12]),
+			Type: "script.reloaded",
+		}
+		if err := i.save(ctx, next, event); err != nil {
 			return nil, err
 		}
 	}
+	i.boundRuntime = scratch
 	return i, nil
 }
-func (i *Instance) bind() (err error) {
-	defer func() { i.bindErr = err }()
-	i.vm = goja.New()
-	i.vm.SetMaxCallStackSize(128)
-	i.vm.SetTimeSource(func() time.Time { return time.Unix(0, 0) })
-	i.vm.SetRandSource(func() float64 { return 0 })
-	i.handlers = make(map[string][]goja.Callable)
-	i.host = i.vm.NewObject()
+
+func parseSafeNonNegativeInt(v goja.Value, label string) (int, error) {
+	if v == nil || goja.IsUndefined(v) || goja.IsNull(v) {
+		return 0, fmt.Errorf("%s must be a non-negative integer", label)
+	}
+	switch v.Export().(type) {
+	case int64, float64:
+	default:
+		return 0, fmt.Errorf("%s must be a non-negative integer", label)
+	}
+	f := v.ToFloat()
+	if math.IsNaN(f) || math.IsInf(f, 0) || f != math.Trunc(f) || f < 0 || f > maxSafeJSInteger || f > float64(math.MaxInt32) {
+		return 0, fmt.Errorf("%s must be a safe non-negative integer", label)
+	}
+	return int(f), nil
+}
+
+func rethrowGojaError(vm *goja.Runtime, err error) {
+	var interrupted *goja.InterruptedError
+	if errors.As(err, &interrupted) {
+		panic(interrupted)
+	}
+	var exception *goja.Exception
+	if errors.As(err, &exception) {
+		panic(exception)
+	}
+	panic(vm.NewTypeError(err.Error()))
+}
+
+// compileAndBind builds an isolated scratch boundRuntime without mutating any
+// live Instance fields.
+func compileAndBind(source string, snapshot Snapshot, authority commandAuthority) (*boundRuntime, error) {
+	prog, err := compileScriptProgram(source)
+	if err != nil {
+		return nil, err
+	}
+	rt := &boundRuntime{
+		vm:          goja.New(),
+		handlers:    make(map[string][]goja.Callable),
+		migrations:  make(map[int]goja.Callable),
+		moduleCache: make(map[string]goja.Value),
+		moduleStack: make(map[string]bool),
+	}
+	rt.vm.SetMaxCallStackSize(128)
+	rt.vm.SetTimeSource(func() time.Time { return time.Unix(0, 0) })
+	rt.vm.SetRandSource(func() float64 { return 0 })
+
+	jsonVal := rt.vm.Get("JSON")
+	if jsonVal == nil || goja.IsUndefined(jsonVal) || goja.IsNull(jsonVal) {
+		return nil, fmt.Errorf("JSON global unavailable")
+	}
+	jsonObj := jsonVal.ToObject(rt.vm)
+	jsonParse, ok := goja.AssertFunction(jsonObj.Get("parse"))
+	if !ok {
+		return nil, fmt.Errorf("JSON.parse unavailable")
+	}
+	rt.jsonParse = jsonParse
+
+	rt.host = rt.vm.NewObject()
 	// The immutable launch owner also anchors legacy personal counters when a
 	// retained snapshot predates participant accounting. The first reporter may
 	// be a guest and must never inherit the original owner's earned statistics.
-	if err := i.host.DefineDataProperty("owner", i.vm.ToValue(i.snapshot.Owner), goja.FLAG_FALSE, goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
-		return err
+	if err := rt.host.DefineDataProperty("owner", rt.vm.ToValue(snapshot.Owner), goja.FLAG_FALSE, goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+		return nil, err
 	}
 	// Mission policy can choose a deterministic encounter branch without
 	// wall-clock randomness or exposing account identity. The instance ID stays
 	// unchanged across script reloads, transport replacement and checkpoint retry.
-	seedHash := sha256.Sum256([]byte(i.snapshot.ID))
+	seedHash := sha256.Sum256([]byte(snapshot.ID))
 	seed := binary.BigEndian.Uint32(seedHash[:4])
-	if err := i.host.DefineDataProperty("seed", i.vm.ToValue(seed), goja.FLAG_FALSE, goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
-		return err
+	if err := rt.host.DefineDataProperty("seed", rt.vm.ToValue(seed), goja.FLAG_FALSE, goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+		return nil, err
 	}
-	if err := i.host.Set("on", func(call goja.FunctionCall) goja.Value {
+	if err := rt.host.Set("on", func(call goja.FunctionCall) goja.Value {
 		name := call.Argument(0).String()
 		fn, ok := goja.AssertFunction(call.Argument(1))
-		if !ok || len(i.handlers[name]) >= 32 {
-			panic(i.vm.NewTypeError("invalid handler"))
+		if !ok || len(rt.handlers[name]) >= 32 {
+			panic(rt.vm.NewTypeError("invalid handler"))
 		}
-		i.handlers[name] = append(i.handlers[name], fn)
+		rt.handlers[name] = append(rt.handlers[name], fn)
 		return goja.Undefined()
 	}); err != nil {
-		return err
+		return nil, err
 	}
-	if err := i.host.Set("emit", func(call goja.FunctionCall) goja.Value {
+	if err := rt.host.Set("version", func(call goja.FunctionCall) goja.Value {
+		if len(call.Arguments) != 1 {
+			panic(rt.vm.NewTypeError("version requires one integer argument"))
+		}
+		v, err := parseSafeNonNegativeInt(call.Argument(0), "state version")
+		if err != nil {
+			panic(rt.vm.NewTypeError(err.Error()))
+		}
+		if rt.versionSet && rt.targetVersion != v {
+			panic(rt.vm.NewTypeError("state version already declared"))
+		}
+		rt.targetVersion = v
+		rt.versionSet = true
+		return goja.Undefined()
+	}); err != nil {
+		return nil, err
+	}
+	if err := rt.host.Set("migrate", func(call goja.FunctionCall) goja.Value {
+		if len(call.Arguments) != 2 {
+			panic(rt.vm.NewTypeError("migrate requires (fromVersion, fn)"))
+		}
+		from, err := parseSafeNonNegativeInt(call.Argument(0), "migration fromVersion")
+		if err != nil {
+			panic(rt.vm.NewTypeError(err.Error()))
+		}
+		fn, ok := goja.AssertFunction(call.Argument(1))
+		if !ok {
+			panic(rt.vm.NewTypeError("migrate handler must be a function"))
+		}
+		if _, exists := rt.migrations[from]; exists {
+			panic(rt.vm.NewTypeError(fmt.Sprintf("duplicate migration for version %d", from)))
+		}
+		if len(rt.migrations) >= maxMigrations {
+			panic(rt.vm.NewTypeError("migration limit exceeded"))
+		}
+		rt.migrations[from] = fn
+		return goja.Undefined()
+	}); err != nil {
+		return nil, err
+	}
+	if err := rt.host.Set("require", func(call goja.FunctionCall) goja.Value {
+		if len(call.Arguments) != 1 {
+			panic(rt.vm.NewTypeError("require expects one module filename"))
+		}
+		raw, ok := call.Argument(0).Export().(string)
+		if !ok || raw == "" {
+			panic(rt.vm.NewTypeError("require expects a non-empty string filename"))
+		}
+		if err := validateScriptFilename(raw); err != nil {
+			panic(rt.vm.NewTypeError(err.Error()))
+		}
+		filename := raw
+		if !strings.HasSuffix(filename, ".js") {
+			filename += ".js"
+			if err := validateScriptFilename(filename); err != nil {
+				panic(rt.vm.NewTypeError(err.Error()))
+			}
+		}
+		if cached, ok := rt.moduleCache[filename]; ok {
+			return cached
+		}
+		if rt.moduleStack[filename] {
+			panic(rt.vm.NewTypeError(fmt.Sprintf("cyclic require %q", filename)))
+		}
+		if len(rt.moduleStack) >= maxRequireDepth {
+			panic(rt.vm.NewTypeError("require depth limit exceeded"))
+		}
+		if len(rt.moduleCache) >= maxRequiredModules {
+			panic(rt.vm.NewTypeError("require module limit exceeded"))
+		}
+		src, err := LoadScript(filename)
+		if err != nil {
+			panic(rt.vm.NewTypeError(fmt.Sprintf("require %q: %v", filename, err)))
+		}
+		wrapped := "(function(exports, module, require, ctx) {\n" + src + "\n})"
+		modProg, err := compileNamedScriptProgram("require:"+filename, wrapped)
+		if err != nil {
+			panic(rt.vm.NewTypeError(fmt.Sprintf("require %q: %v", filename, err)))
+		}
+		rt.moduleStack[filename] = true
+		defer delete(rt.moduleStack, filename)
+
+		val, err := rt.vm.RunProgram(modProg)
+		if err != nil {
+			rethrowGojaError(rt.vm, err)
+		}
+		fn, ok := goja.AssertFunction(val)
+		if !ok {
+			panic(rt.vm.NewTypeError(fmt.Sprintf("require %q: invalid module wrapper", filename)))
+		}
+		exportsObj := rt.vm.NewObject()
+		moduleObj := rt.vm.NewObject()
+		if err := moduleObj.Set("exports", exportsObj); err != nil {
+			panic(rt.vm.NewTypeError(err.Error()))
+		}
+		ret, err := fn(exportsObj, exportsObj, moduleObj, rt.host.Get("require"), rt.host)
+		if err != nil {
+			rethrowGojaError(rt.vm, err)
+		}
+		exported := moduleObj.Get("exports")
+		if ret != nil && !goja.IsUndefined(ret) {
+			exported = ret
+		}
+		rt.moduleCache[filename] = exported
+		return exported
+	}); err != nil {
+		return nil, err
+	}
+	if err := rt.host.Set("emit", func(call goja.FunctionCall) goja.Value {
+		if rt.migrating {
+			panic(rt.vm.NewTypeError("cannot emit commands during state migration"))
+		}
 		kind, ok := call.Argument(0).Export().(string)
 		payload, object := call.Argument(1).(*goja.Object)
-		if !ok || !object || len(call.Arguments) != 2 || len(i.emitted) >= 16 {
-			panic(i.vm.NewTypeError("unsupported command"))
+		if !ok || !object || len(call.Arguments) != 2 || len(rt.emitted) >= 16 {
+			panic(rt.vm.NewTypeError("unsupported command"))
 		}
 		for _, key := range payload.GetOwnPropertyNames() {
 			if key != "id" && !(kind == "activity.xp" && (key == "amount" || key == "participant")) && !(kind == "encounter.activate" && key == "deadlineUnixMilli") {
-				panic(i.vm.NewTypeError("unsupported command field"))
+				panic(rt.vm.NewTypeError("unsupported command field"))
 			}
 		}
 		id := payload.Get("id")
 		if id == nil {
-			panic(i.vm.NewTypeError("command id required"))
+			panic(rt.vm.NewTypeError("command id required"))
 		}
 		name, ok := id.Export().(string)
 		if !ok {
-			panic(i.vm.NewTypeError("command id must be a string"))
+			panic(rt.vm.NewTypeError("command id must be a string"))
 		}
 		command := Command{Type: kind, Objective: name}
 		if participant := payload.Get("participant"); participant != nil {
 			value, ok := participant.Export().(string)
 			if !ok || value == "" || len(value) > 512 {
-				panic(i.vm.NewTypeError("command participant must be a bounded identity"))
+				panic(rt.vm.NewTypeError("command participant must be a bounded identity"))
 			}
 			command.Participant = value
 		}
@@ -273,40 +544,40 @@ func (i *Instance) bind() (err error) {
 			switch deadline.Export().(type) {
 			case int64, float64:
 			default:
-				panic(i.vm.NewTypeError("command deadline must be an integer"))
+				panic(rt.vm.NewTypeError("command deadline must be an integer"))
 			}
 			value := deadline.ToFloat()
-			if math.IsNaN(value) || math.IsInf(value, 0) || value != math.Trunc(value) || value <= 0 || value > 9007199254740991 {
-				panic(i.vm.NewTypeError("command deadline must be a safe positive integer"))
+			if math.IsNaN(value) || math.IsInf(value, 0) || value != math.Trunc(value) || value <= 0 || value > maxSafeJSInteger {
+				panic(rt.vm.NewTypeError("command deadline must be a safe positive integer"))
 			}
 			command.DeadlineUnixMilli = int64(value)
 		}
 		if kind == "activity.xp" {
 			amount := payload.Get("amount")
 			if amount == nil {
-				panic(i.vm.NewTypeError("command amount required"))
+				panic(rt.vm.NewTypeError("command amount required"))
 			}
 			switch amount.Export().(type) {
 			case int64, float64:
 			default:
-				panic(i.vm.NewTypeError("command amount must be an integer"))
+				panic(rt.vm.NewTypeError("command amount must be an integer"))
 			}
 			value := amount.ToFloat()
 			if math.IsNaN(value) || math.IsInf(value, 0) || value != math.Trunc(value) || value < 1 || value > 250 {
-				panic(i.vm.NewTypeError("command amount must be a bounded integer"))
+				panic(rt.vm.NewTypeError("command amount must be a bounded integer"))
 			}
 			command.Amount = int32(value)
 		}
-		if err := i.authority.validate(command); err != nil {
-			panic(i.vm.NewTypeError(err.Error()))
+		if err := authority.validate(command); err != nil {
+			panic(rt.vm.NewTypeError(err.Error()))
 		}
-		i.emitted = append(i.emitted, command)
+		rt.emitted = append(rt.emitted, command)
 		return goja.Undefined()
 	}); err != nil {
-		return err
+		return nil, err
 	}
-	return i.bounded(func() error {
-		v, err := i.vm.RunString(i.source)
+	err = boundedVM(rt.vm, func() error {
+		v, err := rt.vm.RunProgram(prog)
 		if err != nil {
 			return err
 		}
@@ -314,29 +585,108 @@ func (i *Instance) bind() (err error) {
 		if !ok {
 			return fmt.Errorf("script must return a binder")
 		}
-		_, err = bind(goja.Undefined(), i.host)
+		_, err = bind(goja.Undefined(), rt.host)
 		return err
 	})
+	if err != nil {
+		return nil, err
+	}
+	rt.emitted = nil
+	return rt, nil
 }
-func (i *Instance) bounded(run func() error) error {
+
+func runMigrations(rt *boundRuntime, state map[string]any, fromVersion int) (map[string]any, error) {
+	if rt.targetVersion < fromVersion {
+		return nil, fmt.Errorf("cannot downgrade mission state from version %d to %d", fromVersion, rt.targetVersion)
+	}
+	if rt.targetVersion == fromVersion {
+		return state, nil
+	}
+	for v := fromVersion; v < rt.targetVersion; v++ {
+		if _, ok := rt.migrations[v]; !ok {
+			return nil, fmt.Errorf("missing state migration from version %d to %d", v, v+1)
+		}
+	}
+	current := state
+	if current == nil {
+		current = map[string]any{}
+	}
+	rt.migrating = true
+	defer func() { rt.migrating = false }()
+	err := boundedVM(rt.vm, func() error {
+		for v := fromVersion; v < rt.targetVersion; v++ {
+			fn := rt.migrations[v]
+			stateJSON, err := json.Marshal(current)
+			if err != nil {
+				return fmt.Errorf("marshal state for migration v%d->v%d: %w", v, v+1, err)
+			}
+			stateVal, err := rt.jsonParse(goja.Undefined(), rt.vm.ToValue(string(stateJSON)))
+			if err != nil {
+				return fmt.Errorf("parse state for migration v%d->v%d: %w", v, v+1, err)
+			}
+			ret, err := fn(goja.Undefined(), stateVal)
+			if err != nil {
+				return fmt.Errorf("migration v%d->v%d: %w", v, v+1, err)
+			}
+			outVal := stateVal
+			if ret != nil && !goja.IsUndefined(ret) {
+				outVal = ret
+			}
+			b, err := json.Marshal(outVal.Export())
+			if err != nil {
+				return fmt.Errorf("export state from migration v%d->v%d: %w", v, v+1, err)
+			}
+			var updated map[string]any
+			if err := json.Unmarshal(b, &updated); err != nil {
+				return fmt.Errorf("decode state from migration v%d->v%d: %w", v, v+1, err)
+			}
+			if updated == nil {
+				return fmt.Errorf("migration v%d->v%d: mission state must be an object", v, v+1)
+			}
+			current = updated
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return current, nil
+}
+
+func (i *Instance) bind() (err error) {
+	defer func() { i.bindErr = err }()
+	rt, err := compileAndBind(i.source, i.snapshot, i.currentAuthority())
+	if err != nil {
+		return err
+	}
+	i.boundRuntime = rt
+	return nil
+}
+
+func boundedVM(vm *goja.Runtime, run func() error) error {
 	done := make(chan struct{})
-	timer := time.AfterFunc(100*time.Millisecond, func() { i.vm.Interrupt("mission script deadline"); close(done) })
+	timer := time.AfterFunc(100*time.Millisecond, func() { vm.Interrupt("mission script deadline"); close(done) })
 	err := run()
 	if !timer.Stop() {
 		<-done
 	}
-	i.vm.ClearInterrupt()
+	vm.ClearInterrupt()
 	return err
 }
+
+func (i *Instance) bounded(run func() error) error {
+	return boundedVM(i.vm, run)
+}
+
 func clone[T any](v T) T               { b, _ := json.Marshal(v); var out T; _ = json.Unmarshal(b, &out); return out }
 func (i *Instance) Snapshot() Snapshot { i.mu.Lock(); defer i.mu.Unlock(); return clone(i.snapshot) }
 
 // Authorizes reports whether a command is within this instance's declared
 // capabilities, including amount bounds. Delivery uses it to recheck durable
-// pending commands against the same definition that admitted them. The
-// authority is fixed at construction, so this is safe inside Drain's callback.
+// pending commands against the same definition that admitted them. Reading the
+// current authority is lock-free, so this is safe inside Drain's callback.
 func (i *Instance) Authorizes(c Command) error {
-	return i.authority.validate(c)
+	return i.currentAuthority().validate(c)
 }
 
 // EventSeen reads this instance's receipt authority without dispatching an event
@@ -401,6 +751,7 @@ func (i *Instance) save(ctx context.Context, next Snapshot, event Event, process
 	i.snapshot = next
 	return nil
 }
+
 func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 	i.mu.Lock()
 	defer i.mu.Unlock()
@@ -425,20 +776,23 @@ func (i *Instance) Dispatch(ctx context.Context, event Event) error {
 	next := clone(i.snapshot)
 	i.emitted = nil
 	// JSON copies prevent scripts from retaining references to authoritative Go maps.
-	stateJSON, _ := json.Marshal(next.State)
+	stateJSON, err := json.Marshal(next.State)
+	if err != nil {
+		return err
+	}
 	eventJSON, err := json.Marshal(event.Data)
 	if err != nil {
 		return err
 	}
 	err = i.bounded(func() error {
-		state, err := i.vm.RunString("(" + string(stateJSON) + ")")
+		state, err := i.jsonParse(goja.Undefined(), i.vm.ToValue(string(stateJSON)))
 		if err != nil {
 			return err
 		}
 		if err = i.host.Set("state", state); err != nil {
 			return err
 		}
-		data, err := i.vm.RunString("(" + string(eventJSON) + ")")
+		data, err := i.jsonParse(goja.Undefined(), i.vm.ToValue(string(eventJSON)))
 		if err != nil {
 			return err
 		}
@@ -518,25 +872,77 @@ func (i *Instance) Drain(ctx context.Context, apply func(Command) error) error {
 	}
 }
 
-// Reload replaces handlers while retaining Go state. API/state schema changes
-// require an explicit migration outside this initial API.
+// ReloadDefinition atomically compiles, binds, migrates state, validates pending
+// commands, persists, and swaps a live mission instance to a new Definition.
+// On any failure, the live VM, authority, and persisted snapshot remain untouched.
+func (i *Instance) ReloadDefinition(ctx context.Context, definition Definition) error {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	if definition.Activity != i.snapshot.Activity || definition.ActivityHash != i.snapshot.ActivityHash {
+		return fmt.Errorf("instance identity mismatch: have %q (%#x), got %q (%#x)",
+			i.snapshot.Activity, i.snapshot.ActivityHash, definition.Activity, definition.ActivityHash)
+	}
+	authority, definitionHash, err := compileDefinition(definition)
+	if err != nil {
+		return err
+	}
+	return i.reloadLocked(ctx, definition.Source, authority, definitionHash, false)
+}
+
+// Reload replaces handlers while retaining Go state and existing command
+// authority. Scripts may declare ctx.version(n) and ctx.migrate(v, fn) to
+// migrate live state forward atomically.
 func (i *Instance) Reload(ctx context.Context, source string) error {
 	i.mu.Lock()
 	defer i.mu.Unlock()
-	old := i.source
-	i.source = source
-	if err := i.bind(); err != nil {
-		i.source = old
-		_ = i.bind()
+	if source == "" {
+		return fmt.Errorf("invalid mission source")
+	}
+	return i.reloadLocked(ctx, source, i.currentAuthority(), i.snapshot.DefinitionHash, true)
+}
+
+func (i *Instance) reloadLocked(ctx context.Context, source string, newAuthority commandAuthority, newDefinitionHash string, forceSave bool) error {
+	scratch, err := compileAndBind(source, i.snapshot, newAuthority)
+	if err != nil {
 		return err
 	}
 	next := clone(i.snapshot)
-	sum := sha256.Sum256([]byte(source))
-	next.ScriptHash = hex.EncodeToString(sum[:])
-	if err := i.save(ctx, next, Event{Type: "script.reloaded"}); err != nil {
-		i.source = old
-		_ = i.bind()
-		return err
+	if scratch.targetVersion < next.StateVersion {
+		return fmt.Errorf("cannot downgrade mission state from version %d to %d", next.StateVersion, scratch.targetVersion)
 	}
+	if scratch.targetVersion > next.StateVersion {
+		migrated, err := runMigrations(scratch, next.State, next.StateVersion)
+		if err != nil {
+			return err
+		}
+		next.State = migrated
+		next.StateVersion = scratch.targetVersion
+	}
+	for _, command := range next.Pending {
+		if err := newAuthority.validate(command); err != nil {
+			return fmt.Errorf("pending command incompatible with reloaded definition: %w", err)
+		}
+	}
+	sum := sha256.Sum256([]byte(source))
+	newHash := hex.EncodeToString(sum[:])
+	next.ScriptHash = newHash
+	next.DefinitionHash = newDefinitionHash
+
+	changed := next.ScriptHash != i.snapshot.ScriptHash ||
+		next.DefinitionHash != i.snapshot.DefinitionHash ||
+		next.StateVersion != i.snapshot.StateVersion
+	if changed || forceSave {
+		event := Event{
+			ID:   fmt.Sprintf("script.reload/%d/%s", i.snapshot.Revision+1, newHash[:12]),
+			Type: "script.reloaded",
+		}
+		if err := i.save(ctx, next, event); err != nil {
+			return err
+		}
+	}
+	i.source = source
+	i.setAuthority(newAuthority)
+	i.boundRuntime = scratch
+	i.bindErr = nil
 	return nil
 }

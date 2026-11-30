@@ -46,7 +46,7 @@ func silentFangDefinition() activityDefinition {
 	d := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: silentFangRespawnRestriction},
 		Kind:               "the-silent-fang", Catalog: "the-silent-fang", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: 18, StoryProtocol: true, Completes: true, Mission: adapter, RewardItems: []uint16{},
+		MissionLevel: 18, StoryProtocol: true, Completes: true, Adapter: adapter, RewardItems: []uint16{},
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 217, ActivityIdentifier: "quest_infidel", BubbleCount: 22,

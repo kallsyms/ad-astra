@@ -51,7 +51,7 @@ func risingTideDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: risingTideRespawnRestriction},
 		Kind:               "rising-tide", Catalog: "rising-tide", Destination: "mars", WorldCatalog: "mars_world", MissionLevel: 17,
-		Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 199, ActivityIdentifier: "act_mars_m06_subway", BubbleCount: 29,

@@ -2,8 +2,8 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
 	"fmt"
+	"sync"
 )
 
 // MissionRewardPolicy is a completion bonus, separate from progressive combat
@@ -54,21 +54,17 @@ type QuestChain struct {
 	Steps      []QuestChainStep `json:"steps"`
 }
 
-//go:embed reward_policies.json
-var rewardPoliciesJSON []byte
-var rewardPolicies = func() struct {
+//go:embed reward_policies.json.gz
+var rewardPoliciesGzip []byte
+
+type rewardPolicyCatalog struct {
 	Activities []MissionRewardPolicy `json:"activities"`
 	Steps      []QuestRewardPolicy   `json:"steps"`
 	Chains     []QuestChain          `json:"chains"`
-} {
-	var c struct {
-		Activities []MissionRewardPolicy `json:"activities"`
-		Steps      []QuestRewardPolicy   `json:"steps"`
-		Chains     []QuestChain          `json:"chains"`
-	}
-	if err := json.Unmarshal(rewardPoliciesJSON, &c); err != nil {
-		panic(err)
-	}
+}
+
+var loadRewardPolicies = sync.OnceValue(func() rewardPolicyCatalog {
+	c := decodeEmbeddedGzipJSON[rewardPolicyCatalog](rewardPoliciesGzip)
 	for _, p := range c.Steps {
 		d, ok := APIItemByHash(p.StepHash)
 		if !ok || d.RawKind != p.RawKind || d.QuestlineHash != p.QuestHash {
@@ -82,10 +78,10 @@ var rewardPolicies = func() struct {
 		}
 	}
 	return c
-}()
+})
 
 func MissionRewardByActivity(hash uint32) (MissionRewardPolicy, bool) {
-	for _, p := range rewardPolicies.Activities {
+	for _, p := range loadRewardPolicies().Activities {
 		if p.ActivityHash == hash {
 			p.Sources = append([]string(nil), p.Sources...)
 			if p.QuestObjective != nil {
@@ -98,7 +94,7 @@ func MissionRewardByActivity(hash uint32) (MissionRewardPolicy, bool) {
 	return MissionRewardPolicy{}, false
 }
 func QuestRewardByKind(kind uint16) (QuestRewardPolicy, bool) {
-	for _, p := range rewardPolicies.Steps {
+	for _, p := range loadRewardPolicies().Steps {
 		if p.RawKind == kind {
 			return cloneQuestRewardPolicy(p), true
 		}
@@ -106,7 +102,7 @@ func QuestRewardByKind(kind uint16) (QuestRewardPolicy, bool) {
 	return QuestRewardPolicy{}, false
 }
 func QuestChainStepByKind(kind uint16) (QuestChainStep, uint32, bool) {
-	entry, ok := questChainsByKind[kind]
+	entry, ok := loadQuestChainsByKind()[kind]
 	return entry.Step, entry.Parent, ok
 }
 
@@ -125,7 +121,7 @@ type QuestVendorBinding struct {
 }
 
 func QuestRewardByVendorEvent(vendor, event, action, sale int) (QuestRewardPolicy, QuestVendorBinding, bool) {
-	for _, p := range rewardPolicies.Steps {
+	for _, p := range loadRewardPolicies().Steps {
 		for _, b := range p.VendorBindings {
 			if b.VendorIndex == vendor && b.EventIndex == event && b.ActionIndex == action && b.SaleIndex == sale {
 				return cloneQuestRewardPolicy(p), cloneQuestVendorBindings([]QuestVendorBinding{b})[0], true
@@ -136,7 +132,7 @@ func QuestRewardByVendorEvent(vendor, event, action, sale int) (QuestRewardPolic
 }
 
 func MissionRewardByKind(kind string) (MissionRewardPolicy, bool) {
-	for _, p := range rewardPolicies.Activities {
+	for _, p := range loadRewardPolicies().Activities {
 		if p.Kind == kind {
 			p.Sources = append([]string(nil), p.Sources...)
 			if p.QuestObjective != nil {

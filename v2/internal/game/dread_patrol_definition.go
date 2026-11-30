@@ -25,7 +25,7 @@ func DreadPatrolDefinition() Definition {
 	policy := fmt.Sprintf("var DreadPatrolPolicy = {scoutDuration:%d, raceTarget:%d, normalCharge:%d, goldCharge:%d, decayPerSecond:%g};\n",
 		DreadPatrolScoutDurationMillis, DreadPatrolRaceTarget, DreadPatrolRaceNormalCharge, DreadPatrolRaceGoldCharge, DreadPatrolRaceDecayPerSecond)
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "dread-patrol", Source: AuthoredStrikeScript(policy + dreadPatrolSource),
+		Activity: "dread-patrol", Source: AuthoredStrikeScript(policy + MustLoadScript("dread_patrol.js", dreadPatrolSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"current"}},
 			{Type: "encounter.activate", Names: []string{"current", "retry", "committed-retry", "presentation/beacon-0", "presentation/beacon-1",

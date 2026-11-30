@@ -20,8 +20,8 @@ func restrictionSceneFixture(t *testing.T, definition activityDefinition, state 
 	if scene == "" {
 		return view
 	}
-	if definition.Mission != nil && definition.Mission.inventorySpec != nil {
-		for _, candidate := range definition.Mission.inventorySpec.Scenes {
+	if definition.Adapter != nil && definition.Adapter.inventorySpec != nil {
+		for _, candidate := range definition.Adapter.inventorySpec.Scenes {
 			if candidate.ID == scene {
 				view.SceneIndex = candidate.Index
 				return view

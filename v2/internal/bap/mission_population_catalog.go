@@ -12,7 +12,7 @@ import (
 // Authored candidates identify possible members, never requested quantities.
 // Mission catalogs retain only the registries used by their encounter policy.
 //
-//go:embed content/*_mission_candidates.json
+//go:embed content/*_mission_candidates.json.gz
 var missionCandidateFiles embed.FS
 
 type missionCandidateScene struct {
@@ -30,13 +30,13 @@ type missionCandidateSquad struct {
 }
 
 var loadMissionCandidates = sync.OnceValues(func() (map[string][]missionCandidateScene, error) {
-	paths, err := fs.Glob(missionCandidateFiles, "content/*_mission_candidates.json")
+	paths, err := fs.Glob(missionCandidateFiles, "content/*_mission_candidates.json.gz")
 	if err != nil {
 		return nil, err
 	}
 	result := make(map[string][]missionCandidateScene)
 	for _, path := range paths {
-		blob, err := missionCandidateFiles.ReadFile(path)
+		blob, err := readEmbeddedContentJSON(missionCandidateFiles, path)
 		if err != nil {
 			return nil, err
 		}
@@ -50,7 +50,7 @@ var loadMissionCandidates = sync.OnceValues(func() (map[string][]missionCandidat
 		if catalog.FormatVersion != 1 {
 			return nil, fmt.Errorf("unsupported mission candidate catalog %s", path)
 		}
-		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_mission_candidates.json")
+		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_mission_candidates.json.gz")
 		result[name] = catalog.Scenes
 	}
 	return result, nil

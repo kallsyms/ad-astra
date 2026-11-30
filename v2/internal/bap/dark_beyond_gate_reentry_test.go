@@ -98,8 +98,8 @@ func TestDarkBeyondColdTempleReentryRestoresPersistentGates(t *testing.T) {
 		t.Run(phase, func(t *testing.T) {
 			trial := darkBeyondEarnedTempleTrial(t, phase)
 			definition := darkBeyondDefinition()
-			adapter := *definition.Mission
-			definition.Mission = &adapter
+			adapter := *definition.Adapter
+			definition.Adapter = &adapter
 			core := &selectedAccountCore{Catalog: "moon", Selection: moonDarkBeyondActivity,
 				Definition: definition.Global, Role: SelectedAccountPrimaryStream, Published: true,
 				ClientSceneInitialized: true, Story: &storyMissionState{Started: true}}

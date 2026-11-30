@@ -43,6 +43,7 @@ func (a *activityInstance) darkWithinGhostReportOwned(s *Session, incident Story
 // mixed-role Ghost incident. A different participant cannot simulate its F4.
 func (a *activityInstance) darkWithinGhostSimulator(member missionCheckpointParticipant) bool {
 	s := member.session
+	sensorSnapshot := s.missionGroupSensorOwnershipSnapshot(member.core)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	core := s.selectedCore
@@ -60,7 +61,7 @@ func (a *activityInstance) darkWithinGhostSimulator(member missionCheckpointPart
 	for _, definition := range scene.Sensors {
 		key, err := definition.sensorKey()
 		if err == nil && key == (StorySensorKey{0x41d61614, 4, 46}) {
-			return s.ownsMissionGroupSensorFeedback(core, 64, definition)
+			return s.ownsMissionGroupSensorFeedbackSnapshot(core, sensorSnapshot, 64, definition)
 		}
 	}
 	return false

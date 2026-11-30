@@ -101,7 +101,7 @@ func TestDreadPatrolScoutPopulationActualAdapterFiniteLifetimeAndSnapshot(t *tes
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: dreadPatrolSelection,
 		Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	activity := &activityInstance{kind: d.Kind}
@@ -135,7 +135,7 @@ func TestDreadPatrolScoutPopulationActualAdapterFiniteLifetimeAndSnapshot(t *tes
 			effect = "retry"
 		}
 		go func() {
-			done <- d.Mission.Project(ctx, activity, game.Command{ID: step.id, Type: "encounter.activate", Objective: effect}, state)
+			done <- d.Adapter.Project(ctx, activity, game.Command{ID: step.id, Type: "encounter.activate", Objective: effect}, state)
 		}()
 		batch := nextStoryBatch(t, ctx, session)
 		if err := finishStoryBatch(session, batch); err != nil {

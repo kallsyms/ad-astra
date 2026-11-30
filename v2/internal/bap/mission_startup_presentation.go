@@ -35,7 +35,7 @@ func (a *activityInstance) armStartupPresentation(ctx context.Context, session *
 	if !a.ownsStartupPresentationTimer() {
 		return nil
 	}
-	adapter := a.missionAdapter()
+	adapter := a.activityAdapter()
 	if adapter == nil || adapter.StartupPresentation == nil || a.game == nil {
 		return nil
 	}
@@ -83,7 +83,7 @@ func (a *activityInstance) startupPresentationProof(command game.Command, state 
 	if command.Type != "encounter.activate" || command.Objective != "presentation/startup-landing" {
 		return nil, nil
 	}
-	adapter := a.missionAdapter()
+	adapter := a.activityAdapter()
 	if adapter == nil || adapter.StartupPresentation == nil {
 		return nil, fmt.Errorf("startup presentation has no registered policy")
 	}
@@ -139,7 +139,7 @@ func (a *activityInstance) scheduleStartupPresentation(ctx context.Context) {
 		a.cancelStartupPresentationTimer()
 		return
 	}
-	adapter := a.missionAdapter()
+	adapter := a.activityAdapter()
 	if a.isRetired() || ctx.Err() != nil || a.game == nil || adapter == nil || adapter.StartupPresentation == nil ||
 		a.sockets[0] == nil || a.sockets[0].closed.Load() {
 		a.cancelStartupPresentationTimer()

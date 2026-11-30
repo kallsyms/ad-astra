@@ -2,9 +2,7 @@ package db
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"math"
 	"time"
@@ -132,20 +130,19 @@ func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, 
 	if _, err := lockQuestCharacterTx(ctx, tx, accountID, characterID); err != nil {
 		return fail(err)
 	}
-	var data string
-	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM bounty_claims WHERE character_id=? AND runtime_key_hex=?`, characterID, key).Scan(&data)
-	if err == nil {
-		var c BountyClaim
-		if err = json.Unmarshal([]byte(data), &c); err != nil {
-			return fail(err)
-		}
-		if c.Definition.RawKind != rawKind {
+	existing, found, err := loadJSONReceiptTx[BountyClaim](
+		ctx, tx,
+		`SELECT receipt_json FROM bounty_claims WHERE character_id=? AND runtime_key_hex=?`,
+		characterID, key,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	if found {
+		if existing.Definition.RawKind != rawKind {
 			return fail(fmt.Errorf("claim kind mismatch"))
 		}
-		return c, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return fail(err)
+		return existing, false, nil
 	}
 	var kind int
 	var hash uint32
@@ -201,8 +198,7 @@ func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, 
 		return fail(err)
 	}
 	c.CharacterID, c.RuntimeKeyHex, c.Definition, c.ClaimedAt = characterID, key, def, time.Now().UTC().Format(time.RFC3339Nano)
-	encoded, _ := json.Marshal(c)
-	if _, err = tx.ExecContext(ctx, `INSERT INTO bounty_claims(character_id,runtime_key_hex,receipt_json) VALUES(?,?,?)`, characterID, key, string(encoded)); err != nil {
+	if err = saveJSONReceiptTx(ctx, tx, c, `INSERT INTO bounty_claims(character_id,runtime_key_hex,receipt_json) VALUES(?,?,?)`, characterID, key); err != nil {
 		return fail(err)
 	}
 	changes, _, err := s.applyQuestFactTx(ctx, tx, QuestFactRequest{AccountID: accountID, CharacterID: characterID, Kind: "bounty-claimed", EventID: "bounty/" + key, BountyKey: key}, true)
@@ -215,11 +211,7 @@ func (s *Store) claimBountyAttempt(ctx context.Context, accountID, characterID, 
 	}
 	mergeQuestChanges(&changes, current)
 	c.QuestChanges = &changes
-	encoded, err = json.Marshal(c)
-	if err != nil {
-		return fail(err)
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE bounty_claims SET receipt_json=? WHERE character_id=? AND runtime_key_hex=?`, string(encoded), characterID, key); err != nil {
+	if err := updateJSONReceiptTx(ctx, tx, c, `UPDATE bounty_claims SET receipt_json=? WHERE character_id=? AND runtime_key_hex=?`, characterID, key); err != nil {
 		return fail(err)
 	}
 	if _, err = tx.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex=?`, key); err != nil {

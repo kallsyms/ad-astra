@@ -2,8 +2,8 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
 	"slices"
+	"sync"
 )
 
 // AccountOfferEntryCount is the wire capacity of account808018c7 field14.1.
@@ -11,18 +11,15 @@ import (
 // claiming that this cached wire state alone authorizes a platform entitlement.
 const AccountOfferEntryCount = 256
 
-//go:embed demo_account_offers.json
-var demoAccountOffersJSON []byte
+//go:embed demo_account_offers.json.gz
+var demoAccountOffersGzip []byte
 
-var demoAccountOffers = parseDemoAccountOffers()
+var loadDemoAccountOffers = sync.OnceValue(parseDemoAccountOffers)
 
 func parseDemoAccountOffers() map[string][]uint8 {
-	var seeds map[string]struct {
+	seeds := decodeEmbeddedGzipJSON[map[string]struct {
 		Offers string `json:"offers_hex"`
-	}
-	if err := json.Unmarshal(demoAccountOffersJSON, &seeds); err != nil {
-		panic(err)
-	}
+	}](demoAccountOffersGzip)
 	out := make(map[string][]uint8, len(seeds))
 	for name := range seeds {
 		offers := decodeDemoTwoBitState(seeds[name].Offers, AccountOfferEntryCount)
@@ -32,5 +29,5 @@ func parseDemoAccountOffers() map[string][]uint8 {
 }
 
 func DemoAccountOffers(intro bool) []uint8 {
-	return slices.Clone(demoAccountOffers[demoProfileName(intro)])
+	return slices.Clone(loadDemoAccountOffers()[demoProfileName(intro)])
 }

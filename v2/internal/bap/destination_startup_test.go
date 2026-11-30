@@ -19,7 +19,7 @@ func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]
 	t.Helper()
 	// Isolate transport publication using the registered mission's real startup
 	// metadata. Full script admission is covered by cinematicStoryTrial.
-	if definition := activityDefinitions[selection]; definition.StoryProtocol && definition.Mission != nil && definition.Mission.Startup != nil {
+	if definition := activityDefinitions[selection]; definition.StoryProtocol && definition.Adapter != nil && definition.Adapter.Startup != nil {
 		useDestinationStartupProfileForTest(t, selection)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -64,12 +64,12 @@ func startupSessionWithJoin(t *testing.T, selection DirectorSelection, token [8]
 func useDestinationStartupProfileForTest(t *testing.T, selection DirectorSelection) {
 	t.Helper()
 	prior, found := activityDefinitions[selection]
-	if !found || prior.Mission == nil || prior.Mission.Startup == nil {
+	if !found || prior.Adapter == nil || prior.Adapter.Startup == nil {
 		t.Fatal("selection has no configured startup", selection)
 	}
 	definition := prior
 	definition.StoryProtocol, definition.Completes = false, false
-	definition.Mission = &missionAdapter{Startup: prior.Mission.Startup}
+	definition.Adapter = &activityAdapter{Startup: prior.Adapter.Startup}
 	activityDefinitions[selection] = definition
 	t.Cleanup(func() { activityDefinitions[selection] = prior })
 }

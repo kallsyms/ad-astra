@@ -54,7 +54,7 @@ func TestExclusionZoneNativeVentInputPublishesOpenAndControl(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	core.ClientSceneInitialized, core.Published = true, true
@@ -85,7 +85,7 @@ func TestExclusionZoneNativeVentInputPublishesOpenAndControl(t *testing.T) {
 	}
 	written := primary.conn.(*storyPartialWriteConn).writes
 	for _, request := range requests {
-		if err := definition.Mission.Input(t.Context(), activity, primary, request); err != nil {
+		if err := definition.Adapter.Input(t.Context(), activity, primary, request); err != nil {
 			t.Fatal("actual Ghost input failed its serving effect", err)
 		}
 	}
@@ -132,7 +132,7 @@ func TestExclusionZoneNativeVentInputPublishesOpenAndControl(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, request := range []SelectedAccountRequest{requests[1], {Kind: SAIncident, Body: lateBody}} {
-		if err := definition.Mission.Input(t.Context(), activity, primary, request); err != nil {
+		if err := definition.Adapter.Input(t.Context(), activity, primary, request); err != nil {
 			t.Fatal(err)
 		}
 		if next := trial.runtime.Snapshot(); !reflect.DeepEqual(next.State, snapshot.State) || len(next.Pending) != 0 ||

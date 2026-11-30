@@ -1,10 +1,12 @@
 package investment
 
 import (
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 const (
@@ -31,8 +33,8 @@ type UnlockFlagUsage struct {
 }
 
 type unlockFlagCatalogEntry struct {
-	Name   string
-	Usages []UnlockFlagUsage
+	Name   string            `json:"name"`
+	Usages []UnlockFlagUsage `json:"usages"`
 }
 
 // UnlockFlagDefinition is one record from the selected-character source table.
@@ -53,38 +55,56 @@ var unlockFlagAnnotations = map[int]string{
 	879: "Dreadnaught direct simple requirement (static join; insufficient alone)",
 }
 
-var (
-	unlockFlagDefinitions = mustDecodeUnlockFlagDefinitions()
-	unlockFlagsByHash     = indexUnlockFlagsByHash(unlockFlagDefinitions)
-	unlockFlagsByRuntime  = indexUnlockFlagsByRuntime(unlockFlagDefinitions)
-)
+//go:embed unlock_flag_usages.json.gz
+var unlockFlagUsagesGzip []byte
+
+var loadUnlockFlagUsageCatalog = sync.OnceValue(func() map[int]unlockFlagCatalogEntry {
+	return decodeEmbeddedGzipJSON[map[int]unlockFlagCatalogEntry](unlockFlagUsagesGzip)
+})
+
+type unlockFlagIndex struct {
+	definitions []UnlockFlagDefinition
+	byHash      map[uint32]UnlockFlagDefinition
+	byRuntime   map[uint16]UnlockFlagDefinition
+}
+
+var loadUnlockFlagIndex = sync.OnceValue(func() unlockFlagIndex {
+	definitions := mustDecodeUnlockFlagDefinitions()
+	return unlockFlagIndex{
+		definitions: definitions,
+		byHash:      indexUnlockFlagsByHash(definitions),
+		byRuntime:   indexUnlockFlagsByRuntime(definitions),
+	}
+})
 
 func Definitions() []UnlockFlagDefinition {
-	out := make([]UnlockFlagDefinition, len(unlockFlagDefinitions))
-	for index, definition := range unlockFlagDefinitions {
+	definitions := loadUnlockFlagIndex().definitions
+	out := make([]UnlockFlagDefinition, len(definitions))
+	for index, definition := range definitions {
 		out[index] = cloneUnlockFlagDefinition(definition)
 	}
 	return out
 }
 
 func NamedDefinitionCount() int {
-	return len(unlockFlagUsageCatalog)
+	return len(loadUnlockFlagUsageCatalog())
 }
 
 func DefinitionBySourceSlot(sourceSlot int) (UnlockFlagDefinition, bool) {
-	if sourceSlot < 0 || sourceSlot >= len(unlockFlagDefinitions) {
+	definitions := loadUnlockFlagIndex().definitions
+	if sourceSlot < 0 || sourceSlot >= len(definitions) {
 		return UnlockFlagDefinition{}, false
 	}
-	return cloneUnlockFlagDefinition(unlockFlagDefinitions[sourceSlot]), true
+	return cloneUnlockFlagDefinition(definitions[sourceSlot]), true
 }
 
 func DefinitionByPublicHash(publicHash uint32) (UnlockFlagDefinition, bool) {
-	definition, ok := unlockFlagsByHash[publicHash]
+	definition, ok := loadUnlockFlagIndex().byHash[publicHash]
 	return cloneUnlockFlagDefinition(definition), ok
 }
 
 func DefinitionByRuntimeID(runtimeID uint16) (UnlockFlagDefinition, bool) {
-	definition, ok := unlockFlagsByRuntime[runtimeID]
+	definition, ok := loadUnlockFlagIndex().byRuntime[runtimeID]
 	return cloneUnlockFlagDefinition(definition), ok
 }
 
@@ -164,6 +184,7 @@ func mustDecodeUnlockFlagDefinitions() []UnlockFlagDefinition {
 	definitions := make([]UnlockFlagDefinition, UnlockFlagCount)
 	seenHashes := make(map[uint32]struct{}, UnlockFlagCount)
 	seenRuntimeIDs := make(map[uint16]struct{}, UnlockFlagCount)
+	usageCatalog := loadUnlockFlagUsageCatalog()
 	for sourceSlot, entry := range unlockFlagRegistry {
 		publicHash, runtimeID := entry.PublicHash, entry.RuntimeID
 		if _, ok := seenHashes[publicHash]; ok {
@@ -174,7 +195,7 @@ func mustDecodeUnlockFlagDefinitions() []UnlockFlagDefinition {
 		}
 		seenHashes[publicHash] = struct{}{}
 		seenRuntimeIDs[runtimeID] = struct{}{}
-		catalog := unlockFlagUsageCatalog[sourceSlot]
+		catalog := usageCatalog[sourceSlot]
 		definitions[sourceSlot] = UnlockFlagDefinition{
 			SourceSlot: sourceSlot,
 			PublicHash: publicHash,

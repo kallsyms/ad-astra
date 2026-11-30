@@ -19,9 +19,9 @@ type activityCompletionReceipt struct {
 
 func (s *Session) captureActivityCompletion(primary *Session, mission *activityInstance) (*activityCompletionReceipt, error) {
 	// Resource admission already uses this lock order: main, then primary.
-	s.mu.Lock()
+	s.mu.LockOrdered("0:" + sessionLockOrderKey(s))
 	defer s.mu.Unlock()
-	primary.mu.Lock()
+	primary.mu.LockOrdered("1:" + sessionLockOrderKey(primary))
 	defer primary.mu.Unlock()
 	r := &activityCompletionReceipt{
 		primary: primary, mission: mission, core: primary.selectedCore,
@@ -51,9 +51,9 @@ func (s *Session) validateActivityCompletion(r *activityCompletionReceipt) error
 	if r == nil {
 		return nil
 	}
-	s.mu.Lock()
+	s.mu.LockOrdered("0:" + sessionLockOrderKey(s))
 	defer s.mu.Unlock()
-	r.primary.mu.Lock()
+	r.primary.mu.LockOrdered("1:" + sessionLockOrderKey(r.primary))
 	defer r.primary.mu.Unlock()
 	if !s.activityCompletionOwnedLocked(r) {
 		return fmt.Errorf("%w: completion resource admission changed", errStoryStreamPending)
@@ -67,9 +67,9 @@ func (s *Session) commitActivityCompletion(r *activityCompletionReceipt) {
 	if r == nil {
 		return
 	}
-	s.mu.Lock()
+	s.mu.LockOrdered("0:" + sessionLockOrderKey(s))
 	defer s.mu.Unlock()
-	r.primary.mu.Lock()
+	r.primary.mu.LockOrdered("1:" + sessionLockOrderKey(r.primary))
 	defer r.primary.mu.Unlock()
 	if s.activityCompletionOwnedLocked(r) {
 		s.resourceActivity.Activity.Activated = true

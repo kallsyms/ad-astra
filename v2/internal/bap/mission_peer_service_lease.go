@@ -83,9 +83,9 @@ func (s *Session) claimReservedMissionServiceLease(main *Session, join SelectedA
 	var token [8]byte
 	binary.BigEndian.PutUint64(token[:], join.ServiceToken)
 	main.mu.Lock()
-	defer main.mu.Unlock()
 	role := main.nextActivityServiceRoleLocked(generation)
 	if primary && role != SelectedAccountPrimaryStream || !primary && role != SelectedAccountCurrentWorldStream {
+		main.mu.Unlock()
 		return fmt.Errorf("direct mission manager does not match this account's live service roles")
 	}
 	if main.activityServiceLeases == nil {
@@ -93,6 +93,7 @@ func (s *Session) claimReservedMissionServiceLease(main *Session, join SelectedA
 	}
 	main.activityServiceLeases[s.id] = activityServiceLease{Session: s, Generation: generation, Token: token, Role: role,
 		MissionRoomKey: roomKey, MissionRoomGeneration: roomGeneration}
+	main.mu.Unlock()
 	s.mu.Lock()
 	s.serviceToken, s.resourceServiceOwned = token, true
 	s.resourceJoinGeneration, s.resourceJoinRole = generation, role

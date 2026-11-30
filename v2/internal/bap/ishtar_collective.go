@@ -33,7 +33,7 @@ func ishtarCollectiveDefinition() activityDefinition {
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: ishtarCollectiveRespawnRestriction},
 		Kind:               "ishtar-collective", Catalog: "ishtar-collective", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 11, StoryProtocol: true, Completes: true,
-		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, Mission: adapter,
+		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, Adapter: adapter,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 184, ActivityIdentifier: "act_venus_m02_southern_tides", BubbleCount: 29,
 			DisabledBubbles: []int{14, 19},

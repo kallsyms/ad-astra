@@ -53,7 +53,7 @@ func buriedCityDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: buriedCityRespawnRestriction},
 		Kind:               "buried-city", Catalog: "buried-city", Destination: "mars", WorldCatalog: "mars_world",
-		MissionLevel: 17, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		MissionLevel: 17, Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 195, ActivityIdentifier: "act_mars_m03_penthouse", BubbleCount: 29,

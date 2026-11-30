@@ -61,7 +61,7 @@ func TestLastRitesExactNormalIdentityPhaseOrderAndChecksumLanes(t *testing.T) {
 		{"content/last-rites_sensor_catalog.json", contract.CatalogSHA},
 		{"content/last-rites_mission_candidates.json", contract.CandidatesSHA},
 	} {
-		data, err := os.ReadFile(row.path)
+		data, err := readDiskContentJSON(row.path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -75,8 +75,8 @@ func TestLastRitesExactNormalIdentityPhaseOrderAndChecksumLanes(t *testing.T) {
 	if lastRitesSelection.ActivityHash != 0x953d15fb || lastRitesSelection.ActivityType != directorActivityTypeStory ||
 		d.Global.ActivityIndex != 265 || d.Global.ActivityIdentifier != "mission_souvenir" || d.MissionLevel != 33 ||
 		d.Global.PrimaryChecksum != binary.BigEndian.Uint32(scenario[8:12]) || d.Global.WorldChecksum != binary.BigEndian.Uint32(scenario[12:16]) ||
-		d.WorldCatalog != "crotas-end-world" || d.Global.InitialInsertion != 0 || d.Mission.Startup.Playable.Index != 0 ||
-		d.Mission.Startup.CinematicName != "" || d.Global.InitialSpawnHash != EmptyDefinitionHash {
+		d.WorldCatalog != "crotas-end-world" || d.Global.InitialInsertion != 0 || d.Adapter.Startup.Playable.Index != 0 ||
+		d.Adapter.Startup.CinematicName != "" || d.Global.InitialSpawnHash != EmptyDefinitionHash {
 		t.Fatal("identity, checksum lane or retail Stills opening substituted", d.Global)
 	}
 	names := []string{"abyss_phase", "lens_bridge_phase", "lens_hallway_phase", "lens_funeral_phase", "lens_bomb_phase"}
@@ -103,7 +103,7 @@ func TestLastRitesColdConstructorsUseDeclaredMapAndDisableFutureMechanics(t *tes
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: d.Catalog, Selection: lastRitesSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-		if err := d.Mission.InitializeScene(core, scene); err != nil {
+		if err := d.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal("actual constructor", index, err)
 		}
 		if core.primaryPlayerSensorKey() != (StorySensorKey{storyCommonRegistry, 12, 5}) {

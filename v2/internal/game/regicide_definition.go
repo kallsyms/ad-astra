@@ -9,7 +9,7 @@ var regicideSource string
 // bosses and the final movie. Retail XP and loot quantities are unqualified.
 func RegicideDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "regicide", Source: AuthoredStrikeScript(regicideSource),
+		Activity: "regicide", Source: AuthoredStrikeScript(MustLoadScript("regicide.js", regicideSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"wall", "wall-portal", "tower", "asylum", "henchmen", "tower-portal", "shroud", "orb", "oryx"}},
 			{Type: "encounter.activate", Names: []string{

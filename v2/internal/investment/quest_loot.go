@@ -43,8 +43,9 @@ func validateQuestLootDropPolicies(policies []QuestLootDropPolicy) {
 }
 
 func QuestLootDropPolicies() []QuestLootDropPolicy {
-	out := make([]QuestLootDropPolicy, len(questProgressionPolicies.LootDrops))
-	for index, policy := range questProgressionPolicies.LootDrops {
+	drops := loadQuestProgressionPolicies().LootDrops
+	out := make([]QuestLootDropPolicy, len(drops))
+	for index, policy := range drops {
 		policy.CombatBindings = cloneQuestCombatBindings(policy.CombatBindings)
 		policy.Item = cloneQuestRewardItem(policy.Item)
 		policy.Sources = append([]string(nil), policy.Sources...)

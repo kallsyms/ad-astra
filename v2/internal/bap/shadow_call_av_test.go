@@ -105,7 +105,7 @@ func (trial *shadowAVTrial) drain() {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return a.policy.Mission.Project(trial.serving.ctx, a, command, state)
+		return a.policy.Adapter.Project(trial.serving.ctx, a, command, state)
 	}); err != nil {
 		trial.t.Fatal("registered Shadow projection", err)
 	}

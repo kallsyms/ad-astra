@@ -342,7 +342,7 @@ func TestLastRitesAVFailedCoffinPublicationAndObserverPreserveEarnedState(t *tes
 		deadline := trial.activity.game.Snapshot().State["survivalDeadline"]
 		voiceMark := trial.recorder.Mark()
 		time.Sleep(20 * time.Second)
-		if err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "survival-observer"); err != nil {
+		if err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "survival-observer"); err != nil {
 			t.Fatal(err)
 		}
 		trial.advance(startupPlayerSensorRequest(t, trial.join, trial.core.primaryPlayerSensorKey(), 4, 9100, true, true))
@@ -376,7 +376,7 @@ func TestLastRitesAVQuotaAndObserverRetainSurvivors(t *testing.T) {
 		}
 		cleared := trial.core.MissionAuthority[first].(SquadSensorState)
 		voiceMark := trial.recorder.Mark()
-		if err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "last-rites-observer"); err != nil {
+		if err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "last-rites-observer"); err != nil {
 			t.Fatal(err)
 		}
 		trial.advance(startupPlayerSensorRequest(t, trial.join, trial.core.primaryPlayerSensorKey(), 4, 9002, true, true))

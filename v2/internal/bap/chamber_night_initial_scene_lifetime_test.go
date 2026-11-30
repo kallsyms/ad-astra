@@ -24,7 +24,7 @@ func TestChamberNightInitialLifetimeUsesDeclaredSceneMap(t *testing.T) {
 			}
 			// A cold scene has no earlier native player or startup observation
 			// from which to repair its constructor's lifetime map.
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("actual scene constructor", err)
 			}
 			body, err := core.destinationSensorSnapshot(index, true)

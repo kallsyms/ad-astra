@@ -508,7 +508,7 @@ func TestSwordCrotaAVWriterReconnectCancellationRetryAndDeparture(t *testing.T) 
 	priorPrinceGeneration := *trial.sessions[1].selectedCore.MissionAuthority[StorySensorKey{swordCrotaRoom, 2, 43}].(ActorSensorState).Generation
 	mark := trial.Mark()
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sword-av-reconnect")
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "sword-av-reconnect")
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal("real mission resume", err)
@@ -618,7 +618,7 @@ func TestSwordCrotaAVTravelVoiceRequiresFreshLandingAndOwnedTriggers(t *testing.
 	trial.send(t, "strike.trigger", map[string]any{"name": "overlook-exit"})
 	swordCrotaAVVoice(t, trial, 8, 0, &close)
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sword-travel-reconnect")
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "sword-travel-reconnect")
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)
@@ -724,7 +724,7 @@ func TestSwordCrotaAVLegacyClaimedStateRebuildsPracticeWithoutInventingDeaths(t 
 				t.Fatal(err)
 			}
 			trial.activity.mu.Lock()
-			err = trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "legacy-claimed")
+			err = trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "legacy-claimed")
 			trial.activity.mu.Unlock()
 			if err != nil {
 				t.Fatal(err)

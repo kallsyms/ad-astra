@@ -20,7 +20,7 @@ func blightedChaliceDefinition(node int16, level uint8) activityDefinition {
 	return activityDefinition{
 		Kind: "blighted-chalice", Catalog: "blighted-chalice", Destination: "moon", WorldCatalog: "moon_world",
 		RespawnRestriction: blightedChaliceRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: blightedChaliceAdapter(spec), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Adapter: blightedChaliceAdapter(spec), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"pits": {Scene: checkpointScenePolicy{Index: 112, Registry: blightedChalicePits, EntryPhaseIndex: 0},

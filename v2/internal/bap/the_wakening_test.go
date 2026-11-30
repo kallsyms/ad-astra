@@ -103,7 +103,7 @@ func wakeningHash(t *testing.T, value string) uint32 {
 func TestWakeningOrdinaryIdentitySourceAndHistoricalReward(t *testing.T) {
 	fixture := wakeningFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -131,11 +131,11 @@ func TestWakeningOrdinaryIdentitySourceAndHistoricalReward(t *testing.T) {
 		}
 	}
 	if d.Global.InitialInsertion != 48 || d.Global.InitialSpawnHash != 0x2ea8fb98 ||
-		d.Mission.Startup.Playable.Index != 48 || d.Mission.Startup.Playable.Hash != 0x2ea8fb98 {
+		d.Adapter.Startup.Playable.Index != 48 || d.Adapter.Startup.Playable.Hash != 0x2ea8fb98 {
 		t.Fatal("source-owned reconstructed Anchor startup lost")
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: theWakeningSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	startup, err := newConfiguredDestinationStartup(core, *d.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *d.Adapter.Startup)
 	if err != nil || startup == nil || startup.Complete || startup.CinematicKey != nil || startup.Lifetime.Phase != ActivityLifetimeInitial {
 		t.Fatal("startup fabricated readiness", err)
 	}
@@ -345,7 +345,7 @@ func TestWakeningAllColdConstructorsAndPhaseScopedApproaches(t *testing.T) {
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: theWakeningSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			before := make(map[StorySensorKey]missionSensorState)
@@ -380,7 +380,7 @@ func TestWakeningAllColdConstructorsAndPhaseScopedApproaches(t *testing.T) {
 			if !lifetimeFound {
 				t.Fatal("cold constructor omitted the declared lifetime")
 			}
-			if err := d.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
 				t.Fatal("cold constructor idempotence", err)
 			}
 			if mapBubble != 10 {
@@ -484,7 +484,7 @@ func TestWakeningGateServingWholeWriteRetryAndChannelMerge(t *testing.T) {
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: theWakeningSelection, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			// This isolated delivery context uses the real serving projector and

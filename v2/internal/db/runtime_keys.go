@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+
+	"github.com/kallsyms/ad-astra/v2/internal/persistence"
 )
 
 type runtimeKeySpace struct {
@@ -31,26 +33,150 @@ var (
 // namespace and exhaust server allocation for other accounts.
 const maxScopedExplicitItemRuntimeKey uint64 = 0x6fefffffffffffff
 
+// Domain-specific transaction advisory lock keys paired with
+// hashtext(current_schema()) on PostgreSQL so normal concurrent nextval() calls
+// take shared locks (non-blocking) while rare explicit-key setval() jumps take
+// an exclusive lock and can never rewind a concurrent nextval().
+const (
+	runtimeKeyCharacterLockKey int32 = 1144083252
+	runtimeKeyItemLockKey      int32 = 1144083256
+)
+
+var postgresRuntimeKeySequences = []string{
+	runtimeKeySequenceDDL(characterRuntimeKeys),
+	runtimeKeySequenceDDL(itemRuntimeKeys),
+}
+
+func runtimeKeySequenceDDL(space runtimeKeySpace) string {
+	seqName, _, err := runtimeKeySequenceSpec(space.resourceType)
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprintf(
+		`CREATE SEQUENCE IF NOT EXISTS %s AS BIGINT INCREMENT BY %d MINVALUE %d MAXVALUE %d START WITH %d NO CYCLE`,
+		seqName, space.step, space.first, space.last, space.first,
+	)
+}
+
+func runtimeKeySequenceSpec(resourceType int) (string, int32, error) {
+	switch resourceType {
+	case 2:
+		return "runtime_key_seq_character", runtimeKeyCharacterLockKey, nil
+	case 6:
+		return "runtime_key_seq_item", runtimeKeyItemLockKey, nil
+	default:
+		return "", 0, fmt.Errorf("unsupported runtime key resource type %d", resourceType)
+	}
+}
+
+func isSequenceLimitExceeded(err error) bool {
+	var state interface{ SQLState() string }
+	return errors.As(err, &state) && state.SQLState() == "2200H"
+}
+
+type runtimeKeyRowQuerier interface {
+	QueryRowContext(context.Context, string, ...any) persistence.Scanner
+}
+
+func readRuntimeKeySequenceState(ctx context.Context, q runtimeKeyRowQuerier, space runtimeKeySpace) (uint64, bool, error) {
+	seqName, _, err := runtimeKeySequenceSpec(space.resourceType)
+	if err != nil {
+		return 0, false, err
+	}
+	var last int64
+	var isCalled bool
+	if err := q.QueryRowContext(ctx, `SELECT last_value, is_called FROM `+seqName).Scan(&last, &isCalled); err != nil {
+		return 0, false, err
+	}
+	return uint64(last), isCalled, nil
+}
+
+func upsertRuntimeKeyHighWaterTx(ctx context.Context, tx *transaction, resourceType int, key uint64) error {
+	_, err := tx.ExecContext(ctx, `INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(?,?)
+ON CONFLICT(resource_type) DO UPDATE SET last_key=CASE
+WHEN runtime_key_high_water.last_key < excluded.last_key THEN excluded.last_key
+ELSE runtime_key_high_water.last_key END`, resourceType, int64(key))
+	return err
+}
+
+// advanceRuntimeKeySequenceTx monotonically advances a PostgreSQL sequence so
+// future allocations never reuse target. Explicit keys below space.first are
+// already below START WITH and require no sequence write. The fast-path read
+// avoids locking when the sequence has already passed target (the common path
+// immediately after nextval). Rare forward jumps acquire an exclusive
+// transaction advisory lock so setval cannot rewind past a concurrent nextval.
+func advanceRuntimeKeySequenceTx(ctx context.Context, tx *transaction, space runtimeKeySpace, target uint64) error {
+	if target < space.first {
+		return nil
+	}
+	if target > space.last {
+		return fmt.Errorf("invalid type %d runtime key %016x", space.resourceType, target)
+	}
+	seqName, lockKey, err := runtimeKeySequenceSpec(space.resourceType)
+	if err != nil {
+		return err
+	}
+	last, isCalled, err := readRuntimeKeySequenceState(ctx, tx, space)
+	if err != nil {
+		return err
+	}
+	if isCalled && last >= target {
+		return nil
+	}
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(CAST(? AS integer), hashtext(COALESCE(CAST(current_schema() AS text), '')))`, lockKey); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx,
+		`SELECT setval('`+seqName+`', GREATEST((SELECT CASE WHEN is_called THEN last_value ELSE 0 END FROM `+seqName+`), CAST(? AS bigint)), true)`,
+		int64(target))
+	return err
+}
+
+func nextRuntimeKeySequenceTx(ctx context.Context, tx *transaction, space runtimeKeySpace) (uint64, error) {
+	seqName, lockKey, err := runtimeKeySequenceSpec(space.resourceType)
+	if err != nil {
+		return 0, err
+	}
+	var key int64
+	err = tx.QueryRowContext(ctx,
+		`WITH _lock AS MATERIALIZED (SELECT pg_advisory_xact_lock_shared(CAST(? AS integer), hashtext(COALESCE(CAST(current_schema() AS text), '')))) SELECT nextval('`+seqName+`') FROM _lock`,
+		lockKey).Scan(&key)
+	if err != nil {
+		if isSequenceLimitExceeded(err) {
+			return 0, fmt.Errorf("type %d runtime key space exhausted", space.resourceType)
+		}
+		return 0, err
+	}
+	if key < 0 || uint64(key) > space.last {
+		return 0, fmt.Errorf("type %d runtime key space exhausted", space.resourceType)
+	}
+	return uint64(key), nil
+}
+
 // Runtime identity belongs to the database, not to the lifetime of its current
-// rows. The watermark is committed with the mutation and survives deletion.
-// Explicit imports/upserts may retain their supplied identities; they only move
-// this allocation boundary forward. All values fit in a signed SQL BIGINT.
+// rows. On SQLite the watermark lives in runtime_key_high_water and commits
+// with the mutation; on PostgreSQL it lives in native sequences so concurrent
+// writers allocate without locking a shared table row. Explicit imports/upserts
+// may retain their supplied identities; they only move this allocation boundary
+// forward. All values fit in a signed SQL BIGINT.
 func observeRuntimeKeyTx(ctx context.Context, tx *transaction, space runtimeKeySpace, text string) error {
 	key, err := strconv.ParseUint(text, 16, 64)
 	if err != nil || key>>60 != uint64(space.resourceType) {
 		return fmt.Errorf("invalid type %d runtime key %q", space.resourceType, text)
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(?,?)
-ON CONFLICT(resource_type) DO UPDATE SET last_key=CASE
-WHEN runtime_key_high_water.last_key < excluded.last_key THEN excluded.last_key
-ELSE runtime_key_high_water.last_key END`, space.resourceType, key)
-	return err
+	if tx.postgres {
+		return advanceRuntimeKeySequenceTx(ctx, tx, space, key)
+	}
+	return upsertRuntimeKeyHighWaterTx(ctx, tx, space.resourceType, key)
 }
 
 func allocateRuntimeKeyTx(ctx context.Context, tx *transaction, space runtimeKeySpace, minimum uint64) (uint64, error) {
 	minimum = max(minimum, space.first)
 	if minimum > space.last {
 		return 0, fmt.Errorf("type %d runtime key space exhausted", space.resourceType)
+	}
+	if tx.postgres {
+		return allocateRuntimeKeyPostgresTx(ctx, tx, space, minimum)
 	}
 	var key uint64
 	err := tx.QueryRowContext(ctx, `INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(?,?)
@@ -62,6 +188,90 @@ WHERE runtime_key_high_water.last_key <= ? RETURNING last_key`,
 		return 0, fmt.Errorf("type %d runtime key space exhausted", space.resourceType)
 	}
 	return key, err
+}
+
+func allocateRuntimeKeyPostgresTx(ctx context.Context, tx *transaction, space runtimeKeySpace, minimum uint64) (uint64, error) {
+	if minimum > space.first {
+		target := space.first
+		if minimum-space.first > space.step {
+			target = minimum - space.step
+		}
+		last, isCalled, err := readRuntimeKeySequenceState(ctx, tx, space)
+		if err != nil {
+			return 0, err
+		}
+		if !isCalled || last < target {
+			if err := advanceRuntimeKeySequenceTx(ctx, tx, space, target); err != nil {
+				return 0, err
+			}
+		}
+	}
+	key, err := nextRuntimeKeySequenceTx(ctx, tx, space)
+	if err != nil {
+		return 0, err
+	}
+	if key < minimum {
+		return nextRuntimeKeySequenceTx(ctx, tx, space)
+	}
+	return key, nil
+}
+
+func previewRuntimeKey(ctx context.Context, db *database, space runtimeKeySpace) (uint64, error) {
+	if db.postgres {
+		seqName, _, err := runtimeKeySequenceSpec(space.resourceType)
+		if err != nil {
+			return 0, err
+		}
+		var next int64
+		query := fmt.Sprintf(`SELECT CASE WHEN is_called THEN last_value + %d ELSE last_value END FROM %s`, space.step, seqName)
+		if err := db.QueryRowContext(ctx, query).Scan(&next); err != nil {
+			return 0, err
+		}
+		if next < 0 || uint64(next) > space.last {
+			return 0, fmt.Errorf("type %d runtime key space exhausted", space.resourceType)
+		}
+		return uint64(next), nil
+	}
+	var last uint64
+	err := db.QueryRowContext(ctx, `SELECT last_key FROM runtime_key_high_water WHERE resource_type=?`, space.resourceType).Scan(&last)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return 0, err
+	}
+	if last >= space.last || space.last-last < space.step {
+		return 0, fmt.Errorf("type %d runtime key space exhausted", space.resourceType)
+	}
+	return max(space.first, last+space.step), nil
+}
+
+func initializePostgresRuntimeKeySequencesTx(ctx context.Context, tx *transaction) error {
+	if !tx.postgres {
+		return nil
+	}
+	for _, statement := range postgresRuntimeKeySequences {
+		if _, err := tx.ExecContext(ctx, statement); err != nil {
+			return err
+		}
+	}
+	return syncPostgresRuntimeKeySequencesFromTableTx(ctx, tx)
+}
+
+func syncPostgresRuntimeKeySequencesFromTableTx(ctx context.Context, tx *transaction) error {
+	for _, space := range []runtimeKeySpace{characterRuntimeKeys, itemRuntimeKeys} {
+		var last int64
+		err := tx.QueryRowContext(ctx, `SELECT last_key FROM runtime_key_high_water WHERE resource_type=?`, space.resourceType).Scan(&last)
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if last > 0 {
+			if err := advanceRuntimeKeySequenceTx(ctx, tx, space, uint64(last)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func nextCharacterRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) {

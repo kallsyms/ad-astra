@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"sync"
 )
 
 // NativeValueEntryCount is selected 80801714 field12's fixed signed32 capacity.
@@ -27,18 +28,15 @@ func CharacterNativeValues(profile string) ([]int32, error) {
 	return p.Values, nil
 }
 
-//go:embed demo_native_values.json
-var demoNativeValuesJSON []byte
+//go:embed demo_native_values.json.gz
+var demoNativeValuesGzip []byte
 
-var demoNativeValues = parseDemoNativeValues()
+var loadDemoNativeValues = sync.OnceValue(parseDemoNativeValues)
 
 func parseDemoNativeValues() map[string][]int32 {
-	var seeds map[string]struct {
+	seeds := decodeEmbeddedGzipJSON[map[string]struct {
 		Values []int32 `json:"values"`
-	}
-	if err := json.Unmarshal(demoNativeValuesJSON, &seeds); err != nil {
-		panic(err)
-	}
+	}](demoNativeValuesGzip)
 	out := make(map[string][]int32, len(seeds))
 	for name := range seeds {
 		values := seeds[name].Values
@@ -51,5 +49,5 @@ func parseDemoNativeValues() map[string][]int32 {
 }
 
 func DemoNativeValues(intro bool) []int32 {
-	return slices.Clone(demoNativeValues[demoProfileName(intro)])
+	return slices.Clone(loadDemoNativeValues()[demoProfileName(intro)])
 }

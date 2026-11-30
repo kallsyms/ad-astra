@@ -90,7 +90,7 @@ func TestSunlessCellSecondPassProposalCancellationRetainsF11Selection(t *testing
 					}
 					sunlessSecondPassRetained(trial, mark, mask)
 					activity.mu.Lock()
-					err = activity.policy.Mission.Resume(trial.trial.ctx, activity, fmt.Sprintf("sunless-pending/%s/%d", stage, trial.serial))
+					err = activity.policy.Adapter.Resume(trial.trial.ctx, activity, fmt.Sprintf("sunless-pending/%s/%d", stage, trial.serial))
 					if err == nil {
 						err = activity.drain(trial.trial.ctx)
 					}

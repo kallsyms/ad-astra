@@ -94,6 +94,15 @@ type devilsInteractionEvidence struct {
 	started, completed, sensed bool
 }
 
+func (a *activityInstance) devilsInteractionState(epoch float64) *devilsInteractionEvidence {
+	evidence := getActivityExtension[devilsInteractionEvidence](&a.extensions)
+	if evidence == nil || evidence.epoch != epoch {
+		evidence = &devilsInteractionEvidence{epoch: epoch}
+		setActivityExtension(&a.extensions, evidence)
+	}
+	return evidence
+}
+
 // Only a completely decoded owned primary stream can advance the strike.
 // Scene lifetime is a monotonic server value, never the wrapping sensor byte.
 func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
@@ -140,7 +149,7 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 					return err
 				}
 				sceneID = arrival
-				a.devilsInteraction = devilsInteractionEvidence{epoch: epoch}
+				setActivityExtension(&a.extensions, &devilsInteractionEvidence{epoch: epoch})
 				break
 			}
 		}
@@ -204,10 +213,7 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 				}
 			}
 			if sceneID == "refinery" && r.Sensor == b.console && devilsBarrierInteractionSenseForGeneration(r, a.publishedObjectGeneration(s, r.Sensor)) {
-				if a.devilsInteraction.epoch != epoch {
-					a.devilsInteraction = devilsInteractionEvidence{epoch: epoch}
-				}
-				a.devilsInteraction.sensed = true
+				a.devilsInteractionState(epoch).sensed = true
 			}
 		}
 	} else if req.Kind == SAIncident && sceneID == "refinery" {
@@ -268,18 +274,16 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 			}
 			return a.drain(ctx)
 		}
-		if a.devilsInteraction.epoch != epoch {
-			a.devilsInteraction = devilsInteractionEvidence{epoch: epoch}
-		}
+		evidence := a.devilsInteractionState(epoch)
 		if tag == 2934 {
-			a.devilsInteraction.started = true
+			evidence.started = true
 		}
 		if tag == 2805 {
-			a.devilsInteraction.completed = true
+			evidence.completed = true
 		}
 	}
-	evidence := a.devilsInteraction
-	if evidence.epoch == epoch && evidence.started && evidence.completed && evidence.sensed {
+	evidence := getActivityExtension[devilsInteractionEvidence](&a.extensions)
+	if evidence != nil && evidence.epoch == epoch && evidence.started && evidence.completed && evidence.sensed {
 		if err := a.game.Dispatch(ctx, game.Event{ID: fmt.Sprintf("strike/barrier/%g", epoch), Type: "strike.interaction.completed", Data: map[string]any{"id": "barrier", "epoch": epoch}}); err != nil {
 			return err
 		}

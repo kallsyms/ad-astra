@@ -10,6 +10,7 @@ import argparse
 from collections import Counter
 import csv
 import fcntl
+import gzip
 import hashlib
 import json
 import os
@@ -36,11 +37,23 @@ def source_error(stage, error, **identity):
     return dict(stage=stage, reason=f"{type(error).__name__}: {error}", **identity)
 
 
+def load_catalog_json(content_dir, name):
+    gz_path = content_dir / f"{name}_sensor_catalog.json.gz"
+    if gz_path.exists():
+        with gzip.open(gz_path, "rt", encoding="utf-8") as handle:
+            return json.load(handle)
+    path = content_dir / f"{name}_sensor_catalog.json"
+    if path.exists():
+        return json.loads(path.read_text())
+    return None
+
+
 def requested_scenarios(args):
     result = {}
     for catalog in args.catalog or []:
-        path = args.content / f"{catalog}_sensor_catalog.json"
-        value = json.loads(path.read_text())
+        value = load_catalog_json(args.content, catalog)
+        if value is None:
+            raise FileNotFoundError(args.content / f"{catalog}_sensor_catalog.json.gz")
         result[catalog] = int(value["scenario"]["tag"], 16)
     for value in args.scenario or []:
         catalog, tag = value.split("=", 1)
@@ -249,10 +262,9 @@ def compare(args):
     for name in args.catalog or sorted(raw):
         source = raw[name]
         content = getattr(args, "content", REPO / "v2/internal/bap/content")
-        catalog_path = content / f"{name}_sensor_catalog.json"
+        catalog = load_catalog_json(content, name)
         retained = None
-        if catalog_path.exists():
-            catalog = json.loads(catalog_path.read_text())
+        if catalog is not None:
             if catalog["scenario"]["tag"] != source["scenario_tag"]:
                 raise ValueError(f"{name}: serving catalog selects another scenario")
             retained = {(s["map_bubble"], s["state_index"], sensor_identity(r))

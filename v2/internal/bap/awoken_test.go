@@ -49,7 +49,7 @@ func TestAwokenInstalledTwoFilmSource(t *testing.T) {
 		}
 		sources[span.Tag] = data
 	}
-	catalog, err := os.ReadFile("content/awoken_sensor_catalog.json")
+	catalog, err := readDiskContentJSON("content/awoken_sensor_catalog.json.gz")
 	if hash := sha256.Sum256(catalog); err != nil || hex.EncodeToString(hash[:]) != fixture.CatalogHash {
 		t.Fatal("serving Awoken catalog differs from installed source", err)
 	}
@@ -57,7 +57,7 @@ func TestAwokenInstalledTwoFilmSource(t *testing.T) {
 	root := sources["80c02004"]
 	if definition.Global.ActivityIndex != 183 || definition.Global.ActivityIdentifier != "act_cinematic_queen_101" ||
 		definition.Global.PrimaryChecksum != binary.BigEndian.Uint32(root[8:12]) || definition.Global.WorldChecksum != binary.BigEndian.Uint32(root[12:16]) ||
-		definition.Completes || definition.Mission.CombatInput || definition.Mission.PrepareResults {
+		definition.Completes || definition.Adapter.CombatInput || definition.Adapter.PrepareResults {
 		t.Fatal("first Queen audience borrowed another activity or rewards")
 	}
 	for i, expected := range []struct {
@@ -68,7 +68,7 @@ func TestAwokenInstalledTwoFilmSource(t *testing.T) {
 		{17, 0x4b52a9be, "phase_cine_1.pf_115_rfr._cinematic"},
 		{1, 0x4b52a9bd, "phase_cine_2.pf_116_cro._cinematic"},
 	} {
-		movie := definition.Mission.Cinematics[i]
+		movie := definition.Adapter.Cinematics[i]
 		scene, err := destinationPackageScene(awokenCatalog, expected.slice)
 		if err != nil {
 			t.Fatal(err)

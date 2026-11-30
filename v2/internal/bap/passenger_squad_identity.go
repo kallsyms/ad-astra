@@ -46,7 +46,7 @@ func (core *selectedAccountCore) squadIdentityProof(key StorySensorKey, demand S
 func (session *Session) qualifyPassengerSquadBatch(core *selectedAccountCore, update StorySenseUpdate, simulated map[StorySensorKey]bool, authored map[StorySensorKey]int32) {
 	activity := session.activity
 	wire := session.restorationWire()
-	adapter := core.missionAdapter()
+	adapter := core.activityAdapter()
 	if activity == nil || adapter == nil || len(adapter.PassengerSquads) == 0 {
 		return
 	}
@@ -194,7 +194,7 @@ type passengerSquadWrite struct {
 }
 
 func (core *selectedAccountCore) declaredPassengerSquad(key StorySensorKey) bool {
-	adapter := core.missionAdapter()
+	adapter := core.activityAdapter()
 	if adapter == nil {
 		return false
 	}
@@ -226,7 +226,7 @@ func (core *selectedAccountCore) needsPassengerSquadInitializer(key StorySensorK
 		return false
 	}
 	declaredScene := false
-	for _, binding := range core.missionAdapter().PassengerSquads {
+	for _, binding := range core.activityAdapter().PassengerSquads {
 		declaredScene = declaredScene || binding.Scene == scene && slices.Contains(binding.Squads, key)
 	}
 	if !declaredScene {
@@ -318,11 +318,11 @@ func passengerInitializerIdentity(record initialSensorRecord, state SquadSensorS
 func (session *Session) capturePassengerSquadWrite(messages []outboundMessage) *passengerSquadWrite {
 	core := session.selectedCore
 	wire := session.restorationWire()
-	if core == nil || core.Role != SelectedAccountPrimaryStream || wire.current == nil || core.missionAdapter() == nil {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || wire.current == nil || core.activityAdapter() == nil {
 		return nil
 	}
 	keys := map[StorySensorKey]bool{}
-	for _, binding := range core.missionAdapter().PassengerSquads {
+	for _, binding := range core.activityAdapter().PassengerSquads {
 		if binding.Scene != wire.current.Index {
 			continue
 		}

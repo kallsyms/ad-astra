@@ -3,6 +3,7 @@ package bap
 import (
 	"context"
 	_ "embed"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -70,11 +71,14 @@ func (site publicEventSite) id() string {
 	return fmt.Sprintf("%s/%d/%s/%s", site.Catalog, site.MapBubble, site.Objective.Registry, site.Prefix)
 }
 
-//go:embed content/public_events.json
+//go:embed content/public_events.json.gz
 var publicEventCatalogJSON []byte
 
 var publicEventSites = sync.OnceValues(func() ([]publicEventSite, error) {
-	data := publicEventCatalogJSON
+	data, err := gunzipContentBytes(publicEventCatalogJSON)
+	if err != nil {
+		return nil, err
+	}
 	var source struct {
 		FormatVersion int               `json:"format_version"`
 		Sites         []publicEventSite `json:"sites"`
@@ -344,6 +348,7 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		return err
 	}
 	now := time.Now()
+	joinEpoch, grouped, foreignOwner := a.publicEventParticipationContext()
 	source.mu.Lock()
 	core := source.selectedCore
 	var index int32
@@ -387,7 +392,6 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		a.publicEvents.Events[index] = event
 		a.publicEvents.dirty = true
 	}
-	joinEpoch, grouped, foreignOwner := a.publicEventParticipationContext()
 	if event.Phase == publicEventDeploy || event.Phase == publicEventDefend {
 		if !event.UnattributedParticipation && (grouped || foreignOwner || joinEpoch != event.ParticipationEpoch) {
 			event.UnattributedParticipation = true
@@ -858,10 +862,30 @@ func (event *patrolPublicEvent) advance(now time.Time) bool {
 }
 
 func (a *activityInstance) publishPublicEvent(ctx context.Context, source *Session, request SelectedAccountRequest, core *selectedAccountCore, index int32, event *patrolPublicEvent, site publicEventSite, now time.Time) error {
-	unlock, err := source.lockDestinationAdmission(request)
-	if err != nil {
-		return err
+	// Caller holds a.mu; never re-acquire main.resourcePublishMu here (lock hierarchy
+	// orders resourcePublishMu before activityInstance.mu). Validate the service lease
+	// and lock source.mu directly.
+	if source.closed.Load() {
+		return fmt.Errorf("destination connection is closed")
 	}
+	source.mu.Lock()
+	owned := source.resourceServiceOwned
+	join := source.resourceJoin
+	source.mu.Unlock()
+	if owned {
+		if join == nil {
+			return fmt.Errorf("destination lost its admitted owner")
+		}
+		if err := source.validateActivityServiceLease(*join); err != nil {
+			return err
+		}
+	}
+	source.mu.Lock()
+	if c := source.selectedCore; c != nil && binary.BigEndian.Uint64(request.ServiceToken[:]) != c.Join.ServiceToken {
+		source.mu.Unlock()
+		return fmt.Errorf("destination request does not match admitted service")
+	}
+	unlock := source.mu.Unlock
 	if source.selectedCore != core || core.PublicWorld == nil {
 		unlock()
 		return nil
@@ -873,9 +897,9 @@ func (a *activityInstance) publishPublicEvent(ctx context.Context, source *Sessi
 	}
 	world := core.PublicWorld
 	world.mu.Lock()
-	owned := world.Owners[index].matches(source, core) && world.Scenes[index] != nil
+	worldOwned := world.Owners[index].matches(source, core) && world.Scenes[index] != nil
 	world.mu.Unlock()
-	if !owned {
+	if !worldOwned {
 		unlock()
 		return nil
 	}

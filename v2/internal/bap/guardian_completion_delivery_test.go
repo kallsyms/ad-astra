@@ -91,7 +91,7 @@ func TestGuardianOutroCompletionResumesWithoutRepeatedIncident(t *testing.T) {
 				t.Fatal("preceding Dock did not register the results sequence")
 			}
 			core.VisitedScenes[104] = true
-			s.guardianShipGoalReady = true
+			s.guardianState().shipGoalReady = true
 			core.Guardian.Movie, core.Guardian.Gameplay, core.Guardian.PlayableRequested = 2, true, true
 			movieKey := core.Guardian.MovieKeys[2]
 			core.MissionAuthority[movieKey] = CinematicSensorState{Unknown00: 450, Revision: cinematicStartRevision, Unknown08: true, Source: nullSensorReference(), Team: -1}
@@ -211,7 +211,7 @@ func TestGuardianOutroCompletionResumesWithoutRepeatedIncident(t *testing.T) {
 					t.Fatal(err)
 				}
 				core = s.selectedCore
-				if !s.guardianShipGoalReady || !s.restorationSent["guardian-effect/ready"] {
+				if s.guardian == nil || !s.guardian.shipGoalReady || !s.restorationSent["guardian-effect/ready"] {
 					t.Fatal("replacement lost previously delivered ship/ready state")
 				}
 				conn = &storyPartialWriteConn{}

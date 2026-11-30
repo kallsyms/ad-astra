@@ -75,10 +75,10 @@ func newWolvesColdActorTrial(t *testing.T) coldActorTrial {
 	// This test covers native intake and the actual mission observers. Network
 	// command delivery and its receipts have separate integration fixtures.
 	policy := wolvesGambitDefinition()
-	adapter := *policy.Mission
+	adapter := *policy.Adapter
 	adapter.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }
 	adapter.Schedule = nil
-	policy.Mission = &adapter
+	policy.Adapter = &adapter
 	trial.activity.policy = &policy
 	core := trial.session.selectedCore
 	core.Selection = wolvesGambitSelection

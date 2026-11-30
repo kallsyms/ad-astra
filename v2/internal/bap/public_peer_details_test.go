@@ -273,26 +273,32 @@ func TestPeerDetailsQueuedUnsubscribeDuringGuardRead(t *testing.T) {
 	done := startDetailsSubscription(trial)
 	queued := nextDetailsBatch(t, trial)
 	sub := queued.messages[0].peerDetailsPublication.subscription
-	database := trial.subject.server.Store.DB()
-	database.SetMaxOpenConns(1)
-	held, err := database.Conn(trial.ctx)
-	if err != nil {
-		t.Fatal(err)
+	entered, release := make(chan struct{}), make(chan struct{})
+	trial.requester.mu.Lock()
+	trial.requester.peerDetailsGuardHook = func() {
+		close(entered)
+		<-release
 	}
-	defer held.Close()
-	waits := database.Stats().WaitCount
+	trial.requester.mu.Unlock()
+	t.Cleanup(func() {
+		trial.requester.mu.Lock()
+		trial.requester.peerDetailsGuardHook = nil
+		trial.requester.mu.Unlock()
+	})
 	before := append([]byte(nil), trial.requester.crypto.txNonce...)
 	written := make(chan error, 1)
 	go func() { written <- trial.requester.writeMessages(queued.messages) }()
-	waitDetailsCondition(t, trial.ctx, func() bool { return database.Stats().WaitCount > waits })
+	select {
+	case <-entered:
+	case <-trial.ctx.Done():
+		t.Fatal("writer did not enter peer details guard")
+	}
 	unsubscribed := make(chan error, 1)
 	go func() {
 		unsubscribed <- trial.requester.unsubscribePeerDetails(trial.ctx, detailsRequest(trial.account))
 	}()
 	waitDetailsCondition(t, trial.ctx, func() bool { return !sub.active.Load() })
-	if err := held.Close(); err != nil {
-		t.Fatal(err)
-	}
+	close(release)
 	if err := <-written; err != nil {
 		t.Fatal("ordinary stale observation became a transport failure", err)
 	}
@@ -303,6 +309,9 @@ func TestPeerDetailsQueuedUnsubscribeDuringGuardRead(t *testing.T) {
 	if err := <-done; err != nil {
 		t.Fatal(err)
 	}
+	trial.requester.mu.Lock()
+	trial.requester.peerDetailsGuardHook = nil
+	trial.requester.mu.Unlock()
 	withdrawal := nextDetailsBatch(t, trial)
 	if detailsName(t, finishDetailsBatch(t, trial, withdrawal)) != "" {
 		t.Fatal("unsubscribe did not withdraw")
@@ -701,8 +710,8 @@ func TestPeerDetailsObsoleteWithdrawalCannotClearReplacement(t *testing.T) {
 	before := append([]byte(nil), trial.requester.crypto.txNonce...)
 	cleared := make(chan error, 1)
 	go func() {
-		trial.requester.peerDetailsSendMu.Lock()
-		defer trial.requester.peerDetailsSendMu.Unlock()
+		trial.requester.peerSendMu.Lock()
+		defer trial.requester.peerSendMu.Unlock()
 		_, err := trial.requester.sendPeerDetails(trial.ctx, old, nil)
 		cleared <- err
 	}()

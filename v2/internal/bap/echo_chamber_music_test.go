@@ -128,7 +128,7 @@ func (trial *echoMusicTrial) send(kind string, values map[string]any) {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(trial.trial.ctx, activity, command, snapshot)
+		return activity.policy.Adapter.Project(trial.trial.ctx, activity, command, snapshot)
 	}); err != nil {
 		trial.t.Fatal("registered music projection", err)
 	}

@@ -99,19 +99,36 @@ func Bind(query string, postgres bool) string {
 	return query
 }
 
-// BeginTx uses PostgreSQL predicate conflict detection instead of a domain-wide
-// mutex. Callers must retry the complete mutation with Retry, including reads
-// and commit. SQLite retains its native immediate single-writer transaction.
+// BeginTx uses PostgreSQL predicate conflict detection (SERIALIZABLE) for
+// read-write transactions instead of a domain-wide mutex, preserving phantom
+// and write-skew invariants (such as shared character-limit enforcement across
+// character creation and Bungie import, concurrent initial seeding, and first
+// RPCN identity creation) without global locks. Callers must retry the complete
+// mutation with Retry, including reads and commit.
+//
+// Read-only transactions on PostgreSQL use REPEATABLE READ snapshot isolation:
+// they observe a single consistent MVCC snapshot across all reads while
+// acquiring zero SIREAD predicate locks and never triggering or suffering
+// serialization failures (40001). SQLite retains its native immediate
+// single-writer transaction.
 func BeginTx(ctx context.Context, db *sql.DB, postgres bool, options *sql.TxOptions) (*sql.Tx, error) {
-	if postgres {
-		copied := sql.TxOptions{}
-		if options != nil {
-			copied = *options
-		}
-		copied.Isolation = sql.LevelSerializable
-		options = &copied
+	return db.BeginTx(ctx, txOptions(postgres, options))
+}
+
+func txOptions(postgres bool, options *sql.TxOptions) *sql.TxOptions {
+	if !postgres {
+		return options
 	}
-	return db.BeginTx(ctx, options)
+	copied := sql.TxOptions{}
+	if options != nil {
+		copied = *options
+	}
+	if copied.ReadOnly {
+		copied.Isolation = sql.LevelRepeatableRead
+	} else {
+		copied.Isolation = sql.LevelSerializable
+	}
+	return &copied
 }
 
 // ExistingSource checks an offline copy source without creating it. URI parsing

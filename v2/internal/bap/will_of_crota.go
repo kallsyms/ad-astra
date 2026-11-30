@@ -27,7 +27,7 @@ func willOfCrotaDefinitionFor(node int16, level uint8) activityDefinition {
 	return activityDefinition{
 		Kind: "will-of-crota", Catalog: "will-of-crota", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		RespawnRestriction: willOfCrotaRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: willOfCrotaRecoveryAdapter(spec.adapter()), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Adapter: willOfCrotaRecoveryAdapter(spec.adapter()), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"terrestrial": {Scene: checkpointScenePolicy{Index: 72, Registry: willTerrestrial, EntryPhaseIndex: 1}, Phases: []string{"indoor", "outdoor", "reach_jovian"}},

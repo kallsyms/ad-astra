@@ -61,7 +61,7 @@ func TestFallenSaberArcHallUsesExploderSourceAndColdAdmission(t *testing.T) {
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: definition.Catalog, Selection: installed.Selection, Role: SelectedAccountPrimaryStream, Definition: definition.Global, Admission: &layout}
-		if err := definition.Mission.InitializeScene(core, scene); err != nil {
+		if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := core.buildDestinationSensorSnapshot(128, true, true); err != nil {

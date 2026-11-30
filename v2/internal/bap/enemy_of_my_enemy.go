@@ -27,7 +27,7 @@ func enemyOfMyEnemyDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: "enemy-of-my-enemy", Catalog: "enemy-of-my-enemy", Destination: "dreadnaught",
-		MissionLevel: 30, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 30, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 251, ActivityIdentifier: "mission_omen", BubbleCount: 20, DisabledBubbles: []int{7},

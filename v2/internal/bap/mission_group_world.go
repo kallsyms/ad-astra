@@ -288,12 +288,6 @@ func (s *Session) prepareMissionGroupSensorRows(rows []SelectedAccountResponse) 
 // Called outside a writer and without an activity lock. Writers only retain
 // receipts and schedule this drain; waiting for one's own writer here deadlocks.
 func (g *missionGroup) reconcileMissionGroupWorld(ctx context.Context, room *missionReplicationRoom) error {
-	g.events.Lock()
-	defer g.events.Unlock()
-	return g.reconcileMissionGroupWorldLocked(ctx, room)
-}
-
-func (g *missionGroup) reconcileMissionGroupWorldLocked(ctx context.Context, room *missionReplicationRoom) error {
 	participants := g.worldParticipants(room)
 	g.mu.Lock()
 	if len(g.participants) < 2 {
@@ -450,9 +444,7 @@ func (g *missionGroup) publishMissionWorldRows(ctx context.Context, room *missio
 	defer cancel()
 	if err := peer.enqueueSelectedAccountResponsesAndWait(delivery, rows, false); err != nil {
 		if !peer.retireSelectedAccountCoreIfOwned(core, generation) {
-			peer.mu.Lock()
 			peer.retireMissionGroupStreamLocked(core)
-			peer.mu.Unlock()
 		}
 		g.mu.Lock()
 		if room.cores[peer] == core {
@@ -527,6 +519,11 @@ func (g *missionGroup) publishMissionEpochParticipants(ctx context.Context, room
 // Claims remain private to the releasing native manager; all other room
 // streams receive epoch-only barriers. Membership and scene payloads continue
 // through the generated destination builder, never through Tower templates.
+//
+// Crossing preparation and state commits run under short lock scopes; all
+// blocking network writes (epoch barriers, source rows, membership fan-out,
+// world reconciliation, and pending scene delivery) run with s.bubbleMu and
+// g.events released.
 func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAccountRequest) (bool, error) {
 	if req.Kind != 0x19 && req.Kind != 0x20 && req.Kind != 0x1a {
 		return false, nil
@@ -541,30 +538,45 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 	if !shared {
 		return false, nil
 	}
+
+	// Phase 1: Prepare crossing rows and reserve the room entity epoch under locks.
 	s.bubbleMu.Lock()
-	defer s.bubbleMu.Unlock()
 	g.events.Lock()
-	defer g.events.Unlock()
 	s.mu.Lock()
 	core, b := s.selectedCore, &s.towerBubble
 	if core == nil {
 		s.mu.Unlock()
+		g.events.Unlock()
+		s.bubbleMu.Unlock()
+		return true, fmt.Errorf("mission crossing lost admission")
+	}
+	initialEpoch := b.epoch
+	s.mu.Unlock()
+
+	g.mu.Lock()
+	if room.entityEpoch == nil {
+		room.entityEpoch = resourcePointer(initialEpoch)
+	}
+	epoch := *room.entityEpoch
+	g.mu.Unlock()
+
+	s.mu.Lock()
+	if s.selectedCore != core {
+		s.mu.Unlock()
+		g.events.Unlock()
+		s.bubbleMu.Unlock()
 		return true, fmt.Errorf("mission crossing lost admission")
 	}
 	next := *b
 	next.entityReleases = cloneEntityReleases(b.entityReleases)
-	g.mu.Lock()
-	if room.entityEpoch == nil {
-		room.entityEpoch = resourcePointer(b.epoch)
-	}
-	epoch := *room.entityEpoch
-	g.mu.Unlock()
 	next.epoch = epoch
 	var rows []SelectedAccountResponse
 	if req.Kind == 0x1a {
 		purge, err := parseEntityAuthorityPurge(req.Body)
 		if err != nil {
 			s.mu.Unlock()
+			g.events.Unlock()
+			s.bubbleMu.Unlock()
 			return true, err
 		}
 		next.epoch++
@@ -574,16 +586,21 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 		mask, err := parseEntityAuthorityMask(req.Body, req.Kind == 0x19)
 		if err != nil {
 			s.mu.Unlock()
+			g.events.Unlock()
+			s.bubbleMu.Unlock()
 			return true, err
 		}
 		rows = next.entityAuthorityResponses(req.ServiceToken, mask, req.Kind == 0x20)
 	}
 	b.responseContext, b.sensorSequence = next.responseContext, next.sensorSequence
 	s.mu.Unlock()
+
 	g.mu.Lock()
 	slot, admitted := room.streams[s]
 	if !admitted {
 		g.mu.Unlock()
+		g.events.Unlock()
+		s.bubbleMu.Unlock()
 		return true, fmt.Errorf("mission crossing outlived manager")
 	}
 	var membership *towerMembership
@@ -603,6 +620,10 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 		epochParticipants = g.missionEpochParticipantsLocked(room, s)
 	}
 	g.mu.Unlock()
+	g.events.Unlock()
+	s.bubbleMu.Unlock()
+
+	// Phase 2: Deliver epoch barriers and source crossing rows without holding locks.
 	if next.epoch != epoch {
 		if req.Kind == 0x1a {
 			g.publishMissionEpochParticipants(ctx, room, 0x18, rows[0].Body, epochParticipants)
@@ -624,9 +645,13 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 			}
 		}
 	}
+
+	// Phase 3: Commit entity authority and room state under short locks.
+	s.bubbleMu.Lock()
 	s.mu.Lock()
 	if s.selectedCore != core {
 		s.mu.Unlock()
+		s.bubbleMu.Unlock()
 		return true, fmt.Errorf("mission crossing admission replaced")
 	}
 	b.commitEntityAuthority(next)
@@ -643,6 +668,8 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 		}
 	}
 	s.mu.Unlock()
+	s.bubbleMu.Unlock()
+
 	g.mu.Lock()
 	if room.sensorOwnership != nil {
 		for index, released := range next.sensorReleased {
@@ -651,28 +678,32 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 			}
 		}
 	}
-	g.mu.Unlock()
 	if membership != nil {
-		g.mu.Lock()
 		membership.Revision = max(room.state.Revision+1, membership.Revision)
 		mergeTowerMembership(&room.state, *membership)
-		g.mu.Unlock()
+	}
+	g.mu.Unlock()
+
+	// Phase 4: Publish membership fan-out, reconcile world ownership, and deliver scene unlocked.
+	if membership != nil {
 		if err := g.publishMissionMembership(ctx, room, *membership, s); err != nil {
 			return true, err
 		}
 	}
-	if err := g.reconcileMissionGroupWorldLocked(ctx, room); err != nil {
+	if err := g.reconcileMissionGroupWorld(ctx, room); err != nil {
 		return true, err
 	}
 	if len(sceneRows) != 0 {
 		if err := g.publishMissionWorldRows(ctx, room, s, sceneRows, core); err != nil {
 			return true, err
 		}
+		s.bubbleMu.Lock()
 		s.mu.Lock()
 		if s.selectedCore == core && b.pendingDestinationScene == pendingIdentity && bytes.Equal(b.pendingScene, pendingScene) {
 			b.setPendingScene(nil)
 		}
 		s.mu.Unlock()
+		s.bubbleMu.Unlock()
 	}
 	return true, nil
 }
@@ -746,27 +777,63 @@ func (s *Session) liveMissionGroupWorldService(token uint64) bool {
 	return false
 }
 
+type missionGroupSensorOwnership struct {
+	shared    bool
+	roomFound bool
+	hasOwners bool
+	isHost    bool
+	owners    [65]bubbleSensorOwner
+}
+
+// Capture room sensor ownership before acquiring Session.mu so callers never
+// invert missionGroup.mu (Tier 2) under Session.mu (Tier 3).
+func (s *Session) missionGroupSensorOwnershipSnapshot(core *selectedAccountCore) missionGroupSensorOwnership {
+	if core == nil || core.MissionGroup == nil {
+		return missionGroupSensorOwnership{}
+	}
+	g := core.MissionGroup
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if len(g.participants) < 2 {
+		return missionGroupSensorOwnership{}
+	}
+	room := g.rooms[core.MissionRoomKey]
+	if room == nil {
+		return missionGroupSensorOwnership{shared: true}
+	}
+	snap := missionGroupSensorOwnership{
+		shared:    true,
+		roomFound: true,
+		isHost:    room.host == s,
+	}
+	if room.sensorOwnership != nil {
+		snap.hasOwners = true
+		snap.owners = *room.sensorOwnership
+	}
+	return snap
+}
+
 // Player buffers remain private to their admitted character. Nonplayer reports
 // require the one native simulator for their authored global/map domain.
 func (s *Session) ownsMissionGroupSensorFeedback(core *selectedAccountCore, index int32, definition SensorInitialDefinition) bool {
 	if definition.Variant == 12 {
 		return true
 	}
-	if core.MissionGroup == nil {
+	return s.ownsMissionGroupSensorFeedbackSnapshot(core, s.missionGroupSensorOwnershipSnapshot(core), index, definition)
+}
+
+func (s *Session) ownsMissionGroupSensorFeedbackSnapshot(core *selectedAccountCore, snap missionGroupSensorOwnership, index int32, definition SensorInitialDefinition) bool {
+	if definition.Variant == 12 {
 		return true
 	}
-	g := core.MissionGroup
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	if len(g.participants) < 2 {
+	if !snap.shared {
 		return true
 	}
-	room := g.rooms[core.MissionRoomKey]
-	if room == nil {
+	if !snap.roomFound {
 		return false
 	}
-	if room.sensorOwnership == nil {
-		return room.host == s
+	if !snap.hasOwners {
+		return snap.isHost
 	}
 	slot := 64
 	if !definition.Global {
@@ -776,6 +843,6 @@ func (s *Session) ownsMissionGroupSensorFeedback(core *selectedAccountCore, inde
 			return false
 		}
 	}
-	owner := room.sensorOwnership[slot]
+	owner := snap.owners[slot]
 	return owner.enabled && !s.towerBubble.sensorReleased[slot] && owner.owner == binary.BigEndian.Uint64(core.Join.Identity.HardwareID[:])
 }

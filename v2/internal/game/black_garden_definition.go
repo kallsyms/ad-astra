@@ -28,7 +28,7 @@ func BlackGardenDefinition() Definition {
 		encounters = append(encounters, "recover-actor/"+actor)
 	}
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "black-garden", Source: AuthoredStrikeScript(blackGardenSource),
+		Activity: "black-garden", Source: AuthoredStrikeScript(MustLoadScript("black_garden.js", blackGardenSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"valley", "gate-guards", "gate", "catacombs", "upper", "hydra", "lower", "clusters", "conflux", "heart", "worshippers", "progeny-a", "progeny-b"}},
 			{Type: "encounter.activate", Names: encounters},

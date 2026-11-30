@@ -294,9 +294,9 @@ func authoredStrikeFixedMember(catalog string, scene packageSceneDefinition, reg
 	return result, nil
 }
 
-func (spec authoredStrikeSpec) adapter() *missionAdapter {
+func (spec authoredStrikeSpec) adapter() *activityAdapter {
 	bindings := sync.OnceValues(spec.resolve)
-	return &missionAdapter{
+	return &activityAdapter{
 		inventorySpec: &spec,
 		Definition:    spec.Definition, CombatInput: true, PrepareResults: true,
 		CompletionRewards: spec.CompletionRewards, SceneGlobals: spec.SceneGlobals, Schedule: spec.Schedule,

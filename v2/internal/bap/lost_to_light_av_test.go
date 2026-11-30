@@ -243,7 +243,7 @@ func (trial *lostToLightAVServing) resume(t *testing.T, scene int32, name string
 	t.Helper()
 	trial.serial++
 	trial.activity.mu.Lock()
-	err := trial.activity.missionAdapter().Resume(trial.ctx, trial.activity, fmt.Sprintf("lost-resume/%d", trial.serial))
+	err := trial.activity.activityAdapter().Resume(trial.ctx, trial.activity, fmt.Sprintf("lost-resume/%d", trial.serial))
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal("observer replacement", err)

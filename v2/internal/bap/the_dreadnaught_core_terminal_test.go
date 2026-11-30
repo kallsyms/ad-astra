@@ -94,8 +94,8 @@ func TestTheDreadnaughtNormalInputCorrelatesActualTerminalThenRemoval(t *testing
 		t.Run(scenario, func(t *testing.T) {
 			requests := recordedDreadnaughtCoreRequests(t)
 			definition := theDreadnaughtDefinition()
-			adapter := *definition.Mission
-			definition.Mission = &adapter
+			adapter := *definition.Adapter
+			definition.Adapter = &adapter
 			spec := theDreadnaughtSpec()
 			ordinaryDefinition := spec.Definition
 			spec.Definition = func() game.Definition {

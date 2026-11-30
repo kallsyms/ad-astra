@@ -386,7 +386,7 @@ func TestShieldBrothersMusicScopeAndSourceControllers(t *testing.T) {
 			continue
 		}
 		enabled := false
-		for _, capability := range definition.Mission.Definition().Commands {
+		for _, capability := range definition.Adapter.Definition().Commands {
 			for _, name := range capability.Names {
 				enabled = enabled || strings.HasPrefix(name, "music/")
 			}

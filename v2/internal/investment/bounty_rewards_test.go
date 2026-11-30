@@ -7,8 +7,9 @@ import (
 )
 
 func TestPackageBountyRewardsMatchNativeClaims(t *testing.T) {
-	if len(bountyRewardDefinitions) != 261 {
-		t.Fatalf("catalog contains %d bounties", len(bountyRewardDefinitions))
+	definitions := loadBountyRewardCatalog()
+	if len(definitions) != 261 {
+		t.Fatalf("catalog contains %d bounties", len(definitions))
 	}
 	for kind, want := range map[uint16][]BountyReward{
 		0x96fe: {{3006793116, 2500, 3}, {3110575382, 50, 17}},
@@ -35,7 +36,7 @@ func TestClaimRewardAmountsComeFromDeclaration(t *testing.T) {
 }
 
 func TestRewardMetadataDoesNotAuthorizeUnknownClaims(t *testing.T) {
-	for kind := range bountyRewardDefinitions {
+	for kind := range loadBountyRewardCatalog() {
 		if kind == 0x96fe || kind == 0x96f3 {
 			continue
 		}

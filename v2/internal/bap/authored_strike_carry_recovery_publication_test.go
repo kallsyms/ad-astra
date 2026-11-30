@@ -36,7 +36,7 @@ func TestAuthoredCarryEncodedDestructionPublishesOneReplacement(t *testing.T) {
 		t.Fatal(err)
 	}
 	activity.game, activity.kind = runtime, spec.Catalog
-	activity.policy = &activityDefinition{Mission: spec.adapter()}
+	activity.policy = &activityDefinition{Adapter: spec.adapter()}
 	session := activity.sockets[0]
 	session.activity, session.restorationSocket, session.selectedCoreOwned = activity, 1, true
 	session.resourceJoinGeneration = 3

@@ -2,10 +2,31 @@ package db
 
 import (
 	"context"
+	"database/sql"
+	"errors"
+	"fmt"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
+
+func setRuntimeKeyWatermarkForTest(t *testing.T, ctx context.Context, s *Store, space runtimeKeySpace, lastKey uint64) {
+	t.Helper()
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if err := observeRuntimeKeyTx(ctx, tx, space, fmt.Sprintf("%016x", lastKey)); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func runtimeKeyTestItem() GrantItemInput {
 	return GrantItemInput{OwnerAccountID: "local-account", RawBAPKind: 0x8d70, Bucket: "shader", Container: "vault", StackCount: 1}
@@ -80,12 +101,23 @@ func TestRuntimeKeyPreviewRollbackAndExplicitUpsert(t *testing.T) {
 	if _, err := s.GrantItem(ctx, bad); err == nil {
 		t.Fatal("invalid grant succeeded")
 	}
-	if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != preview {
-		t.Fatalf("rolled-back grant consumed identity: %s %v", got, err)
+	afterRollback, err := s.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.db.postgres {
+		if afterRollback != preview {
+			t.Fatalf("rolled-back grant consumed identity: %s", afterRollback)
+		}
+	} else if afterRollback < preview {
+		// PostgreSQL native sequences are intentionally non-transactional so
+		// concurrent nextval() calls stay lock-free; a rolled-back grant may
+		// leave a monotonic gap, never rewind.
+		t.Fatalf("rolled-back grant rewound sequence: got %s < %s", afterRollback, preview)
 	}
 	item, err := s.GrantItem(ctx, runtimeKeyTestItem())
-	if err != nil || item.RuntimeKeyHex != preview {
-		t.Fatalf("valid grant did not use preview: %+v %v", item, err)
+	if err != nil || item.RuntimeKeyHex != afterRollback {
+		t.Fatalf("valid grant did not use preview: %+v %v (want %s)", item, err, afterRollback)
 	}
 	explicit := runtimeKeyTestItem()
 	explicit.RuntimeKeyHex = "6abc000000000010"
@@ -384,12 +416,18 @@ func TestStarterAllocationExhaustionRollsBackCharacter(t *testing.T) {
 	if _, err := s.CreateCharacter(ctx, CreateCharacterInput{Class: "hunter"}); err == nil {
 		t.Fatal("created character with only part of its starter inventory")
 	}
-	if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != preview {
-		t.Fatalf("partial starter grant consumed identities: %s %v", got, err)
+	if !s.db.postgres {
+		if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != preview {
+			t.Fatalf("partial starter grant consumed identities: %s %v", got, err)
+		}
 	}
 	var count int
 	if err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM characters`).Scan(&count); err != nil || count != 1 {
 		t.Fatalf("partial character persisted: %d %v", count, err)
+	}
+	var hunterItems int
+	if err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE character_id <> 'titan-light8'`).Scan(&hunterItems); err != nil || hunterItems != 0 {
+		t.Fatalf("partial starter items persisted: %d %v", hunterItems, err)
 	}
 }
 
@@ -421,5 +459,139 @@ func TestRuntimeKeyHistorySurvivesOfflineCopy(t *testing.T) {
 		if err != nil || got.RuntimeKeyHex != "6d00000000000011" {
 			t.Fatalf("%s lost deleted identity: %+v %v", label, got, err)
 		}
+	}
+	// Round-trip back into SQLite after advancing the target (including a
+	// PostgreSQL target whose live allocations only touch native sequences).
+	roundtrip, err := Open(ctx, filepath.Join(t.TempDir(), "roundtrip.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer roundtrip.Close()
+	if _, err := target.CopyTo(ctx, roundtrip); err != nil {
+		t.Fatal(err)
+	}
+	got, err := roundtrip.GrantItem(ctx, runtimeKeyTestItem())
+	if err != nil || got.RuntimeKeyHex != "6d00000000000012" {
+		t.Fatalf("roundtrip lost target watermark: %+v %v", got, err)
+	}
+}
+
+func TestPostgresRuntimeKeySequenceHelpers(t *testing.T) {
+	charSeq, charLock, err := runtimeKeySequenceSpec(characterRuntimeKeys.resourceType)
+	if err != nil || charSeq != "runtime_key_seq_character" || charLock == 0 {
+		t.Fatalf("character sequence spec = (%q, %d, %v)", charSeq, charLock, err)
+	}
+	itemSeq, itemLock, err := runtimeKeySequenceSpec(itemRuntimeKeys.resourceType)
+	if err != nil || itemSeq != "runtime_key_seq_item" || itemLock == 0 {
+		t.Fatalf("item sequence spec = (%q, %d, %v)", itemSeq, itemLock, err)
+	}
+	if charLock == itemLock {
+		t.Fatalf("character and item sequence lock keys collide: %d", charLock)
+	}
+	for _, badType := range []int{0, 1, 3, 7, -1} {
+		if _, _, err := runtimeKeySequenceSpec(badType); err == nil {
+			t.Fatalf("unsupported resource type %d accepted", badType)
+		}
+	}
+
+	if !isSequenceLimitExceeded(&pgconn.PgError{Code: "2200H"}) {
+		t.Fatal("2200H not recognized as sequence limit exceeded")
+	}
+	if !isSequenceLimitExceeded(fmt.Errorf("wrapped: %w", &pgconn.PgError{Code: "2200H"})) {
+		t.Fatal("wrapped 2200H not recognized as sequence limit exceeded")
+	}
+	for _, other := range []error{
+		nil,
+		errors.New("plain error"),
+		&pgconn.PgError{Code: "40001"},
+		&pgconn.PgError{Code: "23505"},
+	} {
+		if isSequenceLimitExceeded(other) {
+			t.Fatalf("non-2200H error %v misclassified as sequence exhaustion", other)
+		}
+	}
+
+	if len(postgresRuntimeKeySequences) != 2 {
+		t.Fatalf("expected 2 sequence DDL statements, got %d", len(postgresRuntimeKeySequences))
+	}
+	wantChar := fmt.Sprintf("INCREMENT BY %d MINVALUE %d MAXVALUE %d START WITH %d NO CYCLE",
+		characterRuntimeKeys.step, characterRuntimeKeys.first, characterRuntimeKeys.last, characterRuntimeKeys.first)
+	if !strings.Contains(postgresRuntimeKeySequences[0], "runtime_key_seq_character") || !strings.Contains(postgresRuntimeKeySequences[0], wantChar) {
+		t.Fatalf("character sequence DDL mismatch: %s", postgresRuntimeKeySequences[0])
+	}
+	wantItem := fmt.Sprintf("INCREMENT BY %d MINVALUE %d MAXVALUE %d START WITH %d NO CYCLE",
+		itemRuntimeKeys.step, itemRuntimeKeys.first, itemRuntimeKeys.last, itemRuntimeKeys.first)
+	if !strings.Contains(postgresRuntimeKeySequences[1], "runtime_key_seq_item") || !strings.Contains(postgresRuntimeKeySequences[1], wantItem) {
+		t.Fatalf("item sequence DDL mismatch: %s", postgresRuntimeKeySequences[1])
+	}
+}
+
+func TestPostgresSequencesAndTransactionIsolation(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "pg-seq.sqlite")
+	s, err := openBackendStore(t, ctx, path, "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { s.Close() }()
+	if !s.db.postgres {
+		t.Skip("PostgreSQL-only sequence and isolation verification")
+	}
+
+	// Verify isolation levels on live PostgreSQL connections.
+	readTx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var readIso string
+	if err := readTx.QueryRowContext(ctx, `SHOW transaction_isolation`).Scan(&readIso); err != nil {
+		readTx.Rollback()
+		t.Fatal(err)
+	}
+	readTx.Rollback()
+	if readIso != "repeatable read" {
+		t.Fatalf("read-only transaction_isolation = %q, want %q", readIso, "repeatable read")
+	}
+
+	writeTx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var writeIso string
+	if err := writeTx.QueryRowContext(ctx, `SHOW transaction_isolation`).Scan(&writeIso); err != nil {
+		writeTx.Rollback()
+		t.Fatal(err)
+	}
+	writeTx.Rollback()
+	if writeIso != "serializable" {
+		t.Fatalf("read-write transaction_isolation = %q, want %q", writeIso, "serializable")
+	}
+
+	// Simulate upgrading an existing PostgreSQL database that only had
+	// runtime_key_high_water and had not yet applied postgres-runtime-key-sequences.
+	for _, stmt := range []string{
+		`DROP SEQUENCE runtime_key_seq_character`,
+		`DROP SEQUENCE runtime_key_seq_item`,
+		`DELETE FROM schema_migrations WHERE name='postgres-runtime-key-sequences'`,
+		`INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(2, 3170534137668829200) ON CONFLICT(resource_type) DO UPDATE SET last_key=excluded.last_key`,
+		`INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(6, 7854277723482161168) ON CONFLICT(resource_type) DO UPDATE SET last_key=excluded.last_key`,
+	} {
+		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+			t.Fatalf("%s: %v", stmt, err)
+		}
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s, err = openBackendStore(t, ctx, path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != fmt.Sprintf("%016x", uint64(7854277723482161169)) {
+		t.Fatalf("migrated item sequence next = %q (%v)", got, err)
+	}
+	created, err := s.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"})
+	if err != nil || created.Character.RuntimeKeyHex != fmt.Sprintf("%016x", uint64(3170534137668829200+256)) {
+		t.Fatalf("migrated character sequence next = %+v (%v)", created.Character, err)
 	}
 }

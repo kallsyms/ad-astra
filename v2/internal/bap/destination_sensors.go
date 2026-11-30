@@ -107,7 +107,7 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 	if err != nil {
 		return nil, err
 	}
-	adapter := core.missionAdapter()
+	adapter := core.activityAdapter()
 	if adapter != nil && adapter.SceneGlobals != nil && core.Role == SelectedAccountPrimaryStream {
 		scene, err = adapter.SceneGlobals(scene)
 		if err != nil {
@@ -328,6 +328,10 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	if err != nil {
 		return nil, err
 	}
+	s.mu.Lock()
+	preCore := s.selectedCore
+	s.mu.Unlock()
+	sensorSnapshot := s.missionGroupSensorOwnershipSnapshot(preCore)
 	unlock, err := s.lockDestinationAdmission(req)
 	if err != nil {
 		return nil, err
@@ -336,6 +340,18 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	if core == nil || !core.Published {
 		unlock()
 		return nil, fmt.Errorf("destination observation before publication")
+	}
+	if core != preCore {
+		unlock()
+		sensorSnapshot = s.missionGroupSensorOwnershipSnapshot(core)
+		unlock, err = s.lockDestinationAdmission(req)
+		if err != nil {
+			return nil, err
+		}
+		if s.selectedCore != core || !core.Published {
+			unlock()
+			return nil, fmt.Errorf("destination observation before publication")
+		}
 	}
 	// Native001d8518 copies the committed membership-load epoch into the C06
 	// prefix. A delayed previous-reset batch cannot seed new player or NPC
@@ -390,7 +406,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 			// eligibility does not revoke that ownership.
 			if err == nil && core.ownsSensorResource(def) {
 				authored[key] = reference.Index
-				simulated[key] = s.ownsMissionGroupSensorFeedback(core, reference.Index, def)
+				simulated[key] = s.ownsMissionGroupSensorFeedbackSnapshot(core, sensorSnapshot, reference.Index, def)
 			}
 		}
 	}

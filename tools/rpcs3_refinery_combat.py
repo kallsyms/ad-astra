@@ -19,6 +19,7 @@ or an alive predicate. Success means reach_blast, never mission completion.
 """
 import argparse
 import copy
+import gzip
 import json
 import math
 from pathlib import Path
@@ -375,8 +376,13 @@ class Backend:
         self.log = out/'supervisor.jsonl'
         self.bindings = None
         if args.squad_hints:
-            catalog = Path(__file__).resolve().parents[1]/'v2/internal/bap/content/devils-lair_sensor_catalog.json'
-            self.bindings = squad_bindings(json.loads(catalog.read_text()))
+            catalog_dir = Path(__file__).resolve().parents[1]/'v2/internal/bap/content'
+            catalog_gz = catalog_dir/'devils-lair_sensor_catalog.json.gz'
+            if catalog_gz.exists():
+                with gzip.open(catalog_gz, 'rt', encoding='utf-8') as f:
+                    self.bindings = squad_bindings(json.load(f))
+            else:
+                self.bindings = squad_bindings(json.loads((catalog_dir/'devils-lair_sensor_catalog.json').read_text()))
 
     def journal(self, row):
         with self.log.open('a') as f:

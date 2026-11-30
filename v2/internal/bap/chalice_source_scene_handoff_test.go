@@ -208,7 +208,7 @@ func TestChaliceCapturedSourceHandoffFailedWriteRetainsFrozenDemand(t *testing.T
 	if !bytes.Equal(session.restorationWire().pendingScene, before) {
 		t.Fatal("failed destination write retired the source demand")
 	}
-	if err := session.activity.policy.Mission.Input(ctx, session.activity, session, requests[4099]); err != nil {
+	if err := session.activity.policy.Adapter.Input(ctx, session.activity, session, requests[4099]); err != nil {
 		t.Fatal(err)
 	}
 	if session.activity.game.Snapshot().State["scene"] != "pits" {

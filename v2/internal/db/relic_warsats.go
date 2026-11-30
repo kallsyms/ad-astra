@@ -57,22 +57,22 @@ func (s *Store) applyRelicWarsatCompletionAttempt(ctx context.Context, request R
 		return fail(err)
 	}
 	identity := fmt.Sprintf("relic-warsat/%x", sha256.Sum256([]byte(request.InstanceID+"\x00"+request.EventID)))
-	encodedRequest, _ := json.Marshal(request)
-	var oldRequest, raw string
-	err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, identity).Scan(&oldRequest, &raw)
-	if err == nil {
-		if oldRequest != string(encodedRequest) {
-			return fail(fmt.Errorf("patrol Warsat identity reused with different input"))
-		}
-		var previous QuestVendorActionResult
-		if err := json.Unmarshal([]byte(raw), &previous); err != nil {
-			return fail(err)
-		}
-		return previous, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
+	encodedRequest, err := marshalReceiptRequest(request)
+	if err != nil {
 		return fail(err)
 	}
+	previous, found, err := loadCheckedJSONReceiptTx[QuestVendorActionResult](
+		ctx, tx, encodedRequest, "patrol Warsat identity reused with different input",
+		`SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`,
+		request.CharacterID, identity,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	if found {
+		return previous, false, nil
+	}
+	var raw string
 	if err := tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, request.InstanceID).Scan(&raw); err != nil {
 		return fail(err)
 	}
@@ -103,8 +103,7 @@ func (s *Store) applyRelicWarsatCompletionAttempt(ctx context.Context, request R
 			}
 		}
 	}
-	encodedResult, _ := json.Marshal(result)
-	if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, identity, string(encodedRequest), string(encodedResult)); err != nil {
+	if err := saveQuestFactReceiptTx(ctx, tx, request.CharacterID, identity, encodedRequest, result); err != nil {
 		return fail(err)
 	}
 	if err := tx.Commit(); err != nil {

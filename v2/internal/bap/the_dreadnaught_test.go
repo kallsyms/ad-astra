@@ -29,7 +29,7 @@ func TestTheDreadnaughtDefinitionMatchesInstalledChecksumsAndOrderedDeclarations
 		{"content/the-dreadnaught_sensor_catalog.json", fixture.CatalogSHA},
 		{"content/the-dreadnaught_mission_candidates.json", fixture.CandidatesSHA},
 	} {
-		raw, err := os.ReadFile(source.path)
+		raw, err := readDiskContentJSON(source.path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -126,7 +126,7 @@ func TestTheDreadnaughtAllPrivateScenesConstructWithoutServingTokenCommands(t *t
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: theDreadnaughtSelection,
 				Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatalf("cold scene%d: %v", index, err)
 			}
 			if index == 8 {
@@ -138,7 +138,7 @@ func TestTheDreadnaughtAllPrivateScenesConstructWithoutServingTokenCommands(t *t
 		}
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Definition: definition.Global}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Revision != cinematicInitialRevision ||
 		startup.CinematicKey == nil || *startup.CinematicKey != (StorySensorKey{theDreadnaughtMission, 6, 0}) || startup.Playable.Index != 128 {
 		t.Fatal("intro reconstruction bypassed the pending owned startup lifecycle", err)

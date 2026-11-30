@@ -9,7 +9,7 @@ var enemyOfMyEnemySource string
 // the owned Echo terminal separate from installed quest eligibility.
 func EnemyOfMyEnemyDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "enemy-of-my-enemy", Source: AuthoredStrikeScript(enemyOfMyEnemySource),
+		Activity: "enemy-of-my-enemy", Source: AuthoredStrikeScript(MustLoadScript("enemy_of_my_enemy.js", enemyOfMyEnemySource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"weaken", "enter-hold", "hold", "terminal", "wall", "rupture", "first-statue", "other-statues", "approach", "contain", "enter-rupture", "echo"}},
 			{Type: "encounter.activate", Names: []string{"hull", "hold", "scans", "doors", "contain", "echo", "echo-adds", "echo-finished",

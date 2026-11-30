@@ -233,7 +233,7 @@ func TestFallenSaberMusicRetainsArgumentsAcrossActualReplacementAndResume(t *tes
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := fallenSaberDefinition().Mission.InitializeScene(session.selectedCore, scene); err != nil {
+		if err := fallenSaberDefinition().Adapter.InitializeScene(session.selectedCore, scene); err != nil {
 			t.Fatal(err)
 		}
 		session.selectedCore.Published, session.selectedCore.ClientSceneInitialized = true, true
@@ -331,7 +331,7 @@ func TestFallenSaberMusicRetainsArgumentsAcrossActualReplacementAndResume(t *tes
 	trial.clear("sq_intro_servitor_1", "sq_intro_servitor_2")
 	project(replacement, "earned-retry", saberMusicState(t, trial, 128), 128)
 	quest := fallenSaberSleeperQuestDefinition()
-	commands, err := quest.Mission.inventorySpec.Effects(game.Command{Type: "objective.activate", Objective: "saber"}, trial.runtime.Snapshot().State)
+	commands, err := quest.Adapter.inventorySpec.Effects(game.Command{Type: "objective.activate", Objective: "saber"}, trial.runtime.Snapshot().State)
 	if err != nil || len(commands) == 0 {
 		t.Fatal(err)
 	}

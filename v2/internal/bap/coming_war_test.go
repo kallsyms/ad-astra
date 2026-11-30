@@ -59,7 +59,7 @@ func TestComingWarDefinitionMatchesIndependentInstalledIdentity(t *testing.T) {
 		{"content/coming-war_sensor_catalog.json", fixture.CatalogSHA},
 		{"content/coming-war_mission_candidates.json", fixture.CandidatesSHA},
 	} {
-		raw, err := os.ReadFile(source.path)
+		raw, err := readDiskContentJSON(source.path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -167,7 +167,7 @@ func TestComingWarPoliciesResolveAndKeepFixedBossDemandSeparate(t *testing.T) {
 		}
 	}
 	core := &selectedAccountCore{Catalog: "coming-war", Definition: definition.Global}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Revision != cinematicInitialRevision ||
 		startup.CinematicKey == nil || *startup.CinematicKey != (StorySensorKey{comingWarMission, 6, 0}) || startup.Playable.Index != 24 {
 		t.Fatal("authored intro metadata bypassed normal pending startup", err)
@@ -175,8 +175,8 @@ func TestComingWarPoliciesResolveAndKeepFixedBossDemandSeparate(t *testing.T) {
 	if _, err := startup.records(true); err != nil {
 		t.Fatal(err)
 	}
-	if len(definition.Mission.Cinematics) != 1 || definition.Mission.Cinematics[0].Scene.Index != 1 ||
-		definition.Mission.Cinematics[0].PhaseHash != 0x5e747dd9 || definition.Mission.Cinematics[0].Return != nil {
+	if len(definition.Adapter.Cinematics) != 1 || definition.Adapter.Cinematics[0].Scene.Index != 1 ||
+		definition.Adapter.Cinematics[0].PhaseHash != 0x5e747dd9 || definition.Adapter.Cinematics[0].Return != nil {
 		t.Fatal("outro metadata silently substituted another scene or return spawn")
 	}
 }

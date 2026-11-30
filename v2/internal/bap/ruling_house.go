@@ -47,7 +47,7 @@ func rulingHouseDefinition() activityDefinition {
 	d := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: rulingHouseRespawnRestriction},
 		Kind:               "ruling-house", Catalog: "ruling-house", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: 20, StoryProtocol: true, Completes: true, Mission: adapter, RewardItems: []uint16{},
+		MissionLevel: 20, StoryProtocol: true, Completes: true, Adapter: adapter, RewardItems: []uint16{},
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 213, ActivityIdentifier: "mission_pact", BubbleCount: 22,

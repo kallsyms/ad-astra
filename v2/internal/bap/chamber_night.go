@@ -68,7 +68,7 @@ func chamberNightDefinition() activityDefinition {
 			"grave":  {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"find-ritual", "kill-witches", "destroy-hive", "investigate-shard"}},
 		}, 4*time.Second, chamberNightLifetime),
 		Kind: "chamber-night", Catalog: "chamber-night", WorldCatalog: "moon_world", Destination: "moon",
-		MissionLevel: 9, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 9, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 177, ActivityIdentifier: "act_moon_m5_strength", BubbleCount: 15, DisabledBubbles: []int{0, 4},

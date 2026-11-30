@@ -47,7 +47,7 @@ func firstFirewallDefinition() activityDefinition {
 	return activityDefinition{
 		Kind: "first-firewall", Catalog: "first-firewall", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		Availability: &activityAvailability{Flag: 3407, From: time.Unix(1465290000, 0)},
-		MissionLevel: 41, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		MissionLevel: 41, Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 260, ActivityIdentifier: "quest_radium", BubbleCount: 22,

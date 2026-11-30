@@ -123,21 +123,20 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 		return fail(err)
 	}
 	identity := questCombatEventIdentity(request)
-	encodedRequest, _ := json.Marshal(request)
-	var previous, raw string
-	err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, identity).Scan(&previous, &raw)
-	if err == nil {
-		if previous != string(encodedRequest) {
-			return fail(fmt.Errorf("quest combat source identity reused with different input"))
-		}
-		var result QuestVendorActionResult
-		if err := json.Unmarshal([]byte(raw), &result); err != nil {
-			return fail(err)
-		}
-		return result, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
+	encodedRequest, err := marshalReceiptRequest(request)
+	if err != nil {
 		return fail(err)
+	}
+	existing, found, err := loadCheckedJSONReceiptTx[QuestVendorActionResult](
+		ctx, tx, encodedRequest, "quest combat source identity reused with different input",
+		`SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`,
+		request.CharacterID, identity,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	if found {
+		return existing, false, nil
 	}
 	result := QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "acquired"}
 	// The attached and ambient streams can both report one native kill under
@@ -146,6 +145,7 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 	occurrence := questCombatOccurrenceIdentity(request)
 	recordOccurrence := false
 	if occurrence != "" {
+		var raw string
 		err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, occurrence).Scan(&raw)
 		switch {
 		case err == nil:
@@ -205,12 +205,11 @@ func applyQuestCombatFactTx(ctx context.Context, tx *transaction, request QuestC
 		}
 		result.LootUpdated = loot
 	}
-	encoded, _ := json.Marshal(result)
-	if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, identity, string(encodedRequest), string(encoded)); err != nil {
+	if err := saveQuestFactReceiptTx(ctx, tx, request.CharacterID, identity, encodedRequest, result); err != nil {
 		return fail(err)
 	}
 	if recordOccurrence {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, occurrence, string(encodedRequest), string(encoded)); err != nil {
+		if err := saveQuestFactReceiptTx(ctx, tx, request.CharacterID, occurrence, encodedRequest, result); err != nil {
 			return fail(err)
 		}
 	}

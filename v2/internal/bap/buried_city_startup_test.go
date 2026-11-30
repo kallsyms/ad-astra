@@ -166,7 +166,7 @@ func TestBuriedCityActualFeedInputPublishesOwnedWorldMotionAndConsumesOnlyIntera
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	core.ClientSceneInitialized, core.Published = true, true
@@ -205,14 +205,14 @@ func TestBuriedCityActualFeedInputPublishesOwnedWorldMotionAndConsumesOnlyIntera
 	if _, present := core.MissionAuthority[key]; present {
 		t.Fatal("public feed was allocated by the primary service")
 	}
-	if err := definition.Mission.Input(t.Context(), activity, primary, request); err != nil {
+	if err := definition.Adapter.Input(t.Context(), activity, primary, request); err != nil {
 		t.Fatal(err)
 	}
 	if trial.runtime.Snapshot().State["feedScanned"] == true {
 		t.Fatal("primary report consumed the public-world feed")
 	}
 	written := world.conn.(*storyPartialWriteConn).writes
-	if err := definition.Mission.Input(t.Context(), activity, world, request); err != nil {
+	if err := definition.Adapter.Input(t.Context(), activity, world, request); err != nil {
 		t.Fatal("actual Input publication", err)
 	}
 	snapshot := trial.runtime.Snapshot()
@@ -256,7 +256,7 @@ func TestBuriedCityActualFeedInputPublishesOwnedWorldMotionAndConsumesOnlyIntera
 		t.Fatal(err)
 	}
 	for _, repeat := range []SelectedAccountRequest{request, {Kind: SAIncident, Body: lateBody}} {
-		if err := definition.Mission.Input(t.Context(), activity, world, repeat); err != nil {
+		if err := definition.Adapter.Input(t.Context(), activity, world, repeat); err != nil {
 			t.Fatal(err)
 		}
 		if next := trial.runtime.Snapshot(); !reflect.DeepEqual(next.State, snapshot.State) || len(next.Pending) != 0 ||

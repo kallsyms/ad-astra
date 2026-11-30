@@ -19,8 +19,8 @@ func TestDarkBeyondResumeReconcilesActualSameSceneAdmission(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	definition := darkBeyondDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "owner", adapter.Definition(), nil)
 	if err != nil {
 		t.Fatal(err)
@@ -373,7 +373,7 @@ func TestDarkBeyondPhasesInteractionsAndMovieScopesFromRawSources(t *testing.T) 
 			t.Fatal("interaction used a guessed token", key)
 		}
 	}
-	movie := darkBeyondDefinition().Mission.Cinematics[0]
+	movie := darkBeyondDefinition().Adapter.Cinematics[0]
 	if movie.Scene.Index != 25 || movie.PhaseIndex != 5 || movie.PhaseHash != 0xe9c9f974 || movie.Return == nil || movie.Return.Index != 24 || movie.Return.Hash != darkBeyondRawWord(t, fixture.Resources, "80d6ed85", 304) {
 		t.Fatal("later movie/return source mismatch", movie)
 	}
@@ -384,7 +384,7 @@ func TestDarkBeyondPhasesInteractionsAndMovieScopesFromRawSources(t *testing.T) 
 		}
 		name := movie.SensorName
 		if sceneIndex == 9 {
-			name = darkBeyondDefinition().Mission.Startup.CinematicName
+			name = darkBeyondDefinition().Adapter.Startup.CinematicName
 		}
 		if _, err := scene.sensorNamed("7029bd3d", name, 6); err != nil {
 			t.Fatal(err)
@@ -408,7 +408,7 @@ func TestDarkBeyondColdConstructionAndFirstActorAdmission(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			for key, state := range core.MissionAuthority {
@@ -470,7 +470,7 @@ func TestDarkBeyondColdConstructionAndFirstActorAdmission(t *testing.T) {
 					before[key] = *actor.Generation
 				}
 			}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			for key, generation := range before {
@@ -499,7 +499,7 @@ func TestDarkBeyondCapabilitiesResolveOnlyAuthoredControllers(t *testing.T) {
 			var commands []storySensorCommand
 			var err error
 			if capability.Type == "encounter.activate" && name == "presentation/startup-landing" {
-				policy := darkBeyondDefinition().Mission.StartupPresentation
+				policy := darkBeyondDefinition().Adapter.StartupPresentation
 				if policy == nil {
 					t.Fatal("startup capability lacks its registered policy")
 				}

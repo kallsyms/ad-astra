@@ -126,10 +126,10 @@ func TestShieldBrothersNativeTankDestructionOpensHoldOnceWithoutPlayerCredit(t *
 				t.Fatal(err)
 			}
 			published := make(map[string]int)
-			project := policy.Mission.Project
+			project := policy.Adapter.Project
 			publicationError := errors.New("test: Hold publication interrupted")
 			failed := false
-			policy.Mission.Project = func(ctx context.Context, instance *activityInstance, command game.Command, state map[string]any) error {
+			policy.Adapter.Project = func(ctx context.Context, instance *activityInstance, command game.Command, state map[string]any) error {
 				if failPublication && !failed && command.Type == "encounter.activate" && command.Objective == "hold_open" {
 					failed = true
 					return publicationError

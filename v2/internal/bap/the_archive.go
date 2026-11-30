@@ -46,7 +46,7 @@ func theArchiveDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: theArchiveRespawnRestriction},
 		Kind:               "the-archive", Catalog: "the-archive", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: 12, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 12, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 186, ActivityIdentifier: "act_venus_m05_vault", BubbleCount: 29,

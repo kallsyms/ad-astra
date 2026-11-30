@@ -88,7 +88,7 @@ type installedStrikeActivity struct {
 // installed identities and quest metadata are documented in strike-reconstruction.md.
 func strikeMatchmakingAllowed(selection DirectorSelection) bool {
 	definition, registered := activityDefinitions[selection]
-	if !registered || definition.Catalog == "" || definition.Mission == nil {
+	if !registered || definition.Catalog == "" || definition.Adapter == nil {
 		return false
 	}
 	installed, found := installedStrikeActivities[definition.Global.ActivityIndex]
@@ -125,7 +125,7 @@ func registerInstalledStrike(definitions map[DirectorSelection]activityDefinitio
 	if _, exists := definitions[installed.Selection]; exists {
 		return fmt.Errorf("strike node %d is already registered", nodeIndex)
 	}
-	if definition.Kind == "" || definition.Catalog == "" || definition.Mission == nil || definition.Mission.Definition == nil || !definition.StoryProtocol {
+	if definition.Kind == "" || definition.Catalog == "" || definition.Adapter == nil || definition.Adapter.Definition == nil || !definition.StoryProtocol {
 		return fmt.Errorf("strike node %d lacks an implemented mission", nodeIndex)
 	}
 	if identifier := definition.Global.ActivityIdentifier; identifier != "" && identifier != installed.Identifier {

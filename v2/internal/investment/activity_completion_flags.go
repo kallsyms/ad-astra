@@ -2,22 +2,19 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
-//go:embed activity_completion_flags.json
-var activityCompletionJSON []byte
+//go:embed activity_completion_flags.json.gz
+var activityCompletionGzip []byte
 
-var activityCompletionFlags = func() map[uint32]uint32 {
-	var catalog struct {
+var loadActivityCompletionFlags = sync.OnceValue(func() map[uint32]uint32 {
+	catalog := decodeEmbeddedGzipJSON[struct {
 		Mappings []struct {
 			ActivityHash       uint32 `json:"activityHash"`
 			CompletionFlagHash uint32 `json:"completionFlagHash"`
 		} `json:"mappings"`
-	}
-	if err := json.Unmarshal(activityCompletionJSON, &catalog); err != nil {
-		panic(err)
-	}
+	}](activityCompletionGzip)
 	out := make(map[uint32]uint32, len(catalog.Mappings))
 	for _, m := range catalog.Mappings {
 		if _, ok := DefinitionByPublicHash(m.CompletionFlagHash); !ok {
@@ -26,12 +23,12 @@ var activityCompletionFlags = func() map[uint32]uint32 {
 		out[m.ActivityHash] = m.CompletionFlagHash
 	}
 	return out
-}()
+})
 
 // ActivityCompletionFlag maps an explicit provider isCompleted fact to native
 // history. Availability, visibility and reward claims do not imply completion.
 func ActivityCompletionFlag(activityHash uint32) (UnlockFlagDefinition, bool) {
-	hash, ok := activityCompletionFlags[activityHash]
+	hash, ok := loadActivityCompletionFlags()[activityHash]
 	if !ok {
 		return UnlockFlagDefinition{}, false
 	}

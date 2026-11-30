@@ -117,7 +117,7 @@ func (trial *dreadAVMissionTrial) send(kind string, fields map[string]any) {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return a.policy.Mission.Project(trial.serving.ctx, a, command, state)
+		return a.policy.Adapter.Project(trial.serving.ctx, a, command, state)
 	}); err != nil {
 		trial.t.Fatal("actual Dread selected writer", err)
 	}
@@ -564,7 +564,7 @@ func TestDreadPatrolAVArenaRearmRejectsEarlyStaleAndUnacceptedReports(t *testing
 					state := trial.serving.activity.game.Snapshot().State
 					trial.serving.connections[1].fail.Store(true)
 					command := game.Command{ID: "dread-av/failed-arena-rearm", Type: "encounter.activate", Objective: "current"}
-					if err := trial.serving.activity.policy.Mission.Project(trial.serving.ctx, trial.serving.activity, command, state); err == nil {
+					if err := trial.serving.activity.policy.Adapter.Project(trial.serving.ctx, trial.serving.activity, command, state); err == nil {
 						t.Fatal("actual arena rearm write unexpectedly succeeded")
 					}
 					trial.serving.connections[1].fail.Store(false)
@@ -576,7 +576,7 @@ func TestDreadPatrolAVArenaRearmRejectsEarlyStaleAndUnacceptedReports(t *testing
 					if err != nil || trial.serving.activity.dreadPatrolMonitorEvent(session, update) != nil {
 						t.Fatal("prepared unwritten arena challenge admitted occupancy", err)
 					}
-					if err := trial.serving.activity.policy.Mission.Project(trial.serving.ctx, trial.serving.activity, command, state); err != nil {
+					if err := trial.serving.activity.policy.Adapter.Project(trial.serving.ctx, trial.serving.activity, command, state); err != nil {
 						t.Fatal("retry same immutable arena write", err)
 					}
 					trial.huntArena()

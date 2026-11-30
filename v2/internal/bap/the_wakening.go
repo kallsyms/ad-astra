@@ -50,7 +50,7 @@ func theWakeningDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: earthMoonRespawnRestriction("the-wakening"),
 		Kind:               "the-wakening", Catalog: "the-wakening", WorldCatalog: "moon_world", Destination: "moon",
-		MissionLevel: 14, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 14, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 208, ActivityIdentifier: "act_moon_m7_selection", BubbleCount: 15, DisabledBubbles: []int{0, 4},

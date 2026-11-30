@@ -102,7 +102,7 @@ func blackGardenLowerInputTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	core.ClientSceneInitialized, core.Published = true, true
@@ -148,7 +148,7 @@ func TestBlackGardenActualEncodedScansConsumeOnlyOwnedTokensAndOpenPhysicalDoor(
 		if !before.Enabled {
 			t.Fatal("actual interaction was not offered", id)
 		}
-		if err := definition.Mission.Input(t.Context(), activity, primary, request); err != nil {
+		if err := definition.Adapter.Input(t.Context(), activity, primary, request); err != nil {
 			t.Fatal(id, err)
 		}
 		if trial.runtime.Snapshot().State[id+"Scanned"] != true {
@@ -180,7 +180,7 @@ func TestBlackGardenActualEncodedScansConsumeOnlyOwnedTokensAndOpenPhysicalDoor(
 			t.Fatal(err)
 		}
 		for _, repeat := range []SelectedAccountRequest{request, {Kind: SAIncident, Body: body}} {
-			if err := definition.Mission.Input(t.Context(), activity, primary, repeat); err != nil {
+			if err := definition.Adapter.Input(t.Context(), activity, primary, repeat); err != nil {
 				t.Fatal(err)
 			}
 			after := trial.runtime.Snapshot()

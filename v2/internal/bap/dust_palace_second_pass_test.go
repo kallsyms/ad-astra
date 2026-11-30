@@ -122,7 +122,7 @@ func TestDustPalaceSecondPassRequiredFlayerRecoveryActualIngress(t *testing.T) {
 				parent := core.MissionAuthority[StorySensorKey{dustPalaceCortex, 1, 24}]
 				living := core.MissionAuthority[StorySensorKey{dustPalaceCortex, 2, 27}]
 				music := core.MissionAuthority[StorySensorKey{dustPalaceMusicRegistry, 5, 1}]
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "dust-observer-first"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "dust-observer-first"); err != nil {
 					t.Fatal(err)
 				}
 				trial.scene(t, 40, "cortex")
@@ -136,7 +136,7 @@ func TestDustPalaceSecondPassRequiredFlayerRecoveryActualIngress(t *testing.T) {
 					t.Fatal("individual recovery changed parent, living peer or retained music")
 				}
 				for _, id := range []string{"dust-observer-second", "dust-observer-third"} {
-					if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, id); err != nil {
+					if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, id); err != nil {
 						t.Fatal(err)
 					}
 					trial.scene(t, 40, "cortex")
@@ -183,9 +183,9 @@ func TestDustPalaceSecondPassRecoveryWaitsAndFrozenRetry(t *testing.T) {
 				before := core.MissionAuthority[key].(ActorSensorState)
 				musicKey := StorySensorKey{dustPalaceMusicRegistry, 5, 1}
 				music := core.MissionAuthority[musicKey]
-				project := activity.policy.Mission.Project
+				project := activity.policy.Adapter.Project
 				injected := false
-				activity.policy.Mission.Project = func(ctx context.Context, a *activityInstance, command game.Command, state map[string]any) error {
+				activity.policy.Adapter.Project = func(ctx context.Context, a *activityInstance, command game.Command, state map[string]any) error {
 					if command.Objective == "flayer-recover/solar-flayer" && !injected {
 						injected = true
 						switch failure {
@@ -199,7 +199,7 @@ func TestDustPalaceSecondPassRecoveryWaitsAndFrozenRetry(t *testing.T) {
 					}
 					return project(ctx, a, command, state)
 				}
-				if err := activity.policy.Mission.Resume(trial.ctx, activity, failure); err != nil {
+				if err := activity.policy.Adapter.Resume(trial.ctx, activity, failure); err != nil {
 					t.Fatal(err)
 				}
 				err := activity.drain(trial.ctx)
@@ -223,7 +223,7 @@ func TestDustPalaceSecondPassRecoveryWaitsAndFrozenRetry(t *testing.T) {
 				}
 				frozen := recoveryCommands()
 				for _, id := range []string{"repeat-reset-one", "repeat-reset-two"} {
-					if err := activity.policy.Mission.Resume(trial.ctx, activity, id); err != nil {
+					if err := activity.policy.Adapter.Resume(trial.ctx, activity, id); err != nil {
 						t.Fatal(err)
 					}
 					if !reflect.DeepEqual(frozen, recoveryCommands()) {
@@ -410,7 +410,7 @@ func TestDustPalaceSecondPassUnqualifiedRetirementCannotRecover(t *testing.T) {
 				core.Published, core.Story.Started = true, true
 				core.Selection = trial.activity.selection
 				wire.current = &bubbleReference{Index: 40, Ordinal: 40, Kind: 1}
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, admission); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, admission); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {

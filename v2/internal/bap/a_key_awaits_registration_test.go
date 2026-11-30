@@ -18,7 +18,7 @@ func TestAKeyAwaitsAutomaticSelectionResolvesExactResource(t *testing.T) {
 	}
 	definition, registered := activityDefinitions[selection]
 	if !registered || definition.Kind != "key-awaits" || definition.Catalog != "key-awaits" ||
-		definition.Mission == nil || !definition.StoryProtocol || definition.Completes || len(definition.RewardItems) != 0 {
+		definition.Adapter == nil || !definition.StoryProtocol || definition.Completes || len(definition.RewardItems) != 0 {
 		t.Fatal("automatic successor lacks its own cinematic resource policy")
 	}
 	resource, err := activityResourceDefinition(selection)

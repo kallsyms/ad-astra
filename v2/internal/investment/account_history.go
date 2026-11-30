@@ -3,8 +3,8 @@ package investment
 import (
 	_ "embed"
 	"encoding/hex"
-	"encoding/json"
 	"slices"
+	"sync"
 )
 
 // AccountHistoryEntryCount is the capacity of account808018c7 field10. Its
@@ -12,18 +12,15 @@ import (
 // all raw two-bit values, including captured2; do not normalize them to bool.
 const AccountHistoryEntryCount = 2560
 
-//go:embed demo_account_history.json
-var demoAccountHistoryJSON []byte
+//go:embed demo_account_history.json.gz
+var demoAccountHistoryGzip []byte
 
-var demoAccountHistory = parseDemoAccountHistory()
+var loadDemoAccountHistory = sync.OnceValue(parseDemoAccountHistory)
 
 func parseDemoAccountHistory() map[string][]uint8 {
-	var seeds map[string]struct {
+	seeds := decodeEmbeddedGzipJSON[map[string]struct {
 		History string `json:"history_hex"`
-	}
-	if err := json.Unmarshal(demoAccountHistoryJSON, &seeds); err != nil {
-		panic(err)
-	}
+	}](demoAccountHistoryGzip)
 	out := make(map[string][]uint8, len(seeds))
 	for name := range seeds {
 		history := decodeDemoTwoBitState(seeds[name].History, AccountHistoryEntryCount)
@@ -34,7 +31,7 @@ func parseDemoAccountHistory() map[string][]uint8 {
 
 // DemoAccountHistory is explicit database seed data, never a runtime fallback.
 func DemoAccountHistory(intro bool) []uint8 {
-	return slices.Clone(demoAccountHistory[demoProfileName(intro)])
+	return slices.Clone(loadDemoAccountHistory()[demoProfileName(intro)])
 }
 
 func decodeDemoTwoBitState(raw string, count int) []uint8 {

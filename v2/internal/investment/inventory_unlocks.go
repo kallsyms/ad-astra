@@ -2,17 +2,17 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
+	"sync"
 )
 
-//go:embed inventory_unlocks.json
-var inventoryUnlockJSON []byte
+//go:embed inventory_unlocks.json.gz
+var inventoryUnlockGzip []byte
 
 // InventoryDiscoveryFlag returns the selected-character history flag used by
 // the PS3 inventory UI to decide whether this equipment bucket was discovered.
 // Possession of equipment in the bucket is positive evidence of discovery.
 func InventoryDiscoveryFlag(bucketHash uint32) (UnlockFlagDefinition, bool) {
-	for _, gate := range inventoryUnlocks.Gates {
+	for _, gate := range loadInventoryUnlocks().Gates {
 		if gate.BucketHash == bucketHash {
 			return DefinitionByRuntimeID(gate.RuntimeFlag)
 		}
@@ -27,15 +27,12 @@ type inventoryUnlockCatalog struct {
 	} `json:"gates"`
 }
 
-var inventoryUnlocks = func() inventoryUnlockCatalog {
-	var c inventoryUnlockCatalog
-	if err := json.Unmarshal(inventoryUnlockJSON, &c); err != nil {
-		panic(err)
-	}
+var loadInventoryUnlocks = sync.OnceValue(func() inventoryUnlockCatalog {
+	c := decodeEmbeddedGzipJSON[inventoryUnlockCatalog](inventoryUnlockGzip)
 	for _, g := range c.Gates {
 		if _, ok := DefinitionByRuntimeID(g.RuntimeFlag); !ok {
 			panic("inventory discovery flag missing from PS3 source table")
 		}
 	}
 	return c
-}()
+})

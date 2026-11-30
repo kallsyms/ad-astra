@@ -69,9 +69,7 @@ type selectedAccountCore struct {
 	respawnRestrictionArrival   *missionRespawnRestrictionArrival // Received new-map readiness may precede its actual Current.
 	Senses                      map[StorySensorKey]StorySenseRecord
 	missionPlayerSequence       *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
-	shrineCoreObservation       *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
-	shrineCoreTerminal          *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
-	aKellRisingWalkerTerminal   *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
+	extensions                  activityExtensions                                  // Per-activity state protected by Session.mu; never copied into a replacement core.
 	passengerSquadWritten       map[StorySensorKey]passengerSquadWrittenAuthority   // Actual per-controller whole-write snapshot; local to this admission.
 	passengerSquadProofs        map[StorySensorKey]nativePassengerSquadProof        // Native carrier ACK + published vector; not an explicit F1 identity receive. Never copied into a replacement admission.
 	squadGenerationProofs       map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
@@ -324,7 +322,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	s.selectedDeparture = nil
 	s.selectedCoreOwned = true
 	b := &s.towerBubble
-	b.tower = selection == towerActivity
+	b.tower = isSharedSocialDestination(selection)
 	if core.MissionGroup != nil {
 		b.admittedGroup, b.localGroup = true, core.MissionGroupSlot
 		b.epoch = core.MissionAdmissionEpoch
@@ -482,7 +480,7 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 	s.mu.Lock()
 	owned := s.selectedCoreOwned
 	s.mu.Unlock()
-	if selection != towerActivity && destinationCatalog(selection) == "" && !owned {
+	if !usesSelectedAccountCore(selection) && !owned {
 		return false, nil
 	}
 	if req.Kind != SAJoinRequest {
@@ -515,7 +513,7 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 	}
 	switch req.Kind {
 	case SAJoinRequest:
-		if selection != towerActivity && destinationCatalog(selection) == "" {
+		if !usesSelectedAccountCore(selection) {
 			return true, fmt.Errorf("join no longer matches a generated selected activity")
 		}
 		rows, err := s.admitSelectedAccountCore(ctx, req, selection)
@@ -585,9 +583,8 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 			preflightUnlock()
 			return true, errCheckpointAuxiliaryPublicationBusy
 		}
-		err = s.validatePublicWorldReferences(core, authority)
 		preflightUnlock()
-		if err != nil {
+		if err := s.validatePublicWorldReferences(core, authority); err != nil {
 			return true, err
 		}
 		if err := s.publishAuthorityPeer(ctx, authority); err != nil {
@@ -609,6 +606,14 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 				s.bubbleMu.Unlock()
 			}
 		}()
+		// Validate cross-session public-world references before holding s.mu,
+		// since validation inspects missionGroup.mu and peer session state.
+		s.mu.Lock()
+		preCore := s.selectedCore
+		s.mu.Unlock()
+		if err := s.validatePublicWorldReferences(preCore, authority); err != nil {
+			return true, err
+		}
 		unlock, err := s.lockDestinationAdmission(req)
 		if err != nil {
 			return true, err
@@ -617,6 +622,20 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 		if core == nil {
 			unlock()
 			return true, fmt.Errorf("activity admission retired before authority update")
+		}
+		if core != preCore {
+			unlock()
+			if err := s.validatePublicWorldReferences(core, authority); err != nil {
+				return true, err
+			}
+			unlock, err = s.lockDestinationAdmission(req)
+			if err != nil {
+				return true, err
+			}
+			if s.selectedCore != core {
+				unlock()
+				return true, fmt.Errorf("activity admission retired before authority update")
+			}
 		}
 		if publishAuthority != nil && core.MissionPublishing {
 			unlock()
@@ -630,10 +649,6 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 		if !ok {
 			unlock()
 			return true, fmt.Errorf("authority update lost admitted group")
-		}
-		if err := s.validatePublicWorldReferences(core, authority); err != nil {
-			unlock()
-			return true, err
 		}
 		if core.Role != SelectedAccountPrimaryStream {
 			reference, _ := core.auxiliarySceneReference(&authority)
@@ -992,15 +1007,19 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 		}
 		revision := binary.BigEndian.Uint32(req.Body)
 		s.mu.Lock()
-		if core := s.selectedCore; core != nil {
+		core := s.selectedCore
+		s.mu.Unlock()
+		shared := false
+		if core != nil && core.MissionGroup != nil {
+			core.MissionGroup.mu.Lock()
+			shared = len(core.MissionGroup.participants) > 1
+			core.MissionGroup.mu.Unlock()
+		}
+		s.mu.Lock()
+		if core != nil && s.selectedCore == core {
 			limit := core.Membership.Revision
-			if core.MissionGroup != nil {
-				core.MissionGroup.mu.Lock()
-				shared := len(core.MissionGroup.participants) > 1
-				core.MissionGroup.mu.Unlock()
-				if shared {
-					limit = core.MembershipWireRevision
-				}
+			if shared {
+				limit = core.MembershipWireRevision
 			}
 			if revision > core.MembershipAcknowledged && revision <= limit {
 				core.MembershipAcknowledged = revision

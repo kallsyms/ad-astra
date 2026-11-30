@@ -17,11 +17,11 @@ import (
 // blocked Lock, so a callback can never unlock a different mutex.
 type activityMutex struct {
 	gate   sync.RWMutex
-	local  sync.Mutex
-	shared *sync.Mutex
+	local  tieredMutex[rankActivityEvents]
+	shared *tieredMutex[rankActivityEvents]
 }
 
-func (m *activityMutex) target() *sync.Mutex {
+func (m *activityMutex) target() *tieredMutex[rankActivityEvents] {
 	if m.shared != nil {
 		return m.shared
 	}
@@ -49,7 +49,7 @@ func (m *activityMutex) TryLock() bool {
 	return true
 }
 
-func (m *activityMutex) bind(shared *sync.Mutex) {
+func (m *activityMutex) bind(shared *tieredMutex[rankActivityEvents]) {
 	m.gate.Lock()
 	m.shared = shared
 	m.gate.Unlock()
@@ -59,8 +59,8 @@ func (m *activityMutex) bind(shared *sync.Mutex) {
 // activityInstance facade, four replication roles, investment and receipts.
 // mu protects membership; events serializes all facade gameplay operations.
 type missionGroup struct {
-	mu                   sync.Mutex
-	events               sync.Mutex
+	mu                   tieredMutex[rankMissionGroupMu] // Tier 2 (rank 210): membership, replication rooms, slots.
+	events               tieredMutex[rankActivityEvents] // Tier 2 (rank 200): serialized facade gameplay operations.
 	host                 *activityInstance
 	seed                 uint64
 	started              bool
@@ -174,9 +174,7 @@ func (a *activityInstance) leaveMissionGroup() {
 	}
 	g.mu.Unlock()
 	for _, owner := range streams {
-		owner.session.mu.Lock()
 		owner.session.retireMissionGroupStreamLocked(owner.core)
-		owner.session.mu.Unlock()
 	}
 }
 
@@ -214,6 +212,16 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 		return true, fmt.Errorf("mission reservation registry unavailable")
 	}
 	r := s.server.Registry
+	room, delta, err := s.reserveMissionPeersLocked(ctx, r, a, g, generation, ids)
+	if err != nil {
+		return true, err
+	}
+	// All locks (a.mu, lockedMains[].resourcePublishMu, and r.missionMu) are
+	// released before blocking network I/O to peers.
+	return true, g.publishMissionMembership(ctx, room, delta, nil)
+}
+
+func (s *Session) reserveMissionPeersLocked(ctx context.Context, r *Registry, a *activityInstance, g *missionGroup, generation uint32, ids [][]byte) (*missionReplicationRoom, towerMembership, error) {
 	r.missionMu.Lock()
 	defer r.missionMu.Unlock()
 	key := s.missionRoomKey()
@@ -221,13 +229,13 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	room := g.rooms[key]
 	if a.isRetired() || room == nil || room.host != s || room.primary && g.host != a || generation != room.state.Groups {
 		g.mu.Unlock()
-		return true, fmt.Errorf("mission reservation is not from current world host")
+		return nil, towerMembership{}, fmt.Errorf("mission reservation is not from current world host")
 	}
 	hostSlot := g.slots[a]
 	delta, err := reserveWorldPeers(room.state, hostSlot, ids, a.playerLimit())
 	g.mu.Unlock()
 	if err != nil {
-		return true, err
+		return nil, towerMembership{}, err
 	}
 	type admission struct {
 		main     *Session
@@ -239,13 +247,13 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	for _, id := range ids {
 		identity, err := ParseSelectedAccountJoinIdentity(id)
 		if err != nil {
-			return true, err
+			return nil, towerMembership{}, err
 		}
 		if identity.AccountKey == 0 || identity.CharacterKey == 0 {
-			return true, fmt.Errorf("mission peer reservation has no account or character")
+			return nil, towerMembership{}, fmt.Errorf("mission peer reservation has no account or character")
 		}
 		var match *Session
-		for _, main := range r.sessionsForRole("main") {
+		for _, main := range r.candidateMainsForAccountKey(identity.AccountKey) {
 			if main.closed.Load() || main.server == nil || main.server.Store == nil {
 				continue
 			}
@@ -262,23 +270,23 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 				continue
 			}
 			if match != nil {
-				return true, fmt.Errorf("mission peer account has ambiguous investment ownership")
+				return nil, towerMembership{}, fmt.Errorf("mission peer account has ambiguous investment ownership")
 			}
 			match = main
 		}
 		if match == nil {
-			return true, fmt.Errorf("mission peer reservation has no authenticated selected character")
+			return nil, towerMembership{}, fmt.Errorf("mission peer reservation has no authenticated selected character")
 		}
 		view := match.missionInstance()
 		if view == nil || view.selection != a.selection || view.isRetired() {
-			return true, fmt.Errorf("mission peer selection does not match host")
+			return nil, towerMembership{}, fmt.Errorf("mission peer selection does not match host")
 		}
 		if !room.primary {
 			g.mu.Lock()
 			admittedParticipant := view.missionGroup() == g && g.admitted[view]
 			g.mu.Unlock()
 			if !admittedParticipant {
-				return true, fmt.Errorf("auxiliary mission reservation requires an admitted launch participant")
+				return nil, towerMembership{}, fmt.Errorf("auxiliary mission reservation requires an admitted launch participant")
 			}
 		}
 		slot := -1
@@ -289,7 +297,7 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 			}
 		}
 		if slot < 0 {
-			return true, fmt.Errorf("mission reservation lost its allocated slot")
+			return nil, towerMembership{}, fmt.Errorf("mission reservation lost its allocated slot")
 		}
 		admissions = append(admissions, admission{match, view, slot, identity})
 	}
@@ -299,7 +307,7 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	if hostMain := s.associatedMain(); hostMain != nil {
 		mains[hostMain] = true
 	} else {
-		return true, fmt.Errorf("mission host lost its investment owner")
+		return nil, towerMembership{}, fmt.Errorf("mission host lost its investment owner")
 	}
 	for _, admission := range admissions {
 		mains[admission.main] = true
@@ -308,9 +316,11 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	for main := range mains {
 		lockedMains = append(lockedMains, main)
 	}
-	sort.Slice(lockedMains, func(i, j int) bool { return lockedMains[i].id < lockedMains[j].id })
+	sort.Slice(lockedMains, func(i, j int) bool {
+		return sessionLockOrderKey(lockedMains[i]) < sessionLockOrderKey(lockedMains[j])
+	})
 	for _, main := range lockedMains {
-		main.resourcePublishMu.Lock()
+		main.resourcePublishMu.LockOrdered(sessionLockOrderKey(main))
 	}
 	defer func() {
 		for index := len(lockedMains) - 1; index >= 0; index-- {
@@ -320,23 +330,23 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	for _, admission := range admissions {
 		main, view := admission.main, admission.view
 		if main.missionInstance() != view {
-			return true, fmt.Errorf("mission peer selection changed during reservation")
+			return nil, towerMembership{}, fmt.Errorf("mission peer selection changed during reservation")
 		}
 		account, character, err := main.accountProjectionState(ctx)
 		if err != nil {
-			return true, err
+			return nil, towerMembership{}, err
 		}
 		accountKey, accountErr := parseHexUint64(account.ParentKeyHex)
 		characterKey, characterErr := parseHexUint64(character.RuntimeKeyHex)
 		if accountErr != nil || characterErr != nil || accountKey != admission.identity.AccountKey || characterKey != admission.identity.CharacterKey || view.owner != account.ID+"/"+character.ID {
-			return true, fmt.Errorf("mission peer selected character changed during reservation")
+			return nil, towerMembership{}, fmt.Errorf("mission peer selected character changed during reservation")
 		}
 		if view.missionGroup() == g {
 			g.mu.Lock()
 			existingSlot := g.slots[view]
 			g.mu.Unlock()
 			if existingSlot != admission.slot {
-				return true, fmt.Errorf("mission participant cannot occupy another reserved slot")
+				return nil, towerMembership{}, fmt.Errorf("mission participant cannot occupy another reserved slot")
 			}
 		}
 		if view.missionGroup() != g {
@@ -348,7 +358,7 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 			}
 			view.mu.Unlock()
 			if !pristine {
-				return true, fmt.Errorf("mission peer already owns an admitted activity")
+				return nil, towerMembership{}, fmt.Errorf("mission peer already owns an admitted activity")
 			}
 		}
 	}
@@ -358,12 +368,12 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	stillCurrent := !a.isRetired() && room.host == s && (!room.primary || g.host == a) && generation == room.state.Groups
 	if !stillCurrent {
 		g.mu.Unlock()
-		return true, fmt.Errorf("mission host changed during peer reservation")
+		return nil, towerMembership{}, fmt.Errorf("mission host changed during peer reservation")
 	}
 	floor := max(room.state.Revision, room.membershipSerialFloor)
 	if floor == math.MaxUint32 {
 		g.mu.Unlock()
-		return true, fmt.Errorf("mission membership revision exhausted")
+		return nil, towerMembership{}, fmt.Errorf("mission membership revision exhausted")
 	}
 	// Reserve this admission's source-order boundary before rebinding facades.
 	// A concurrent serial writer may raise the floor, but cannot make this
@@ -397,7 +407,7 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	mergeTowerMembership(&room.state, delta)
 	g.mu.Unlock()
 	slog.Info("mission fireteam peers reserved", "instance_id", a.id, "session", s.id, "participants", len(admissions))
-	return true, g.publishMissionMembership(ctx, room, delta, nil)
+	return room, delta, nil
 }
 
 func (s *Session) missionRoomKey() string {
@@ -483,22 +493,24 @@ func (s *Session) releaseMissionPeerReservation(ctx context.Context, a *activity
 	}
 	s.mu.Lock()
 	core := s.selectedCore
+	var wireRevision uint32
+	if core != nil {
+		wireRevision = core.MembershipWireRevision
+	}
+	s.mu.Unlock()
 	if core == nil || core.MissionGroup != g || s.closed.Load() {
-		s.mu.Unlock()
 		return nil
 	}
 	g.mu.Lock()
 	room := g.rooms[core.MissionRoomKey]
 	if room == nil || room.cores[s] != core || room.host != s || release.Generation != room.state.Groups ||
-		core.MembershipWireRevision == 0 || release.Revision > core.MembershipWireRevision {
+		wireRevision == 0 || release.Revision > wireRevision {
 		g.mu.Unlock()
-		s.mu.Unlock()
 		return nil
 	}
 	floor := max(room.state.Revision, room.membershipSerialFloor)
 	if floor == math.MaxUint32 {
 		g.mu.Unlock()
-		s.mu.Unlock()
 		return fmt.Errorf("mission membership revision exhausted")
 	}
 	delta := towerMembership{Revision: floor + 1, Groups: room.state.Groups}
@@ -524,13 +536,11 @@ func (s *Session) releaseMissionPeerReservation(ctx context.Context, a *activity
 	}
 	if !found {
 		g.mu.Unlock()
-		s.mu.Unlock()
 		return nil
 	}
 	delta.Counters[1] = &mask
 	room.membershipSerialFloor = delta.Revision
 	mergeTowerMembership(&room.state, delta)
 	g.mu.Unlock()
-	s.mu.Unlock()
 	return g.publishMissionMembership(ctx, room, delta, nil)
 }

@@ -66,7 +66,7 @@ func (a *buriedCityAVTrial) send(kind string, values map[string]any) {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(a.trial.ctx, activity, command, state)
+		return activity.policy.Adapter.Project(a.trial.ctx, activity, command, state)
 	}); err != nil {
 		a.t.Fatal("registered projector", err)
 	}
@@ -449,7 +449,7 @@ func TestBuriedCityAVOverlookNeedsPublishedPrimaryAndAdmittedWorld(t *testing.T)
 		input := func() error {
 			activity.mu.Lock()
 			defer activity.mu.Unlock()
-			return activity.policy.Mission.Input(a.trial.ctx, activity, world, request)
+			return activity.policy.Adapter.Input(a.trial.ctx, activity, world, request)
 		}
 		if err := input(); err != nil {
 			t.Fatal(err)

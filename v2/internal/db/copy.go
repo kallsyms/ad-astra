@@ -74,7 +74,33 @@ func (s *Store) copyToAttempt(ctx context.Context, destination *Store) (map[stri
 			return nil, err
 		}
 	}
+	if s.db.postgres {
+		// PostgreSQL advances runtime keys in native sequences without updating
+		// runtime_key_high_water on every allocation. Export sequence watermarks
+		// so copying PostgreSQL -> SQLite or PostgreSQL -> PostgreSQL preserves
+		// exact allocation boundaries.
+		for _, space := range []runtimeKeySpace{characterRuntimeKeys, itemRuntimeKeys} {
+			last, isCalled, err := readRuntimeKeySequenceState(ctx, s.db, space)
+			if err != nil {
+				return nil, fmt.Errorf("read source runtime key sequence type %d: %w", space.resourceType, err)
+			}
+			if !isCalled {
+				continue
+			}
+			if err := upsertRuntimeKeyHighWaterTx(ctx, tx, space.resourceType, last); err != nil {
+				return nil, fmt.Errorf("copy runtime_key_high_water type %d: %w", space.resourceType, err)
+			}
+		}
+		var watermarkCount int
+		if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM runtime_key_high_water`).Scan(&watermarkCount); err != nil {
+			return nil, err
+		}
+		counts["runtime_key_high_water"] = watermarkCount
+	}
 	if destination.db.postgres {
+		if err = syncPostgresRuntimeKeySequencesFromTableTx(ctx, tx); err != nil {
+			return nil, fmt.Errorf("sync destination runtime key sequences: %w", err)
+		}
 		if _, err = tx.ExecContext(ctx, `SELECT setval(pg_get_serial_sequence('item_plugs','id'),coalesce((SELECT max(id)+1 FROM item_plugs),1),false)`); err != nil {
 			return nil, err
 		}

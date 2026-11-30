@@ -7,14 +7,14 @@ import (
 )
 
 func TestPackageSceneCatalogDiscovery(t *testing.T) {
-	blob, err := sensorCatalogFiles.ReadFile("content/guardian_sensor_catalog.json")
+	blob, err := sensorCatalogFiles.ReadFile("content/guardian_sensor_catalog.json.gz")
 	if err != nil {
 		t.Fatal(err)
 	}
 	// A new activity catalog must not require editing a central name list.
 	scenes, err := readPackageScenes(fstest.MapFS{
-		"content/new_mission_sensor_catalog.json": {Data: blob},
-		"content/irrelevant.json":                 {Data: []byte("not a catalog")},
+		"content/new_mission_sensor_catalog.json.gz": {Data: blob},
+		"content/irrelevant.json":                    {Data: []byte("not a catalog")},
 	})
 	if err != nil || len(scenes) != 1 || len(scenes["new_mission"]) == 0 {
 		t.Fatalf("catalog discovery: %v, %v", scenes, err)

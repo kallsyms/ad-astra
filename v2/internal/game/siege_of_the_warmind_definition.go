@@ -10,7 +10,7 @@ var siegeOfTheWarmindSource string
 // only the unique Might's owned, current-life terminal ends the mission.
 func SiegeOfTheWarmindDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "siege-warmind", Source: AuthoredStrikeScript(siegeOfTheWarmindSource),
+		Activity: "siege-warmind", Source: AuthoredStrikeScript(MustLoadScript("siege_of_the_warmind.js", siegeOfTheWarmindSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"bunker", "vault", "console", "defend", "might"}},
 			{Type: "encounter.activate", Names: []string{"bunker", "bunker-open", "hall", "control", "console", "intro", "retreat", "wave-1", "wave-2", "wave-3", "boss", "finished", "music-state", "music-stop", "recover-omnigul", "recover-might"}},

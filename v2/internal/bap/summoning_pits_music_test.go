@@ -200,7 +200,7 @@ func TestSummoningPitsMusicEarnedEncountersAndLifecycleThroughSelectedWriter(t *
 	send("strike.observation.restarted", nil)
 	runtime = open()
 	activity.game = runtime
-	if err := activity.missionAdapter().Resume(ctx, activity, fmt.Sprintf("pits-retained-observer-%d", serial)); err != nil {
+	if err := activity.activityAdapter().Resume(ctx, activity, fmt.Sprintf("pits-retained-observer-%d", serial)); err != nil {
 		t.Fatal("registered retained observer Resume", err)
 	}
 	if err := activity.drain(ctx); err != nil {
@@ -271,7 +271,7 @@ func TestSummoningPitsMusicEarnedEncountersAndLifecycleThroughSelectedWriter(t *
 	send("strike.observation.restarted", nil)
 	runtime = open()
 	activity.game = runtime
-	if err := activity.missionAdapter().Resume(ctx, activity, fmt.Sprintf("pits-retained-observer-%d", serial)); err != nil {
+	if err := activity.activityAdapter().Resume(ctx, activity, fmt.Sprintf("pits-retained-observer-%d", serial)); err != nil {
 		t.Fatal("registered retained observer Resume", err)
 	}
 	if err := activity.drain(ctx); err != nil {

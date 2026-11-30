@@ -83,7 +83,7 @@ func TestInstalledStrikesStartFromGeneratedAdmission(t *testing.T) {
 					feedback(1, false)
 				}
 				feedback(2, true)
-				if adapter := definition.Mission; adapter != nil && adapter.WorldSceneRole != nil &&
+				if adapter := definition.Adapter; adapter != nil && adapter.WorldSceneRole != nil &&
 					adapter.WorldSceneRole(&selectedAccountCore{Role: SelectedAccountCurrentWorldStream, Catalog: definition.WorldCatalog,
 						Selection: installed.Selection}, core.Definition.InitialInsertion) != 0 {
 					if len(activity.game.Snapshot().Pending) == 0 {
@@ -116,7 +116,7 @@ func TestInstalledStrikesStartFromGeneratedAdmission(t *testing.T) {
 					snapshot.State["phase"] == "loading" || len(snapshot.Pending) != 0 {
 					t.Fatalf("strike did not finish startup: started=%v snapshot=%+v", core.Story.Started, snapshot)
 				}
-				if definition.Mission != nil && definition.Mission.ReconcileScene != nil && snapshot.State["scene"] == "" {
+				if definition.Adapter != nil && definition.Adapter.ReconcileScene != nil && snapshot.State["scene"] == "" {
 					t.Fatal("ready player never entered the initial scene without an entity purge")
 				}
 				if snapshot.ActivityHash != installed.Selection.ActivityHash {

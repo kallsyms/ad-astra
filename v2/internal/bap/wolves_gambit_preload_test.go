@@ -427,7 +427,7 @@ func TestWolvesGambitPreloadActualRequestWritesOnlyPublicGateAndWithdrawalRestor
 	trial.primary.towerBubble.requested = nil
 	trial.primary.mu.Unlock()
 	trial.advance(t, NewSelectedAccountRequest(trial.primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
-	if trial.activity.wolvesPreload != nil || len(trial.activity.storyPending) != 0 {
+	if getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions) != nil || len(trial.activity.storyPending) != 0 {
 		t.Fatal("successful scope survived withdrawal")
 	}
 	for _, key := range wolvesGambitDoorKeys() {
@@ -547,7 +547,7 @@ func TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption(t *
 					t.Fatal("scope rejection retained staged authority", key)
 				}
 			}
-			if trial.activity.wolvesPreload != nil || len(trial.activity.storyPending) != 0 {
+			if getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions) != nil || len(trial.activity.storyPending) != 0 {
 				t.Fatal("canceled scope blocked next ordinary input")
 			}
 		})
@@ -607,7 +607,7 @@ func TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect(t *testin
 			trial.activity.mu.Lock()
 			err := trial.activity.publishWolvesGambitPreload(t.Context(), s, request)
 			trial.activity.mu.Unlock()
-			if err != nil || len(trial.writer.captured()) != 0 || trial.activity.wolvesPreload != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
+			if err != nil || len(trial.writer.captured()) != 0 || getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions) != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
 				t.Fatal("invalid request acquired preload authority", err)
 			}
 		})
@@ -622,7 +622,7 @@ func TestWolvesGambitPreloadReplacementCannotRecoverOrRebaseOldScope(t *testing.
 	if err := trial.handle(t, wolvesPreloadTarget(old)); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatal(err)
 	}
-	active := trial.activity.wolvesPreload
+	active := getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions)
 	plan := trial.activity.storyPending[active.id]
 	core := *old.selectedCore
 	core.MissionAuthority = maps.Clone(core.MissionAuthority)
@@ -632,11 +632,9 @@ func TestWolvesGambitPreloadReplacementCannotRecoverOrRebaseOldScope(t *testing.
 		towerBubble: old.towerBubble, outbound: make(chan outboundBatch, 8)}
 	trial.activity.mu.Lock()
 	old.mu.Lock()
-	replacement.mu.Lock()
 	if err := trial.activity.resumeStoryDelivery(old, replacement, &core, 1, 224); err != nil {
 		t.Fatal(err)
 	}
-	replacement.mu.Unlock()
 	old.mu.Unlock()
 	trial.activity.sockets[0] = replacement
 	if err := trial.activity.deliverStoryPlan(t.Context(), active.id, plan); !errors.Is(err, errStoryPublicationScope) {
@@ -652,7 +650,7 @@ func TestWolvesGambitPreloadReplacementCannotRecoverOrRebaseOldScope(t *testing.
 		t.Fatal(err)
 	}
 	trial.activity.mu.Unlock()
-	if core.MissionPublishing || core.StoryRecovery != nil || trial.activity.wolvesPreload != nil || len(trial.activity.storyPending) != 0 {
+	if core.MissionPublishing || core.StoryRecovery != nil || getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions) != nil || len(trial.activity.storyPending) != 0 {
 		t.Fatal("replacement cancellation retained old publication ownership")
 	}
 	for _, key := range wolvesGambitDoorKeys() {
@@ -670,7 +668,7 @@ func TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit(t *testi
 			if err := trial.handle(t, wolvesPreloadTarget(trial.primary)); !errors.Is(err, io.ErrClosedPipe) {
 				t.Fatal(err)
 			}
-			active := trial.activity.wolvesPreload
+			active := getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions)
 			plan := trial.activity.storyPending[active.id]
 			trial.primary.mu.Lock()
 			trial.primary.selectedCore.DeferredMissionSnapshot = &missionSnapshotDemand{sceneRequested: true, scene: 224}
@@ -713,7 +711,7 @@ func TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit(t *testi
 func TestWolvesGambitPreloadActualAdmissionKeepsNormalInitializer(t *testing.T) {
 	trial := newWolvesPreloadTrial(t)
 	trial.advance(t, wolvesPreloadTarget(trial.primary))
-	active := trial.activity.wolvesPreload
+	active := getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions)
 	core := trial.primary.selectedCore
 	trial.primary.mu.Lock()
 	// Actual target admission is separate from the earlier passive request.
@@ -722,7 +720,7 @@ func TestWolvesGambitPreloadActualAdmissionKeepsNormalInitializer(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := wolvesGambitDefinition().Mission.InitializeScene(core, scene); err != nil {
+	if err := wolvesGambitDefinition().Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	trial.primary.towerBubble.current = &bubbleReference{Ordinal: 16, Index: 16, Hash: 0x575c33a4}
@@ -740,7 +738,7 @@ func TestWolvesGambitPreloadActualAdmissionKeepsNormalInitializer(t *testing.T) 
 	trial.activity.mu.Lock()
 	err = trial.activity.cancelWolvesGambitPreload(trial.primary)
 	trial.activity.mu.Unlock()
-	if err != nil || trial.activity.wolvesPreload != nil {
+	if err != nil || getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions) != nil {
 		t.Fatal(err)
 	}
 	for _, key := range wolvesGambitDoorKeys() {
@@ -781,7 +779,7 @@ func TestWolvesGambitPreloadDirectSnapshotWithdrawalRefusesBeforePreparation(t *
 	if err := trial.handle(t, wolvesPreloadTarget(trial.primary)); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatal(err)
 	}
-	plan := trial.activity.storyPending[trial.activity.wolvesPreload.id]
+	plan := trial.activity.storyPending[getActivityExtension[wolvesGambitDoorPreload](&trial.activity.extensions).id]
 	core := trial.primary.selectedCore
 	trial.primary.mu.Lock()
 	demand := &missionSnapshotDemand{sceneRequested: true, scene: 224, reset: true}

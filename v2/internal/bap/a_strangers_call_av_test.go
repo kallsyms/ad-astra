@@ -480,7 +480,7 @@ func TestAStrangersCallAVColdAuthorityAndSourceQualifiedMusicChoices(t *testing.
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: "a-strangers-call", Selection: DirectorSelection{0xcaa57e48, directorActivityTypeStory}, Role: SelectedAccountPrimaryStream}
-		if err := aStrangersCallDefinitionFor(181, 10).Mission.InitializeScene(core, scene); err != nil {
+		if err := aStrangersCallDefinitionFor(181, 10).Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		for _, index := range []int{0, 1} {
@@ -543,7 +543,7 @@ func TestAStrangersCallAVLegacyEntryMigrationRetiresOnlyObsoleteDemand(t *testin
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := aStrangersCallDefinitionFor(181, 10).Mission.InitializeScene(core, scene); err != nil {
+		if err := aStrangersCallDefinitionFor(181, 10).Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		for _, index := range []int{5, 8} {

@@ -122,7 +122,7 @@ func (trial *wintersMusicTrial) send(kind string, values map[string]any) {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(trial.trial.ctx, activity, command, snapshot)
+		return activity.policy.Adapter.Project(trial.trial.ctx, activity, command, snapshot)
 	}); err != nil {
 		trial.t.Fatal("actual registered adapter/selected writer", err)
 	}
@@ -351,7 +351,7 @@ func TestWintersRunMusicAllowedSetsComeFromEquivalentAuthoredPlaylists(t *testin
 		}
 	}
 	for _, node := range []int16{88, 328, 337} {
-		definition := activityDefinitions[installedStrikeActivities[node].Selection].Mission.Definition()
+		definition := activityDefinitions[installedStrikeActivities[node].Selection].Adapter.Definition()
 		for _, capability := range definition.Commands {
 			for _, name := range capability.Names {
 				if capability.Type == "encounter.activate" && (name == "music" || name == "music_intro") {

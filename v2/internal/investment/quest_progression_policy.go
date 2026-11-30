@@ -2,9 +2,9 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
 	"fmt"
 	"sort"
+	"sync"
 )
 
 // QuestTransitionTrigger separates objective completion from an explicit native
@@ -155,14 +155,11 @@ type questProgressionCatalog struct {
 	LootDrops    []QuestLootDropPolicy       `json:"lootDrops"`
 }
 
-//go:embed quest_progression_policies.json
-var questProgressionPolicyJSON []byte
+//go:embed quest_progression_policies.json.gz
+var questProgressionPolicyGzip []byte
 
-var questProgressionPolicies = func() questProgressionCatalog {
-	var catalog questProgressionCatalog
-	if err := json.Unmarshal(questProgressionPolicyJSON, &catalog); err != nil {
-		panic(err)
-	}
+var loadQuestProgressionPolicies = sync.OnceValue(func() questProgressionCatalog {
+	catalog := decodeEmbeddedGzipJSON[questProgressionCatalog](questProgressionPolicyGzip)
 	if catalog.Version != 1 {
 		panic("unsupported quest progression catalog version")
 	}
@@ -228,7 +225,7 @@ var questProgressionPolicies = func() questProgressionCatalog {
 	validateQuestVendorPurchasePolicies(catalog.Purchases)
 	validateQuestLootDropPolicies(catalog.LootDrops)
 	return catalog
-}()
+})
 
 func validateQuestEligibility(eligibility QuestEligibility, depth int) {
 	if eligibility.NotBeforeUnixSeconds < 0 {
@@ -375,15 +372,17 @@ type questTransitionLookup struct {
 	byQuestHash map[uint32][]int
 }
 
-var questTransitionIndex = func() questTransitionLookup {
-	byKind := make(map[uint16]QuestStepTransition, len(questProgressionPolicies.Transitions)+len(rewardPolicies.Steps))
-	for _, policy := range questProgressionPolicies.Transitions {
+var loadQuestTransitionIndex = sync.OnceValue(func() questTransitionLookup {
+	policies := loadQuestProgressionPolicies()
+	rewards := loadRewardPolicies()
+	byKind := make(map[uint16]QuestStepTransition, len(policies.Transitions)+len(rewards.Steps))
+	for _, policy := range policies.Transitions {
 		byKind[policy.RawKind] = policy
 	}
 	// Preserve the previously supported reward policies while the finite source
 	// inventory is expanded. This does not infer automatic progression for an
 	// otherwise unclassified quest step.
-	for _, reward := range rewardPolicies.Steps {
+	for _, reward := range rewards.Steps {
 		if _, exists := byKind[reward.RawKind]; exists {
 			continue
 		}
@@ -420,80 +419,86 @@ var questTransitionIndex = func() questTransitionLookup {
 		byQuestHash[policy.QuestHash] = append(byQuestHash[policy.QuestHash], i)
 	}
 	return questTransitionLookup{all: all, byKind: indexByKind, byQuestHash: byQuestHash}
-}()
+})
 
-var questStagesByKind = func() map[uint16]QuestNativeValue {
-	out := make(map[uint16]QuestNativeValue, len(questProgressionPolicies.Stages))
-	for _, stage := range questProgressionPolicies.Stages {
+var loadQuestStagesByKind = sync.OnceValue(func() map[uint16]QuestNativeValue {
+	policies := loadQuestProgressionPolicies()
+	out := make(map[uint16]QuestNativeValue, len(policies.Stages))
+	for _, stage := range policies.Stages {
 		if _, exists := out[stage.RawKind]; !exists {
 			out[stage.RawKind] = stage.NativeValue
 		}
 	}
 	return out
-}()
+})
 
-var questAcquisitionsByID = func() map[string]int {
-	out := make(map[string]int, len(questProgressionPolicies.Acquisitions))
-	for i, policy := range questProgressionPolicies.Acquisitions {
+var loadQuestAcquisitionsByID = sync.OnceValue(func() map[string]int {
+	policies := loadQuestProgressionPolicies()
+	out := make(map[string]int, len(policies.Acquisitions))
+	for i, policy := range policies.Acquisitions {
 		out[policy.ID] = i
 	}
 	return out
-}()
+})
 
 // QuestStageByKind is the installed ordered stage for a newly owned step.
 // It does not initialize an absent imported native scalar baseline.
 func QuestStageByKind(kind uint16) (QuestNativeValue, bool) {
-	stage, ok := questStagesByKind[kind]
+	stage, ok := loadQuestStagesByKind()[kind]
 	return stage, ok
 }
 
 func QuestStepTransitionByKind(kind uint16) (QuestStepTransition, bool) {
-	idx, ok := questTransitionIndex.byKind[kind]
+	index := loadQuestTransitionIndex()
+	idx, ok := index.byKind[kind]
 	if !ok {
 		return QuestStepTransition{}, false
 	}
-	return cloneQuestStepTransition(questTransitionIndex.all[idx]), true
+	return cloneQuestStepTransition(index.all[idx]), true
 }
 
 func QuestStepTransitions() []QuestStepTransition {
-	out := make([]QuestStepTransition, len(questTransitionIndex.all))
-	for i, policy := range questTransitionIndex.all {
+	index := loadQuestTransitionIndex()
+	out := make([]QuestStepTransition, len(index.all))
+	for i, policy := range index.all {
 		out[i] = cloneQuestStepTransition(policy)
 	}
 	return out
 }
 
 func QuestStepTransitionsByQuestHash(questHash uint32) []QuestStepTransition {
-	indices := questTransitionIndex.byQuestHash[questHash]
+	index := loadQuestTransitionIndex()
+	indices := index.byQuestHash[questHash]
 	if len(indices) == 0 {
 		return nil
 	}
 	out := make([]QuestStepTransition, len(indices))
 	for i, idx := range indices {
-		out[i] = cloneQuestStepTransition(questTransitionIndex.all[idx])
+		out[i] = cloneQuestStepTransition(index.all[idx])
 	}
 	return out
 }
 
 func QuestAcquisitions() []QuestAcquisitionPolicy {
-	out := make([]QuestAcquisitionPolicy, len(questProgressionPolicies.Acquisitions))
-	for i, policy := range questProgressionPolicies.Acquisitions {
+	policies := loadQuestProgressionPolicies()
+	out := make([]QuestAcquisitionPolicy, len(policies.Acquisitions))
+	for i, policy := range policies.Acquisitions {
 		out[i] = cloneQuestAcquisitionPolicy(policy)
 	}
 	return out
 }
 
 func QuestAcquisitionByID(id string) (QuestAcquisitionPolicy, bool) {
-	idx, ok := questAcquisitionsByID[id]
+	idx, ok := loadQuestAcquisitionsByID()[id]
 	if !ok {
 		return QuestAcquisitionPolicy{}, false
 	}
-	return cloneQuestAcquisitionPolicy(questProgressionPolicies.Acquisitions[idx]), true
+	return cloneQuestAcquisitionPolicy(loadQuestProgressionPolicies().Acquisitions[idx]), true
 }
 
 func QuestAcquisitionsByVendorEvent(vendor, event, action, sale int) []QuestAcquisitionPolicy {
 	var out []QuestAcquisitionPolicy
-	for _, policy := range questProgressionPolicies.Acquisitions {
+	for _, policy := range loadQuestProgressionPolicies().Acquisitions {
 		for _, binding := range policy.VendorBindings {
 			if binding.VendorIndex == vendor && binding.EventIndex == event && binding.ActionIndex == action && binding.SaleIndex == sale {
 				out = append(out, cloneQuestAcquisitionPolicy(policy))
@@ -507,7 +512,7 @@ func QuestAcquisitionsByVendorEvent(vendor, event, action, sale int) []QuestAcqu
 // Contextual mission XP remains attached to its existing trusted completion
 // binding. A generic counter update must not consume that transition first.
 func QuestStepRequiresMissionCompletion(kind uint16) bool {
-	for _, policy := range rewardPolicies.Activities {
+	for _, policy := range loadRewardPolicies().Activities {
 		if policy.QuestObjective != nil && policy.QuestObjective.RawKind == kind {
 			return true
 		}

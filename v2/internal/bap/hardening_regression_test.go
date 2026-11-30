@@ -327,9 +327,7 @@ func TestDisconnectResourceLeaksCleanedUp(t *testing.T) {
 	room.entityOwners.retain(aux, grant[:])
 	g.rooms[roomKey] = room
 
-	aux.mu.Lock()
 	retired := aux.retireMissionGroupStreamLocked(core)
-	aux.mu.Unlock()
 	if !retired {
 		t.Fatal("retireMissionGroupStreamLocked returned false")
 	}

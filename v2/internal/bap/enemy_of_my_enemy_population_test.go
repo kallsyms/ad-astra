@@ -82,7 +82,7 @@ func TestEnemyOfMyEnemyEchoSupportActualAdapterColdSnapshotAndCleanup(t *testing
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: enemyOfMyEnemySelection,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	keys := []StorySensorKey{{0x14d44d70, 1, 64}, {0x14d44d70, 1, 65}}
@@ -114,7 +114,7 @@ func TestEnemyOfMyEnemyEchoSupportActualAdapterColdSnapshotAndCleanup(t *testing
 		ctx, cancel := context.WithTimeout(t.Context(), time.Second)
 		done := make(chan error, 1)
 		go func() {
-			done <- definition.Mission.Project(ctx, activity, game.Command{ID: step.id,
+			done <- definition.Adapter.Project(ctx, activity, game.Command{ID: step.id,
 				Type: "encounter.activate", Objective: step.effect}, state)
 		}()
 		batch := nextStoryBatch(t, ctx, session)

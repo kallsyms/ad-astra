@@ -88,7 +88,7 @@ func FirstFirewallDefinition() Definition {
 		panic(err)
 	}
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "first-firewall", Source: AuthoredStrikeScript("var FirstFirewallWaves = " + string(waves) + ";\nvar FirstFirewallCohorts = " + string(cohorts) + ";\n" + firstFirewallSource),
+		Activity: "first-firewall", Source: AuthoredStrikeScript("var FirstFirewallWaves = " + string(waves) + ";\nvar FirstFirewallCohorts = " + string(cohorts) + ";\n" + MustLoadScript("first_firewall.js", firstFirewallSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "console", "defend"}},
 			{Type: "encounter.activate", Names: []string{"current", "finished", "music/rasputin", "music/stop", "presentation/lights-restored", "presentation/outro"}},

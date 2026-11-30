@@ -165,21 +165,20 @@ func (s *Store) applyQuestFactTx(ctx context.Context, tx *transaction, request Q
 	if err != nil {
 		return fail(err)
 	}
-	encodedRequest, _ := json.Marshal(request)
-	var previous, raw string
-	err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, evidence.identity).Scan(&previous, &raw)
-	if err == nil {
-		if previous != string(encodedRequest) {
-			return fail(fmt.Errorf("quest fact identity reused with different input"))
-		}
-		var result QuestVendorActionResult
-		if err := json.Unmarshal([]byte(raw), &result); err != nil {
-			return fail(err)
-		}
-		return result, false, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
+	encodedRequest, err := marshalReceiptRequest(request)
+	if err != nil {
 		return fail(err)
+	}
+	existing, found, err := loadCheckedJSONReceiptTx[QuestVendorActionResult](
+		ctx, tx, encodedRequest, "quest fact identity reused with different input",
+		`SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`,
+		request.CharacterID, evidence.identity,
+	)
+	if err != nil {
+		return fail(err)
+	}
+	if found {
+		return existing, false, nil
 	}
 	items, err := activeQuestItemsTx(ctx, tx, request.AccountID, request.CharacterID)
 	if err != nil {
@@ -248,8 +247,7 @@ func (s *Store) applyQuestFactTx(ctx context.Context, tx *transaction, request Q
 			}
 		}
 	}
-	encoded, _ := json.Marshal(result)
-	if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, evidence.identity, string(encodedRequest), string(encoded)); err != nil {
+	if err := saveQuestFactReceiptTx(ctx, tx, request.CharacterID, evidence.identity, encodedRequest, result); err != nil {
 		return fail(err)
 	}
 	// An empty decision is still committed and must survive a later acquisition.
@@ -321,16 +319,12 @@ func allActiveQuestItemsTx(ctx context.Context, tx *transaction, account, cid st
 }
 
 func appendQuestClaimByKeyTx(ctx context.Context, tx *transaction, cid, key string, result *QuestVendorActionResult) error {
-	var raw string
-	err := tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND runtime_key_hex=?`, cid, key).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	var claim QuestRewardClaim
-	if err := json.Unmarshal([]byte(raw), &claim); err != nil {
+	claim, found, err := loadJSONReceiptTx[QuestRewardClaim](
+		ctx, tx,
+		`SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND runtime_key_hex=?`,
+		cid, key,
+	)
+	if err != nil || !found {
 		return err
 	}
 	result.appendClaim(claim)
@@ -338,16 +332,12 @@ func appendQuestClaimByKeyTx(ctx context.Context, tx *transaction, cid, key stri
 }
 
 func questEquipmentConditionTx(ctx context.Context, tx *transaction, account, cid string, binding investment.QuestObjectiveEventBinding) (bool, error) {
-	var raw string
-	err := tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`, cid, binding.PriorStepHash).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	var claim QuestRewardClaim
-	if err := json.Unmarshal([]byte(raw), &claim); err != nil {
+	claim, found, err := loadJSONReceiptTx[QuestRewardClaim](
+		ctx, tx,
+		`SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`,
+		cid, binding.PriorStepHash,
+	)
+	if err != nil || !found {
 		return false, err
 	}
 	rows, err := tx.QueryContext(ctx, `SELECT i.runtime_key_hex,i.public_hash FROM character_equipment e JOIN items i ON i.id=e.item_id AND i.character_id=e.character_id JOIN selected_item_references r ON r.runtime_key_hex=i.runtime_key_hex AND r.character_id=i.character_id AND r.raw_bap_kind=i.raw_bap_kind WHERE e.character_id=? AND i.owner_account_id=? AND i.container='equipped'`, cid, account)

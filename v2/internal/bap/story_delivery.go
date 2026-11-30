@@ -35,9 +35,61 @@ type missionPublicationReceipt struct {
 	guards                 []storyPublicationGuard
 }
 
-func (receipt *missionPublicationReceipt) validateGuards(s *Session, core *selectedAccountCore) error {
+type storyPublicationGroupGuard interface {
+	storyPublicationGroup() *missionGroup
+	validateStoryPublicationGroupLocked(*Session, *selectedAccountCore) error
+}
+
+// lockStoryPublicationGroups acquires every missionGroup.mu needed by the
+// supplied publication guards before any Session.mu is taken, preserving the
+// Tier 2 (missionGroup.mu) -> Tier 3 (Session.mu) lock hierarchy.
+func lockStoryPublicationGroups(guardSets ...[]storyPublicationGuard) func() {
+	var groups []*missionGroup
+	for _, guards := range guardSets {
+		for _, guard := range guards {
+			gg, ok := guard.(storyPublicationGroupGuard)
+			if !ok {
+				continue
+			}
+			g := gg.storyPublicationGroup()
+			if g == nil {
+				continue
+			}
+			seen := false
+			for _, existing := range groups {
+				if existing == g {
+					seen = true
+					break
+				}
+			}
+			if !seen {
+				groups = append(groups, g)
+			}
+		}
+	}
+	if len(groups) == 0 {
+		return func() {}
+	}
+	for _, g := range groups {
+		g.mu.Lock()
+	}
+	return func() {
+		for i := len(groups) - 1; i >= 0; i-- {
+			groups[i].mu.Unlock()
+		}
+	}
+}
+
+func validateStoryPublicationGuardWithGroupLocked(guard storyPublicationGuard, s *Session, core *selectedAccountCore) error {
+	if gg, ok := guard.(storyPublicationGroupGuard); ok {
+		return gg.validateStoryPublicationGroupLocked(s, core)
+	}
+	return guard.validateStoryPublication(s, core)
+}
+
+func (receipt *missionPublicationReceipt) validateGuardsLocked(s *Session, core *selectedAccountCore) error {
 	for _, guard := range receipt.guards {
-		if err := guard.validateStoryPublication(s, core); err != nil {
+		if err := validateStoryPublicationGuardWithGroupLocked(guard, s, core); err != nil {
 			return err
 		}
 	}
@@ -48,6 +100,8 @@ func (s *Session) validateMissionPublication(receipt *missionPublicationReceipt)
 	if receipt == nil {
 		return nil
 	}
+	unlockGroups := lockStoryPublicationGroups(receipt.guards)
+	defer unlockGroups()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if receipt.retired.Load() || s.closed.Load() || s.selectedCore != receipt.core || s.resourceJoinGeneration != receipt.generation {
@@ -56,7 +110,7 @@ func (s *Session) validateMissionPublication(receipt *missionPublicationReceipt)
 	if err := receipt.core.validateGameplayClock(receipt.clock); err != nil {
 		return err
 	}
-	if err := receipt.validateGuards(s, receipt.core); err != nil {
+	if err := receipt.validateGuardsLocked(s, receipt.core); err != nil {
 		return err
 	}
 	return s.validatePublicMissionAuthority(receipt.core, receipt.worldAuthority)
@@ -66,13 +120,15 @@ func (s *Session) commitMissionPublication(receipt *missionPublicationReceipt) {
 	if receipt == nil {
 		return
 	}
+	unlockGroups := lockStoryPublicationGroups(receipt.guards)
+	defer unlockGroups()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !receipt.written.Load() && !receipt.retired.Load() && !s.closed.Load() && s.selectedCore == receipt.core && s.resourceJoinGeneration == receipt.generation {
 		if receipt.core.validateGameplayClock(receipt.clock) != nil {
 			return
 		}
-		if receipt.validateGuards(s, receipt.core) != nil {
+		if receipt.validateGuardsLocked(s, receipt.core) != nil {
 			return
 		}
 		if !s.commitPublicMissionAuthority(receipt.core, receipt.worldAuthority) {
@@ -177,7 +233,10 @@ func (s *Session) resumePendingMissionPublications(ctx context.Context) error {
 			}
 		}
 	}
-	return a.resumeGuardianCompletion(ctx)
+	if adapter := a.activityAdapter(); adapter != nil && adapter.PostDelivery != nil {
+		return adapter.PostDelivery(ctx, a)
+	}
+	return nil
 }
 
 // The activity lock protects the plan. Each batch is the existing contiguous
@@ -195,9 +254,11 @@ func (a *activityInstance) deliverStoryPlan(ctx context.Context, id string, plan
 	// A replacement retains the original guard rather than borrowing its request.
 	for _, batch := range plan.batches {
 		owner := plan.owners[batch.role]
+		unlockGroups := lockStoryPublicationGroups(batch.receipt.guards)
 		owner.target.mu.Lock()
-		err := batch.receipt.validateGuards(owner.target, owner.core)
+		err := batch.receipt.validateGuardsLocked(owner.target, owner.core)
 		owner.target.mu.Unlock()
+		unlockGroups()
 		if err != nil {
 			return err
 		}
@@ -269,7 +330,10 @@ func (a *activityInstance) deliverStoryPlan(ctx context.Context, id string, plan
 	}
 	a.storyApplied[id] = true
 	delete(a.storyPending, id)
-	return a.resumeGuardianCompletion(ctx)
+	if adapter := a.activityAdapter(); adapter != nil && adapter.PostDelivery != nil {
+		return adapter.PostDelivery(ctx, a)
+	}
+	return nil
 }
 
 func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDeliveryBatch) error {
@@ -278,17 +342,21 @@ func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDelivery
 	}
 	if batch.pending == nil {
 		s.projectionMu.Lock()
+		unlockGroups := lockStoryPublicationGroups(batch.receipt.guards)
 		s.mu.Lock()
 		if s.closed.Load() || s.selectedCore != batch.receipt.core || s.resourceJoinGeneration != batch.receipt.generation {
 			s.mu.Unlock()
+			unlockGroups()
 			s.projectionMu.Unlock()
 			return fmt.Errorf("%w: frozen mission batch owner changed", errStoryStreamPending)
 		}
-		if err := batch.receipt.validateGuards(s, s.selectedCore); err != nil {
+		if err := batch.receipt.validateGuardsLocked(s, s.selectedCore); err != nil {
 			s.mu.Unlock()
+			unlockGroups()
 			s.projectionMu.Unlock()
 			return err
 		}
+		unlockGroups()
 		// Authority was applied once. Retry observes only the immutable
 		// batch's wire state, without applying controller commands again.
 		if !batch.prepared {
@@ -400,15 +468,19 @@ func (a *activityInstance) resumeStoryDelivery(previous, replacement *Session, c
 // Player rows additionally pass through the existing shared-room projection.
 func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *storyDeliveryBatch) error {
 	s := owner.target
+	unlockGroups := lockStoryPublicationGroups(batch.receipt.guards)
 	s.mu.Lock()
 	if s.selectedCore != owner.core || s.resourceJoinGeneration != owner.generation || s.closed.Load() {
 		s.mu.Unlock()
+		unlockGroups()
 		return fmt.Errorf("%w: replacement changed before frozen publication", errStoryStreamPending)
 	}
-	if err := batch.receipt.validateGuards(s, owner.core); err != nil {
+	if err := batch.receipt.validateGuardsLocked(s, owner.core); err != nil {
 		s.mu.Unlock()
+		unlockGroups()
 		return err
 	}
+	unlockGroups()
 	if batch.receipt.sceneLoad != nil {
 		rows, load, err := s.prepareMissionSceneLoad(batch.receipt.sceneLoad.target)
 		if err != nil {

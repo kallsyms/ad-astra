@@ -93,9 +93,9 @@ func (activity *activityInstance) aKellRisingWalkerTerminalInput(ctx context.Con
 		if wire.current != nil {
 			current = *wire.current
 		}
-		proof = core.aKellRisingWalkerTerminal
+		proof = getActivityExtension[aKellRisingWalkerTerminalProof](&core.extensions)
 		if proof != nil && (!eligible || proof.scope != scope || proof.current != current || proof.admission != admission) {
-			core.aKellRisingWalkerTerminal = nil
+			clearActivityExtension[aKellRisingWalkerTerminalProof](&core.extensions)
 			proof = nil
 		}
 	}
@@ -135,10 +135,10 @@ func (activity *activityInstance) aKellRisingWalkerTerminalInput(ctx context.Con
 		after := activity.game.Snapshot()
 		session.mu.Lock()
 		if qualified && after.Revision > snapshot.Revision && session.selectedCore == core &&
-			core.aKellRisingWalkerTerminal == nil {
-			core.aKellRisingWalkerTerminal = &aKellRisingWalkerTerminalProof{
+			getActivityExtension[aKellRisingWalkerTerminalProof](&core.extensions) == nil {
+			setActivityExtension(&core.extensions, &aKellRisingWalkerTerminalProof{
 				scope: scope, current: current, admission: admission, serial: serial, sequence: sequence,
-			}
+			})
 		}
 		session.mu.Unlock()
 		return nil
@@ -165,7 +165,7 @@ func (activity *activityInstance) aKellRisingWalkerTerminalInput(ctx context.Con
 	if count != 1 || !valid || present && generation != uint64(scope.generation) {
 		session.mu.Lock()
 		if session.selectedCore == core {
-			core.aKellRisingWalkerTerminal = nil
+			clearActivityExtension[aKellRisingWalkerTerminalProof](&core.extensions)
 		}
 		session.mu.Unlock()
 		return nil

@@ -100,7 +100,7 @@ func TestMalformedStoryRewardCatalogRejected(t *testing.T) {
 		"unknown documented quest": func(c *StoryRewardCatalog) { c.DocumentedChainRewards[0].QuestHash = 1 },
 	} {
 		t.Run(name, func(t *testing.T) {
-			c, err := loadStoryRewards(storyRewardsJSON)
+			c, err := loadStoryRewards(mustGunzipBytes(storyRewardsGzip))
 			if err != nil {
 				t.Fatal(err)
 			}

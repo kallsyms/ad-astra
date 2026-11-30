@@ -213,7 +213,7 @@ func OfflineMissionInventory() ([]OfflineMission, error) {
 				}
 				entry.Sources = append(entry.Sources, source)
 			}
-			if adapter := definition.Mission; adapter != nil {
+			if adapter := definition.Adapter; adapter != nil {
 				entry.Adapter = OfflineMissionAdapter{
 					AuthoredBindings: adapter.inventorySpec != nil, CustomInput: adapter.Input != nil,
 					CombatInput: adapter.CombatInput, Schedule: adapter.Schedule != nil,
@@ -317,8 +317,12 @@ func offlineVariant(selection DirectorSelection) string {
 }
 
 func offlineCatalogSource(catalog string) (OfflineMissionSource, error) {
-	path := "content/" + catalog + "_sensor_catalog.json"
-	data, err := sensorCatalogFiles.ReadFile(path)
+	path := "content/" + catalog + "_sensor_catalog.json.gz"
+	compressed, err := sensorCatalogFiles.ReadFile(path)
+	if err != nil {
+		return OfflineMissionSource{}, fmt.Errorf("catalog source %s: %w", catalog, err)
+	}
+	data, err := gunzipContentBytes(compressed)
 	if err != nil {
 		return OfflineMissionSource{}, fmt.Errorf("catalog source %s: %w", catalog, err)
 	}
@@ -335,7 +339,7 @@ func offlineCatalogSource(catalog string) (OfflineMissionSource, error) {
 	if err := json.Unmarshal(data, &metadata); err != nil {
 		return OfflineMissionSource{}, err
 	}
-	return OfflineMissionSource{Path: "v2/internal/bap/" + path, SHA256: offlineDigest(data),
+	return OfflineMissionSource{Path: "v2/internal/bap/" + path, SHA256: offlineDigest(compressed),
 		Evidence: "normalized_package_catalog", Scenario: metadata.Scenario.Tag,
 		ScenarioSHA256:    metadata.Provenance.ScenarioSHA256,
 		DeclaredTagHashes: len(metadata.Provenance.SourceHashes), SceneCount: len(metadata.Scenario.Scenes)}, nil
@@ -460,7 +464,7 @@ func offlineMissionCode(definition activityDefinition) []OfflineMissionCode {
 		}
 		result = append(result, OfflineMissionCode{Role: role, Path: path, Line: line, Function: function.Name()})
 	}
-	if adapter := definition.Mission; adapter != nil {
+	if adapter := definition.Adapter; adapter != nil {
 		add("game_definition", adapter.Definition)
 		add("input", adapter.Input)
 		add("projector", adapter.Project)

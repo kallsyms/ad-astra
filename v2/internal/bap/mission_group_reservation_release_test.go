@@ -120,8 +120,8 @@ func TestMissionGroupDeferredReleaseCannotClearRenewedOrReplacementAdmission(t *
 	}
 	guest.mu.Lock()
 	replacement := guest.selectedCore
-	retiredAgain := guest.retireMissionGroupStreamLocked(oldCore)
 	guest.mu.Unlock()
+	retiredAgain := guest.retireMissionGroupStreamLocked(oldCore)
 	g.mu.Lock()
 	intact := replacement != nil && replacement != oldCore && room.cores[guest] == replacement && *room.state.Counters[1]&2 != 0
 	g.mu.Unlock()

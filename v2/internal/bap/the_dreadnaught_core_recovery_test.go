@@ -20,7 +20,7 @@ type dreadnaughtCoreRecoveryTrial struct {
 	policy   *earnedCheckpointTrial
 	activity *activityInstance
 	session  *Session
-	adapter  *missionAdapter
+	adapter  *activityAdapter
 	ctx      context.Context
 	sequence uint32
 }
@@ -28,8 +28,8 @@ type dreadnaughtCoreRecoveryTrial struct {
 func newDreadnaughtCoreRecoveryTrial(t *testing.T, mains ...*Session) *dreadnaughtCoreRecoveryTrial {
 	t.Helper()
 	definition := theDreadnaughtDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	policy := newEarnedCheckpointTrial(t, definition, theDreadnaughtSpec())
 	policy.send("strike.scene.ready", map[string]any{"id": "landing"})
 	policy.send("strike.scene.ready", map[string]any{"id": "cores"})

@@ -44,7 +44,7 @@ func comingWarDefinition() activityDefinition {
 	}}
 	return activityDefinition{
 		Kind: "coming-war", Catalog: "coming-war", Destination: "impactsite",
-		MissionLevel: 25, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 25, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 232, ActivityIdentifier: "mission_darksnow", BubbleCount: 4,

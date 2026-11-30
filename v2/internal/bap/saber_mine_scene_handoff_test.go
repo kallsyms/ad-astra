@@ -207,7 +207,7 @@ func TestSaberMineFailedWriteRetainsDemandUntilFrozenRetry(t *testing.T) {
 		t.Fatal("failed write retired source demand")
 	}
 	// A Ready record cannot cross the retained publication fence.
-	if err := session.activity.policy.Mission.Input(ctx, session.activity, session, requests[4495]); err != nil {
+	if err := session.activity.policy.Adapter.Input(ctx, session.activity, session, requests[4495]); err != nil {
 		t.Fatal(err)
 	}
 	if session.activity.game.Snapshot().State["phase"] != "reach_bunker" {

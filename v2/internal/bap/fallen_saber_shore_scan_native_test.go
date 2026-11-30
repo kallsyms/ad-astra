@@ -199,7 +199,7 @@ func TestFallenSaberRecordedShoreScanPublishesTypedMotionOnce(t *testing.T) {
 	input := func(body []byte) []orderedInitialSensorRecord {
 		t.Helper()
 		records, err := runSaberShorePublication(t, session, func(ctx context.Context) error {
-			return activity.policy.Mission.Input(ctx, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
+			return activity.policy.Adapter.Input(ctx, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -257,7 +257,7 @@ func TestFallenSaberRecordedShoreScanPublishesTypedMotionOnce(t *testing.T) {
 	}
 	command := game.Command{ID: "earned-reentry", Type: "objective.complete", Objective: "shore_scan"}
 	if _, err := runSaberShorePublication(t, session, func(ctx context.Context) error {
-		return activity.policy.Mission.Project(ctx, activity, command, trial.runtime.Snapshot().State)
+		return activity.policy.Adapter.Project(ctx, activity, command, trial.runtime.Snapshot().State)
 	}); err != nil || session.selectedCore.MissionAuthority[motion] != expected {
 		t.Fatal("earned restoration restarted the same target or lost its revision", err)
 	}
@@ -273,7 +273,7 @@ func TestFallenSaberEarnedShoreMotionRetriesFrozenDelivery(t *testing.T) {
 	conn := session.conn.(*storyPartialWriteConn)
 	conn.fail = true
 	first, err := runSaberShorePublication(t, session, func(ctx context.Context) error {
-		return activity.policy.Mission.Input(ctx, activity, session,
+		return activity.policy.Adapter.Input(ctx, activity, session,
 			SelectedAccountRequest{Kind: SAKind06, Body: bodies[len(bodies)-1]})
 	})
 	// Music cleanup is an additional retained effect. Keep checking the exact

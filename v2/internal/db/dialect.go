@@ -50,8 +50,11 @@ func (t *transaction) Commit() error {
 	return err
 }
 
-// Mutations run at serializable isolation and retry as a whole. PostgreSQL
-// only blocks conflicting rows; there is no domain-wide application mutex.
+// Read-write mutations run at SERIALIZABLE isolation on PostgreSQL and retry as
+// a whole, preserving write-skew and phantom checks without a domain-wide mutex;
+// native runtime-key sequences and secondary lookup indexes keep SSI conflicts
+// scoped to genuinely contending domain rows. ReadOnly transactions use
+// REPEATABLE READ snapshot isolation with zero SIREAD lock overhead.
 func (d *database) BeginTx(c context.Context, o *sql.TxOptions) (*transaction, error) {
 	tx, err := persistence.BeginTx(c, d.DB, d.postgres, o)
 	if err != nil {

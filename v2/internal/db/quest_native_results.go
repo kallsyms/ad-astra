@@ -83,14 +83,14 @@ func (s *Store) PrepareNativeActivityResult(ctx context.Context, request NativeA
 		if err != nil {
 			return err
 		}
-		encodedRequest, _ := json.Marshal(request)
+		encodedRequest, err := marshalReceiptRequest(request)
+		if err != nil {
+			return err
+		}
 		var previous string
 		err = tx.QueryRowContext(ctx, `SELECT request_json FROM native_activity_results WHERE instance_id=? AND character_id=?`, request.InstanceID, request.CharacterID).Scan(&previous)
 		if err == nil {
-			if previous != string(encodedRequest) {
-				return fmt.Errorf("native result producer or payload changed")
-			}
-			return nil
+			return checkReceiptRequestConflict(previous, encodedRequest, "native result producer or payload changed")
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
 			return err
@@ -168,7 +168,7 @@ func (s *Store) PrepareNativeActivityResult(ctx context.Context, request NativeA
 			prepared = append(prepared, candidate)
 		}
 		encodedPrepared, _ := json.Marshal(prepared)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO native_activity_results(instance_id,character_id,account_id,request_json,prepared_json) VALUES(?,?,?,?,?)`, request.InstanceID, request.CharacterID, request.AccountID, string(encodedRequest), string(encodedPrepared)); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO native_activity_results(instance_id,character_id,account_id,request_json,prepared_json) VALUES(?,?,?,?,?)`, request.InstanceID, request.CharacterID, request.AccountID, encodedRequest, string(encodedPrepared)); err != nil {
 			return err
 		}
 		return tx.Commit()
@@ -199,9 +199,12 @@ func (s *Store) CommitNativeActivityResult(ctx context.Context, request NativeAc
 		if err := tx.QueryRowContext(ctx, `SELECT request_json,prepared_json,receipt_json FROM native_activity_results WHERE instance_id=? AND character_id=? AND account_id=?`, request.InstanceID, request.CharacterID, request.AccountID).Scan(&previous, &preparedJSON, &receiptJSON); err != nil {
 			return fail(err)
 		}
-		encodedRequest, _ := json.Marshal(request)
-		if previous != string(encodedRequest) {
-			return fail(fmt.Errorf("native result producer or payload changed"))
+		encodedRequest, err := marshalReceiptRequest(request)
+		if err != nil {
+			return fail(err)
+		}
+		if err := checkReceiptRequestConflict(previous, encodedRequest, "native result producer or payload changed"); err != nil {
+			return fail(err)
 		}
 		if receiptJSON.Valid {
 			var result QuestVendorActionResult
@@ -236,7 +239,7 @@ func (s *Store) CommitNativeActivityResult(ctx context.Context, request NativeAc
 			if err != nil && !errors.Is(err, sql.ErrNoRows) {
 				return fail(err)
 			}
-			eventID := fmt.Sprintf("native-result/%x", sha256.Sum256(encodedRequest))
+			eventID := fmt.Sprintf("native-result/%x", sha256.Sum256([]byte(encodedRequest)))
 			if _, _, err := s.applyQuestProgressTx(ctx, tx, QuestProgressMutation{CharacterID: request.CharacterID, RuntimeKeyHex: candidate.Key, EventID: eventID, Mode: "set", Objectives: candidate.Objectives}); err != nil {
 				return fail(err)
 			}
@@ -244,8 +247,7 @@ func (s *Store) CommitNativeActivityResult(ctx context.Context, request NativeAc
 				return fail(err)
 			}
 		}
-		encoded, _ := json.Marshal(result)
-		if _, err := tx.ExecContext(ctx, `UPDATE native_activity_results SET receipt_json=? WHERE instance_id=? AND character_id=?`, string(encoded), request.InstanceID, request.CharacterID); err != nil {
+		if err := updateJSONReceiptTx(ctx, tx, result, `UPDATE native_activity_results SET receipt_json=? WHERE instance_id=? AND character_id=?`, request.InstanceID, request.CharacterID); err != nil {
 			return fail(err)
 		}
 		if err := tx.Commit(); err != nil {

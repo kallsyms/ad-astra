@@ -26,7 +26,7 @@ func GardensSpireDefinition() Definition {
 		encounters = append(encounters, "presentation/warbase/"+name)
 	}
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "gardens-spire", Source: AuthoredStrikeScript(gardensSpireSource),
+		Activity: "gardens-spire", Source: AuthoredStrikeScript(MustLoadScript("gardens_spire.js", gardensSpireSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"rubicon", "mesa", "tower", "gatehouse", "wall", "ambush", "gate", "warbase", "preboss", "ascend", "wake", "primus", "claim"}},
 			{Type: "encounter.activate", Names: encounters},

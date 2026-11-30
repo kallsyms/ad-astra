@@ -1,7 +1,11 @@
 package accountservice
 
 import (
+	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,6 +13,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,6 +21,11 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 	"golang.org/x/oauth2"
+)
+
+const (
+	importTimestampHeader = "X-Ad-Astra-Import-Timestamp"
+	importSignatureHeader = "X-Ad-Astra-Import-Signature"
 )
 
 func (s *Server) startBungie(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +45,7 @@ func (s *Server) startBungie(w http.ResponseWriter, r *http.Request) {
 	}
 	http.Redirect(w, r, s.Bungie.AuthCodeURL(state), http.StatusSeeOther)
 }
+
 func (s *Server) finishBungie(w http.ResponseWriter, r *http.Request) {
 	uid := s.require(w, r)
 	if uid == "" {
@@ -75,6 +86,7 @@ func (s *Server) finishBungie(w http.ResponseWriter, r *http.Request) {
 	}
 	s.notice(w, r, "Bungie account linked. Choose a character and environment below.")
 }
+
 func (s *Server) bungieGet(ctx context.Context, token, path string, out any) error {
 	r, e := http.NewRequestWithContext(ctx, "GET", strings.TrimRight(s.Config.BungieBaseURL, "/")+path, nil)
 	if e != nil {
@@ -98,6 +110,7 @@ func (s *Server) bungieGet(ctx context.Context, token, path string, out any) err
 	}
 	return json.Unmarshal(envelope.Response, out)
 }
+
 func (s *Server) bungieToken(ctx context.Context, uid string) (*oauth2.Token, error) {
 	var raw string
 	e := s.Store.row(ctx, `SELECT credential FROM aa_links WHERE user_id=? AND provider='bungie' ORDER BY external_id LIMIT 1`, uid).Scan(&raw)
@@ -139,6 +152,22 @@ type importRequest struct {
 	CharacterID    string `json:"characterId"`
 	RPCNIssuer     string `json:"rpcnIssuer"`
 	RPCNUserID     string `json:"rpcnUserId"`
+}
+
+type importPushRequest struct {
+	MembershipType int                `json:"membershipType"`
+	MembershipID   string             `json:"membershipId"`
+	CharacterID    string             `json:"characterId"`
+	RPCNIssuer     string             `json:"rpcnIssuer"`
+	RPCNUserID     string             `json:"rpcnUserId"`
+	Snapshot       *identity.Snapshot `json:"snapshot,omitempty"`
+}
+
+func signImportPayload(secret, clientID, subject, timestamp string, rawBody []byte) string {
+	bodyDigest := sha256.Sum256(rawBody)
+	mac := hmac.New(sha256.New, []byte(secret))
+	fmt.Fprintf(mac, "ad-astra-import-v1\n%s\n%s\n%s\n%x", clientID, subject, timestamp, bodyDigest)
+	return hex.EncodeToString(mac.Sum(nil))
 }
 
 func (s *Server) fetchSnapshot(ctx context.Context, uid string, in importRequest) (identity.Snapshot, error) {
@@ -240,6 +269,7 @@ func (s *Server) fetchSnapshot(ctx context.Context, uid string, in importRequest
 	optional(base+"Advisors/V2/", &out.Advisors)
 	return out, nil
 }
+
 func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
 	c, ok := s.service(w, r)
 	if !ok {
@@ -262,6 +292,7 @@ func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
 	}
 	send(w, 200, out)
 }
+
 func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 	uid := s.require(w, r)
 	if uid == "" {
@@ -285,6 +316,15 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 	}
 	in.RPCNIssuer = link.Issuer
 	in.RPCNUserID = link.UserID
+
+	// Fetch and verify the Bungie snapshot in-process before calling the game
+	// server so the browser import flow never re-enters /internal/import.
+	snapshot, e := s.fetchSnapshot(r.Context(), uid, in)
+	if e != nil {
+		s.notice(w, r, "Import failed: "+e.Error())
+		return
+	}
+
 	token, e := s.issueForUI(r.Context(), uid, c)
 	if e != nil {
 		http.Error(w, "could not authorize import", http.StatusInternalServerError)
@@ -297,14 +337,31 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 			slog.Warn("failed to remove temporary import access token", "err", err)
 		}
 	}()
-	b, _ := json.Marshal(in)
-	req, e := http.NewRequestWithContext(r.Context(), "POST", strings.TrimRight(c.APIURL, "/")+"/AdAstra/Import/", strings.NewReader(string(b)))
+
+	payload := importPushRequest{
+		MembershipType: in.MembershipType,
+		MembershipID:   in.MembershipID,
+		CharacterID:    in.CharacterID,
+		RPCNIssuer:     in.RPCNIssuer,
+		RPCNUserID:     in.RPCNUserID,
+		Snapshot:       &snapshot,
+	}
+	b, e := json.Marshal(payload)
+	if e != nil {
+		http.Error(w, "could not encode import snapshot", http.StatusInternalServerError)
+		return
+	}
+	req, e := http.NewRequestWithContext(r.Context(), http.MethodPost, strings.TrimRight(c.APIURL, "/")+"/AdAstra/Import/", bytes.NewReader(b))
 	if e != nil {
 		http.Error(w, "invalid environment configuration", http.StatusInternalServerError)
 		return
 	}
+	ts := strconv.FormatInt(time.Now().Unix(), 10)
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(importTimestampHeader, ts)
+	req.Header.Set(importSignatureHeader, signImportPayload(c.Secret, c.ID, uid, ts, b))
+
 	resp, e := s.HTTP.Do(req)
 	if e != nil {
 		http.Error(w, "environment unavailable", http.StatusBadGateway)

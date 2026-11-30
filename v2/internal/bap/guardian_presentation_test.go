@@ -440,7 +440,7 @@ func TestGuardianRetailSecondDropshipEarnsSourceSniper(t *testing.T) {
 	}
 	inactive("unearned second ship")
 	session.restorationSent["guardian-effect/divide-enemies"] = true
-	session.guardianDropships = nil
+	session.guardianState().dropships = nil
 	// A departure path arriving before the passenger release remains pending.
 	feed(2460)
 	inactive("withheld passengers")

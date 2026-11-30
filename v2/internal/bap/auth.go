@@ -70,7 +70,49 @@ func (s *Session) accountProjectionState(ctx context.Context) (db.Account, db.Ch
 	if errors.Is(err, sql.ErrNoRows) && a.ID != "" && a.SelectedCharacterID == "" {
 		err = nil
 	}
+	if err == nil {
+		s.cacheAccountProjection(a, c)
+	}
 	return a, c, err
+}
+
+func (s *Session) cacheAccountProjection(a db.Account, c db.Character) {
+	if s == nil {
+		return
+	}
+	accountKey, _ := parseHexUint64(a.ParentKeyHex)
+	characterKey, _ := parseHexUint64(c.RuntimeKeyHex)
+	s.mu.Lock()
+	oldKey := s.identityCache.accountKey
+	s.identityCache = cachedSessionIdentity{
+		populated:    true,
+		accountID:    a.ID,
+		accountKey:   accountKey,
+		characterID:  c.ID,
+		characterKey: characterKey,
+	}
+	s.mu.Unlock()
+	if s.role == "main" && s.server != nil && s.server.Registry != nil && (oldKey != accountKey || accountKey != 0) {
+		s.server.Registry.indexMainAccountKey(s, accountKey)
+	}
+}
+
+func (s *Session) invalidateCachedCharacter() {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	s.identityCache.characterID = ""
+	s.identityCache.characterKey = 0
+	s.mu.Unlock()
+	s.notePeerDetailsChanged()
+}
+
+func (s *Session) notePeerDetailsChanged() {
+	if s == nil {
+		return
+	}
+	s.peerDetailsVersion.Add(1)
 }
 
 func loginCredential(payload []byte) ([]byte, error) {

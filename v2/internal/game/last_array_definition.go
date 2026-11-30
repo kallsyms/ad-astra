@@ -8,7 +8,7 @@ var lastArraySource string
 // LastArrayDefinition advances recovery only from admitted owned drop pickups.
 func LastArrayDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "last-array", Source: AuthoredStrikeScript(lastArraySource),
+		Activity: "last-array", Source: AuthoredStrikeScript(MustLoadScript("last_array.js", lastArraySource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"reach_ghosts", "recover_ghosts", "station", "defense", "defense_end", "finish"}},
 			{Type: "encounter.activate", Names: []string{"lunar-skirmish", "reach_ghosts", "recover_ghosts", "recover_ghosts_retry", "recovery_exhausted", "ghosts_recovered", "route", "fixed-actors", "monitors", "music-state", "music-stop", "station", "terminal", "wave_1", "wave_2", "wave_3", "defense-extra", "assault-pressure", "finish", "finished"}},

@@ -55,12 +55,13 @@ func (s *Session) retireSelectedAccountCoreIfOwned(expected *selectedAccountCore
 // a replacement. Publication retirement is performed separately by the caller.
 func (s *Session) clearSelectedAccountCoreIfOwned(expected *selectedAccountCore, generation uint64) bool {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if expected != nil && (s.selectedCore != expected || s.resourceJoinGeneration != generation) {
+		s.mu.Unlock()
 		return false
 	}
 	s.stopSensorIdle()
 	if s.selectedCore == nil {
+		s.mu.Unlock()
 		return false
 	}
 	// Retirement alone is not a successful leave. leaveSelectedAccount marks
@@ -79,11 +80,13 @@ func (s *Session) clearSelectedAccountCoreIfOwned(expected *selectedAccountCore,
 		}
 	}
 
-	s.releasePublicSceneClaims(s.selectedCore)
-	s.retireMissionGroupStreamLocked(s.selectedCore)
-	s.selectedCore.Publication.stop()
+	retiredCore := s.selectedCore
+	s.releasePublicSceneClaims(retiredCore)
+	retiredCore.Publication.stop()
 	s.selectedCore = nil
 	s.resourceJoin = nil
 	s.towerBubble = towerBubbleState{responseContext: s.towerBubble.responseContext}
+	s.mu.Unlock()
+	s.retireMissionGroupStreamLocked(retiredCore)
 	return true
 }

@@ -13,8 +13,8 @@ import (
 // that a native core has already been allocated or destroyed in mission272.
 func TestTheDreadnaughtNormalInputRequiresRequestedCurrentLiveBoundCoreDeath(t *testing.T) {
 	definition := theDreadnaughtDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	trial := newEarnedCheckpointTrial(t, definition, theDreadnaughtSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "landing"})
 	trial.send("strike.scene.ready", map[string]any{"id": "cores"})

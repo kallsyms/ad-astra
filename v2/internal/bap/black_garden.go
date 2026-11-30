@@ -71,7 +71,7 @@ func blackGardenDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: blackGardenRespawnRestriction},
 		Kind:               "black-garden", Catalog: "black-garden", Destination: "mars", WorldCatalog: "mars_world", MissionLevel: 18,
-		Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 201, ActivityIdentifier: "act_mars_m07_lowergarden", BubbleCount: 29,

@@ -223,7 +223,7 @@ func TestAuthoredPrimaryLootPickupRejectedSerialCannotBorrowReentry(t *testing.T
 			}
 			primary.selectedCore.MissionPublishing = false
 			primary.selectedCore.MissionAuthority[key] = original
-			if err := activity.missionAdapter().Resume(t.Context(), activity, "primary-pickup-reentry"); err != nil {
+			if err := activity.activityAdapter().Resume(t.Context(), activity, "primary-pickup-reentry"); err != nil {
 				t.Fatal(err)
 			}
 			join := NewSelectedAccountRequest(primary.serviceToken, SAJoinRequest, nil, 0)

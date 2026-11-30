@@ -141,10 +141,10 @@ func TestShadowChaseRetreatOpensDepotBeforeFinalRoom(t *testing.T) {
 				t.Fatal("depot opened before Chase retreat", before)
 			}
 			published := map[string]int{}
-			project := policy.Mission.Project
+			project := policy.Adapter.Project
 			publicationError := errors.New("test: earned Chase retreat publication interrupted")
 			failed := false
-			policy.Mission.Project = func(ctx context.Context, instance *activityInstance, command game.Command, state map[string]any) error {
+			policy.Adapter.Project = func(ctx context.Context, instance *activityInstance, command game.Command, state map[string]any) error {
 				if failPublication && !failed && command.Type == "encounter.activate" && command.Objective == "chase-retreat" {
 					failed = true
 					return publicationError

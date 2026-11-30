@@ -89,7 +89,7 @@ func TestShrineOryxAVNativeFixedOptionalClearDoesNotRecreateOnResume(t *testing.
 		t.Fatal("source current native terminal/getter did not qualify Servitor")
 	}
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "shrine-cleared-fixed-resume")
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "shrine-cleared-fixed-resume")
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)

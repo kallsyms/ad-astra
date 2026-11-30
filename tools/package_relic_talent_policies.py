@@ -115,7 +115,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--sleeper-policy-output", type=Path)
     parser.add_argument("--items", type=Path,
-                        default=Path("v2/internal/investment/api_items.json"))
+                        default=Path("v2/internal/investment/api_items.json.gz"))
     args = parser.parse_args()
     catalog = json.loads(args.catalog.read_text())
     table = args.table.read_bytes()
@@ -145,7 +145,17 @@ def main():
     args.output.write_text(json.dumps({"formatVersion": 1, "tableSHA256": digest,
                                       "grids": result}, indent=2) + "\n")
     if args.sleeper_policy_output:
-        items = json.loads(args.items.read_text())["items"]
+        items_path = args.items
+        if not items_path.exists() and items_path.suffix != ".gz":
+            gz_path = items_path.with_suffix(items_path.suffix + ".gz")
+            if gz_path.exists():
+                items_path = gz_path
+        if items_path.suffix == ".gz":
+            import gzip
+            with gzip.open(items_path, "rt", encoding="utf-8") as handle:
+                items = json.load(handle)["items"]
+        else:
+            items = json.loads(items_path.read_text())["items"]
         policies = []
         for grid in result:
             matches = [item for item in items if item["talentGridHash"] == grid["gridHash"]]

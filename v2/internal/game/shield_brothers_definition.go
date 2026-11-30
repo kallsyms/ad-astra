@@ -29,7 +29,7 @@ func ShieldBrothersShotgunQuestDefinition() Definition {
 }
 
 func shieldBrothersDefinition(shotgunQuest bool) Definition {
-	source := shieldBrothersSource
+	source := MustLoadScript("shield_brothers.js", shieldBrothersSource)
 	if shotgunQuest {
 		source = "(function(ctx) { (" + source + ")(ctx, {shotgunQuest:true}); })"
 	}

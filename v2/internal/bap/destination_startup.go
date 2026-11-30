@@ -56,7 +56,7 @@ func newDestinationStartup(core *selectedAccountCore) (*destinationStartup, erro
 	if core.Role != SelectedAccountPrimaryStream || core.Catalog == "" {
 		return nil, nil
 	}
-	if adapter := core.missionAdapter(); adapter != nil && adapter.Startup != nil {
+	if adapter := core.activityAdapter(); adapter != nil && adapter.Startup != nil {
 		return newConfiguredDestinationStartup(core, *adapter.Startup)
 	}
 	return nil, nil

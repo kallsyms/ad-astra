@@ -2,8 +2,8 @@ package investment
 
 import (
 	_ "embed"
-	"encoding/json"
 	"fmt"
+	"sync"
 )
 
 // WeaponDismantleMinimumSalvageVersion identifies a preservation minimum,
@@ -45,21 +45,20 @@ type weaponDismantleExoticXP struct {
 // The native activation ranks and progression curve qualify earned XP, without
 // requiring the player to spend materials on the available talent nodes.
 //
-//go:embed weapon_dismantle_catalog.json
-var weaponDismantleCatalogJSON []byte
+//go:embed weapon_dismantle_catalog.json.gz
+var weaponDismantleCatalogGzip []byte
 
-var weaponDismantleCatalog = func() struct {
+type weaponDismantleIndex struct {
 	permissions map[uint16]weaponDismantlePermission
 	exoticXP    map[uint16]weaponDismantleExoticXP
-} {
-	var catalog struct {
+}
+
+var loadWeaponDismantleCatalog = sync.OnceValue(func() weaponDismantleIndex {
+	catalog := decodeEmbeddedGzipJSON[struct {
 		FormatVersion int                         `json:"formatVersion"`
 		Permissions   []weaponDismantlePermission `json:"permissions"`
 		ExoticXP      []weaponDismantleExoticXP   `json:"exoticXP"`
-	}
-	if err := json.Unmarshal(weaponDismantleCatalogJSON, &catalog); err != nil {
-		panic(err)
-	}
+	}](weaponDismantleCatalogGzip)
 	if catalog.FormatVersion != 1 || len(catalog.Permissions) == 0 {
 		panic("invalid weapon dismantle catalog")
 	}
@@ -85,11 +84,8 @@ var weaponDismantleCatalog = func() struct {
 		}
 		exoticXP[threshold.RawKind] = threshold
 	}
-	return struct {
-		permissions map[uint16]weaponDismantlePermission
-		exoticXP    map[uint16]weaponDismantleExoticXP
-	}{permissions: permissions, exoticXP: exoticXP}
-}()
+	return weaponDismantleIndex{permissions: permissions, exoticXP: exoticXP}
+})
 
 // WeaponDismantlePolicy returns ordinary salvage independently of quest credit.
 // A single Weapon Part is a deliberate minimum for uncommon-or-better weapons,
@@ -103,8 +99,9 @@ var weaponDismantleCatalog = func() struct {
 // unknown tiers reject explicitly, so unsupported weapons never delete for zero.
 // Sources and regeneration are documented in notes/investment-policy.md.
 func WeaponDismantlePolicy(rawKind uint16, state TalentState) (WeaponDismantleReward, error) {
+	catalog := loadWeaponDismantleCatalog()
 	definition, known := APIItemByRawKind(rawKind)
-	permission, permitted := weaponDismantleCatalog.permissions[rawKind]
+	permission, permitted := catalog.permissions[rawKind]
 	if !known || !permitted || definition.Hash != permission.Hash || definition.ItemType != ItemTypeWeapon ||
 		!definition.Equippable || definition.MaxStack != 1 || !dismantleWeaponBucket(definition.BucketHash) {
 		return WeaponDismantleReward{}, fmt.Errorf("weapon %04x has no qualified Dismantle action", rawKind)
@@ -124,7 +121,7 @@ func WeaponDismantlePolicy(rawKind uint16, state TalentState) (WeaponDismantleRe
 	}
 	if definition.TierType == TierExotic {
 		shards := 1
-		threshold, qualified := weaponDismantleCatalog.exoticXP[rawKind]
+		threshold, qualified := catalog.exoticXP[rawKind]
 		if qualified && state.Grid == threshold.GridIndex && state.Progression == threshold.ProgressionIndex &&
 			state.XP[0] >= threshold.MinimumXP {
 			shards = 2

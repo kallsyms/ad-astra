@@ -26,7 +26,7 @@ func TestSwordCrotaInstalledPhasesAndDistinctFixedIdentities(t *testing.T) {
 	definition := swordCrotaDefinition()
 	if definition.Global.ActivityIndex != 175 || swordCrotaSelection.ActivityHash != 0xdd37b121 ||
 		definition.MissionLevel != 8 || definition.Global.PrimaryChecksum != 0xaa6d440e ||
-		definition.Global.InitialInsertion != 8 || definition.Mission.Startup.CinematicName != "" || len(source.Phases) != 6 {
+		definition.Global.InitialInsertion != 8 || definition.Adapter.Startup.CinematicName != "" || len(source.Phases) != 6 {
 		t.Fatal("ordinary Sword identity borrowed another mission or alias")
 	}
 	for i, phase := range source.Phases {
@@ -64,7 +64,7 @@ func TestSwordCrotaEveryDeclaredConstructorRespectsServiceScope(t *testing.T) {
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: swordCrotaSelection,
 				Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("own source scope refused", err)
 			}
 			for _, sensor := range scene.Sensors {
@@ -190,8 +190,8 @@ func swordCrotaEarnedPolicy(t *testing.T) *game.Instance {
 func TestSwordCrotaColdResumeWaitsFreshStartedAndRetriesIdenticalWholePublication(t *testing.T) {
 	run := swordCrotaEarnedPolicy(t)
 	definition := swordCrotaDefinition()
-	adapter := *definition.Mission
-	definition.Mission = &adapter
+	adapter := *definition.Adapter
+	definition.Adapter = &adapter
 	scene, err := destinationPackageScene(definition.Catalog, 96)
 	if err != nil {
 		t.Fatal(err)
@@ -357,7 +357,7 @@ func TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent(t *testing.T) 
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: swordCrotaSelection, Definition: definition.Global,
 				Role: SelectedAccountPrimaryStream, Published: true, ClientSceneInitialized: true, Story: &storyMissionState{Started: true},
 				Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 9}}}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			layout, err := destinationAdmissionLayout(scene)
@@ -376,7 +376,7 @@ func TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent(t *testing.T) 
 			core.MissionAuthority[playerKey] = missionPlayerState{initialPlayerSensorState(9)}
 			session := &Session{selectedCoreOwned: true, selectedCore: core, restorationSocket: 1, resourceJoinGeneration: 1}
 			session.restorationWire().current = resourcePointer(phaseSceneReferenceForTest(t, definition.Catalog, 96))
-			activity := &activityInstance{selection: swordCrotaSelection, game: run, sockets: [4]*Session{session}, policy: &activityDefinition{Mission: &missionAdapter{Project: func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }}}}
+			activity := &activityInstance{selection: swordCrotaSelection, game: run, sockets: [4]*Session{session}, policy: &activityDefinition{Adapter: &activityAdapter{Project: func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }}}}
 			session.activity = activity
 			sword := core.MissionAuthority[key].(ObjectInitialState)
 			generation := sword.Generation

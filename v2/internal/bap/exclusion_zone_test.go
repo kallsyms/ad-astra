@@ -123,7 +123,7 @@ func exclusionZoneHex(t *testing.T, value string) uint32 {
 func TestExclusionZoneAllInstalledStatesAndExactPhaseOrder(t *testing.T) {
 	fixture := exclusionZoneFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(blob)) != content.SHA256 {
 			t.Fatal("normalized content differs from verified source", content.Path, err)
 		}
@@ -154,7 +154,7 @@ func TestExclusionZoneAllInstalledStatesAndExactPhaseOrder(t *testing.T) {
 		}
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsExclusionZoneActivity, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup == nil || startup.Complete || startup.CinematicKey == nil || startup.Playable.Index != 144 ||
 		startup.Playable.Hash != 0x4398aad3 || definition.Global.InitialInsertion != 145 || startup.Lifetime.Phase != ActivityLifetimeInitial {
 		t.Fatal("normal193 startup lost the movie/playable handshake or fabricated readiness", startup, err)
@@ -280,7 +280,7 @@ func TestExclusionZoneEveryColdConstructorAndExactHUDTargets(t *testing.T) {
 				t.Fatal(err)
 			}
 			core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsExclusionZoneActivity, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal("actual cold constructor failed", err)
 			}
 			before := make(map[StorySensorKey]missionSensorState)
@@ -297,7 +297,7 @@ func TestExclusionZoneEveryColdConstructorAndExactHUDTargets(t *testing.T) {
 					t.Fatal("cold admission enabled an unearned Ghost interaction", key)
 				}
 			}
-			if err := definition.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
+			if err := definition.Adapter.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(before, core.MissionAuthority) {
 				t.Fatal("cold constructor changed retained authority on repetition", err)
 			}
 		})
@@ -333,7 +333,7 @@ func TestExclusionZoneEarnedDoorPublicationKeepsFrozenWholeWriteRetry(t *testing
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsExclusionZoneActivity, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	activity := &activityInstance{kind: definition.Kind}

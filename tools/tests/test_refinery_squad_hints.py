@@ -1,6 +1,7 @@
 """Offline tests: no emulator, subprocess, controller or guest writes."""
 import contextlib
 import copy
+import gzip
 import io
 import json
 from pathlib import Path
@@ -74,7 +75,8 @@ class RankingTests(unittest.TestCase):
 
     def test_catalog_resolves_exact_names_and_3e_gate(self):
         root=Path(__file__).resolve().parents[2]
-        catalog=json.loads((root/'v2/internal/bap/content/devils-lair_sensor_catalog.json').read_text())
+        with gzip.open(root/'v2/internal/bap/content/devils-lair_sensor_catalog.json.gz', 'rt', encoding='utf-8') as f:
+            catalog=json.load(f)
         bindings=squad_bindings(catalog)
         self.assertEqual(gate_indices({'stage':'1a'},bindings),[24,25])
         self.assertEqual(gate_indices({'stage':'3b'},bindings),[48,49])

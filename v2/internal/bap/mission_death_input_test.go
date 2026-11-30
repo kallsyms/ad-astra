@@ -93,7 +93,7 @@ func newMissionDeathTrial(t *testing.T, fixture nativeMissionDeathCase) missionD
 	player.Core = PlayerCore{ContentOrdinal: fixture.Current >> 3, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true}
 	key := primary.selectedCore.primaryPlayerSensorKey()
 	primary.selectedCore.Senses = map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 1, PlayerState: &player}}
-	if role := activity.missionAdapter().WorldSceneRole(ambient.selectedCore, fixture.Current); role != 0 {
+	if role := activity.activityAdapter().WorldSceneRole(ambient.selectedCore, fixture.Current); role != 0 {
 		t.Fatal("original public death scene unexpectedly has authored authority", role)
 	}
 	var writers sync.WaitGroup

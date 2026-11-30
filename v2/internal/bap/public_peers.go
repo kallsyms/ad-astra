@@ -24,9 +24,15 @@ func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext
 		for _, peer := range s.server.Registry.sessionsForRole("main") {
 			peer.mu.Lock()
 			match := peer.localOnlineName == name
+			cachedKey := peer.identityCache.accountKey
+			cachedPopulated := peer.identityCache.populated
 			peer.mu.Unlock()
 			if !match || peer.server == nil || peer.server.Store == nil {
 				continue
+			}
+			if cachedPopulated && cachedKey != 0 {
+				keys[i] = cachedKey
+				break
 			}
 			account, err := peer.server.Store.CurrentAccount(ctx)
 			if err != nil {
@@ -35,6 +41,9 @@ func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext
 			keys[i], err = parseHexUint64(account.ParentKeyHex)
 			if err != nil {
 				continue
+			}
+			if peer.server.Registry != nil && keys[i] != 0 {
+				peer.server.Registry.indexMainAccountKey(peer, keys[i])
 			}
 			break
 		}
@@ -130,7 +139,7 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 	if typ != 0 && typ != 2 {
 		return false, nil
 	}
-	for _, peer := range s.server.Registry.sessionsForRole("main") {
+	for _, peer := range s.server.Registry.candidateMainsForAccountKey(key) {
 		// Include self: leaving a fireteam invalidates the caller's public pages,
 		// then C0c resubscribes them. A status-only reply leaves its card at 0/0.
 		// Serve only this authenticated session's own account, and key the cache
@@ -167,8 +176,8 @@ func (s *Session) sendPublicPeerResource(ctx context.Context, peer *Session, typ
 		// privacy change cannot fall between snapshot and subscription.
 		peer.fireteamEvents.Lock()
 		defer peer.fireteamEvents.Unlock()
-		s.publicPeerSendMu.Lock()
-		defer s.publicPeerSendMu.Unlock()
+		s.peerSendMu.Lock()
+		defer s.peerSendMu.Unlock()
 	}
 	peer.mu.Lock()
 	p, ok := peer.publicResources[publicResourceKey{typ, key}]
@@ -230,8 +239,8 @@ func (s *Session) sendPublicPeerResource(ctx context.Context, peer *Session, typ
 }
 
 func (s *Session) sendPublicJoinState(ctx context.Context, account uint64, child ResourceChild) error {
-	s.publicPeerSendMu.Lock()
-	defer s.publicPeerSendMu.Unlock()
+	s.peerSendMu.Lock()
+	defer s.peerSendMu.Unlock()
 	rk := publicResourceKey{ResourceParentCompactActivity, account}
 	s.mu.Lock()
 	if !s.publicPeerSubscriptions[rk] {
@@ -253,8 +262,8 @@ func (s *Session) unsubscribePublicPeer(p []byte) {
 	if len(p) != 9 || uint32(p[0]) != ResourceParentCompactActivity {
 		return
 	}
-	s.publicPeerSendMu.Lock()
-	defer s.publicPeerSendMu.Unlock()
+	s.peerSendMu.Lock()
+	defer s.peerSendMu.Unlock()
 	s.mu.Lock()
 	key := publicResourceKey{uint32(p[0]), binary.BigEndian.Uint64(p[1:])}
 	delete(s.publicPeerSubscriptions, key)

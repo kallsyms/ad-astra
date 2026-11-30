@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ad Astra API access</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 64px auto;
+      background: #101923;
+      color: #e8edf2;
+      font: 16px/1.6 system-ui;
+    }
+    textarea {
+      width: 100%;
+      padding: 16px;
+      font: inherit;
+    }
+  </style>
+</head>
+<body>
+  <h1>API access authorized</h1>
+  <p>Use this OAuth access token in the Authorization: Bearer header. It expires in 15 minutes and applies only to this environment.</p>
+  <textarea readonly aria-label="OAuth access token">{{.}}</textarea>
+  <p>You can close this page. Create another token or revoke existing tokens from your Ad Astra account.</p>
+</body>
+</html>

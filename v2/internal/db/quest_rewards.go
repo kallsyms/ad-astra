@@ -102,20 +102,19 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 		return fail(e)
 	}
 	class := character.Class
-	var data string
-	e = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`, cid, policy.StepHash).Scan(&data)
-	if e == nil {
-		var c QuestRewardClaim
-		if e = json.Unmarshal([]byte(data), &c); e != nil {
-			return fail(e)
-		}
-		if c.RuntimeKeyHex != key || c.ChoiceHash != choice {
+	existing, found, e := loadJSONReceiptTx[QuestRewardClaim](
+		ctx, tx,
+		`SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND step_hash=?`,
+		cid, policy.StepHash,
+	)
+	if e != nil {
+		return fail(e)
+	}
+	if found {
+		if existing.RuntimeKeyHex != key || existing.ChoiceHash != choice {
 			return fail(fmt.Errorf("quest step already redeemed"))
 		}
-		return c, false, nil
-	}
-	if !errors.Is(e, sql.ErrNoRows) {
-		return fail(e)
+		return existing, false, nil
 	}
 	if err := requireUnambiguousQuestParentTx(ctx, tx, accountID, cid, transition.QuestHash); err != nil {
 		return fail(err)
@@ -272,8 +271,7 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 	if e != nil {
 		return fail(e)
 	}
-	encoded, _ := json.Marshal(claim)
-	if _, e = tx.ExecContext(ctx, `INSERT INTO quest_reward_claims(character_id,step_hash,runtime_key_hex,receipt_json) VALUES(?,?,?,?)`, cid, policy.StepHash, key, string(encoded)); e != nil {
+	if e = saveJSONReceiptTx(ctx, tx, claim, `INSERT INTO quest_reward_claims(character_id,step_hash,runtime_key_hex,receipt_json) VALUES(?,?,?,?)`, cid, policy.StepHash, key); e != nil {
 		return fail(e)
 	}
 	// Cross-parent grants must be named by the source policy. They run after
@@ -291,8 +289,7 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 		claim.NativeValuesUpdated = claim.NativeValuesUpdated || receipt.NativeValuesUpdated
 	}
 	if len(claim.Acquisitions) != 0 {
-		encoded, _ = json.Marshal(claim)
-		if _, e = tx.ExecContext(ctx, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, string(encoded), cid, claim.StepHash); e != nil {
+		if e = updateJSONReceiptTx(ctx, tx, claim, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, cid, claim.StepHash); e != nil {
 			return fail(e)
 		}
 	}

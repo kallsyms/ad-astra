@@ -56,7 +56,7 @@ func TestHangarStakesInstalledCinematicSource(t *testing.T) {
 		}
 		sources[span.Tag] = raw
 	}
-	catalog, err := os.ReadFile("content/hangar-stakes_sensor_catalog.json")
+	catalog, err := readDiskContentJSON("content/hangar-stakes_sensor_catalog.json.gz")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestHangarStakesInstalledCinematicSource(t *testing.T) {
 	definition := hangarStakesDefinition()
 	global := definition.Global
 	if definition.Completes || definition.Checkpoints != nil || len(definition.RewardItems) != 0 ||
-		definition.Mission.CombatInput || definition.Mission.PrepareResults || definition.Mission.Startup != nil ||
+		definition.Adapter.CombatInput || definition.Adapter.PrepareResults || definition.Adapter.Startup != nil ||
 		global.ActivityIndex != 226 || global.ActivityIdentifier != "cine_hangar" || global.BubbleCount != 4 ||
 		global.InitialInsertion != 17 || global.InitialSpawnHash != EmptyDefinitionHash || global.InitialLoad != InitialActivityLoadCinematic ||
 		global.PrimaryChecksum != binary.BigEndian.Uint32(sources["80c3e15f"][8:12]) ||
@@ -87,7 +87,7 @@ func TestHangarStakesInstalledCinematicSource(t *testing.T) {
 		binary.BigEndian.Uint32(sources["80c3e16a"][8:12]) != 0x80c3e16b {
 		t.Fatal("movie placement/config/name join changed")
 	}
-	movie := definition.Mission.Cinematics
+	movie := definition.Adapter.Cinematics
 	if len(movie) != 1 || movie[0].Registry != hangarStakesMovie || movie[0].Return != nil ||
 		movie[0].PhaseHash != hangarStakesPhase || movie[0].PhaseIndex != 0 || movie[0].Scene.Index != 17 {
 		t.Fatal("single installed film or explicit reconstructed ordinal changed")

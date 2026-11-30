@@ -10,7 +10,7 @@ var exclusionZoneSource string
 // Finite populations reconstruct normal193; heroic194 is outside this policy.
 func ExclusionZoneDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "exclusion-zone", Source: AuthoredStrikeScript(exclusionZoneSource),
+		Activity: "exclusion-zone", Source: AuthoredStrikeScript(MustLoadScript("exclusion_zone.js", exclusionZoneSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"vent", "control", "assault", "checkpoint", "console", "key", "monitor"}},
 			{Type: "encounter.activate", Names: []string{"recover-bracus",

@@ -37,7 +37,7 @@ func shadowCallDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: "shadow-call", Catalog: "shadow-call", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: 41, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		MissionLevel: 41, Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{ActivityIndex: 240, ActivityIdentifier: "quest_helium", BubbleCount: 22,
 			PrimaryChecksum: 0xf3747356, WorldChecksum: 0xe354f1ea, InitialInsertion: 8, InitialSpawnHash: shadowCallGantrySpawn,

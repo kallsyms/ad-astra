@@ -30,7 +30,7 @@ func TestEchoChamberRegisteredAliasesMatchInstalledManifest(t *testing.T) {
 	if err := json.Unmarshal(data, &fixture); err != nil {
 		t.Fatal(err)
 	}
-	data, err = sensorCatalogFiles.ReadFile("content/echo-chamber_sensor_catalog.json")
+	data, err = readEmbeddedContentJSON(sensorCatalogFiles, "content/echo-chamber_sensor_catalog.json.gz")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func TestEchoChamberRegisteredAliasesMatchInstalledManifest(t *testing.T) {
 			}
 			definition, registered := activityDefinitions[selection]
 			if !registered || definition.Kind != "echo-chamber" || definition.Catalog != "echo-chamber" ||
-				definition.Mission == nil || definition.Mission.Definition == nil || !definition.StoryProtocol || !definition.Completes {
+				definition.Adapter == nil || definition.Adapter.Definition == nil || !definition.StoryProtocol || !definition.Completes {
 				t.Fatal("installed Echo alias has no registered mission")
 			}
 			if definition.Global.ActivityIndex != row.Node || definition.Global.ActivityIdentifier != row.Identifier ||

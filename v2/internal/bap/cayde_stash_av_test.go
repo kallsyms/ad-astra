@@ -264,7 +264,7 @@ func TestCaydeStashAVActualMiddleResidentWriterAndDeparture(t *testing.T) {
 		}
 		mark := trial.Mark()
 		trial.activity.mu.Lock()
-		err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "cayde-av-middle-resume")
+		err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "cayde-av-middle-resume")
 		trial.activity.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)
@@ -296,7 +296,7 @@ func TestCaydeStashAVColdMiddleRecoveryAllocatesOnlyEarnedGroups(t *testing.T) {
 		trial := newCaydeStashAVServing(t, earned.runtime.Snapshot().State, 168)
 		mark := trial.Mark()
 		trial.activity.mu.Lock()
-		err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "cayde-av-cold-middle")
+		err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "cayde-av-cold-middle")
 		trial.activity.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)
@@ -451,7 +451,7 @@ func TestCaydeStashAVLegacyCacheDoesNotGainEndingOrHistoricalSpeech(t *testing.T
 		trial := newCaydeStashAVServing(t, state, 8)
 		mark := trial.Mark()
 		trial.activity.mu.Lock()
-		err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "cayde-av-legacy-cache")
+		err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "cayde-av-legacy-cache")
 		trial.activity.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)
@@ -473,7 +473,7 @@ func TestCaydeStashAVColdBossResumeRetainsAllocatedActorAndParent(t *testing.T) 
 		mark := trial.Mark()
 		for attempt := range 2 {
 			trial.activity.mu.Lock()
-			err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, fmt.Sprintf("cayde-av-boss-resume/%d", attempt))
+			err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, fmt.Sprintf("cayde-av-boss-resume/%d", attempt))
 			trial.activity.mu.Unlock()
 			if err != nil {
 				t.Fatal(err)

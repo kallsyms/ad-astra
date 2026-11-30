@@ -176,7 +176,7 @@ func TestComingWarAVColdRestoreAllocatesOnlyEarnedUnclearedWaves(t *testing.T) {
 		resume := func(id string) {
 			t.Helper()
 			trial.activity.mu.Lock()
-			err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, id)
+			err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, id)
 			trial.activity.mu.Unlock()
 			if err != nil {
 				t.Fatal(err)
@@ -390,7 +390,7 @@ func TestComingWarAVRegisteredWriterAndOwnedVolumeControls(t *testing.T) {
 		trial.send(t, "strike.squad", map[string]any{"name": "optional:upper_phalanx_squad", "generation": generation,
 			"authorityGeneration": generation, "quota": []int{1}, "consumedByTemplate": []int{1}})
 		trial.activity.mu.Lock()
-		err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "coming-war-av-owned-resume")
+		err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "coming-war-av-owned-resume")
 		trial.activity.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)

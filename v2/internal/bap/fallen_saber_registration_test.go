@@ -62,7 +62,7 @@ func TestFallenSaberRegisteredAliasesMatchInstalledManifest(t *testing.T) {
 			}
 			definition, registered := activityDefinitions[selection]
 			if !registered || definition.Kind != "fallen-saber" || definition.Catalog != "fallen-saber" ||
-				definition.Mission == nil || definition.Mission.Definition == nil || !definition.StoryProtocol || !definition.Completes {
+				definition.Adapter == nil || definition.Adapter.Definition == nil || !definition.StoryProtocol || !definition.Completes {
 				t.Fatal("installed SABER alias has no registered mission")
 			}
 			if definition.Global.ActivityIndex != row.Node || definition.Global.ActivityIdentifier != row.Identifier ||
@@ -91,7 +91,7 @@ func TestFallenSaberRegisteredAliasesMatchInstalledManifest(t *testing.T) {
 				t.Fatal("Sleeper objective policy borrowed another SABER alias")
 			}
 			sleeperCapability := false
-			for _, command := range definition.Mission.Definition().Commands {
+			for _, command := range definition.Adapter.Definition().Commands {
 				if command.Type != "strike.quest.credit" {
 					continue
 				}

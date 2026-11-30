@@ -20,7 +20,7 @@ func EyeGateLordDefinition() Definition {
 	}
 	encounters = append(encounters, "resume/campus-gate-recovery")
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "eye-of-a-gate-lord", Source: AuthoredStrikeScript(eyeGateLordSource),
+		Activity: "eye-of-a-gate-lord", Source: AuthoredStrikeScript(MustLoadScript("eye_gate_lord.js", eyeGateLordSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"scan-node", "find-steps", "ascend-steps", "summon", "kill-gate-lord"}},
 			{Type: "encounter.activate", Names: encounters},

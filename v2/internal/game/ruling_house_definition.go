@@ -10,7 +10,7 @@ var rulingHouseSource string
 // authored player triggers; a future or unobserved cohort cannot finish it.
 func RulingHouseDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "ruling-house", Source: AuthoredStrikeScript(rulingHouseSource),
+		Activity: "ruling-house", Source: AuthoredStrikeScript(MustLoadScript("ruling_house.js", rulingHouseSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"grottos", "servitor-a", "refinery", "servitor-b", "kings-watch", "barons-approach", "barons"}},
 			{Type: "encounter.activate", Names: []string{"presentation/landing_dialog", "presentation/grotto_enter_dialog", "presentation/servitor_a_done_dialog", "presentation/refinery_enter_dialog", "presentation/servitor_b_done_dialog", "presentation/command_enter_dialog", "presentation/mission_done_dialog",

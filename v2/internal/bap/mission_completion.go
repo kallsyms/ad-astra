@@ -63,6 +63,9 @@ func (a *activityInstance) completeMissionForCommand(ctx context.Context, projec
 }
 
 // Drain passes its saved snapshot because the runtime mutex is held during delivery.
+// Note: callers invoke this under a.mu (including from game.Instance.Drain while
+// the runtime mutex is held); Session.mu (primary.mu) is kept strictly scoped to
+// in-memory scoreboard updates and released before inventory serialization or I/O.
 func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, project func(context.Context, game.Command) error, command game.Command, state map[string]any) error {
 	primary := a.sockets[0]
 	policy, ok := a.completionPolicy()
@@ -104,7 +107,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 			return err
 		}
 		itemKinds := policy.items
-		if adapter := a.missionAdapter(); adapter != nil && adapter.CompletionRewards != nil {
+		if adapter := a.activityAdapter(); adapter != nil && adapter.CompletionRewards != nil {
 			character, e := store.Character(ctx, ownerCharacter)
 			if e != nil {
 				return e
@@ -345,7 +348,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	// Each adapter can supply its native results preparation. Guardian uses
 	// the ship cinematic's retirement instead of an immediate controller change.
 	resultsName := strings.ReplaceAll(a.kind, "-", "_")
-	adapter := a.missionAdapter()
+	adapter := a.activityAdapter()
 	if _, err := storyEffectCommands("results.prepare/" + resultsName); err == nil || adapter != nil && adapter.PrepareResults {
 		if err = project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
 			return err

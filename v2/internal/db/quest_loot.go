@@ -342,22 +342,22 @@ func (s *Store) PickupQuestLoot(ctx context.Context, request QuestLootPickupRequ
 		if err := tx.QueryRowContext(ctx, `SELECT runtime_key_hex FROM characters WHERE id=?`, request.CharacterID).Scan(&characterKey); err != nil || characterKey != fmt.Sprintf("%016x", request.SourceCharacter) {
 			return fail(fmt.Errorf("native pickup current character identity mismatch"))
 		}
-		encodedRequest, _ := json.Marshal(request)
-		var previous, raw string
-		err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_loot_pickups WHERE account_id=? AND request_id=?`, request.AccountID, request.RequestID).Scan(&previous, &raw)
-		if err == nil {
-			if previous != string(encodedRequest) {
-				return fail(fmt.Errorf("loot request identity reused with different pickup"))
-			}
-			var result QuestVendorActionResult
-			if err := json.Unmarshal([]byte(raw), &result); err != nil {
-				return fail(err)
-			}
-			return result, false, nil
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
+		encodedRequest, err := marshalReceiptRequest(request)
+		if err != nil {
 			return fail(err)
 		}
+		existing, found, err := loadCheckedJSONReceiptTx[QuestVendorActionResult](
+			ctx, tx, encodedRequest, "loot request identity reused with different pickup",
+			`SELECT request_json,receipt_json FROM quest_loot_pickups WHERE account_id=? AND request_id=?`,
+			request.AccountID, request.RequestID,
+		)
+		if err != nil {
+			return fail(err)
+		}
+		if found {
+			return existing, false, nil
+		}
+		var raw string
 		var pickup sql.NullString
 		err = tx.QueryRowContext(ctx, `SELECT binding_json,pickup_json FROM quest_loot_allocations WHERE character_id=? AND allocation_id=? AND instance_id=? AND lifetime_id=?`, request.CharacterID, request.AllocationID, request.InstanceID, request.LifetimeID).Scan(&raw, &pickup)
 		if err != nil {
@@ -381,13 +381,19 @@ func (s *Store) PickupQuestLoot(ctx context.Context, request QuestLootPickupRequ
 			if err := s.creditQuestLootBindingTx(ctx, tx, request, binding, &result); err != nil {
 				return fail(err)
 			}
-			encoded, _ := json.Marshal(result)
-			if _, err := tx.ExecContext(ctx, `UPDATE quest_loot_allocations SET pickup_json=? WHERE character_id=? AND allocation_id=? AND pickup_json IS NULL`, string(encoded), request.CharacterID, request.AllocationID); err != nil {
+			if err := updateJSONReceiptTx(
+				ctx, tx, result,
+				`UPDATE quest_loot_allocations SET pickup_json=? WHERE character_id=? AND allocation_id=? AND pickup_json IS NULL`,
+				request.CharacterID, request.AllocationID,
+			); err != nil {
 				return fail(err)
 			}
 		}
-		encoded, _ := json.Marshal(result)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_loot_pickups(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
+		if err := saveJSONReceiptTx(
+			ctx, tx, result,
+			`INSERT INTO quest_loot_pickups(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`,
+			request.AccountID, request.RequestID, request.CharacterID, encodedRequest,
+		); err != nil {
 			return fail(err)
 		}
 		if err := tx.Commit(); err != nil {

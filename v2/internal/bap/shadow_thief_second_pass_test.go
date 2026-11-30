@@ -100,7 +100,7 @@ func shadowSecondWalkerTrial(t *testing.T) *retailPresentationTrial {
 func shadowSecondResume(t *testing.T, trial *retailPresentationTrial, id string) {
 	t.Helper()
 	trial.activity.mu.Lock()
-	err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, id)
+	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, id)
 	trial.activity.mu.Unlock()
 	if err != nil {
 		t.Fatal("actual observer resume", err)
@@ -319,9 +319,9 @@ func TestShadowSecondPassRecoveryWaitsAndRetriesDelivery(t *testing.T) {
 				shadowSecondActor(t, trial, actor, 13, false)
 				shadowSecondActor(t, trial, actor, 0, true)
 				before := core.MissionAuthority[key].(ActorSensorState)
-				project := activity.policy.Mission.Project
+				project := activity.policy.Adapter.Project
 				injected := false
-				activity.policy.Mission.Project = func(ctx context.Context, a *activityInstance, command game.Command, state map[string]any) error {
+				activity.policy.Adapter.Project = func(ctx context.Context, a *activityInstance, command game.Command, state map[string]any) error {
 					if command.Objective == "recover/walker" && !injected {
 						injected = true
 						if failure == "temporarily unready" {
@@ -335,7 +335,7 @@ func TestShadowSecondPassRecoveryWaitsAndRetriesDelivery(t *testing.T) {
 					return project(ctx, a, command, state)
 				}
 				activity.mu.Lock()
-				err := activity.policy.Mission.Resume(trial.ctx, activity, failure)
+				err := activity.policy.Adapter.Resume(trial.ctx, activity, failure)
 				activity.mu.Unlock()
 				if err != nil {
 					t.Fatal(err)
@@ -361,7 +361,7 @@ func TestShadowSecondPassRecoveryWaitsAndRetriesDelivery(t *testing.T) {
 						t.Fatal("staged-feedback control unexpectedly delivered the held recovery")
 					}
 					activity.mu.Lock()
-					err := activity.policy.Mission.Resume(trial.ctx, activity, "staged-retirement")
+					err := activity.policy.Adapter.Resume(trial.ctx, activity, "staged-retirement")
 					activity.mu.Unlock()
 					if err != nil {
 						t.Fatal(err)
@@ -371,7 +371,7 @@ func TestShadowSecondPassRecoveryWaitsAndRetriesDelivery(t *testing.T) {
 						t.Fatal("unwritten staged F2 retirement rearmed current-life recovery", request)
 					}
 					activity.mu.Lock()
-					err = activity.policy.Mission.Resume(trial.ctx, activity, "repeat-before-successful-write")
+					err = activity.policy.Adapter.Resume(trial.ctx, activity, "repeat-before-successful-write")
 					activity.mu.Unlock()
 					if err != nil || !reflect.DeepEqual(frozenCommands, activity.game.Snapshot().Pending) {
 						t.Fatal("repeated reset created a second command beyond frozen retry", err, activity.game.Snapshot().Pending)

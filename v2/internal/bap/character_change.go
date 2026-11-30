@@ -100,6 +100,7 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 	s.pendingDirectorStatus20Context, s.pendingDirector0068Context = 0, 0
 	s.mu.Unlock()
 	s.resourcePublishMu.Unlock()
+	s.invalidateCachedCharacter()
 	if s.server.Registry != nil {
 		s.server.Registry.noteCharacterSelected(time.Now(), s.registryAccountID())
 	}

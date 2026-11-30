@@ -54,7 +54,7 @@ func TestIshtarCollectiveSecondPassPendingWipeKeepsDefenseOccurrence(t *testing.
 		}
 		trial.activity.game = reopened
 		trial.activity.mu.Lock()
-		err = trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "pending-ishtar-defense")
+		err = trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "pending-ishtar-defense")
 		if err == nil {
 			err = trial.activity.drain(trial.ctx)
 		}

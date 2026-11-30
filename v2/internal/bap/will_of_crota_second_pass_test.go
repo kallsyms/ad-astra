@@ -112,7 +112,7 @@ func TestWillSecondPassRequiredFinalActorObserverTwins(t *testing.T) {
 				if actor["generation"] != float64(*before.Generation) || actor["retired"] != retired {
 					t.Fatal("actual native collector did not admit declared final actor life", actor)
 				}
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "will-observer-reset"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "will-observer-reset"); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {
@@ -126,7 +126,7 @@ func TestWillSecondPassRequiredFinalActorObserverTwins(t *testing.T) {
 					!reflect.DeepEqual(support, core.MissionAuthority[trial.actorKey(t, item, 1, item.support)]) {
 					t.Fatal("unique actor recovery changed independent parent/support")
 				}
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "will-repeat-reset"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "will-repeat-reset"); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {
@@ -202,7 +202,7 @@ func TestWillSecondPassFinalRecoveryFrozenAndPublishedProof(t *testing.T) {
 		before := core.MissionAuthority[key].(ActorSensorState)
 		trial.sense(t, item, *before.Generation, 10, false)
 		trial.sense(t, item, *before.Generation, 0, true)
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "will-failed-recovery"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "will-failed-recovery"); err != nil {
 			t.Fatal(err)
 		}
 		wire := trial.sessions[1].restorationWire()
@@ -266,7 +266,7 @@ func TestWillSecondPassFinalRecoveryFrozenAndPublishedProof(t *testing.T) {
 			t.Fatal(err)
 		}
 		trial.sense(t, item, *after.Generation, 0, true)
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "will-second-unavailability"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "will-second-unavailability"); err != nil {
 			t.Fatal(err)
 		}
 		if err := trial.activity.drain(trial.ctx); err != nil {
@@ -415,7 +415,7 @@ func TestWillSecondPassOutdoorWarningEarnedOnceWriter(t *testing.T) {
 			}
 		}
 		willSecondPassClear(t, trial, "sq_hive_trash06")
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "will-warning-observer-reentry"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "will-warning-observer-reentry"); err != nil {
 			t.Fatal(err)
 		}
 		if err := trial.activity.drain(trial.ctx); err != nil {

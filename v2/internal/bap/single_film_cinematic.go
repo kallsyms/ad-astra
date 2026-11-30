@@ -64,7 +64,7 @@ func (film singleFilmCinematic) definition() activityDefinition {
 	return activityDefinition{
 		Kind: film.Catalog, Catalog: film.Catalog, Destination: film.Destination,
 		RespawnRestriction: unrestrictedRespawnPolicy(),
-		StoryProtocol:      true, Mission: adapter,
+		StoryProtocol:      true, Adapter: adapter,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: film.Global.ActivityIndex, ActivityIdentifier: film.Global.ActivityIdentifier, BubbleCount: film.Global.BubbleCount,

@@ -75,7 +75,7 @@ func dreadAVNativeMonitorRequest(t *testing.T, session *Session, key StorySensor
 func dreadAVProject(t *testing.T, trial *retailPresentationTrial, id, objective string) error {
 	t.Helper()
 	a := trial.activity
-	return a.policy.Mission.Project(trial.ctx, a, game.Command{ID: id, Type: "encounter.activate", Objective: objective}, a.game.Snapshot().State)
+	return a.policy.Adapter.Project(trial.ctx, a, game.Command{ID: id, Type: "encounter.activate", Objective: objective}, a.game.Snapshot().State)
 }
 
 func dreadAVInput(t *testing.T, trial *retailPresentationTrial, request SelectedAccountRequest, feedback bool) {

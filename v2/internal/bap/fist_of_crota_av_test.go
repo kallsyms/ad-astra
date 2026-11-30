@@ -130,7 +130,7 @@ func (trial *fistAVTrial) send(kind string, values map[string]any) {
 		if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
 			return nil
 		}
-		return activity.policy.Mission.Project(trial.trial.ctx, activity, command, snapshot)
+		return activity.policy.Adapter.Project(trial.trial.ctx, activity, command, snapshot)
 	}); err != nil {
 		trial.t.Fatal("real Fist projection", err)
 	}
@@ -436,7 +436,7 @@ func TestFistOfCrotaAVRitualUsesWrittenChallengeWithoutWaitingForUnrelatedVoice(
 				activity := serving.activity
 				state := activity.game.Snapshot().State
 				project := func(command game.Command) error {
-					return activity.policy.Mission.Project(serving.ctx, activity, command, state)
+					return activity.policy.Adapter.Project(serving.ctx, activity, command, state)
 				}
 				command := game.Command{ID: "fist-av/withheld-ritual", Type: "encounter.activate", Objective: "ritual"}
 				if unrelatedVoice {

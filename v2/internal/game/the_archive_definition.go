@@ -9,7 +9,7 @@ var theArchiveSource string
 // as actual interaction gates. Finite cohort quantities are reconstruction.
 func TheArchiveDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "the-archive", Source: AuthoredStrikeScript(theArchiveSource),
+		Activity: "the-archive", Source: AuthoredStrikeScript(MustLoadScript("the_archive.js", theArchiveSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"hall", "clear-hall", "access", "vault", "core", "defend", "repair-1", "repair-2", "clear-final", "extract"}},
 			{Type: "encounter.activate", Names: []string{

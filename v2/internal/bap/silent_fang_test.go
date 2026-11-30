@@ -80,7 +80,7 @@ func TestSilentFangIdentityPhaseAndFullSourceCoverage(t *testing.T) {
 	}
 	for path, expected := range map[string]string{"content/the-silent-fang_sensor_catalog.json": source.CatalogSHA,
 		"content/the-silent-fang_mission_candidates.json": source.MembersSHA} {
-		body, err := os.ReadFile(path)
+		body, err := readDiskContentJSON(path)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != expected {
 			t.Fatal("source content changed", path, err)
 		}
@@ -134,7 +134,7 @@ func TestSilentFangAllActualColdConstructorsStayOnDeclaredMap(t *testing.T) {
 			}
 			core := &selectedAccountCore{Catalog: d.Catalog, Selection: silentFangSelection,
 				Definition: d.Global, Role: SelectedAccountPrimaryStream}
-			if err := d.Mission.InitializeScene(core, scene); err != nil {
+			if err := d.Adapter.InitializeScene(core, scene); err != nil {
 				t.Fatal(err)
 			}
 			body, err := core.destinationSensorSnapshot(index, true)
@@ -246,7 +246,7 @@ func TestSilentFangPopulationUsesSourceCategoriesAndPolicyPairs(t *testing.T) {
 		}
 		core := &selectedAccountCore{Catalog: "the-silent-fang", Selection: silentFangSelection,
 			Definition: silentFangDefinition().Global, Role: SelectedAccountPrimaryStream}
-		if err := silentFangDefinition().Mission.InitializeScene(core, scene); err != nil {
+		if err := silentFangDefinition().Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		for _, command := range commands {
@@ -297,7 +297,7 @@ func TestSilentFangWholeWriteFailureRetainsFrozenPopulationRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: silentFangSelection, Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	connection := &storyPartialWriteConn{fail: true}

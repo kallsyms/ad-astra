@@ -232,9 +232,7 @@ func TestQuestSuccessorAllocationFailureRollsBackCompletion(t *testing.T) {
 	}
 	defer s.Close()
 	_, cid, original, mutation := rewardQuest(t, s, 38889)
-	if _, err := s.db.ExecContext(ctx, `UPDATE runtime_key_high_water SET last_key=? WHERE resource_type=6`, itemRuntimeKeys.last); err != nil {
-		t.Fatal(err)
-	}
+	setRuntimeKeyWatermarkForTest(t, ctx, s, itemRuntimeKeys, itemRuntimeKeys.last)
 	if _, applied, err := s.ApplyQuestProgress(ctx, mutation); err == nil || applied {
 		t.Fatalf("exhausted allocation accepted: applied=%v err=%v", applied, err)
 	}

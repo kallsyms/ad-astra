@@ -49,7 +49,7 @@ func aKellRisingDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: aKellRisingRespawnRestriction},
 		Kind:               "a-kell-rising", Catalog: "a-kell-rising", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: 16, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
+		MissionLevel: 16, Adapter: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 211, ActivityIdentifier: "mission_pursuit", BubbleCount: 29, DisabledBubbles: []int{14, 19},

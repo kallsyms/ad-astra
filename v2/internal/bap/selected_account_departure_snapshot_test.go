@@ -289,8 +289,8 @@ func TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime(t *testing.T) {
 			if change == "sibling_receipt" {
 				runQueenAuxiliaryAccountRequest(t, trial.world, NewSelectedAccountRequest(trial.world.serviceToken, SAPeerLeaveRequest, make([]byte, 20), 0))
 			}
-			trial.main.mu.Lock()
-			source.mu.Lock()
+			trial.main.mu.LockOrdered(sessionLockOrderKey(trial.main))
+			source.mu.LockOrdered(sessionLockOrderKey(source))
 			switch change {
 			case "token":
 				tail.ServiceToken[0] ^= 1

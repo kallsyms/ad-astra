@@ -1,6 +1,7 @@
 package accountservice
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -65,14 +66,20 @@ func TestInventoryBrowserFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	scoped, _ := gameStore.WithAccount(ctx, a.ID)
-	raw, err := os.ReadFile("../investment/api_items.json")
+	itemsFile, err := os.Open("../investment/api_items.json.gz")
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer itemsFile.Close()
+	itemsReader, err := gzip.NewReader(itemsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer itemsReader.Close()
 	var catalog struct {
 		Items []investment.APIItemDefinition
 	}
-	if err := json.Unmarshal(raw, &catalog); err != nil {
+	if err := json.NewDecoder(itemsReader).Decode(&catalog); err != nil {
 		t.Fatal(err)
 	}
 	var characterIDs []string

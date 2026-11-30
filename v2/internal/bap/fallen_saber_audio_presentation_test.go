@@ -24,7 +24,7 @@ func saberAudioArenaTrial(t *testing.T, quest bool) (*earnedCheckpointTrial, *db
 	if quest {
 		activity = fallenSaberSleeperQuestDefinition()
 	}
-	spec := *activity.Mission.inventorySpec
+	spec := *activity.Adapter.inventorySpec
 	scenes, err := spec.resolve()
 	if err != nil {
 		t.Fatal(err)
@@ -131,7 +131,7 @@ func TestFallenSaberAudioBossIntroColdConstructorAndQuestIsolation(t *testing.T)
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: "fallen-saber", Role: SelectedAccountPrimaryStream}
-	if err := fallenSaberDefinition().Mission.InitializeScene(core, scene); err != nil {
+	if err := fallenSaberDefinition().Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	key := StorySensorKey{0x43d0e587, 5, 38}

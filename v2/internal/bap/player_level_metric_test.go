@@ -127,7 +127,7 @@ func TestCapturedPlayerMetricInGuardianWholePublication(t *testing.T) {
 			playerKey := StorySensorKey{storyCommonRegistry, 12, 5}
 			core.Senses = make(map[StorySensorKey]StorySenseRecord)
 			core.Senses[playerKey] = StorySenseRecord{PlayerState: &PlayerSensorState{Core: observedCore, LevelMetric: -10}}
-			session.guardianShipContentOrdinal = &ordinal
+			session.guardianState().shipContentOrdinal = &ordinal
 			connection := &storyPartialWriteConn{}
 			session.conn, session.cryptoReady, session.crypto = connection, true, newSessionCryptoFromPlaintext(sessionPlaintext())
 			session.outbound = make(chan outboundBatch, 1)

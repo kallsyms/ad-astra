@@ -37,6 +37,7 @@ func TestActiveNativePassivePerks(t *testing.T) {
 }
 
 func TestPassivePerksSkipStepsWithoutProperties(t *testing.T) {
+	ensureTalentGridsLoaded()
 	const hash = uint32(1)
 	previous, existed := talentGrids[hash]
 	talentGrids[hash] = TalentGrid{Index: 99999, Nodes: []TalentNode{{Variable: 0, Steps: []TalentStep{
@@ -59,6 +60,7 @@ func TestPassivePerksSkipStepsWithoutProperties(t *testing.T) {
 }
 
 func TestTalentHelpersGuardOutOfBoundsNodesAndAbilities(t *testing.T) {
+	ensureTalentGridsLoaded()
 	const hash = uint32(2)
 	nodes := make([]TalentNode, 40)
 	nodes[0] = TalentNode{Variable: -1, Steps: []TalentStep{

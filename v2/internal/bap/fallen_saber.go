@@ -41,7 +41,7 @@ func fallenSaberActivityDefinition(node int16, level uint8, sleeperQuest bool) a
 	return activityDefinition{
 		Kind: "fallen-saber", Catalog: "fallen-saber", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		RespawnRestriction: fallenSaberRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Adapter: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"warsat": {Scene: checkpointScenePolicy{Index: 120, Registry: saberWarsat, EntryPhaseIndex: 1},

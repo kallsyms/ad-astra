@@ -31,7 +31,7 @@ func wintersRunActivityDefinition(node int16, level uint8) activityDefinition {
 		Kind: "winters-run", Catalog: "winters-run", WorldCatalog: "venus_world", Destination: "venus",
 		RespawnRestriction: wintersRunRespawnRestrictionPolicy(false),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
-		Completes: true, Mission: spec.adapter(),
+		Completes: true, Adapter: spec.adapter(),
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "venus_portal_2", BubbleCount: 29,
 			DisabledBubbles: []int{14, 19}, InitialInsertion: 20 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x3fdd058e, WorldChecksum: 0xe24950ec, InitialVariables: missionObjectiveVariables()},

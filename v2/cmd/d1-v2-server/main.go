@@ -50,6 +50,11 @@ func main() {
 	fs.StringVar(&cfg.STUNAddrs, "stun", cfg.STUNAddrs, "comma-separated STUN UDP listen addresses")
 	fs.StringVar(&cfg.WorldUDPAddrs, "world-udp", cfg.WorldUDPAddrs, "comma-separated world/activity UDP listen addresses")
 	fs.StringVar(&cfg.TraceDir, "trace-dir", cfg.TraceDir, "directory for v2 BAP JSONL traces")
+	scriptsDir := os.Getenv("D1_SCRIPTS_DIR")
+	if scriptsDir == "" {
+		scriptsDir = cfg.ScriptsDir
+	}
+	fs.StringVar(&cfg.ScriptsDir, "scripts-dir", scriptsDir, "optional directory of on-disk mission JS script overrides for live hot-reload; empty uses embedded scripts")
 	fs.StringVar(&cfg.Seed, "seed", cfg.Seed, "initial DB seed: none (default); opt-in demos: tower-solo-gold, d1-showcase, guardian-intro")
 	fs.StringVar(&cfg.ServiceLocator, "service-locator", cfg.ServiceLocator, "override BAP service-select locator")
 	fs.StringVar(&cfg.ContentManifest, "content-manifest-file", cfg.ContentManifest, "validated content catalog JSON or signed/unsigned manifest protobuf (default: embedded signed PS3 catalog)")

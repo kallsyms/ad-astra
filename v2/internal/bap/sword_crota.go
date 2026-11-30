@@ -49,7 +49,7 @@ func swordCrotaDefinition() activityDefinition {
 			"gatehouse": {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"clear-gatehouse", "claim-sword", "practice", "princes"}},
 		}, 4*time.Second, swordCrotaLifetime),
 		Kind: "sword-crota", Catalog: "sword-crota", WorldCatalog: "moon_world", Destination: "moon",
-		MissionLevel: 8, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 8, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 175, ActivityIdentifier: "act_moon_m4_uppercitadel",

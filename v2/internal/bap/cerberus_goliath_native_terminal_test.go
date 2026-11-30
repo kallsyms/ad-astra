@@ -209,7 +209,7 @@ func TestCerberusGoliathTerminalRequiresExactEnabledMember(t *testing.T) {
 
 type cerberusGoliathRecordedTrial struct {
 	runtime  *game.Instance
-	adapter  *missionAdapter
+	adapter  *activityAdapter
 	activity *activityInstance
 	session  *Session
 	commands []game.Command
@@ -276,12 +276,12 @@ func newCerberusGoliathRecordedTrial(t *testing.T) *cerberusGoliathRecordedTrial
 	// Capture normal outbox delivery without opening a network or DB. The
 	// production input adapter and registered script are unchanged; transport
 	// publication and native continuation are outside this recorded-input test.
-	projector := &missionAdapter{Project: func(_ context.Context, _ *activityInstance, command game.Command, _ map[string]any) error {
+	projector := &activityAdapter{Project: func(_ context.Context, _ *activityInstance, command game.Command, _ map[string]any) error {
 		trial.commands = append(trial.commands, command)
 		return nil
 	}}
 	trial.activity = &activityInstance{kind: spec.Catalog, game: runtime, sockets: [4]*Session{trial.session},
-		policy: &activityDefinition{Kind: spec.Catalog, Mission: projector}}
+		policy: &activityDefinition{Kind: spec.Catalog, Adapter: projector}}
 	if err := trial.activity.drain(t.Context()); err != nil {
 		t.Fatal(err)
 	}

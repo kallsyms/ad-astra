@@ -2,9 +2,7 @@ package db
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -45,24 +43,23 @@ func (s *Store) ApplyQuestActivityStart(ctx context.Context, account, cid, insta
 			return fail(fmt.Errorf("owned admitted activity instance required"))
 		}
 		identity := "activity-start/" + instanceID
-		request, _ := json.Marshal(struct {
+		request, err := marshalReceiptRequest(struct {
 			Account, Character, Instance, Activity string
 			Hash                                   uint32
 		}{account, cid, instanceID, snapshot.Activity, snapshot.ActivityHash})
-		var previous string
-		err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, cid, identity).Scan(&previous, &raw)
-		if err == nil {
-			if previous != string(request) {
-				return fail(fmt.Errorf("quest activity admission identity changed"))
-			}
-			var result QuestVendorActionResult
-			if err := json.Unmarshal([]byte(raw), &result); err != nil {
-				return fail(err)
-			}
-			return result, false, nil
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
+		if err != nil {
 			return fail(err)
+		}
+		existing, found, err := loadCheckedJSONReceiptTx[QuestVendorActionResult](
+			ctx, tx, request, "quest activity admission identity changed",
+			`SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`,
+			cid, identity,
+		)
+		if err != nil {
+			return fail(err)
+		}
+		if found {
+			return existing, false, nil
 		}
 		result := QuestVendorActionResult{CharacterID: cid, Outcome: "acquired"}
 		parents := map[uint32]bool{}
@@ -99,8 +96,7 @@ func (s *Store) ApplyQuestActivityStart(ctx context.Context, account, cid, insta
 		if len(result.GrantedKeys) == 1 {
 			result.AcquiredKey = result.GrantedKeys[0]
 		}
-		encoded, _ := json.Marshal(result)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, cid, identity, string(request), string(encoded)); err != nil {
+		if err := saveQuestFactReceiptTx(ctx, tx, cid, identity, request, result); err != nil {
 			return fail(err)
 		}
 		if err := tx.Commit(); err != nil {

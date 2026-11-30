@@ -63,7 +63,7 @@ func TestShadowWalkerSupportUsesInstalledOrdinarySource(t *testing.T) {
 		}
 		core := &selectedAccountCore{Catalog: definition.Catalog, Selection: installedStrikeActivities[node].Selection,
 			Role: SelectedAccountPrimaryStream, Definition: definition.Global, Admission: &layout}
-		if err := definition.Mission.InitializeScene(core, scene); err != nil {
+		if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal("cold Ketch mission initialization", err)
 		}
 		if _, err := core.buildDestinationSensorSnapshot(56, true, true); err != nil {

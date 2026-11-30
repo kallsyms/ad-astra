@@ -6,7 +6,9 @@ import (
 	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/debugapi"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
 )
 
 type accountDispatcher struct {
@@ -24,41 +26,35 @@ func (d accountDispatcher) DispatchDebugEvent(ctx context.Context, e bap.DebugEv
 	}
 	return d.registry.DispatchAccountEvent(ctx, d.account, e)
 }
+
 func (s *Server) sandbox(w http.ResponseWriter, r *http.Request) {
 	if !s.Sandbox {
-		fail(w, 404, "Sandbox is disabled")
+		fail(w, http.StatusNotFound, "Sandbox is disabled")
 		return
 	}
 	route := strings.TrimPrefix(r.URL.Path, "/Sandbox/")
 	if !debugapi.IsSandboxOperation(route) {
-		fail(w, 404, "Unknown sandbox operation")
+		fail(w, http.StatusNotFound, "Unknown sandbox operation")
 		return
 	}
-	p, ok := s.authenticate(w, r)
-	if !ok {
-		return
-	}
-	a, e := s.chooseAccount(r.Context(), p, r.URL.Query().Get("membershipId"))
-	if e != nil {
-		fail(w, 403, e.Error())
-		return
-	}
-	scoped, e := s.Store.WithAccount(r.Context(), a.ID)
-	if e != nil {
-		fail(w, 500, "Account unavailable")
-		return
-	}
-	handler := debugapi.Server{
-		Store:      scoped,
-		Dispatcher: accountDispatcher{s.Registry, a.ID},
-		AccountAccess: &debugapi.AccountAccess{
-			AccountID: a.ID,
-			ItemOwner: func(ctx context.Context, key string) (string, error) {
-				item, err := s.Store.ItemByRuntimeKey(ctx, key)
-				return item.OwnerAccountID, err
+	s.requireOwnedAccount(http.StatusForbidden, func(w http.ResponseWriter, r *http.Request, _ identity.Principal, scoped *db.Store, a db.Account) {
+		var reloader debugapi.ScriptReloader
+		if s.Registry != nil {
+			reloader = s.Registry
+		}
+		handler := debugapi.Server{
+			Store:      scoped,
+			Dispatcher: accountDispatcher{s.Registry, a.ID},
+			Reloader:   reloader,
+			AccountAccess: &debugapi.AccountAccess{
+				AccountID: a.ID,
+				ItemOwner: func(ctx context.Context, key string) (string, error) {
+					item, err := s.Store.ItemByRuntimeKey(ctx, key)
+					return item.OwnerAccountID, err
+				},
+				WriteError: fail,
 			},
-			WriteError: fail,
-		},
-	}
-	handler.ServeOperation(w, r, route)
+		}
+		handler.ServeOperation(w, r, route)
+	}).ServeHTTP(w, r)
 }

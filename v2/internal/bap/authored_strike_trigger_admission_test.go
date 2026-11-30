@@ -281,7 +281,7 @@ func TestAuthoredStrikeReporterBindsThroughAuthenticatedAdmission(t *testing.T) 
 }
 
 func TestAuthoredStrikeReporterWorldRoleKeepsExactScope(t *testing.T) {
-	adapter := lastArrayDefinition().Mission
+	adapter := lastArrayDefinition().Adapter
 	for _, trial := range []struct {
 		name      string
 		selection DirectorSelection

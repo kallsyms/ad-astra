@@ -32,7 +32,7 @@ func TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart(t *testin
 	binary.BigEndian.PutUint64(token[:], core.Join.ServiceToken)
 	req := NewSelectedAccountRequest(token, SAKind06, nil, 0)
 	ordinal := int32(19)
-	session.guardianShipContentOrdinal = &ordinal
+	session.guardianState().shipContentOrdinal = &ordinal
 	core.Senses = map[StorySensorKey]StorySenseRecord{{0x4786c0e0, 12, 5}: {PlayerState: &PlayerSensorState{Core: PlayerCore{ContentOrdinal: 18, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true, Unknown0A: true}}}}
 	checkWaiting := func() {
 		t.Helper()
@@ -51,18 +51,18 @@ func TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart(t *testin
 	if _, err := session.handleGuardianFinalLoad(ctx, SelectedAccountRequest{ServiceToken: token}, nil); err != nil {
 		t.Fatal(err)
 	}
-	if session.guardianShipGoalReady {
+	if session.guardianState().shipGoalReady {
 		t.Fatal("unwritten ship load granted completion readiness")
 	}
 	delete(session.restorationSent, "guardian-effect/ship-ready")
 	checkWaiting()
-	session.guardianShipGoalReady = true
+	session.guardianState().shipGoalReady = true
 	observed := core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
 	observed.PlayerState.Core.ContentOrdinal = ordinal
 	checkWaiting()
 	core.Publication.pending.load = nil
 	observed.PlayerState.Core.ContentOrdinal = 18
-	session.guardianShipGoalReady = true
+	session.guardianState().shipGoalReady = true
 	checkWaiting()
 	observed = core.Senses[StorySensorKey{0x4786c0e0, 12, 5}]
 	observed.PlayerState.Core.ContentOrdinal = ordinal

@@ -333,7 +333,7 @@ func TestBlackGardenActualGateActivationColdQuotaDuplicateAndEarnedReload(t *tes
 	// A replacement world alone does not replay an already reconciled scene.
 	// Exercise the existing earned-reload Resume producer, then consume a fresh
 	// owned primary player report before restoring the physical projection.
-	if err := activity.missionAdapter().Resume(t.Context(), activity, "portal-earned-reload"); err != nil {
+	if err := activity.activityAdapter().Resume(t.Context(), activity, "portal-earned-reload"); err != nil {
 		t.Fatal(err)
 	}
 	trial.advance(trial.primary, startupPlayerSensorRequest(t, SelectedAccountRequest{ServiceToken: trial.primary.serviceToken}, trial.primary.selectedCore.primaryPlayerSensorKey(), 26, 4, true, true))

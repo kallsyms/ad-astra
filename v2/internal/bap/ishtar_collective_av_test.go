@@ -524,7 +524,7 @@ func TestIshtarCollectiveAVWipeAndColdConstructorKeepDistinctOwnership(t *testin
 			t.Fatal(err)
 		}
 		core := &selectedAccountCore{Catalog: "ishtar-collective", Selection: ishtarCollectiveSelection, Role: SelectedAccountPrimaryStream}
-		if err := ishtarCollectiveDefinition().Mission.InitializeScene(core, scene); err != nil {
+		if err := ishtarCollectiveDefinition().Adapter.InitializeScene(core, scene); err != nil {
 			t.Fatal(err)
 		}
 		state, ok := core.MissionAuthority[ishtarDefenseMusicKey].(SequenceSensorState)

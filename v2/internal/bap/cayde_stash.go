@@ -28,7 +28,7 @@ func caydeStashDefinition() activityDefinition {
 	}
 	return activityDefinition{
 		Kind: "cayde-stash", Catalog: "cayde-stash", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: 26, Mission: adapter, StoryProtocol: true, Completes: true,
+		MissionLevel: 26, Adapter: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 238, ActivityIdentifier: "mission_elevator", BubbleCount: 22,

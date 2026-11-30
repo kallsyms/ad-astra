@@ -92,7 +92,7 @@ func TestWillAudioRevealUsesIndependentSourceVolume(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: "will-of-crota", Role: SelectedAccountPrimaryStream}
-	if err := willOfCrotaDefinition().Mission.InitializeScene(core, scene); err != nil {
+	if err := willOfCrotaDefinition().Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	state, found := core.MissionAuthority[StorySensorKey{0x63a7c9c8, 5, 15}].(SequenceSensorState)

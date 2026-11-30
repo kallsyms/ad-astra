@@ -12,7 +12,7 @@ import (
 
 func laterMoonCinematicTrial(t *testing.T, returning bool, beforeMovie ...func(*Session, SelectedAccountRequest)) (*Session, SelectedAccountRequest) {
 	t.Helper()
-	session, join, native := cinematicStoryTrial(t, func(adapter *missionAdapter) {
+	session, join, native := cinematicStoryTrial(t, func(adapter *activityAdapter) {
 		adapter.Cinematics = []missionCinematicDefinition{{
 			Name: "guardian", Registry: 0x7029bd3d,
 			SensorName:   "phase_4_launchtubes.pf_cine_110_mst._cinematic",
@@ -247,12 +247,12 @@ func TestMissionCinematicUnresolvedDefinitionChangesNoAuthority(t *testing.T) {
 	s, _ := laterMoonCinematicTrial(t, false)
 	core := s.selectedCore
 	before := core.Load
-	definition := core.missionAdapter().Cinematics[0]
-	core.missionAdapter().Cinematics[0].SensorName = "not_authored"
+	definition := core.activityAdapter().Cinematics[0]
+	core.activityAdapter().Cinematics[0].SensorName = "not_authored"
 	if _, _, err := resolveMissionCinematic(core, "guardian"); err == nil || core.Load != before {
 		t.Fatal("unresolved cinematic changed its load authority")
 	}
-	core.missionAdapter().Cinematics[0] = definition
+	core.activityAdapter().Cinematics[0] = definition
 	if _, _, err := resolveMissionCinematic(core, "ungranted"); err == nil || core.Load != before {
 		t.Fatal("unknown cinematic operation was admitted")
 	}

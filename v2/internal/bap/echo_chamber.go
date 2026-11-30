@@ -30,7 +30,7 @@ func echoChamberActivityDefinition(node int16, level uint8) activityDefinition {
 		Kind: "echo-chamber", Catalog: "echo-chamber", WorldCatalog: "venus_world", Destination: "venus",
 		RespawnRestriction: echoChamberRespawnRestrictionPolicy(),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
-		Completes: true, Mission: spec.adapter(),
+		Completes: true, Adapter: spec.adapter(),
 		Global: ActivityGlobalDefinition{
 			ActivityIdentifier: "strike_tracker", BubbleCount: 29, DisabledBubbles: []int{14, 19},
 			InitialInsertion: 28 * 8, InitialSpawnHash: EmptyDefinitionHash,

@@ -85,30 +85,53 @@ func (s *Session) updateSelectedEntitySlots(ctx context.Context, req SelectedAcc
 			return true, err
 		}
 	}
-	s.mu.Lock()
-	grant, err := s.updateSelectedEntitySlotsLocked(count, returned)
-	var row SelectedAccountResponse
-	if err == nil && count != 0 {
-		row = s.towerBubble.generatedResponse(req.ServiceToken, 0, grant)
+	var (
+		grant []byte
+		err   error
+		row   SelectedAccountResponse
+	)
+	for {
+		s.mu.Lock()
+		var group *missionGroup
+		if s.selectedCore != nil {
+			group = s.selectedCore.MissionGroup
+		}
+		s.mu.Unlock()
+		if group != nil {
+			group.mu.Lock()
+		}
+		s.mu.Lock()
+		if s.selectedCore != nil && s.selectedCore.MissionGroup != group {
+			s.mu.Unlock()
+			if group != nil {
+				group.mu.Unlock()
+			}
+			continue
+		}
+		grant, err = s.updateSelectedEntitySlotsLocked(group, count, returned)
+		if err == nil && count != 0 {
+			row = s.towerBubble.generatedResponse(req.ServiceToken, 0, grant)
+		}
+		s.mu.Unlock()
+		if group != nil {
+			group.mu.Unlock()
+		}
+		break
 	}
-	s.mu.Unlock()
 	if err != nil || count == 0 {
 		return true, err
 	}
 	return true, s.sendGeneratedAccountResponses(ctx, []SelectedAccountResponse{row})
 }
 
-func (s *Session) updateSelectedEntitySlotsLocked(count int, returned EntitySlotMask) ([]byte, error) {
+func (s *Session) updateSelectedEntitySlotsLocked(group *missionGroup, count int, returned EntitySlotMask) ([]byte, error) {
 	core := s.selectedCore
 	if core == nil {
 		return nil, fmt.Errorf("entity slot request before admission")
 	}
 	allocated := &core.Allocated
 	var owners entitySlotOwners
-	if core.MissionGroup != nil {
-		group := core.MissionGroup
-		group.mu.Lock()
-		defer group.mu.Unlock()
+	if group != nil {
 		room := group.rooms[core.MissionRoomKey]
 		if room == nil || room.cores[s] != core {
 			return nil, fmt.Errorf("entity slot request from retired mission manager")

@@ -10,7 +10,7 @@ var chamberNightSource string
 // Encounter quantities and timing are reconstructed, not decoded retail counts.
 func ChamberNightDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "chamber-night", Source: AuthoredStrikeScript(chamberNightSource),
+		Activity: "chamber-night", Source: AuthoredStrikeScript(MustLoadScript("chamber_night.js", chamberNightSource)),
 		Commands: []CommandCapability{
 			{Type: "encounter.activate", Names: []string{"witch-progress"}},
 			{Type: "encounter.activate", Names: []string{"recover-actor/witch-a", "recover-actor/witch-b", "recover-actor/witch-c"}},

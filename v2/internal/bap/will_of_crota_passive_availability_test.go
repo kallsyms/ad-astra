@@ -28,7 +28,7 @@ func willPassiveResume(t *testing.T, trial *threeMissionActorRecoveryTrial, canc
 	if cancel {
 		trial.send(t, "player.respawned", map[string]any{"checkpointCancelled": true})
 	}
-	if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, label); err != nil {
+	if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, label); err != nil {
 		t.Fatal(err)
 	}
 	if err := trial.activity.drain(trial.ctx); err != nil {

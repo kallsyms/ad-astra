@@ -76,3 +76,11 @@ func TestSandboxQuestVendorActionsRouteLabel(t *testing.T) {
 		t.Fatalf("got (%q, %q), want (\"sandbox\", \"/quests/vendor_actions\")", surface, route)
 	}
 }
+
+func TestSandboxReloadScriptsRouteLabel(t *testing.T) {
+	r := httptest.NewRequest("POST", "/Sandbox/reload_scripts", nil)
+	surface, route := observability.GameRoute(r)
+	if surface != "sandbox" || route != "/reload_scripts" {
+		t.Fatalf("got (%q, %q), want (\"sandbox\", \"/reload_scripts\")", surface, route)
+	}
+}

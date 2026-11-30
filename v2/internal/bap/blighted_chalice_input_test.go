@@ -175,7 +175,7 @@ func newChaliceRefreshTrial(t *testing.T, previouslyObserved bool) chaliceRefres
 		defer cancel()
 		done := make(chan error, 1)
 		go func() {
-			done <- definition.Mission.Input(ctx, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
+			done <- definition.Adapter.Input(ctx, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
 		}()
 		var published []orderedInitialSensorRecord
 		batches := 0

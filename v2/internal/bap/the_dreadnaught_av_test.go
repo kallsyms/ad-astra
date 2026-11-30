@@ -152,7 +152,7 @@ func TestTheDreadnaughtAVActualWriterFreshArrivalInputsAndRecovery(t *testing.T)
 		}
 		trial.trigger(t, StorySensorKey{theDreadnaughtMission, 29, 65}, false)
 		trial.activity.mu.Lock()
-		err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, "dread-av-retained")
+		err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, "dread-av-retained")
 		trial.activity.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)
@@ -184,7 +184,7 @@ func TestTheDreadnaughtAVColdEarnedPopulationRecoveryDoesNotInventNewWaves(t *te
 		mark := trial.Mark()
 		for attempt := range 2 {
 			trial.activity.mu.Lock()
-			err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, fmt.Sprintf("dread-av-cold/%d", attempt))
+			err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, fmt.Sprintf("dread-av-cold/%d", attempt))
 			trial.activity.mu.Unlock()
 			if err != nil {
 				t.Fatal(err)
@@ -499,7 +499,7 @@ func TestTheDreadnaughtAVColdTankAndCommittedRetryPreserveOwnership(t *testing.T
 		mark := trial.Mark()
 		for attempt := range 2 {
 			trial.activity.mu.Lock()
-			err := trial.activity.missionAdapter().Resume(t.Context(), trial.activity, fmt.Sprintf("dread-cold-tank/%d", attempt))
+			err := trial.activity.activityAdapter().Resume(t.Context(), trial.activity, fmt.Sprintf("dread-cold-tank/%d", attempt))
 			trial.activity.mu.Unlock()
 			if err != nil {
 				t.Fatal(err)

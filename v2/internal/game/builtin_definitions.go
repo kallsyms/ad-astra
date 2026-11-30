@@ -15,7 +15,7 @@ func BuiltinDefinition(activity string) (Definition, bool) {
 	case "restoration":
 		d = RestorationDefinition()
 	case "dark-within":
-		d.Source = DarkWithinScript
+		d.Source = missionCommonScript(MustLoadScript("dark_within.js", darkWithinSource))
 		d.Commands = []CommandCapability{
 			{Type: "objective.activate", Names: []string{"dark_reach_skywatch", "dark_deploy_ghost", "dark_enter_hive", "dark_clear_hive"}},
 			{Type: "objective.complete", Names: []string{"dark_hive"}},
@@ -26,7 +26,7 @@ func BuiltinDefinition(activity string) (Definition, bool) {
 			{Type: "activity.xp", Names: []string{"combat"}, MinAmount: 1, MaxAmount: 200},
 		}
 	case "guardian-intro":
-		d.Source = GuardianScript
+		d.Source = missionCommonScript(MustLoadScript("guardian.js", guardianSource))
 		d.Commands = []CommandCapability{
 			{Type: "guardian.effect", Names: []string{"ship-ready", "ship-results", "corridor-quota-finished", "dock-initial-quota-finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},

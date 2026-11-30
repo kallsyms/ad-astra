@@ -16,7 +16,7 @@ const WolvesOracleWindowDurationMillis = 20_000
 func WolvesGambitDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
 		Activity: "wolves-gambit",
-		Source:   AuthoredStrikeScript(fmt.Sprintf("var WolvesOracleWindowDurationMillis = %d;\n", WolvesOracleWindowDurationMillis) + wolvesGambitSource),
+		Source:   AuthoredStrikeScript(fmt.Sprintf("var WolvesOracleWindowDurationMillis = %d;\n", WolvesOracleWindowDurationMillis) + MustLoadScript("wolves_gambit.js", wolvesGambitSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"current"}},
 			{Type: "encounter.activate", Names: []string{

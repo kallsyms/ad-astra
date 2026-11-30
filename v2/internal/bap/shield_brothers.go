@@ -50,7 +50,7 @@ func shieldBrothersActivityDefinition(node int16, level uint8, shotgunQuest bool
 		Kind: "shield-brothers", Catalog: "shield-brothers", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
 		RespawnRestriction: shieldBrothersRespawnRestrictionPolicy(),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
-		Completes: true, Mission: spec.adapter(),
+		Completes: true, Adapter: spec.adapter(),
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "strike_overlord", BubbleCount: 20, DisabledBubbles: []int{7},
 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x2e6a6c60, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},

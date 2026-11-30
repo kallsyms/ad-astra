@@ -9,7 +9,7 @@ var swordCrotaSource string
 // destruction. Population counts and release timing are reconstructed policy.
 func SwordCrotaDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "sword-crota", Source: AuthoredStrikeScript(swordCrotaSource),
+		Activity: "sword-crota", Source: AuthoredStrikeScript(MustLoadScript("sword_crota.js", swordCrotaSource)),
 		Commands: []CommandCapability{
 			{Type: "encounter.activate", Names: []string{"recover-actor/prince-1", "recover-actor/prince-2", "recover-actor/prince-3"}},
 			{Type: "objective.activate", Names: []string{"hellmouth", "banuk", "gatehouse", "clear", "sword", "princes"}},

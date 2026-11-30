@@ -58,7 +58,7 @@ func TestInstalledStrikeRegistrationCoverageMatchesIndependentMatrix(t *testing.
 			unregistered[row.Name] = append(unregistered[row.Name], row.Node)
 			continue
 		}
-		if definition.Mission == nil || definition.Mission.Definition == nil || !definition.StoryProtocol ||
+		if definition.Adapter == nil || definition.Adapter.Definition == nil || !definition.StoryProtocol ||
 			definition.Global.ActivityIndex != row.Node || definition.Global.ActivityIdentifier != row.Identifier ||
 			definition.MissionLevel != row.Level || definition.EntryUnknown48 != parseHash(row.Entry) {
 			t.Fatalf("registered node%d has no exact supported mission", row.Node)

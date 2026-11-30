@@ -12,7 +12,7 @@ import (
 // This compact metadata preserves the block-verified configured arity and
 // choice bits. Trigger policy and bank/media interpretation belong to missions.
 //
-//go:embed content/music_controllers.json
+//go:embed content/music_controllers.json.gz
 var musicControllerJSON []byte
 
 type musicControllerDefinition struct {
@@ -33,10 +33,14 @@ type musicControllerDefinition struct {
 }
 
 var musicControllerDefinitions = sync.OnceValues(func() ([]musicControllerDefinition, error) {
+	raw, err := gunzipContentBytes(musicControllerJSON)
+	if err != nil {
+		return nil, err
+	}
 	var source struct {
 		Controllers []musicControllerDefinition
 	}
-	if err := json.Unmarshal(musicControllerJSON, &source); err != nil {
+	if err := json.Unmarshal(raw, &source); err != nil {
 		return nil, err
 	}
 	seen := map[string]bool{}

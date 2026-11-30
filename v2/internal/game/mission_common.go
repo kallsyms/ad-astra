@@ -16,7 +16,7 @@ func missionCommonScript(source string) string {
 
 func missionCommonScriptWithDeathGuard(source, guard string) string {
 	source = strings.TrimSuffix(strings.TrimSpace(source), ";")
-	return missionCommonSource + `
+	return MustLoadScript("mission_common.js", missionCommonSource) + `
 (function(ctx) {
     MissionCommon.bindDeathStatistics(ctx, ` + guard + `);
     MissionCommon.bindStartupPresentation(ctx);

@@ -30,7 +30,7 @@ func nexusActivityDefinition(node int16, level uint8) activityDefinition {
 		Kind: "nexus", Catalog: "nexus", WorldCatalog: "venus_world", Destination: "venus",
 		RespawnRestriction: nexusRespawnRestrictionPolicy(),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true,
-		PrimaryHostsPrivateAreas: true, Completes: true, Mission: nexusRecoveryAdapter(spec.adapter()),
+		PrimaryHostsPrivateAreas: true, Completes: true, Adapter: nexusRecoveryAdapter(spec.adapter()),
 		Global: ActivityGlobalDefinition{
 			ActivityIdentifier: "venus_portal_1", BubbleCount: 29, DisabledBubbles: []int{14, 19},
 			// The guide establishes Ishtar Commons; a named spawn group remains

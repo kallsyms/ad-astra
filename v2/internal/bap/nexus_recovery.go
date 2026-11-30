@@ -10,7 +10,7 @@ import (
 // The script retains the unavailable F2 lifetime until a new allocation's
 // admitted getter acknowledges it. Delay valid intent through readiness or
 // writer failures, and ignore obsolete requests.
-func nexusRecoveryAdapter(adapter *missionAdapter) *missionAdapter {
+func nexusRecoveryAdapter(adapter *activityAdapter) *activityAdapter {
 	input := adapter.Input
 	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
 		before := activity.game.Snapshot().State

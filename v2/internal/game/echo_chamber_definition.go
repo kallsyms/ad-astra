@@ -18,7 +18,7 @@ const EchoChamberBossWindowDurationMillis = 20_000
 func EchoChamberDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
 		Activity: "echo-chamber", Source: AuthoredStrikeScript(fmt.Sprintf(
-			"var EchoBossWindowDurationMillis = %d;\n", EchoChamberBossWindowDurationMillis) + echoChamberSource),
+			"var EchoBossWindowDurationMillis = %d;\n", EchoChamberBossWindowDurationMillis) + MustLoadScript("echo_chamber.js", echoChamberSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"campus", "find_charge", "bring_charge", "steps", "tracker_door", "tracker", "arena", "disrupt", "boss"}},
 			{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/arc-source", "presentation/organic-vex", "presentation/ascent", "presentation/bridge", "presentation/capacitor", "presentation/first-deposit", "presentation/complete", "music", "campus", "charge_guards", "southern_charge", "southern_open", "steps", "north_charge", "north_open", "arena_initial", "initial_charge", "boss_summon", "boss", "boss_window", "boss_charge_delivered", "boss_charge_reset", "boss_initial_adds", "boss_pickup_adds_0", "boss_pickup_adds_1", "boss_pickup_adds_2", "boss_delivery_adds_0", "boss_delivery_adds_1", "boss_delivery_adds_2", "boss_adds_resume", "boss_wall_0", "boss_wall_1", "boss_walls_retire", "finished"}},

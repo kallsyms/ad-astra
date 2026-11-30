@@ -71,7 +71,7 @@ func buriedCityMajorInputTrial(t *testing.T) (*actorCohortTrial, actorLifecycleC
 		t.Fatal(err)
 	}
 	core.MissionAuthority = nil
-	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+	if err := definition.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	core.MissionAuthority[key] = ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(1))}

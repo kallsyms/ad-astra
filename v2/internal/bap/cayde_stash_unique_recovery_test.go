@@ -91,7 +91,7 @@ func (trial *requiredUniqueActorTrial) restartObserver(t *testing.T) {
 	trial.serial++
 	a := trial.serving.activity
 	a.mu.Lock()
-	err := a.missionAdapter().Resume(trial.serving.ctx, a, fmt.Sprintf("unique-actor-resume/%d", trial.serial))
+	err := a.activityAdapter().Resume(trial.serving.ctx, a, fmt.Sprintf("unique-actor-resume/%d", trial.serial))
 	a.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)

@@ -2,6 +2,7 @@
 package destinyapi
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -12,6 +13,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
@@ -23,6 +25,7 @@ import (
 type Authenticator interface {
 	Authenticate(context.Context, string) (identity.Principal, error)
 }
+
 type Server struct {
 	Metrics   *observability.Metrics
 	APIOrigin string
@@ -31,6 +34,39 @@ type Server struct {
 	Identity  identity.Client
 	Sandbox   bool
 	Registry  *bap.Registry
+
+	muxOnce sync.Once
+	mux     *http.ServeMux
+}
+
+type apiResponse struct {
+	Response        any               `json:"Response"`
+	ErrorCode       int               `json:"ErrorCode"`
+	ThrottleSeconds int               `json:"ThrottleSeconds"`
+	ErrorStatus     string            `json:"ErrorStatus"`
+	Message         string            `json:"Message"`
+	MessageData     map[string]string `json:"MessageData"`
+}
+
+type apiError struct {
+	ErrorCode       int               `json:"ErrorCode"`
+	ThrottleSeconds int               `json:"ThrottleSeconds"`
+	ErrorStatus     string            `json:"ErrorStatus"`
+	Message         string            `json:"Message"`
+	MessageData     map[string]string `json:"MessageData"`
+}
+
+type dataEnvelope struct {
+	Data any `json:"data"`
+}
+
+type equipResultDTO struct {
+	ItemInstanceID string `json:"itemInstanceId"`
+	EquipStatus    int    `json:"equipStatus"`
+}
+
+type equipItemsResponseDTO struct {
+	EquipResults []equipResultDTO `json:"equipResults"`
 }
 
 func id(hex string) string {
@@ -40,6 +76,7 @@ func id(hex string) string {
 	}
 	return strconv.FormatUint(n, 10)
 }
+
 func key(decimal string) (string, error) {
 	n, e := strconv.ParseUint(decimal, 10, 64)
 	if e != nil || n == 0 {
@@ -47,18 +84,43 @@ func key(decimal string) (string, error) {
 	}
 	return fmt.Sprintf("%016x", n), nil
 }
+
 func reply(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{"Response": v, "ErrorCode": 1, "ThrottleSeconds": 0, "ErrorStatus": "Success", "Message": "Ok", "MessageData": map[string]string{}})
+	_ = json.NewEncoder(w).Encode(apiResponse{
+		Response:        v,
+		ErrorCode:       1,
+		ThrottleSeconds: 0,
+		ErrorStatus:     "Success",
+		Message:         "Ok",
+		MessageData:     map[string]string{},
+	})
 }
-func data(w http.ResponseWriter, v any) { reply(w, map[string]any{"data": v}) }
+
+func data(w http.ResponseWriter, v any) { reply(w, dataEnvelope{Data: v}) }
+
 func fail(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(map[string]any{"ErrorCode": status, "ThrottleSeconds": 0, "ErrorStatus": http.StatusText(status), "Message": message, "MessageData": map[string]string{}})
+	_ = json.NewEncoder(w).Encode(apiError{
+		ErrorCode:       status,
+		ThrottleSeconds: 0,
+		ErrorStatus:     http.StatusText(status),
+		Message:         message,
+		MessageData:     map[string]string{},
+	})
 }
+
 func decode(r *http.Request, v any) error {
-	d := json.NewDecoder(r.Body)
+	return decodeReader(r.Body, v)
+}
+
+func decodeBytes(raw []byte, v any) error {
+	return decodeReader(bytes.NewReader(raw), v)
+}
+
+func decodeReader(r io.Reader, v any) error {
+	d := json.NewDecoder(r)
 	d.DisallowUnknownFields()
 	if e := d.Decode(v); e != nil {
 		return e
@@ -68,28 +130,30 @@ func decode(r *http.Request, v any) error {
 	}
 	return nil
 }
+
 func (s *Server) authenticate(w http.ResponseWriter, r *http.Request) (identity.Principal, bool) {
 	result := "rejected"
 	defer func() { s.Metrics.Auth("api_bearer", result) }()
 	if s.Auth == nil {
 		result = "unavailable"
-		fail(w, 503, "Ad Astra identity service is not configured")
+		fail(w, http.StatusServiceUnavailable, "Ad Astra identity service is not configured")
 		return identity.Principal{}, false
 	}
 	token := identity.Bearer(r)
 	if token == "" {
 		w.Header().Set("WWW-Authenticate", "Bearer")
-		fail(w, 401, "Ad Astra bearer token required")
+		fail(w, http.StatusUnauthorized, "Ad Astra bearer token required")
 		return identity.Principal{}, false
 	}
 	p, e := s.Auth.Authenticate(r.Context(), token)
 	if e != nil || !p.Active {
-		fail(w, 401, "Valid Ad Astra token required")
+		fail(w, http.StatusUnauthorized, "Valid Ad Astra token required")
 		return p, false
 	}
 	result = "success"
 	return p, true
 }
+
 func (s *Server) owned(ctx context.Context, p identity.Principal, accountID string) bool {
 	for _, l := range p.RPCN {
 		a, e := s.Store.FindRPCNAccount(ctx, l.Issuer, l.UserID)
@@ -99,13 +163,15 @@ func (s *Server) owned(ctx context.Context, p identity.Principal, accountID stri
 	}
 	return false
 }
+
 func (s *Server) account(ctx context.Context, membership string) (db.Account, error) {
-	key, err := strconv.ParseUint(membership, 10, 64)
+	k, err := strconv.ParseUint(membership, 10, 64)
 	if err != nil {
 		return db.Account{}, errors.New("invalid membership ID")
 	}
-	return s.Store.AccountByParentKey(ctx, key)
+	return s.Store.AccountByParentKey(ctx, k)
 }
+
 func character(ctx context.Context, store *db.Store, publicID string) (db.Character, error) {
 	k, err := key(publicID)
 	if err != nil {
@@ -120,184 +186,280 @@ func character(ctx context.Context, store *db.Store, publicID string) (db.Charac
 	}
 	return c, nil
 }
-func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	path := r.URL.Path
-	if strings.TrimPrefix(path, "/D1") == "/Platform/User/GetMembershipsForCurrentUser/" {
-		if r.Method != http.MethodGet {
-			fail(w, 405, "GET required")
+
+// methodOnly enforces a single HTTP method and returns the Destiny JSON 405
+// envelope instead of net/http's plain-text 405 response.
+func methodOnly(method string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != method {
+			fail(w, http.StatusMethodNotAllowed, method+" required")
 			return
 		}
-		s.currentMemberships(w, r)
-		return
-	}
-	if strings.HasPrefix(path, "/Sandbox/") {
-		s.sandbox(w, r)
-		return
-	}
-	if path == "/AdAstra/Authorize/" || path == "/AdAstra/Callback/" {
-		s.browserAuthorization(w, r)
-		return
-	}
-	if path == "/AdAstra/Import/" {
-		if r.Method == http.MethodGet {
-			s.importStatus(w, r)
+		next.ServeHTTP(w, r)
+	})
+}
+
+func methodDispatch(handlers map[string]http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h, ok := handlers[r.Method]
+		if !ok {
+			fail(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
-		s.importCharacter(w, r)
-		return
-	}
-	path = strings.TrimPrefix(path, "/D1")
-	if !strings.HasPrefix(path, "/Platform/Destiny/") {
-		fail(w, 404, "Unknown endpoint")
-		return
-	}
-	parts := strings.Split(strings.Trim(strings.TrimPrefix(path, "/Platform/Destiny/"), "/"), "/")
-	if r.Method == "POST" && len(parts) == 1 {
-		s.mutate(w, r, parts[0])
-		return
-	}
-	if r.Method != "GET" {
-		fail(w, 405, "Method not allowed")
-		return
-	}
-	if len(parts) == 3 && parts[0] == "SearchDestinyPlayer" {
-		if parts[1] != "2" {
-			reply(w, []any{})
-			return
-		}
-		accounts, e := s.Store.AccountsByDisplayName(r.Context(), parts[2])
-		if e != nil {
-			fail(w, 500, "Database unavailable")
-			return
-		}
-		out := make([]any, 0, len(accounts))
-		for _, a := range accounts {
-			out = append(out, map[string]any{"membershipType": investment.MembershipPlayStation, "membershipId": id(a.ParentKeyHex), "displayName": a.DisplayName, "iconPath": ""})
-		}
-		reply(w, out)
-		return
-	}
-	if len(parts) >= 3 && parts[0] == "2" && parts[1] == "Account" {
-		a, e := s.account(r.Context(), parts[2])
-		if e != nil {
-			fail(w, 404, "Account not found")
-			return
-		}
-		scoped, e := s.Store.WithAccount(r.Context(), a.ID)
-		if e != nil {
-			fail(w, 500, "Account unavailable")
-			return
-		}
-		if len(parts) == 3 || (len(parts) == 4 && parts[3] == "Summary") {
-			s.accountView(w, r, scoped, a)
-			return
-		}
-		if len(parts) == 4 && parts[3] == "Items" {
-			items, e := scoped.ListItems(r.Context())
-			if e != nil {
-				fail(w, 500, "Inventory unavailable")
-				return
-			}
-			out := []any{}
-			for _, i := range items {
-				if i.Container == "vault" {
-					continue
-				}
-				out = append(out, itemView(r.Context(), scoped, i))
-			}
-			chars, e := scoped.ListCharacters(r.Context())
-			if e != nil {
-				fail(w, 500, "Roster unavailable")
-				return
-			}
-			views := []any{}
-			for _, c := range chars {
-				view, err := storedCharView(r.Context(), scoped, a, c)
-				if err != nil {
-					fail(w, 500, "Character unavailable")
-					return
-				}
-				views = append(views, view)
-			}
-			data(w, map[string]any{"items": out, "characters": views})
-			return
-		}
-		if len(parts) >= 5 && parts[3] == "Character" {
-			c, e := character(r.Context(), scoped, parts[4])
-			if e != nil {
-				fail(w, 404, "Character not found")
-				return
-			}
-			if len(parts) == 5 {
-				view, err := storedCharView(r.Context(), scoped, a, c)
-				if err != nil {
-					fail(w, 500, "Character unavailable")
-					return
-				}
-				data(w, view)
-				return
-			}
-			switch parts[5] {
-			case "Inventory":
-				if len(parts) == 6 || (len(parts) == 7 && parts[6] == "Summary") {
-					s.inventory(w, r, scoped, c, false, len(parts) == 7)
-					return
-				}
-				if len(parts) == 7 {
-					k, e := key(parts[6])
-					if e != nil {
-						fail(w, 400, e.Error())
-						return
-					}
-					i, e := scoped.ItemByRuntimeKey(r.Context(), k)
-					if e != nil || i.CharacterID != c.ID || i.Container == "vault" {
-						fail(w, 404, "Item not found")
-						return
-					}
-					data(w, map[string]any{"item": itemView(r.Context(), scoped, i)})
-					return
-				}
-			case "Activities":
-				if len(parts) == 6 {
-					activities, err := scoped.ImportedActivityAccess(r.Context(), c.ID)
-					if err != nil {
-						fail(w, 500, "Activities unavailable")
-						return
-					}
-					data(w, map[string]any{"available": activities})
-					return
-				}
-			case "Progression":
-				if len(parts) == 6 {
-					s.progression(w, r, scoped, c)
-					return
-				}
-			}
-		}
-	}
-	if (len(parts) == 3 || (len(parts) == 4 && parts[3] == "Summary")) && parts[0] == "2" && parts[1] == "MyAccount" && parts[2] == "Vault" {
+		h.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) requireAuth(next func(http.ResponseWriter, *http.Request, identity.Principal)) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p, ok := s.authenticate(w, r)
 		if !ok {
 			return
 		}
-		a, e := s.chooseAccount(r.Context(), p, r.URL.Query().Get("membershipId"))
-		if e != nil {
-			fail(w, 400, e.Error())
+		next(w, r, p)
+	})
+}
+
+func (s *Server) requireOwnedAccount(errStatus int, next func(http.ResponseWriter, *http.Request, identity.Principal, *db.Store, db.Account)) http.Handler {
+	return s.requireAuth(func(w http.ResponseWriter, r *http.Request, p identity.Principal) {
+		a, err := s.chooseAccount(r.Context(), p, r.URL.Query().Get("membershipId"))
+		if err != nil {
+			fail(w, errStatus, err.Error())
 			return
 		}
-		scoped, e := s.Store.WithAccount(r.Context(), a.ID)
-		if e != nil {
-			fail(w, 500, "Account unavailable")
+		scoped, err := s.Store.WithAccount(r.Context(), a.ID)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, "Account unavailable")
 			return
 		}
-		s.inventory(w, r, scoped, db.Character{}, true, len(parts) == 4)
+		next(w, r, p, scoped, a)
+	})
+}
+
+func (s *Server) requireAccount(next func(http.ResponseWriter, *http.Request, *db.Store, db.Account)) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		a, err := s.account(r.Context(), r.PathValue("membershipId"))
+		if err != nil {
+			fail(w, http.StatusNotFound, "Account not found")
+			return
+		}
+		scoped, err := s.Store.WithAccount(r.Context(), a.ID)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, "Account unavailable")
+			return
+		}
+		next(w, r, scoped, a)
+	})
+}
+
+func (s *Server) requireCharacter(next func(http.ResponseWriter, *http.Request, *db.Store, db.Account, db.Character)) http.Handler {
+	return s.requireAccount(func(w http.ResponseWriter, r *http.Request, scoped *db.Store, a db.Account) {
+		c, err := character(r.Context(), scoped, r.PathValue("characterId"))
+		if err != nil {
+			fail(w, http.StatusNotFound, "Character not found")
+			return
+		}
+		next(w, r, scoped, a, c)
+	})
+}
+
+func registerExactD1(mux *http.ServeMux, pattern string, h http.Handler) {
+	mux.Handle(pattern, h)
+	mux.Handle("/D1"+pattern, h)
+}
+
+// registerDestiny registers a Destiny Platform route with and without the /D1
+// prefix and with and without a trailing slash, avoiding 301 redirects.
+func registerDestiny(mux *http.ServeMux, pattern string, h http.Handler) {
+	trimmed := strings.TrimRight(pattern, "/")
+	for _, prefix := range []string{"", "/D1"} {
+		mux.Handle(prefix+trimmed, h)
+		mux.Handle(prefix+trimmed+"/{$}", h)
+	}
+}
+
+func (s *Server) router() *http.ServeMux {
+	s.muxOnce.Do(func() {
+		s.mux = s.buildMux()
+	})
+	return s.mux
+}
+
+func (s *Server) buildMux() *http.ServeMux {
+	mux := http.NewServeMux()
+
+	// --- Public browser OAuth endpoints ---
+	mux.Handle("/AdAstra/Authorize/{$}", methodOnly(http.MethodGet, http.HandlerFunc(s.authorizeStart)))
+	mux.Handle("/AdAstra/Callback/{$}", methodOnly(http.MethodGet, http.HandlerFunc(s.authorizeCallback)))
+
+	// --- Public Destiny read endpoints ---
+	registerDestiny(mux, "/Platform/Destiny/SearchDestinyPlayer/{membershipType}/{displayName}",
+		methodOnly(http.MethodGet, http.HandlerFunc(s.handleSearchDestinyPlayer)))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}",
+		methodOnly(http.MethodGet, s.requireAccount(s.accountView)))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Summary",
+		methodOnly(http.MethodGet, s.requireAccount(s.accountView)))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Items",
+		methodOnly(http.MethodGet, s.requireAccount(s.handleAccountItems)))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}",
+		methodOnly(http.MethodGet, s.requireCharacter(s.handleCharacter)))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Inventory",
+		methodOnly(http.MethodGet, s.requireCharacter(func(w http.ResponseWriter, r *http.Request, scoped *db.Store, _ db.Account, c db.Character) {
+			s.inventory(w, r, scoped, c, false, false)
+		})))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Inventory/Summary",
+		methodOnly(http.MethodGet, s.requireCharacter(func(w http.ResponseWriter, r *http.Request, scoped *db.Store, _ db.Account, c db.Character) {
+			s.inventory(w, r, scoped, c, false, true)
+		})))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Inventory/{itemId}",
+		methodOnly(http.MethodGet, s.requireCharacter(s.handleCharacterItem)))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Activities",
+		methodOnly(http.MethodGet, s.requireCharacter(s.handleCharacterActivities)))
+	registerDestiny(mux, "/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Progression",
+		methodOnly(http.MethodGet, s.requireCharacter(func(w http.ResponseWriter, r *http.Request, scoped *db.Store, _ db.Account, c db.Character) {
+			s.progression(w, r, scoped, c)
+		})))
+
+	// --- Authenticated endpoints ---
+	registerExactD1(mux, "/Platform/User/GetMembershipsForCurrentUser/{$}",
+		methodOnly(http.MethodGet, s.requireAuth(s.currentMemberships)))
+
+	registerDestiny(mux, "/Platform/Destiny/2/MyAccount/Vault",
+		methodOnly(http.MethodGet, s.requireOwnedAccount(http.StatusBadRequest, func(w http.ResponseWriter, r *http.Request, _ identity.Principal, scoped *db.Store, _ db.Account) {
+			s.inventory(w, r, scoped, db.Character{}, true, false)
+		})))
+	registerDestiny(mux, "/Platform/Destiny/2/MyAccount/Vault/Summary",
+		methodOnly(http.MethodGet, s.requireOwnedAccount(http.StatusBadRequest, func(w http.ResponseWriter, r *http.Request, _ identity.Principal, scoped *db.Store, _ db.Account) {
+			s.inventory(w, r, scoped, db.Character{}, true, true)
+		})))
+
+	for _, action := range []string{"EquipItem", "EquipItems", "TransferItem", "SetLockState", "SetQuestTrackedState"} {
+		act := action
+		registerDestiny(mux, "/Platform/Destiny/"+act,
+			methodOnly(http.MethodPost, s.requireAuth(func(w http.ResponseWriter, r *http.Request, p identity.Principal) {
+				s.mutate(w, r, p, act)
+			})))
+	}
+
+	mux.Handle("/AdAstra/Import/{$}", methodDispatch(map[string]http.Handler{
+		http.MethodGet:  s.requireAuth(s.importStatus),
+		http.MethodPost: s.requireAuth(s.importCharacter),
+	}))
+
+	// Sandbox endpoints gate on s.Sandbox and operation allowlist before auth.
+	mux.HandleFunc("/Sandbox/", s.sandbox)
+	mux.HandleFunc("/Sandbox", s.handleNotFound)
+
+	// Catch-all returns the Destiny JSON 404 envelope.
+	mux.HandleFunc("/", s.handleNotFound)
+	return mux
+}
+
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	maxBody := int64(2 << 20)
+	if r.URL.Path == "/AdAstra/Import/" {
+		maxBody = 16 << 20
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	s.router().ServeHTTP(w, r)
+}
+
+func (s *Server) handleNotFound(w http.ResponseWriter, r *http.Request) {
+	trimmed := strings.TrimPrefix(r.URL.Path, "/D1")
+	if strings.HasPrefix(trimmed, "/Platform/Destiny/") {
+		fail(w, http.StatusNotFound, "This Destiny endpoint is not implemented")
 		return
 	}
-	fail(w, 404, "This Destiny endpoint is not implemented")
+	fail(w, http.StatusNotFound, "Unknown endpoint")
 }
+
+func (s *Server) handleSearchDestinyPlayer(w http.ResponseWriter, r *http.Request) {
+	if r.PathValue("membershipType") != "2" {
+		reply(w, []membershipDTO{})
+		return
+	}
+	accounts, err := s.Store.AccountsByDisplayName(r.Context(), r.PathValue("displayName"))
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "Database unavailable")
+		return
+	}
+	out := make([]membershipDTO, 0, len(accounts))
+	for _, a := range accounts {
+		out = append(out, membershipDTO{
+			MembershipType: investment.MembershipPlayStation,
+			MembershipID:   id(a.ParentKeyHex),
+			DisplayName:    a.DisplayName,
+			IconPath:       "",
+		})
+	}
+	reply(w, out)
+}
+
+func (s *Server) handleAccountItems(w http.ResponseWriter, r *http.Request, scoped *db.Store, a db.Account) {
+	items, err := scoped.ListItems(r.Context())
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "Inventory unavailable")
+		return
+	}
+	quests := newQuestProgressCache()
+	out := make([]itemViewDTO, 0, len(items))
+	for _, i := range items {
+		if i.Container == "vault" {
+			continue
+		}
+		out = append(out, itemViewWithQuests(r.Context(), scoped, i, quests))
+	}
+	chars, err := scoped.ListCharacters(r.Context())
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "Roster unavailable")
+		return
+	}
+	views := make([]characterViewDTO, 0, len(chars))
+	for _, c := range chars {
+		view, err := storedCharView(r.Context(), scoped, a, c)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, "Character unavailable")
+			return
+		}
+		views = append(views, view)
+	}
+	data(w, accountItemsDTO{Items: out, Characters: views})
+}
+
+func (s *Server) handleCharacter(w http.ResponseWriter, r *http.Request, scoped *db.Store, a db.Account, c db.Character) {
+	view, err := storedCharView(r.Context(), scoped, a, c)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "Character unavailable")
+		return
+	}
+	data(w, view)
+}
+
+func (s *Server) handleCharacterItem(w http.ResponseWriter, r *http.Request, scoped *db.Store, _ db.Account, c db.Character) {
+	k, err := key(r.PathValue("itemId"))
+	if err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	i, err := scoped.ItemByRuntimeKey(r.Context(), k)
+	if err != nil || i.CharacterID != c.ID || i.Container == "vault" {
+		fail(w, http.StatusNotFound, "Item not found")
+		return
+	}
+	data(w, singleItemResponseDTO{Item: itemView(r.Context(), scoped, i)})
+}
+
+func (s *Server) handleCharacterActivities(w http.ResponseWriter, r *http.Request, scoped *db.Store, _ db.Account, c db.Character) {
+	activities, err := scoped.ImportedActivityAccess(r.Context(), c.ID)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "Activities unavailable")
+		return
+	}
+	data(w, activitiesResponseDTO{Available: activities})
+}
+
 func (s *Server) chooseAccount(ctx context.Context, p identity.Principal, membership string) (db.Account, error) {
 	if membership != "" {
 		a, e := s.account(ctx, membership)
@@ -316,17 +478,8 @@ func (s *Server) chooseAccount(ctx context.Context, p identity.Principal, member
 	}
 	return account, err
 }
-func (s *Server) mutate(w http.ResponseWriter, r *http.Request, action string) {
-	switch action {
-	case "EquipItem", "EquipItems", "TransferItem", "SetLockState", "SetQuestTrackedState":
-	default:
-		fail(w, 404, "Unknown mutation")
-		return
-	}
-	p, ok := s.authenticate(w, r)
-	if !ok {
-		return
-	}
+
+func (s *Server) mutate(w http.ResponseWriter, r *http.Request, p identity.Principal, action string) {
 	var in struct {
 		MembershipType    int      `json:"membershipType"`
 		CharacterID       string   `json:"characterId"`
@@ -338,33 +491,40 @@ func (s *Server) mutate(w http.ResponseWriter, r *http.Request, action string) {
 		State             bool     `json:"state"`
 	}
 	if e := decode(r, &in); e != nil {
-		fail(w, 400, e.Error())
+		fail(w, http.StatusBadRequest, e.Error())
 		return
 	}
 	if in.MembershipType != investment.MembershipPlayStation {
-		fail(w, 400, "RPCN membershipType is 2")
+		fail(w, http.StatusBadRequest, "RPCN membershipType is 2")
 		return
 	}
 	c, e := character(r.Context(), s.Store, in.CharacterID)
 	if e != nil || !s.owned(r.Context(), p, c.AccountID) {
-		fail(w, 403, "Character is not owned by the authenticated account")
+		fail(w, http.StatusForbidden, "Character is not owned by the authenticated account")
 		return
 	}
 	scoped, e := s.Store.WithAccount(r.Context(), c.AccountID)
 	if e != nil {
-		fail(w, 500, "Account unavailable")
+		fail(w, http.StatusInternalServerError, "Account unavailable")
 		return
 	}
-	input := db.APIMutation{Action: action, CharacterID: c.ID, ItemHash: in.ItemReferenceHash, Amount: in.StackSize, ToVault: in.TransferToVault, State: in.State}
+	input := db.APIMutation{
+		Action:      action,
+		CharacterID: c.ID,
+		ItemHash:    in.ItemReferenceHash,
+		Amount:      in.StackSize,
+		ToVault:     in.TransferToVault,
+		State:       in.State,
+	}
 	if action == "EquipItems" {
 		if len(in.ItemIDs) == 0 {
-			fail(w, 400, "itemIds required")
+			fail(w, http.StatusBadRequest, "itemIds required")
 			return
 		}
 		for _, i := range in.ItemIDs {
 			k, err := key(i)
 			if err != nil {
-				fail(w, 400, err.Error())
+				fail(w, http.StatusBadRequest, err.Error())
 				return
 			}
 			input.ItemKeys = append(input.ItemKeys, k)
@@ -372,12 +532,12 @@ func (s *Server) mutate(w http.ResponseWriter, r *http.Request, action string) {
 	} else {
 		input.ItemKey, e = key(in.ItemID)
 		if e != nil {
-			fail(w, 400, e.Error())
+			fail(w, http.StatusBadRequest, e.Error())
 			return
 		}
 	}
 	if e = scoped.APIMutate(r.Context(), input); e != nil {
-		fail(w, 400, e.Error())
+		fail(w, http.StatusBadRequest, e.Error())
 		return
 	}
 	if e := s.sync(r.Context(), c.AccountID); e != nil {
@@ -385,83 +545,20 @@ func (s *Server) mutate(w http.ResponseWriter, r *http.Request, action string) {
 		slog.Warn("API mutation persisted; live delivery deferred", "account_id", c.AccountID, "error", e)
 	}
 	if action == "EquipItems" {
-		out := []any{}
+		out := make([]equipResultDTO, 0, len(in.ItemIDs))
 		for _, i := range in.ItemIDs {
-			out = append(out, map[string]any{"itemInstanceId": i, "equipStatus": 1})
+			out = append(out, equipResultDTO{ItemInstanceID: i, EquipStatus: 1})
 		}
-		reply(w, map[string]any{"equipResults": out})
+		reply(w, equipItemsResponseDTO{EquipResults: out})
 	} else {
 		reply(w, 0)
 	}
 }
+
 func (s *Server) sync(ctx context.Context, account string) error {
 	if s.Registry == nil {
 		return nil
 	}
 	_, e := s.Registry.DispatchAccountEvent(ctx, account, bap.DebugEvent{Type: "api_inventory_sync"})
 	return e
-}
-func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
-		fail(w, 405, "POST required")
-		return
-	}
-	p, ok := s.authenticate(w, r)
-	if !ok {
-		return
-	}
-	var in struct {
-		Token          string `json:"token,omitempty"`
-		MembershipType int    `json:"membershipType"`
-		MembershipID   string `json:"membershipId"`
-		CharacterID    string `json:"characterId"`
-		RPCNIssuer     string `json:"rpcnIssuer"`
-		RPCNUserID     string `json:"rpcnUserId"`
-	}
-	if e := decode(r, &in); e != nil {
-		fail(w, 400, e.Error())
-		return
-	}
-	var link *identity.RPCNLink
-	for i := range p.RPCN {
-		if p.RPCN[i].Issuer == in.RPCNIssuer && p.RPCN[i].UserID == in.RPCNUserID {
-			link = &p.RPCN[i]
-			break
-		}
-	}
-	if link == nil {
-		fail(w, 403, "RPCN account is not linked to this user")
-		return
-	}
-	in.Token = identity.Bearer(r)
-	var snapshot identity.Snapshot
-	if e := s.Identity.Call(r.Context(), "/internal/import", in, &snapshot); e != nil {
-		slog.Warn("import snapshot fetch failed", "error", e)
-		if strings.HasPrefix(e.Error(), "identity service rejected request (") {
-			fail(w, 400, e.Error())
-			return
-		}
-		fail(w, 502, "Identity service unavailable")
-		return
-	}
-	if snapshot.Character.Base.CharacterID != in.CharacterID || snapshot.MembershipID != in.MembershipID || snapshot.MembershipType != in.MembershipType {
-		fail(w, 502, "Upstream snapshot identity mismatch")
-		return
-	}
-	a, e := s.Store.ResolveRPCNAccount(r.Context(), link.Issuer, link.UserID, link.OnlineID)
-	if e != nil {
-		fail(w, 500, "Account unavailable")
-		return
-	}
-	scoped, e := s.Store.WithAccount(r.Context(), a.ID)
-	if e != nil {
-		fail(w, 500, "Account unavailable")
-		return
-	}
-	result, e := scoped.ImportBungieCharacter(r.Context(), snapshot)
-	if e != nil {
-		fail(w, 409, e.Error())
-		return
-	}
-	reply(w, result)
 }

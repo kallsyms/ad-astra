@@ -269,7 +269,7 @@ func TestCerberusMusicPendingCheckpointKeepsQueuedAndFrozenStartThroughReopen(t 
 				}
 				// Execute the registered adapter's Resume while the modern hold
 				// is still journaled. It may retire that hold, but retains music.
-				adapter := trial.activity.missionAdapter()
+				adapter := trial.activity.activityAdapter()
 				if err := adapter.Resume(trial.ctx, trial.activity, "test/pending-primary-resume"); err != nil {
 					t.Fatal(err)
 				}

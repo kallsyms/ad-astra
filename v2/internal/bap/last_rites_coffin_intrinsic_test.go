@@ -89,7 +89,7 @@ func TestLastRitesCoffinSourceAndColdIntrinsicEligibility(t *testing.T) {
 	}
 	core := &selectedAccountCore{Catalog: d.Catalog, Selection: lastRitesSelection,
 		Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Mission.InitializeScene(core, scene); err != nil {
+	if err := d.Adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
 	key := StorySensorKey{lastRitesMission, 4, 34}

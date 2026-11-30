@@ -56,7 +56,7 @@ type missionCinematicState struct {
 }
 
 func resolveMissionCinematic(core *selectedAccountCore, name string) (missionCinematicDefinition, StorySensorKey, error) {
-	adapter := core.missionAdapter()
+	adapter := core.activityAdapter()
 	if adapter == nil {
 		return missionCinematicDefinition{}, StorySensorKey{}, fmt.Errorf("mission has no cinematic adapter")
 	}
@@ -120,7 +120,7 @@ func (core *selectedAccountCore) missionCinematicLoadTarget(index int32) bool {
 	if !committed && !pending {
 		return false
 	}
-	if adapter := core.missionAdapter(); adapter != nil {
+	if adapter := core.activityAdapter(); adapter != nil {
 		for _, definition := range adapter.Cinematics {
 			if definition.Scene.Index == index || definition.Return != nil && definition.Return.Index == index {
 				return true

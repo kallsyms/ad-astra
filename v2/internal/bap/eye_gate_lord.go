@@ -49,7 +49,7 @@ func eyeGateLordDefinition() activityDefinition {
 	definition := activityDefinition{
 		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: gateLordRespawnRestriction},
 		Kind:               "eye-of-a-gate-lord", Catalog: "eye-of-a-gate-lord", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: 12, StoryProtocol: true, Completes: true, Mission: adapter,
+		MissionLevel: 12, StoryProtocol: true, Completes: true, Adapter: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 190, ActivityIdentifier: "act_venus_m07_northern_tides", BubbleCount: 29,

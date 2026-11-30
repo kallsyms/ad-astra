@@ -10,7 +10,7 @@ var scourgeOfWinterSource string
 // the installed encounter; they do not recover retail wave quantities.
 func ScourgeOfWinterDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{
-		Activity: "scourge-of-winter", Source: AuthoredStrikeScript(scourgeOfWinterSource),
+		Activity: "scourge-of-winter", Source: AuthoredStrikeScript(MustLoadScript("scourge_of_winter.js", scourgeOfWinterSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"hideout", "kell-guard", "find-draksis", "storm-ketch", "assault-throne", "kill-draksis"}},
 			{Type: "encounter.activate", Names: []string{

@@ -57,7 +57,7 @@ func saberSecondPassPrimary(t *testing.T, trial *earnedCheckpointTrial, index in
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := trial.activity.Mission.InitializeScene(primary.selectedCore, scene); err != nil {
+	if err := trial.activity.Adapter.InitializeScene(primary.selectedCore, scene); err != nil {
 		t.Fatal(err)
 	}
 	primary.selectedCore.Published, primary.selectedCore.ClientSceneInitialized = true, true
@@ -102,7 +102,7 @@ func TestFallenSaberSecondPassArcHallReentryPreservesLivingGeneration(t *testing
 	project := func(command game.Command) []orderedInitialSensorRecord {
 		t.Helper()
 		records, err := runEchoOptionalPublication(t, primary, func(ctx context.Context) error {
-			return trial.activity.Mission.Project(ctx, activity, command, trial.runtime.Snapshot().State)
+			return trial.activity.Adapter.Project(ctx, activity, command, trial.runtime.Snapshot().State)
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -158,7 +158,7 @@ func TestFallenSaberSecondPassArcHallReentryPreservesLivingGeneration(t *testing
 			admitStrikePresentationSceneForTest(t, primary)
 			var err error
 			records, err = runEchoOptionalPublication(t, primary, func(ctx context.Context) error {
-				return trial.activity.Mission.ReconcileScene(ctx, activity, primary)
+				return trial.activity.Adapter.ReconcileScene(ctx, activity, primary)
 			})
 			if err != nil {
 				t.Fatal("registered scene reentry", index, err)
@@ -209,7 +209,7 @@ func TestFallenSaberSecondPassArcHallColdFailedWriteRetriesFrozenAllocation(t *t
 	connection := primary.conn.(*storyPartialWriteConn)
 	connection.fail = true
 	failed, err := runEchoOptionalPublication(t, primary, func(ctx context.Context) error {
-		return trial.activity.Mission.Project(ctx, activity, command, trial.runtime.Snapshot().State)
+		return trial.activity.Adapter.Project(ctx, activity, command, trial.runtime.Snapshot().State)
 	})
 	if !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatal("cold first write did not fail", err)
@@ -219,7 +219,7 @@ func TestFallenSaberSecondPassArcHallColdFailedWriteRetriesFrozenAllocation(t *t
 	planned := primary.selectedCore.MissionAuthority[key].(SquadSensorState)
 	connection.fail = false
 	retried, err := runEchoOptionalPublication(t, primary, func(ctx context.Context) error {
-		return trial.activity.Mission.Project(ctx, activity, command, trial.runtime.Snapshot().State)
+		return trial.activity.Adapter.Project(ctx, activity, command, trial.runtime.Snapshot().State)
 	})
 	saberSecondPassWriterEvidence(t, "retried-cold-pickup", retried)
 	if err != nil || !reflect.DeepEqual(failed, retried) ||

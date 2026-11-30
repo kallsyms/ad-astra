@@ -141,11 +141,15 @@ func TestTicketHelperDownloadNeedsNoAccountOrGitHubAccess(t *testing.T) {
 func TestImportFeedbackShowsEscapedWarningsWithoutAPIEnvelope(t *testing.T) {
 	s, ts := testService(t)
 	client, csrf := registerBrowser(t, ts, "import-ui")
+	linkMockBungieCharacter(t, s, "import-ui", "member", "character")
 	result := ""
 	responseStatus := http.StatusOK
 	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/AdAstra/Import/" || !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
 			t.Error("invalid import request")
+		}
+		if r.Header.Get(importTimestampHeader) == "" || r.Header.Get(importSignatureHeader) == "" {
+			t.Error("missing signed snapshot headers")
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(responseStatus)

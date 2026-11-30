@@ -51,26 +51,24 @@ func TestAPIImportedLightUsesTakenKingCap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	base := view["characterBase"].(map[string]any)
-	if base["powerLevel"] != 335 || base["stats"].(map[string]any)["STAT_LIGHT"].(map[string]any)["value"] != 335 {
-		t.Fatal("source Light leaked into API", base)
+	if view.CharacterBase.PowerLevel != 335 || view.CharacterBase.Stats["STAT_LIGHT"].Value != 335 {
+		t.Fatal("source Light leaked into API", view.CharacterBase)
 	}
 	items, err := store.ItemsForCharacter(ctx, result.CharacterID)
 	if err != nil || len(items) != 1 {
 		t.Fatal(items, err)
 	}
 	item := itemView(ctx, store, items[0])
-	if item["primaryStat"].(map[string]any)["value"] != 335 || item["itemLevel"] != 48 {
+	if item.PrimaryStat == nil || item.PrimaryStat.Value != 335 || item.ItemLevel != 48 {
 		t.Fatal("source Attack leaked into API or base level was changed", item)
 	}
 	// Ghosts and artifacts also have Defense, despite not all being classified
 	// as armor in the manifest. Their primary stat must not disappear in the API.
 	for _, bucket := range []string{"ghost", "artifact"} {
 		def := investment.APIItemDefinition{BucketHash: investment.BucketHash(bucket)}
-		item := storedItemView(ctx, store, items[0], def, map[string]any{})
-		stat := item["primaryStat"].(map[string]any)
-		if stat["value"] != 335 || stat["statHash"] != investment.StatDefense {
-			t.Fatal(bucket, stat)
+		item := storedItemView(ctx, store, items[0], def, itemViewDTO{})
+		if item.PrimaryStat == nil || item.PrimaryStat.Value != 335 || item.PrimaryStat.StatHash != investment.StatDefense {
+			t.Fatal(bucket, item.PrimaryStat)
 		}
 	}
 }
@@ -101,19 +99,26 @@ func TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	view := itemView(ctx, store, item)
-	if view["itemLevel"] != 8 || view["qualityLevel"] != 23 || view["equipRequiredLevel"] != 5 || view["providerOnly"] != "preserved" {
-		t.Fatal(view)
+	encoded, err := json.Marshal(view)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if view["canEquip"] != false || view["cannotEquipReason"] != db.EquipFailedLevel {
+	var wire map[string]any
+	if err := json.Unmarshal(encoded, &wire); err != nil {
+		t.Fatal(err)
+	}
+	if view.ItemLevel != 8 || view.QualityLevel != 23 || view.EquipRequiredLevel != 5 || wire["providerOnly"] != "preserved" {
+		t.Fatalf("view=%+v wire=%v", view, wire)
+	}
+	if view.CanEquip != false || view.CannotEquipReason != db.EquipFailedLevel {
 		t.Fatal("stale eligibility", view)
 	}
-	stat := view["primaryStat"].(map[string]any)
-	if stat["statHash"] != investment.StatAttack || stat["value"] != 19 {
-		t.Fatal(stat)
+	if view.PrimaryStat == nil || view.PrimaryStat.StatHash != investment.StatAttack || view.PrimaryStat.Value != 19 {
+		t.Fatal(view.PrimaryStat)
 	}
 	def, _ := investment.APIItemByRawKind(0x8e0e)
 	grid, _ := investment.TalentGridByHash(def.TalentGridHash)
-	if len(view["nodes"].([]any)) != len(grid.Nodes) {
+	if len(view.Nodes) != len(grid.Nodes) {
 		t.Fatal("stale or incomplete talent nodes")
 	}
 	if err := store.APIMutate(ctx, db.APIMutation{CharacterID: c.ID, Action: "EquipItem", ItemKey: item.RuntimeKeyHex}); err == nil {
@@ -126,7 +131,7 @@ func TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	view = itemView(ctx, store, item)
-	if view["canEquip"] != true || view["cannotEquipReason"] != 0 {
+	if view.CanEquip != true || view.CannotEquipReason != 0 {
 		t.Fatal("eligibility did not refresh", view)
 	}
 	if err := store.APIMutate(ctx, db.APIMutation{CharacterID: c.ID, Action: "EquipItem", ItemKey: item.RuntimeKeyHex}); err != nil {
@@ -160,12 +165,14 @@ func TestAPICharacterClearsStaleEmblemAndAggregateStats(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if view["emblemPath"] != "" || view["backgroundPath"] != "" {
+	if view.EmblemPath != "" || view.BackgroundPath != "" {
 		t.Fatal("previous emblem art survived", view)
 	}
-	stats := view["characterBase"].(map[string]any)["stats"].(map[string]any)
-	if len(stats) != 1 || stats["STAT_LIGHT"] == nil {
-		t.Fatal("stale aggregate stats", stats)
+	if len(view.CharacterBase.Stats) != 1 {
+		t.Fatal("stale aggregate stats", view.CharacterBase.Stats)
+	}
+	if _, ok := view.CharacterBase.Stats["STAT_LIGHT"]; !ok {
+		t.Fatal("missing STAT_LIGHT", view.CharacterBase.Stats)
 	}
 }
 
@@ -181,8 +188,18 @@ func TestUnsupportedItemAggregationDoesNotReturnProviderSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	def, _ := investment.APIItemByRawKind(investment.BountyKindInvincible)
-	view := storedItemView(ctx, store, item, def, map[string]any{"stats": []any{999}, "nodes": []any{999}, "talentGridHash": 999, "progression": map[string]any{"currentProgress": 999}, "providerOnly": "kept"})
-	if len(view["stats"].([]any)) != 0 || len(view["nodes"].([]any)) != 0 || view["progression"] != nil || view["talentGridHash"] != def.TalentGridHash || view["providerOnly"] != "kept" {
-		t.Fatal(view)
+	var base itemViewDTO
+	applyItemSourceJSON(&base, []byte(`{"stats":[999],"nodes":[999],"talentGridHash":999,"progression":{"currentProgress":999},"providerOnly":"kept"}`))
+	view := storedItemView(ctx, store, item, def, base)
+	encoded, err := json.Marshal(view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wire map[string]any
+	if err := json.Unmarshal(encoded, &wire); err != nil {
+		t.Fatal(err)
+	}
+	if len(view.Stats) != 0 || len(view.Nodes) != 0 || view.Progression != nil || view.TalentGridHash != def.TalentGridHash || wire["providerOnly"] != "kept" {
+		t.Fatalf("view=%+v wire=%v", view, wire)
 	}
 }

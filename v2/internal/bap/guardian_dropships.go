@@ -59,13 +59,14 @@ func (s *Session) guardianDropshipInput(ctx context.Context, req SelectedAccount
 			continue
 		}
 		s.mu.Lock()
-		if s.guardianDropships == nil {
-			s.guardianDropships = map[int]*guardianDropshipState{}
+		g := s.guardianState()
+		if g.dropships == nil {
+			g.dropships = map[int]*guardianDropshipState{}
 		}
-		state := s.guardianDropships[record.Sensor.Index]
+		state := g.dropships[record.Sensor.Index]
 		if state == nil {
 			state = &guardianDropshipState{}
-			s.guardianDropships[record.Sensor.Index] = state
+			g.dropships[record.Sensor.Index] = state
 		}
 		effects := state.observe(record)
 		s.mu.Unlock()

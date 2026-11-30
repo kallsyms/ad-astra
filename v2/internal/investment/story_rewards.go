@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"sync"
 )
 
 // Story reward declarations describe content, not permission to award it.
@@ -103,16 +104,16 @@ type StoryRewardCatalog struct {
 	VendorGroups           []StoryVendorRewardGroup `json:"vendorGroups"`
 }
 
-//go:embed story_rewards.json
-var storyRewardsJSON []byte
+//go:embed story_rewards.json.gz
+var storyRewardsGzip []byte
 
-var storyRewards = func() StoryRewardCatalog {
-	c, err := loadStoryRewards(storyRewardsJSON)
+var loadStoryRewardsCatalog = sync.OnceValue(func() StoryRewardCatalog {
+	c, err := loadStoryRewards(mustGunzipBytes(storyRewardsGzip))
 	if err != nil {
 		panic(err)
 	}
 	return c
-}()
+})
 
 func loadStoryRewards(data []byte) (StoryRewardCatalog, error) {
 	var c StoryRewardCatalog
@@ -192,7 +193,7 @@ func loadStoryRewards(data []byte) (StoryRewardCatalog, error) {
 }
 
 func StoryQuestStepByRawKind(kind uint16) (StoryQuestStep, bool) {
-	entry, ok := questChainsByKind[kind]
+	entry, ok := loadQuestChainsByKind()[kind]
 	if !ok || entry.Story == nil {
 		return StoryQuestStep{}, false
 	}
@@ -202,7 +203,7 @@ func StoryQuestStepByRawKind(kind uint16) (StoryQuestStep, bool) {
 }
 
 func StoryActivityRewardsByHash(hash uint32) (StoryActivityRewards, bool) {
-	for _, a := range storyRewards.Activities {
+	for _, a := range loadStoryRewardsCatalog().Activities {
 		if a.Hash == hash {
 			a.Declarations = append([]StoryRewardDeclaration(nil), a.Declarations...)
 			return a, true
@@ -219,7 +220,7 @@ func StoryVendorOffers(vendorHash, categoryHash uint32, class Class) []StoryVend
 		return nil
 	}
 	var out []StoryVendorOffer
-	for _, g := range storyRewards.VendorGroups {
+	for _, g := range loadStoryRewardsCatalog().VendorGroups {
 		if g.VendorHash != vendorHash || g.CategoryHash != categoryHash {
 			continue
 		}
@@ -237,7 +238,7 @@ func StoryVendorOffers(vendorHash, categoryHash uint32, class Class) []StoryVend
 // DocumentedStoryRewardsByQuestHash returns evidence, not an authorized award.
 func DocumentedStoryRewardsByQuestHash(hash uint32) []DocumentedStoryReward {
 	var out []DocumentedStoryReward
-	for _, r := range storyRewards.DocumentedChainRewards {
+	for _, r := range loadStoryRewardsCatalog().DocumentedChainRewards {
 		if r.QuestHash == hash {
 			r.Sources = append([]string(nil), r.Sources...)
 			out = append(out, r)

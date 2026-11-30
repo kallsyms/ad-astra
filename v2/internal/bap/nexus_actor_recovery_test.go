@@ -59,7 +59,7 @@ func TestNexusRequiredActorObserverRecoveryPreservesSurvivors(t *testing.T) {
 				if actor["generation"] != float64(*before.Generation) || actor["retired"] != retired {
 					t.Fatal("actual collector did not admit the declared actor life", actor)
 				}
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "nexus-observer-reset"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "nexus-observer-reset"); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {
@@ -74,7 +74,7 @@ func TestNexusRequiredActorObserverRecoveryPreservesSurvivors(t *testing.T) {
 					t.Fatal("required actor recovery changed independent parent or living support")
 				}
 				// A stale retained retired boolean cannot renew the fresh life twice.
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "nexus-observer-reset-again"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "nexus-observer-reset-again"); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {
@@ -89,7 +89,7 @@ func TestNexusRequiredActorObserverRecoveryPreservesSurvivors(t *testing.T) {
 				if trial.activity.game.Snapshot().State["completed"] != true {
 					t.Fatal("recovered life did not accept real native terminal", trial.activity.game.Snapshot().State)
 				}
-				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "nexus-completed-reset"); err != nil {
+				if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "nexus-completed-reset"); err != nil {
 					t.Fatal(err)
 				}
 				if err := trial.activity.drain(trial.ctx); err != nil {
@@ -136,7 +136,7 @@ func TestNexusRequiredActorRecoveryRetainsFailedWriteAndRejectsObsoleteIntent(t 
 		before := core.MissionAuthority[key].(ActorSensorState)
 		trial.sense(t, item, *before.Generation, 10, false)
 		trial.sense(t, item, *before.Generation, 0, true)
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "nexus-failed-recovery"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "nexus-failed-recovery"); err != nil {
 			t.Fatal(err)
 		}
 		trial.connections[1].fail.Store(true)
@@ -174,7 +174,7 @@ func TestNexusRequiredActorRecoveryRetainsFailedWriteAndRejectsObsoleteIntent(t 
 			t.Fatal("frozen successful retry did not renew exactly once", before, after)
 		}
 		command := game.Command{ID: "obsolete-recovery", Type: "encounter.activate", Objective: "nexus_recover_sekrion"}
-		if err := trial.activity.policy.Mission.Project(trial.ctx, trial.activity, command, trial.activity.game.Snapshot().State); err != nil {
+		if err := trial.activity.policy.Adapter.Project(trial.ctx, trial.activity, command, trial.activity.game.Snapshot().State); err != nil {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(after, core.MissionAuthority[key]) {
@@ -202,7 +202,7 @@ func TestNexusRequiredActorRecoveryRetainsFailedWriteAndRejectsObsoleteIntent(t 
 			t.Fatal(err)
 		}
 		trial.sense(t, item, *after.Generation, 0, true)
-		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "nexus-renewed-life-also-unavailable"); err != nil {
+		if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, "nexus-renewed-life-also-unavailable"); err != nil {
 			t.Fatal(err)
 		}
 		if err := trial.activity.drain(trial.ctx); err != nil {

@@ -115,7 +115,7 @@ func (fixture archiveSourceFixture) word(t *testing.T, tag string, offset int) u
 func TestTheArchiveOrdinaryRegistrationAndReconstructedStartup(t *testing.T) {
 	fixture := archiveFixture(t)
 	for _, content := range fixture.RuntimeContent {
-		blob, err := os.ReadFile(content.Path)
+		blob, err := readDiskContentJSON(content.Path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -127,7 +127,7 @@ func TestTheArchiveOrdinaryRegistrationAndReconstructedStartup(t *testing.T) {
 	definition := activityDefinitions[theArchiveSelection]
 	if definition.Kind != "the-archive" || definition.Global.ActivityIndex != 186 ||
 		definition.Global.ActivityIdentifier != "act_venus_m05_vault" || definition.MissionLevel != 12 ||
-		!definition.StoryProtocol || !definition.Completes || definition.Mission == nil || definition.Global.BubbleCount != int32(fixture.word(t, "80fe0055", 0x34)) ||
+		!definition.StoryProtocol || !definition.Completes || definition.Adapter == nil || definition.Global.BubbleCount != int32(fixture.word(t, "80fe0055", 0x34)) ||
 		definition.Global.PrimaryChecksum != fixture.word(t, "80fe0055", 8) || definition.Global.WorldChecksum != fixture.word(t, "80fe0055", 12) {
 		t.Fatal("normal186 is not the installed Archive adapter")
 	}
@@ -140,7 +140,7 @@ func TestTheArchiveOrdinaryRegistrationAndReconstructedStartup(t *testing.T) {
 		}
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: theArchiveSelection, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
-	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
+	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
 	if err != nil || startup == nil || startup.Complete || startup.CinematicKey != nil ||
 		startup.Playable.Index != 24 || definition.Global.InitialInsertion != 24 || startup.Playable.Hash != 0x2ea8fb98 || startup.Lifetime.Phase != ActivityLifetimeInitial {
 		t.Fatal("Archive startup copied Cliffs or fabricated readiness/cinematic", startup, err)

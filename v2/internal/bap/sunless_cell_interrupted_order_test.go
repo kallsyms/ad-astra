@@ -33,7 +33,7 @@ func sunlessHeldProposal(t *testing.T, trial *threeMissionActorRecoveryTrial) {
 
 func sunlessHeldResume(t *testing.T, trial *threeMissionActorRecoveryTrial, id string) {
 	t.Helper()
-	if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, id); err != nil {
+	if err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, id); err != nil {
 		t.Fatal(err)
 	}
 	if err := trial.activity.drain(trial.ctx); err != nil {

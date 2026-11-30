@@ -293,7 +293,7 @@ func TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites(t *te
 			trial.activity.mu.Lock()
 			// Target the registered collector because the outer combat stats writer
 			// correctly stops normal ingress first while this writer is failed.
-			err := trial.activity.policy.Mission.Input(trial.ctx, trial.activity, trial.sessions[1], request)
+			err := trial.activity.policy.Adapter.Input(trial.ctx, trial.activity, trial.sessions[1], request)
 			trial.activity.mu.Unlock()
 			if err != nil && !errors.Is(err, io.ErrClosedPipe) && !errors.Is(err, errStoryStreamPending) {
 				t.Fatal(err)
@@ -385,7 +385,7 @@ func TestChamberNightAVUnpublishedQuestAuthorityCannotEarnTerminal(t *testing.T)
 				t.Helper()
 				request := chamberNightAVTerminal(t, trial, 0x1ba8ebe4, chamberNightAVTelthorMember(t), serial)
 				trial.activity.mu.Lock()
-				err := trial.activity.policy.Mission.Input(trial.ctx, trial.activity, trial.sessions[1], request)
+				err := trial.activity.policy.Adapter.Input(trial.ctx, trial.activity, trial.sessions[1], request)
 				trial.activity.mu.Unlock()
 				if err != nil && !errors.Is(err, errStoryStreamPending) {
 					t.Fatal(err)

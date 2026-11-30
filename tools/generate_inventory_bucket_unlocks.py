@@ -2,9 +2,10 @@
 """Extract PS3 equipment discovery gates from the active inventory UI table."""
 import argparse
 import hashlib
-import json
 import struct
 from pathlib import Path
+
+from json_artifact import write_json
 
 
 def generate(path):
@@ -35,4 +36,4 @@ if __name__ == '__main__':
     parser.add_argument('row', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(generate(args.row), indent=2) + '\n')
+    write_json(args.output, generate(args.row), indent=2)

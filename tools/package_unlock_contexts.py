@@ -8,7 +8,6 @@ separate. Public manifest names label installed identities, not runtime rules.
 
 import argparse
 from collections import Counter, defaultdict
-import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -23,6 +22,7 @@ from generate_director_unlock_slot_catalog import (
     parse_compound_expressions,
     read_verified,
 )
+from json_artifact import read_json, write_json
 from package_director_groups import expression, groups, objective_unlocks, source_flags
 from package_sensor_catalog import array, word
 from package_vendor_quest_rules import vendor_rows
@@ -351,7 +351,7 @@ def main():
     objectives = objective_unlocks(args.objectives.read_bytes())
     vendor_names, activity_names = load_labels(args.manifest)
     nodes = node_identities(args.activity_nodes, activity_names)
-    items = json.loads(args.items.read_text())
+    items = read_json(args.items)
     scalars = scalar_sources(args.scalar_sources, items)
     vendors = vendor_rows(args.vendor_table.read_bytes(), args.vendor_rows, sources,
                           objectives, items)
@@ -375,9 +375,8 @@ def main():
                       reads=sorted(graph.scalar_reads[runtime]))
                  for runtime in sorted(set(scalars) | set(graph.scalar_reads))],
         expressions=graph.expressions, contexts=graph.contexts)
-    encoded = (json.dumps(result, indent=2) + "\n").encode()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(gzip.compress(encoded, mtime=0) if args.output.suffix == ".gz" else encoded)
+    write_json(args.output, result, indent=2)
     write_report(args.report, graph, summary)
     print(json.dumps(summary, indent=2))
 

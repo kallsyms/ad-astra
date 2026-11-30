@@ -580,3 +580,46 @@ func TestPostgresSequencesAndTransactionIsolation(t *testing.T) {
 		t.Fatalf("migrated character sequence next = %+v (%v)", created.Character, err)
 	}
 }
+
+func TestScopedGrantsSurviveHashedIdentityAboveExplicitKeyCap(t *testing.T) {
+	ctx := context.Background()
+	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "cap.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	scoped, err := s.WithAccount(ctx, "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Server-hashed identities (first weapon, mission rewards) may land in the
+	// reserved tail and move the shared boundary there.
+	hashed := runtimeKeyTestItem()
+	hashed.RuntimeKeyHex = fmt.Sprintf("%016x", maxScopedExplicitItemRuntimeKey+0x1000)
+	if _, err := s.GrantItem(ctx, hashed); err != nil {
+		t.Fatal(err)
+	}
+
+	preview, err := scoped.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	allocated := runtimeKeyTestItem()
+	allocated.RuntimeKeyHex, allocated.RuntimeKeyIsPreview = preview, true
+	if _, err := scoped.GrantItem(ctx, allocated); err != nil {
+		t.Fatalf("server-allocated preview key above cap was rejected: %v", err)
+	}
+
+	regrant := runtimeKeyTestItem()
+	regrant.RuntimeKeyHex = hashed.RuntimeKeyHex
+	if _, err := scoped.GrantItem(ctx, regrant); err != nil {
+		t.Fatalf("explicit key at or below the boundary was rejected: %v", err)
+	}
+
+	jump := runtimeKeyTestItem()
+	jump.RuntimeKeyHex = fmt.Sprintf("%016x", itemRuntimeKeys.last-1)
+	if _, err := scoped.GrantItem(ctx, jump); err == nil {
+		t.Fatal("scoped explicit key raised the boundary into the reserved tail")
+	}
+}

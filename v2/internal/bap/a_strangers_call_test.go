@@ -1,71 +1,10 @@
 package bap
 
 import (
-	"encoding/binary"
-	"encoding/hex"
-
 	"reflect"
 
 	"testing"
 )
-
-type strangerSourceFixture struct {
-	RuntimeContent []struct {
-		Path, SHA256 string
-	} `json:"runtime_content"`
-	Interactions []struct {
-		Key, Config, Token string
-		Index, Role        int
-		DefinitionOffset   int `json:"definition_offset"`
-	}
-	AIObjectives []struct {
-		Config   string
-		Policies []struct {
-			Row, Selector, Offset int
-		}
-	} `json:"ai_objectives"`
-	Squads []struct {
-		Key, Name, Definition string
-		Index                 int
-		Members               []struct {
-			Offset    int
-			NameHash  string `json:"name_hash"`
-			Templates [][]struct {
-				Offset int
-				Tag    string
-			}
-		}
-	}
-	RawSpans []struct {
-		Tag    string
-		Offset int
-		Raw    string `json:"raw_hex"`
-	} `json:"raw_spans"`
-}
-
-func (fixture strangerSourceFixture) raw(t *testing.T, tag string, offset, size int) []byte {
-	t.Helper()
-	for _, span := range fixture.RawSpans {
-		if span.Tag != tag {
-			continue
-		}
-		blob, err := hex.DecodeString(span.Raw)
-		if err != nil {
-			t.Fatal(err)
-		}
-		start := offset - span.Offset
-		if start >= 0 && start+size <= len(blob) {
-			return blob[start : start+size]
-		}
-	}
-	t.Fatalf("missing installed span %s+%x/%d", tag, offset, size)
-	return nil
-}
-
-func (fixture strangerSourceFixture) word(t *testing.T, tag string, offset int) uint32 {
-	t.Helper()
-	return binary.BigEndian.Uint32(fixture.raw(t, tag, offset, 4))
-}
 
 func TestAStrangersCallColdSceneAndFirstCohortAdmission(t *testing.T) {
 	t.Parallel()

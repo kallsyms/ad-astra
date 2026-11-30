@@ -12,6 +12,7 @@ from pathlib import Path
 import sqlite3
 import struct
 
+from json_artifact import read_json, write_json
 from package_director_groups import expression
 from package_sensor_catalog import array, word
 
@@ -109,7 +110,7 @@ def main():
     parser.add_argument("--grids", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--catalog", type=Path,
-                        default=Path("v2/internal/investment/talent_grids.json"))
+                        default=Path("v2/internal/investment/talent_grids.json.gz"))
     parser.add_argument("--grid-hash", type=lambda value: int(value, 0),
                         action="append", required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -117,7 +118,7 @@ def main():
     parser.add_argument("--items", type=Path,
                         default=Path("v2/internal/investment/api_items.json.gz"))
     args = parser.parse_args()
-    catalog = json.loads(args.catalog.read_text())
+    catalog = read_json(args.catalog)
     table = args.table.read_bytes()
     digest = hashlib.sha256(table).hexdigest()
     if digest != catalog["sources"].get(args.table.name):
@@ -145,25 +146,15 @@ def main():
     args.output.write_text(json.dumps({"formatVersion": 1, "tableSHA256": digest,
                                       "grids": result}, indent=2) + "\n")
     if args.sleeper_policy_output:
-        items_path = args.items
-        if not items_path.exists() and items_path.suffix != ".gz":
-            gz_path = items_path.with_suffix(items_path.suffix + ".gz")
-            if gz_path.exists():
-                items_path = gz_path
-        if items_path.suffix == ".gz":
-            import gzip
-            with gzip.open(items_path, "rt", encoding="utf-8") as handle:
-                items = json.load(handle)["items"]
-        else:
-            items = json.loads(items_path.read_text())["items"]
+        items = read_json(args.items)["items"]
         policies = []
         for grid in result:
             matches = [item for item in items if item["talentGridHash"] == grid["gridHash"]]
             if len(matches) != 1:
                 raise ValueError("relic grid does not identify a unique installed item")
             policies.append(sleeper_policy(grid, matches[0]))
-        args.sleeper_policy_output.write_text(json.dumps(
-            {"version": 1, "policies": policies}, indent=2) + "\n")
+        write_json(args.sleeper_policy_output,
+                   {"version": 1, "policies": policies}, indent=2)
 
 
 if __name__ == "__main__":

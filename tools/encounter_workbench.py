@@ -6,13 +6,13 @@ mission VM and projection. The HTML is a review aid, not a gameplay validator.
 """
 import argparse
 from collections import Counter, defaultdict
-import gzip
 import hashlib
 import json
 from pathlib import Path
 
 from analyze_story_sensors import sensor_records
 from capture_presentation_timeline import observations, sequence_authority
+from json_artifact import read_json
 from offline_actor_record import schema_fields
 from verify_bubble_roundtrip import Bits
 
@@ -56,16 +56,7 @@ def squad_authority(record, previous):
 
 def catalog_names(path):
     names = {}
-    if not path.exists() and path.suffix != ".gz":
-        gz_path = path.with_suffix(path.suffix + ".gz")
-        if gz_path.exists():
-            path = gz_path
-    if path.suffix == ".gz":
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
-            data = json.load(handle)
-    else:
-        data = json.loads(path.read_text())
-    for scene in data["scenario"]["scenes"]:
+    for scene in read_json(path)["scenario"]["scenes"]:
         for sensor in scene["sensors"]:
             key = f"{sensor['key']}:{sensor['variant']}:{sensor['index']}"
             name = sensor["name"]

@@ -33,6 +33,43 @@ var (
 // namespace and exhaust server allocation for other accounts.
 const maxScopedExplicitItemRuntimeKey uint64 = 0x6fefffffffffffff
 
+// checkScopedExplicitItemRuntimeKeyTx rejects an account-scoped explicit key
+// only when it would raise the shared allocation boundary into the reserved
+// tail. Server-hashed identities (first weapons, mission rewards) are spread
+// across the whole namespace and legitimately move the boundary there, so keys
+// at or below it, including re-grants of existing items, stay allowed.
+func checkScopedExplicitItemRuntimeKeyTx(ctx context.Context, tx *transaction, key uint64) error {
+	if key <= maxScopedExplicitItemRuntimeKey {
+		return nil
+	}
+	boundary, err := runtimeKeyBoundaryTx(ctx, tx, itemRuntimeKeys)
+	if err != nil {
+		return err
+	}
+	if key <= boundary {
+		return nil
+	}
+	return errors.New("explicit runtime item key is reserved near end of namespace")
+}
+
+// runtimeKeyBoundaryTx returns the highest key already reserved in space, or 0
+// before any reservation.
+func runtimeKeyBoundaryTx(ctx context.Context, tx *transaction, space runtimeKeySpace) (uint64, error) {
+	if tx.postgres {
+		last, isCalled, err := readRuntimeKeySequenceState(ctx, tx, space)
+		if err != nil || !isCalled {
+			return 0, err
+		}
+		return last, nil
+	}
+	var last int64
+	err := tx.QueryRowContext(ctx, `SELECT last_key FROM runtime_key_high_water WHERE resource_type=?`, space.resourceType).Scan(&last)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	return uint64(last), err
+}
+
 // Domain-specific transaction advisory lock keys paired with
 // hashtext(current_schema()) on PostgreSQL so normal concurrent nextval() calls
 // take shared locks (non-blocking) while rare explicit-key setval() jumps take

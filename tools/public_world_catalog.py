@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from json_artifact import write_json
 import package_sensor_catalog as package
 import package_placement
 
@@ -132,7 +133,7 @@ def main():
     if missing:
         print(f'{len(missing)} squad definitions require verified extraction')
         return 1
-    args.output.write_text(json.dumps(result, indent=2) + '\n')
+    write_json(args.output, result, indent=2)
     return 0
 
 

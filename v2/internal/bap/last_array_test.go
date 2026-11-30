@@ -1,47 +1,9 @@
 package bap
 
 import (
-	"encoding/hex"
-
 	"reflect"
 	"testing"
 )
-
-type lastArraySourceFixture struct {
-	RuntimeContent []struct{ Path, SHA256 string } `json:"runtime_content"`
-	Source         []struct {
-		Tag, Class, SHA256 string
-		Size               int
-		Raw                string `json:"raw_hex"`
-	} `json:"source"`
-	Controllers []struct {
-		Key, Name        string
-		Config           string `json:"config_tag"`
-		Variant, Index   int
-		DescriptorOffset int `json:"descriptor_offset"`
-		AI               struct{ Policies []struct{ Row, Selector int } }
-	} `json:"controllers"`
-}
-
-func (fixture lastArraySourceFixture) raw(t *testing.T, tag string) []byte {
-	t.Helper()
-	for _, source := range fixture.Source {
-		if source.Tag != tag {
-			continue
-		}
-		blob, err := hex.DecodeString(source.Raw)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		if len(blob) != source.Size {
-			t.Fatal("retained installed source hash differs", tag)
-		}
-		return blob
-	}
-	t.Fatal("missing installed source", tag)
-	return nil
-}
 
 func TestLastArraySceneInitializationAndDoorTargetLifetime(t *testing.T) {
 	t.Parallel()

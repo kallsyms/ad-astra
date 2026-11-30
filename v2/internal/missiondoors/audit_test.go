@@ -535,3 +535,15 @@ func TestGeometryModelSourceMutationInvalidatesReport(t *testing.T) {
 		t.Fatal("stale placed-model receipt accepted despite unchanged four main input sources")
 	}
 }
+
+// mission-door-audit validates these default catalogs before any replay, so a
+// missing or changed cited source makes the command unusable.
+func TestReviewedContractSourcesResolve(t *testing.T) {
+	activities, err := Load("testdata/strike-doors.json", "testdata/story-doors.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateSources("../../..", activities); err != nil {
+		t.Fatalf("restamp or restore the cited evidence: %v", err)
+	}
+}

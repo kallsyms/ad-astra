@@ -4,9 +4,6 @@ import (
 	"bytes"
 	"context"
 
-	"encoding/binary"
-	"encoding/hex"
-
 	"errors"
 	"fmt"
 	"io"
@@ -16,65 +13,6 @@ import (
 	"testing"
 	"time"
 )
-
-type wakeningSourceFixture struct {
-	InitialSpawn struct {
-		Current   int
-		MapBubble int `json:"map_bubble"`
-		Row       struct {
-			NameHash string `json:"name_hash"`
-		}
-		RawSpawnRow struct{ Hex string } `json:"raw_spawn_row"`
-	} `json:"initial_spawn"`
-	Source []struct {
-		Tag, SHA256 string
-		Size        int
-		RawHex      string `json:"raw_hex"`
-	}
-	RuntimeContent []struct{ Path, SHA256 string } `json:"runtime_content"`
-	FixedActors    []struct {
-		Config, Member string
-		Index, Root    int
-		ParentKey      string `json:"parent_key"`
-		ParentIndex    int    `json:"parent_index"`
-		IdentityWords  []struct {
-			Tag, Expected string
-			Offset        int
-		} `json:"identity_words"`
-	} `json:"fixed_actors"`
-	Squads []struct {
-		Name, Registry, Definition string
-		Members                    []struct {
-			Offset    int
-			NameHash  string `json:"name_hash"`
-			Templates [3][]struct {
-				Offset int
-				Tag    string
-			} `json:"templates"`
-		}
-	}
-	AIPolicies []struct {
-		Tag      string
-		Policies []struct{ Row, Offset, Selector int }
-	} `json:"ai_policies"`
-}
-
-func (f wakeningSourceFixture) word(t *testing.T, tag string, offset int) uint32 {
-	t.Helper()
-	for _, source := range f.Source {
-		if source.Tag != tag {
-			continue
-		}
-		blob, err := hex.DecodeString(source.RawHex)
-		if err != nil || len(blob) != source.Size || offset < 0 || offset+4 > len(blob) {
-			t.Fatal("invalid retained source extent", tag, offset)
-		}
-
-		return binary.BigEndian.Uint32(blob[offset : offset+4])
-	}
-	t.Fatal("missing source", tag)
-	return 0
-}
 
 func TestWakeningAllColdConstructorsAndPhaseScopedApproaches(t *testing.T) {
 	t.Parallel()

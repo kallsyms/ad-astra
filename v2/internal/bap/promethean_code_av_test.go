@@ -1,12 +1,9 @@
 package bap
 
 import (
-	"context"
-
 	"fmt"
 	"math"
 
-	"slices"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -143,41 +140,6 @@ func (trial *prometheanCodeAVServing) trigger(t *testing.T, key StorySensorKey) 
 	trial.input(t, prometheanCodeAVTriggerRequest(t, trial.sessions[1], key, uint32(20000+trial.serial)))
 }
 
-func (trial *prometheanCodeAVServing) prepareCompletion(t *testing.T) {
-	t.Helper()
-	if _, err := trial.main.resourceActivity.selectActivity(prometheanCodeSelection); err != nil {
-		t.Fatal(err)
-	}
-	primary := trial.sessions[1]
-	primary.resourceJoinGeneration = trial.main.resourceActivity.Generation
-	trial.main.resourceActivity.admit(primary.resourceJoinGeneration, primary.selectedCore.Join.ServiceToken, primary.selectedCore.Join.Identity.ConnectionIdentity)
-	trial.main.resourceActivity.prepare(primary.resourceJoinGeneration, primary.selectedCore.Join.ServiceToken)
-	account, character, err := trial.main.accountProjectionState(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	publishInitialMissionLevelForTest(t, trial.main, account, character)
-	trial.main.outbound = make(chan outboundBatch, 8)
-	trial.main.crypto, trial.main.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
-	ctx, cancel := context.WithCancel(trial.ctx)
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case batch := <-trial.main.outbound:
-				err := trial.main.writeMessages(batch.messages)
-				if batch.done != nil {
-					batch.done <- err
-				}
-			}
-		}
-	}()
-	t.Cleanup(func() { cancel(); <-done })
-}
-
 func (trial *prometheanCodeAVServing) clear(t *testing.T, registry uint32, name string) {
 	t.Helper()
 	key := earnedCheckpointSensor(t, "promethean-code", registry, name, 1)
@@ -191,18 +153,6 @@ func (trial *prometheanCodeAVServing) clear(t *testing.T, registry uint32, name 
 	trial.serial++
 	trial.input(t, NewSelectedAccountRequest([8]byte{}, SAKind06,
 		enemyOfMyEnemyQuotaBody(t, key, uint32(30000+trial.serial), *state.Generation, *state.DesiredMemberCounts), 0))
-}
-
-func (trial *prometheanCodeAVServing) resume(t *testing.T, scene int32, name string) {
-	t.Helper()
-	trial.serial++
-	trial.activity.mu.Lock()
-	err := trial.activity.activityAdapter().Resume(trial.ctx, trial.activity, fmt.Sprintf("promethean-resume/%d", trial.serial))
-	trial.activity.mu.Unlock()
-	if err != nil {
-		t.Fatal("observer replacement", err)
-	}
-	trial.scene(t, scene, name)
 }
 
 func prometheanCodeAVScene(index int32) string {
@@ -236,25 +186,6 @@ func (trial *prometheanCodeAVServing) scanRequest(scanning bool, progress float3
 	writer.WriteUint(uint64(60000+trial.serial), 32)
 	writer.WriteBit(false)
 	return NewSelectedAccountRequest([8]byte{}, SAKind06, writer.Bytes(), 0)
-}
-
-func (trial *prometheanCodeAVServing) music(t *testing.T, mask uint32) {
-	t.Helper()
-	mark := trial.MusicMark()
-	trial.Refresh(t, 1)
-	found := false
-	for _, row := range trial.MusicObservations()[mark:] {
-		if row.Key == (StorySensorKey{prometheanCodeAudio, 11, 21}) {
-			found = true
-			if !slices.Equal(row.State.Arguments, []uint32{mask}) {
-				t.Fatal("selected writer changed complete allowed word", row, mask)
-			}
-		}
-	}
-	if !found {
-		t.Fatal("selected writer omitted F11", mask)
-	}
-	trial.admit(t)
 }
 
 func (trial *prometheanCodeAVServing) codes(t *testing.T) {

@@ -16,12 +16,10 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/manifest"
@@ -66,6 +64,7 @@ type Config struct {
 	WorldUDPAddrs            string
 	TraceDir                 string
 	ScriptsDir               string
+	AllowHotReload           bool
 	Seed                     string
 	ServiceLocator           string
 	ContentManifest          string
@@ -181,7 +180,7 @@ func Run(ctx context.Context, cfg Config) error {
 			return fmt.Errorf("API origin: %w", err)
 		}
 	}
-	api := &destinyapi.Server{Metrics: metrics, APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox}
+	api := &destinyapi.Server{Metrics: metrics, APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox, AllowScriptReload: cfg.AllowHotReload}
 	handler, legacyHTTPSHandler := newHTTPHandlers(metrics, api, gameHandler)
 	metricsFailed, stopMetrics, err := metrics.Listen(cfg.MetricsAddr)
 	if err != nil {
@@ -193,29 +192,9 @@ func Run(ctx context.Context, cfg Config) error {
 	errs := make(chan error, 16)
 	var httpServers []*http.Server
 
-	if cfg.ScriptsDir != "" {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			watchScriptsDir(ctx, cfg.ScriptsDir, 500*time.Millisecond, registry)
-		}()
+	if cfg.AllowHotReload {
+		startScriptHotReload(ctx, &wg, cfg.ScriptsDir, registry)
 	}
-
-	sighup := make(chan os.Signal, 1)
-	signal.Notify(sighup, syscall.SIGHUP)
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		defer signal.Stop(sighup)
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-sighup:
-				triggerScriptReload(ctx, registry, "sighup")
-			}
-		}
-	}()
 
 	worldEndpoints := splitCSV(cfg.WorldUDPAddrs)
 	worldEndpoint := ""

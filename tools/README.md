@@ -128,6 +128,13 @@ Tests that require a locally owned game ELF report skips on ordinary checkouts;
 the suite never fetches game binaries or starts a console. Manifest augmentation
 and timing comparison tests now live under `tools/tests` and join discovery.
 
+Embedded server catalogs under `v2/internal/investment/` and
+`v2/internal/bap/content/` are committed as `*.json.gz`. Tools read and write
+them through `json_artifact.py`: a `.gz` path is gunzipped on read and written
+as gzip with mtime 0 and no stored filename, so regenerating unchanged data is
+byte-stable. Pass the `.json.gz` path as `--output` when regenerating an
+embedded catalog; any other suffix writes plain JSON.
+
 A lack of current server references does not make an offline tool obsolete:
 
 - `decode_stage20_pkg.py` decodes supplied package blobs; `stage20_state_report.py`
@@ -498,7 +505,9 @@ active compound expressions, the inline expressions in the 22 active Director
 group-reference rows, and all 338 active Activity nodes. It joins mapped
 runtime IDs through the selected-character source table, uses the local Bungie
 world manifest for public activity/book names and other flag-named consumer
-fields, and writes both the Go registry metadata and the readable notes table:
+fields, and writes both the embedded registry metadata
+(`unlock_flag_usages.json.gz`, decoded by `unlock_flags.go`) and the readable
+notes table:
 
 ```sh
 python3 tools/generate_director_unlock_slot_catalog.py \
@@ -507,7 +516,7 @@ python3 tools/generate_director_unlock_slot_catalog.py \
   .d1/runlogs/director-unlock-package-scan-20260731/active-director-group-refs \
   .d1/runlogs/director-unlock-package-scan-20260731/active-node-table/80a60d9f_ref-80801915_type-10_subtype-00.bin \
   .d1/runlogs/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content \
-  v2/internal/investment/unlock_flag_usages_generated.go \
+  v2/internal/investment/unlock_flag_usages.json.gz \
   notes/director-unlock-slot-catalog.md
 ```
 
@@ -4555,7 +4564,7 @@ See `notes/quest-progress-persistence.md` for commands and implementation scope.
 
 `generate_quest_objectives.py --manifest <public SQLite manifest>
 --kind-table <80a5f241 extracted bin> --output
-v2/internal/investment/quest_objectives.json` rebuilds the embedded objective
+v2/internal/investment/quest_objectives.json.gz` rebuilds the embedded objective
 catalog. It joins item types 4/12 to their ordered objective hashes/targets and
 records input hashes. The current catalog has 744 numeric quest/bounty kinds.
 
@@ -4971,7 +4980,7 @@ package components and their limits.
 
 `generate_bounty_rewards.py --manifest MANIFEST.sqlite --kind-table
 ACTIVE_80a5f241.bin --rows EXTRACTED_0131_PATCH4_ROWS --output
-v2/internal/investment/bounty_rewards.json` produces the server's embedded bounty
+v2/internal/investment/bounty_rewards.json.gz` produces the server's embedded bounty
 reward catalog. Unlike the broader research catalog, this requires a matching
 package row for every active manifest bounty and checks all declared values.
 Zero entries remain metadata; generation does not authorize claims or guess
@@ -4982,7 +4991,7 @@ history indices, combat predicates, item quantities, or progression-slot mapping
 ```sh
 python3 tools/generate_story_rewards.py --manifest MANIFEST.sqlite \
   --kind-table ACTIVE_80a5f241.bin --rows EXTRACTED_0131_PATCH4_ROWS \
-  --output v2/internal/investment/story_rewards.json
+  --output v2/internal/investment/story_rewards.json.gz
 ```
 
 It requires package validation of all three quest parents and 31 steps, selects
@@ -5195,7 +5204,7 @@ it no longer exposes unauthenticated management routes.
   python3 tools/generate_api_item_catalog.py \
     --kind-table <extracted-active-80a5f241-row.bin> \
     --manifest <D1-world-manifest.sqlite> \
-    --output v2/internal/investment/api_items.json
+    --output v2/internal/investment/api_items.json.gz
   ```
 
   This joins the active PS3 package kind table to manifest item hashes. It
@@ -5274,13 +5283,13 @@ python3 tools/generate_import_customization_catalog.py \
   --faces <extracted>/80a5e20d_ref-808016fe_type-10_subtype-00.bin \
   --channels <extracted>/80a5e20e_ref-808017f6_type-10_subtype-00.bin \
   --colors <extracted>/80a5e20f_ref-80801906_type-10_subtype-00.bin \
-  --output v2/internal/investment/customization.json
+  --output v2/internal/investment/customization.json.gz
 
 python3 tools/generate_import_talent_catalog.py \
   --table <extracted>/80a5e1ec_ref-808018c2_type-10_subtype-00.bin \
   --grids <directory-containing-referenced-80801963-grid-extracts> \
   --manifest <D1-world-sql-content-database> \
-  --output v2/internal/investment/talent_grids.json
+  --output v2/internal/investment/talent_grids.json.gz
 ```
 
 `generate_import_bucket_catalog.py` exports character/account reference ranges
@@ -5543,8 +5552,9 @@ other compressed profiles remain unsupported. See
 `captures/ps3/analysis/20261012-local-convex-planar-records/retained-byte-fixture.json`.
 
 - `go run ./v2/cmd/d1-fixture-catalog` exports the explicitly named offline demo
-  inventory/progression seed from durable capture evidence. Run `-h` for output
-  options. It is not part of login or item granting; runtime initialization reads
+  inventory/progression seed from durable capture evidence to
+  `v2/internal/investment/demo_inventory.json.gz` (gzip when `-output` ends in
+  `.gz`). Run `-h` for output options. It is not part of login or item granting; runtime initialization reads
   the checked-in definition catalog and persists it once.
 - `python3 tools/generate_selected_schema.py --elf <retail-1.24-ELF> --output
   internal/bapwire/schema.json` exports structural schema metadata only.
@@ -5565,9 +5575,9 @@ not game assets or player counters:
 
 ```sh
 python3 tools/generate_quest_selectors.py \
-  --catalog v2/internal/investment/quest_objectives.json \
+  --catalog v2/internal/investment/quest_objectives.json.gz \
   --kind-table <active-80a5f241-row> --rows <extracted-item-rows> \
-  --output v2/internal/investment/quest_objectives.json
+  --output v2/internal/investment/quest_objectives.json.gz
 ```
 
 `generate_import_talent_catalog.py` also exports native ability pattern IDs,
@@ -5575,7 +5585,7 @@ used with persisted node/step/roll selections to initialize gameplay abilities.
 
 `generate_gameplay_weapon_stats.py --kind-table <active 80801933 table>
 --manifest <D1 manifest SQLite> --rows <coherent patch4 item extracts>
---output v2/internal/investment/weapon_stats.json` exports native weapon base
+--output v2/internal/investment/weapon_stats.json.gz` exports native weapon base
 stat inputs from `80801806.0x20 -> 8080178b -> 8080190c`. It validates item
 identity and array headers; public display values must not replace raw gameplay
 values. The talent catalog generator also exports `80804628` passive perk indices
@@ -5593,7 +5603,7 @@ python3 tools/generate_reward_policies.py --manifest /path/to/world.content \
 ```
 
 The table and vendor definitions must come from investment package generation
-`0131_4`. Output is `v2/internal/investment/reward_policies.json`. Native event
+`0131_4`. Output is `v2/internal/investment/reward_policies.json.gz`. Native event
 predicates are joined by quest objective selector; native sale indices are not
 public API sale indices. See `notes/quest-reward-execution.md` for layouts,
 coverage, provenance and remaining limitations. Do not commit package binaries.
@@ -5701,13 +5711,13 @@ or ambiguous failures. No private inventory endpoints are required.
 
 `generate_inventory_bucket_unlocks.py ROW --output OUTPUT` extracts equipment
 bucket discovery gates from active PS3 `80a5f21e / 80803480` (inventory UI table).
-The generated `v2/internal/investment/inventory_unlocks.json` joins runtime flags
+The generated `v2/internal/investment/inventory_unlocks.json.gz` joins runtime flags
 to the selected-character source registry at runtime.
 
 `generate_activity_completion_flags.py MANIFEST ACTIVITY_ROW SOURCE_FLAGS_ROW
 --output OUTPUT` joins explicit public `completionFlagHash` values to both the
 active `80a60d9f / 80801915` activity table and `80a5f249 / 8080189f` source flags.
-It generates `v2/internal/investment/activity_completion_flags.json`. Both tools
+It generates `v2/internal/investment/activity_completion_flags.json.gz`. Both tools
 validate input hashes; pass the active `_4` rows, not similarly addressed `_5`
 rows. Neither generator includes game assets or private account snapshots.
 
@@ -5869,7 +5879,7 @@ target tokens, discovery flags and positions. Positions are object origins,
 ```sh
 python3 tools/package_collectibles.py --tags <ignored-extract-dir> \
   --catalog .d1/patrol_world-catalog.json \
-  --output v2/internal/bap/content/patrol_world_collectibles.json
+  --output v2/internal/bap/content/patrol_world_collectibles.json.gz
 ```
 
 Repeat for ambient scenarios `80cca6a0` (Earth), `80d5e13d` (Moon), `80ff42f4`
@@ -5908,7 +5918,7 @@ The compact outputs match the format embedded under `v2/internal/bap/content/`.
 They describe identities and schemas, not activation values. Missing resources,
 unsupported placements and conflicting bindings stop scene generation. Keep
 raw extracts ignored; normalized metadata and provenance hashes can be tracked.
-Runtime defaults are separately annotated in `tower_sensor_defaults.json`.
+Runtime defaults are separately annotated in `tower_sensor_defaults.json.gz`.
 
 ```sh
 python3 -m unittest discover -s tools/tests -p test_package_sensor_catalog.py
@@ -6313,7 +6323,7 @@ combat/supplemental hops from fresh read-only squad member positions. Existing
 `--execute`, exact instance/PID/full-player-owner arguments and bounded
 assistance setup still apply. This option needs `rpcs3_squad_targets.py` and
 `rpcs3_sensor_catalog.py` beside the remote control tool, and the repository's
-local `v2/internal/bap/content/devils-lair_sensor_catalog.json`.
+local `v2/internal/bap/content/devils-lair_sensor_catalog.json.gz`.
 
 Current stage gate names resolve through the authored Refinery catalog;
 persisted-cleared groups are omitted, and stage3e targets only fallen03c.
@@ -6763,7 +6773,7 @@ interpretation and native callback/clock provenance are in
 `notes/combat-checkpoint-protocol.md`.
 
 `extract_cryptarch_policy.py --vendor-rows <active-PS3-row-directory>
---manifest <world-SQLite-manifest> --output v2/internal/investment/cryptarch_policy.json`
+--manifest <world-SQLite-manifest> --output v2/internal/investment/cryptarch_policy.json.gz`
 extracts both cryptarchs' authored engram sales and the explicit preservation
 loot pool. Inputs must use the validated active package chain; see
 `notes/cryptarch.md` for the unrecovered retail roll semantics.
@@ -6822,7 +6832,7 @@ identities are extracted rather than copied from a traffic capture.
 ```sh
 python3 tools/package_patrol_missions.py --tags <ignored-extract-dir> \
   --catalog-dir <full-patrol-catalog-directory> \
-  --output v2/internal/bap/content/patrol_missions.json
+  --output v2/internal/bap/content/patrol_missions.json.gz
 ```
 
 `input_examples/routes/cosmodrome_patrol_mission.md` is the visual route for
@@ -7732,7 +7742,7 @@ python3 tools/package_vendor_quest_rules.py \
   --vendor-table <verified-80a5f24c-row> --rows <verified-vendor-rows> \
   --unlock-sources <verified-80a5f249-row> \
   --objectives <verified-80a5f242-row> \
-  --items v2/internal/investment/api_items.json --output <vendor-rules.json>
+  --items v2/internal/investment/api_items.json.gz --output <vendor-rules.json>
 ```
 
 `package_unlock_contexts.py` builds a read-only cross-reference from flags and
@@ -7751,7 +7761,7 @@ python3 tools/package_unlock_contexts.py \
   --activity-nodes <verified-80a60d9f-row> \
   --director-groups <directory-of-verified-808017ae-rows> \
   --vendor-table <verified-80a5f24c-row> --vendor-rows <verified-vendor-rows> \
-  --items v2/internal/investment/api_items.json \
+  --items v2/internal/investment/api_items.json.gz \
   --manifest <verified-public-world-SQLite-manifest> \
   --previous-catalog notes/director-unlock-slot-catalog.md \
   --output <contexts.json.gz> --report <contexts.md>
@@ -7786,11 +7796,11 @@ python3 tools/generate_quest_progression_policies.py \
   --base captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/rule-proposal-with-vendors.json \
   --taken captures/ps3/analysis/20261014-taken-king-quest-progression-research/policy-proposal.json \
   --vendors captures/ps3/analysis/20261014-quest-progression-integration/vendor-quest-rules.json.gz \
-  --output v2/internal/investment/quest_progression_policies.json \
+  --output v2/internal/investment/quest_progression_policies.json.gz \
   --coverage captures/ps3/analysis/20261014-quest-progression-integration/coverage.json
 ```
 
-The default objective output is `v2/internal/investment/quest_objective_events.json`.
+The default objective output is `v2/internal/investment/quest_objective_events.json.gz`.
 A policy entry does not establish that its native gameplay producer exists; read
 `notes/quest-progression-integration.md` and the source coverage before claiming
 an entire quest chain is playable.
@@ -7810,7 +7820,7 @@ Switch policies do not broaden the purchase-policy closure; unresolved costs,
 conditions, variable properties and sequential steps remain unsupported.
 
 `package_relic_talent_policies.py` inspects inventory puzzle grids against the
-exact table/grid hashes in `v2/internal/investment/talent_grids.json`. Pass
+exact table/grid hashes in `v2/internal/investment/talent_grids.json.gz`. Pass
 `--table <80a5e1ec row> --grids <verified current grid directory>
 --manifest <public manifest> --grid-hash <hash>` (repeat for each grid), plus
 `--output <evidence.json>`. It retains native predicates, source offsets, and UI
@@ -8323,7 +8333,7 @@ python3 tools/encounter_trial_suite.py \
   --binary /tmp/candidate/encounter-replay \
   --input progress_logs/2026-10-21-encounter-hillclimb-v2/replay.json \
   --reference progress_logs/2026-10-21-encounter-workbench/retail.json \
-  --catalog v2/internal/bap/content/gardens-spire_sensor_catalog.json \
+  --catalog v2/internal/bap/content/gardens-spire_sensor_catalog.json.gz \
   --out /tmp/candidate/evaluation \
   --dependent sq_miniboss --dependent sq_miniboss_backup \
   --require-quota sq_wave_2_a --require-quota sq_wave_2_b \

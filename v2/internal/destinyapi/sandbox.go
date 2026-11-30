@@ -37,9 +37,13 @@ func (s *Server) sandbox(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusNotFound, "Unknown sandbox operation")
 		return
 	}
+	if route == debugapi.ReloadScriptsOperation && !s.AllowScriptReload {
+		fail(w, http.StatusNotFound, "Script hot-reload is disabled")
+		return
+	}
 	s.requireOwnedAccount(http.StatusForbidden, func(w http.ResponseWriter, r *http.Request, _ identity.Principal, scoped *db.Store, a db.Account) {
 		var reloader debugapi.ScriptReloader
-		if s.Registry != nil {
+		if s.Registry != nil && s.AllowScriptReload {
 			reloader = s.Registry
 		}
 		handler := debugapi.Server{

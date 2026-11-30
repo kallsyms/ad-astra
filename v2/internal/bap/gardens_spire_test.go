@@ -2,19 +2,8 @@ package bap
 
 import (
 	"fmt"
-
-	"strconv"
 	"testing"
 )
-
-func gardensSpireHex(t *testing.T, value string) uint32 {
-	t.Helper()
-	result, err := strconv.ParseUint(value, 16, 32)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return uint32(result)
-}
 
 func TestGardensSpireEveryColdConstructorPublishesDeclaredMapAndNoFutureMechanic(t *testing.T) {
 	t.Parallel()

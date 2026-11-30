@@ -3,7 +3,6 @@ package bap
 import (
 	"fmt"
 
-	"reflect"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -104,57 +103,4 @@ func (trial *firewallAVTrial) defend() {
 	if trial.serving.activity.game.Snapshot().State["phase"] != "waves" {
 		trial.t.Fatal("earned source triggers did not begin the puzzle")
 	}
-}
-
-func (trial *firewallAVTrial) cohort(wave, kind int) {
-	trial.t.Helper()
-	group := game.FirstFirewallWaveCohorts()[wave][kind]
-	actors := map[string]any{}
-	serials := make([]int, len(group.Actors))
-	scenes, err := firstFirewallSpec().resolve()
-	if err != nil {
-		trial.t.Fatal(err)
-	}
-	var generation uint32
-	for index, name := range group.Actors {
-		var actor ActorSensorState
-		for key, binding := range scenes[136].bindings {
-			if binding.ID == name {
-				actor = trial.serving.sessions[1].selectedCore.MissionAuthority[key].(ActorSensorState)
-			}
-		}
-		if !actor.Enabled || actor.Generation == nil || *actor.Generation == 0 || generation != 0 && generation != *actor.Generation {
-			trial.t.Fatal("declared cohort proof lacks one current published actor generation", name, actor, generation)
-		}
-		generation = *actor.Generation
-		actors[name] = map[string]any{"generation": generation, "liveSequence": 1, "retiredZeroSequence": 2}
-		serials[index] = 1 + wave*16 + kind*8 + index
-	}
-	trial.send("strike.actor.cohort.dead", map[string]any{"id": group.ID, "trusted": true, "authorityGeneration": generation,
-		"actors": actors, "terminalSerials": serials})
-}
-
-func (trial *firewallAVTrial) boss() {
-	trial.t.Helper()
-	trial.defend()
-	for wave := range game.FirstFirewallWaveCohorts() {
-		trial.cohort(wave, 0)
-		trial.cohort(wave, 1)
-	}
-	if trial.serving.activity.game.Snapshot().State["phase"] != "boss" {
-		trial.t.Fatal("four exact finite formations did not release Kandorak")
-	}
-}
-
-func (trial *firewallAVTrial) sequence(key StorySensorKey, marker uint8, arguments []uint32) retailPresentationObservation {
-	trial.t.Helper()
-	mark := trial.serving.Mark()
-	trial.serving.Refresh(trial.t, 1)
-	for _, row := range trial.serving.Observations()[mark:] {
-		if row.Key == key && row.State.Marker == marker && (arguments == nil || reflect.DeepEqual(row.State.Arguments, arguments)) {
-			return row
-		}
-	}
-	trial.t.Fatal("selected writer omitted expected Firewall sequence", key, marker, arguments)
-	return retailPresentationObservation{}
 }

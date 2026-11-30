@@ -74,6 +74,9 @@ var (
 	primaryPrivateResources   = make(map[string]*cachedGlobalDefinitions)
 )
 
+// A private social space owns local controllers as well as resident globals.
+// Keep local definitions out of initializeStoryPrivateGlobals: visiting another
+// map slice must not instantiate the previous slice's local residents.
 func loadPrimaryPrivateResourcesFor(catalog string) (map[StorySensorKey]SensorInitialDefinition, error) {
 	if catalog == "" {
 		return nil, nil
@@ -95,27 +98,6 @@ func loadPrimaryPrivateResourcesFor(catalog string) (map[StorySensorKey]SensorIn
 	})
 	return entry.defs, entry.err
 }
-
-// A private social space owns local controllers as well as resident globals.
-// Keep local definitions out of initializeStoryPrivateGlobals: visiting another
-// map slice must not instantiate the previous slice's local residents.
-var loadPrimaryPrivateResources = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
-	result := make(map[string]map[StorySensorKey]SensorInitialDefinition)
-	for _, definition := range activityDefinitions {
-		if !definition.PrimaryHostsPrivateAreas || definition.Catalog == "" {
-			continue
-		}
-		if _, seen := result[definition.Catalog]; seen {
-			continue
-		}
-		defs, err := loadPrimaryPrivateResourcesFor(definition.Catalog)
-		if err != nil {
-			return nil, err
-		}
-		result[definition.Catalog] = defs
-	}
-	return result, nil
-})
 
 // Publication and delivery recovery use the same primary ownership decision.
 // Inbound player and incident reports still validate their separate ownership;

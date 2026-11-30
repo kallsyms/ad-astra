@@ -136,18 +136,6 @@ func (trial *chamberNightAVTrial) enter(t *testing.T, name string, index int32) 
 	}
 }
 
-func (trial *chamberNightAVTrial) clear(t *testing.T, name string, counts []int) {
-	t.Helper()
-	trial.send(t, "strike.squad", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "quota": counts, "consumedByTemplate": counts})
-}
-
-func (trial *chamberNightAVTrial) destroy(t *testing.T, name string) {
-	t.Helper()
-	trial.send(t, "strike.actor", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "bodyVitality": 14, "retired": false})
-	trial.send(t, "strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 1, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
-	trial.send(t, "strike.actor", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "bodyVitality": 0, "retired": true})
-}
-
 func (trial *chamberNightAVTrial) native(t *testing.T, request SelectedAccountRequest) {
 	t.Helper()
 	s := trial.sessions[1]
@@ -191,22 +179,6 @@ func (trial *chamberNightAVTrial) gateMovie(t *testing.T) {
 	trial.native(t, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0))
 	if !state.completed || trial.activity.game.Snapshot().State["movieRetired"] != true {
 		t.Fatal("qualified movie return did not reach Grave", state, trial.activity.game.Snapshot().State)
-	}
-}
-
-func (trial *chamberNightAVTrial) publish(t *testing.T, index int32) {
-	t.Helper()
-	s := trial.sessions[1]
-	rows, err := s.destinationCoreSensorSnapshot(NewSelectedAccountRequest(s.serviceToken, SAActivityClientRequestRefresh, nil, 0))
-	if err != nil {
-		t.Fatal(err)
-	}
-	messages := selectedAccountResponseBatch(rows)
-	if err := s.writeMessages(messages); err != nil {
-		t.Fatal(err)
-	}
-	if err := trial.record(1, messages); err != nil {
-		t.Fatal(err)
 	}
 }
 

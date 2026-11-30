@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import struct
 
+from json_artifact import write_json
 import package_sensor_catalog as package
 import package_placement
 
@@ -131,7 +132,7 @@ def main():
                 raise ValueError(f"conflicting tag revision {tag:08x}")
             tags[tag] = value
     result = export(json.loads(args.catalog.read_text()), tags)
-    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    write_json(args.output, result, indent=2)
     print(f"{len(result['controllers'])} controllers; {len(result['templates'])} collectible templates")
 
 

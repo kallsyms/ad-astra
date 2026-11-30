@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 
-	"slices"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -99,22 +98,6 @@ func (a *exclusionZoneAVTrial) send(kind string, values map[string]any) {
 		a.t.Fatal("registered Exclusion projector", err)
 	}
 }
-func (a *exclusionZoneAVTrial) scene(name string, index int32) {
-	a.t.Helper()
-	s := a.trial.sessions[1]
-	s.mu.Lock()
-	s.restorationWire().current = &bubbleReference{Index: index, Ordinal: index, Kind: 1}
-	s.selectedCore.PhaseScenes.observeCurrent(*s.restorationWire().current)
-	_, err := s.selectedCore.buildDestinationSensorSnapshot(index, true, true)
-	s.mu.Unlock()
-	if err != nil {
-		a.t.Fatal(err)
-	}
-	clock := s.restorationWire().sensorClock()
-	admitStrikePresentationSceneForTest(a.t, s)
-	s.restorationWire().restoreSensorClock(clock)
-	a.send("strike.scene.ready", map[string]any{"id": name})
-}
 
 // Adapter replay deliberately omits random quest/loot accounting. Those
 // independent serving paths are not an oracle for the captured spawn policy.
@@ -142,53 +125,6 @@ func (a *exclusionZoneAVTrial) inputFrames(first, last int) {
 		}
 	}
 }
-func (a *exclusionZoneAVTrial) sequence(index int, marker uint8, args []uint32) retailPresentationObservation {
-	a.t.Helper()
-	mark := a.trial.Mark()
-	a.trial.Refresh(a.t, 1)
-	for _, row := range a.trial.Observations()[mark:] {
-		if row.Key == (StorySensorKey{exclusionZoneNarrative, 5, index}) && row.State.Marker == marker && slices.Equal(row.State.Arguments, args) {
-			return row
-		}
-	}
-	a.t.Fatalf("forced selected write lacks narrative F5:%d marker%d args%v", index, marker, args)
-	return retailPresentationObservation{}
-}
-func (a *exclusionZoneAVTrial) population(registry uint32, name string, expected []int16) SquadSensorState {
-	a.t.Helper()
-	core := a.trial.sessions[1].selectedCore
-	key, err := (storySensorCommand{Registry: registry, Name: name, Family: 1}).sensorKey("exclusion-zone")
-	if err != nil {
-		a.t.Fatal(err)
-	}
-	index := int32(144)
-	if registry == exclusionZoneCheckpoint {
-		index = 24
-	}
-	body, err := core.buildDestinationSensorSnapshot(index, true, true)
-	if err != nil {
-		a.t.Fatal(err)
-	}
-	records, err := readInitialSensorRecords(body)
-	if err != nil {
-		a.t.Fatal(err)
-	}
-	record := records[key]
-	reader := newBubbleReader(record.Data)
-	reader.bit()
-	present := reader.bit()
-	if !present && !slices.ContainsFunc(expected, func(v int16) bool { return v != 0 }) {
-		if state, owned := core.MissionAuthority[key].(SquadSensorState); owned && state.DesiredMemberCounts != nil && slices.ContainsFunc(*state.DesiredMemberCounts, func(v int16) bool { return v > 0 }) {
-			a.t.Fatal("unissued cohort retained positive demand", name)
-		}
-		return SquadSensorState{}
-	}
-	actual := feedbackSquadCounts(a.t, record)
-	if !slices.Equal(actual, expected) {
-		a.t.Fatal("actual serialized demand differs from original", name, actual, expected)
-	}
-	return core.MissionAuthority[key].(SquadSensorState)
-}
 func (a *exclusionZoneAVTrial) pilot(name string) ActorSensorState {
 	a.t.Helper()
 	transport, _ := exclusionZoneTransportFor(name)
@@ -202,86 +138,4 @@ func (a *exclusionZoneAVTrial) pilot(name string) ActorSensorState {
 func (a *exclusionZoneAVTrial) toControl() {
 	a.send("strike.interaction", map[string]any{"name": "vent"})
 	a.send("strike.interaction", map[string]any{"name": "control"})
-}
-
-func exclusionZoneAVQuotas(t *testing.T) map[string][]int {
-	t.Helper()
-	f, err := os.Open("testdata/exclusion-zone-av-population.json.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	z, err := gzip.NewReader(f)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
-	var rows []struct {
-		Name  string
-		State struct{ Counts []int }
-	}
-	if err = json.NewDecoder(z).Decode(&rows); err != nil {
-		t.Fatal(err)
-	}
-	out := map[string][]int{}
-	for _, row := range rows {
-		if slices.ContainsFunc(row.State.Counts, func(n int) bool { return n > 0 }) {
-			if _, seen := out[row.Name]; !seen {
-				out[row.Name] = row.State.Counts
-			}
-		}
-	}
-	return out
-}
-func (a *exclusionZoneAVTrial) ship(name string) {
-	a.t.Helper()
-	path := 1
-	if name == "boss" {
-		path = 3
-	}
-	generation := *a.pilot(name).Generation
-	for _, ack := range []int{0, 1, 2, 3, 4} {
-		a.send("exclusion.transport", map[string]any{"name": name, "path": path, "passengers": ack, "generation": generation, "authorityGeneration": generation})
-	}
-}
-func (a *exclusionZoneAVTrial) clear(names ...string) {
-	a.t.Helper()
-	quotas := exclusionZoneAVQuotas(a.t)
-	for _, name := range names {
-		quota := quotas[name]
-		if quota == nil {
-			a.t.Fatal("missing independently captured demand", name)
-		}
-		registry := exclusionZoneBunker
-		if a.trial.activity.game.Snapshot().State["scene"] == "checkpoint" {
-			registry = exclusionZoneCheckpoint
-		}
-		counts := make([]int16, len(quota))
-		for i, n := range quota {
-			counts[i] = int16(n)
-		}
-		state := a.population(registry, name, counts)
-		a.send("strike.squad", map[string]any{"name": name, "generation": *state.Generation, "authorityGeneration": *state.Generation, "quota": quota, "consumedByTemplate": quota})
-	}
-}
-
-func (a *exclusionZoneAVTrial) kill(name string) {
-	a.t.Helper()
-	key := StorySensorKey{exclusionZoneCheckpoint, 2, 15}
-	if name != "bracus" {
-		scene, err := destinationPackageScene("exclusion-zone", 24)
-		if err != nil {
-			a.t.Fatal(err)
-		}
-		suffix := name[len("road-legionary-"):]
-		definition, err := scene.sensorNamed("20e6676d", "sq_road_front_legionary__legionary_"+suffix, 2)
-		if err != nil {
-			a.t.Fatal(err)
-		}
-		key.Index = definition.Index
-	}
-	generation := *a.trial.sessions[1].selectedCore.MissionAuthority[key].(ActorSensorState).Generation
-	a.send("strike.actor", map[string]any{"name": name, "generation": generation, "authorityGeneration": generation, "bodyVitality": 14, "retired": false})
-	a.send("strike.actor.killed", map[string]any{"name": name, "killed": true, "authorityGeneration": generation, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
-	a.send("strike.actor", map[string]any{"name": name, "generation": generation, "authorityGeneration": generation, "bodyVitality": 0, "retired": true})
 }

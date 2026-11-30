@@ -35,7 +35,12 @@ June design remains a proposal, not an inventory of available APIs.
 - The VM is retained during an instance. Only `ctx.state` is durable: closure
   variables are not restored. `Open` can recover a known instance ID; `Reload`
   replaces handlers while retaining state. Automatic network reconnect/process
-  restart admission and script hot-reload endpoints are not implemented.
+  restart admission is not implemented.
+- Live script hot reload is development-only and off by default. With
+  `d1-v2-server serve -allow-hot-reload`, changes under `-scripts-dir`, SIGHUP
+  and `POST /Sandbox/reload_scripts` reload every active instance, across all
+  accounts. Without the flag, `-scripts-dir` is only read at startup, SIGHUP
+  terminates the server and the Sandbox route returns 404.
 - Scripts have a 100 ms execution deadline, bounded call stack, deterministic
   time/random sources and validated commands. This is for trusted repo scripts,
   not a memory-isolated sandbox for arbitrary uploaded JavaScript.

@@ -3,19 +3,22 @@ package main
 
 import (
 	"bufio"
+	"bytes"
+	"compress/gzip"
 	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func main() {
-	out := flag.String("output", "v2/internal/investment/demo_inventory.json", "numeric demo seed catalog")
+	out := flag.String("output", "v2/internal/investment/demo_inventory.json.gz", "numeric demo seed catalog; a .gz suffix writes gzip")
 	flag.Parse()
 	seeds := map[string]investment.DemoInventorySeed{}
 	for _, name := range []string{"tower-solo-gold", "guardian-intro"} {
@@ -37,9 +40,29 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err = os.WriteFile(*out, append(b, '\n'), 0644); err != nil {
+	if err = writeCatalog(*out, append(b, '\n')); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// writeCatalog leaves the gzip header's name and modification time unset so
+// regenerating unchanged seeds produces identical bytes.
+func writeCatalog(path string, data []byte) error {
+	if filepath.Ext(path) != ".gz" {
+		return os.WriteFile(path, data, 0644)
+	}
+	var compressed bytes.Buffer
+	writer, err := gzip.NewWriterLevel(&compressed, gzip.BestCompression)
+	if err != nil {
+		return err
+	}
+	if _, err := writer.Write(data); err != nil {
+		return err
+	}
+	if err := writer.Close(); err != nil {
+		return err
+	}
+	return os.WriteFile(path, compressed.Bytes(), 0644)
 }
 
 // This executable is deliberately the only production capture reader for demo

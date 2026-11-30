@@ -5,7 +5,6 @@ Historical mission XP is an explicit preservation fallback. Never convert a
 zero-valued reward declaration into an item or reputation quantity.
 """
 import argparse
-import gzip
 import json
 import sqlite3
 import struct
@@ -13,25 +12,16 @@ import hashlib
 import re
 from pathlib import Path
 
+from json_artifact import read_json, write_json
+
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def load_json_maybe_gz(path):
-    if path.suffix == '.gz':
-        with gzip.open(path, 'rt', encoding='utf-8') as f:
-            return json.load(f)
-    gz_path = path.with_suffix(path.suffix + '.gz')
-    if not path.exists() and gz_path.exists():
-        with gzip.open(gz_path, 'rt', encoding='utf-8') as f:
-            return json.load(f)
-    return json.loads(path.read_text())
 
 
 def generate(manifest, vendor_table, vendor_rows):
     evidence = json.loads((ROOT / 'notes/generated/quest-reward-web-evidence.json').read_text())
-    items = {i['itemHash']: i for i in load_json_maybe_gz(ROOT / 'v2/internal/investment/api_items.json.gz')['items']}
+    items = {i['itemHash']: i for i in read_json(ROOT / 'v2/internal/investment/api_items.json.gz')['items']}
     chains = json.loads((ROOT / 'captures/ps3/analysis/20260912-quest-rules/catalog.json').read_text())['chains']
-    story = json.loads((ROOT / 'v2/internal/investment/story_rewards.json').read_text())
+    story = read_json(ROOT / 'v2/internal/investment/story_rewards.json.gz')
     with sqlite3.connect(f'file:{manifest}?mode=ro', uri=True) as db:
         vendors = {v['hash']: v for row, in db.execute('SELECT json FROM DestinyVendorDefinition') if (v := json.loads(row))}
     policies = dict(version=1, activities=[], steps=[], chains=chains)
@@ -77,7 +67,7 @@ def generate(manifest, vendor_table, vendor_rows):
                 step['choices'] = pool(vendor, category)
                 step['vendorHash'] = vendor
         policies['steps'].append(step)
-    objective_defs = {q['raw_kind']: q for q in json.loads((ROOT / 'v2/internal/investment/quest_objectives.json').read_text())['quests']}
+    objective_defs = {q['raw_kind']: q for q in read_json(ROOT / 'v2/internal/investment/quest_objectives.json.gz')['quests']}
     table = vendor_table.read_bytes()
     vendor_indices = {struct.unpack_from('>I', table, 32 + 12*i)[0]: i for i in range(struct.unpack_from('>I', table, 4)[0])}
     for policy in policies['steps']:
@@ -134,10 +124,10 @@ def main():
     p.add_argument('--manifest', type=Path, required=True)
     p.add_argument('--vendor-table', type=Path, required=True)
     p.add_argument('--vendor-rows', type=Path, required=True)
-    p.add_argument('--output', type=Path, default=ROOT / 'v2/internal/investment/reward_policies.json')
+    p.add_argument('--output', type=Path, default=ROOT / 'v2/internal/investment/reward_policies.json.gz')
     args = p.parse_args()
     result = generate(args.manifest, args.vendor_table, args.vendor_rows)
-    args.output.write_text(json.dumps(result, indent=2) + '\n')
+    write_json(args.output, result, indent=2)
     print({k: len(result[k]) for k in ('activities', 'steps', 'chains')})
 
 

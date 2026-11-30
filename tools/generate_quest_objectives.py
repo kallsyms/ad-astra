@@ -7,6 +7,8 @@ import sqlite3
 import struct
 from pathlib import Path
 
+from json_artifact import write_json
+
 
 def generate(manifest, kinds, include_item_kinds=()):
     con = sqlite3.connect(f'file:{manifest.resolve()}?mode=ro', uri=True)
@@ -49,7 +51,7 @@ def main():
                    action='append', default=[],
                    help='also export numeric objectives for an explicitly qualified non-journal item')
     a = p.parse_args()
-    a.output.write_text(json.dumps(generate(a.manifest, a.kind_table, a.include_item_kind), indent=2) + '\n')
+    write_json(a.output, generate(a.manifest, a.kind_table, a.include_item_kind), indent=2)
 
 
 if __name__ == '__main__':

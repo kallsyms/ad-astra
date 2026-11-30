@@ -30,10 +30,6 @@ var queensRansomEncounters = []queensRansomEncounter{
 	}}},
 }
 
-func queensRansomPopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
-	return queensRansomPopulationAttempt(id, snapshot, false)
-}
-
 func queensRansomPopulationAttempt(id string, snapshot map[string]any, restart bool) ([]storySensorCommand, error) {
 	var selected *missionEncounter
 	for i := range queensRansomEncounters {

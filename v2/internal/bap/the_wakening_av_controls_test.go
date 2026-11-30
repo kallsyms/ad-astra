@@ -70,16 +70,6 @@ func (trial *wakeningAVTrial) sequence(t *testing.T, index int) SequenceSensorSt
 	return SequenceSensorState{}
 }
 
-func (trial *wakeningAVTrial) resume(t *testing.T, id string) {
-	t.Helper()
-	trial.activity.mu.Lock()
-	err := trial.activity.policy.Adapter.Resume(trial.ctx, trial.activity, id)
-	trial.activity.mu.Unlock()
-	if err != nil {
-		t.Fatal(err)
-	}
-}
-
 func wakeningAVChamber(t *testing.T, phase string) *wakeningAVTrial {
 	t.Helper()
 	trial := newWakeningAVTrial(t, 0x2000000011f35ec8)

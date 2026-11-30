@@ -7,11 +7,11 @@ No history indices, redemption eligibility or zero-value semantics are guessed.
 """
 import argparse
 import hashlib
-import json
 from pathlib import Path
 
 from analyze_quest_rules import decode_package
 from find_package_showcase_candidates import parse_active_kind_table, load_inventory_definitions
+from json_artifact import write_json
 
 
 def generate(manifest, kind_table, rows_dir):
@@ -56,7 +56,7 @@ def main():
     p.add_argument('--output', required=True, type=Path)
     a = p.parse_args()
     catalog = generate(a.manifest, a.kind_table, a.rows)
-    a.output.write_text(json.dumps(catalog, indent=2)+'\n')
+    write_json(a.output, catalog, indent=2)
     print(f"generated {len(catalog['bounties'])} package-validated bounty definitions")
 
 

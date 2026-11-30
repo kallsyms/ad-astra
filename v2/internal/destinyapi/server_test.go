@@ -182,6 +182,20 @@ func TestSandboxFlagAndNestedOwnership(t *testing.T) {
 	}
 }
 
+func TestSandboxScriptReloadRequiresHotReloadFlag(t *testing.T) {
+	s, _, _ := apiSetup(t)
+	s.Sandbox = true
+	w := call(s, "POST", "/Sandbox/reload_scripts", "alice", "")
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("global script reload exposed without hot-reload flag: %d %s", w.Code, w.Body.String())
+	}
+	s.AllowScriptReload = true
+	w = call(s, "POST", "/Sandbox/reload_scripts", "alice", "")
+	if w.Code == http.StatusNotFound {
+		t.Fatalf("script reload unavailable with hot-reload flag: %s", w.Body.String())
+	}
+}
+
 func TestVaultFullResponseIncludesEmptyDefinedGroups(t *testing.T) {
 	s, alice, _ := apiSetup(t)
 	a, err := s.Store.Account(context.Background(), alice.AccountID)

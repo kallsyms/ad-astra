@@ -1,33 +1,8 @@
 package bap
 
 import (
-	"encoding/hex"
-
 	"testing"
 )
-
-type lastRitesSourceContract struct {
-	CatalogSHA    string `json:"catalog_sha256"`
-	CandidatesSHA string `json:"candidates_sha256"`
-	Sources       map[string]struct {
-		SHA  string `json:"sha256"`
-		Size int    `json:"size"`
-		Hex  string `json:"raw_hex"`
-	} `json:"sources"`
-}
-
-func (contract lastRitesSourceContract) raw(t *testing.T, tag string) []byte {
-	t.Helper()
-	source, ok := contract.Sources[tag]
-	if !ok {
-		t.Fatal("missing source", tag)
-	}
-	data, err := hex.DecodeString(source.Hex)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return data
-}
 
 func TestLastRitesColdConstructorsUseDeclaredMapAndDisableFutureMechanics(t *testing.T) {
 	t.Parallel()

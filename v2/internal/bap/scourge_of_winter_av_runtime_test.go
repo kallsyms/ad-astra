@@ -5,8 +5,6 @@ import (
 
 	"fmt"
 
-	"sort"
-
 	"testing"
 
 	"time"
@@ -115,37 +113,6 @@ func (trial *scourgeAVTrial) input(t *testing.T, request SelectedAccountRequest)
 	}
 }
 
-// Source-identity relocation through the real incident codec. The native layout
-// comes from an independent captured trigger; these are not original188 bytes.
-func (trial *scourgeAVTrial) trigger(t *testing.T, registry uint32, index int16) {
-	t.Helper()
-	_, body, _ := loadAuthoredTriggerReportFixture(t)
-	incident, err := DecodeStoryIncident(body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	trigger, err := DecodeTriggerIncident(incident)
-	if err != nil {
-		t.Fatal(err)
-	}
-	trial.serial++
-	trigger.Header.Serial = trial.serial
-	trigger.Sensor = SensorReference{registry, 29, index}
-	var writer SchemaBitWriter
-	for _, encode := range []func(*SchemaBitWriter) error{trigger.Header.write, trigger.Player.write, trigger.Sensor.write} {
-		if err := encode(&writer); err != nil {
-			t.Fatal(err)
-		}
-	}
-	writer.WriteUint(uint64(trigger.Unknown48), 32)
-	incident.Payload = writer.Bytes()
-	raw, err := incident.Marshal()
-	if err != nil {
-		t.Fatal(err)
-	}
-	trial.input(t, NewSelectedAccountRequest(trial.sessions[1].serviceToken, SAIncident, raw, 0))
-}
-
 func scourgeAVKey(t *testing.T, registry uint32, family int, name string) StorySensorKey {
 	t.Helper()
 	key, err := (storySensorCommand{Role: 1, Registry: registry, Family: family, Name: name}).sensorKey("scourge-of-winter")
@@ -153,92 +120,6 @@ func scourgeAVKey(t *testing.T, registry uint32, family int, name string) StoryS
 		t.Fatal(err)
 	}
 	return key
-}
-
-func (trial *scourgeAVTrial) music(t *testing.T, index int) SequenceSensorState {
-	t.Helper()
-	mark := trial.Mark()
-	trial.Refresh(t, 1)
-	for _, row := range trial.Observations()[mark:] {
-		if row.Key == (StorySensorKey{scourgeNarrative, 5, index}) {
-			return row.State
-		}
-	}
-	t.Fatal("actual selected writer omitted music authority", index)
-	return SequenceSensorState{}
-}
-
-func (trial *scourgeAVTrial) active(t *testing.T, mark, index int) {
-	t.Helper()
-	for _, row := range trial.Observations()[mark:] {
-		if !row.Refresh && row.Key == (StorySensorKey{scourgeNarrative, 5, index}) && row.State.Marker == 0 && row.State.StartTick >= 0 {
-			return
-		}
-	}
-	t.Fatal("no successful live writer activation", index)
-}
-
-func (trial *scourgeAVTrial) quota(t *testing.T, registry uint32, name string, consumed []int) {
-	t.Helper()
-	key := scourgeAVKey(t, registry, 1, name)
-	value, ok := trial.sessions[1].selectedCore.MissionAuthority[key].(SquadSensorState)
-	if !ok || value.Generation == nil || *value.Generation == 0 || value.DesiredMemberCounts == nil {
-		t.Fatal("quota lacks current actual allocation", name, value)
-	}
-	quota := make([]int, len(*value.DesiredMemberCounts))
-	positive := false
-	for index, count := range *value.DesiredMemberCounts {
-		quota[index] = int(count)
-		positive = positive || count > 0
-	}
-	if !positive {
-		return
-	}
-	if consumed == nil {
-		consumed = quota
-	}
-	trial.send(t, "strike.squad", map[string]any{"name": name, "generation": *value.Generation,
-		"authorityGeneration": *value.Generation, "quota": quota, "consumedByTemplate": consumed})
-}
-
-func (trial *scourgeAVTrial) clear(t *testing.T, index int, except string) {
-	t.Helper()
-	registry := scourgeDock
-	if index == 2 {
-		registry = scourgeKetch
-	}
-	names := make([]string, 0, len(scourgeAVQuotas[index]))
-	for name := range scourgeAVQuotas[index] {
-		if name != except {
-			names = append(names, name)
-		}
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		trial.quota(t, registry, name, nil)
-	}
-}
-
-func (trial *scourgeAVTrial) kill(t *testing.T, id string) {
-	t.Helper()
-	var source scourgeFixedActor
-	for _, candidate := range scourgeActors {
-		if candidate.ID == id {
-			source = candidate
-		}
-	}
-	key := scourgeAVKey(t, source.Registry, 2, source.Name)
-	actor, ok := trial.sessions[1].selectedCore.MissionAuthority[key].(ActorSensorState)
-	if !ok || !actor.Enabled || actor.Generation == nil {
-		t.Fatal("fixed terminal lacks current actual allocation", id, actor)
-	}
-	data := map[string]any{"name": id, "generation": *actor.Generation, "authorityGeneration": *actor.Generation,
-		"bodyVitality": 12, "retired": false}
-	trial.send(t, "strike.actor", data)
-	trial.send(t, "strike.actor.killed", map[string]any{"name": id, "authorityGeneration": *actor.Generation,
-		"killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
-	data["bodyVitality"], data["retired"] = 0, true
-	trial.send(t, "strike.actor", data)
 }
 
 // The independent ordinary terminal layout is relocated only by the decoded

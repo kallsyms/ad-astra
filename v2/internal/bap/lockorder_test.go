@@ -22,6 +22,7 @@ func TestLockOrderValidHierarchyAndHandOverHand(t *testing.T) {
 	reg.mu.RLock()
 	sess.outboundMu.RLock()
 
+	//lint:ignore SA2001 the test exercises lock-order tracking, not protected state.
 	sess.outboundMu.RUnlock()
 	reg.mu.RUnlock()
 	act.metaMu.RUnlock()

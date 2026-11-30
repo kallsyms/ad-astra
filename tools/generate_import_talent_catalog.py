@@ -10,6 +10,8 @@ import sqlite3
 import struct
 from pathlib import Path
 
+from json_artifact import write_json
+
 
 def grid(data, public):
     u = lambda at: struct.unpack_from(">I", data, at)[0]
@@ -80,7 +82,7 @@ def main():
         sources[paths[0].name] = hashlib.sha256(data).hexdigest()
     sources[args.table.name] = hashlib.sha256(table).hexdigest()
     sources[args.manifest.name] = hashlib.sha256(args.manifest.read_bytes()).hexdigest()
-    args.output.write_text(json.dumps({"grids": out, "sources": sources, "unmapped": skipped}, separators=(",", ":")) + "\n")
+    write_json(args.output, {"grids": out, "sources": sources, "unmapped": skipped}, separators=(",", ":"))
     print(f"{len(out)} grids mapped, {len(skipped)} unsupported")
 
 

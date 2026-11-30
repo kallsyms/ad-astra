@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import struct
 
+from json_artifact import read_json
 from package_director_groups import expression, objective_unlocks, source_flags
 from package_sensor_catalog import array, word
 
@@ -96,7 +97,7 @@ def main():
         limits="Raw native predicates and action flags; annotations do not authorize grants. "
                "Unmapped runtime flags and source scopes remain explicit.",
         vendors=vendor_rows(table, args.rows, source_flags(source),
-                            objective_unlocks(objective), json.loads(args.items.read_text())))
+                            objective_unlocks(objective), read_json(args.items)))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2)+"\n")
     print(json.dumps(dict(vendors=len(result["vendors"]),

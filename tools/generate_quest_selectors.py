@@ -11,11 +11,11 @@ consumer of the transmitted root.5 vector remains unresolved.
 """
 import argparse
 import hashlib
-import json
 import struct
 from pathlib import Path
 
 from analyze_quest_definition_rows import kind_table_hits_by_row_tag
+from json_artifact import read_json, write_json
 
 
 def selectors(data):
@@ -38,7 +38,7 @@ def main():
     p.add_argument("--rows", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    catalog = json.loads(args.catalog.read_text())
+    catalog = read_json(args.catalog)
     assert hashlib.sha256(args.kind_table.read_bytes()).hexdigest() == catalog["kind_table_sha256"]
     by_kind = {h.compact_kind: (tag, h.public_hash)
                for tag, rows in kind_table_hits_by_row_tag(args.kind_table).items() for h in rows}
@@ -56,7 +56,7 @@ def main():
             objective["selector"] = index
         sources[paths[0].name] = hashlib.sha256(data).hexdigest()
     catalog["selector_sources"] = sources
-    args.output.write_text(json.dumps(catalog, indent=2) + "\n")
+    write_json(args.output, catalog, indent=2)
     print(f"{len(catalog['quests'])} quest/bounty definitions mapped")
 
 

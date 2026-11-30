@@ -92,10 +92,6 @@ var theArchiveCohorts = map[string]missionEncounter{
 	}},
 }
 
-func theArchiveCohortCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
-	return theArchiveCohortCommandsWithPolicy(id, snapshot, false, false)
-}
-
 func theArchiveCohortCommandsWithPolicy(id string, snapshot map[string]any, resume, restart bool) ([]storySensorCommand, error) {
 	cohort, ok := theArchiveCohorts[id]
 	if !ok {

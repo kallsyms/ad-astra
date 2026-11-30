@@ -199,21 +199,6 @@ func loadPatrolGlobalDefinitionsFor(catalog string) (map[StorySensorKey]SensorIn
 	return entry.defs, entry.err
 }
 
-var loadPatrolGlobalDefinitions = sync.OnceValues(func() (map[string]map[StorySensorKey]SensorInitialDefinition, error) {
-	result := map[string]map[StorySensorKey]SensorInitialDefinition{}
-	for selection, definition := range activityDefinitions {
-		if selection.ActivityType != directorActivityTypePatrol {
-			continue
-		}
-		defs, err := loadPatrolGlobalDefinitionsFor(definition.Catalog)
-		if err != nil {
-			return nil, err
-		}
-		result[definition.Catalog] = defs
-	}
-	return result, nil
-})
-
 var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinition, error) {
 	paths, err := fs.Glob(sensorCatalogFiles, "content/*_sensor_catalog.json.gz")
 	if err != nil {

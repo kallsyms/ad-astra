@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"os"
 	"strings"
 )
 
@@ -72,26 +71,4 @@ func globEmbeddedContentJSON(fsys fs.FS, basePattern string) ([]string, error) {
 
 func trimEmbeddedContentSuffix(name, baseSuffix string) string {
 	return strings.TrimSuffix(strings.TrimSuffix(name, ".gz"), baseSuffix)
-}
-
-// readDiskContentJSON reads a JSON content file from disk, transparently
-// decompressing `.json.gz` so callers and source-contract checks receive the
-// canonical uncompressed JSON bytes.
-func readDiskContentJSON(path string) ([]byte, error) {
-	if strings.HasSuffix(path, ".gz") {
-		blob, err := os.ReadFile(path)
-		if err == nil {
-			return gunzipContentBytes(blob)
-		}
-		if !errors.Is(err, fs.ErrNotExist) {
-			return nil, err
-		}
-		return os.ReadFile(strings.TrimSuffix(path, ".gz"))
-	}
-	if blob, err := os.ReadFile(path + ".gz"); err == nil {
-		return gunzipContentBytes(blob)
-	} else if !errors.Is(err, fs.ErrNotExist) {
-		return nil, err
-	}
-	return os.ReadFile(path)
 }

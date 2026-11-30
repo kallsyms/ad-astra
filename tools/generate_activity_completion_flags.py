@@ -2,10 +2,10 @@
 """Join exported activity completion hashes to active PS3 activity/source tables."""
 import argparse
 import hashlib
-import json
 import struct
 from pathlib import Path
 from generate_director_unlock_slot_catalog import load_manifest, load_source_flags, parse_node_requirements
+from json_artifact import write_json
 
 
 def generate(manifest, activities, flags):
@@ -36,4 +36,4 @@ if __name__ == '__main__':
         p.add_argument(arg, type=Path)
     p.add_argument('--output', required=True, type=Path)
     args = p.parse_args()
-    args.output.write_text(json.dumps(generate(args.manifest, args.activities, args.flags), indent=2) + '\n')
+    write_json(args.output, generate(args.manifest, args.activities, args.flags), indent=2)

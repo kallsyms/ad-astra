@@ -7,8 +7,11 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"sync"
+	"syscall"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
@@ -16,6 +19,34 @@ import (
 
 type scriptReloader interface {
 	ReloadMissionScripts(ctx context.Context) (bap.ScriptReloadReport, error)
+}
+
+// startScriptHotReload reloads live mission scripts when scriptsDir changes
+// and on SIGHUP. SIGHUP is only captured here: without hot reload it keeps its
+// default terminate behavior, so servers started from a closing terminal exit.
+func startScriptHotReload(ctx context.Context, wg *sync.WaitGroup, scriptsDir string, reloader scriptReloader) {
+	if scriptsDir != "" {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			watchScriptsDir(ctx, scriptsDir, 500*time.Millisecond, reloader)
+		}()
+	}
+	sighup := make(chan os.Signal, 1)
+	signal.Notify(sighup, syscall.SIGHUP)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		defer signal.Stop(sighup)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-sighup:
+				triggerScriptReload(ctx, reloader, "sighup")
+			}
+		}
+	}()
 }
 
 // watchScriptsDir polls dir at interval for changes to *.js files (names,

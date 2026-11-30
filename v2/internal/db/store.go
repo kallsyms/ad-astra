@@ -1099,8 +1099,10 @@ func (s *Store) grantItemAttempt(ctx context.Context, item GrantItemInput) (Item
 		if err != nil || key>>60 != 6 {
 			return Item{}, errors.New("runtime item key must be a 64-bit item resource ID")
 		}
-		if s.accountID != "" && key > maxScopedExplicitItemRuntimeKey {
-			return Item{}, errors.New("explicit runtime item key is reserved near end of namespace")
+		if s.accountID != "" && !item.RuntimeKeyIsPreview {
+			if err := checkScopedExplicitItemRuntimeKeyTx(ctx, tx, key); err != nil {
+				return Item{}, err
+			}
 		}
 		item.RuntimeKeyHex = fmt.Sprintf("%016x", key)
 	}
@@ -1674,7 +1676,7 @@ SELECT next_app_sequence FROM activity_sessions WHERE id = ?`, sessionID).Scan(&
 	if current < seed {
 		current = seed
 	}
-	if current >= math.MaxUint32 {
+	if current == math.MaxUint32 {
 		return 0, errors.New("activity session app sequence exhausted")
 	}
 	if _, err := tx.ExecContext(ctx, `

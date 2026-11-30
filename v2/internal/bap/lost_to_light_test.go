@@ -3,9 +3,6 @@ package bap
 import (
 	"context"
 
-	"encoding/binary"
-	"encoding/hex"
-
 	"fmt"
 
 	"reflect"
@@ -13,52 +10,6 @@ import (
 	"testing"
 	"time"
 )
-
-type lostLightSourceFixture struct {
-	Source []struct {
-		Tag, SHA256 string
-		Size        int
-		RawHex      string `json:"raw_hex"`
-	}
-	Squads []struct {
-		Name, Registry, Definition string
-		MapBubble                  int32 `json:"map_bubble"`
-		Members                    []struct {
-			NameHash  string `json:"name_hash"`
-			Offset    int
-			Templates [3][]struct {
-				Offset int
-				Tag    string
-			}
-		}
-	}
-}
-
-func (fixture lostLightSourceFixture) raw(t *testing.T, tag string) []byte {
-	t.Helper()
-	for _, source := range fixture.Source {
-		if source.Tag != tag {
-			continue
-		}
-		blob, err := hex.DecodeString(source.RawHex)
-		if err != nil || len(blob) != source.Size {
-			t.Fatal("invalid retained source", tag, err)
-		}
-
-		return blob
-	}
-	t.Fatal("missing retained source", tag)
-	return nil
-}
-
-func (fixture lostLightSourceFixture) word(t *testing.T, tag string, offset int) uint32 {
-	t.Helper()
-	blob := fixture.raw(t, tag)
-	if offset < 0 || offset+4 > len(blob) {
-		t.Fatal("source word outside retained extent", tag, offset)
-	}
-	return binary.BigEndian.Uint32(blob[offset : offset+4])
-}
 
 func TestLostToLightAllThirteenColdConstructorsNameOwnMapAndDisarmFutureInputs(t *testing.T) {
 	t.Parallel()

@@ -10,7 +10,6 @@ import argparse
 from collections import Counter
 import csv
 import fcntl
-import gzip
 import hashlib
 import json
 import os
@@ -19,6 +18,8 @@ import subprocess
 import sys
 import tempfile
 import uuid
+
+from json_artifact import read_json
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -37,23 +38,14 @@ def source_error(stage, error, **identity):
     return dict(stage=stage, reason=f"{type(error).__name__}: {error}", **identity)
 
 
-def load_catalog_json(content_dir, name):
-    gz_path = content_dir / f"{name}_sensor_catalog.json.gz"
-    if gz_path.exists():
-        with gzip.open(gz_path, "rt", encoding="utf-8") as handle:
-            return json.load(handle)
-    path = content_dir / f"{name}_sensor_catalog.json"
-    if path.exists():
-        return json.loads(path.read_text())
-    return None
+def sensor_catalog_path(content_dir, name):
+    return content_dir / f"{name}_sensor_catalog.json.gz"
 
 
 def requested_scenarios(args):
     result = {}
     for catalog in args.catalog or []:
-        value = load_catalog_json(args.content, catalog)
-        if value is None:
-            raise FileNotFoundError(args.content / f"{catalog}_sensor_catalog.json.gz")
+        value = read_json(sensor_catalog_path(args.content, catalog))
         result[catalog] = int(value["scenario"]["tag"], 16)
     for value in args.scenario or []:
         catalog, tag = value.split("=", 1)
@@ -262,9 +254,10 @@ def compare(args):
     for name in args.catalog or sorted(raw):
         source = raw[name]
         content = getattr(args, "content", REPO / "v2/internal/bap/content")
-        catalog = load_catalog_json(content, name)
+        catalog_path = sensor_catalog_path(content, name)
         retained = None
-        if catalog is not None:
+        if catalog_path.exists():
+            catalog = read_json(catalog_path)
             if catalog["scenario"]["tag"] != source["scenario_tag"]:
                 raise ValueError(f"{name}: serving catalog selects another scenario")
             retained = {(s["map_bubble"], s["state_index"], sensor_identity(r))

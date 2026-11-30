@@ -155,22 +155,6 @@ func (trial *shrineOryxAVTrial) native(t *testing.T, request SelectedAccountRequ
 	}
 }
 
-func (trial *shrineOryxAVTrial) publish(t *testing.T) {
-	t.Helper()
-	s := trial.sessions[1]
-	rows, err := s.destinationCoreSensorSnapshot(NewSelectedAccountRequest(s.serviceToken, SAActivityClientRequestRefresh, nil, 0))
-	if err != nil {
-		t.Fatal(err)
-	}
-	messages := selectedAccountResponseBatch(rows)
-	if err := s.writeMessages(messages); err != nil {
-		t.Fatal(err)
-	}
-	if err := trial.record(1, messages); err != nil {
-		t.Fatal(err)
-	}
-}
-
 func (trial *shrineOryxAVTrial) start(t *testing.T) {
 	t.Helper()
 	s := trial.sessions[1]

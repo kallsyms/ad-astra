@@ -15,6 +15,7 @@ import "fmt"
 //
 //	Tier 2 (lockTierActivity): Activity, room, and publication coordinators.
 //	  200  towerInstance.events      Serialized Tower room event publication.
+//	  205  missionGroup.crossings    Mission-group crossings and ownership reconciles (held across I/O).
 //	  210  Session.bubbleMu          Activity-stream bubble and entity-authority transitions.
 //	  220  Session.resourcePublishMu Selected-account investment/activity lease serialization.
 //	  230  activityInstance.mu       Serialized gameplay/event execution (bound to missionGroup.events).
@@ -86,6 +87,7 @@ func (rankSessionFireteamEvents) lockMeta() lockMeta {
 
 // Tier 2: Activity, room, and publication coordinators
 type rankTowerEvents struct{}
+type rankMissionGroupCrossing struct{}
 type rankSessionBubbleMu struct{}
 type rankSessionResourcePublishMu struct{}
 type rankActivityEvents struct{}
@@ -98,6 +100,9 @@ type rankMissionGroupMu struct{}
 
 func (rankTowerEvents) lockMeta() lockMeta {
 	return lockMeta{tier: lockTierActivity, rank: 200, name: "towerInstance.events"}
+}
+func (rankMissionGroupCrossing) lockMeta() lockMeta {
+	return lockMeta{tier: lockTierActivity, rank: 205, name: "missionGroup.crossings"}
 }
 func (rankSessionBubbleMu) lockMeta() lockMeta {
 	return lockMeta{tier: lockTierActivity, rank: 210, name: "Session.bubbleMu"}
@@ -163,4 +168,19 @@ func sessionLockOrderKey(s *Session) string {
 		role = "0"
 	}
 	return fmt.Sprintf("%s:%s#%p", role, s.id, s)
+}
+
+// lockSessionPair acquires two distinct sessions' Session.mu in
+// sessionLockOrderKey order and returns the matching unlock.
+func lockSessionPair(a, b *Session) (unlock func()) {
+	first, second := a, b
+	if sessionLockOrderKey(second) < sessionLockOrderKey(first) {
+		first, second = second, first
+	}
+	first.mu.LockOrdered(sessionLockOrderKey(first))
+	second.mu.LockOrdered(sessionLockOrderKey(second))
+	return func() {
+		second.mu.Unlock()
+		first.mu.Unlock()
+	}
 }

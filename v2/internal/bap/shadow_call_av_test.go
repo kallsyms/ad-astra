@@ -13,7 +13,6 @@ import (
 
 var shadowAVMusic = StorySensorKey{shadowCallMission, 11, 0}
 var shadowAVFloor = StorySensorKey{shadowCallSpire, 29, 25}
-var shadowAVWizards = StorySensorKey{shadowCallSpire, 1, 15}
 
 type shadowAVTrial struct {
 	t        *testing.T
@@ -106,16 +105,4 @@ func (trial *shadowAVTrial) input(request SelectedAccountRequest) {
 func (trial *shadowAVTrial) floor(serial uint32) {
 	trial.t.Helper()
 	trial.input(gateLordOptionalTriggerRequest(trial.t, trial.serving.sessions[1], shadowAVFloor, serial))
-}
-func (trial *shadowAVTrial) chest() {
-	trial.t.Helper()
-	trial.send("strike.collectible", map[string]any{"name": "chest"})
-}
-func (trial *shadowAVTrial) generation() uint32 {
-	trial.t.Helper()
-	authority, ok := trial.serving.sessions[1].selectedCore.MissionAuthority[shadowAVWizards].(SquadSensorState)
-	if !ok || authority.Generation == nil || authority.DesiredMemberCounts == nil || !reflect.DeepEqual(*authority.DesiredMemberCounts, []int16{3}) {
-		trial.t.Fatal("driver lacks published three-Wizard allocation", authority)
-	}
-	return *authority.Generation
 }

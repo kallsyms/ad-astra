@@ -6,7 +6,6 @@ Nothing from the reference is supplied to scene generation. Unknown payloads
 remain explicit mismatches; record resets and sensed data are not masked.
 """
 import argparse
-import gzip
 import hashlib
 import json
 from collections import Counter
@@ -18,6 +17,7 @@ from audit_guardian_dispatch import differences
 from offline_actor_record import decode_actor_record, schema_fields
 from verify_bubble_roundtrip import Bits
 from decode_bap_schema_bits import ElfImageClient
+from json_artifact import read_json
 from offline_schema_record import NativeSchemaReader
 
 
@@ -29,14 +29,8 @@ def key(record):
 def bindings():
     result = {}
     content_dir = Path(__file__).resolve().parents[1] / "v2/internal/bap/content"
-    paths = sorted(content_dir.glob("*_sensor_catalog.json.gz")) or sorted(content_dir.glob("*_sensor_catalog.json"))
-    for path in paths:
-        if path.suffix == ".gz":
-            with gzip.open(path, "rt", encoding="utf-8") as handle:
-                data = json.load(handle)
-        else:
-            data = json.loads(path.read_text())
-        for scene in data["scenario"]["scenes"]:
+    for path in sorted(content_dir.glob("*_sensor_catalog.json.gz")):
+        for scene in read_json(path)["scenario"]["scenes"]:
             for sensor in scene["sensors"]:
                 result[key(sensor)] = sensor
     return result

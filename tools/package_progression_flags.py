@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import struct
 
+from json_artifact import write_json
 from package_sensor_catalog import array, word
 
 
@@ -59,7 +60,7 @@ def main():
                          "No ownership, progression values, history writes or grant policy inferred.",
                   progressions=progressions)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    write_json(args.output, result, indent=2)
     print(json.dumps(dict(progressions=len(progressions),
                          rules=sum(len(row["rules"]) for row in progressions))))
 

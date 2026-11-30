@@ -500,10 +500,12 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 			s.adoptStoryWorldSocket(a, role)
 			return nil
 		}
-		previous.mu.Lock()
+		// The replacement core is already s.selectedCore, so its fields are
+		// published to s's other goroutines only under s.mu.
+		unlockPair := lockSessionPair(previous, s)
 		old := previous.selectedCore
 		if old == nil || old.Catalog != core.Catalog || (old.Join.Identity.AccountKey != 0 && core.Join.Identity.AccountKey != 0 && old.Join.Identity.AccountKey != core.Join.Identity.AccountKey) || old.PlayerCharacterKey != core.PlayerCharacterKey || previous.resourceJoinGeneration != s.resourceJoinGeneration {
-			previous.mu.Unlock()
+			unlockPair()
 			return fmt.Errorf("story world replacement does not match admitted ownership")
 		}
 		core.MissionAuthority, core.SensorAuthority = old.MissionAuthority, old.SensorAuthority
@@ -512,18 +514,13 @@ func (s *Session) bindStoryWorld(authority worldAuthority) error {
 		core.Membership.Load = core.Load.Marshal()
 		core.MissionClock = old.MissionClock
 		if err := a.resumeStoryDelivery(previous, s, core, role, reference.Index); err != nil {
-			previous.mu.Unlock()
+			unlockPair()
 			return err
 		}
-		prevSeq := previous.towerBubble.sensorSequence
-		prevClockAt := previous.towerBubble.sensorClockAt
-		prevClockFrame := previous.towerBubble.sensorClockFrame
-		previous.mu.Unlock()
-		s.mu.Lock()
-		s.towerBubble.sensorSequence = prevSeq
-		s.towerBubble.sensorClockAt = prevClockAt
-		s.towerBubble.sensorClockFrame = prevClockFrame
-		s.mu.Unlock()
+		s.towerBubble.sensorSequence = previous.towerBubble.sensorSequence
+		s.towerBubble.sensorClockAt = previous.towerBubble.sensorClockAt
+		s.towerBubble.sensorClockFrame = previous.towerBubble.sensorClockFrame
+		unlockPair()
 		main.mu.Lock()
 		delete(main.activityServiceLeases, previous.id)
 		main.mu.Unlock()

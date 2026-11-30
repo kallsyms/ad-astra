@@ -81,14 +81,6 @@ func wolvesGambitFixedActor(actor wolvesGambitActorDefinition, active bool) ([]s
 	}, make([]int16, len(members)), false)
 }
 
-func wolvesGambitPopulation(state map[string]any, reset bool) ([]storySensorCommand, error) {
-	effect := "current"
-	if reset {
-		effect = "oracle-reset"
-	}
-	return wolvesGambitPopulationEffect(state, effect)
-}
-
 func wolvesGambitPopulationEffect(state map[string]any, effect string) ([]storySensorCommand, error) {
 	reset := effect == "oracle-reset"
 	current := wolvesGambitCurrent(state)

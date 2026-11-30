@@ -288,6 +288,14 @@ func (s *Session) prepareMissionGroupSensorRows(rows []SelectedAccountResponse) 
 // Called outside a writer and without an activity lock. Writers only retain
 // receipts and schedule this drain; waiting for one's own writer here deadlocks.
 func (g *missionGroup) reconcileMissionGroupWorld(ctx context.Context, room *missionReplicationRoom) error {
+	g.crossings.Lock()
+	defer g.crossings.Unlock()
+	return g.reconcileMissionGroupWorldLocked(ctx, room)
+}
+
+// Caller holds g.crossings, which keeps the two-pass revoke-then-grant from
+// interleaving with another reconcile and granting one map to two clients.
+func (g *missionGroup) reconcileMissionGroupWorldLocked(ctx context.Context, room *missionReplicationRoom) error {
 	participants := g.worldParticipants(room)
 	g.mu.Lock()
 	if len(g.participants) < 2 {
@@ -523,7 +531,9 @@ func (g *missionGroup) publishMissionEpochParticipants(ctx context.Context, room
 // Crossing preparation and state commits run under short lock scopes; all
 // blocking network writes (epoch barriers, source rows, membership fan-out,
 // world reconciliation, and pending scene delivery) run with s.bubbleMu and
-// g.events released.
+// g.events released. g.crossings is held throughout: the room epoch reserved
+// in phase 1 is committed to the bubble only in phase 3, so no other crossing
+// may reserve a later epoch or reconcile ownership in between.
 func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAccountRequest) (bool, error) {
 	if req.Kind != 0x19 && req.Kind != 0x20 && req.Kind != 0x1a {
 		return false, nil
@@ -538,6 +548,9 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 	if !shared {
 		return false, nil
 	}
+
+	g.crossings.Lock()
+	defer g.crossings.Unlock()
 
 	// Phase 1: Prepare crossing rows and reserve the room entity epoch under locks.
 	s.bubbleMu.Lock()
@@ -690,7 +703,7 @@ func (s *Session) handleMissionGroupCrossing(ctx context.Context, req SelectedAc
 			return true, err
 		}
 	}
-	if err := g.reconcileMissionGroupWorld(ctx, room); err != nil {
+	if err := g.reconcileMissionGroupWorldLocked(ctx, room); err != nil {
 		return true, err
 	}
 	if len(sceneRows) != 0 {
@@ -815,13 +828,6 @@ func (s *Session) missionGroupSensorOwnershipSnapshot(core *selectedAccountCore)
 
 // Player buffers remain private to their admitted character. Nonplayer reports
 // require the one native simulator for their authored global/map domain.
-func (s *Session) ownsMissionGroupSensorFeedback(core *selectedAccountCore, index int32, definition SensorInitialDefinition) bool {
-	if definition.Variant == 12 {
-		return true
-	}
-	return s.ownsMissionGroupSensorFeedbackSnapshot(core, s.missionGroupSensorOwnershipSnapshot(core), index, definition)
-}
-
 func (s *Session) ownsMissionGroupSensorFeedbackSnapshot(core *selectedAccountCore, snap missionGroupSensorOwnership, index int32, definition SensorInitialDefinition) bool {
 	if definition.Variant == 12 {
 		return true

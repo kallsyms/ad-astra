@@ -2,8 +2,6 @@ package bap
 
 import (
 	"context"
-	"encoding/binary"
-	"encoding/hex"
 
 	"fmt"
 	"maps"
@@ -15,42 +13,6 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
-
-type worldsGraveSourceContract struct {
-	Phases []struct {
-		Index int
-		Hash  string
-	}
-	Actors    []struct{ Registry, Squad, Member, Combatant string }
-	Resources []struct {
-		Tag, SHA256 string
-		Spans       []struct {
-			Offset, Length int
-			Hex            string
-		}
-	}
-}
-
-func (source worldsGraveSourceContract) word(t *testing.T, tag string, offset int) uint32 {
-	t.Helper()
-	for _, resource := range source.Resources {
-		if resource.Tag != tag {
-			continue
-		}
-		for _, span := range resource.Spans {
-			if span.Offset > offset || span.Offset+span.Length < offset+4 {
-				continue
-			}
-			raw, err := hex.DecodeString(span.Hex)
-			if err != nil || len(raw) != span.Length {
-				t.Fatal("invalid retained source span", err)
-			}
-			return binary.BigEndian.Uint32(raw[offset-span.Offset : offset-span.Offset+4])
-		}
-	}
-	t.Fatalf("missing independently reviewed source span %s+%d", tag, offset)
-	return 0
-}
 
 func TestWorldsGraveAllDeclaredSceneConstructorsKeepServiceScope(t *testing.T) {
 	t.Parallel()

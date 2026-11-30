@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 import re
 
+from json_artifact import write_json
+
 
 def export(graph, catalog, planet):
     definitions = graph['definitions']
@@ -93,9 +95,9 @@ def main():
         rows, hashes = export(graph, catalog, planet)
         sites.extend(rows)
         sources.update(hashes)
-    args.output.write_text(json.dumps(dict(format_version=1, game='Destiny PS3 1.24',
+    write_json(args.output, dict(format_version=1, game='Destiny PS3 1.24',
         policy='Source placements and controller identities; runtime rates/populations are reconstructed.',
-        sites=sites, source_hashes=sources), indent=2) + '\n')
+        sites=sites, source_hashes=sources), indent=2)
     print(f'{len(sites)} source-qualified Warsat sites')
 
 

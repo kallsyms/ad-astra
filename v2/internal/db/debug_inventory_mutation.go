@@ -48,8 +48,10 @@ func (s *Store) replaceDebugItemAttempt(ctx context.Context, cid, oldKey string,
 		if keyErr != nil || key>>60 != 6 || fmt.Sprintf("%016x", key) != next.RuntimeKeyHex {
 			return Item{}, fmt.Errorf("replacement key must be a canonical item resource ID")
 		}
-		if s.accountID != "" && key > maxScopedExplicitItemRuntimeKey {
-			return Item{}, fmt.Errorf("explicit runtime item key is reserved near end of namespace")
+		if s.accountID != "" && !next.RuntimeKeyIsPreview {
+			if err := checkScopedExplicitItemRuntimeKeyTx(ctx, tx, key); err != nil {
+				return Item{}, err
+			}
 		}
 		if next.OwnerAccountID != owner || next.CharacterID != cid || next.RuntimeKeyHex == "" || next.RuntimeKeyHex == oldKey {
 			return Item{}, fmt.Errorf("replacement must have a fresh key and matching owner")

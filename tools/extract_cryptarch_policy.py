@@ -5,12 +5,13 @@ Vendor rows must come from the validated active PS3 1.24 package chain. The
 manifest supplies names/source attribution, not a recovered retail roll table.
 """
 import argparse
-import gzip
 import hashlib
 import json
 import sqlite3
 import struct
 from pathlib import Path
+
+from json_artifact import read_json, write_json
 
 VENDORS = ((17, 4269570979, '80a633c4'), (37, 1303406887, '80a633d8'))
 ORDINARY_VENDORS = {1720938419, 2480320429, 321228980, 353834582,
@@ -31,16 +32,7 @@ def main():
     parser.add_argument('--items', type=Path, default=Path('v2/internal/investment/api_items.json.gz'))
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    items_path = args.items
-    if not items_path.exists() and items_path.suffix != '.gz':
-        gz_path = items_path.with_suffix(items_path.suffix + '.gz')
-        if gz_path.exists():
-            items_path = gz_path
-    if items_path.suffix == '.gz':
-        with gzip.open(items_path, 'rt', encoding='utf-8') as handle:
-            items = json.load(handle)['items']
-    else:
-        items = json.loads(items_path.read_text())['items']
+    items = read_json(args.items)['items']
     by_kind = {d['rawBAPKind']: d for d in items}
     by_hash = {d['itemHash']: d for d in items}
     sales, provenance = [], []
@@ -92,7 +84,7 @@ def main():
                              sources=sources, policy='classic-world-gear' if classic else 'ordinary-vendor-gear'))
     output = dict(policy='same-rarity-bucket-class-v1', vendorRows=provenance,
                   sales=sales, pool=sorted(pool, key=lambda d: d['kind']))
-    args.output.write_text(json.dumps(output, indent=2) + '\n')
+    write_json(args.output, output, indent=2)
 
 
 if __name__ == '__main__':

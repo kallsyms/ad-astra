@@ -34,6 +34,9 @@ type Server struct {
 	Identity  identity.Client
 	Sandbox   bool
 	Registry  *bap.Registry
+	// AllowScriptReload exposes /Sandbox/reload_scripts. The reload is global
+	// across every account's live instances, so it is development-only.
+	AllowScriptReload bool
 
 	muxOnce sync.Once
 	mux     *http.ServeMux

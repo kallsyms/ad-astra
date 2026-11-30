@@ -6,11 +6,11 @@ inputs differ from public display bars/magazine counts; do not invert API bars.
 """
 import argparse
 import hashlib
-import json
 from pathlib import Path
 
 from analyze_quest_rules import component, u32
 from find_package_showcase_candidates import parse_active_kind_table, load_inventory_definitions
+from json_artifact import write_json
 
 
 def weapon_stats(data):
@@ -56,7 +56,7 @@ def main():
             raise ValueError(f'{paths[0]}: mismatched active package view')
         out.append(dict(rawKind=kind['raw_bap_kind'], stats=weapon_stats(data),
                         definitionTag=kind['definition_tag'], sha256=hashlib.sha256(data).hexdigest()))
-    a.output.write_text(json.dumps(dict(weapons=out, kindTableSHA256=hashlib.sha256(a.kind_table.read_bytes()).hexdigest()), separators=(',', ':'))+'\n')
+    write_json(a.output, dict(weapons=out, kindTableSHA256=hashlib.sha256(a.kind_table.read_bytes()).hexdigest()), separators=(',', ':'))
     print(f'{len(out)} active weapon definitions')
 
 

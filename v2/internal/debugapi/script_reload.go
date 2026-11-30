@@ -5,6 +5,10 @@ import (
 	"net/http"
 )
 
+// ReloadScriptsOperation reloads mission scripts in every live instance, not
+// only the caller's; embedders must gate it as a development-only operation.
+const ReloadScriptsOperation = "reload_scripts"
+
 func (s *Server) scriptReloader() ScriptReloader {
 	if s.Reloader != nil {
 		return s.Reloader

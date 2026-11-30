@@ -10,6 +10,7 @@ import argparse
 import json
 from pathlib import Path
 
+from json_artifact import write_json
 import package_sensor_catalog as package
 from package_collectibles import placements
 from package_patrol_terminals import export as export_terminals
@@ -110,7 +111,7 @@ def main():
     tags = package.load_tags(args.tags)
     destinations = {name: export(json.loads((args.catalog_dir / (name + "-audit.json")).read_text()), tags, missions)
                     for name, missions in SELECTIONS.items()}
-    args.output.write_text(json.dumps(dict(format_version=1, destinations=destinations), indent=2) + "\n")
+    write_json(args.output, dict(format_version=1, destinations=destinations), indent=2)
 
 
 if __name__ == "__main__":

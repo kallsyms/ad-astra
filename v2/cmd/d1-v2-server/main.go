@@ -54,7 +54,8 @@ func main() {
 	if scriptsDir == "" {
 		scriptsDir = cfg.ScriptsDir
 	}
-	fs.StringVar(&cfg.ScriptsDir, "scripts-dir", scriptsDir, "optional directory of on-disk mission JS script overrides for live hot-reload; empty uses embedded scripts")
+	fs.StringVar(&cfg.ScriptsDir, "scripts-dir", scriptsDir, "optional directory of on-disk mission JS script overrides loaded at startup; empty uses embedded scripts")
+	fs.BoolVar(&cfg.AllowHotReload, "allow-hot-reload", cfg.AllowHotReload, "development only: reload live mission scripts in every active instance on -scripts-dir changes, SIGHUP, or /Sandbox/reload_scripts from any sandbox account")
 	fs.StringVar(&cfg.Seed, "seed", cfg.Seed, "initial DB seed: none (default); opt-in demos: tower-solo-gold, d1-showcase, guardian-intro")
 	fs.StringVar(&cfg.ServiceLocator, "service-locator", cfg.ServiceLocator, "override BAP service-select locator")
 	fs.StringVar(&cfg.ContentManifest, "content-manifest-file", cfg.ContentManifest, "validated content catalog JSON or signed/unsigned manifest protobuf (default: embedded signed PS3 catalog)")

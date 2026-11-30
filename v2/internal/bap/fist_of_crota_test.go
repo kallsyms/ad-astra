@@ -1,67 +1,12 @@
 package bap
 
 import (
-	"encoding/binary"
-	"encoding/hex"
-
 	"fmt"
 
 	"reflect"
 
 	"testing"
 )
-
-type fistCrotaSourceFixture struct {
-	RuntimeContent []struct{ Path, SHA256 string } `json:"runtime_content"`
-	Source         []struct {
-		Tag, SHA256 string
-		RawHex      string `json:"raw_hex"`
-		Size        int
-	}
-	FixedActors []struct {
-		ID, Config, Member, Combatant string
-		SquadDefinition               string `json:"squad_definition"`
-		Tiers                         []struct {
-			PlacementOffset int `json:"placement_offset"`
-			IdentityOffset  int `json:"identity_offset"`
-		}
-	} `json:"fixed_actors"`
-	AIPolicies []struct {
-		Tag      string
-		Policies []struct{ Row, Selector, Offset int }
-	} `json:"ai_policies"`
-	Squads []struct {
-		Name, Registry, Definition string
-		Index                      int
-		Members                    []struct {
-			Offset   int
-			NameHash string `json:"name_hash"`
-			Tiers    [][]struct {
-				Placement struct {
-					Offset   int
-					Template string
-				}
-			}
-		}
-	}
-}
-
-func (fixture fistCrotaSourceFixture) word(t *testing.T, tag string, offset int) uint32 {
-	t.Helper()
-	for _, source := range fixture.Source {
-		if source.Tag != tag {
-			continue
-		}
-		blob, err := hex.DecodeString(source.RawHex)
-		if err != nil || len(blob) != source.Size || offset < 0 || offset+4 > len(blob) {
-			t.Fatal("invalid retained source extent", tag, offset, err)
-		}
-
-		return binary.BigEndian.Uint32(blob[offset : offset+4])
-	}
-	t.Fatal("missing Fist source", tag)
-	return 0
-}
 
 func TestFistOfCrotaColdConstructorAndPhaseArmedBossTrigger(t *testing.T) {
 	t.Parallel()

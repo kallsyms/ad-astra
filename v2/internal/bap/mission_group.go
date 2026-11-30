@@ -59,8 +59,9 @@ func (m *activityMutex) bind(shared *tieredMutex[rankActivityEvents]) {
 // activityInstance facade, four replication roles, investment and receipts.
 // mu protects membership; events serializes all facade gameplay operations.
 type missionGroup struct {
-	mu                   tieredMutex[rankMissionGroupMu] // Tier 2 (rank 210): membership, replication rooms, slots.
-	events               tieredMutex[rankActivityEvents] // Tier 2 (rank 200): serialized facade gameplay operations.
+	mu                   tieredMutex[rankMissionGroupMu]       // Tier 2 (rank 210): membership, replication rooms, slots.
+	events               tieredMutex[rankActivityEvents]       // Tier 2 (rank 200): serialized facade gameplay operations.
+	crossings            tieredMutex[rankMissionGroupCrossing] // Tier 2 (rank 205): serializes crossings and world-ownership reconciles across their network writes.
 	host                 *activityInstance
 	seed                 uint64
 	started              bool

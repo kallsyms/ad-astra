@@ -6,12 +6,12 @@ It does not convert display rewards or unknown runtime flags into grants.
 """
 import argparse
 import copy
-import gzip
 import hashlib
 import json
 from pathlib import Path
 import re
 
+from json_artifact import read_json, write_json
 from package_talent_upgrade_policies import decode_grid
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -504,9 +504,9 @@ def main():
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--taken", type=Path, required=True)
     parser.add_argument("--vendors", type=Path, required=True)
-    parser.add_argument("--sources", type=Path, default=ROOT / "v2/internal/investment/quest_native_sources.json")
-    parser.add_argument("--rewards", type=Path, default=ROOT / "v2/internal/investment/reward_policies.json")
-    parser.add_argument("--progression-flags", type=Path, default=ROOT / "v2/internal/investment/quest_progression_flags.json")
+    parser.add_argument("--sources", type=Path, default=ROOT / "v2/internal/investment/quest_native_sources.json.gz")
+    parser.add_argument("--rewards", type=Path, default=ROOT / "v2/internal/investment/reward_policies.json.gz")
+    parser.add_argument("--progression-flags", type=Path, default=ROOT / "v2/internal/investment/quest_progression_flags.json.gz")
     parser.add_argument("--progressions", type=Path, default=ROOT / "v2/internal/investment/import_progressions.json")
     parser.add_argument("--sale-recipes", type=Path, default=ROOT / "tools/data/quest_sale_recipes.json")
     parser.add_argument("--flag-predicates", type=Path, default=ROOT / "tools/data/quest_flag_predicates.json")
@@ -517,31 +517,28 @@ def main():
     parser.add_argument("--existing-credits", type=Path, default=ROOT / "v2/internal/investment/strike_quest_policy.go")
     parser.add_argument("--talent-contract", type=Path, default=ROOT / "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json")
     parser.add_argument("--talent-sources", type=Path, default=ROOT / "v2/internal/investment/testdata/talent_activation_sources.json")
-    parser.add_argument("--talent-output", type=Path, default=ROOT / "v2/internal/investment/talent_node_upgrades.json")
+    parser.add_argument("--talent-output", type=Path, default=ROOT / "v2/internal/investment/talent_node_upgrades.json.gz")
     parser.add_argument("--base-events", type=Path, default=ROOT / "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/generic-event-bindings.json")
     parser.add_argument("--activity-bindings", type=Path, default=ROOT / "tools/data/quest_activity_bindings.json")
-    parser.add_argument("--events-output", type=Path, default=ROOT / "v2/internal/investment/quest_objective_events.json")
+    parser.add_argument("--events-output", type=Path, default=ROOT / "v2/internal/investment/quest_objective_events.json.gz")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--coverage", type=Path, required=True)
     args = parser.parse_args()
-    def read(path):
-        data = gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
-        return json.loads(data)
-    result, coverage = compile_catalog(normalize(read(args.base), read(args.taken)),
-        read(args.vendors), read(args.sources), read(args.rewards), read(args.progression_flags),
-        read(args.progressions), read(args.sale_recipes), read(args.flag_predicates), read(args.purchase_bindings),
-        read(args.condition_acquisitions), read(args.combat_acquisitions), read(args.loot_bindings))
-    events = compile_objective_events(read(args.base_events), read(args.activity_bindings),
-        read(args.vendors), str(args.base_events.relative_to(ROOT) if args.base_events.is_absolute() else args.base_events))
+    result, coverage = compile_catalog(normalize(read_json(args.base), read_json(args.taken)),
+        read_json(args.vendors), read_json(args.sources), read_json(args.rewards), read_json(args.progression_flags),
+        read_json(args.progressions), read_json(args.sale_recipes), read_json(args.flag_predicates), read_json(args.purchase_bindings),
+        read_json(args.condition_acquisitions), read_json(args.combat_acquisitions), read_json(args.loot_bindings))
+    events = compile_objective_events(read_json(args.base_events), read_json(args.activity_bindings),
+        read_json(args.vendors), str(args.base_events.relative_to(ROOT) if args.base_events.is_absolute() else args.base_events))
     talent_sources = str(args.talent_sources.relative_to(ROOT) if args.talent_sources.is_absolute() else args.talent_sources)
-    if read(args.talent_contract)["inputs"].get(talent_sources) != hashlib.sha256(args.talent_sources.read_bytes()).hexdigest():
+    if read_json(args.talent_contract)["inputs"].get(talent_sources) != hashlib.sha256(args.talent_sources.read_bytes()).hexdigest():
         raise ValueError("talent source fixture does not match its qualified contract")
-    talents = compile_talent_upgrades(read(args.talent_sources))
+    talents = compile_talent_upgrades(read_json(args.talent_sources))
     coverage["talentUpgrades"] = talents["policies"]
     coverage["objectiveEvents"] = events["bindings"]
-    coverage["classification"] = read(args.taken)["classification"]
+    coverage["classification"] = read_json(args.taken)["classification"]
     coverage["purchases"] = result["purchases"]
-    coverage["predicateSources"] = read(args.flag_predicates)["flags"]
+    coverage["predicateSources"] = read_json(args.flag_predicates)["flags"]
     credits = existing_credit_inventory(args.existing_credits)
     coverage["existingOwnedCredits"] = credits
     annotate_runtime_sources(coverage, events["bindings"], credits, result["purchases"], result["lootDrops"])
@@ -565,7 +562,7 @@ def main():
             args.base_events, args.activity_bindings, args.existing_credits, args.talent_contract, args.talent_sources)]
     for path, value in ((args.output, result), (args.coverage, coverage), (args.events_output, events), (args.talent_output, talents)):
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(value, indent=2)+"\n")
+        write_json(path, value, indent=2)
     print(json.dumps({**{key: len(result[key]) for key in ("chains", "transitions", "acquisitions")},
         "objectiveEvents": len(events["bindings"])}))
 

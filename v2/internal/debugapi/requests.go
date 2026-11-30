@@ -34,7 +34,7 @@ func invalidRequest(message string) error { return &requestError{http.StatusBadR
 
 func IsSandboxOperation(operation string) bool {
 	switch operation {
-	case "characters", "items", "quests", "quests/progress", "quests/vendor_actions", "bounties", "bounties/progress", "character_unlock_flags", "unlock_flags", "item_received", "quest_progression", "last_destination", "events", "reload_scripts":
+	case "characters", "items", "quests", "quests/progress", "quests/vendor_actions", "bounties", "bounties/progress", "character_unlock_flags", "unlock_flags", "item_received", "quest_progression", "last_destination", "events", ReloadScriptsOperation:
 		return true
 	}
 	return false

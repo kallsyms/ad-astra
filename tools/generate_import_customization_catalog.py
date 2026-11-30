@@ -6,9 +6,10 @@ color hashes 80a5e20f (80801906). See notes/bungie-import-fidelity.md.
 """
 import argparse
 import hashlib
-import json
 import struct
 from pathlib import Path
+
+from json_artifact import write_json
 
 
 def hashes(path):
@@ -28,7 +29,7 @@ def main():
     args = p.parse_args()
     result = {"faces": hashes(args.faces), "colors": hashes(args.colors), "channels": hashes(args.channels)}
     result["sources"] = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in (args.faces, args.colors, args.channels)}
-    args.output.write_text(json.dumps(result, separators=(",", ":")) + "\n")
+    write_json(args.output, result, separators=(",", ":"))
 
 
 if __name__ == "__main__":

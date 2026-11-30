@@ -1,77 +1,9 @@
 package bap
 
 import (
-	"encoding/binary"
-	"encoding/hex"
-
 	"reflect"
 	"testing"
 )
-
-type siegeWarmindSourceFixture struct {
-	Source []struct {
-		Tag, SHA256 string
-		RawHex      string `json:"raw_hex"`
-		Size        int
-	}
-	RuntimeContent []struct{ Path, SHA256 string } `json:"runtime_content"`
-	AIPolicies     []struct {
-		Tag      string
-		Policies []struct{ Row, Selector, Offset int }
-	} `json:"ai_policies"`
-	Squads []struct {
-		Name, Registry, Definition string
-		Index                      int
-		Members                    []struct {
-			Offset   int
-			NameHash string `json:"name_hash"`
-			Tiers    [][]struct {
-				Placement struct {
-					Offset   int
-					Template string
-				}
-			}
-		}
-	}
-	FixedActors []struct {
-		ID, Config, Member, Combatant string
-		SquadDefinition               string `json:"squad_definition"`
-		Tiers                         []struct {
-			IdentityOffset int `json:"identity_offset"`
-		}
-	} `json:"fixed_actors"`
-	GateComponentOffset int `json:"gate_component_offset"`
-	Gates               []struct {
-		Name, Registry, Config string
-		Index                  int
-		Placement              struct {
-			Offset    int
-			Template  string
-			Arguments []struct {
-				Offset         int
-				Schema         string
-				ComponentIndex int `json:"component_index"`
-			}
-		}
-	}
-}
-
-func (fixture siegeWarmindSourceFixture) word(t *testing.T, tag string, offset int) uint32 {
-	t.Helper()
-	for _, resource := range fixture.Source {
-		if resource.Tag != tag {
-			continue
-		}
-		blob, err := hex.DecodeString(resource.RawHex)
-		if err != nil || len(blob) != resource.Size || offset < 0 || offset+4 > len(blob) {
-			t.Fatal("invalid Siege source extent", tag, offset, err)
-		}
-
-		return binary.BigEndian.Uint32(blob[offset : offset+4])
-	}
-	t.Fatal("missing Siege raw source", tag)
-	return 0
-}
 
 // Authenticated C03 and ordinary client packets construct this reconstructed
 // startup; no socket, Current, Ready, or Started field is manually seeded.

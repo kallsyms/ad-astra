@@ -14,6 +14,7 @@ import sqlite3
 import struct
 
 from item_kind_catalog import scan_kind_table_row
+from json_artifact import read_json, write_json
 
 
 def word(data, offset):
@@ -105,8 +106,8 @@ def main():
     parser.add_argument("--fixture", type=Path, required=True)
     args = parser.parse_args()
 
-    items = json.loads(args.items.read_text())["items"]
-    catalog = json.loads(args.talent_catalog.read_text())
+    items = read_json(args.items)["items"]
+    catalog = read_json(args.talent_catalog)
     catalog_grids = {grid["hash"]: grid for grid in catalog["grids"]}
     kinds = {hit.compact_kind: hit for hit in scan_kind_table_row(args.kind_table)}
     table = args.talent_table.read_bytes()
@@ -184,10 +185,10 @@ def main():
         "kindTable": args.kind_table, "manifest": args.manifest,
         "talentTable": args.talent_table, "progressionTable": args.progressions,
     }.items()}
-    args.output.write_text(json.dumps({
+    write_json(args.output, {
         "formatVersion": 1, "sources": sources,
         "permissions": permissions, "exoticXP": exotic_xp,
-    }, indent=2) + "\n")
+    }, indent=2)
     args.fixture.write_text(json.dumps({"formatVersion": 1, "weapons": fixtures}, indent=2) + "\n")
     print(f"{len(permissions)} explicit Dismantle permissions; {len(exotic_xp)} native Exotic XP thresholds")
 

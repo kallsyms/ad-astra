@@ -88,19 +88,6 @@ func (a *risingTideAVTrial) trigger(name string) {
 	a.send("strike.trigger", map[string]any{"name": name})
 }
 
-func (a *risingTideAVTrial) sequence(index int, marker uint8, args []uint32) retailPresentationObservation {
-	a.t.Helper()
-	mark := a.trial.Mark()
-	a.trial.Refresh(a.t, 1)
-	a.admit()
-	for _, r := range a.trial.Observations()[mark:] {
-		if r.Key == (StorySensorKey{risingTideNarrative, 5, index}) && r.State.Marker == marker && slices.Equal(r.State.Arguments, args) {
-			return r
-		}
-	}
-	a.t.Fatalf("actual writer missing sequence%d marker%d args%v", index, marker, args)
-	return retailPresentationObservation{}
-}
 func (a *risingTideAVTrial) population(registry uint32, name string, counts []int16) SquadSensorState {
 	a.t.Helper()
 	key, err := (storySensorCommand{Registry: registry, Name: name, Family: 1}).sensorKey("rising-tide")

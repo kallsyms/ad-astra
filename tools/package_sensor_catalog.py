@@ -13,6 +13,8 @@ from pathlib import Path
 import re
 import struct
 
+from json_artifact import read_bytes, read_json, write_json
+
 ABSENT = 0xffffffff
 OBJECT_CLASS = 0x8080076e
 CONFIG_CLASS = 0x80800861
@@ -458,16 +460,16 @@ def main():
                                        world_checksum=f'{word(raw, 12):08x}',
                                        source_hashes={tag: source['sha256'] for tag, source in result['sources'].items()}))
         if args.runtime_base:
-            selected = json.loads(args.runtime_base.read_text())
+            selected = read_json(args.runtime_base)
             source_provenance = compact['provenance']
             compact = retain_primary_dependencies(selected, compact)
             compact['provenance'] = {
                 **compact.get('provenance', {}),
-                **dict(selected_runtime_sha256=hashlib.sha256(args.runtime_base.read_bytes()).hexdigest(),
+                **dict(selected_runtime_sha256=hashlib.sha256(read_bytes(args.runtime_base)).hexdigest(),
                        complete_runtime_provenance=source_provenance),
             }
         args.runtime_output.parent.mkdir(parents=True, exist_ok=True)
-        args.runtime_output.write_text(json.dumps(compact, indent=2) + '\n')
+        write_json(args.runtime_output, compact, indent=2)
     print(json.dumps(dict(summary=result['summary'], missing_tags=result['missing_tags'],
                          comparisons={k: v['counts'] for k, v in result['comparisons'].items()})))
 

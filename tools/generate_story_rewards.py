@@ -13,6 +13,7 @@ from pathlib import Path
 
 from analyze_quest_rules import decode_package
 from find_package_showcase_candidates import parse_active_kind_table
+from json_artifact import write_json
 
 # Scope selectors, not hand-written item/XP reward tables.
 CHAINS = (447067225, 2045461165, 1072035740)
@@ -154,7 +155,7 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
     result = generate(a.manifest, a.kind_table, a.rows, a.references)
-    a.output.write_text(json.dumps(result, indent=2)+'\n')
+    write_json(a.output, result, indent=2)
     print(json.dumps({k: len(result[k]) for k in ('chains', 'activities', 'vendorGroups')}))
 
 

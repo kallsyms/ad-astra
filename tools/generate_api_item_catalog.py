@@ -5,6 +5,7 @@ Only small identity/eligibility fields are emitted; no package binaries/assets.
 import argparse, hashlib, json, sqlite3
 from pathlib import Path
 from item_kind_catalog import scan_kind_table_row
+from json_artifact import write_json
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--kind-table',type=Path,required=True)
 p.add_argument('--manifest',type=Path,required=True)
@@ -22,5 +23,5 @@ for hit in scan_kind_table_row(a.kind_table):
   row['visualDefinition']={k:block[k] for k in ['weaponSandboxPatternIndex','gearArtArrangementIndex','arrangements','defaultDyes','lockedDyes','customDyes'] if k in block}
  row['rawBAPKind']=hit.compact_kind
  out.append(row)
-a.output.write_text(json.dumps({'kindTableSHA256':hashlib.sha256(a.kind_table.read_bytes()).hexdigest(),'manifestSHA256':hashlib.sha256(a.manifest.read_bytes()).hexdigest(),'items':out},separators=(',',':'))+'\n')
+write_json(a.output,{'kindTableSHA256':hashlib.sha256(a.kind_table.read_bytes()).hexdigest(),'manifestSHA256':hashlib.sha256(a.manifest.read_bytes()).hexdigest(),'items':out},separators=(',',':'))
 print(f'{len(out)} definitions, {a.output.stat().st_size} bytes')

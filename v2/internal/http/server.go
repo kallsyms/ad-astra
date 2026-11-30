@@ -140,8 +140,8 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			return
 		}
 		identity, err := s.cfg.RPCN.Verify(ticket, time.Now())
-		if err == nil && len(identity.Cookie) > 0 {
-			err = fmt.Errorf("ticket carries non-empty cookie")
+		if err == nil && bytes.HasPrefix(identity.Cookie, []byte("ad-astra:link:")) {
+			err = fmt.Errorf("ticket is for account linking")
 		}
 		result := "success"
 		if err != nil {
@@ -203,8 +203,8 @@ func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Reques
 	req := demonware.ParseAuthRequest(body)
 	if s.cfg.RPCN != nil {
 		identity, err := s.cfg.RPCN.Verify(req.DecodedToken, time.Now())
-		if err == nil && len(identity.Cookie) > 0 {
-			err = fmt.Errorf("ticket carries non-empty cookie")
+		if err == nil && bytes.HasPrefix(identity.Cookie, []byte("ad-astra:link:")) {
+			err = fmt.Errorf("ticket is for account linking")
 		}
 		if err == nil {
 			req.Username = identity.OnlineID

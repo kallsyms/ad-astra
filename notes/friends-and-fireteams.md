@@ -158,8 +158,7 @@ Headless Ghidra on the unmodified 1.24 ELF, plus read-only PINE inspection:
   offset/count/stride/schema. The manager pointer is at `01ad5fa4`; the older
   default globals in `resolve_bap7b_descriptors.py` do not apply to this build.
 
-The live descriptors establish the following decoded layouts. Resource7 has
-wire encoders, and resource6 now has a bounded self/same-Tower implementation:
+The server encodes the following player-details and join-target resources.
 
 | Resource/class | Schema | Decoded stride | Observed role |
 | --- | --- | --- | --- |
@@ -209,11 +208,13 @@ Two prerequisites were fixed and verified in game:
   invalidations; preferences still persist. Both clients completed first-run
   settings without the former Porcupine disconnect.
 
-Resource6 subscriptions permit an explicitly authenticated/bound self account or
-an actual peer in the same admitted Tower room. The projection includes only the
-subject's owned member key, emblem and display name; it forwards no client-proposed
-foreign members or private roster scalars. Key retention is bounded, and queued
-publications recheck the exact subscription, character and admission lifetime.
+For an authenticated or explicitly bound account, resource6 publishes the
+subject's owned member key, emblem and display name to self and to admitted
+peers in the same Tower. A remote subscriber that already received the subject's
+compact character can resolve the same character link and read the aggregate
+player count. Member identities and equipment require self or admission to the
+same room. Key retention is bounded. Queued publications recheck their
+subscription, character and applicable admission lifetime.
 Departure clears only the old lifetime, including after Current clears or the
 activity closes. C16's connection nonce may rotate; the stable first32 identity
 bytes include hardware, opaque `Unknown08`, account and character. The parent6
@@ -245,8 +246,8 @@ Subject disconnect withdraws the link and native details, but the open modal
 retains a cached name row. The null-link CUI branch bypasses the collection
 refresh, so that cache limit remains separate from the corrected key lookup.
 
-Remaining work includes friend/offline resource6 authorization, richer live activity presence,
-Nearby friend requests/invitations, and broader activity/group-launch validation. Resource7 publication
+Remaining work includes offline details, Nearby friend requests/invitations and
+validation of cards for additional activities. Resource7 publication
 and native orbit admission are now implemented as described below.
 Do not manufacture a joined roster from an invitation or a matched reservation.
 Keep session/address/security data ephemeral and account-authorized; never expose
@@ -318,9 +319,26 @@ Final live proof: `captures/rpcs3/20260916-friends-fireteams/formation/`.
 On a3950x, a guest joined after the leader had already reported Plaza, both
 rendered one another, and controller movement remained replicated after more
 than three minutes. Both emulators were running and both activity streams had
-fresh traffic, with no leave/disconnect. The displayed In Orbit label can still
-be stale; richer activity presence and other destination/mission variants remain
-separate validation work.
+fresh traffic. That run recorded an incorrect **In Orbit** label.
+
+### Friends card viewed from orbit
+
+The card resolves the account's resource6 link, looks up the selected character
+in resource2 and uses its signed activity index. The server publishes the index
+of the joined primary activity service for the current character generation.
+Returning to orbit publishes −1 even while the Director retains its previous
+selection. The server refreshes an open subscription on participation reports
+and samples the joined service again when the details page opens.
+
+The card's player count is independent of that index. Native `007a6918` takes
+the larger of the number of displayed member rows and the signed byte at roster
+offset `+0x3d9`. In a paired run the host reported 0 in orbit, 1 alone in the
+Tower and 2 after the guest joined. The remote card projects just this bounded
+aggregate. The account-bound and same-room pages also include the subject's
+owned member row. With both players in the Tower the separate **Fireteam
+Members** list still showed only the selected subject (1/6), while **Player
+Count** showed 2/16. The roster screen showed both fireteam members.
+[Paired Friends-card screenshots](../captures/rpcs3/20261130-friends-card/orbit-tower.jpg).
 
 
 ## Joining from the Game roster (September 16)

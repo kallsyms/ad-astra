@@ -5,6 +5,8 @@ import (
 	"encoding/binary"
 	"fmt"
 	"log/slog"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // Identity belongs to the authenticated or explicitly bound account, never to
@@ -49,6 +51,13 @@ func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext
 		}
 	}
 	return true, s.sendEncrypted(ctx, MsgIdentityLookupStatus, plain.Context, NewIdentityLookupStatus(p, keys...).Marshal())
+}
+
+type compactSubscriptions map[publicResourceKey]compactSubscription
+
+type compactSubscription struct {
+	characterKey  uint64
+	activityIndex int16
 }
 
 type publicResourceKey struct {
@@ -166,11 +175,37 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 	return false, nil
 }
 
+// The director selection survives a return to orbit. Only the primary service
+// that actually joined this character's current generation supplies presence.
+func (s *Session) publicActivityIndex() int16 {
+	s.mu.Lock()
+	state := s.resourceActivity
+	var primary *Session
+	for _, lease := range s.activityServiceLeases {
+		if lease.Role == SelectedAccountPrimaryStream && lease.Generation == state.Generation &&
+			state.AdmissionToken != 0 && binary.BigEndian.Uint64(lease.Token[:]) == state.AdmissionToken {
+			primary = lease.Session
+			break
+		}
+	}
+	s.mu.Unlock()
+	if primary != nil {
+		primary.mu.Lock()
+		joined := !primary.closed.Load() && primary.resourceJoinGeneration == state.Generation && primary.resourceJoin != nil && primary.resourceJoin.ServiceToken == state.AdmissionToken
+		primary.mu.Unlock()
+		if joined {
+			return state.Activity.ActivityIndex
+		}
+	}
+	return -1
+}
+
 // sendPublicPeerResource serves one matching peer's cached public page. The
 // live-compact locks are held until the page is enqueued, so they must be
 // scoped to a single peer: a cache miss falls through to the next peer.
 func (s *Session) sendPublicPeerResource(ctx context.Context, peer *Session, typ uint32, key uint64, characterKeyHex string) (bool, error) {
 	liveCompact := peer != s && typ == ResourceParentCompactActivity
+	var subscription compactSubscription
 	if liveCompact {
 		// Serialize the initial snapshot against participation changes so a
 		// privacy change cannot fall between snapshot and subscription.
@@ -178,20 +213,22 @@ func (s *Session) sendPublicPeerResource(ctx context.Context, peer *Session, typ
 		defer peer.fireteamEvents.Unlock()
 		s.peerSendMu.Lock()
 		defer s.peerSendMu.Unlock()
+		subscription.activityIndex = peer.publicActivityIndex()
 	}
 	peer.mu.Lock()
 	p, ok := peer.publicResources[publicResourceKey{typ, key}]
 	var payload []byte
 	var err error
 	if ok && p.Key == key {
-		if peer != s && typ == ResourceParentCompactActivity && len(peer.publicJoinState) != 0 {
+		if liveCompact {
 			characterKey, keyErr := parseHexUint64(characterKeyHex)
 			if keyErr != nil {
 				peer.mu.Unlock()
 				return false, keyErr
 			}
+			subscription.characterKey = characterKey
 			var child ResourceChild
-			child, err = publicJoinStateChild(characterKey, peer.publicJoinState)
+			child, err = publicCompactChild(characterKey, &subscription.activityIndex, peer.publicJoinState)
 			if err != nil {
 				peer.mu.Unlock()
 				return false, err
@@ -210,14 +247,14 @@ func (s *Session) sendPublicPeerResource(ctx context.Context, peer *Session, typ
 	if liveCompact {
 		s.mu.Lock()
 		if s.publicPeerSubscriptions == nil {
-			s.publicPeerSubscriptions = map[publicResourceKey]bool{}
+			s.publicPeerSubscriptions = compactSubscriptions{}
 		}
 		rk := publicResourceKey{typ, key}
-		if !s.publicPeerSubscriptions[rk] && len(s.publicPeerSubscriptions) >= 256 {
+		if _, exists := s.publicPeerSubscriptions[rk]; !exists && len(s.publicPeerSubscriptions) >= 256 {
 			s.mu.Unlock()
 			return false, fmt.Errorf("too many public peer subscriptions")
 		}
-		s.publicPeerSubscriptions[rk] = true
+		s.publicPeerSubscriptions[rk] = subscription
 		if s.resourceSequences == nil {
 			s.resourceSequences = map[publicResourceKey]uint32{}
 		}
@@ -238,24 +275,61 @@ func (s *Session) sendPublicPeerResource(ctx context.Context, peer *Session, typ
 	return true, err
 }
 
-func (s *Session) sendPublicJoinState(ctx context.Context, account uint64, child ResourceChild) error {
+func (s *Session) sendPublicCompactUpdate(ctx context.Context, subject *Session, account, character uint64, join []byte) error {
 	s.peerSendMu.Lock()
 	defer s.peerSendMu.Unlock()
+	return s.sendPublicCompactUpdateLocked(ctx, subject, account, character, join)
+}
+
+func publicCompactChild(character uint64, index *int16, state []byte) (ResourceChild, error) {
+	compact := bapwire.CompactCharacterActivity{ActivityIndex: index}
+	if len(state) > 0 {
+		join, err := bapwire.ParsePublicJoinState(state)
+		if err != nil {
+			return ResourceChild{}, err
+		}
+		compact.Join = &join
+	}
+	body, err := compact.Marshal()
+	return BuildCompactActivityState(character, body), err
+}
+
+func (s *Session) sendPublicCompactUpdateLocked(ctx context.Context, subject *Session, account, character uint64, join []byte) error {
 	rk := publicResourceKey{ResourceParentCompactActivity, account}
 	s.mu.Lock()
-	if !s.publicPeerSubscriptions[rk] {
-		s.mu.Unlock()
+	previous, subscribed := s.publicPeerSubscriptions[rk]
+	s.mu.Unlock()
+	if !subscribed || previous.characterKey != character {
 		return nil
 	}
+	activity := subject.publicActivityIndex()
+	var changedIndex *int16
+	if previous.activityIndex != activity {
+		changedIndex = &activity
+	} else if len(join) == 0 {
+		return nil
+	}
+	child, err := publicCompactChild(character, changedIndex, join)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
 	sequence := s.resourceSequences[rk]
-	s.resourceSequences[rk] = sequence + 1
 	s.mu.Unlock()
 	p := ResourceParent{Type: rk.Type, Key: rk.Account, Sequence: sequence, Children: []ResourceChild{child}}
 	payload, err := (ResourceList{Parents: []ResourceParent{p}}).MarshalPayload()
 	if err != nil {
 		return err
 	}
-	return s.enqueue(ctx, outboundMessage{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true})
+	if err := s.enqueue(ctx, outboundMessage{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true}); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	previous.activityIndex = activity
+	s.publicPeerSubscriptions[rk] = previous
+	s.resourceSequences[rk] = sequence + 1
+	s.mu.Unlock()
+	return nil
 }
 
 func (s *Session) unsubscribePublicPeer(p []byte) {

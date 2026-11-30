@@ -24,7 +24,8 @@ type peerDetailsMember struct {
 }
 
 // Public details/profile pages are minimized projections, not another account's
-// investment page. They permit self and already admitted Tower peers.
+// investment page. The roster and equipment require self or an admitted Tower
+// peer. Remote compact subscribers can see the activity and aggregate count.
 // JoinPolicy.Privacy governs joining; it is not reused as a disclosure policy.
 type peerDetailsScope struct {
 	requester, subject                     *Session
@@ -32,6 +33,7 @@ type peerDetailsScope struct {
 	requesterCharacter, subjectCharacter   string
 	subjectCharacterKey                    uint64
 	requesterGeneration, subjectGeneration uint64
+	activityCardOnly                       bool
 	room                                   *towerInstance
 	requesterMember, subjectMember         peerDetailsMember
 }
@@ -171,7 +173,7 @@ func retiringDetailsRoomMembers(a *towerInstance, main *Session) []peerDetailsMe
 	return members
 }
 
-func capturePeerDetailsScope(ctx context.Context, requester, subject *Session, key uint64) (peerDetailsScope, bool) {
+func capturePeerDetailsScope(ctx context.Context, requester, subject *Session, key uint64, kind uint32) (peerDetailsScope, bool) {
 	var scope peerDetailsScope
 	ra, rc, _, rg, ok := requester.detailsAccount(ctx)
 	if !ok {
@@ -208,13 +210,17 @@ func capturePeerDetailsScope(ctx context.Context, requester, subject *Session, k
 	if requester == subject {
 		return scope, true
 	}
-	// Reservation alone does not authorize another player's roster. Both exact
-	// main streams must still have a loaded Current24 in the admitted room.
+	// The compact card already publishes this character key. A remote
+	// details subscriber can resolve that link and count without member access.
+	requester.mu.Lock()
+	compact := requester.publicPeerSubscriptions[publicResourceKey{ResourceParentCompactActivity, key}]
+	requester.mu.Unlock()
 	r.towerMu.Lock()
 	a := requester.sharedTower
 	if a == nil || subject.sharedTower != a || requester.sharedTowerLeaving || subject.sharedTowerLeaving || requester.sharedTowerDeparted || subject.sharedTowerDeparted {
 		r.towerMu.Unlock()
-		return peerDetailsScope{}, false
+		scope.activityCardOnly = kind == ResourceParentDetails && compact.characterKey == characterKey
+		return scope, scope.activityCardOnly
 	}
 	a.mu.Lock()
 	if a.retired || !a.members[requester] || !a.members[subject] {
@@ -271,13 +277,28 @@ func (s *Session) detailsSubject(ctx context.Context, key uint64) *Session {
 	return subject
 }
 
-func publicDetailsRoster(ctx context.Context, subject *Session, account uint64) (bapwire.ParticipationRoster, error) {
+func (sub *peerDetailsSubscription) publicDetailsRoster(ctx context.Context) (bapwire.ParticipationRoster, error) {
+	subject := sub.scope.subject
+	subject.mu.Lock()
+	report := subject.participationRoster
+	subject.mu.Unlock()
+	// The details model at 007a6918 takes the larger of its visible member
+	// count and this reported count. Only the aggregate is public off-site.
+	var count int8
+	if n := report.Unknown3D9; n != nil && *n >= 0 && int(*n) <= len(report.Members) {
+		count = *n
+	}
+	projection := bapwire.ParticipationRoster{Unknown3D9: &count}
+	if sub.scope.activityCardOnly {
+		return projection, nil
+	}
+	account := sub.account
 	owned, err := subject.ownedParticipationRoster(ctx)
 	if err != nil {
 		return bapwire.ParticipationRoster{}, err
 	}
 	// The current owned producer has one authoritative self row. Do not forward
-	// client-proposed members, flags, or the six unrelated trailing scalars.
+	// client-proposed members, flags or ancillary roster fields.
 	members := new([20]bapwire.ParticipationMember)
 	if owned.Members != nil {
 		for _, member := range owned.Members {
@@ -292,7 +313,8 @@ func publicDetailsRoster(ctx context.Context, subject *Session, account uint64) 
 			break
 		}
 	}
-	return bapwire.ParticipationRoster{Members: members}, nil
+	projection.Members = members
+	return projection, nil
 }
 
 func detailsRosterBytes(roster bapwire.ParticipationRoster) ([]byte, error) {
@@ -320,9 +342,10 @@ func (s *Session) validPeerDetailsScopeMemory(sub *peerDetailsSubscription) bool
 	}
 	s.mu.Lock()
 	reqGen, reqDeselected := s.resourceActivity.Generation, s.resourceActivity.CharacterDeselected
+	compact := s.publicPeerSubscriptions[publicResourceKey{ResourceParentCompactActivity, sub.account}]
 	reqCache := s.identityCache
 	s.mu.Unlock()
-	if reqDeselected || reqGen != scope.requesterGeneration {
+	if reqDeselected || !scope.activityCardOnly && reqGen != scope.requesterGeneration {
 		return false
 	}
 	if reqCache.populated && (reqCache.accountID != scope.requesterAccount || reqCache.characterID != scope.requesterCharacter) {
@@ -332,7 +355,7 @@ func (s *Session) validPeerDetailsScopeMemory(sub *peerDetailsSubscription) bool
 	subGen, subDeselected := subject.resourceActivity.Generation, subject.resourceActivity.CharacterDeselected
 	subCache := subject.identityCache
 	subject.mu.Unlock()
-	if subDeselected || subGen != scope.subjectGeneration {
+	if subDeselected || !scope.activityCardOnly && subGen != scope.subjectGeneration {
 		return false
 	}
 	if subCache.populated && (subCache.accountID != scope.subjectAccount || subCache.accountKey != sub.account ||
@@ -353,6 +376,9 @@ func (s *Session) validPeerDetailsScopeMemory(sub *peerDetailsSubscription) bool
 	r.mu.RUnlock()
 	if !registered {
 		return false
+	}
+	if scope.activityCardOnly {
+		return sub.kind == ResourceParentDetails && compact.characterKey == sub.characterKey
 	}
 	if s == subject {
 		return scope.room == nil
@@ -523,19 +549,23 @@ func (s *Session) subscribePeerPage(ctx context.Context, payload []byte, kind ui
 	if full {
 		return true, nil // status was already sent; allocate no sequence/state
 	}
-	if previous != nil {
-		previous.active.Store(false)
-	}
+	replacingActive := previous != nil && previous.active.Swap(false)
 	sub := &peerDetailsSubscription{kind: kind, account: request.ParentKey}
 	if previous != nil {
 		sub.characterKey = previous.characterKey
 		sub.previousCharacterKey = previous.characterKey
 	}
 	if subject := s.detailsSubject(ctx, request.ParentKey); subject != nil {
-		if scope, ok := capturePeerDetailsScope(ctx, s, subject, request.ParentKey); ok {
+		if scope, ok := capturePeerDetailsScope(ctx, s, subject, request.ParentKey, kind); ok {
 			sub.scope = scope
 			sub.characterKey = scope.subjectCharacterKey
 			sub.active.Store(true)
+		}
+	}
+	// A sparse count row must not retain an earlier same-character member list.
+	if replacingActive && !previous.scope.activityCardOnly && sub.scope.activityCardOnly && previous.characterKey == sub.characterKey {
+		if _, err := s.sendPeerPageWithdrawal(ctx, previous); err != nil {
+			return true, err
 		}
 	}
 	s.mu.Lock()
@@ -549,10 +579,15 @@ func (s *Session) subscribePeerPage(ctx context.Context, payload []byte, kind ui
 	}
 	var roster *bapwire.ParticipationRoster
 	var preCaptured *peerDetailsPublication
+	if sub.active.Load() && sub.scope.subject != s {
+		if err := s.sendPublicCompactUpdateLocked(ctx, sub.scope.subject, sub.account, sub.characterKey, nil); err != nil {
+			return true, err
+		}
+	}
 	if sub.active.Load() {
 		preCaptured = &peerDetailsPublication{}
 		preCaptured.captureSubjectSnapshot(sub.scope.subject, true)
-		projection, err := publicDetailsRoster(ctx, sub.scope.subject, request.ParentKey)
+		projection, err := sub.publicDetailsRoster(ctx)
 		if err != nil {
 			sub.active.Store(false)
 			return true, err
@@ -595,8 +630,14 @@ func (s *Session) refreshPeerDetails(ctx context.Context, subject *Session) erro
 	}
 	s.mu.Unlock()
 	for _, sub := range subscriptions {
-		scope, ok := capturePeerDetailsScope(ctx, s, subject, sub.account)
-		if !ok || scope != sub.scope {
+		valid := false
+		if sub.scope.activityCardOnly {
+			valid = s.validPeerDetailsScopeMemory(sub)
+		} else {
+			scope, ok := capturePeerDetailsScope(ctx, s, subject, sub.account, sub.kind)
+			valid = ok && scope == sub.scope
+		}
+		if !valid {
 			sub.active.Store(false)
 			if _, err := s.sendPeerPageWithdrawal(ctx, sub); err != nil {
 				return err
@@ -611,7 +652,7 @@ func (s *Session) refreshPeerDetails(ctx context.Context, subject *Session) erro
 		}
 		preCaptured := &peerDetailsPublication{}
 		preCaptured.captureSubjectSnapshot(subject, true)
-		roster, err := publicDetailsRoster(ctx, subject, sub.account)
+		roster, err := sub.publicDetailsRoster(ctx)
 		if err != nil {
 			return err
 		}
@@ -691,8 +732,8 @@ func (s *Session) revokeCharacterPeerDetails(ctx context.Context, old peerDetail
 	for _, peer := range s.server.Registry.sessionsForRole("main") {
 		_ = peer.revokeMatchingPeerDetails(ctx, func(sub *peerDetailsSubscription) bool {
 			scope := sub.scope
-			return scope.requester == s && scope.requesterCharacter == old.character && scope.requesterGeneration == old.generation ||
-				scope.subject == s && scope.subjectCharacter == old.character && scope.subjectGeneration == old.generation
+			return scope.requester == s && scope.requesterCharacter == old.character && (scope.requesterGeneration == old.generation || scope.activityCardOnly && scope.requesterGeneration < old.generation) ||
+				scope.subject == s && scope.subjectCharacter == old.character && (scope.subjectGeneration == old.generation || scope.activityCardOnly && scope.subjectGeneration < old.generation)
 		})
 	}
 }

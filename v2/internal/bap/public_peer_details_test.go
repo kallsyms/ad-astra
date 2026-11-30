@@ -158,10 +158,13 @@ func detailsName(t *testing.T, parent ResourceParent) string {
 			}
 		}
 	}
-	for range 6 {
+	for range 5 {
 		if r.bit() {
 			t.Fatal("unrelated private roster scalar was forwarded")
 		}
+	}
+	if r.bit() {
+		r.u(8) // aggregate player count
 	}
 	if r.err != nil || r.Position != fields[1].End {
 		t.Fatal("roster schema extent", r.Position, fields[1].End, r.err)
@@ -803,4 +806,98 @@ func TestPeerDetailsMalformedBoundIdentity(t *testing.T) {
 	if err := <-done; err != nil || detailsName(t, parent) != "" {
 		t.Fatal("malformed source identity exposed a member name", err)
 	}
+}
+
+// An orbiting observer may already have the other character's compact page
+// when the subject lands. The card resolves activity through resource6, but
+// that lookup must not grant the same-room roster or equipment view.
+func TestRemoteActivityCardFollowsAdmittedCharacter(t *testing.T) {
+	trial := newPeerDetailsTrial(t)
+	observer, subject, primary := trial.requester, trial.subject, trial.subjectActivity
+	observer.sharedTower = nil
+	subject.participationRoster.Unknown3D9 = resourcePointer(int8(1))
+	_, character, err := subject.accountProjectionState(trial.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rk := publicResourceKey{ResourceParentCompactActivity, trial.account}
+	observer.resourceSequences = map[publicResourceKey]uint32{rk: 1}
+	observer.publicPeerSubscriptions = map[publicResourceKey]compactSubscription{rk: {characterKey: key, activityIndex: -1}}
+	_, err = subject.resourceActivity.selectActivity(towerActivity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gen := subject.resourceActivity.Generation
+	const token = 124
+	subject.resourceActivity.admit(gen, token, 1)
+	lease := activityServiceLease{Session: primary, Role: SelectedAccountPrimaryStream, Generation: gen}
+	binary.BigEndian.PutUint64(lease.Token[:], token)
+	subject.activityServiceLeases = map[string]activityServiceLease{primary.id: lease}
+	primary.resourceJoinGeneration = gen
+	primary.resourceJoin = &SelectedAccountJoin{ServiceToken: token}
+
+	done := startDetailsSubscription(trial)
+	batch := nextStoryBatch(t, trial.ctx, observer)
+	for batch.messages[0].msgID != MsgResourceList {
+		if err := observer.writeMessages(batch.messages); err != nil {
+			t.Fatal(err)
+		}
+		if batch.done != nil {
+			batch.done <- nil
+		}
+		batch = nextStoryBatch(t, trial.ctx, observer)
+	}
+	checkIndex := func(batch outboundBatch, want int16) {
+		t.Helper()
+		page, err := ParseResourceListPayload(batch.messages[0].payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parent := page.Parents[0]
+		if parent.Type != rk.Type || parent.Key != rk.Account || len(parent.Children) != 1 || parent.Children[0].Key != key {
+			t.Fatalf("wrong compact page: %+v", parent)
+		}
+		fields, err := schemaFieldSpans(parent.Children[0].Body, 0x80801810)
+		if err != nil || !fields[1].Present || int16(uint16(fields[1].Value)^0x8000) != want {
+			t.Fatalf("missing activity index %d: %v", want, err)
+		}
+		if err := observer.writeMessages(batch.messages); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkIndex(batch, 1)
+	parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	link, err := schemaFieldSpans(parent.Children[0].Body, 0x808018dc)
+	if err != nil || link[1].Value != key {
+		t.Fatal("details did not resolve the compact character", err)
+	}
+	if len(parent.Children) != 2 || parent.Children[1].Key != key {
+		t.Fatal("missing remote activity count")
+	}
+	fields, err := schemaFieldSpans(parent.Children[1].Body, 0x8080188a)
+	if err != nil || !fields[1].Present {
+		t.Fatal("missing remote details", err)
+	}
+	r := newBubbleReader(parent.Children[1].Body)
+	r.Position = fields[1].Start + 1
+	if r.u(7) != 1 || r.u(8) != 0x81 || r.Position != fields[1].End || r.err != nil {
+		t.Fatal("remote details must contain only the reported one-player count")
+	}
+	if _, ok := capturePeerDetailsScope(trial.ctx, observer, subject, trial.account, ResourceParentProfile); ok {
+		t.Fatal("compact visibility granted equipment inspection")
+	}
+
+	// A normal leave clears the joined stream but retains the director selection.
+	primary.resourceJoin = nil
+	if err := subject.observeFireteamTarget(trial.ctx, []byte{0}); err != nil {
+		t.Fatal(err)
+	}
+	checkIndex(nextStoryBatch(t, trial.ctx, observer), -1)
 }

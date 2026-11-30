@@ -133,24 +133,20 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 	if err != nil {
 		return err
 	}
-	var publicChild ResourceChild
-	if publicChanged {
-		characterKey, err := parseHexUint64(character.RuntimeKeyHex)
-		if err != nil {
-			return err
-		}
-		publicChild, err = publicJoinStateChild(characterKey, publicState)
-		if err != nil {
-			return err
-		}
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		return err
+	}
+	if !publicChanged {
+		publicState = nil
 	}
 	for _, subscriber := range s.server.Registry.sessionsForRole("main") {
 		subCtx, subCancel := context.WithTimeout(ctx, 2*time.Second)
 		if err := subscriber.refreshPeerDetails(subCtx, s); err != nil {
 			slog.Warn("public details update failed", "session_id", subscriber.id, "err", err)
 		}
-		if publicChanged && subscriber != s {
-			if err := subscriber.sendPublicJoinState(subCtx, key, publicChild); err != nil {
+		if subscriber != s {
+			if err := subscriber.sendPublicCompactUpdate(subCtx, s, key, characterKey, publicState); err != nil {
 				slog.Warn("public joinability update failed", "session_id", subscriber.id, "err", err)
 			}
 		}
@@ -195,18 +191,6 @@ func decodePublicJoinState(body, previous []byte) ([]byte, error) {
 		}
 	}
 	return previous, nil
-}
-
-func publicJoinStateChild(character uint64, state []byte) (ResourceChild, error) {
-	var w SchemaBitWriter
-	w.WriteUint(0, 4) // compact activity fields0..3 absent
-	w.WriteBit(true)
-	spans, err := schemaFieldSpans(state, SchemaPublicJoinState)
-	if err != nil {
-		return ResourceChild{}, err
-	}
-	copySchemaBits(&w, state, 0, spans[len(spans)-1].End)
-	return BuildCompactActivityState(character, w.Bytes()), nil
 }
 
 func (s *Session) sendFireteamTarget(ctx context.Context, key uint64, target fireteamTarget) error {

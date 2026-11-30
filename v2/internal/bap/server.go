@@ -200,7 +200,7 @@ type Session struct {
 	publicJoinState         []byte                                 // protected by mu; live 808018db participation
 	participationRoster     bapwire.ParticipationRoster            // protected by mu; current client report
 	publicResources         map[publicResourceKey]ResourceParent   // protected by mu; public pages 0/2 only
-	publicPeerSubscriptions map[publicResourceKey]bool             // protected by mu
+	publicPeerSubscriptions compactSubscriptions                   // protected by mu
 	peerDetails             map[uint64]*peerDetailsSubscription    // protected by mu; bounded, including inactive sequence owners
 	peerProfiles            map[uint64]*peerDetailsSubscription    // protected by mu; resource1, separate sequence owners
 	peerDetailsVersion      atomic.Uint64                          // incremented on subject character/roster/equipment changes

@@ -239,8 +239,8 @@ type ParticipationRoster struct {
 	Unknown3C0, Unknown3C8 *uint64
 	Unknown3D0, Unknown3D4 *int32
 	Unknown3D8             *int8
-	// Native +3d9 is an optional signed byte; its producing predicate and
-	// meaning remain unknown. Preserve the historical JSON name only.
+	// In player details, 007a6918 uses this byte as a lower bound on the
+	// displayed player count. Preserve the historical JSON fixture name.
 	Unknown3D9 *int8 `json:"Ready"`
 }
 

@@ -271,12 +271,12 @@ func TestPublicJoinStateMirrorsLiveFlagsAndMergesSparseReports(t *testing.T) {
 	if err != nil || !spans[0].Present || !spans[1].Present {
 		t.Fatal("sparse report erased flags", err)
 	}
-	child, err := publicJoinStateChild(42, got)
+	child, err := publicCompactChild(42, resourcePointer(int16(1)), got)
 	if err != nil || child.Key != 42 || child.Token != BAP7BTokenCompactActivity {
 		t.Fatal("wrong public row", err)
 	}
 	r := newBubbleReader(child.Body)
-	if r.u(4) != 0 || !r.bit() || !r.bit() || r.u(8) != 133 || r.u(8) != 133 || r.u(3) != 2 || r.u(5) != 0 {
+	if r.bit() || !r.bit() || r.u(16) != 0x8001 || r.u(2) != 0 || !r.bit() || !r.bit() || r.u(8) != 133 || r.u(8) != 133 || r.u(3) != 2 || r.u(5) != 0 {
 		t.Fatal("loaded friend retained matchmaking flag")
 	}
 	unchanged, err := decodePublicJoinState([]byte{0}, got)

@@ -9,6 +9,7 @@ import (
 )
 
 func TestAuthenticatedAccountSnapshotAdvancesResourceSequence(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "sequence.sqlite"), "none")
 	if err != nil {

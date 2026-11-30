@@ -80,6 +80,7 @@ func scourgeRecoveryWrittenActor(t *testing.T, trial *scourgeAVTrial, key StoryS
 }
 
 func TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife(t *testing.T) {
+	t.Parallel()
 	for _, actor := range scourgeActors {
 		for _, retired := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/retired=%v", actor.ID, retired), func(t *testing.T) {
@@ -133,6 +134,7 @@ func TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife(t *testing.T) {
 }
 
 func TestScourgeActorRecoveryQualifiesProofLossBoundary(t *testing.T) {
+	t.Parallel()
 	for _, actor := range scourgeActors {
 		for _, boundary := range []string{"departure-return", "legacy-respawn", "cancelled-proposal", "committed-retry", "failed-write"} {
 			t.Run(actor.ID+"/"+boundary, func(t *testing.T) {
@@ -194,6 +196,7 @@ func TestScourgeActorRecoveryQualifiesProofLossBoundary(t *testing.T) {
 }
 
 func TestScourgeRetiredActorReplacementWaitsForPlaying(t *testing.T) {
+	t.Parallel()
 	for _, actor := range scourgeActors {
 		t.Run(actor.ID, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -244,6 +247,7 @@ func TestScourgeRetiredActorReplacementWaitsForPlaying(t *testing.T) {
 }
 
 func TestScourgeEarnedUniqueActorIsNeverRefought(t *testing.T) {
+	t.Parallel()
 	for _, actor := range scourgeActors {
 		t.Run(actor.ID, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

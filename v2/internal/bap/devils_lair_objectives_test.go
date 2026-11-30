@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestDevilsAuthoredEncounterBindings(t *testing.T) {
+	t.Parallel()
 	bindings, err := devilsBindings()
 	if err != nil {
 		t.Fatal(err)
@@ -25,6 +26,7 @@ func TestDevilsAuthoredEncounterBindings(t *testing.T) {
 	}
 }
 func TestDevilsBarrierNeedsActualInteraction(t *testing.T) {
+	t.Parallel()
 	r := StorySenseRecord{State: 1, Enabled: true, Words: [2]uint32{1, 0}, Sequence: 2, Values: []StoryValue{{Schema: 0x80802021, Bool: true}, {Schema: 0x80802a74}}}
 	if !devilsBarrierInteractionSense(r) {
 		t.Fatal("completed console not recognized")

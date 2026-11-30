@@ -7,6 +7,7 @@ import (
 )
 
 func TestRegisteredStoryRewardPoliciesUseCanonicalMissionKinds(t *testing.T) {
+	t.Parallel()
 	checked, dormant := 0, 0
 	for selection, definition := range activityDefinitions {
 		if selection.ActivityType != directorActivityTypeStory {

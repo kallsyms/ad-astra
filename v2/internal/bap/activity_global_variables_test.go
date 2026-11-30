@@ -33,6 +33,7 @@ func historyActivityBools(t *testing.T, variables []ActivityVariable) [4]bool {
 }
 
 func TestActivityGlobalsUseInvestmentHistoryTruthAndOverlayPrecedence(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "globals.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -86,6 +87,7 @@ func TestActivityGlobalsUseInvestmentHistoryTruthAndOverlayPrecedence(t *testing
 }
 
 func TestHistoryGlobalsRetainAdmissionStateAcrossReplacement(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "history-globals")
 	_, character, err := main.accountProjectionState(ctx)
@@ -139,6 +141,7 @@ func TestHistoryGlobalsRetainAdmissionStateAcrossReplacement(t *testing.T) {
 }
 
 func TestActivityGlobalsFollowAdmittedCharacterInsteadOfCurrentSelection(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "identity.sqlite"), "tower-solo-gold")
 	if err != nil {

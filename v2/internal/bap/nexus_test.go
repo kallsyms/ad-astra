@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestNexusStartupAndSceneRefreshPreserveLifetime(t *testing.T) {
+	t.Parallel()
 	initial, err := destinationPackageScene("nexus", 120)
 	if err != nil {
 		t.Fatal(err)
@@ -43,6 +44,7 @@ func TestNexusStartupAndSceneRefreshPreserveLifetime(t *testing.T) {
 }
 
 func TestNexusPopulationResolvesAuthoredControllers(t *testing.T) {
+	t.Parallel()
 	if _, err := nexusSpec().resolve(); err != nil {
 		t.Fatal(err)
 	}

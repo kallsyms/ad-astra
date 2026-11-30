@@ -11,6 +11,7 @@ import (
 )
 
 func TestGuardianGhostStateAcknowledgment(t *testing.T) {
+	t.Parallel()
 	// Hardware 1122 and live Z 1404 are identical, generated without input
 	// after the server's family-4:0 state update.
 	raw, _ := decodeEmbeddedHex("003f81c8b46160003000000038000000000000001000000007010054e900000001000000007f00000100000001000000000000000100000003000000007f00000000000004")
@@ -33,6 +34,7 @@ func TestGuardianGhostStateAcknowledgment(t *testing.T) {
 }
 
 func TestGuardianCombinedGhostAcknowledgment(t *testing.T) {
+	t.Parallel()
 	// AB921: initial and final auth updates arrived in one client simulation
 	// step, so its only acknowledgment is mixed with object87 and sequence1.
 	raw, _ := decodeEmbeddedHex("003f81c8b460e015e2800000018000000108400000013f81c8b46160003000000038000000000000001000000007010054e900000001000000007f00000100000001000000000000000100000003000000007f00000000000002")
@@ -72,6 +74,7 @@ func TestGuardianCombinedGhostAcknowledgment(t *testing.T) {
 }
 
 func TestGuardianSceneWaitsForLivePhase(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(1000, 0)
 	if got := guardianDueCues(now, time.Time{}, guardianLightCues); len(got) != 0 {
 		t.Fatal("scene advanced before live completion")
@@ -86,6 +89,7 @@ func TestGuardianSceneWaitsForLivePhase(t *testing.T) {
 }
 
 func TestGuardianActiveTrafficStatus(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	s := &Session{server: &Server{}, outbound: make(chan outboundBatch, 8), restorationSent: map[string]bool{"guardian-gameplay-current": true}}
@@ -136,6 +140,7 @@ func TestGuardianActiveTrafficStatus(t *testing.T) {
 }
 
 func TestGuardianPickupIncidentDecoder(t *testing.T) {
+	t.Parallel()
 	// Hardware frame 1199, immediately before grant frames 1201/1202/1204.
 	raw, err := decodeEmbeddedHex("0d3486214cb883a8800000003bcd7b20800000003bcd7b2030000f1346a30c87f07b6044fa8f275ee2664aed1c4f4011c08e4ee280")
 	if err != nil {
@@ -161,6 +166,7 @@ func TestGuardianPickupIncidentDecoder(t *testing.T) {
 }
 
 func TestGuardianObjectReport(t *testing.T) {
+	t.Parallel()
 	// Hardware 1064 and live W 836 differ in the per-object sequence.
 	for _, tc := range []struct {
 		raw      string
@@ -191,6 +197,7 @@ func TestGuardianObjectReport(t *testing.T) {
 }
 
 func TestGuardianStatus20DoesNotInjectOrbitPreparation(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
 	if err != nil {
@@ -223,6 +230,7 @@ func TestGuardianStatus20DoesNotInjectOrbitPreparation(t *testing.T) {
 }
 
 func TestLiveResourceSequenceOmitsUnusedCaptureRevisions(t *testing.T) {
+	t.Parallel()
 	s := &Session{}
 	ctx := context.Background()
 	key := uint64(0x4000000000000123)
@@ -240,6 +248,7 @@ func TestLiveResourceSequenceOmitsUnusedCaptureRevisions(t *testing.T) {
 }
 
 func TestGuardianGhostAcknowledgmentWithOnlyAuxiliaryRecord(t *testing.T) {
+	t.Parallel()
 	// Candidate30 frame1012: family1:77 followed by family4:0, no family2.
 	raw, _ := decodeEmbeddedHex("003f81c8b460a013602f00000002bf81c8b46160003000000038000000000000001000000007010054e900000001000000007f00000100000001000000000000000100000003000000007f00000000000002")
 	if !guardianGhostStateAcknowledged(raw) {
@@ -260,6 +269,7 @@ func TestGuardianGhostAcknowledgmentWithOnlyAuxiliaryRecord(t *testing.T) {
 }
 
 func TestGuardianAlternateAuxiliaryGhostAcknowledgment(t *testing.T) {
+	t.Parallel()
 	// a3950x candidate35 frame1377: family1:86, compact family2:87, family4:0.
 	raw, _ := decodeEmbeddedHex("003f81c8b460a015a1085e000000057f039168c1c02bc5000000020840000000ff81c8b46160003000000038000000000000001000000007010054e900000001000000007f00000100000001000000000000000100000003000000007f00000000000002")
 	if !guardianGhostStateAcknowledged(raw) {

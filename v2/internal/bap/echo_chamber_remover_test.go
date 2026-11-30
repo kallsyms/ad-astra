@@ -67,6 +67,7 @@ func projectEchoRemoverMission(t *testing.T, trial *earnedCheckpointTrial, activ
 }
 
 func TestEchoEarnedWindowPublishesFiniteRemoverOncePerDelivery(t *testing.T) {
+	t.Parallel()
 	trial, activity, _ := newEchoBossProjectionTrial(t)
 	project := func() { projectEchoRemoverMission(t, trial, activity) }
 	echoCheckpointDeposit(trial, "initial_deposit")
@@ -133,6 +134,7 @@ func TestEchoEarnedWindowPublishesFiniteRemoverOncePerDelivery(t *testing.T) {
 }
 
 func TestEchoPendingWindowCannotRemoveShieldAfterBossCompletion(t *testing.T) {
+	t.Parallel()
 	trial, activity, _ := newEchoBossProjectionTrial(t)
 	project := func() { projectEchoRemoverMission(t, trial, activity) }
 	echoCheckpointDeposit(trial, "initial_deposit")
@@ -170,6 +172,7 @@ func TestEchoPendingWindowCannotRemoveShieldAfterBossCompletion(t *testing.T) {
 }
 
 func TestEchoRemoverRejectsUnownedOrUnfinishedWindow(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name  string
 		field string
@@ -203,6 +206,7 @@ func TestEchoRemoverRejectsUnownedOrUnfinishedWindow(t *testing.T) {
 }
 
 func TestEchoRemoverDurationDerivesFromSharedWindowPolicy(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261010-echo-finite-remover-diagnostic/finite-command-contract.json")
 	if err != nil {
 		t.Fatal(err)

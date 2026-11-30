@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestDevilsCheckpointExtra3AcknowledgedBeforeFreshPlayer(t *testing.T) {
+	t.Parallel()
 	c, live := checkpointNRejoined(t)
 	current := c.current
 	empty := worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}}

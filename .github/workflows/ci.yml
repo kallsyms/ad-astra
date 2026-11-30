@@ -77,16 +77,19 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
-      # The BAP integration package exercises thousands of cases. Its total
-      # runtime can exceed Go's default ten-minute package limit on shared
-      # runners, so run the full suite once under SQLite.
       - name: Run full test suite (sqlite)
         if: matrix.database == 'sqlite'
-        run: go test -timeout=20m ./...
+        run: go test -timeout=10m ./...
+      - name: Verify BAP lock hierarchy (sqlite)
+        if: matrix.database == 'sqlite'
+        run: go test -tags=lockorder -timeout=10m ./v2/internal/bap
       - name: Run race detector on concurrency-critical packages (sqlite)
         if: matrix.database == 'sqlite'
         run: >-
-          go test -race -timeout=10m
+          go test -race -timeout=15m
+          ./internal/demonware
+          ./internal/httpcommon
+          ./v2/internal/identity
           ./v2/internal/stun
           ./v2/internal/worldhost
           ./v2/internal/accountservice
@@ -96,6 +99,7 @@ jobs:
           ./v2/internal/game
           ./v2/internal/persistence
           ./v2/internal/db
+          ./v2/internal/bap
       # Only ./v2/internal/db and ./v2/internal/accountservice consume
       # D1_TEST_POSTGRES; scope the PostgreSQL leg to those packages with -race.
       - name: Run PostgreSQL integration tests with race detector

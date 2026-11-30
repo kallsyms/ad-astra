@@ -11,6 +11,7 @@ import (
 )
 
 func TestBlightedChalicePassageBindingsMatchIndependentFixture(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-blighted-chalice/status-policy-review.json")
 	if err != nil {
 		t.Fatal(err)
@@ -52,6 +53,7 @@ func TestBlightedChalicePassageBindingsMatchIndependentFixture(t *testing.T) {
 }
 
 func TestBlightedChaliceStatusFiltersMatchAuthoredVolumesAndIdentifier(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-blighted-chalice/arena-bindings.json")
 	if err != nil {
 		t.Fatal(err)
@@ -123,6 +125,7 @@ func TestBlightedChaliceStatusFiltersMatchAuthoredVolumesAndIdentifier(t *testin
 }
 
 func TestBlightedChaliceIndependentPassageClearsAndSharedReactorFloor(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name       string
 		cleared    map[string]any
@@ -159,6 +162,7 @@ func TestBlightedChaliceIndependentPassageClearsAndSharedReactorFloor(t *testing
 }
 
 func TestBlightedChaliceRefreshRearmsSourcesAndFinishClearsAllStatusDemand(t *testing.T) {
+	t.Parallel()
 	refresh, err := blightedChaliceEffects(game.Command{Type: "encounter.activate", Objective: "chalice-blights-refresh"}, nil)
 	if err != nil {
 		t.Fatal(err)

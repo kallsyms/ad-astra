@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestEchoChamberPoliciesResolveAgainstInstalledResources(t *testing.T) {
+	t.Parallel()
 	if _, err := echoChamberSpec().resolve(); err != nil {
 		t.Fatal(err)
 	}
@@ -58,6 +59,7 @@ func TestEchoChamberPoliciesResolveAgainstInstalledResources(t *testing.T) {
 }
 
 func TestEchoChamberDoesNotAuthorizeUnprovenCarrier(t *testing.T) {
+	t.Parallel()
 	for _, charge := range echoChamberAllCharges() {
 		commands := echoChamberChargeCommands(charge, true)
 		carry := commands[0].State.(ObjectInitialState)
@@ -94,6 +96,7 @@ func TestEchoChamberDoesNotAuthorizeUnprovenCarrier(t *testing.T) {
 }
 
 func TestEchoEarnedGateRetiresOnlyDeliveredCharge(t *testing.T) {
+	t.Parallel()
 	commands, err := echoChamberPopulation("southern_open", map[string]any{"southernGate": float64(1)})
 	if err != nil {
 		t.Fatal(err)
@@ -126,6 +129,7 @@ func TestEchoEarnedGateRetiresOnlyDeliveredCharge(t *testing.T) {
 }
 
 func TestEchoClosedArenaWindowLeavesOneReachableChargeAndRecovery(t *testing.T) {
+	t.Parallel()
 	for route := range echoChamberArenaCharges {
 		state := map[string]any{"bossRoute": float64(route), "bossWindowOpen": false}
 		commands, err := echoChamberPopulation("boss", state)

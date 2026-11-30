@@ -8,6 +8,7 @@ import (
 )
 
 func TestStoryAdmissionOwnsPrivateGlobals(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		kind      string
 		selection DirectorSelection
@@ -95,6 +96,7 @@ func TestStoryAdmissionOwnsPrivateGlobals(t *testing.T) {
 }
 
 func TestPrivateGlobalCollectorRequiresAuthoredOwnership(t *testing.T) {
+	t.Parallel()
 	private, public := false, true
 	def := SensorInitialDefinition{Key: "12345678", Variant: 17, Index: 1, Global: true, ResourceGroups: []uint8{1}}
 	scenes := []packageSceneDefinition{{StateHash: "private", Public: &private, Sensors: []SensorInitialDefinition{def}}, {StateHash: "public", Public: &public, Sensors: []SensorInitialDefinition{{Key: "87654321", Variant: 17, Index: 2, Global: true, ResourceGroups: []uint8{1}}}}}
@@ -123,6 +125,7 @@ func TestPrivateGlobalCollectorRequiresAuthoredOwnership(t *testing.T) {
 }
 
 func TestStoryCompanionDoesNotPublishPrivateGlobals(t *testing.T) {
+	t.Parallel()
 	for _, selection := range []DirectorSelection{restorationActivity, darkWithinActivity, warmindActivity} {
 		t.Run(destinationCatalog(selection), func(t *testing.T) {
 			_, world := admittedPublicWorldForTest(t, selection)

@@ -9,6 +9,7 @@ import (
 )
 
 func TestPassengerInitializationAndAttachmentLifetime(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0x634863c2, 37, 0}
 	carrier := SensorReference{Registry: 0x634863c2, Family: 2, Index: 4}
 	for _, firstAttached := range []bool{false, true} {
@@ -47,6 +48,7 @@ func TestPassengerInitializationAndAttachmentLifetime(t *testing.T) {
 }
 
 func TestPassengerFeedbackRetiresFreshSenseAcrossReplacement(t *testing.T) {
+	t.Parallel()
 	for _, beforeCreation := range []bool{false, true} {
 		main := newPeerPublicationSession(t, NewRegistry(), nil, "passenger-lifetime")
 		_, _ = main.resourceActivity.selectActivity(devilsLairActivity)

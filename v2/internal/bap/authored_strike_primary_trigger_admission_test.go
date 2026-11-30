@@ -6,6 +6,7 @@ import (
 )
 
 func TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{
 		"owned", "unpublished", "unowned", "withdrawn", "unstarted", "foreign selection",
 		"pending load", "old player load", "old core load", "pre-respawn getter",
@@ -54,6 +55,7 @@ func TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission(t *testing.T) {
 // Use the registered mission and actual selected writer, but call the common
 // adapter directly so a mission-specific wrapper cannot conceal a regression.
 func TestAuthoredStrikePrimaryTriggerUsesWrittenController(t *testing.T) {
+	t.Parallel()
 	for _, pending := range []string{"unwritten enable", "unrelated VO"} {
 		t.Run(pending, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

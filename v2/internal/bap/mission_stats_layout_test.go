@@ -71,6 +71,7 @@ func assertCrotasCounters(t *testing.T, board ActivityScoreboard, kills ...float
 }
 
 func TestCrotasStatsProjectionUsesInstalledColumns(t *testing.T) {
+	t.Parallel()
 	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
 	if err != nil {
 		t.Fatal(err)
@@ -132,6 +133,7 @@ func TestCrotasStatsProjectionUsesInstalledColumns(t *testing.T) {
 }
 
 func TestCrotasCheckpointStatisticsUseInstalledColumns(t *testing.T) {
+	t.Parallel()
 	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
 	if err != nil {
 		t.Fatal(err)
@@ -156,6 +158,7 @@ func TestCrotasCheckpointStatisticsUseInstalledColumns(t *testing.T) {
 }
 
 func TestMissionStatisticLayoutScopeAndSparseClear(t *testing.T) {
+	t.Parallel()
 	stats := missionStats{Kills: 8, Primary: 3, Precision: 2, Deaths: 1}
 	common, err := missionScoreboard(123, stats, false)
 	if err != nil {

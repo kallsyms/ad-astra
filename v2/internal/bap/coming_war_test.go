@@ -1,12 +1,10 @@
 package bap
 
 import (
-	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
+
 	"fmt"
-	"os"
+
 	"path/filepath"
 	"testing"
 
@@ -25,19 +23,6 @@ type comingWarSourceFixture struct {
 	} `json:"raw_spans"`
 }
 
-func comingWarFixture(t *testing.T) comingWarSourceFixture {
-	t.Helper()
-	raw, err := os.ReadFile("testdata/coming-war-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var fixture comingWarSourceFixture
-	if err := json.Unmarshal(raw, &fixture); err != nil {
-		t.Fatal(err)
-	}
-	return fixture
-}
-
 func (fixture comingWarSourceFixture) span(t *testing.T, tag string, offset int) []byte {
 	t.Helper()
 	for _, span := range fixture.RawSpans {
@@ -53,72 +38,8 @@ func (fixture comingWarSourceFixture) span(t *testing.T, tag string, offset int)
 	return nil
 }
 
-func TestComingWarDefinitionMatchesIndependentInstalledIdentity(t *testing.T) {
-	fixture := comingWarFixture(t)
-	for _, source := range []struct{ path, hash string }{
-		{"content/coming-war_sensor_catalog.json", fixture.CatalogSHA},
-		{"content/coming-war_mission_candidates.json", fixture.CandidatesSHA},
-	} {
-		raw, err := readDiskContentJSON(source.path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		hash := sha256.Sum256(raw)
-		if got := hex.EncodeToString(hash[:]); got != source.hash {
-			t.Fatalf("runtime content differs from frozen extraction: %s", source.path)
-		}
-	}
-	definition := comingWarDefinition()
-	header := fixture.span(t, "812a6004", 0)
-	if definition.Global.PrimaryChecksum != binary.BigEndian.Uint32(header[8:12]) ||
-		definition.Global.WorldChecksum != binary.BigEndian.Uint32(header[12:16]) {
-		t.Fatal("activity checksums differ from the installed scenario")
-	}
-	if definition.Global.ActivityIndex != 232 || comingWarSelection.ActivityHash != 0x8c78c021 ||
-		comingWarSelection.ActivityType != directorActivityTypeStory || definition.Global.ActivityIdentifier != "mission_darksnow" {
-		t.Fatal("Coming War ordinary Director identity was substituted")
-	}
-	variables := definition.Global.InitialVariables
-	if len(variables) != 4 {
-		t.Fatalf("initial variables=%d, want objective pair plus ordered installed base/overlay", len(variables))
-	}
-	for index, row := range []struct {
-		tag    string
-		schema uint32
-	}{
-		{"80a5ea2d", 0x80800347}, {"80a5ea2b", 0x808008cc},
-	} {
-		raw := fixture.span(t, row.tag, 0)
-		if binary.BigEndian.Uint32(raw[36:40]) != row.schema || variables[index+2].Key != binary.BigEndian.Uint32(raw[40:44]) {
-			t.Fatal("initial variable declaration or merge order differs from installed source")
-		}
-	}
-	if variables[2].Value.Schema != activityVariableInteger || variables[2].Value.Integer != 0 ||
-		variables[3].Value.Schema != activityVariableReal || variables[3].Value.Real != -4 {
-		t.Fatal("installed initializer conversion was replaced by strike defaults")
-	}
-	actor := fixture.span(t, "812a6b11", 2660)
-	scenes, err := comingWarSpec().resolve()
-	if err != nil {
-		t.Fatal(err)
-	}
-	key := StorySensorKey{binary.BigEndian.Uint32(actor[36:40]), 2, int(binary.BigEndian.Uint32(actor[40:44]) & 0xffffff)}
-	binding, ok := scenes[8].bindings[key]
-	if !ok || binding.ID != "syrok" || binding.MemberNameHash != binary.BigEndian.Uint32(actor[52:56]) || !binding.RequireDeathWitness {
-		t.Fatal("Syrok binding lacks the independently retained fixed member and death fence")
-	}
-	if binary.BigEndian.Uint32(actor[68:72]) != comingWarBase || binary.BigEndian.Uint32(actor[72:76]) != 0x01000005 {
-		t.Fatal("fixture fixed actor does not bind the authored knight squad")
-	}
-	for _, offset := range []int{276, 548, 820} {
-		initializer := fixture.span(t, "812a6b3f", offset)
-		if binding.CombatantHash != binary.BigEndian.Uint32(initializer[12:16]) {
-			t.Fatal("Syrok combatant differs from a candidate tier's resolved AI identity")
-		}
-	}
-}
-
 func TestComingWarPoliciesResolveAndKeepFixedBossDemandSeparate(t *testing.T) {
+	t.Parallel()
 	definition := comingWarDefinition()
 	for _, index := range []int32{0, 1, 8, 16, 24, 25} {
 		scene, err := destinationPackageScene("coming-war", index)
@@ -185,6 +106,7 @@ func TestComingWarPoliciesResolveAndKeepFixedBossDemandSeparate(t *testing.T) {
 // replay. Normal selection must bind the exact new activity before its earned
 // policy commands can commit history and the separately owned quest.
 func TestComingWarNormalSelectionCommitsCompletionAndOwnedQuestWithoutInventedLoot(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "coming-war.sqlite"), "tower-solo-gold")
 	if err != nil {

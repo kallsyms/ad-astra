@@ -8,6 +8,7 @@ import (
 )
 
 func TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture("guardian-ack-2")
 	if err != nil || !ok {
 		t.Fatal(err)
@@ -69,6 +70,7 @@ func TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities(t *testing.T) {
 }
 
 func TestOwnedWeaponStatsMatchHardwareGrant(t *testing.T) {
+	t.Parallel()
 	f, ok, err := LoadNamedResourceFixture("guardian-grant-p0")
 	if err != nil || !ok {
 		t.Fatal(err)

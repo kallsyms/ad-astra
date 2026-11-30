@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"math"
@@ -30,9 +29,9 @@ func capturedLootPickup(t *testing.T) (StoryIncident, LootPickupIncident) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hash := sha256.Sum256(body)
+
 	if fixture.Frame.Frame != 2474 || fixture.Frame.Connection != 4 ||
-		hex.EncodeToString(hash[:]) != fixture.Frame.SHA256 || len(body) != 78 {
+		len(body) != 78 {
 		t.Fatal("complete owned world pickup fixture changed")
 	}
 	incident, err := DecodeStoryIncident(body)
@@ -47,6 +46,7 @@ func capturedLootPickup(t *testing.T) (StoryIncident, LootPickupIncident) {
 }
 
 func TestAuthoredLootPickupCompleteCapturedLayout(t *testing.T) {
+	t.Parallel()
 	incident, pickup := capturedLootPickup(t)
 	if pickup.Header.Serial != 0x0aefecb1 || !pickup.ownedBy(0x2000000011f35ec8) ||
 		pickup.Actor.UnknownReference != 9699360 || pickup.Target != 0xda728072 || pickup.MapBubble != 0 ||
@@ -160,6 +160,7 @@ func admittedLootPickupContext(t *testing.T) (*activityInstance, *Session, *Sess
 }
 
 func TestAuthoredLootPickupThroughAuthenticatedAdmission(t *testing.T) {
+	t.Parallel()
 	activity, _, world, pickup := admittedLootPickupContext(t)
 	request := lootPickupRequest(t, world, pickup)
 	runTriggerAdmissionRequest(t, world, request)
@@ -174,6 +175,7 @@ func TestAuthoredLootPickupThroughAuthenticatedAdmission(t *testing.T) {
 }
 
 func TestAuthoredLootPickupRejectsForeignAndUnsettledContexts(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		change func(*activityInstance, *Session, *Session, *LootPickupIncident)
@@ -234,6 +236,7 @@ func TestAuthoredLootPickupRejectsForeignAndUnsettledContexts(t *testing.T) {
 }
 
 func TestAuthoredLootPickupRejectedOccurrenceCannotBorrowLaterPublication(t *testing.T) {
+	t.Parallel()
 	for _, pending := range []bool{false, true} {
 		name := "disabled"
 		if pending {

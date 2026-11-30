@@ -97,6 +97,7 @@ func fmtPassengerHash(raw []byte) string {
 }
 
 func TestPassengerSquadOriginalSameBatchOrderAndRemoval(t *testing.T) {
+	t.Parallel()
 	for _, mode := range []string{"original", "reversed", "without_ack", "foreign_selection", "stale_epoch", "new_join", "stale_ack", "unrelated_pending"} {
 		t.Run(mode, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -158,6 +159,7 @@ func TestPassengerSquadOriginalSameBatchOrderAndRemoval(t *testing.T) {
 }
 
 func TestPassengerSquadPreparedUnwrittenVectorCannotCreateAttachment(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		a := newExclusionZoneAVTrial(t)
 		a.toControl()
@@ -200,6 +202,7 @@ func TestPassengerSquadPreparedUnwrittenVectorCannotCreateAttachment(t *testing.
 }
 
 func TestPassengerSquadRetiredCarrierReplacementNeedsItsOwnSuccessfulInitializer(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		a := newExclusionZoneAVTrialAt(t, 1)
 		a.toControl()
@@ -313,6 +316,7 @@ func TestPassengerSquadRetiredCarrierReplacementNeedsItsOwnSuccessfulInitializer
 }
 
 func TestPassengerSquadInitializerUsesOriginalNativeIdentityWithoutPopulation(t *testing.T) {
+	t.Parallel()
 	source := exclusionZoneAVSource(t)
 	var original initialSensorRecord
 	for _, output := range source.OriginalOutputs {
@@ -391,6 +395,7 @@ func TestPassengerSquadInitializerUsesOriginalNativeIdentityWithoutPopulation(t 
 }
 
 func TestPassengerSquadCurrentOccurrenceNeedsItsOwnWrittenInitializer(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		a := newExclusionZoneAVTrial(t)
 		key := StorySensorKey{exclusionZoneBunker, 1, 9}
@@ -444,6 +449,7 @@ func TestPassengerSquadCurrentOccurrenceNeedsItsOwnWrittenInitializer(t *testing
 }
 
 func TestPassengerSquadLeasedAdmissionCannotRenewJoinOnExistingCore(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		a := newExclusionZoneAVTrial(t)
 		session := a.trial.sessions[1]

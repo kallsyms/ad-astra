@@ -8,6 +8,7 @@ import (
 )
 
 func TestRoomEpochFanoutSurvivesInitiatorCancellation(t *testing.T) {
+	t.Parallel()
 	for _, failFirst := range []bool{false, true} {
 		t.Run(map[bool]string{false: "cancel", true: "cancel-and-recipient-failure"}[failFirst], func(t *testing.T) {
 			room, host, guest := sharedCrossingRoom(t)

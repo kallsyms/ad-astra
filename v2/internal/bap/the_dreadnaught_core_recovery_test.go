@@ -124,6 +124,7 @@ func newDreadnaughtCoreRecoveryTrial(t *testing.T, mains ...*Session) *dreadnaug
 }
 
 func TestTheDreadnaughtCoreRecoveryDoesNotBlockOrRestartAnotherReceiver(t *testing.T) {
+	t.Parallel()
 	for _, sameJoin := range []bool{true, false} {
 		t.Run(fmt.Sprintf("same-join=%t", sameJoin), func(t *testing.T) {
 			sourceMain, peerMain, _, _ := newMissionGroupPair(t)
@@ -201,6 +202,7 @@ func TestTheDreadnaughtCoreRecoveryDoesNotBlockOrRestartAnotherReceiver(t *testi
 }
 
 func TestTheDreadnaughtCoreRecoveryCommittedSourceHandoffKeepsCollidingReceipts(t *testing.T) {
+	t.Parallel()
 	sourceMain, peerMain, _, _ := newMissionGroupPair(t)
 	source := newDreadnaughtCoreRecoveryTrial(t, sourceMain)
 	peer := newDreadnaughtCoreRecoveryTrial(t, peerMain)
@@ -341,6 +343,7 @@ func (trial *dreadnaughtCoreRecoveryTrial) request(t *testing.T, generation int3
 }
 
 func TestTheDreadnaughtLostCoreWitnessPublishesOneGuardedNewLife(t *testing.T) {
+	t.Parallel()
 	for _, interruption := range []string{"reconnect immediate", "reconnect held", "personal respawn"} {
 		t.Run(interruption, func(t *testing.T) {
 			trial := newDreadnaughtCoreRecoveryTrial(t)
@@ -456,6 +459,7 @@ func TestTheDreadnaughtLostCoreWitnessPublishesOneGuardedNewLife(t *testing.T) {
 }
 
 func TestTheDreadnaughtCoreRecoveryRetiresAfterOwnedBacktrack(t *testing.T) {
+	t.Parallel()
 	for _, stage := range []string{"before plan", "failed whole write", "newer constructor"} {
 		t.Run(stage, func(t *testing.T) {
 			trial := newDreadnaughtCoreRecoveryTrial(t)

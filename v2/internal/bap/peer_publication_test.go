@@ -46,6 +46,7 @@ func liveTestPeer(id byte) worldwire.PeerRecord {
 }
 
 func TestPeerPublicationsSeparateWorldsAndCancelAdmissions(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	registry := NewRegistry()
 	directory := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
@@ -97,6 +98,7 @@ func TestPeerPublicationsSeparateWorldsAndCancelAdmissions(t *testing.T) {
 }
 
 func TestReservationSurvivesFirstAdmissionButRetiresOldClaim(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	s := newPeerPublicationSession(t, NewRegistry(), nil, "reservation-first")
 	host, err := s.ownedPeerWorld(ctx)
@@ -154,6 +156,7 @@ func TestReservationSurvivesFirstAdmissionButRetiresOldClaim(t *testing.T) {
 }
 
 func TestAuthorityPeerPublicationUsesDecodedReferences(t *testing.T) {
+	t.Parallel()
 	registry := NewRegistry()
 	directory := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
 	main := newPeerPublicationSession(t, registry, directory, "authority-peer")
@@ -177,6 +180,7 @@ func TestAuthorityPeerPublicationUsesDecodedReferences(t *testing.T) {
 }
 
 func TestAuthorityPublicationAcceptsLiveJoinDescriptor(t *testing.T) {
+	t.Parallel()
 	registry := NewRegistry()
 	directory := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
 	main := newPeerPublicationSession(t, registry, directory, "descriptor")

@@ -12,6 +12,7 @@ import (
 var globalActivityReferenceIndexFixture []byte
 
 func TestGlobalActivityReferenceIndexLegacyJSONAndNativeBits(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		BodyHex string `json:"body_hex"`
 	}

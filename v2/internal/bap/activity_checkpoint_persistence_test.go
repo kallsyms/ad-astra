@@ -12,6 +12,7 @@ import (
 )
 
 func TestEarnedDirectorCheckpointControlsInitialAdmission(t *testing.T) {
+	t.Parallel()
 	for ordinal := int8(-1); ordinal < 6; ordinal++ {
 		t.Run(fmt.Sprint(ordinal), func(t *testing.T) {
 			main := newPeerPublicationSession(t, NewRegistry(), nil, "checkpoint-launch")

@@ -41,6 +41,7 @@ func nativeInitialFrameForReplacement(t *testing.T, frame, size int) []byte {
 }
 
 func TestLocalSceneReplacementPreservesNativeOwnershipAndRecordOrder(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		mission, state       string
 		frame, count, locals int
@@ -116,6 +117,7 @@ func TestLocalSceneReplacementPreservesNativeOwnershipAndRecordOrder(t *testing.
 }
 
 func TestLocalSceneReplacementRejectsPartialPublicOwnership(t *testing.T) {
+	t.Parallel()
 	source := nativeInitialFrameForReplacement(t, 56603, 5179)
 	scene, err := packageScene("warmind", "cdc222ab")
 	if err != nil {
@@ -164,6 +166,7 @@ func initialRecordsTestBody(inline bool, records int, extent uint64) []byte {
 }
 
 func TestInitialRecordParserRejectsMalformedFraming(t *testing.T) {
+	t.Parallel()
 	valid := initialRecordsTestBody(true, 1, 1)
 	parsed, err := parseSensorInitializationRecords(valid)
 	if err != nil || len(parsed.Records) != 1 {

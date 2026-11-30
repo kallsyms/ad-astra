@@ -10,6 +10,7 @@ import (
 )
 
 func TestFallenSaberCheckpointsRestoreEarnedTravel(t *testing.T) {
+	t.Parallel()
 	for _, quest := range []bool{false, true} {
 		for _, checkpoint := range []string{"warsat_partial", "warsat_completed", "shore_completed", "bunker_partial", "bunker_completed"} {
 			t.Run(fmt.Sprintf("quest=%t/%s", quest, checkpoint), func(t *testing.T) {

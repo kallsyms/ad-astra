@@ -15,11 +15,19 @@ import (
 )
 
 func TestBDDTLSRestartRateLimitedAndInFlightChallengeProtected(t *testing.T) {
-	server := &Server{}
+	dir := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
+	owner, err := dir.NewOwner()
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &Server{WorldHosts: dir, Role: "world"}
 	remote := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 10), Port: 3074}
-	id := []byte{1, 2, 3, 4, 5, 6, 7, 8}
-	key := bytes.Repeat([]byte{0x55}, 16)
-	session := server.ensureBDDTLSSessionWithKey(remote, id, key, nil)
+	id := owner.Identity.Record.SecurityID[:]
+	key := owner.Identity.Record.SecurityKey[:]
+	session := server.ensureBDDTLSSession(remote, id)
+	if session == nil {
+		t.Fatal("failed to allocate session for active world owner")
+	}
 	now := time.Unix(2000, 0)
 
 	// An active unaccepted challenge must not be overwritten by a spoofed Init
@@ -78,14 +86,42 @@ func TestBDDTLSRestartRateLimitedAndInFlightChallengeProtected(t *testing.T) {
 		t.Fatal("restart challenges bypassed per-host rate limit")
 	}
 
-	// Retiring a session with a pending staged transport cleans up both tags.
-	server.bddtlsMu.Lock()
-	for k, s := range server.bddtlsSessions {
-		server.removeBDDTLSSessionLocked(k, s)
+	// Stage one more pending restart (Init + CookieEcho, before authenticated data)
+	// in a fresh rate window, then retire via owner.Retire() and verify both active
+	// and staged tags are no longer routable.
+	pendingTime := restartNow.Add(2 * time.Second)
+	pendingWire, ok := server.issueBDDTLSChallenge(session, remote, []byte{0x44, 0x55}, pendingTime)
+	if !ok {
+		t.Fatal("expected staged restart challenge after rate window reset")
 	}
-	server.bddtlsMu.Unlock()
-	if len(server.bddtlsTags) != 0 {
-		t.Fatalf("pending restart tags leaked after retirement: %+v", server.bddtlsTags)
+	pendingAck, err := stunwire.ParseInitAck(pendingWire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pendingEcho, ok := stunwire.ParseCookieEcho(stunwire.MarshalCookieEcho(pendingAck, peer.commonAddress, peer.publicKey))
+	if !ok {
+		t.Fatal("pending restart echo parse failed")
+	}
+	if _, accepted := server.acceptBDDTLSChallenge(session, remote, pendingEcho, pendingTime); !accepted {
+		t.Fatal("pending restart echo rejected")
+	}
+	if server.findBDDTLSSession(remote, ack.LocalTag[:]) != session {
+		t.Fatal("active tag was not indexed before retirement")
+	}
+	if server.findBDDTLSSession(remote, pendingAck.LocalTag[:]) != session {
+		t.Fatal("staged restart tag was not indexed before retirement")
+	}
+
+	owner.Retire()
+	// Trigger synchronous handshake lookup so retirement has definitely settled.
+	if got, _ := server.currentBDDTLSHandshake(remote, id); got != nil {
+		t.Fatal("retired owner still returned active bdDTLS session")
+	}
+	if server.findBDDTLSSession(remote, ack.LocalTag[:]) != nil {
+		t.Fatal("active tag remained routable after owner retirement")
+	}
+	if server.findBDDTLSSession(remote, pendingAck.LocalTag[:]) != nil {
+		t.Fatal("pending restart tag remained routable after owner retirement")
 	}
 }
 
@@ -157,18 +193,58 @@ func TestBDDTLSReplayWindowAndSendSeqExhaustion(t *testing.T) {
 }
 
 func TestBDDTLSLocalTagNeverEqualsPeerTag(t *testing.T) {
-	server := &Server{}
-	remote := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 11), Port: 3074}
-	id := []byte{1, 2, 3, 4, 5, 6, 7, 8}
-	key := bytes.Repeat([]byte{0x77}, 16)
-	session := server.ensureBDDTLSSessionWithKey(remote, id, key, nil)
-	now := time.Unix(3000, 0)
+	dir := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
+	owner, err := dir.NewOwner()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer owner.Retire()
 
-	// Request with clientTag == session.serverTag must receive a distinct LocalTag.
-	sameTag := append([]byte(nil), session.serverTag...)
-	wire, ok := server.issueBDDTLSChallenge(session, remote, sameTag, now)
+	server := &Server{WorldHosts: dir, Role: "world"}
+	remote := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 11), Port: 3074}
+	id := owner.Identity.Record.SecurityID[:]
+	key := owner.Identity.Record.SecurityKey[:]
+
+	// Stateless Init handler must always issue a LocalTag distinct from PeerTag.
+	initPkt := (stunwire.Init{
+		InitTag:    [2]byte{0x12, 0x34},
+		SecurityID: [8]byte(id),
+	}).Marshal()
+	statelessWire, ok := server.demonwareBDDTLSInitAckResponse(remote, initPkt)
 	if !ok {
-		t.Fatal("challenge failed")
+		t.Fatal("stateless Init rejected for active owner")
+	}
+	statelessAck, err := stunwire.ParseInitAck(statelessWire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if statelessAck.LocalTag == statelessAck.PeerTag || statelessAck.LocalTag == ([2]byte{}) {
+		t.Fatalf("stateless LocalTag (%x) collided with PeerTag (%x)", statelessAck.LocalTag, statelessAck.PeerTag)
+	}
+
+	// A CookieEcho whose LocalTag is forged to equal PeerTag must be rejected by the handler.
+	peer := newBDDTLSSessionWithKey(id, key)
+	forgedAck := statelessAck
+	forgedAck.LocalTag = forgedAck.PeerTag
+	forgedAck.InitTag = forgedAck.PeerTag
+	forgedEcho := stunwire.MarshalCookieEcho(forgedAck, peer.commonAddress, peer.publicKey)
+	if _, accepted := server.demonwareBDDTLSCookieAckResponse(remote, forgedEcho); accepted {
+		t.Fatal("handler accepted forged CookieEcho with LocalTag == PeerTag")
+	}
+
+	// Stateful path: Init with clientTag == session.serverTag must receive a distinct LocalTag.
+	session := server.ensureBDDTLSSession(remote, id)
+	if session == nil {
+		t.Fatal("failed to allocate stateful session")
+	}
+	sameTag := append([]byte(nil), session.serverTag...)
+	collisionInit := (stunwire.Init{
+		InitTag:    [2]byte(sameTag),
+		SecurityID: [8]byte(id),
+	}).Marshal()
+	wire, ok := server.demonwareBDDTLSInitAckResponse(remote, collisionInit)
+	if !ok {
+		t.Fatal("stateful Init with colliding tag failed")
 	}
 	ack, err := stunwire.ParseInitAck(wire)
 	if err != nil {
@@ -179,29 +255,6 @@ func TestBDDTLSLocalTagNeverEqualsPeerTag(t *testing.T) {
 	}
 	if server.findBDDTLSSession(remote, ack.LocalTag[:]) != session {
 		t.Fatal("updated LocalTag was not indexed")
-	}
-
-	// Stateless validation must also reject forged LocalTag == PeerTag.
-	server.bddtlsMu.Lock()
-	server.cookieSecret = [32]byte{1}
-	badAck := stunwire.InitAck{
-		ReplyTag:         [2]byte{0x12, 0x34},
-		PeerTag:          [2]byte{0x12, 0x34},
-		LocalTag:         [2]byte{0x12, 0x34},
-		InitTag:          [2]byte{0x12, 0x34},
-		ObservedIP:       [4]byte{192, 0, 2, 11},
-		ObservedPort:     3074,
-		TimestampSeconds: uint32(now.Unix()),
-	}
-	badAck.Cookie = server.bddtlsCookieLocked(badAck, key)
-	badFields := stunwire.CookieEchoFields{
-		ReplyTag: badAck.InitTag,
-		InitAck:  badAck,
-	}
-	valid := server.validateStatelessBDDTLSChallengeLocked(remote, badFields, key, now)
-	server.bddtlsMu.Unlock()
-	if valid {
-		t.Fatal("stateless validation accepted LocalTag == PeerTag")
 	}
 }
 
@@ -238,7 +291,7 @@ func TestBDDTLSCookieAckRequiresInitiatorAndInitialPayloads(t *testing.T) {
 	}
 }
 
-func TestBDDTLSWorldCredentialsChecksOwnerContextAndMetricsRole(t *testing.T) {
+func TestBDDTLSWorldCredentialsChecksOwnerLifecycleAndMetricsRole(t *testing.T) {
 	dir := worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
 	owner, err := dir.NewOwner()
 	if err != nil {
@@ -253,14 +306,14 @@ func TestBDDTLSWorldCredentialsChecksOwnerContextAndMetricsRole(t *testing.T) {
 		t.Fatalf("stun-only helpers inconsistent: transport=%q pump=%v", stunOnly.transportName(), stunOnly.needsPeerPump())
 	}
 
-	// Simulate canceled owner context even before removal.
-	canceledCtx, cancel := context.WithCancel(context.Background())
-	cancel()
-	owner.Context = canceledCtx
-	if key, gotOwner, id := s.bddtlsWorldCredentials(owner.Identity.Record.SecurityID[:]); key != nil || gotOwner != nil || id != nil {
-		t.Fatal("bddtlsWorldCredentials returned credentials for canceled owner")
+	// Active owner returns valid credentials; retiring the owner revokes them immediately.
+	if key, gotOwner, identity := s.bddtlsWorldCredentials(owner.Identity.Record.SecurityID[:]); len(key) != 16 || gotOwner != owner || identity == nil {
+		t.Fatal("bddtlsWorldCredentials failed for active owner")
 	}
 	owner.Retire()
+	if key, gotOwner, identity := s.bddtlsWorldCredentials(owner.Identity.Record.SecurityID[:]); key != nil || gotOwner != nil || identity != nil {
+		t.Fatal("bddtlsWorldCredentials returned credentials for retired owner")
+	}
 }
 
 func TestServeConnCleanShutdownAndTransientReadErrorResilience(t *testing.T) {

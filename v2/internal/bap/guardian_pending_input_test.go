@@ -10,6 +10,7 @@ import (
 // still owed is deferred like every other generated-mission input. It must
 // not surface as a frame-handling error, which closes the client connection.
 func TestGuardianInputDuringPendingPublicationKeepsConnection(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "guardian-pending-input")

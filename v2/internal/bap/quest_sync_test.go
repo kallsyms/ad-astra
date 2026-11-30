@@ -12,6 +12,7 @@ import (
 )
 
 func TestQuestProgressAfterRewardPreservesActivityParticipation(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	store, e := db.Open(ctx, filepath.Join(t.TempDir(), "q.sqlite"), "tower-solo-gold")

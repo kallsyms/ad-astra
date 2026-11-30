@@ -6,6 +6,7 @@ import (
 )
 
 func TestCreateIdentityAllCombinationsAndMalformed(t *testing.T) {
+	t.Parallel()
 	for race := range 3 {
 		for gender := range 2 {
 			for class := range 3 {

@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestSensorPublicationSnapshotExactKeysTokenEpochAndImmutableBytes(t *testing.T) {
+	t.Parallel()
 	s := idlePublicationSession(t)
 	s.towerBubble.sensorEpoch = 3
 	key, foreign := StorySensorKey{0xd7f68da0, 28, 63}, StorySensorKey{0xd7f68da0, 28, 61}
@@ -40,6 +41,7 @@ func TestSensorPublicationSnapshotExactKeysTokenEpochAndImmutableBytes(t *testin
 }
 
 func TestSensorPublicationSnapshotLaterAbsentAuthorityDoesNotBorrowEarlierFullRecord(t *testing.T) {
+	t.Parallel()
 	s := idlePublicationSession(t)
 	key := StorySensorKey{0xd7f68da0, 1, 30}
 	state := SquadSensorState{Generation: resourcePointer(uint32(1)), DesiredMemberCounts: resourcePointer([]int16{1, 2})}

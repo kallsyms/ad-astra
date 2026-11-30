@@ -6,6 +6,7 @@ import (
 )
 
 func TestWarmindArrayNativeDestruction(t *testing.T) {
+	t.Parallel()
 	// June16 primary60744 (destruction),60752 (server-acknowledged state).
 	for _, tc := range []struct {
 		body string
@@ -45,6 +46,7 @@ func TestWarmindArrayNativeDestruction(t *testing.T) {
 }
 
 func TestWarmindDefenseSquadScope(t *testing.T) {
+	t.Parallel()
 	for _, index := range []int{30, 31, 32, 33, 35, 37, 38, 39, 40, 42} {
 		for state := uint64(0); state < 8; state++ {
 			r := StorySenseRecord{Sensor: StorySensorKey{0x85639451, 1, index}, Sequence: 3, NativeFields: map[int]uint64{7: state}}

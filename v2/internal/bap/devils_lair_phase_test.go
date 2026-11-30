@@ -9,6 +9,7 @@ import (
 )
 
 func TestDevilsLairPhaseCountMatchesAuthoredListAndNativeEndPattern(t *testing.T) {
+	t.Parallel()
 	var receipt struct {
 		Authored []struct {
 			Tag    string `json:"object_tag"`
@@ -97,6 +98,7 @@ func TestDevilsLairPhaseCountMatchesAuthoredListAndNativeEndPattern(t *testing.T
 }
 
 func TestDevilsLairPhaseCountRejectsMissingOrMalformedCatalog(t *testing.T) {
+	t.Parallel()
 	scene, err := devilsLairSepiksSceneDefinition()
 	if err != nil {
 		t.Fatal(err)

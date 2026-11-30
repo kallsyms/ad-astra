@@ -6,6 +6,7 @@ import (
 )
 
 func TestDevilsCheckpointPurgeKindIsNotSensorSlot(t *testing.T) {
+	t.Parallel()
 	// Index152 maps to source slot19. It does not map to a three-bit enum19
 	// (or its low bits3). This codec test does not enable Refinery checkpoints.
 	for _, index := range []int{16, 152, 168} {
@@ -42,6 +43,7 @@ func TestDevilsCheckpointPurgeKindIsNotSensorSlot(t *testing.T) {
 }
 
 func TestDevilsCheckpointReleaseChecksOwnedSlotSeparately(t *testing.T) {
+	t.Parallel()
 	body := make([]byte, entityMaskBytes+1)
 	body[0] = 19
 	p, err := (checkpointRelease{}).add(0x20, body, 19)
@@ -62,6 +64,7 @@ func TestDevilsCheckpointReleaseChecksOwnedSlotSeparately(t *testing.T) {
 }
 
 func TestCheckpointDirectPurgeRequiresOwnedAbdicationNotAbandonment(t *testing.T) {
+	t.Parallel()
 	body := checkpointWillOwnedRelease(t)
 	slot := body[0]
 	release, err := (checkpointRelease{}).add(0x20, body, slot)

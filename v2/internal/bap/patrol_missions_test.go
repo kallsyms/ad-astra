@@ -38,6 +38,7 @@ func patrolFixtureIncidents(t *testing.T, path string) []StoryIncident {
 }
 
 func TestPatrolAbandonmentIsScopedToOwnedActiveMission(t *testing.T) {
+	t.Parallel()
 	incidents := patrolFixtureIncidents(t, "testdata/patrol-abandon-rpcs3.json")
 	accepted, err := DecodeInteractionIncident(incidents[0])
 	if err != nil {
@@ -72,6 +73,7 @@ func TestPatrolAbandonmentIsScopedToOwnedActiveMission(t *testing.T) {
 }
 
 func TestPatrolAcceptanceRequiresLoadedOfferedTerminal(t *testing.T) {
+	t.Parallel()
 	native := hardwarePatrolIncidents(t)[0]
 	report, err := DecodeInteractionIncident(native)
 	if err != nil {
@@ -128,6 +130,7 @@ func TestPatrolAcceptanceRequiresLoadedOfferedTerminal(t *testing.T) {
 }
 
 func TestPatrolCountsOwnedKillsOnceAfterAcceptance(t *testing.T) {
+	t.Parallel()
 	incidents := hardwarePatrolIncidents(t)
 	accepted, err := DecodeInteractionIncident(incidents[0])
 	if err != nil {

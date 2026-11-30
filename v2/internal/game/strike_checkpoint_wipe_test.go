@@ -210,7 +210,7 @@ func TestStrikeCancellationPreservesActiveMechanics(t *testing.T) {
 				runtime, send = chaliceHuskTrial(t, 2)
 			case "echo-walls-window":
 				trial := newEchoWallTrial(t)
-				runtime, send = trial.instance, trial.send
+				runtime, send = trial.run, trial.send
 				if state := runtime.Snapshot().State; state["bossWindowOpen"] != true || state["bossWallsAllocated"] != true {
 					t.Fatal("cancellation trial lacks live walls and an earned damage window", state)
 				}

@@ -6,6 +6,7 @@ import (
 )
 
 func TestDirectorSocialPolicyUsesCategoryInsteadOfTowerIdentity(t *testing.T) {
+	t.Parallel()
 	// Independent Reef request: July 31 retail run, frame 235. July 30 frame
 	// 37132 selects the same social category with a different request token.
 	raw, _ := hex.DecodeString("080210041892e3d2dce497a8dbdf015a0c08d9d6f0960510c8cb80f605")

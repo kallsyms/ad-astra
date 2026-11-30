@@ -18,6 +18,7 @@ import (
 // invariant exercises every declared constructor, including movie states and
 // private Temple resource-group1 controllers, through the actual ownership gate.
 func TestDarkBeyondEverySceneConstructorRespectsServiceOwnership(t *testing.T) {
+	t.Parallel()
 	catalogs, err := loadPackageScenes()
 	if err != nil {
 		t.Fatal(err)
@@ -60,6 +61,7 @@ func TestDarkBeyondEverySceneConstructorRespectsServiceOwnership(t *testing.T) {
 }
 
 func TestDarkBeyondRemainingBindingsAndEffectsRespectServiceOwnership(t *testing.T) {
+	t.Parallel()
 	definition := darkBeyondDefinition()
 	spec := darkBeyondSpec()
 	scenes, err := spec.resolve()
@@ -127,6 +129,7 @@ func TestDarkBeyondRemainingBindingsAndEffectsRespectServiceOwnership(t *testing
 // fields through the real handler. Earlier startup/player state is explicit
 // fixture setup; it is not a replay of the separately validated intro movie.
 func TestDarkBeyondCapturedCurrent48InitializesPrimaryScene(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	if _, err := main.resourceActivity.selectActivity(moonDarkBeyondActivity); err != nil {
 		t.Fatal(err)
@@ -249,6 +252,7 @@ func darkBeyondAnchorInteractionFixture(t *testing.T) ([]byte, uint64) {
 }
 
 func TestDarkBeyondAnchorProjectsAndAcceptsOnlyOwnedWorldInteraction(t *testing.T) {
+	t.Parallel()
 	body, character := darkBeyondAnchorInteractionFixture(t)
 	for _, trial := range []struct {
 		name   string

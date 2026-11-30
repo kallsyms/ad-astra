@@ -90,6 +90,7 @@ func applyCheckpointPlan(live *checkpointLive, p checkpointPlan) {
 }
 
 func TestDevilsCheckpointNativeCountdownAndRelease(t *testing.T) {
+	t.Parallel()
 	x := checkpointFixture(t)
 	countdown := activityDefinitions[devilsLairActivity].Checkpoints.Countdown
 	state, e := checkpointCountdownState(x.Countdown.Clock, countdown)
@@ -150,6 +151,7 @@ func TestDevilsCheckpointNativeCountdownAndRelease(t *testing.T) {
 }
 
 func TestDevilsCheckpointNativeRoundtrip(t *testing.T) {
+	t.Parallel()
 	c, live := checkpointTestContext(t)
 	original := live.Membership.Members[5]
 	p, e := c.begin(live, checkpointTestScene)
@@ -219,6 +221,7 @@ func TestDevilsCheckpointNativeRoundtrip(t *testing.T) {
 }
 
 func TestDevilsCheckpointRejectsStaleOrIncomplete(t *testing.T) {
+	t.Parallel()
 	c, live := checkpointTestContext(t)
 	before := c
 	fail := func(string, byte) ([]byte, error) { return nil, fmt.Errorf("generator failed") }
@@ -271,6 +274,7 @@ func TestDevilsCheckpointRejectsStaleOrIncomplete(t *testing.T) {
 }
 
 func TestDevilsCheckpointControllerLifecycle(t *testing.T) {
+	t.Parallel()
 	body, _ := checkpointTestScene("blast", 1)
 	reset, err := devilsCheckpointSceneLifecycle(body, "blast", false)
 	if err != nil {

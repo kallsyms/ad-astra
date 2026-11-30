@@ -8,6 +8,7 @@ import (
 )
 
 func TestAuthoredStrikePublicObjectUsesOwnedWorldAllocation(t *testing.T) {
+	t.Parallel()
 	// This hardware object observation supplies the native generation and
 	// interaction shape independently of the world-ownership admission checks.
 	body, err := os.ReadFile("testdata/interaction-object-sense.bin")

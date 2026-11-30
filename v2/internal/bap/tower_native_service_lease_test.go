@@ -77,6 +77,7 @@ func nativeTowerServiceTrial(t *testing.T) (*Session, *Session, *towerInstance) 
 }
 
 func TestNativeTowerServiceSelectOwnsActualC03AdmissionAndRetry(t *testing.T) {
+	t.Parallel()
 	main, s, room := nativeTowerServiceTrial(t)
 	if s.resourceServiceOwned || len(main.activityServiceLeases) != 0 {
 		t.Fatal("fixture fabricated a service lease before Msg06")
@@ -113,6 +114,7 @@ func TestNativeTowerServiceSelectOwnsActualC03AdmissionAndRetry(t *testing.T) {
 }
 
 func TestNativeTowerServiceSelectRejectsMalformedForeignAndRetiredIntent(t *testing.T) {
+	t.Parallel()
 	for _, change := range []string{"truncated", "foreign-activity", "invalid-checkpoint", "retired-generation"} {
 		t.Run(change, func(t *testing.T) {
 			main, s, _ := nativeTowerServiceTrial(t)

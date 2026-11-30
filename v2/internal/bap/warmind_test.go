@@ -6,6 +6,7 @@ import (
 )
 
 func TestWarmindStartupFixtures(t *testing.T) {
+	t.Parallel()
 	for name := range selectedAccountFixtureDefs {
 		if !strings.HasPrefix(name, "warmind-") {
 			continue
@@ -27,6 +28,7 @@ func TestWarmindStartupFixtures(t *testing.T) {
 }
 
 func TestWarmindSameFrameActorRowsArePreserved(t *testing.T) {
+	t.Parallel()
 	rows, err := loadStoryProjection()
 	if err != nil {
 		t.Fatal(err)
@@ -38,6 +40,7 @@ func TestWarmindSameFrameActorRowsArePreserved(t *testing.T) {
 }
 
 func TestWarmindAuthoredBindingsMatchHardware(t *testing.T) {
+	t.Parallel()
 	bindings, err := warmindBindings()
 	if err != nil {
 		t.Fatal(err)
@@ -52,6 +55,7 @@ func TestWarmindAuthoredBindingsMatchHardware(t *testing.T) {
 }
 
 func TestWarmindDefensePhaseAdmission(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		phase          string
 		index, variant int

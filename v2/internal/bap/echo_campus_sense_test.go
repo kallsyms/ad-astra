@@ -9,6 +9,7 @@ import (
 )
 
 func TestEchoCampusNativeSenseBatch(t *testing.T) {
+	t.Parallel()
 	// This independent client output crashed the server at the first ordinary
 	// Echo Campus boundary. Its family27 schema8080077e repeats one descriptor
 	// twice. Provenance is adjacent to the captured body fixture.

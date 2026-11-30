@@ -11,6 +11,7 @@ import (
 )
 
 func TestPatrolLaunchCanPersistCollectibleRewards(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "collectible-patrol")
 	ctx := t.Context()
 	if err := main.selectStoryInstance(ctx, true, 1, "cosmodrome-patrol"); err != nil {
@@ -59,6 +60,7 @@ func hardwareMaterialIncident(t *testing.T) CollectibleIncident {
 }
 
 func TestHardwareHarvestMatchesAuthoredPlacementAndOwnedActor(t *testing.T) {
+	t.Parallel()
 	report := hardwareMaterialIncident(t)
 	if !report.ownedBy(0x200000000ef35ec8) || report.ownedBy(0x200000000ef35ec9) || report.Target != 0xde9cb611 || report.MapBubble != 6 {
 		t.Fatalf("incorrect hardware interaction: %+v", report)
@@ -116,6 +118,7 @@ func TestHardwareHarvestMatchesAuthoredPlacementAndOwnedActor(t *testing.T) {
 // report that reuses a serial must claim its own node, not collide with the
 // first player's retained claim.
 func TestCollectibleClaimsAreScopedToTheReportingCharacter(t *testing.T) {
+	t.Parallel()
 	first := hardwareMaterialIncident(t)
 	catalogs, err := collectibleCatalogs()
 	if err != nil {

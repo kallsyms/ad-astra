@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestAdmittedGroupRejectsMissingAmbiguousAndRetiredIdentity(t *testing.T) {
+	t.Parallel()
 	join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{AccountKey: 7, CharacterKey: 11, ConnectionIdentity: 13}}
 	core := &selectedAccountCore{Join: join, Membership: initialSelectedAccountMembership(join)}
 	core.Membership.Slots[1] = core.Membership.Slots[0]

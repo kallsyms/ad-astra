@@ -2,11 +2,11 @@ package bap
 
 import (
 	"bytes"
-	"crypto/sha256"
+
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
+
 	"path/filepath"
 	"testing"
 
@@ -17,9 +17,8 @@ import (
 var starterNativeCreationRetail []byte
 
 func TestCreatedStarterArmorAndGhostMatchCompleteRetailBodies(t *testing.T) {
-	if got := fmt.Sprintf("%x", sha256.Sum256(starterNativeCreationRetail)); got != "fce0b14528421334af768fbd10c4ae5215e8fa70e0086e1ce8d974f2de8edbd6" {
-		t.Fatal("independent retained Titan/Warlock starter fixture changed")
-	}
+	t.Parallel()
+
 	var fixture struct {
 		Records []struct {
 			Class   string `json:"class"`

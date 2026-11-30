@@ -231,3 +231,56 @@ func TestFistOfCrotaCheckpointPreservesBladeAndStatsButRequiresFreshBoss(t *test
 		t.Fatal("fresh replacement boss did not complete")
 	}
 }
+
+func TestFistOfCrotaRitualLocalAdmissionPreservesLiveAcolytesAndSwordTerminal(t *testing.T) {
+	run, send := fistCrotaTrial(t)
+	send("strike.scene.ready", map[string]any{"id": "refinery"})
+	monitor := func(changes map[string]any) {
+		data := map[string]any{"name": "ritual_approach", "count": 1, "sequence": 10}
+		for key, value := range changes {
+			data[key] = value
+		}
+		send("strike.monitor", data)
+	}
+	for _, negative := range []map[string]any{
+		{"scene": "blast"}, {"epoch": -1}, {"observationEpoch": -1},
+		{"name": "pm_refinery"}, {"count": -1}, {"count": 0.5}, {"sequence": 0},
+	} {
+		monitor(negative)
+		if run.Snapshot().State["phase"] != "ritual" {
+			t.Fatal("unearned local ritual admission", negative)
+		}
+	}
+	monitor(map[string]any{"count": 0})
+	monitor(map[string]any{"sequence": 9})
+	if run.Snapshot().State["phase"] != "ritual" {
+		t.Fatal("old positive monitor replaced a newer empty observation")
+	}
+	monitor(map[string]any{"sequence": 11})
+	state := run.Snapshot().State
+	if state["phase"] != "blade" || state["ritualAdmitted"] != true || state["ritualCleared"] == true {
+		t.Fatal("local approach did not preserve live Acolytes while releasing Blade", state)
+	}
+	monitor(map[string]any{"sequence": 12})
+	fistCrotaActor(send, "blade", 1, 0, true, nil)
+	fistCrotaKill(send, "blade", 1)
+	if run.Snapshot().State["bladeDefeated"] == true {
+		t.Fatal("approach permission replaced the native lifetime/death witness")
+	}
+	fistCrotaClearRitual(send, map[string]any{"sequence": 20})
+	count := 0
+	for _, command := range run.Snapshot().Pending {
+		if command.Type == "encounter.activate" && command.Objective == "blade" {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Fatal("late cohort clear replayed Blade activation", count)
+	}
+	fistCrotaActor(send, "blade", 2, 14, false, nil)
+	fistCrotaKill(send, "blade", 2)
+	fistCrotaActor(send, "blade", 3, 0, true, nil)
+	if run.Snapshot().State["phase"] != "passage" {
+		t.Fatal("qualified native Blade terminal no longer releases passage")
+	}
+}

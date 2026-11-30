@@ -22,6 +22,7 @@ func identityLookupRequest(names ...string) []byte {
 // Without the shared Tower the server still answers every queried entry: the
 // status carries one parent key per entry, for any batch size up to seven.
 func TestStandaloneIdentityLookupAnswersEveryEntry(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "lookup.sqlite"), "tower-solo-gold")

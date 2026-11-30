@@ -68,6 +68,7 @@ func prepareMissionResourcesForTest(t *testing.T, main, primary *Session, kind s
 }
 
 func TestParticipationFinalByteDoesNotPublishActivityCompletion(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "completion-boundary")
@@ -143,6 +144,7 @@ func TestParticipationFinalByteDoesNotPublishActivityCompletion(t *testing.T) {
 }
 
 func TestActivityCompletionReceiptRequiresWholeWriteAndExactAdmission(t *testing.T) {
+	t.Parallel()
 	a := &activityInstance{kind: "guardian-intro"}
 	main := &Session{activity: a, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	primary := &Session{activity: a}
@@ -200,6 +202,7 @@ func (c *completionBlockedConn) Write(body []byte) (int, error) {
 }
 
 func TestActivityCompletionLateWriteAfterWaiterCancellation(t *testing.T) {
+	t.Parallel()
 	for _, replace := range []bool{false, true} {
 		name := "current"
 		if replace {

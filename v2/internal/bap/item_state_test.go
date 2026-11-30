@@ -7,6 +7,7 @@ import (
 )
 
 func TestRuntimeItemValueSelectorsLegacyJSONAndWire(t *testing.T) {
+	t.Parallel()
 	const legacy = `{"objectiveSelectors":[447,448,-1,-1,-1,-1,-1,-1],"objectives":[3,7,0,0,0,0,0,0]}`
 	var state RuntimeItemState
 	if err := json.Unmarshal([]byte(legacy), &state); err != nil {
@@ -44,6 +45,7 @@ func TestRuntimeItemValueSelectorsLegacyJSONAndWire(t *testing.T) {
 }
 
 func TestUpgradeMaterialSetIndexLegacyJSONAndWire(t *testing.T) {
+	t.Parallel()
 	var state RuntimeItemState
 	if err := json.Unmarshal([]byte(`{"materialVariant":3}`), &state); err != nil {
 		t.Fatal(err)
@@ -78,6 +80,7 @@ func TestUpgradeMaterialSetIndexLegacyJSONAndWire(t *testing.T) {
 }
 
 func TestRuntimeItemStateCaptureRoundTrip(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{DefaultCharacterInventoryFixtureName, "guardian-inventory", BootstrapResourceFixtureName} {
 		f, ok, err := LoadNamedResourceFixture(name)
 		if err != nil || !ok {

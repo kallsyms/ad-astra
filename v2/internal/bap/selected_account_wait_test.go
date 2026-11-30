@@ -11,6 +11,7 @@ import (
 // A queued response whose writer never acknowledges it must not hold the
 // caller once the connection lifetime ends; only a context deadline did.
 func TestSelectedAccountWaitReturnsWhenConnectionCloses(t *testing.T) {
+	t.Parallel()
 	lifetime, closeConnection := context.WithCancel(context.Background())
 	s := &Session{lifetime: lifetime, outbound: make(chan outboundBatch, 1)}
 	done := make(chan error, 1)

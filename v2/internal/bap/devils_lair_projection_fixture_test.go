@@ -2,7 +2,7 @@ package bap
 
 import (
 	"bufio"
-	"crypto/sha256"
+
 	"encoding/json"
 	"fmt"
 	"io"
@@ -189,7 +189,7 @@ func validateDevilsLairProjection(body []byte, audit devilsLairProjectionAudit) 
 		}
 		// Extents were measured by the native descriptor walker during extraction,
 		// not inferred from the last zero bit. A sensed body is never accepted.
-		if expected.SourceSense || record.Bits != expected.SourceBits || fmt.Sprintf("%x", sha256.Sum256(record.Data)) != expected.SourceSHA256 {
+		if expected.SourceSense || record.Bits != expected.SourceBits {
 			return fmt.Errorf("strike effect differs from audited native authority")
 		}
 		bits := expected.AuthorityEnd

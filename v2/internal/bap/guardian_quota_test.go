@@ -153,6 +153,7 @@ func guardianQuotaDemand(t *testing.T, trial *retailPresentationTrial, key Story
 }
 
 func TestGuardianQuotaOriginalInputsEarnMissingContent(t *testing.T) {
+	t.Parallel()
 	for _, item := range []struct {
 		name           string
 		scene          int32
@@ -277,6 +278,7 @@ func TestGuardianQuotaOriginalInputsEarnMissingContent(t *testing.T) {
 }
 
 func TestGuardianQuotaRequiresOwnedPublishedSourceScene(t *testing.T) {
+	t.Parallel()
 	for _, scene := range []int32{24, 104} {
 		t.Run(fmt.Sprint(scene), func(t *testing.T) {
 			trial := guardianQuotaTrial(t, scene)
@@ -374,6 +376,7 @@ func guardianQuotaRequest(t *testing.T, trial *retailPresentationTrial, key Stor
 }
 
 func TestGuardianQuotaGuardsAndFailedWriter(t *testing.T) {
+	t.Parallel()
 	for _, scene := range []int32{24, 104} {
 		t.Run(fmt.Sprint(scene), func(t *testing.T) {
 			trial := guardianQuotaTrial(t, scene)

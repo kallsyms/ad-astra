@@ -6,6 +6,7 @@ import (
 )
 
 func TestObjectInteractionRequiresExplicitNativeState(t *testing.T) {
+	t.Parallel()
 	// Hardware PS3 June16 Restoration frame2637/context147: the completed
 	// ship scan, from captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl.
 	body, err := os.ReadFile("testdata/interaction-object-sense.bin")
@@ -58,6 +59,7 @@ func TestObjectInteractionRequiresExplicitNativeState(t *testing.T) {
 }
 
 func TestObjectDeathRequiresRequestedBoundEntityProof(t *testing.T) {
+	t.Parallel()
 	bound := StoryValue{Schema: 0x80800478, BoundEntity: &ObjectBoundEntitySenseState{HasParent: true, ParentCharacterKey: 42}}
 	for _, trial := range []struct {
 		name      string

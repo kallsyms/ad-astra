@@ -231,6 +231,7 @@ func (trial *threeMissionActorRecoveryTrial) terminal(t *testing.T, item threeMi
 }
 
 func TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver(t *testing.T) {
+	t.Parallel()
 	for _, item := range threeMissionRecoveryCases {
 		for _, retired := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/retired=%v", item.kind, retired), func(t *testing.T) {
@@ -294,6 +295,7 @@ func TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver(t *testing.T) {
 }
 
 func TestBuriedExclusionEyeRequiredActorRecoveryBoundaries(t *testing.T) {
+	t.Parallel()
 	for _, item := range threeMissionRecoveryCases {
 		for _, boundary := range []string{"failed-write", "departure-return", "legacy-respawn", "cancelled-proposal"} {
 			t.Run(item.kind+"/"+boundary, func(t *testing.T) {
@@ -395,6 +397,7 @@ func TestBuriedExclusionEyeRequiredActorRecoveryBoundaries(t *testing.T) {
 }
 
 func TestBuriedExclusionEyeRequiredActorRecoveryActualC03(t *testing.T) {
+	t.Parallel()
 	for _, item := range threeMissionRecoveryCases {
 		t.Run(item.kind, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

@@ -11,6 +11,7 @@ import (
 )
 
 func TestSelectedAccountPublicationFreezesCoalescesAndCommitsOwnedWrites(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, testSelectedAccountPublicationWrites)
 }
 
@@ -172,6 +173,7 @@ func testSelectedAccountPublicationWrites(t *testing.T) {
 }
 
 func TestSelectedAccountPublicationTimerAndRetirement(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
@@ -220,6 +222,7 @@ func TestSelectedAccountPublicationTimerAndRetirement(t *testing.T) {
 }
 
 func TestSelectedAccountPublicationFailedTimerWriteClosesTransport(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		core := &selectedAccountCore{}
 		conn := &storyPartialWriteConn{fail: true}
@@ -251,6 +254,7 @@ func TestSelectedAccountPublicationFailedTimerWriteClosesTransport(t *testing.T)
 }
 
 func TestLoadApplicationKeepsFrozenBoundaryAndRejectsChangedGoal(t *testing.T) {
+	t.Parallel()
 	before := MembershipLoadState{GoalPhase: 3, Goal: WorldLoadReference{Index: 113, Hash: EmptyDefinitionHash}}
 	after := before
 	after.GoalPhase = 0

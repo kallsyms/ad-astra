@@ -12,6 +12,7 @@ import (
 // Actor observations use independently captured native schemas through the
 // selected core and registered adapter; no mission state is edited by this test.
 func TestDustPalacePendingCheckpointThenNativeFlayerRetirement(t *testing.T) {
+	t.Parallel()
 	for _, retired := range []bool{false, true} {
 		t.Run(fmt.Sprintf("retired-%t", retired), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -112,6 +113,7 @@ func TestDustPalacePendingCheckpointThenNativeFlayerRetirement(t *testing.T) {
 }
 
 func TestDustPalacePendingCheckpointNativeRetirementResumeBeforeCancel(t *testing.T) {
+	t.Parallel()
 	for _, retired := range []bool{false, true} {
 		t.Run(fmt.Sprintf("retired-%t", retired), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

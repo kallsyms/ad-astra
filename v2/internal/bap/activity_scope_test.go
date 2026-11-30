@@ -5,6 +5,7 @@ import (
 )
 
 func TestLegacyActivityLookupIsAccountScoped(t *testing.T) {
+	t.Parallel()
 	first := &Session{id: "main-a", role: "main", metricsAccountID: "a", cosmodromePatrolSelected: true}
 	activity := &Session{id: "activity-a", role: "activity", metricsAccountID: "a"}
 	r := &Registry{sessions: map[string]*Session{first.id: first, activity.id: activity}}

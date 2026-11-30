@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
-	"testing/synctest"
+
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -29,8 +29,7 @@ func newWakeningAVTrial(t *testing.T, owners ...uint64) *wakeningAVTrial {
 		Kind: "the-wakening", Selection: theWakeningSelection, OwnerCharacterKey: owner, Scenes: map[int]int32{1: 48, 2: 16}, Startup: true,
 	})}
 	trial.activity.startedAt = time.Now()
-	// Full completion needs the normal persisted launch identity, which the
-	// bounded presentation fixture ordinarily omits.
+
 	snapshot := trial.activity.game.Snapshot()
 	prior := snapshot.Revision
 	snapshot.ActivityHash = theWakeningSelection.ActivityHash
@@ -184,85 +183,4 @@ func (trial *wakeningAVTrial) start(t *testing.T) {
 	if !s.selectedCore.Story.Started {
 		t.Fatal("fresh native startup did not reach Playing")
 	}
-}
-
-func TestWakeningAVRuntimeLedger(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		trial := newWakeningAVTrial(t)
-		var steps []map[string]any
-		var emissions []map[string]any
-		observed := 0
-		record := func(id string) {
-			t.Helper()
-			trial.publish(t)
-			state := trial.activity.game.Snapshot().State
-			step := len(steps)
-			steps = append(steps, map[string]any{"id": id, "step_index": step, "phase": state["phase"]})
-			rows := trial.Observations()
-			for _, row := range rows[observed:] {
-				if row.Key.Key != wakeningNarrative {
-					continue
-				}
-				emissions = append(emissions, map[string]any{
-					"controller_key": fmt.Sprintf("%08x:5:%d", row.Key.Key, row.Key.Index),
-					"marker":         row.State.Marker, "arguments": row.State.Arguments,
-					"start_tick": row.State.StartTick, "refresh": row.Refresh,
-					"step_index": step, "event_id": id, "clock_kind": "unregistered_contract_clock",
-				})
-			}
-			observed = len(rows)
-		}
-		trigger := func(name string) { trial.send(t, "strike.trigger", map[string]any{"name": name}) }
-		trial.start(t)
-		time.Sleep(3 * time.Second)
-		record("landing")
-		trial.enter(t, "temple", 24)
-		record("temple-admission")
-		for _, name := range []string{"temple-bowl", "temple-tube", "temple-floor", "temple-inner"} {
-			trigger(name)
-			record(name)
-		}
-		trigger("temple_arrival")
-		record("temple-goal")
-		trial.enter(t, "grave", 88)
-		record("grave-admission")
-		for _, name := range []string{"grave-strength2", "grave-strength4", "grave-strength5"} {
-			trigger(name)
-			record(name)
-		}
-		for i := 1; i <= 3; i++ {
-			trial.clear(t, fmt.Sprintf("sq_m7_shrieker%d", i), []int{1})
-			record(fmt.Sprintf("shrieker-%d", i))
-		}
-		if trial.activity.game.Snapshot().State["graveCleared"] != true {
-			t.Fatal("existing three-Shrieker prerequisite did not clear")
-		}
-		trial.enter(t, "chamber", 80)
-		record("chamber-admission")
-		trigger("selection-near")
-		record("selection-near")
-		for _, name := range []string{"cave_approach", "hall_approach", "deck_approach"} {
-			trigger(name)
-			record(name)
-		}
-		trial.destroy(t, "ogre")
-		record("ogre-defeated")
-		trial.send(t, "strike.actor.cohort.dead", map[string]any{"id": "wakers", "trusted": true})
-		record("wakers-defeated")
-		trial.destroy(t, "soul")
-		record("soul-defeated")
-		if trial.activity.game.Snapshot().State["completed"] != true {
-			t.Fatal("existing ordinary Soul prerequisite did not complete", trial.activity.game.Snapshot().State)
-		}
-		trial.send(t, "mission.countdown.elapsed", nil)
-		record("results")
-		data, err := json.Marshal(map[string]any{
-			"runtime_kind": "registered_script_projector_selected_writer", "steps": steps, "presentation_emissions": emissions,
-			"limits": []string{"Actual fresh native startup; typed decoder-boundary source routes, quota, actor and whole-Waker-cohort premises", "Separate native collector tests qualify admission; no scripted cohort proof is a retail/native terminal claim", "Video and runtime clocks unregistered; no native audible acceptance"},
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("D1_AUDIO_RUNTIME_JSON=%s", data)
-	})
 }

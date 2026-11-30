@@ -56,6 +56,7 @@ func admitGeneratedMissionForTest(t *testing.T, main *Session, id string, select
 }
 
 func TestGeneratedMissionsBindOnlyCurrentPrimaryLease(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		kind      string
 		selection DirectorSelection
@@ -149,6 +150,7 @@ func TestGeneratedMissionsBindOnlyCurrentPrimaryLease(t *testing.T) {
 }
 
 func TestCityCompletionPersistsOnceAcrossTowerHandoff(t *testing.T) {
+	t.Parallel()
 	for _, late := range []bool{false, true} {
 		name := "failed-write"
 		if late {

@@ -13,6 +13,7 @@ import (
 )
 
 func TestSettingsWritePersistsOnlyOwnedPreferences(t *testing.T) {
+	t.Parallel()
 	// Native first-login settings selected in the September 15 audit. No
 	// identity, credentials, inventory or progression is present in this schema.
 	raw, err := os.ReadFile("testdata/account_preferences.hex")
@@ -87,6 +88,7 @@ func TestSettingsWritePersistsOnlyOwnedPreferences(t *testing.T) {
 }
 
 func TestRetailHelmetDeltasDecodeAndPersistAppearance(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		hex  string
 		mode uint8
@@ -106,6 +108,7 @@ func TestRetailHelmetDeltasDecodeAndPersistAppearance(t *testing.T) {
 }
 
 func TestSettingsAppearanceRequiresInstalledCharacter(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "settings.sqlite"), "tower-solo-gold")
 	if err != nil {

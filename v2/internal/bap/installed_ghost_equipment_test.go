@@ -9,6 +9,7 @@ import (
 )
 
 func TestInstalledGhostEquipmentRosterAndGameplay(t *testing.T) {
+	t.Parallel()
 	c := db.Character{ID: "character", AccountID: "account", Class: "titan"}
 	for _, tc := range []struct {
 		kind                uint16
@@ -68,6 +69,7 @@ func TestInstalledGhostEquipmentRosterAndGameplay(t *testing.T) {
 }
 
 func TestInstalledGhostMappingLeavesOtherEquipmentUnchanged(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []uint16{0x835e, 0x8e0e, 0x87e1, 0x8dbd, 0x8dc9} {
 		api, ok := investment.APIItemByRawKind(kind)
 		if !ok || api.Visual == nil {

@@ -11,6 +11,7 @@ import (
 )
 
 func TestAuthoredCarryEncodedDestructionPublishesOneReplacement(t *testing.T) {
+	t.Parallel()
 	activity, _, spec, scenes := echoCarryTrial(t)
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "guardian", spec.Definition(), nil)
 	if err != nil {

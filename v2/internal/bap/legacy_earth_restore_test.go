@@ -149,6 +149,7 @@ func legacyRestoreAuthorityBytes(t *testing.T, session *Session, families ...int
 }
 
 func TestLegacyDarkWithinLateJoinRestoresEarnedDoor(t *testing.T) {
+	t.Parallel()
 	for _, combat := range []bool{false, true} {
 		t.Run(fmt.Sprintf("combat-%t", combat), func(t *testing.T) {
 			trial, guest, _, _, earned := legacyRestoreLateGuest(t, combat)
@@ -196,6 +197,7 @@ func legacyRestoreGuestCharacter(guest *Session) uint64 {
 }
 
 func TestLegacyDarkWithinRestoreFrozenWriteAndReplacement(t *testing.T) {
+	t.Parallel()
 	for _, replace := range []bool{false, true} {
 		t.Run(fmt.Sprintf("replacement-%t", replace), func(t *testing.T) {
 			host, guest, follower, join, earned := legacyRestoreLateGuest(t, false)
@@ -258,6 +260,7 @@ func TestLegacyDarkWithinRestoreFrozenWriteAndReplacement(t *testing.T) {
 }
 
 func TestLegacyDarkWithinRestoreScopeRejectsOtherLives(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name   string
 		change func(*Session)
@@ -319,6 +322,7 @@ func TestLegacyDarkWithinRestoreScopeRejectsOtherLives(t *testing.T) {
 }
 
 func TestLegacyDarkWithinRestoreLeavesEarlyProgressUntouched(t *testing.T) {
+	t.Parallel()
 	trials := liveAsymmetricCheckpointPair(t)
 	for _, trial := range trials {
 		before := trial.activity.game.Snapshot()
@@ -335,6 +339,7 @@ func TestLegacyDarkWithinRestoreLeavesEarlyProgressUntouched(t *testing.T) {
 }
 
 func TestLegacyDarkWithinRestoreHasOnlyStableResources(t *testing.T) {
+	t.Parallel()
 	for _, phase := range []string{"enter_hive", "combat"} {
 		commands, err := darkWithinEarnedRestoreCommands(phase)
 		if err != nil {

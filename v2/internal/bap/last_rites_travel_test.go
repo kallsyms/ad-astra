@@ -115,6 +115,7 @@ func lastRitesExitRequest(t *testing.T, trial lastRitesInputTrial, character uin
 }
 
 func TestLastRitesActualExitRequestsLensWithFrozenWholeWriteRetry(t *testing.T) {
+	t.Parallel()
 	trial := newLastRitesAbyssInputTrial(t)
 	core, activity := trial.core, trial.activity
 	if core.Load.Goal.Index == 32 || trial.primary.towerBubble.current.Index != 0 ||
@@ -187,6 +188,7 @@ func TestLastRitesActualExitRequestsLensWithFrozenWholeWriteRetry(t *testing.T) 
 }
 
 func TestLastRitesExitTravelRejectsForeignAndReadyOnlyOccurrences(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"foreign character", "Ready only"} {
 		t.Run(name, func(t *testing.T) {
 			trial := newLastRitesAbyssAdmissionTrial(t, name != "Ready only")

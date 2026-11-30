@@ -6,6 +6,7 @@ import (
 )
 
 func TestWintersRunTerminalUsesAuthoredInteractionFilter(t *testing.T) {
+	t.Parallel()
 	for _, variant := range []struct {
 		catalog    string
 		registry   uint32

@@ -9,6 +9,7 @@ import (
 // traffic through the outer mission handler. It must reach ordinary group
 // crossing without retrying or consuming the retained checkpoint owner.
 func TestArmedCheckpointForeignReleaseKeepsOrdinaryGroupCrossing(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []SelectedAccountKind{0x19, 0x20, 0x1a} {
 		t.Run(fmt.Sprintf("kind%x", kind), func(t *testing.T) {
 			trial := localTargetSurvivorTrial(t)

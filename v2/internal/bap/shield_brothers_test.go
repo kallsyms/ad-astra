@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestShieldBrothersPoliciesResolveAgainstAuthoredResources(t *testing.T) {
+	t.Parallel()
 	if _, err := shieldBrothersSpec().resolve(); err != nil {
 		t.Fatal(err)
 	}
@@ -58,6 +59,7 @@ func TestShieldBrothersPoliciesResolveAgainstAuthoredResources(t *testing.T) {
 }
 
 func TestShieldBrothersRetreatAndJointRetainActors(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{Catalog: "shield-brothers"}
 	var generation uint32
 	for step, effect := range []string{"melee", "melee_retreat", "melee_resume", "mortar", "mortar_retreat", "mortar_resume", "joint"} {
@@ -96,6 +98,7 @@ func TestShieldBrothersRetreatAndJointRetainActors(t *testing.T) {
 }
 
 func TestShieldBrothersJointHealthUsesExactActorsAndDoesNotRestart(t *testing.T) {
+	t.Parallel()
 	scene, err := destinationPackageScene("shield-brothers", 80)
 	if err != nil {
 		t.Fatal(err)

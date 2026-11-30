@@ -29,6 +29,7 @@ func fireteamParticipation(blob []byte, stamp uint64) []byte {
 	return w.Bytes()
 }
 func TestFireteamParticipation(t *testing.T) {
+	t.Parallel()
 	blob := make([]byte, 78)
 	for i := range blob {
 		blob[i] = byte(i + 1)
@@ -73,6 +74,7 @@ func TestFireteamParticipation(t *testing.T) {
 }
 
 func TestFireteamSubscriptionUsesPeerAndRevokesOnClose(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "fireteam.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -167,6 +169,7 @@ func TestFireteamSubscriptionUsesPeerAndRevokesOnClose(t *testing.T) {
 }
 
 func TestTowerFireteamAdmissionRequiresLiveReservationAndOwnCharacter(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "tower.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -228,6 +231,7 @@ func TestTowerFireteamAdmissionRequiresLiveReservationAndOwnCharacter(t *testing
 }
 
 func TestPublicJoinStateMirrorsLiveFlagsAndMergesSparseReports(t *testing.T) {
+	t.Parallel()
 	// A loaded Tower reports five free slots, Friends Only and no blocking flags.
 	var state SchemaBitWriter
 	state.WriteBit(true)

@@ -8,6 +8,7 @@ import (
 )
 
 func TestGuardianEffectPublishesSparseCohortAndRetainsResetCommands(t *testing.T) {
+	t.Parallel()
 	core := guardianCoreForTest(t)
 	if _, err := core.destinationSensorSnapshot(96, true); err != nil {
 		t.Fatal(err)
@@ -83,6 +84,7 @@ func TestGuardianEffectPublishesSparseCohortAndRetainsResetCommands(t *testing.T
 }
 
 func TestStoryObjectiveDeltaAndDuplicateKeepRetainedProgress(t *testing.T) {
+	t.Parallel()
 	commands, err := devilsLairEffectCommands("objective.complete/devils_lair_refinery_wave_1")
 	if err != nil {
 		t.Fatal(err)
@@ -178,6 +180,7 @@ func TestStoryObjectiveDeltaAndDuplicateKeepRetainedProgress(t *testing.T) {
 }
 
 func TestMissionCommandPreparationDoesNotLeakOnLaterFailure(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{7, 20, 1}
 	first := &NewUserExperienceEntry{Unknown10: 1, DefinitionHash: 17}
 	tail := &NewUserExperienceEntry{Unknown10: 1, DefinitionHash: 19}
@@ -216,6 +219,7 @@ func TestMissionCommandPreparationDoesNotLeakOnLaterFailure(t *testing.T) {
 }
 
 func TestInitialObjectiveProgressLeavesNativePhaseUnspecified(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{}
 	_, result, err := core.applyMissionSensorCommand(StorySensorKey{1, 32, 0}, PlayerObjectiveState{OmitPhase: true, Completed: resourcePointer(int32(1))}, false, 10)
 	if err != nil {
@@ -233,6 +237,7 @@ func TestInitialObjectiveProgressLeavesNativePhaseUnspecified(t *testing.T) {
 }
 
 func TestPerformanceArgumentClearRetainsTaskWithoutRepublishingIt(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{}
 	key := StorySensorKey{1, 40, 0}
 	initial := PerformanceSensorState{Command: &PerformanceCommand{Task: 7, State: 9}, Arguments: resourcePointer([]PerformanceArgument{{Unknown00: 11, Unknown04: 13}})}

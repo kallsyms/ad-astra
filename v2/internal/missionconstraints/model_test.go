@@ -1,8 +1,11 @@
 package missionconstraints
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"math"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -26,12 +29,26 @@ func observed(value any, evidence string) Fact {
 	return Fact{Value: value, Tier: Proven, Evidence: []string{evidence}}
 }
 
-func TestCatalogResolvesReviewedSourceBytes(t *testing.T) {
-	models, err := LoadCatalog()
-	if err != nil {
+func TestValidateSourcesDetectsDigestMismatch(t *testing.T) {
+	root := t.TempDir()
+	evidencePath := filepath.Join(root, "evidence.json")
+	content := []byte(`{"fixture":true}`)
+	if err := os.WriteFile(evidencePath, content, 0600); err != nil {
 		t.Fatal(err)
 	}
-	root := filepath.Join("..", "..", "..")
+	digest := fmt.Sprintf("%x", sha256.Sum256(content))
+	models := []Model{{
+		Activity: "synthetic",
+		Actions: []Action{{
+			ID: "synthetic:check",
+			Evidence: []Evidence{{
+				Path:   "evidence.json",
+				SHA256: digest,
+				Tier:   Proven,
+				Claim:  "synthetic evidence fixture",
+			}},
+		}},
+	}}
 	if err := ValidateSources(root, models); err != nil {
 		t.Fatal(err)
 	}

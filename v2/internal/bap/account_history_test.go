@@ -29,6 +29,7 @@ func decodedAccountHistory(t *testing.T, body []byte) []uint8 {
 }
 
 func TestAccountHistorySeedMatchesCompleteNativeBootstrap(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		fixture string
 		intro   bool

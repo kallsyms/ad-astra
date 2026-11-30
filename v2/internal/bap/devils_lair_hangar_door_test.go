@@ -6,6 +6,7 @@ import (
 )
 
 func TestDevilsLairHangarDoorMatchesNativeWarmindAuthority(t *testing.T) {
+	t.Parallel()
 	scene, err := devilsLairSepiksSceneDefinition()
 	if err != nil {
 		t.Fatal(err)
@@ -45,6 +46,7 @@ func TestDevilsLairHangarDoorMatchesNativeWarmindAuthority(t *testing.T) {
 }
 
 func TestDevilsLairHangarGuardAndCheckpointConsistency(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{Catalog: "devils-lair"}
 	guards := devilsLatePolicyRecords(t, core, "encounter.activate/devils_lair_sepiks_guards")
 	key := StorySensorKey{0x3c3ec728, 4, 26}
@@ -91,6 +93,7 @@ func TestDevilsLairHangarGuardAndCheckpointConsistency(t *testing.T) {
 }
 
 func TestDevilsLairHangarRejectsForeignBinding(t *testing.T) {
+	t.Parallel()
 	scene, err := devilsLairSepiksSceneDefinition()
 	if err != nil {
 		t.Fatal(err)

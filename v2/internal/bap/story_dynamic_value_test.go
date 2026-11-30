@@ -9,6 +9,7 @@ import (
 )
 
 func TestStoryDynamicQuantizedValuePreservesFollowingRecords(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("captures/ps3/analysis/peer-parity-20260929/dynamic-value-244d.json")
 	if err != nil {
 		t.Fatal(err)

@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestAuthoredStrikeWorldSourceAndReporterRequireSelectedMission(t *testing.T) {
+	t.Parallel()
 	full := lastArraySpec()
 	for _, path := range []struct {
 		name string

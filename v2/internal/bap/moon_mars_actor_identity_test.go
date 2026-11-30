@@ -69,6 +69,7 @@ func moonMarsFixtureWord(t *testing.T, resources []moonMarsIdentityResource, tag
 // that value to C12 actor+04. All three authored tiers independently preserve
 // the Cyclops, Necromancer and Goliath fallbacks and the Mind's explicit override.
 func TestMoonMarsCombatantIdentityFromNativeBytes(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Cyclops     moonMarsIdentityActor      `json:"cyclops"`
 		Mind        moonMarsIdentityActor      `json:"undying_mind"`
@@ -169,6 +170,7 @@ func assertMoonMarsResolvedIdentity(t *testing.T, spec authoredStrikeSpec, scene
 // Exercise the actual factory's resolved controller with a captured C12 actor
 // identity. This deliberately does not classify tag2279 or accept retired zero.
 func TestUndyingMindCyclopsCapturedIdentityRoutesToOwnedActor(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261008-strike-trials/undying-cyclops-terminal-getters.json")
 	if err != nil {
 		t.Fatal(err)

@@ -9,6 +9,7 @@ import (
 )
 
 func TestPublicEventPatrolAdmittedDispatchPersistsAndReloads(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name      string
 		selection DirectorSelection

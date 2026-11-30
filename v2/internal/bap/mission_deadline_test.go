@@ -13,6 +13,7 @@ import (
 // disconnect. The deadline still belongs to the activity and must fire while
 // its required primary stream remains connected.
 func TestMissionDeadlineOutlivesTheConnectionThatArmedIt(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		missionDeadlineOutlivesArmingConnection(t)
 	})

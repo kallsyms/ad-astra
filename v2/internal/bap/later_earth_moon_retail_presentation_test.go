@@ -43,6 +43,7 @@ func laterEarthMoonRetailAnchor(t *testing.T, segment retailPresentationSegment,
 }
 
 func TestChamberNightRetailFirstCrackUsesOriginalPublicInputOnce(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		retail := loadRetailPresentationSegment(t, "earth-moon-july-brackets.json", "chamber-first-scan")
 		player := laterEarthMoonRetailInput(t, retail, "s0:c11:f38736:i53:o13277")
@@ -128,6 +129,7 @@ func laterEarthMoonAssertFreshAndRefresh(t *testing.T, trial *retailPresentation
 }
 
 func TestWorldsGraveRetailConsoleDeployKeepsMusicAge(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		retail := loadRetailPresentationSegment(t, "earth-moon-july-brackets.json", "worlds-grave-terminal")
 		player := laterEarthMoonRetailInput(t, retail, "s0:c1:f8397:i5436:o624369")
@@ -171,6 +173,7 @@ func TestWorldsGraveRetailConsoleDeployKeepsMusicAge(t *testing.T) {
 }
 
 func TestLastArrayRetailDeployUpdatesMusicAndRetiresStationSpeech(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		retail := loadRetailPresentationSegment(t, "earth-moon-july-brackets.json", "last-array-deploy")
 		player := laterEarthMoonRetailInput(t, retail, "s0:c6:f18627:i1968:o291561")

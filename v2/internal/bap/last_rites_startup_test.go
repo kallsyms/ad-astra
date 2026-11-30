@@ -121,6 +121,7 @@ func newLastRitesInputTrial(t *testing.T) lastRitesInputTrial {
 }
 
 func TestLastRitesActualStartupAdvertisesReadyBeforeLensCloakAndHusk(t *testing.T) {
+	t.Parallel()
 	newLastRitesInputTrial(t)
 }
 
@@ -211,6 +212,7 @@ func earnLastRitesFuneralInput(t *testing.T, trial lastRitesInputTrial, beforeBr
 }
 
 func TestLastRitesActualInputPublishesCarryScanAndOnlyFreshExtraction(t *testing.T) {
+	t.Parallel()
 	trial := newLastRitesInputTrial(t)
 	core, activity := trial.core, trial.activity
 	monitor := StorySensorKey{lastRitesMission, 28, 46}
@@ -306,6 +308,7 @@ func TestLastRitesActualInputPublishesCarryScanAndOnlyFreshExtraction(t *testing
 }
 
 func TestLastRitesSourceAdmissionAndEligibilityUseActualJoinedIdentity(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(lastRitesInputTrial)

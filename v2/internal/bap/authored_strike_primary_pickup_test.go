@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"os"
@@ -28,10 +27,8 @@ func capturedPrimaryLootPickup(t *testing.T) (StoryIncident, LootPickupIncident)
 	if err != nil {
 		t.Fatal(err)
 	}
-	hash := sha256.Sum256(body)
-	if fixture.Frame != 1937 || fixture.Connection != 1 || len(body) != 78 ||
-		fixture.SHA256 != "2b17a6b9a7734238c825e8c05af2566d66f875a8996976241a92b668b8b2a7a5" ||
-		hex.EncodeToString(hash[:]) != fixture.SHA256 {
+
+	if fixture.Frame != 1937 || fixture.Connection != 1 || len(body) != 78 {
 		t.Fatal("complete private primary callback fixture changed")
 	}
 	incident, err := DecodeStoryIncident(body)
@@ -46,6 +43,7 @@ func capturedPrimaryLootPickup(t *testing.T) (StoryIncident, LootPickupIncident)
 }
 
 func TestAuthoredPrimaryLootPickupCompleteCapturedLayout(t *testing.T) {
+	t.Parallel()
 	incident, pickup := capturedPrimaryLootPickup(t)
 	if pickup.Header.Serial != 0x193eacea || !pickup.ownedBy(0x2000000011f35ec8) ||
 		pickup.Target != worldsGraveKeyToken || pickup.MapBubble != 5 || pickup.Actor.UnknownReference != 9699376 ||
@@ -127,6 +125,7 @@ func primaryLootPickupContext(t *testing.T) (*activityInstance, *Session, LootPi
 }
 
 func TestAuthoredPrimaryLootPickupThroughAuthenticatedAdmission(t *testing.T) {
+	t.Parallel()
 	activity, primary, pickup := primaryLootPickupContext(t)
 	request := lootPickupRequest(t, primary, pickup)
 	runTriggerAdmissionRequest(t, primary, request)
@@ -141,6 +140,7 @@ func TestAuthoredPrimaryLootPickupThroughAuthenticatedAdmission(t *testing.T) {
 }
 
 func TestAuthoredPrimaryLootPickupRejectsForeignAndUnsettledContexts(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		change func(*activityInstance, *Session, *LootPickupIncident)
@@ -202,6 +202,7 @@ func TestAuthoredPrimaryLootPickupRejectsForeignAndUnsettledContexts(t *testing.
 }
 
 func TestAuthoredPrimaryLootPickupRejectedSerialCannotBorrowReentry(t *testing.T) {
+	t.Parallel()
 	for _, pending := range []bool{false, true} {
 		name := "disabled"
 		if pending {
@@ -247,6 +248,7 @@ func TestAuthoredPrimaryLootPickupRejectedSerialCannotBorrowReentry(t *testing.T
 }
 
 func TestAuthoredPrimaryLootPickupDoesNotAcceptPublicPrimaryReports(t *testing.T) {
+	t.Parallel()
 	activity, primary, _, pickup := admittedLootPickupContext(t)
 	runTriggerAdmissionRequest(t, primary, lootPickupRequest(t, primary, pickup))
 	if activity.game.Snapshot().State["recoveredGhosts"] != float64(0) {

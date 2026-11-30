@@ -8,6 +8,7 @@ import (
 )
 
 func TestWorldAuthorityHardwareReferences(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath(restorationFixtureSource)
 	if err != nil {
 		t.Fatal(err)

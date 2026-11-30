@@ -12,6 +12,7 @@ import (
 )
 
 func TestRestorationHardwareProgression(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	runtime, err := game.OpenDefinition(ctx, "retail-restoration", "test", game.RestorationDefinition(), nil)
 	if err != nil {
@@ -141,6 +142,7 @@ func TestRestorationHardwareProgression(t *testing.T) {
 }
 
 func TestRestorationNamedBindingsAndDockFixtures(t *testing.T) {
+	t.Parallel()
 	bindings, err := restorationBindings()
 	if err != nil {
 		t.Fatal(err)

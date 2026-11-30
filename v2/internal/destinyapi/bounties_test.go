@@ -67,17 +67,52 @@ func TestSandboxBountyManagement(t *testing.T) {
 			t.Fatalf("%+v", result)
 		}
 	}
-	for _, path := range []string{"/Sandbox/bounties", "/Sandbox/bounties/progress"} {
-		w := call(s, "GET", path+"?character_id="+alice.ID, "alice", "")
-		if w.Code != 200 || !strings.Contains(w.Body.String(), key) {
-			t.Fatal(w.Code, w.Body.String())
+	w := call(s, "GET", "/Sandbox/bounties?character_id="+alice.ID, "alice", "")
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	var bountiesResp struct {
+		Bounties []struct {
+			RuntimeKeyHex string `json:"runtime_key_hex"`
+		} `json:"bounties"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &bountiesResp); err != nil {
+		t.Fatalf("decode /Sandbox/bounties: %v", err)
+	}
+	foundBounty := false
+	for _, b := range bountiesResp.Bounties {
+		if b.RuntimeKeyHex == key {
+			foundBounty = true
 		}
+	}
+	if !foundBounty {
+		t.Fatalf("bounty %s missing from /Sandbox/bounties: %+v", key, bountiesResp)
+	}
+
+	w = call(s, "GET", "/Sandbox/bounties/progress?character_id="+alice.ID, "alice", "")
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	var progressResp struct {
+		Quests []db.QuestProgress `json:"quests"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &progressResp); err != nil {
+		t.Fatalf("decode /Sandbox/bounties/progress: %v", err)
+	}
+	foundProgress := false
+	for _, q := range progressResp.Quests {
+		if q.RuntimeKeyHex == key {
+			foundProgress = true
+		}
+	}
+	if !foundProgress {
+		t.Fatalf("bounty %s missing from /Sandbox/bounties/progress: %+v", key, progressResp)
 	}
 	claims, err := s.Store.ListBountyClaims(ctx, alice.ID)
 	if err != nil || len(claims) != 0 {
 		t.Fatal("setting completion redeemed bounty", claims, err)
 	}
-	w := call(s, "POST", "/Sandbox/bounties", "alice", remove)
+	w = call(s, "POST", "/Sandbox/bounties", "alice", remove)
 	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
 	}

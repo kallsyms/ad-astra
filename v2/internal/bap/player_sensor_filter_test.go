@@ -9,6 +9,7 @@ import (
 )
 
 func TestPlayerSensorFilterNativeDescriptorVector(t *testing.T) {
+	t.Parallel()
 	// Constructed independently from the PS3 1.24 ELF descriptors; this is
 	// deliberately not described as a captured interaction or carry proof.
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/player-sensor-filter-contract.json")
@@ -36,6 +37,7 @@ func TestPlayerSensorFilterNativeDescriptorVector(t *testing.T) {
 }
 
 func TestPlayerSensorFilterRejectsUnboundAndNonPlayerReferences(t *testing.T) {
+	t.Parallel()
 	for _, ref := range []SensorReference{
 		nullSensorReference(),
 		{0x4786c0e0, 2, 2},

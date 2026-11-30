@@ -212,3 +212,35 @@ func TestShieldBrothersRejectsStaleSceneAndUnownedCheckpointRetry(t *testing.T) 
 		t.Fatal("duplicate/uninterrupted retry advanced again")
 	}
 }
+
+func TestShieldBrothersOrdinaryObjectiveAndEarnedRetry(t *testing.T) {
+	for _, quest := range []bool{false, true} {
+		definition := game.ShieldBrothersDefinition()
+		if quest {
+			definition = game.ShieldBrothersShotgunQuestDefinition()
+		}
+		h := openMission(t, definition)
+		h.dispatch("activity.created", nil)
+		h.dispatch("activity.ready", nil)
+		h.dispatch("strike.scene.ready", map[string]any{"id": "hold"})
+		want := "hold"
+		if quest {
+			want = "tank"
+		}
+		if !h.hasCommand("objective.activate", want) {
+			t.Fatalf("missing initial objective %s (quest=%v)", want, quest)
+		}
+		if !quest && h.hasCommand("objective.activate", "tank") {
+			t.Fatal("ordinary admission exposed tank objective before reveal")
+		}
+		h.dispatch("strike.trigger", map[string]any{"name": "tank-reveal", "epoch": 0})
+		if !quest && h.snapshot().State["tankRevealed"] != false {
+			t.Fatal("stale trigger earned reveal")
+		}
+		h.dispatch("combat.report", map[string]any{"kind": "death", "solo": true})
+		h.dispatch("strike.checkpoint.retry", map[string]any{"epoch": h.snapshot().State["sceneEpoch"].(float64) + 1})
+		if !quest && h.snapshot().State["tankRevealed"] != true {
+			t.Fatal("tank checkpoint required an already-passed volume")
+		}
+	}
+}

@@ -14,6 +14,7 @@ import (
 )
 
 func TestTalentNodeUpgradeNativeRequestAndBounds(t *testing.T) {
+	t.Parallel()
 	// June16 frame54811: the actual Striker item and Super node20.
 	payload, err := hex.DecodeString("032160000019d42416a99400")
 	if err != nil {
@@ -46,6 +47,7 @@ func TestTalentNodeUpgradeNativeRequestAndBounds(t *testing.T) {
 }
 
 func TestNativeTalentUpgradeUsesOwnedItemXPAndRetriesCurrentBuild(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)
@@ -186,6 +188,7 @@ func assertNativeTalentUpgradePublication(t *testing.T, batch outboundBatch, key
 }
 
 func TestNativeRelicSwapCorrectsTheSelectedCodePosition(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)

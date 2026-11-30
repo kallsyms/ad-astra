@@ -10,6 +10,7 @@ import (
 // it) and the deposit filters on the holder. Generic object defaults built
 // earlier in the same constructor must not shadow them.
 func TestLastRitesColdLensKeepsHuskCarrySetup(t *testing.T) {
+	t.Parallel()
 	d := lastRitesDefinition()
 	scene, err := destinationPackageScene(d.Catalog, 32)
 	if err != nil {

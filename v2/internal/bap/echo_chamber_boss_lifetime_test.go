@@ -82,6 +82,7 @@ func newEchoBossProjectionTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 // No preseeded boss generation can conceal an admission that native
 // vitality/terminal binding would reject.
 func TestEchoInitialDepositPublishesBoundBossLifetime(t *testing.T) {
+	t.Parallel()
 	trial, activity, project := newEchoBossProjectionTrial(t)
 	core := activity.sockets[0].selectedCore
 	key := StorySensorKey{echoTracker, 2, 7}

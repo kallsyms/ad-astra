@@ -15,6 +15,7 @@ func towerReleaseRequestBody(generation, revision uint32, identity []byte) []byt
 }
 
 func TestTowerDeferredReservationReleaseFollowsActualDeparture(t *testing.T) {
+	t.Parallel()
 	room, host, guest := sharedCrossingRoom(t)
 	room.state.Revision = 17
 	room.reservationRevision[1] = 10
@@ -87,6 +88,7 @@ func TestTowerDeferredReservationReleaseFollowsActualDeparture(t *testing.T) {
 }
 
 func TestTowerReservationReleaseAfterDepartureAndStaleGeneration(t *testing.T) {
+	t.Parallel()
 	room, host, guest := sharedCrossingRoom(t)
 	room.state.Revision = 17
 	room.reservationRevision[1] = 10

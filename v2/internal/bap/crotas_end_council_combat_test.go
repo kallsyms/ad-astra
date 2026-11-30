@@ -9,6 +9,7 @@ import (
 )
 
 func TestCrotasCouncilNativeBossKillAttribution(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("captures/rpcs3/analysis/20261007-crota-review/ir-yut-kill-feedback.jsonl")
 	if err != nil {
 		t.Fatal(err)

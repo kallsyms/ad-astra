@@ -175,8 +175,9 @@ func TestConcurrentStartupMigratesLegacyStateOnce(t *testing.T) {
 	if err != nil || !strings.HasSuffix(stamp, "Z") || time.Since(parsed).Abs() > time.Minute {
 		t.Fatalf("default timestamp is not compatible UTC: %q %v", stamp, err)
 	}
+	const historyMigrationName = "missing-created-character-history"
 	var applied string
-	if err := s.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE version=7`).Scan(&applied); err != nil {
+	if err := s.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE name=?`, historyMigrationName).Scan(&applied); err != nil {
 		t.Fatal(err)
 	}
 	// Sentinel late data qualifies for the old scan but is not part of adoption.
@@ -194,7 +195,7 @@ func TestConcurrentStartupMigratesLegacyStateOnce(t *testing.T) {
 		t.Fatalf("completed legacy repair reran: %+v %v", character, err)
 	}
 	var after string
-	if err := reopened.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE version=7`).Scan(&after); err != nil || after != applied {
+	if err := reopened.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE name=?`, historyMigrationName).Scan(&after); err != nil || after != applied {
 		t.Fatalf("migration record rewritten: %q %v", after, err)
 	}
 }

@@ -120,6 +120,7 @@ func admitLocalMissionService(t *testing.T, main *Session, name string, join Sel
 }
 
 func TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary(t *testing.T) {
+	t.Parallel()
 	requests := nativeBareMissionRequests(t)
 	hostTemplate, err := ParseSelectedAccountJoin(requests["native_leader_primary_join"].Body)
 	if err != nil {
@@ -165,6 +166,7 @@ func TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary(t *testing
 }
 
 func TestMissionGroupLocalBoundBareGuestRejectsInvalidBindingAndReservation(t *testing.T) {
+	t.Parallel()
 	for _, negative := range []string{"unbound-stream", "foreign-binding", "unbound-main", "foreign-main-binding", "foreign-recorded-account", "foreign-token", "unreserved", "foreign-character"} {
 		t.Run(negative, func(t *testing.T) {
 			leader, follower, template, reservation := newMissionGroupPair(t)
@@ -222,6 +224,7 @@ func bareMissionJoinRequest(t *testing.T, join SelectedAccountJoin) SelectedAcco
 }
 
 func TestMissionGroupNativeBareGuestClaimsOwnPrimaryLeaseBeforeAuxiliary(t *testing.T) {
+	t.Parallel()
 	requests := nativeBareMissionRequests(t)
 	hostJoin, err := ParseSelectedAccountJoin(requests["native_leader_primary_join"].Body)
 	if err != nil {
@@ -280,6 +283,7 @@ func TestMissionGroupNativeBareGuestClaimsOwnPrimaryLeaseBeforeAuxiliary(t *test
 }
 
 func TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain(t *testing.T) {
+	t.Parallel()
 	for _, negative := range []string{"unreserved", "stale-selection", "foreign-token", "wrong-main", "unreserved-nonce"} {
 		t.Run(negative, func(t *testing.T) {
 			leader, follower, template, reservation := newMissionGroupPair(t)

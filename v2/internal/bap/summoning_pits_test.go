@@ -8,6 +8,7 @@ import (
 )
 
 func TestSummoningPitsAuthoredProjectionAndCheckpoint(t *testing.T) {
+	t.Parallel()
 	spec := summoningPitsSpec()
 	if _, err := spec.resolve(); err != nil {
 		t.Fatal(err)
@@ -53,6 +54,7 @@ func TestSummoningPitsAuthoredProjectionAndCheckpoint(t *testing.T) {
 }
 
 func TestSummoningPitsColdCampingMonitorsAndOrdinaryRoutes(t *testing.T) {
+	t.Parallel()
 	policy := summoningPitsDefinition()
 	scene, err := destinationPackageScene(policy.Catalog, 112)
 	if err != nil {
@@ -116,6 +118,7 @@ func TestSummoningPitsColdCampingMonitorsAndOrdinaryRoutes(t *testing.T) {
 }
 
 func TestSummoningPitsOptionalLowerHallClearsAndArenaRetirement(t *testing.T) {
+	t.Parallel()
 	commands, err := summoningPitsEffects(game.Command{Type: "encounter.activate", Objective: "gate-open"},
 		map[string]any{"travelCleared": map[string]any{"sq_lowerhall_bouncer01": true}})
 	if err != nil {
@@ -154,6 +157,7 @@ func TestSummoningPitsOptionalLowerHallClearsAndArenaRetirement(t *testing.T) {
 }
 
 func TestSummoningPitsGateReentryDoesNotResurrectEarnedClears(t *testing.T) {
+	t.Parallel()
 	commands, err := summoningPitsRestoreGate(1, map[string]any{
 		"clearedGroups": map[string]any{"sq_wave_right01": true},
 	})
@@ -183,6 +187,7 @@ func TestSummoningPitsGateReentryDoesNotResurrectEarnedClears(t *testing.T) {
 }
 
 func TestSummoningPitsEarnedGateMovesPhysicalChannelAndRetainsActivation(t *testing.T) {
+	t.Parallel()
 	scene, err := destinationPackageScene("summoning-pits", 96)
 	if err != nil {
 		t.Fatal(err)

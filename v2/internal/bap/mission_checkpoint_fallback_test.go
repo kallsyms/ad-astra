@@ -249,6 +249,7 @@ func requireFallbackOff(t *testing.T, trials []darknessParticipantTrial) {
 }
 
 func TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs(t *testing.T) {
+	t.Parallel()
 	for _, playerFirst := range []bool{false, true} {
 		t.Run(fmt.Sprint(playerFirst), func(t *testing.T) {
 			trials := splitCheckpointFallbackTrial(t)
@@ -355,6 +356,7 @@ func failedSplitCheckpointFallback(t *testing.T) ([]darknessParticipantTrial, *m
 }
 
 func TestSplitCheckpointFallbackOneShotDeathRetriesWholeOffOnOrdinaryTraffic(t *testing.T) {
+	t.Parallel()
 	trials, pending, connection := failedSplitCheckpointFallback(t)
 	host, guest := trials[0], trials[1]
 	frozen := clonePublicationRows(pending.batch.rows)
@@ -372,6 +374,7 @@ func TestSplitCheckpointFallbackOneShotDeathRetriesWholeOffOnOrdinaryTraffic(t *
 }
 
 func TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries(t *testing.T) {
+	t.Parallel()
 	for _, boundary := range []string{"departure", "new-launch-generation", "primary-replacement", "returned-current-occurrence"} {
 		t.Run(boundary, func(t *testing.T) {
 			trials, pending, connection := failedSplitCheckpointFallback(t)
@@ -469,6 +472,7 @@ func (store *checkpointFallbackDispatchFailureStore) CommitGameState(ctx context
 }
 
 func TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable(t *testing.T) {
+	t.Parallel()
 	trials := splitCheckpointFallbackTrial(t)
 	host, guest := trials[0], trials[1]
 	fallbackDeath(t, host, 0x791)
@@ -497,6 +501,7 @@ func TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable(t *testin
 }
 
 func TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation(t *testing.T) {
+	t.Parallel()
 	trials := splitCheckpointFallbackTrial(t)
 	host, guest := trials[0], trials[1]
 	fallbackDeath(t, host, 0x7a1)
@@ -516,6 +521,7 @@ func TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation(t *testing
 }
 
 func TestSplitCheckpointFallbackRejectsStaleLiveProofAndRetiresOldScope(t *testing.T) {
+	t.Parallel()
 	trials := splitCheckpointFallbackTrial(t)
 	host, guest := trials[0], trials[1]
 	fallbackDeath(t, host, 0x7b1)
@@ -555,6 +561,7 @@ func TestSplitCheckpointFallbackRejectsStaleLiveProofAndRetiresOldScope(t *testi
 }
 
 func TestSplitCheckpointFallbackReturnCannotInheritUnreadyExcursion(t *testing.T) {
+	t.Parallel()
 	trials := splitCheckpointFallbackTrial(t)
 	host, guest := trials[0], trials[1]
 	fallbackDeath(t, host, 0x7c1)

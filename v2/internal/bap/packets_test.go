@@ -10,6 +10,7 @@ import (
 )
 
 func TestDirectorStatusCanonicalizesTokenVarint(t *testing.T) {
+	t.Parallel()
 	req, err := ParseDirectorActivityRequest([]byte{
 		0x08, 0x02,
 		0x10, 0x04,
@@ -34,6 +35,7 @@ func TestDirectorStatusCanonicalizesTokenVarint(t *testing.T) {
 }
 
 func TestDirectorPeerSetupStageNativeFixtures(t *testing.T) {
+	t.Parallel()
 	// The private1/2 capsules preserve actual scalar bytes and setup handles,
 	// omitting opaque peer/name/member material. Retail3 contains only the
 	// common fields and release handle. The statuses are complete originals.
@@ -104,6 +106,7 @@ func TestDirectorPeerSetupStageNativeFixtures(t *testing.T) {
 }
 
 func TestDirectorPeerSetupStatusLegacyJSON(t *testing.T) {
+	t.Parallel()
 	const legacy = `{"Handle":41251381}`
 	var status DirectorPeerSetupStatus
 	if err := json.Unmarshal([]byte(legacy), &status); err != nil {
@@ -119,6 +122,7 @@ func TestDirectorPeerSetupStatusLegacyJSON(t *testing.T) {
 }
 
 func TestParseDirectorActivityPeerSetupHandle(t *testing.T) {
+	t.Parallel()
 	source := "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
 
 	field5Zero := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 13958)
@@ -155,6 +159,7 @@ func TestParseDirectorActivityPeerSetupHandle(t *testing.T) {
 }
 
 func TestDirectorPeerSetupUnknownFieldsLegacyJSON(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name    string
 		legacy  string
@@ -212,6 +217,7 @@ func TestDirectorPeerSetupUnknownFieldsLegacyJSON(t *testing.T) {
 }
 
 func TestRewriteDirectorActivityStatusToken(t *testing.T) {
+	t.Parallel()
 	payload, err := hex.DecodeString("00c808041081002200")
 	if err != nil {
 		t.Fatal(err)
@@ -229,6 +235,7 @@ func TestRewriteDirectorActivityStatusToken(t *testing.T) {
 }
 
 func TestApplicationChallengeCaptureRoundTrip(t *testing.T) {
+	t.Parallel()
 	source := "captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl"
 	challengeRow := loadFixtureBAPFrameForTest(t, source, MsgApplicationChallenge, 11462)
 	challenge, err := ParseApplicationChallenge(challengeRow.Payload)
@@ -262,6 +269,7 @@ func TestApplicationChallengeCaptureRoundTrip(t *testing.T) {
 }
 
 func TestRetailPrefaceOpaqueMaterialCaptureRoundTrip(t *testing.T) {
+	t.Parallel()
 	source := "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
 	requestRow := loadFixtureBAPFrameForTest(t, source, MsgRetailPrefaceReq, 98)
 	request, err := ParseRetailPrefaceRequest(requestRow.Payload)
@@ -300,6 +308,7 @@ func TestRetailPrefaceOpaqueMaterialCaptureRoundTrip(t *testing.T) {
 }
 
 func TestSelectedAccountStatus05BodyCaptureRoundTrip(t *testing.T) {
+	t.Parallel()
 	source := "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
 	row := loadFixtureBAPFrameForTest(t, source, MsgSelectedAccountResp, 379)
 	response, err := ParseSelectedAccountResponse(row.Payload)

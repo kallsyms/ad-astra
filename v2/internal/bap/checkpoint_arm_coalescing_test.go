@@ -150,6 +150,7 @@ func (trial *checkpointArmCoalescingTrial) begin() {
 }
 
 func TestCheckpointArmCoalescesTimeoutAndDeathInBothOrders(t *testing.T) {
+	t.Parallel()
 	for _, timeoutFirst := range []bool{false, true} {
 		for _, beginBeforeSecond := range []bool{false, true} {
 			t.Run(fmt.Sprintf("timeoutFirst=%t/begun=%t", timeoutFirst, beginBeforeSecond), func(t *testing.T) {
@@ -186,6 +187,7 @@ func TestCheckpointArmCoalescesTimeoutAndDeathInBothOrders(t *testing.T) {
 }
 
 func TestCheckpointArmRetainsFrozenCountdown(t *testing.T) {
+	t.Parallel()
 	trial := newCheckpointArmCoalescingTrial(t)
 	trial.expire()
 	trial.failNextWrite.Store(true)
@@ -206,6 +208,7 @@ func TestCheckpointArmRetainsFrozenCountdown(t *testing.T) {
 }
 
 func TestCheckpointArmDoesNotRetainBareState(t *testing.T) {
+	t.Parallel()
 	for _, identity := range []string{"", "owned-death"} {
 		t.Run(fmt.Sprintf("identity=%q", identity), func(t *testing.T) {
 			trial := newCheckpointArmCoalescingTrial(t)
@@ -224,6 +227,7 @@ func TestCheckpointArmDoesNotRetainBareState(t *testing.T) {
 }
 
 func TestCheckpointArmStartsNewOperationAfterInvalidation(t *testing.T) {
+	t.Parallel()
 	for _, reason := range []string{"completed", "prior solo proof", "scene epoch", "core replacement", "join generation"} {
 		t.Run(reason, func(t *testing.T) {
 			trial := newCheckpointArmCoalescingTrial(t)
@@ -268,6 +272,7 @@ func TestCheckpointArmStartsNewOperationAfterInvalidation(t *testing.T) {
 }
 
 func TestCheckpointArmRetainsSameAdmissionWhileCurrentIsUnloaded(t *testing.T) {
+	t.Parallel()
 	trial := newCheckpointArmCoalescingTrial(t)
 	trial.expire()
 	if err := trial.arm("shadow-timeout", nil); err != nil {

@@ -47,6 +47,7 @@ func devilsLairRetailAnchor(t *testing.T, segment retailPresentationSegment, id 
 }
 
 func TestDevilsLairRetailOpeningAndSnapshotRetainMusicAge(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		retail := loadRetailPresentationSegment(t, "devils-lair-startup-brackets.json", "devils-lair-startup-refresh")
 		ready := devilsLairRetailInput(t, retail, "s0:c2:f1954:i35:o10984")
@@ -123,6 +124,7 @@ func TestDevilsLairRetailOpeningAndSnapshotRetainMusicAge(t *testing.T) {
 }
 
 func TestDevilsLairRetailTrashTriggerPublishesVoiceOnce(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		retail := loadRetailPresentationSegment(t, "devils-lair-brackets.json", "devils-lair-refinery")
 		before := devilsLairRetailInput(t, retail, "s0:c1:f3257:i267:o53835")

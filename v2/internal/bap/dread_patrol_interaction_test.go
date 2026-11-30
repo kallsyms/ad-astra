@@ -26,6 +26,7 @@ func dreadPatrolBeaconCommand(t *testing.T, state map[string]any, retry bool) st
 }
 
 func TestDreadPatrolBeaconInteractionUsesBoundedObjectLifetime(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{dreadPatrolMission, 4, 11}
 	old := initialIntrinsicInteraction(false)
 	old.Generation = 1
@@ -73,6 +74,7 @@ func TestDreadPatrolBeaconInteractionUsesBoundedObjectLifetime(t *testing.T) {
 }
 
 func TestDreadPatrolNativeRearmRejectsRetainedSquareAndAcceptsNewSquare(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Event game.Event `json:"event"`
 	}

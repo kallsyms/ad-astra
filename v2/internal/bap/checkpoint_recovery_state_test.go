@@ -7,6 +7,7 @@ import (
 )
 
 func TestCheckpointIndependentOperationClocksAndReference(t *testing.T) {
+	t.Parallel()
 	for _, reference := range []byte{1, 2, 3} {
 		c, live, _ := checkpointLReports(t)
 		d := checkpointMReport(t)
@@ -38,6 +39,7 @@ func TestCheckpointIndependentOperationClocksAndReference(t *testing.T) {
 }
 
 func TestCheckpointPublishedDoorSurvivesResetRefresh(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{Catalog: "devils-lair", Role: SelectedAccountPrimaryStream, PlayerCharacterKey: 9, VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}}
 	if _, err := core.destinationSensorSnapshot(168, true); err != nil {
 		t.Fatal(err)

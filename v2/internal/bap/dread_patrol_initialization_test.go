@@ -35,6 +35,7 @@ func dreadPatrolInitializationSource(t *testing.T) []dreadPatrolSourceScene {
 // independently establish that private primary ownership includes both group2
 // and group1; encounter bindings must not narrow the initialization roster.
 func TestDreadPatrolInitializesEveryDeclaredPrimarySceneController(t *testing.T) {
+	t.Parallel()
 	scenes := dreadPatrolInitializationSource(t)
 	if len(scenes) != 19 {
 		t.Fatal("complete installed private scene roster changed")
@@ -92,12 +93,14 @@ func TestDreadPatrolInitializesEveryDeclaredPrimarySceneController(t *testing.T)
 }
 
 func TestDreadPatrolHullInitializationCoversActualNativeWaitSet(t *testing.T) {
+	t.Parallel()
 	testDreadPatrolNativeInitialization(t,
 		"../../../testdata/research/rpcs3/analysis/20261014-dread-patrol-native3-initialization-boundary/native-roster.json",
 		8, 340, 294, 46)
 }
 
 func TestDreadPatrolHoldInitializationCoversActualNativeWaitSet(t *testing.T) {
+	t.Parallel()
 	testDreadPatrolNativeInitialization(t,
 		"../../../testdata/research/rpcs3/analysis/20261014-dread-patrol-native5-hold-initialization-boundary/native-roster.json",
 		96, 149, 106, 43)

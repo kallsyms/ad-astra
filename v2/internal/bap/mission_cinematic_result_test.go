@@ -41,6 +41,7 @@ func grantKnownBAPQuest(t *testing.T, store *db.Store, account db.Account, chara
 }
 
 func TestNativeCinematicResultWaitsForWholeWriteAndRetriesOriginalQuestDecision(t *testing.T) {
+	t.Parallel()
 	s, join := heroReturnTrial(t)
 	admitHeroReturn(t, s, join)
 	main := s.associatedMain()
@@ -124,6 +125,7 @@ func TestNativeCinematicResultWaitsForWholeWriteAndRetriesOriginalQuestDecision(
 }
 
 func TestNativeCinematicResultReplacementReframesOnlyTransport(t *testing.T) {
+	t.Parallel()
 	s, join := heroReturnTrial(t)
 	admitHeroReturn(t, s, join)
 	core := s.selectedCore

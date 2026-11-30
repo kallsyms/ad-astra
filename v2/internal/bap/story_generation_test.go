@@ -8,6 +8,7 @@ import (
 )
 
 func TestGeneratedStoryLeaveCompletesWithoutGameplayAdmission(t *testing.T) {
+	t.Parallel()
 	for _, selection := range []DirectorSelection{cosmodromePatrolActivity, restorationActivity} {
 		main := newPeerPublicationSession(t, NewRegistry(), nil, "story-leave")
 		_, _ = main.resourceActivity.selectActivity(selection)
@@ -23,6 +24,7 @@ func TestGeneratedStoryLeaveCompletesWithoutGameplayAdmission(t *testing.T) {
 }
 
 func TestGeneratedStoryRejectsRetiredAndUnknownReplayFallback(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "story-ownership")
 	_, _ = main.resourceActivity.selectActivity(restorationActivity)
 	old := &activityInstance{kind: "restoration", id: "old"}
@@ -51,6 +53,7 @@ func TestGeneratedStoryRejectsRetiredAndUnknownReplayFallback(t *testing.T) {
 }
 
 func TestScopedDestinationAuthorityCannotLeakIntoAnotherRole(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		primary, ambient string
 		index            int32
@@ -114,6 +117,7 @@ func TestScopedDestinationAuthorityCannotLeakIntoAnotherRole(t *testing.T) {
 }
 
 func TestStorySceneReentryRetainsClearedEncounterAndSeed(t *testing.T) {
+	t.Parallel()
 	core := selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream, Story: &storyMissionState{Kind: "restoration"}, MissionSeed: 0x8123456789abcdef}
 	if _, err := core.destinationSensorSnapshot(104, true); err != nil {
 		t.Fatal(err)
@@ -138,6 +142,7 @@ func TestStorySceneReentryRetainsClearedEncounterAndSeed(t *testing.T) {
 }
 
 func TestStoryPlayerTokenUpdatePreservesCurrentPlayer(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	a := &activityInstance{kind: "restoration"}
@@ -170,6 +175,7 @@ func TestStoryPlayerTokenUpdatePreservesCurrentPlayer(t *testing.T) {
 }
 
 func TestStoryWorldReplacementRetainsAuthorityBeforeScene(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "story-world-resume")
 	_, _ = main.resourceActivity.selectActivity(restorationActivity)
 	mission := &activityInstance{kind: "restoration", id: "first"}

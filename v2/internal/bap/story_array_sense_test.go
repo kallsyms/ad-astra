@@ -39,6 +39,7 @@ func arraySenseFixtures(t *testing.T) []arraySenseFixture {
 }
 
 func TestStoryArraySensedNativeAndLive(t *testing.T) {
+	t.Parallel()
 	for _, f := range arraySenseFixtures(t) {
 		t.Run(fmt.Sprintf("%s_%d", f.Source, f.Frame), func(t *testing.T) {
 			b, e := hex.DecodeString(f.BodyHex)
@@ -87,6 +88,7 @@ func TestStoryArraySensedNativeAndLive(t *testing.T) {
 }
 
 func TestStoryArraySensedCoalescedTrailingRecord(t *testing.T) {
+	t.Parallel()
 	var f arraySenseFixture
 	for _, v := range arraySenseFixtures(t) {
 		if v.Frame == 60666 {

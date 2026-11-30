@@ -7,6 +7,7 @@ import (
 )
 
 func TestPlayerSensorLevelMetricPreservesHistoricalJSON(t *testing.T) {
+	t.Parallel()
 	var state PlayerSensorState
 	if err := json.Unmarshal([]byte(`{"Level":53.5}`), &state); err != nil {
 		t.Fatal(err)

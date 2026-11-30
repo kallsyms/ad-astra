@@ -10,6 +10,7 @@ import (
 )
 
 func TestTerminalGameplayClockSurvivesFailedWriteAndReplacement(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "terminal-clock")
@@ -112,6 +113,7 @@ func gameplayClockTestCore() *selectedAccountCore {
 }
 
 func TestGameplayClockBlockedWriteCannotCommitAnotherWorld(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	core := gameplayClockTestCore()
@@ -154,6 +156,7 @@ func TestGameplayClockBlockedWriteCannotCommitAnotherWorld(t *testing.T) {
 }
 
 func TestGameplayClockPublicationRequiresSuccessfulOwnedWrite(t *testing.T) {
+	t.Parallel()
 	core := gameplayClockTestCore()
 	connection := &storyPartialWriteConn{fail: true}
 	s := &Session{selectedCore: core, resourceJoinGeneration: 4, conn: connection, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
@@ -239,6 +242,7 @@ func TestGameplayClockPublicationRequiresSuccessfulOwnedWrite(t *testing.T) {
 }
 
 func TestGameplayClockFreezeAndLifetimeIsolation(t *testing.T) {
+	t.Parallel()
 	clock, err := newGameplayClock(700, 50)
 	if err != nil {
 		t.Fatal(err)
@@ -290,6 +294,7 @@ func TestGameplayClockFreezeAndLifetimeIsolation(t *testing.T) {
 }
 
 func TestGameplayClockManagerPauseResumeOrdersReceipts(t *testing.T) {
+	t.Parallel()
 	clock, err := newGameplayClock(700, 100)
 	if err != nil {
 		t.Fatal(err)

@@ -7,6 +7,7 @@ import (
 )
 
 func TestInventoryDebugEventsStayOffActivityStreams(t *testing.T) {
+	t.Parallel()
 	s := &Session{role: "activity"}
 	for _, kind := range []string{"grant_item", "equip_item", "move_item"} {
 		if err := s.dispatchDebugEvent(context.Background(), DebugEvent{Type: kind}); err != nil {
@@ -16,6 +17,7 @@ func TestInventoryDebugEventsStayOffActivityStreams(t *testing.T) {
 }
 
 func TestDarkWithinStartupFixtures(t *testing.T) {
+	t.Parallel()
 	for name := range selectedAccountFixtureDefs {
 		if !strings.HasPrefix(name, "dark-within-") {
 			continue

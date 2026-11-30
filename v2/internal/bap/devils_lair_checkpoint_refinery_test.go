@@ -44,6 +44,7 @@ func checkpointAuthorityForScene(t *testing.T, raw []byte, policy checkpointScen
 }
 
 func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
+	t.Parallel()
 	entry, err := devilsRefineryCheckpointScene()
 	if err != nil {
 		t.Fatal(err)
@@ -122,6 +123,7 @@ func TestDevilsCheckpointRefineryNativeEntryLifecycle(t *testing.T) {
 }
 
 func TestDevilsCheckpointRefineryPolicyScope(t *testing.T) {
+	t.Parallel()
 	policy, _ := missionCheckpointScene("devils-lair", "refinery")
 	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 152, Index: 152, Hash: checkpointSceneReference(t, policy).Hash}}
 	if _, err := armDevilsLairCheckpoint("refinery", 2, 3, ref, "owned-death"); err != nil {
@@ -149,6 +151,7 @@ func TestDevilsCheckpointRefineryPolicyScope(t *testing.T) {
 }
 
 func TestDevilsCheckpointRefineryRetainsMembershipAndMasks(t *testing.T) {
+	t.Parallel()
 	_, live := checkpointTestContext(t)
 	policy, _ := missionCheckpointScene("devils-lair", "refinery")
 	live.Membership.Members[2].Index = policy.Index

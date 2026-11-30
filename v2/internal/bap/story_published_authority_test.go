@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestStoryPublishedAuthoritySeparatesRolesAndReceipts(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0xd7f68da0, 4, 53}
 	primary, world := &Session{resourceJoinGeneration: 3}, &Session{resourceJoinGeneration: 4}
 	primaryCore := &selectedAccountCore{Published: true, MissionAuthority: map[StorySensorKey]missionSensorState{key: ObjectInitialState{Generation: 11}}}
@@ -62,6 +63,7 @@ func TestStoryPublishedAuthoritySeparatesRolesAndReceipts(t *testing.T) {
 }
 
 func TestStoryPublishedObjectAnnotationUsesMatchingRoleBaseline(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0xd7f68da0, 4, 53}
 	session := &Session{resourceJoinGeneration: 7}
 	core := &selectedAccountCore{Published: true, SensorAuthority: map[StorySensorKey]SensorInitialState{

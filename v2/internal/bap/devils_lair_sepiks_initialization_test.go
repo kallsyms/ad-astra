@@ -7,6 +7,7 @@ import (
 )
 
 func TestDevilsLairSepiksHolderNativeEncoding(t *testing.T) {
+	t.Parallel()
 	ref := SensorReference{Registry: 0xfc0e45a3, Family: 33, Index: 124}
 	for _, tc := range []struct {
 		name string
@@ -39,6 +40,7 @@ func TestDevilsLairSepiksHolderNativeEncoding(t *testing.T) {
 }
 
 func TestDevilsLairSepiksInitialRosterAndRetainedState(t *testing.T) {
+	t.Parallel()
 	body, err := generatedDevilsLairSepiksInitial(nil)
 	if err != nil {
 		t.Fatal(err)

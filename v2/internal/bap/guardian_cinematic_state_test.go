@@ -6,6 +6,7 @@ import (
 )
 
 func TestGuardianCinematicCommonStateUsesLiveIdentityAndCounters(t *testing.T) {
+	t.Parallel()
 	const key = 0x2000000012345678
 	body, n, err := initialMissionScoreboardRecord(key, missionStats{Kills: 9, Precision: 3, Deaths: 1})
 	if err != nil {

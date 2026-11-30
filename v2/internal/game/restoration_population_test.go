@@ -233,105 +233,69 @@ func TestRestorationRefillReentryAndPersonalRespawnPreserveEarnedClears(t *testi
 	}
 }
 
-func TestRestorationRefillRestoreAndLegacyUpgradeDoNotRespawnEarnedSupport(t *testing.T) {
-	for _, legacy := range []bool{false, true} {
-		t.Run(map[bool]string{false: "tracked refill", true: "legacy encounter"}[legacy], func(t *testing.T) {
-			trial := restorationPopulationTrial(t)
-			if !legacy {
-				restorationPopulationClearSupports(trial, 0)
-				restorationPopulationBody(trial, 1, 6, nil)
-				restorationPopulationGroup(trial, "archon_4", 4, 1)
-				restorationPopulationGroup(trial, "archon_4", 2, 1)
-			}
-			snapshot := trial.run.Snapshot()
-			if legacy {
-				delete(snapshot.State, "archonSupports")
-			}
-			raw, err := json.Marshal(snapshot)
-			if err != nil {
-				t.Fatal(err)
-			}
-			store := &definitionStore{state: raw}
-			trial.run, err = game.OpenDefinition(t.Context(), snapshot.ID, snapshot.Owner, game.RestorationDefinition(), store)
-			if err != nil {
-				t.Fatal(err)
-			}
-			before := len(restorationPopulationRefills(trial))
-			trial.send("restoration.observation.entered", map[string]any{"scope": "restored-primary/3/13"})
-			if legacy {
-				trial.send("restoration.riksis", map[string]any{"name": "riksis", "bodyVitality": 6})
-				if restorationPopulationState(trial)["legacyUnobserved"] != true {
-					t.Fatal("legacy encounter invented optional history")
-				}
-				restorationPopulationClearSupports(trial, 0)
-			} else {
-				restorationPopulationBody(trial, 2, 5, nil)
-				for _, name := range []string{"archon_6", "archon_8"} {
-					restorationPopulationGroup(trial, name, 4, 1)
-					restorationPopulationGroup(trial, name, 2, 1)
-				}
-				if len(restorationPopulationRefills(trial)) != before+1 {
-					t.Fatal("restore duplicated a refill or lost its current earned clear")
-				}
-			}
-			// A new observation scope cannot inherit the boss's old active
-			// witness. Its genuine fresh active report must precede clear.
-			restorationPopulationGroup(trial, "archon_2", 4, 1)
-			restorationPopulationGroup(trial, "archon_2", 2, 1)
-			trial.phase("fallen_cleared")
-			if legacy && len(restorationPopulationRefills(trial)) != before {
-				t.Fatal("legacy restore respawned optional supports")
-			}
-		})
+func TestRestorationRefillRestoreDoesNotRespawnEarnedSupport(t *testing.T) {
+	trial := restorationPopulationTrial(t)
+	restorationPopulationClearSupports(trial, 0)
+	restorationPopulationBody(trial, 1, 6, nil)
+	restorationPopulationGroup(trial, "archon_4", 4, 1)
+	restorationPopulationGroup(trial, "archon_4", 2, 1)
+	snapshot := trial.run.Snapshot()
+	raw, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
 	}
+	store := &definitionStore{state: raw}
+	trial.run, err = game.OpenDefinition(t.Context(), snapshot.ID, snapshot.Owner, game.RestorationDefinition(), store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := len(restorationPopulationRefills(trial))
+	trial.send("restoration.observation.entered", map[string]any{"scope": "restored-primary/3/13"})
+	restorationPopulationBody(trial, 2, 5, nil)
+	for _, name := range []string{"archon_6", "archon_8"} {
+		restorationPopulationGroup(trial, name, 4, 1)
+		restorationPopulationGroup(trial, name, 2, 1)
+	}
+	if len(restorationPopulationRefills(trial)) != before+1 {
+		t.Fatal("restore duplicated a refill or lost its current earned clear")
+	}
+	// A new observation scope cannot inherit the boss's old active
+	// witness. Its genuine fresh active report must precede clear.
+	restorationPopulationGroup(trial, "archon_2", 4, 1)
+	restorationPopulationGroup(trial, "archon_2", 2, 1)
+	trial.phase("fallen_cleared")
 }
 
 func TestRestorationInitialScopeChangePreservesClearsAndRequiresNewActiveWitness(t *testing.T) {
-	for _, legacy := range []bool{false, true} {
-		t.Run(map[bool]string{false: "tracked initial wave", true: "legacy initial wave"}[legacy], func(t *testing.T) {
-			trial := restorationPopulationTrial(t)
-			restorationPopulationGroup(trial, "archon_4", 4, 0)
-			restorationPopulationGroup(trial, "archon_4", 2, 0)
-			for _, name := range []string{"archon_2", "archon_6", "archon_8"} {
-				trial.send("encounter.state", map[string]any{"group": name, "state": 4, "sequence": 100,
-					"initialConstructor": name != "archon_2"})
-			}
-			restorationPopulationBody(trial, 1, 10, nil)
-			if legacy {
-				snapshot := trial.run.Snapshot()
-				delete(snapshot.State, "archonSupports")
-				raw, err := json.Marshal(snapshot)
-				if err != nil {
-					t.Fatal(err)
-				}
-				trial.run, err = game.OpenDefinition(t.Context(), snapshot.ID, snapshot.Owner, game.RestorationDefinition(), &definitionStore{state: raw})
-				if err != nil {
-					t.Fatal(err)
-				}
-			}
-			trial.send("restoration.observation.entered", map[string]any{"scope": "new-transport/same-generation/13"})
-			for _, name := range []string{"archon_2", "archon_6", "archon_8"} {
-				trial.send("encounter.state", map[string]any{"group": name, "state": 2, "sequence": 1,
-					"initialConstructor": name != "archon_2"})
-			}
-			trial.phase("archon_combat")
-			if len(restorationPopulationRefills(trial)) != 0 || trial.commandCount("activity.complete") != 0 {
-				t.Fatal("new-scope cleanup inherited a previous active witness")
-			}
-			groups := trial.run.Snapshot().State["groups"].(map[string]any)
-			if groups["archon_4"].(map[string]any)["cleared"] != true {
-				t.Fatal("scope change erased an earned initial support clear")
-			}
-			for _, name := range []string{"archon_2", "archon_6", "archon_8"} {
-				trial.send("encounter.state", map[string]any{"group": name, "state": 4, "sequence": 2,
-					"initialConstructor": name != "archon_2"})
-				trial.send("encounter.state", map[string]any{"group": name, "state": 2, "sequence": 3,
-					"initialConstructor": name != "archon_2"})
-			}
-			trial.phase("fallen_cleared")
-			if trial.commandCount("activity.complete") != 1 || len(restorationPopulationRefills(trial)) != 0 {
-				t.Fatal("fresh reset sequences did not preserve the original completion gate")
-			}
-		})
+	trial := restorationPopulationTrial(t)
+	restorationPopulationGroup(trial, "archon_4", 4, 0)
+	restorationPopulationGroup(trial, "archon_4", 2, 0)
+	for _, name := range []string{"archon_2", "archon_6", "archon_8"} {
+		trial.send("encounter.state", map[string]any{"group": name, "state": 4, "sequence": 100,
+			"initialConstructor": name != "archon_2"})
+	}
+	restorationPopulationBody(trial, 1, 10, nil)
+	trial.send("restoration.observation.entered", map[string]any{"scope": "new-transport/same-generation/13"})
+	for _, name := range []string{"archon_2", "archon_6", "archon_8"} {
+		trial.send("encounter.state", map[string]any{"group": name, "state": 2, "sequence": 1,
+			"initialConstructor": name != "archon_2"})
+	}
+	trial.phase("archon_combat")
+	if len(restorationPopulationRefills(trial)) != 0 || trial.commandCount("activity.complete") != 0 {
+		t.Fatal("new-scope cleanup inherited a previous active witness")
+	}
+	groups := trial.run.Snapshot().State["groups"].(map[string]any)
+	if groups["archon_4"].(map[string]any)["cleared"] != true {
+		t.Fatal("scope change erased an earned initial support clear")
+	}
+	for _, name := range []string{"archon_2", "archon_6", "archon_8"} {
+		trial.send("encounter.state", map[string]any{"group": name, "state": 4, "sequence": 2,
+			"initialConstructor": name != "archon_2"})
+		trial.send("encounter.state", map[string]any{"group": name, "state": 2, "sequence": 3,
+			"initialConstructor": name != "archon_2"})
+	}
+	trial.phase("fallen_cleared")
+	if trial.commandCount("activity.complete") != 1 || len(restorationPopulationRefills(trial)) != 0 {
+		t.Fatal("fresh reset sequences did not preserve the original completion gate")
 	}
 }

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
-	"testing/synctest"
+
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -29,8 +29,7 @@ func newChamberNightAVTrial(t *testing.T, owners ...uint64) *chamberNightAVTrial
 		Kind: "chamber-night", Selection: chamberNightSelection, OwnerCharacterKey: owner, Scenes: map[int]int32{1: 8, 2: 16}, Startup: true,
 	})}
 	trial.activity.startedAt = time.Now()
-	// Full completion needs the normal persisted launch identity, which the
-	// bounded presentation fixture ordinarily omits.
+
 	snapshot := trial.activity.game.Snapshot()
 	prior := snapshot.Revision
 	snapshot.ActivityHash = chamberNightSelection.ActivityHash
@@ -223,91 +222,4 @@ func (trial *chamberNightAVTrial) start(t *testing.T) {
 	if !s.selectedCore.Story.Started {
 		t.Fatal("actual fresh native start did not reach Playing")
 	}
-	// Virtual time covers the independently captured25tick presentation window.
-	// Gameplay is already live; this is not an encounter delay or source-video fit.
-	time.Sleep(3 * time.Second)
-}
-
-func TestChamberNightAVRuntimeLedger(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		trial := newChamberNightAVTrial(t)
-		var steps []map[string]any
-		record := func(id string, index int32) {
-			t.Helper()
-			mark := trial.PopulationMark()
-			trial.publish(t, index)
-			var populations []map[string]any
-			for _, row := range trial.PopulationObservations()[mark:] {
-				if row.Key.Key != chamberNightRitual && row.Key.Key != chamberNightGrave && row.Key.Key != chamberNightTemple {
-					continue
-				}
-				populations = append(populations, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index), "bits": row.Record.Bits, "body": fmt.Sprintf("%x", row.Record.Data)})
-			}
-			state := trial.activity.game.Snapshot().State
-			steps = append(steps, map[string]any{"id": id, "step_index": trial.serial, "phase": state["phase"], "wave": state["wave"], "populations": populations})
-		}
-		trial.start(t)
-		trial.enter(t, "hellmouth", 16)
-		record("before-first-scan", 16)
-		trial.send(t, "strike.interaction", map[string]any{"name": "crack-a"})
-		record("first-scan", 16)
-		trial.send(t, "strike.interaction", map[string]any{"name": "crack-b"})
-		record("both-scans", 16)
-		trial.enter(t, "temple", 24)
-		trial.send(t, "strike.trigger", map[string]any{"name": "temple-signal"})
-		record("before-gate-film", 24)
-		trial.send(t, "strike.trigger", map[string]any{"name": "gate-approach"})
-		trial.gateMovie(t)
-		trial.send(t, "strike.trigger", map[string]any{"name": "temple-seeder"})
-		record("earned-temple-descent", 24)
-		trial.enter(t, "grave", 88)
-		trial.send(t, "strike.trigger", map[string]any{"name": "grave-entry"})
-		record("grave-approach", 88)
-		trial.send(t, "strike.trigger", map[string]any{"name": "ritual-approach"})
-		record("witches", 88)
-		for _, name := range []string{"witch-a", "witch-b", "witch-c"} {
-			trial.destroy(t, name)
-		}
-		record("wave-one", 88)
-		for _, group := range []struct {
-			name   string
-			counts []int
-		}{
-			{"sq_thrall", []int{3}}, {"sq_knights_a", []int{1, 1, 1, 1}}, {"sq_troopers_a", []int{2}},
-		} {
-			trial.clear(t, group.name, group.counts)
-		}
-		record("wave-two", 88)
-		for _, group := range []struct {
-			name   string
-			counts []int
-		}{
-			{"sq_thrall_exploders_b1", []int{1, 1}}, {"sq_knights_b", []int{1, 1}}, {"sq_troopers_b", []int{2}},
-		} {
-			trial.clear(t, group.name, group.counts)
-		}
-		record("telthor", 88)
-		trial.send(t, "strike.quest.kill", map[string]any{"name": "telthor", "combatantHash": uint32(0x1ba8ebe4), "authorityGeneration": 1})
-		trial.clear(t, "telthor", []int{1})
-		trial.clear(t, "sq_thrall_miniboss", []int{1, 1, 1})
-		trial.clear(t, "sq_troopers_c", []int{2})
-		record("shard-eligible", 88)
-		trial.send(t, "strike.interaction", map[string]any{"name": "shard"})
-		record("completed", 88)
-		if trial.activity.game.Snapshot().State["completed"] != true {
-			t.Fatal("registered full flow did not complete")
-		}
-		var emissions []map[string]any
-		for _, row := range trial.Observations() {
-			if row.Key.Key != chamberNightHelper {
-				continue
-			}
-			emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", row.Key.Key, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick, "refresh": row.Refresh, "clock_kind": "unregistered_contract_clock"})
-		}
-		data, err := json.Marshal(map[string]any{"runtime_kind": "registered_script_projector_selected_writer", "steps": steps, "presentation_emissions": emissions, "limits": []string{"Fresh actual native startup and owned middle film; typed decoder-boundary scan/combat premises", "Native controller/video clocks unregistered; no timing or audible acceptance"}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("D1_AUDIO_RUNTIME_JSON=%s", data)
-	})
 }

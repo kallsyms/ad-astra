@@ -27,6 +27,7 @@ func pendingWakeningCohort(t *testing.T, partial bool) *wakeningAVTrial {
 }
 
 func TestAuthoredCohortCheckpointPausePreservesProvenPartialGroup(t *testing.T) {
+	t.Parallel()
 	for _, input := range []string{"none", "live", "known-retired", "duplicate-terminal"} {
 		t.Run(input, func(t *testing.T) {
 			trial := pendingWakeningCohort(t, true)
@@ -62,6 +63,7 @@ func TestAuthoredCohortCheckpointPausePreservesProvenPartialGroup(t *testing.T) 
 }
 
 func TestAuthoredCohortCheckpointUnavailableMemberRequestsOneWholeRefight(t *testing.T) {
+	t.Parallel()
 	for _, input := range []string{"new-terminal", "new-retired", "both", "duplicate-rejected"} {
 		t.Run(input, func(t *testing.T) {
 			trial := pendingWakeningCohort(t, true)
@@ -130,6 +132,7 @@ func TestAuthoredCohortCheckpointUnavailableMemberRequestsOneWholeRefight(t *tes
 }
 
 func TestAuthoredCohortCheckpointRecoveryFrozenFailedWrite(t *testing.T) {
+	t.Parallel()
 	trial := pendingWakeningCohort(t, true)
 	trial.nativeActor(t, 39, 102, true)
 	state := trial.activity.game.Snapshot().State
@@ -177,6 +180,7 @@ func TestAuthoredCohortCheckpointRecoveryFrozenFailedWrite(t *testing.T) {
 }
 
 func TestAuthoredCohortCompletePublishedCommandVectorKinds(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name     string
 		commands *ActorCommandChanges
@@ -195,6 +199,7 @@ func TestAuthoredCohortCompletePublishedCommandVectorKinds(t *testing.T) {
 }
 
 func TestAuthoredCohortCheckpointRecoveryRejectsObsoleteScope(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"current", "scene", "epoch", "observation", "join", "character", "generation", "interrupted", "completed", "selection", "unpublished", "disabled", "emitted", "new-core", "sparse-vector"} {
 		t.Run(name, func(t *testing.T) {
 			trial := pendingWakeningCohort(t, true)
@@ -254,6 +259,7 @@ func TestAuthoredCohortCheckpointRecoveryRejectsObsoleteScope(t *testing.T) {
 }
 
 func TestAuthoredCohortCheckpointCancellationWaitsForCurrentReadyOrUnrelatedWrite(t *testing.T) {
+	t.Parallel()
 	for _, pause := range []string{"current-not-started", "unrelated-frozen-write"} {
 		t.Run(pause, func(t *testing.T) {
 			trial := pendingWakeningCohort(t, true)
@@ -315,6 +321,7 @@ func TestAuthoredCohortCheckpointCancellationWaitsForCurrentReadyOrUnrelatedWrit
 }
 
 func TestAuthoredCohortCheckpointOptInAndClassifiedTargetBounds(t *testing.T) {
+	t.Parallel()
 	trial := newActorCohortTrial(t)
 	core := trial.primary.selectedCore
 	state := trial.activity.game.Snapshot().State

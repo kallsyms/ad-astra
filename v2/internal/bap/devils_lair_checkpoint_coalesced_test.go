@@ -47,6 +47,7 @@ func checkpointLReports(t *testing.T) (sceneCheckpoint, checkpointLive, []worldA
 }
 
 func TestDevilsCheckpointLCoalescedWithdrawRejoin(t *testing.T) {
+	t.Parallel()
 	c, live, ds := checkpointLReports(t)
 	advance := func(r checkpointReport) checkpointPlan {
 		t.Helper()
@@ -110,6 +111,7 @@ func TestDevilsCheckpointLCoalescedWithdrawRejoin(t *testing.T) {
 }
 
 func TestDevilsCheckpointIndependentSparseReadiness(t *testing.T) {
+	t.Parallel()
 	for _, goalFirst := range []bool{false, true} {
 		t.Run(map[bool]string{true: "goal-before-extra2", false: "extra2-before-goal"}[goalFirst], func(t *testing.T) {
 			c, live, ds := checkpointLReports(t)
@@ -147,6 +149,7 @@ func TestDevilsCheckpointIndependentSparseReadiness(t *testing.T) {
 }
 
 func TestDevilsCheckpointLRejectsMixedOperations(t *testing.T) {
+	t.Parallel()
 	for _, bad := range []string{"extra-counter", "goal-counter", "foreign-request", "no-goal1"} {
 		t.Run(bad, func(t *testing.T) {
 			c, live, ds := checkpointLReports(t)

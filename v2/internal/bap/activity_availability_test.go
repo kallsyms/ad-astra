@@ -6,6 +6,7 @@ import (
 )
 
 func TestRaidAvailabilityFollowsAuthoredSchedule(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		at           string
 		normal, hard int8

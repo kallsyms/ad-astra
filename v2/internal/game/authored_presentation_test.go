@@ -2,7 +2,6 @@ package game_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -152,7 +151,7 @@ func TestAuthoredPresentationDoesNotLatchRejectedOrUncommittedCue(t *testing.T) 
 	}
 }
 
-func TestAuthoredPresentationLazyOlderStateAndQualifiedNegativeEvents(t *testing.T) {
+func TestAuthoredPresentationRejectsUnqualifiedNegativeEvents(t *testing.T) {
 	store := &definitionStore{}
 	definition := presentationDefinition()
 	instance, err := game.OpenDefinition(t.Context(), t.Name(), "owner", definition, store)
@@ -160,18 +159,6 @@ func TestAuthoredPresentationLazyOlderStateAndQualifiedNegativeEvents(t *testing
 		t.Fatal(err)
 	}
 	if err := instance.Dispatch(t.Context(), game.Event{ID: "initialize", Type: "initialize"}); err != nil {
-		t.Fatal(err)
-	}
-	// Simulate a durable pre-feature snapshot, retaining the actual source,
-	// capability identity, scene and revision of the opened runtime.
-	older := instance.Snapshot()
-	delete(older.State, "presentationCues")
-	store.state, err = json.Marshal(older)
-	if err != nil {
-		t.Fatal(err)
-	}
-	instance, err = game.OpenDefinition(t.Context(), t.Name(), "owner", definition, store)
-	if err != nil {
 		t.Fatal(err)
 	}
 	for index, mutation := range []func(map[string]any){
@@ -184,16 +171,14 @@ func TestAuthoredPresentationLazyOlderStateAndQualifiedNegativeEvents(t *testing
 		if err := instance.Dispatch(t.Context(), event); err != nil {
 			t.Fatal(err)
 		}
-		if state := instance.Snapshot(); state.State["presentationCues"] != nil || len(state.Pending) != 0 {
-			t.Fatal("unqualified event claimed the first cue", state)
+		if len(instance.Snapshot().Pending) != 0 {
+			t.Fatal("unqualified event emitted a cue command", instance.Snapshot().Pending)
 		}
 	}
 	if err := instance.Dispatch(t.Context(), presentationEvent(instance, "scan/current", "scan")); err != nil {
 		t.Fatal(err)
 	}
-	cues, ok := instance.Snapshot().State["presentationCues"].(map[string]any)
-	source, scoped := cues["presentation/scan"].(map[string]any)
-	if !ok || !scoped || source["owner"] != "scene" || source["scene"] != "room" || source["epoch"] != float64(1) || len(instance.Snapshot().Pending) != 1 {
-		t.Fatal("older state could not record its first qualified cue", instance.Snapshot())
+	if pending := instance.Snapshot().Pending; len(pending) != 1 || pending[0].Objective != "presentation/scan" {
+		t.Fatal("qualified cue did not emit one command", pending)
 	}
 }

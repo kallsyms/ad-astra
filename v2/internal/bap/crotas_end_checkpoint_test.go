@@ -7,6 +7,7 @@ import (
 )
 
 func TestCrotasCheckpointUsesRaidRosterAndFreshAuthority(t *testing.T) {
+	t.Parallel()
 	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
 	if err != nil {
 		t.Fatal(err)
@@ -94,6 +95,7 @@ func TestCrotasCheckpointUsesRaidRosterAndFreshAuthority(t *testing.T) {
 }
 
 func TestCrotasStatisticsStayInAdmittedWorld(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{Catalog: "crotas-end", Role: SelectedAccountPrimaryStream,
 		MissionAuthority: map[StorySensorKey]missionSensorState{}}
 	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
@@ -133,6 +135,7 @@ func TestCrotasStatisticsStayInAdmittedWorld(t *testing.T) {
 }
 
 func TestCrotasWipePublicationBindsReservedWorldClock(t *testing.T) {
+	t.Parallel()
 	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
 	if err != nil {
 		t.Fatal(err)
@@ -162,6 +165,7 @@ func TestCrotasWipePublicationBindsReservedWorldClock(t *testing.T) {
 }
 
 func TestCrotasSoloRecoveryRequiresAdmittedMembership(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*selectedAccountCore, *Session)
@@ -204,6 +208,7 @@ func TestCrotasSoloRecoveryRequiresAdmittedMembership(t *testing.T) {
 // scene state is 53ff6ee4. A reset retains the admitted connection; the scene
 // policy cannot substitute its state hash or require one particular entrance.
 func TestCrotasCheckpointRetainsOwnedConnection(t *testing.T) {
+	t.Parallel()
 	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
 	if err != nil {
 		t.Fatal(err)
@@ -249,6 +254,7 @@ func TestCrotasCheckpointRetainsOwnedConnection(t *testing.T) {
 }
 
 func TestCrotasBridgeCheckpointRestoresAuthoredScene(t *testing.T) {
+	t.Parallel()
 	definition, err := missionCheckpointDefinition("crotas-end", "bridge", "bridge")
 	if err != nil {
 		t.Fatal(err)

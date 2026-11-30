@@ -7,6 +7,7 @@ import (
 )
 
 func TestCrotasFixedBossHasOneAllocationOwner(t *testing.T) {
+	t.Parallel()
 	assertShieldResponse := func(actor ActorSensorState, enabled bool) {
 		t.Helper()
 		// Independent authored interface8108e51c: temper_shield_stun admits
@@ -70,6 +71,7 @@ func TestCrotasFixedBossHasOneAllocationOwner(t *testing.T) {
 }
 
 func TestCrotasFixedBossKillAdmission(t *testing.T) {
+	t.Parallel()
 	// This is the ordinary native terminal report after a real relic hit.
 	// The trial preconditioned body vitality to 1%; it did not inject a kill.
 	frame := loadFixtureBAPFrameForTest(t, "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl", MsgSelectedAccountReq, 2698)
@@ -151,6 +153,7 @@ func TestCrotasFixedBossKillAdmission(t *testing.T) {
 }
 
 func TestCrotasActorVitalityPreservesSparseFields(t *testing.T) {
+	t.Parallel()
 	demand := ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(3))}
 	record := StorySenseRecord{Sensor: crotasEndCrotaActor, Sequence: 2, NativeFields: map[int]uint64{8: 2, 10: 0}}
 	data, ok := actorVitalityData(record, demand)

@@ -8,6 +8,7 @@ import (
 )
 
 func TestSquadQuotaFeedbackWithoutAlertTransition(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("captures/rpcs3/analysis/20261007-crota-review/wizard-quota-feedback.json")
 	if err != nil {
 		t.Fatal(err)
@@ -57,6 +58,7 @@ func TestSquadQuotaFeedbackWithoutAlertTransition(t *testing.T) {
 }
 
 func TestSquadQuotaFeedbackRejectsIncompleteVector(t *testing.T) {
+	t.Parallel()
 	for _, fields := range []map[int]SenseSchemaField{
 		{},
 		{0: {Value: 9}},

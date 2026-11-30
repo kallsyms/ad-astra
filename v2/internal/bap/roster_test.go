@@ -53,6 +53,7 @@ func assertRosterKeys(t *testing.T, payload []byte, want []uint64) ResourceList 
 }
 
 func TestRosterEnvelopeAgainstHardware(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadGeneratedResponseFixture(0x00ce)
 	if err != nil || !ok {
 		t.Fatalf("capture: %v", err)
@@ -71,6 +72,7 @@ func TestRosterEnvelopeAgainstHardware(t *testing.T) {
 }
 
 func TestRosterDatabaseMembershipAndIdentity(t *testing.T) {
+	t.Parallel()
 	a := db.Account{ID: "a", ParentKeyHex: "4000000000000123"}
 	chars := []db.Character{
 		{ID: "t", AccountID: "a", RuntimeKeyHex: "2000000000000001", Class: "titan", Race: "exo", Gender: "masculine", Level: 1, Light: 5},
@@ -173,6 +175,7 @@ func TestRosterDatabaseMembershipAndIdentity(t *testing.T) {
 }
 
 func TestGuardianRosterUsesOnlyStoredCharactersOnEveryRequest(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), "guardian-intro")
 	if err != nil {
@@ -213,6 +216,7 @@ func TestGuardianRosterUsesOnlyStoredCharactersOnEveryRequest(t *testing.T) {
 }
 
 func TestRosterFailsClosedWithoutDatabase(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	s := &Session{}
 	if _, err := s.generatedCompletionMessage(0x00ce, 5); err == nil {

@@ -10,6 +10,7 @@ import (
 )
 
 func TestTTKSpecialRestrictionBoundariesFollowRetailRecovery(t *testing.T) {
+	t.Parallel()
 	last := newEarnedCheckpointTrial(t, lastRitesDefinition(), lastRitesSpec())
 	last.send("strike.scene.ready", map[string]any{"id": "abyss"})
 	lastPolicy := last.activity.RespawnRestriction
@@ -66,6 +67,7 @@ func TestTTKSpecialRestrictionBoundariesFollowRetailRecovery(t *testing.T) {
 }
 
 func TestShadowCallRestrictionKeepsTimeoutDistinctFromDeath(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, shadowCallDefinition(), shadowCallSpec())
 	policy := trial.activity.RespawnRestriction
 	if _, restricted := policy.Evaluate(restrictionSceneFixture(t, trial.activity, trial.runtime.Snapshot().State)); restricted {
@@ -114,6 +116,7 @@ func TestShadowCallRestrictionKeepsTimeoutDistinctFromDeath(t *testing.T) {
 }
 
 func TestTTKCinematicPoliciesAreManagedUnrestricted(t *testing.T) {
+	t.Parallel()
 	wanted := map[string]bool{"awoken": false, "speaker": false, "key-awaits": false, "heroes-return": false, "hangar-stakes": false, "city-arrival": false}
 	for _, definition := range activityDefinitions {
 		if _, owned := wanted[definition.Kind]; !owned {
@@ -138,6 +141,7 @@ func TestTTKCinematicPoliciesAreManagedUnrestricted(t *testing.T) {
 }
 
 func TestFirstFirewallRestrictionStartsAtVaultBeforeConsole(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, firstFirewallDefinition(), firstFirewallSpec())
 	policy := trial.activity.RespawnRestriction
 	trial.send("strike.scene.ready", map[string]any{"id": "vault"})
@@ -240,6 +244,7 @@ func ttkCancelledWipe(t *testing.T, trial *earnedCheckpointTrial, cancellationCo
 }
 
 func TestComingWarInvestigationRetryDoesNotSpawnTheFutureArena(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, comingWarDefinition(), comingWarSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "impactsite"})
 	trial.send("strike.trigger", map[string]any{"name": "enter-base"})
@@ -275,6 +280,7 @@ func TestComingWarInvestigationRetryDoesNotSpawnTheFutureArena(t *testing.T) {
 }
 
 func TestDreadnaughtRestrictionNeedsEarnedBeaconAndEndsBeforeDustoff(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, theDreadnaughtDefinition(), theDreadnaughtSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "cores"})
 	ttkRestriction(t, trial, 72, false)
@@ -311,6 +317,7 @@ func ttkObjectReceipt(trial *earnedCheckpointTrial, name string) {
 }
 
 func TestLostToLightActualCrystalGapRearmsEscapeAndRetainsRelicGates(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, lostToLightDefinition(), lostToLightSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "grave"})
 	ttkRestriction(t, trial, 88, true)
@@ -362,6 +369,7 @@ func TestLostToLightActualCrystalGapRearmsEscapeAndRetainsRelicGates(t *testing.
 }
 
 func TestRegicideRestrictedBridgeTravelHasRecoveryAndCurrentLifetime(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, regicideDefinition(), regicideSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "mausoleum"})
 	trial.send("strike.trigger", map[string]any{"name": "wall-arrival"})
@@ -421,6 +429,7 @@ func TestRegicideRestrictedBridgeTravelHasRecoveryAndCurrentLifetime(t *testing.
 }
 
 func TestEnemyTerminalReviveCancellationPreservesChallengeAndTravelRetry(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, enemyOfMyEnemyDefinition(), enemyOfMyEnemySpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "hull"})
 	ttkRestriction(t, trial, 8, true)
@@ -455,6 +464,7 @@ func TestEnemyTerminalReviveCancellationPreservesChallengeAndTravelRetry(t *test
 }
 
 func TestPrometheanAndDreadPatrolCancellationDoesNotRestartAttempt(t *testing.T) {
+	t.Parallel()
 	prom := newEarnedCheckpointTrial(t, prometheanCodeDefinition(), prometheanCodeSpec())
 	prom.send("strike.scene.ready", map[string]any{"id": "bunker"})
 	ttkRestriction(t, prom, 40, false)
@@ -473,6 +483,7 @@ func TestPrometheanAndDreadPatrolCancellationDoesNotRestartAttempt(t *testing.T)
 }
 
 func TestLastRitesReviveCancellationRetainsSurvivalDeadlineUntilResetCommit(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, lastRitesDefinition(), lastRitesSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "lens"})
 	trial.send("strike.object", map[string]any{"name": "husk", "generation": 2, "authorityGeneration": 2,

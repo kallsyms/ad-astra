@@ -29,6 +29,7 @@ func currentGhostLinkConsumerInput(t *testing.T, trial *prometheanCodeAVServing,
 // registered consumer. Inputs and failed writes are generated fixtures; no
 // gameplay admission, scanner time or audible dialogue is inferred.
 func TestAuthoredStrikeGhostLinkPreparedAuthorityCannotAcknowledgeFailedWrite(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := newPrometheanCodeAVServing(t, nil, 88)
 		trial.codes(t)
@@ -67,6 +68,7 @@ func TestAuthoredStrikeGhostLinkPreparedAuthorityCannotAcknowledgeFailedWrite(t 
 }
 
 func TestAuthoredStrikeGhostLinkRetainedAuthoritySurvivesUnrelatedFrozenOutput(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := newPrometheanCodeAVServing(t, nil, 88)
 		trial.codes(t)

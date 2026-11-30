@@ -11,6 +11,7 @@ import (
 // Fixtures are constructed from the native8080099a type9/raw32 descriptor and
 // independently decoded by NativeSchemaReader. They do not come from this codec.
 func TestActivityScoreboardEntryNativeKeyBits(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Cases []struct {
 			RawKey    uint32 `json:"raw_key"`
@@ -58,6 +59,7 @@ func TestActivityScoreboardEntryNativeKeyBits(t *testing.T) {
 }
 
 func TestActivityScoreboardEntryDefinitionKeyLegacyJSON(t *testing.T) {
+	t.Parallel()
 	legacy := []byte(`{"Unknown00":322170965,"Unknown08":0,"Team":16}`)
 	var entry ActivityScoreboardEntry
 	if err := json.Unmarshal(legacy, &entry); err != nil {

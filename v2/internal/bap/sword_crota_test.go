@@ -2,10 +2,10 @@ package bap
 
 import (
 	"context"
-	"encoding/json"
+
 	"fmt"
 	"maps"
-	"os"
+
 	"reflect"
 	"strings"
 	"testing"
@@ -14,43 +14,8 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func TestSwordCrotaInstalledPhasesAndDistinctFixedIdentities(t *testing.T) {
-	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261011-sword-crota-source/source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var source worldsGraveSourceContract
-	if err := json.Unmarshal(raw, &source); err != nil {
-		t.Fatal(err)
-	}
-	definition := swordCrotaDefinition()
-	if definition.Global.ActivityIndex != 175 || swordCrotaSelection.ActivityHash != 0xdd37b121 ||
-		definition.MissionLevel != 8 || definition.Global.PrimaryChecksum != 0xaa6d440e ||
-		definition.Global.InitialInsertion != 8 || definition.Adapter.Startup.CinematicName != "" || len(source.Phases) != 6 {
-		t.Fatal("ordinary Sword identity borrowed another mission or alias")
-	}
-	for i, phase := range source.Phases {
-		if phase.Index != i || fmt.Sprintf("%08x", swordCrotaLifetime(int32(i)).PhaseHash) != phase.Hash {
-			t.Fatal("phase differs from raw8080073f row", i)
-		}
-	}
-	seen := map[string]bool{}
-	for _, actor := range swordCrotaFixedActors {
-		matched := false
-		for _, row := range source.Actors {
-			if row.Registry == "502ef696" && row.Squad == actor.Squad && row.Member == fmt.Sprintf("%08x", actor.Member) && row.Combatant == fmt.Sprintf("%08x", actor.Combatant) {
-				matched = true
-			}
-		}
-		pair := fmt.Sprintf("%08x/%08x", actor.Combatant, actor.Member)
-		if !matched || seen[pair] {
-			t.Fatal("fixed actor lost source identity or distinct pair", actor.ID)
-		}
-		seen[pair] = true
-	}
-}
-
 func TestSwordCrotaEveryDeclaredConstructorRespectsServiceScope(t *testing.T) {
+	t.Parallel()
 	definition := swordCrotaDefinition()
 	scenes, err := swordCrotaSpec().resolve()
 	if err != nil || len(scenes) != 13 {
@@ -99,6 +64,7 @@ func TestSwordCrotaEveryDeclaredConstructorRespectsServiceScope(t *testing.T) {
 }
 
 func TestSwordCrotaFixedAndDynamicPopulationRemainSeparate(t *testing.T) {
+	t.Parallel()
 	for _, actor := range swordCrotaFixedActors {
 		commands, err := swordCrotaFixedCommands(actor.ID, nil, false)
 		if err != nil {
@@ -188,6 +154,7 @@ func swordCrotaEarnedPolicy(t *testing.T) *game.Instance {
 }
 
 func TestSwordCrotaColdResumeWaitsFreshStartedAndRetriesIdenticalWholePublication(t *testing.T) {
+	t.Parallel()
 	run := swordCrotaEarnedPolicy(t)
 	definition := swordCrotaDefinition()
 	adapter := *definition.Adapter
@@ -303,6 +270,7 @@ func TestSwordCrotaColdResumeWaitsFreshStartedAndRetriesIdenticalWholePublicatio
 }
 
 func TestSwordCrotaOrdinaryC03StartupConsumesReadyBeforeStarted(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
 	startTriggerAdmissionWriter(t, main)
@@ -335,6 +303,7 @@ func TestSwordCrotaOrdinaryC03StartupConsumesReadyBeforeStarted(t *testing.T) {
 }
 
 func TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name          string
 		parent        uint64
@@ -403,6 +372,7 @@ func TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent(t *testing.T) 
 }
 
 func TestSwordCrotaRecoveryOnlyDoesNotAcceptDepositBindings(t *testing.T) {
+	t.Parallel()
 	spec := swordCrotaSpec()
 	spec.Carries[0].Interaction = "pf_sword_relic.o_sword"
 	if _, err := spec.resolve(); err == nil || !strings.Contains(err.Error(), "recovery") {

@@ -6,6 +6,7 @@ import (
 )
 
 func TestWintersRunDockCheckpointRestoresEarnedTravel(t *testing.T) {
+	t.Parallel()
 	for _, checkpoint := range []string{"opening", "defense", "completed"} {
 		t.Run(checkpoint, func(t *testing.T) {
 			activity, spec := wintersRunDefinition(), wintersRunSpec()

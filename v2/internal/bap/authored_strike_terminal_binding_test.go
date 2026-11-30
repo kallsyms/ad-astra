@@ -8,6 +8,7 @@ import (
 )
 
 func TestAuthoredStrikeFixedBindingsRequireDeathWitness(t *testing.T) {
+	t.Parallel()
 	specs := authoredStrikeSpecsForBindingTests()
 	specs = append(specs, sunlessCellVariantSpec(true), shieldBrothersVariantSpec(true), takenUndyingMindPolicy(true).spec())
 	fixedActors, questSquads := 0, 0
@@ -48,6 +49,7 @@ func TestAuthoredStrikeFixedBindingsRequireDeathWitness(t *testing.T) {
 // identities are changed to Crota's; its real Nexus controller resolves without an explicit
 // RequireDeathWitness flag, as the affected unique-boss factories are authored.
 func TestAuthoredStrikeInputRequiresCurrentBoundDeath(t *testing.T) {
+	t.Parallel()
 	frame := loadFixtureBAPFrameForTest(t, "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl", MsgSelectedAccountReq, 2698)
 	request, err := ParseSelectedAccountRequest(frame.Payload)
 	if err != nil {

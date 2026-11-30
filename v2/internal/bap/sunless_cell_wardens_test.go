@@ -8,6 +8,7 @@ import (
 )
 
 func TestSunlessQuestWardensUseDistinctAuthoredControllersAndCombatants(t *testing.T) {
+	t.Parallel()
 	scenes, err := sunlessCellVariantSpec(true).resolve()
 	if err != nil {
 		t.Fatal(err)
@@ -72,6 +73,7 @@ func TestSunlessQuestWardensUseDistinctAuthoredControllersAndCombatants(t *testi
 }
 
 func TestSunlessSwordCompletionPreservesOnlyPendingEligibleNativeQuota(t *testing.T) {
+	t.Parallel()
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "guardian", game.SunlessCellSwordQuestDefinition(), nil)
 	if err != nil {
 		t.Fatal(err)

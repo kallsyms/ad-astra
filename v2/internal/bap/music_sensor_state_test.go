@@ -10,6 +10,7 @@ import (
 )
 
 func TestMusicAuthorityMatchesIndependentNativeDescriptors(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("testdata/music-family11-schema.json")
 	if err != nil {
 		t.Fatal(err)
@@ -72,6 +73,7 @@ func TestMusicAuthorityMatchesIndependentNativeDescriptors(t *testing.T) {
 }
 
 func TestMusicAuthorityCountAndUnsignedWireBoundaries(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		arguments []uint32
 		bits      int
@@ -123,6 +125,7 @@ func readMusicSensorRecord(record initialSensorRecord) (MusicSensorState, error)
 }
 
 func TestMusicCompleteCommandsResetSchemaWithoutInventingPlaybackState(t *testing.T) {
+	t.Parallel()
 	// The family-independent initial_pending branch at001df820 redirects a
 	// non-reset first authority into throwaway storage. The September17 native
 	// reset fixture pins this path in the same original ELF as the F11 schema.
@@ -146,6 +149,7 @@ func TestMusicCompleteCommandsResetSchemaWithoutInventingPlaybackState(t *testin
 }
 
 func TestMusicInspectionRejectsAbsentTruncatedAndTrailingAuthority(t *testing.T) {
+	t.Parallel()
 	for _, record := range []initialSensorRecord{
 		{Data: []byte{0}, Bits: 2},
 		{Data: []byte{0x50}, Bits: 4},

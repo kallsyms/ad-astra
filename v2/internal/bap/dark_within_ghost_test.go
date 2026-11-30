@@ -59,6 +59,7 @@ func darkWithinGhostInteractionBody(t *testing.T, report InteractionIncident) []
 }
 
 func TestDarkWithinCapturedGhostSeparatesSimulatorAndInitiator(t *testing.T) {
+	t.Parallel()
 	fixture := darkWithinPairedGhostBodies(t)
 	reporter, _ := parseHexUint64(fixture.Reporter)
 	initiator, _ := parseHexUint64(fixture.Initiator)
@@ -185,6 +186,7 @@ func (trial darkWithinGhostTrial) input(t *testing.T, kind SelectedAccountKind, 
 }
 
 func TestDarkWithinActualAdapterAcceptsPairedGhostOnce(t *testing.T) {
+	t.Parallel()
 	for _, differentEpoch := range []bool{false, true} {
 		t.Run(fmt.Sprintf("independent-epochs-%t", differentEpoch), func(t *testing.T) {
 			trial := newDarkWithinGhostTrial(t)
@@ -223,6 +225,7 @@ func TestDarkWithinActualAdapterAcceptsPairedGhostOnce(t *testing.T) {
 }
 
 func TestDarkWithinPairedGhostRequiresCurrentAdmittedInitiator(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name   string
 		mutate func(*darkWithinGhostTrial)
@@ -297,6 +300,7 @@ func TestDarkWithinPairedGhostRequiresCurrentAdmittedInitiator(t *testing.T) {
 // A normal empty C06 clears the short-lived fresh-object cache, then a normal
 // keepalive recovers delivery; neither Ghost incident nor F4 is retransmitted.
 func TestDarkWithinOneShotGhostSurvivesFailedPublication(t *testing.T) {
+	t.Parallel()
 	for _, failHost := range []bool{false, true} {
 		for _, senseFirst := range []bool{false, true} {
 			t.Run(fmt.Sprintf("host-fails-%t/sense-first-%t", failHost, senseFirst), func(t *testing.T) {
@@ -360,6 +364,7 @@ func TestDarkWithinOneShotGhostSurvivesFailedPublication(t *testing.T) {
 }
 
 func TestDarkWithinBusyGhostCannotBorrowChangedLife(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name   string
 		mutate func(*darkWithinGhostTrial)
@@ -390,6 +395,7 @@ func TestDarkWithinBusyGhostCannotBorrowChangedLife(t *testing.T) {
 }
 
 func TestDarkWithinInteractionValidationDoesNotConsumeReadiness(t *testing.T) {
+	t.Parallel()
 	for _, dead := range []bool{false, true} {
 		t.Run(fmt.Sprintf("guest-dead-%t", dead), func(t *testing.T) {
 			trial := newDarkWithinGhostTrial(t)
@@ -430,6 +436,7 @@ func TestDarkWithinInteractionValidationDoesNotConsumeReadiness(t *testing.T) {
 }
 
 func TestMissionInteractionPureReadinessPreservesCapturedSparseStarted(t *testing.T) {
+	t.Parallel()
 	trial := queenRestrictionArrivalTrial(t)
 	core := trial.session.selectedCore
 	refresh, err := hex.DecodeString(trial.capture.Rows["1802"].RefreshHex)

@@ -12,6 +12,7 @@ import (
 )
 
 func TestWillOfCrotaHillsideThrallsUseFixedSourceAndColdAliases(t *testing.T) {
+	t.Parallel()
 	var source struct {
 		Scenario  string
 		Objective struct {
@@ -192,6 +193,7 @@ func willThrallActivations(trial *earnedCheckpointTrial) int {
 }
 
 func TestWillOfCrotaHillsideThrallsEarnedOncePerAttempt(t *testing.T) {
+	t.Parallel()
 	trial := prepareWillThrallPursuit(t)
 	trial.send("strike.trigger", map[string]any{"name": "hillside"})
 	trial.send("strike.trigger", map[string]any{"name": "final_hillside"})
@@ -242,6 +244,7 @@ func TestWillOfCrotaHillsideThrallsEarnedOncePerAttempt(t *testing.T) {
 }
 
 func TestWillOfCrotaHillsideThrallsRetireOnFinalEntryAndRetry(t *testing.T) {
+	t.Parallel()
 	for _, objective := range []string{"pursuit", "pursuit_thralls"} {
 		commands, err := willOfCrotaEffects(game.Command{Type: "objective.complete", Objective: objective}, nil)
 		if err != nil {

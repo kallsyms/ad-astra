@@ -34,6 +34,7 @@ func caydeStashBossCheckpointTrial(t *testing.T) *earnedCheckpointTrial {
 }
 
 func TestCaydeStashBossCheckpointUsesInstalledSpawnAndColdAuthority(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("testdata/cayde-stash-spawn-groups.json")
 	if err != nil {
 		t.Fatal(err)
@@ -100,6 +101,7 @@ func TestCaydeStashBossCheckpointUsesInstalledSpawnAndColdAuthority(t *testing.T
 }
 
 func TestCaydeStashBossCheckpointRestoresEarnedAscentAndRejectsOldTerminals(t *testing.T) {
+	t.Parallel()
 	trial := caydeStashBossCheckpointTrial(t)
 	ttkRestriction(t, trial, 8, true)
 	ttkCancelledWipe(t, trial)

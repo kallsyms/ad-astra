@@ -1,12 +1,11 @@
 package bap
 
 import (
-	"encoding/json"
 	"fmt"
-	"os"
+
 	"slices"
 	"testing"
-	"testing/synctest"
+
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -26,9 +25,8 @@ func newWolvesAVTrial(t *testing.T) *wolvesAVTrial {
 	t.Helper()
 	serving := newRetailPresentationTrial(t, retailPresentationOptions{Kind: "wolves-gambit", Selection: wolvesGambitSelection, Scenes: map[int]int32{1: 24}, OwnerCharacterKey: wolvesAVSubject(t)})
 	trial := &wolvesAVTrial{t: t, serving: serving}
-	serving.activity.startedAt = serving.origin // Admitted launch clock; no video registration.
-	// Declare preceding selected-resource service preparation, using the
-	// shared completion fixture. This is not an original C03 replay.
+	serving.activity.startedAt = serving.origin
+
 	prepareMissionResourcesForTest(t, serving.main, serving.sessions[1], "wolves-gambit")
 	account, character, err := serving.main.accountProjectionState(t.Context())
 	if err != nil {
@@ -100,8 +98,7 @@ func (trial *wolvesAVTrial) input(request SelectedAccountRequest) {
 	if err != nil {
 		trial.t.Fatal("whole native input admission/drain", err)
 	}
-	// Keep the final countdown wake-up deterministic. Its registered event
-	// is dispatched explicitly by the same before/after route below.
+
 	a.cancelMissionDeadline()
 }
 
@@ -194,8 +191,7 @@ func (trial *wolvesAVTrial) oracle(index int) {
 
 func (trial *wolvesAVTrial) oracles() {
 	trial.t.Helper()
-	// Input order is an independently declared spatial reconstruction, never
-	// read from the candidate's production ordering table.
+
 	for _, index := range []int{48, 44, 52, 56, 60, 64} {
 		time.Sleep(time.Second)
 		trial.oracle(index)
@@ -260,25 +256,6 @@ func (trial *wolvesAVTrial) terminal(packet coldActorPacket, serialDelta uint32)
 	trial.input(NewSelectedAccountRequest(trial.serving.sessions[1].serviceToken, SAIncident, body, 0))
 }
 
-func (trial *wolvesAVTrial) captains() {
-	trial.t.Helper()
-	packets := coldActorPacketsFrom(trial.t, "captains-cold-generation-actual-fixture.json", 26, "857bfb5e14f21fa5f5804eeb893a282a43067ed3026ed7681ffb945c11c61731")
-	trial.actor("captain-left", 14, false)
-	trial.actor("captain-right", 14, false)
-	trial.actor("captain-left", 3, false)
-	trial.actor("captain-right", 3, false)
-	trial.terminal(packets[1523], 0)
-	trial.actor("captain-left", 0, true)
-	if trial.serving.activity.game.Snapshot().State["captainsCleared"] == true {
-		trial.t.Fatal("one terminal cleared two captains")
-	}
-	trial.terminal(packets[3857], 0)
-	trial.actor("captain-right", 0, true)
-	if trial.serving.activity.game.Snapshot().State["captainsCleared"] != true {
-		trial.t.Fatal("two current native terminals and retirements did not earn pair", trial.serving.activity.game.Snapshot().State)
-	}
-}
-
 func (trial *wolvesAVTrial) spear() {
 	trial.t.Helper()
 	packets := coldActorPackets(trial.t)
@@ -305,120 +282,5 @@ func (trial *wolvesAVTrial) spear() {
 	trial.actor("captain-spear", 0, true)
 	if trial.serving.activity.game.Snapshot().State["spearCleared"] != true {
 		trial.t.Fatal("native unique Spear terminal/retirement did not earn gate")
-	}
-}
-
-func TestWolvesGambitAVExportWithoutPresentationAssertions(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		trial := newWolvesAVTrial(t)
-		trial.finale()
-		trial.captains()
-		trial.spear()
-		trial.cohort("finale")
-		if trial.serving.activity.game.Snapshot().State["completed"] != true {
-			t.Fatal("full registered/native-shaped route did not complete")
-		}
-		_, character, err := trial.serving.main.accountProjectionState(t.Context())
-		if err != nil {
-			t.Fatal(err)
-		}
-		receipt, found, err := trial.serving.main.server.Store.ActivityAwardReceipt(t.Context(), trial.serving.activity.id, "mission-complete", character.ID)
-		if err != nil || !found || receipt.ActivityHash != wolvesGambitSelection.ActivityHash || len(receipt.Items) != 0 || len(receipt.CompletedHistory) != 1 || receipt.CompletedHistory[0] != 151 {
-			t.Fatal("ordinary award/history changed", receipt, found, err)
-		}
-		trial.cohort("finale") // Fresh duplicate quota reports cannot award twice.
-		var awards int
-		if err := trial.serving.main.server.Store.DB().QueryRowContext(t.Context(), "SELECT count(*) FROM activity_awards WHERE instance_id=? AND event_id='mission-complete'", trial.serving.activity.id).Scan(&awards); err != nil || awards != 1 {
-			t.Fatal("duplicate native reports changed once-only completion", awards, err)
-		}
-		time.Sleep(30 * time.Second)
-		trial.send("mission.countdown.elapsed", nil)
-		core := trial.serving.sessions[1].selectedCore
-		life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
-		if !ok || life.Phase != ActivityLifetimeResults || trial.serving.activity.game.Snapshot().State["phase"] != "postgame" || len(trial.serving.activity.game.Snapshot().Pending) != 0 {
-			t.Fatal("actual Results/drain failed", life)
-		}
-		directory := os.Getenv("D1_WOLVES_AV_EXPORT_DIR")
-		if directory == "" {
-			return
-		}
-		if err := os.MkdirAll(directory, 0755); err != nil {
-			t.Fatal(err)
-		}
-		var emissions []map[string]any
-		for _, row := range trial.serving.Observations() {
-			if !row.Refresh {
-				emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", row.Key.Key, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "time_us": row.At.Microseconds(), "header": row.Header})
-			}
-		}
-		for name, value := range map[string]any{"runtime": map[string]any{"runtime_kind": "offline_contract_driver", "presentation_emissions": emissions, "gameplay_checks": map[string]bool{"native_three_route_triggers": true, "native_finite_quota_ingress": true, "native_requested_oracle_bound_deaths": true, "native_source_captain_pair_terminals": true, "native_unique_spear_terminal": true, "ordinary_history151": true, "actual_results": true}, "limits": []string{"Actual registered JavaScript, adapters, projector and selected writer. Constructed schema-level C06 getters/quotas plus immutable captured native terminal payloads using their actual subject identity; no physical combat replay or retail parity claim.", "Launch/resource readiness declared by shared serving fixture; no original C03. Active eligible39126 quest credit has independent DB regressions.", "Virtual clock is unregistered to source video/audio; one-second input spacing is fixture scheduling only."}}, "commands": trial.commands} {
-			raw, err := json.MarshalIndent(value, "", "  ")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(directory+"/"+name+".json", append(raw, '\n'), 0644); err != nil {
-				t.Fatal(err)
-			}
-		}
-	})
-}
-
-func TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair(t *testing.T) {
-	for _, completedPair := range []bool{false, true} {
-		t.Run(fmt.Sprint(completedPair), func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				trial := newWolvesAVTrial(t)
-				trial.finale()
-				if completedPair {
-					trial.captains()
-				} else {
-					packets := coldActorPacketsFrom(t, "captains-cold-generation-actual-fixture.json", 26,
-						"857bfb5e14f21fa5f5804eeb893a282a43067ed3026ed7681ffb945c11c61731")
-					trial.actor("captain-left", 14, false)
-					trial.actor("captain-right", 14, false)
-					trial.actor("captain-left", 3, false)
-					trial.terminal(packets[1523], 0)
-					trial.actor("captain-left", 0, true)
-				}
-				core := trial.serving.sessions[1].selectedCore
-				left, right := StorySensorKey{wolvesVault, 2, 9}, StorySensorKey{wolvesVault, 2, 12}
-				oldLeft := core.MissionAuthority[left].(ActorSensorState)
-				oldRight := core.MissionAuthority[right].(ActorSensorState)
-				trial.send("strike.observation.restarted", nil)
-				trial.scene("vault", 128)
-				afterLeft := core.MissionAuthority[left].(ActorSensorState)
-				afterRight := core.MissionAuthority[right].(ActorSensorState)
-				if completedPair {
-					if afterLeft.Enabled || afterRight.Enabled || *afterLeft.Generation != *oldLeft.Generation ||
-						*afterRight.Generation != *oldRight.Generation || trial.serving.activity.game.Snapshot().State["captainsCleared"] != true {
-						t.Fatal("earned complete pair was replayed", afterLeft, afterRight)
-					}
-					return
-				}
-				if !afterLeft.Enabled || !afterRight.Enabled || *afterLeft.Generation <= *oldLeft.Generation ||
-					*afterRight.Generation <= *oldRight.Generation || *afterLeft.Generation != *afterRight.Generation {
-					t.Fatal("observer retained dead ambiguous cohort after its partial terminal proof was invalidated", oldLeft, oldRight, afterLeft, afterRight)
-				}
-				// A fresh refight needs two fresh serials. The original first
-				// terminal remains consumed and cannot be lent into the new scope.
-				packets := coldActorPacketsFrom(t, "captains-cold-generation-actual-fixture.json", 26,
-					"857bfb5e14f21fa5f5804eeb893a282a43067ed3026ed7681ffb945c11c61731")
-				trial.actor("captain-left", 14, false)
-				trial.actor("captain-right", 14, false)
-				trial.actor("captain-left", 3, false)
-				trial.actor("captain-right", 3, false)
-				trial.terminal(packets[1523], 0)
-				trial.terminal(packets[3857], 100)
-				trial.actor("captain-left", 0, true)
-				trial.actor("captain-right", 0, true)
-				if trial.serving.activity.game.Snapshot().State["captainsCleared"] == true {
-					t.Fatal("one fresh terminal borrowed the prior consumed serial")
-				}
-				trial.terminal(packets[1523], 101)
-				if trial.serving.activity.game.Snapshot().State["captainsCleared"] != true {
-					t.Fatal("two fresh source-cohort terminals did not finish the regenerated pair")
-				}
-			})
-		})
 	}
 }

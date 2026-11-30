@@ -208,6 +208,7 @@ func newChaliceRefreshTrial(t *testing.T, previouslyObserved bool) chaliceRefres
 }
 
 func TestBlightedChaliceRefreshRejectsUnadmittedBatchBoundaries(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"malformed", "unbound", "old-generation", "auxiliary"} {
 		t.Run(kind, func(t *testing.T) {
 			trial := newChaliceRefreshTrial(t, false)
@@ -254,6 +255,7 @@ func TestBlightedChaliceRefreshRejectsUnadmittedBatchBoundaries(t *testing.T) {
 }
 
 func TestBlightedChaliceEncodedRefreshSettlesOldDeathsInBothOrders(t *testing.T) {
+	t.Parallel()
 	for _, observed := range []bool{false, true} {
 		for _, actorFirst := range []bool{false, true} {
 			t.Run(fmt.Sprintf("observed-%t/actor-first-%t", observed, actorFirst), func(t *testing.T) {
@@ -304,6 +306,7 @@ func TestBlightedChaliceEncodedRefreshSettlesOldDeathsInBothOrders(t *testing.T)
 }
 
 func TestBlightedChaliceEncodedBatchCoalescesMultipleRefreshThresholds(t *testing.T) {
+	t.Parallel()
 	trial := newChaliceRefreshTrial(t, false)
 	var records []StorySenseRecord
 	for index, vitality := range []uint64{12, 9, 6} {
@@ -322,6 +325,7 @@ func TestBlightedChaliceEncodedBatchCoalescesMultipleRefreshThresholds(t *testin
 }
 
 func TestBlightedChaliceRefreshWaitsForClearReceiptAndRetriesOnce(t *testing.T) {
+	t.Parallel()
 	for _, failBatch := range []int{1, 2} {
 		t.Run(fmt.Sprintf("failed-batch-%d", failBatch), func(t *testing.T) {
 			trial := newChaliceRefreshTrial(t, false)

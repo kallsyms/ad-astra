@@ -6,6 +6,7 @@ import "testing"
 // schema. Follow the schema's actual consumed position, as client1df644 does;
 // seeking by the advertised record length would hide an extra trailer bit.
 func TestGuardianCommonRecordDoesNotTerminateFollowingTimer(t *testing.T) {
+	t.Parallel()
 	const owner = 0x20000000abcdef01
 	common, n, err := initialMissionScoreboardRecord(owner, missionStats{Kills: 7, Primary: 3, Deaths: 1})
 	if err != nil {

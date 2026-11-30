@@ -11,6 +11,7 @@ import (
 )
 
 func TestWolvesGambitHUDUsesInstalledOracleTextAndCountMode(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Objectives []struct {
 			Sensor     string `json:"sensor"`
@@ -88,6 +89,7 @@ func TestWolvesGambitHUDUsesInstalledOracleTextAndCountMode(t *testing.T) {
 }
 
 func TestWolvesGambitHUDCountsOnlyKnownEarnedOraclesAndRetiresProgress(t *testing.T) {
+	t.Parallel()
 	for _, phase := range []string{"oracles", "oracle-approach", "finale", "mission_complete"} {
 		commands, err := wolvesGambitObjective(map[string]any{"scene": "vault", "phase": phase,
 			"oracleDead": map[string]any{"oracle-ti": true, "oracle-fa": true, "oracle-so": false,

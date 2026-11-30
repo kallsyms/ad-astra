@@ -11,6 +11,7 @@ import (
 )
 
 func TestDevilsLairSepiksVitalityAA(t *testing.T) {
+	t.Parallel()
 	b, err := os.ReadFile("testdata/devils_lair_aa_sepiks_vitality.json")
 	if err != nil {
 		t.Fatal(err)
@@ -88,6 +89,7 @@ func TestDevilsLairSepiksVitalityAA(t *testing.T) {
 	}
 }
 func TestDevilsLairSepiksReinforcementAuthority(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{Catalog: "devils-lair", MissionSeed: 77}
 	for round := 1; round <= 2; round++ {
 		records := devilsLatePolicyRecords(t, core, fmt.Sprintf("encounter.activate/devils_lair_sepiks_reinforcements_%d", round))

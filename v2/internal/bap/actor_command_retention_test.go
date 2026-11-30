@@ -26,6 +26,7 @@ func guardianUnloadedCoreForTest(t *testing.T) *selectedAccountCore {
 }
 
 func TestGuardianCommandRefreshRetainsOmittedNativeSlot(t *testing.T) {
+	t.Parallel()
 	core := guardianUnloadedCoreForTest(t)
 	key := StorySensorKey{0x9243dffb, 2, 5}
 	// Independent May28 and July30 initial-command/unload publications:
@@ -106,6 +107,7 @@ func assertGuardianUnloadSlotPublished(t *testing.T, record initialSensorRecord)
 }
 
 func TestActorCommandsDistinguishOmissionClearAndInactiveSlots(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{9, 2, 4}
 	core := selectedAccountCore{}
 	apply := func(entries []*ActorCommand) *ActorCommandChanges {

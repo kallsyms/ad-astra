@@ -11,6 +11,7 @@ import (
 )
 
 func TestCrotaEncounterAwardSurvivesPublicationFailure(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "raid-reward")

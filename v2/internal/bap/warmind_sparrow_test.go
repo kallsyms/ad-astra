@@ -10,6 +10,7 @@ import (
 )
 
 func TestWarmindSparrowDeltaBuildersIncludeEquipmentAndOwnedHistory(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "sparrow.sqlite"), "tower-solo-gold")
 	if err != nil {

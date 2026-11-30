@@ -60,6 +60,7 @@ func zCheckpointContext(t *testing.T) (sceneCheckpoint, checkpointLive) {
 }
 
 func TestDevilsCheckpointZSecondExtraScalar(t *testing.T) {
+	t.Parallel()
 	_, row := zCheckpointReports(t)
 	d := zCheckpointAuthority(t, row)
 	// The old decoder rejects this exact second-reset report solely on field1=2.
@@ -70,6 +71,7 @@ func TestDevilsCheckpointZSecondExtraScalar(t *testing.T) {
 }
 
 func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
+	t.Parallel()
 	rows, second := zCheckpointReports(t)
 	c, live := zCheckpointContext(t)
 	advance := func(d worldAuthority) checkpointPlan {
@@ -196,6 +198,7 @@ func TestDevilsCheckpointZRepeatedOperation(t *testing.T) {
 }
 
 func TestDevilsCheckpointExtraScalarFraming(t *testing.T) {
+	t.Parallel()
 	for value := 0; value <= 255; value++ {
 		for phase := int8(0); phase <= 4; phase++ {
 			body := checkpointExtraFields(phase, byte(value), 0x80011ef2)

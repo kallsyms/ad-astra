@@ -50,6 +50,7 @@ func echoMovingWallProjectionTrial(t *testing.T) (*earnedCheckpointTrial, *activ
 }
 
 func TestEchoWallProjectionAllocatesOnSummonAndRetainsChannels(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoOptionalPublicationTrial(t)
 	core := session.selectedCore
 	for index := range 2 {
@@ -120,6 +121,7 @@ func echoNativeWallFrames(t *testing.T) []echoNativeWallFrame {
 }
 
 func TestEchoNativeWallEndpointFeedbackUsesActualSparseRevision(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoMovingWallProjectionTrial(t)
 	frames := echoNativeWallFrames(t)
 	for index, frame := range frames {
@@ -169,6 +171,7 @@ func TestEchoNativeWallEndpointFeedbackUsesActualSparseRevision(t *testing.T) {
 }
 
 func TestDeviceControllerSenseRejectsMalformedAndPreservesSignedRevision(t *testing.T) {
+	t.Parallel()
 	demand := DeviceControllerState{Channels: [3]DeviceControllerChannel{{Target: 1, Revision: 2}}}
 	record := StorySenseRecord{Sensor: StorySensorKey{echoTracker, 22, 45}, Sequence: 1, NativeFields: map[int]uint64{0: uint64(math.Float32bits(1)), 1: 0x7fffffff}}
 	data, ok := deviceControllerMotionSenseData(record, demand)
@@ -189,6 +192,7 @@ func TestDeviceControllerSenseRejectsMalformedAndPreservesSignedRevision(t *test
 }
 
 func TestEchoWallPublicationFailedWriteRetriesFrozenLeg(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoMovingWallProjectionTrial(t)
 	trial.send("strike.device", map[string]any{"name": "wall_0", "authorityTarget": 1, "authorityRevision": 2, "appliedRevision": 2, "motionCurrent": 1})
 	trial.send("strike.device", map[string]any{"name": "wall_1", "authorityTarget": 0, "authorityRevision": 2, "appliedRevision": 2, "motionCurrent": 0})
@@ -229,6 +233,7 @@ func TestEchoWallPublicationFailedWriteRetriesFrozenLeg(t *testing.T) {
 }
 
 func TestEchoWallLossAndReentryDoNotReallocateOrGateDelivery(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoMovingWallProjectionTrial(t)
 	echoWallProjectionObject(trial, 0, false)
 	echoOptionalProject(t, trial, activity, session)
@@ -256,6 +261,7 @@ func TestEchoWallLossAndReentryDoNotReallocateOrGateDelivery(t *testing.T) {
 }
 
 func TestEchoWallReentryRetainsTargetsAndRequiresNewPickup(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoMovingWallProjectionTrial(t)
 	before := []DeviceControllerState{echoWallAuthority(t, session, 0), echoWallAuthority(t, session, 1)}
 	trial.send("strike.scene.ready", map[string]any{"id": "steps"})
@@ -291,6 +297,7 @@ func TestEchoWallReentryRetainsTargetsAndRequiresNewPickup(t *testing.T) {
 }
 
 func TestEchoReentryCachesPrePickupNativeACKForSparseEndpoint(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoMovingWallProjectionTrial(t)
 	before := echoWallAuthority(t, session, 0)
 	trial.send("strike.scene.ready", map[string]any{"id": "steps"})
@@ -334,6 +341,7 @@ func TestEchoReentryCachesPrePickupNativeACKForSparseEndpoint(t *testing.T) {
 }
 
 func TestEchoReentryConsumesPrePickupNativeEndpointWithoutRedundantFeedback(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoMovingWallProjectionTrial(t)
 	before := echoWallAuthority(t, session, 0)
 	trial.send("strike.scene.ready", map[string]any{"id": "steps"})

@@ -10,6 +10,7 @@ import (
 )
 
 func TestCityResultReplacementRetainsOccurrence(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "city-result-replacement")

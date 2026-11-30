@@ -5,6 +5,7 @@ import "testing"
 // Independent installed activity rows in activity-matrix.json distinguish
 // launch identities even when they use the same authored scenario.
 func TestMoonMarsSameScenarioAliasesRetainLaunchAndCheckpointIdentity(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		node       int16
 		level      uint8

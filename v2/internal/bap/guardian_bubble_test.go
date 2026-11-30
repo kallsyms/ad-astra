@@ -5,6 +5,7 @@ import (
 )
 
 func TestPrivateAuthorityMaskRejectsTruncationAndPadding(t *testing.T) {
+	t.Parallel()
 	body := make([]byte, entityMaskBytes+2)
 	body[0] = 23
 	body[8] = 4

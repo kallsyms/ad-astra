@@ -10,6 +10,7 @@ import (
 )
 
 func TestHungerPangsTerminalBindingMatchesIndependentPlacement(t *testing.T) {
+	t.Parallel()
 	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/undying-morgath-quest-binding.json")
 	if err != nil {
 		t.Fatal(err)

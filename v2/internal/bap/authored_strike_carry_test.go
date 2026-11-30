@@ -62,6 +62,7 @@ func echoCarryTrial(t *testing.T) (*activityInstance, map[string]any, authoredSt
 }
 
 func TestAuthoredCarryPickupDropRepickupAndAuthorityWithdrawal(t *testing.T) {
+	t.Parallel()
 	activity, snapshot, spec, scenes := echoCarryTrial(t)
 	core := activity.sockets[0].selectedCore
 	carry := spec.Carries[0]
@@ -135,6 +136,7 @@ func TestAuthoredCarryPickupDropRepickupAndAuthorityWithdrawal(t *testing.T) {
 }
 
 func TestAuthoredCarryRejectsStaleUnknownOrUnrequestedParent(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		mutate func(*selectedAccountCore, map[string]any, map[string]any)
@@ -192,6 +194,7 @@ func TestAuthoredCarryRejectsStaleUnknownOrUnrequestedParent(t *testing.T) {
 }
 
 func TestCarryInteractionKeepsIssuedRevisionAcrossOrdinaryEffects(t *testing.T) {
+	t.Parallel()
 	activity, snapshot, spec, scenes := echoCarryTrial(t)
 	commands, err := activity.authoredStrikeCarryCommands(snapshot, spec.Carries, scenes, nil)
 	if err != nil {
@@ -218,6 +221,7 @@ func TestCarryInteractionKeepsIssuedRevisionAcrossOrdinaryEffects(t *testing.T) 
 }
 
 func TestAuthoredCarryAuthorizesReportedFireteamParticipant(t *testing.T) {
+	t.Parallel()
 	activity, snapshot, spec, scenes := echoCarryTrial(t)
 	core := activity.sockets[0].selectedCore
 	core.MissionAuthority[StorySensorKey{storyCommonRegistry, 12, 6}] = missionPlayerState{initialPlayerSensorState(0x2000000011f35ec9)}

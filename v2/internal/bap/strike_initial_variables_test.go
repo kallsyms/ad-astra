@@ -9,6 +9,7 @@ import (
 )
 
 func TestStrikeInitialVariablesMatchExtractedDeclarations(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/activity-variable-initializers.json")
 	if err != nil {
 		t.Fatal(err)
@@ -85,6 +86,7 @@ func TestStrikeInitialVariablesMatchExtractedDeclarations(t *testing.T) {
 }
 
 func TestStrikeInitialVariablesKeepMissionStateSeparate(t *testing.T) {
+	t.Parallel()
 	custom := activityBoolean(0x10203040, true)
 	current := append(missionObjectiveVariables(), custom)
 	variables, err := installedStrikeInitialVariables(strikeRepeatPlayVariables, current)

@@ -6,6 +6,7 @@ import (
 )
 
 func TestVendorPurchaseCapturedRequestAndMalformedInputs(t *testing.T) {
+	t.Parallel()
 	// Hardware June 16 Rahool purchase: vendor 17, sale 113. This is an
 	// independent request fixture, not a serialization round trip.
 	p, _ := hex.DecodeString("0385918071800000003518f33e80")

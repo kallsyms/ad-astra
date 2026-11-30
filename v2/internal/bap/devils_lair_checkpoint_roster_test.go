@@ -6,6 +6,7 @@ import (
 )
 
 func TestDevilsCheckpointCompleteRosterAndOwnedSupplement(t *testing.T) {
+	t.Parallel()
 	globals, err := devilsCheckpointGlobals()
 	if err != nil {
 		t.Fatal(err)
@@ -110,6 +111,7 @@ func TestDevilsCheckpointCompleteRosterAndOwnedSupplement(t *testing.T) {
 }
 
 func TestDevilsCheckpointCompleteRosterPreservesLairFilterAndRetiresFullObjective(t *testing.T) {
+	t.Parallel()
 	body, err := devilsCheckpointCompleteScene("lair")
 	if err != nil {
 		t.Fatal(err)
@@ -146,6 +148,7 @@ func TestDevilsCheckpointCompleteRosterPreservesLairFilterAndRetiresFullObjectiv
 }
 
 func TestDevilsCheckpointCompleteRosterRejectsForeignAndMissingLocal(t *testing.T) {
+	t.Parallel()
 	body, err := devilsBlastScene()
 	if err != nil {
 		t.Fatal(err)

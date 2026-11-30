@@ -9,6 +9,7 @@ import (
 )
 
 func TestDevilsLairXHive02ExactSenseBatches(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("../game/testdata/devils_lair_x_hive02.json")
 	if err != nil {
 		t.Fatal(err)

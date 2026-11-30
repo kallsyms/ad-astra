@@ -38,6 +38,7 @@ func saberWarsatHUD(t *testing.T, id string, state map[string]any) storySensorCo
 }
 
 func TestFallenSaberHUDUsesInstalledPrivateWarsatText(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Config struct {
 			Category   int    `json:"category"`
@@ -96,6 +97,7 @@ func TestFallenSaberHUDUsesInstalledPrivateWarsatText(t *testing.T) {
 }
 
 func TestFallenSaberHUDCompletionRetiresBothWarsatControllers(t *testing.T) {
+	t.Parallel()
 	commands, err := fallenSaberEffects(game.Command{Type: "objective.complete", Objective: "warsat"}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -124,6 +126,7 @@ func TestFallenSaberHUDCompletionRetiresBothWarsatControllers(t *testing.T) {
 }
 
 func TestFallenSaberHUDTimerTracksOnlyEarnedOccupiedDownload(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name, objective string
 		state           map[string]any
@@ -154,6 +157,7 @@ func TestFallenSaberHUDTimerTracksOnlyEarnedOccupiedDownload(t *testing.T) {
 }
 
 func TestFallenSaberHUDTimerUsesFinalPublicationClockAndOriginalDownloadSample(t *testing.T) {
+	t.Parallel()
 	command := saberWarsatHUD(t, "warsat", map[string]any{"downloadMilliseconds": float64(20_000),
 		"warsatOccupied": true, "downloadSample": float64(1_000_000)})
 	key, err := command.sensorKey("fallen-saber")
@@ -181,6 +185,7 @@ func TestFallenSaberHUDTimerUsesFinalPublicationClockAndOriginalDownloadSample(t
 }
 
 func TestFallenSaberHUDTimerRefusesInvalidDurationsAndSamples(t *testing.T) {
+	t.Parallel()
 	for _, state := range []map[string]any{
 		{"downloadMilliseconds": math.NaN()},
 		{"downloadMilliseconds": float64(-1)},

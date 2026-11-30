@@ -129,6 +129,7 @@ func blackGardenLowerInputTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 }
 
 func TestBlackGardenActualEncodedScansConsumeOnlyOwnedTokensAndOpenPhysicalDoor(t *testing.T) {
+	t.Parallel()
 	trial, activity, primary := blackGardenLowerInputTrial(t)
 	core := primary.selectedCore
 	definition := activity.policy

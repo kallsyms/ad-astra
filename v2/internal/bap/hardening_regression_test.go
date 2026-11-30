@@ -20,6 +20,7 @@ import (
 )
 
 func TestPackageSceneCatalogLoadsLazilyAndMatchesSensedSchemaIndex(t *testing.T) {
+	t.Parallel()
 	cache := newPackageSceneCatalogCache(sensorCatalogFiles)
 
 	schemas, err := loadSensedSchemas()
@@ -68,6 +69,7 @@ func TestPackageSceneCatalogLoadsLazilyAndMatchesSensedSchemaIndex(t *testing.T)
 }
 
 func TestMissionGroupPublishFailureTriggersHostFailoverAndRetirement(t *testing.T) {
+	t.Parallel()
 	hostLifetime, cancelHost := context.WithCancel(context.Background())
 	cancelHost() // Force enqueueSelectedAccountResponsesAndWait to fail immediately.
 
@@ -190,6 +192,7 @@ func TestMissionGroupPublishFailureTriggersHostFailoverAndRetirement(t *testing.
 }
 
 func TestMissionDisconnectCancelsTimersAndRetiresActivity(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		definition := game.Definition{
 			Activity: "timer-disconnect-test",
@@ -255,6 +258,7 @@ func TestMissionDisconnectCancelsTimersAndRetiresActivity(t *testing.T) {
 }
 
 func TestMissionDeadlineDoesNotRescheduleWhenStreamClosed(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		definition := game.Definition{
 			Activity: "deadline-closed-test",
@@ -292,6 +296,7 @@ func TestMissionDeadlineDoesNotRescheduleWhenStreamClosed(t *testing.T) {
 }
 
 func TestDisconnectResourceLeaksCleanedUp(t *testing.T) {
+	t.Parallel()
 	// 1. Empty world room pruning + entity owner release in retireMissionGroupStreamLocked.
 	a := &activityInstance{id: "leak-test"}
 	g := &missionGroup{
@@ -363,6 +368,7 @@ func TestDisconnectResourceLeaksCleanedUp(t *testing.T) {
 }
 
 func TestRegistrySessionsAndActivityMetadataRaceFree(t *testing.T) {
+	t.Parallel()
 	reg := NewRegistry()
 	a := &activityInstance{id: "initial-id", owner: "acc/char"}
 	s := &Session{id: "main-race", role: "main", activity: a}
@@ -430,6 +436,7 @@ func TestRegistrySessionsAndActivityMetadataRaceFree(t *testing.T) {
 }
 
 func TestFlushPreparedSelectedAccountPublicationUnblocksOnConnectionDone(t *testing.T) {
+	t.Parallel()
 	lifetime, cancelLifetime := context.WithCancel(context.Background())
 	s := &Session{
 		id:       "pub-unblock",
@@ -466,6 +473,7 @@ func TestFlushPreparedSelectedAccountPublicationUnblocksOnConnectionDone(t *test
 }
 
 func TestReadFrameIncrementalBoundedAllocation(t *testing.T) {
+	t.Parallel()
 	// 1. Slowloris header claiming 8 MiB followed by EOF must return ErrUnexpectedEOF
 	// without allocating 8 MiB.
 	var hdr [frameHeaderLen]byte
@@ -499,6 +507,7 @@ func TestReadFrameIncrementalBoundedAllocation(t *testing.T) {
 }
 
 func TestPublicPeersMalformedKeyAndNilStoreSafety(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	reg := NewRegistry()
 
@@ -556,6 +565,7 @@ func TestPublicPeersMalformedKeyAndNilStoreSafety(t *testing.T) {
 }
 
 func TestInventoryDepositPrimaryAndChestRejectWrongBuckets(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		op   InventoryAction

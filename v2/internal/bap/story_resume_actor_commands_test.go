@@ -14,6 +14,7 @@ func resumeActorVector(hash uint32) *ActorCommandChanges {
 }
 
 func TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"missing", "enabled", "disabled", "zero_generation", "changed_hash", "changed_cursor", "changed_count", "sparse", "explicit_update", "explicit_restart"} {
 		t.Run(name, func(t *testing.T) {
 			activity, session, _, written := resumeAllocationFixture(t)
@@ -79,6 +80,7 @@ func TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector(t *testi
 }
 
 func TestStoryResumeActorCommandsFrozenFailedFirstWriteThenRestore(t *testing.T) {
+	t.Parallel()
 	activity, session, connection, written := resumeAllocationFixture(t)
 	command := resumeAllocationCommand(true)
 	command.State = ActorSensorState{Enabled: true, Commands: resumeActorVector(0xb16e26c0)}

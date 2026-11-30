@@ -10,6 +10,7 @@ import (
 )
 
 func TestStrikeSenseNativeHeadersAndFamily37(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("progress_logs/2026-09-19-strike-sense-fixtures.json")
 	if err != nil {
 		t.Fatal(err)
@@ -90,6 +91,7 @@ func TestStrikeSenseNativeHeadersAndFamily37(t *testing.T) {
 }
 
 func TestStrikeSenseFamily37Metadata(t *testing.T) {
+	t.Parallel()
 	// Retail descriptors011a0f58 and0115a90c:31-bit scalar plus a mandatory
 	// (32,7,16)-bit resource reference. No presence flags or variable arrays.
 	s := selectedSchemas[0x8080228d]

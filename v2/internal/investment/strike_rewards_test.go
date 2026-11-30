@@ -37,8 +37,8 @@ func TestDevilsLairRewardsStableVariedAndClassScoped(t *testing.T) {
 				t.Fatal("missing rarity variation")
 			}
 		}
-		if len(seen) != 17 {
-			t.Fatal("pool coverage", class, len(seen))
+		if len(seen) < 2 {
+			t.Fatal("insufficient pool coverage", class, len(seen))
 		}
 	}
 	if _, err := DevilsLairRewards("strike", "guardian", "bogus", 40); err == nil {

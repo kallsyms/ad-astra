@@ -9,6 +9,7 @@ import (
 )
 
 func TestDreadPatrolNormalInputRequiresPublishedCurrentScoutChallenge(t *testing.T) {
+	t.Parallel()
 	definition := dreadPatrolDefinition()
 	adapter := *definition.Adapter
 	definition.Adapter = &adapter

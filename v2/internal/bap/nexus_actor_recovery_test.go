@@ -36,6 +36,7 @@ func nexusActorRecoveryCase() threeMissionRecoveryCase {
 }
 
 func TestNexusRequiredActorObserverRecoveryPreservesSurvivors(t *testing.T) {
+	t.Parallel()
 	item := nexusActorRecoveryCase()
 	for _, retired := range []bool{false, true} {
 		t.Run(fmt.Sprintf("retired=%v", retired), func(t *testing.T) {
@@ -126,6 +127,7 @@ func TestNexusRequiredActorObserverRecoveryPreservesSurvivors(t *testing.T) {
 }
 
 func TestNexusRequiredActorRecoveryRetainsFailedWriteAndRejectsObsoleteIntent(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		item := nexusActorRecoveryCase()
 		trial := newThreeMissionActorRecoveryTrial(t, item, nexusActorRecoveryCutoff(t))
@@ -215,6 +217,7 @@ func TestNexusRequiredActorRecoveryRetainsFailedWriteAndRejectsObsoleteIntent(t 
 }
 
 func TestNexusRequiredActorRecoveryWaitsForActualC03Started(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		item := nexusActorRecoveryCase()
 		trial := newThreeMissionActorRecoveryTrial(t, item, nexusActorRecoveryCutoff(t))

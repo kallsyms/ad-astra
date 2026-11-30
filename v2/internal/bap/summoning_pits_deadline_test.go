@@ -10,6 +10,7 @@ import (
 )
 
 func TestSummoningPitsIndependentCampingDeadlines(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := newEarnedCheckpointTrial(t, summoningPitsDefinition(), summoningPitsSpec())
 		trial.send("strike.scene.ready", map[string]any{"id": "gatehouse"})

@@ -26,6 +26,7 @@ func nativeMissionRespawnForTest(t *testing.T, frame int) SelectedAccountRequest
 }
 
 func TestMissionRespawnNativeClass(t *testing.T) {
+	t.Parallel()
 	for _, frame := range []int{55135, 56828, 56885, 57576, 57627} {
 		req := nativeMissionRespawnForTest(t, frame)
 		in, err := DecodeStoryIncident(req.Body)
@@ -58,6 +59,7 @@ func TestMissionRespawnNativeClass(t *testing.T) {
 }
 
 func TestMissionRespawnRequiresOwnedPrimaryIncident(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "respawn.sqlite"), "tower-solo-gold")
 	if err != nil {

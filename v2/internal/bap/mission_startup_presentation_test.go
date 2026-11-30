@@ -85,6 +85,7 @@ func startupPresentationDeadline(t *testing.T, trial *retailPresentationTrial) t
 }
 
 func TestStartupPresentationFractionalClockCannotPublishOneTickEarly(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, landing, intro := newStartupPresentationRecoveryTrial(t, 123456*time.Nanosecond)
 		deadline := startupPresentationDeadline(t, trial)
@@ -105,6 +106,7 @@ func TestStartupPresentationFractionalClockCannotPublishOneTickEarly(t *testing.
 }
 
 func TestStartupPresentationRetiresDifferentCurrentAndNativeReset(t *testing.T) {
+	t.Parallel()
 	for _, boundary := range []string{"Current crossing", "native reset"} {
 		t.Run(boundary, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -132,6 +134,7 @@ func TestStartupPresentationRetiresDifferentCurrentAndNativeReset(t *testing.T) 
 }
 
 func TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, landing, _ := newStartupPresentationRecoveryTrial(t, 0)
 		deadline, mark := startupPresentationDeadline(t, trial), trial.Mark()
@@ -171,6 +174,7 @@ func TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending(t *testi
 }
 
 func TestStartupPresentationRetriesFailedWriteWithFrozenActivation(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, landing, _ := newStartupPresentationRecoveryTrial(t, 0)
 		deadline, mark := startupPresentationDeadline(t, trial), trial.Mark()
@@ -201,6 +205,7 @@ func TestStartupPresentationRetriesFailedWriteWithFrozenActivation(t *testing.T)
 }
 
 func TestStartupPresentationDispatchFailureUsesBoundedRetry(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, landing, _ := newStartupPresentationRecoveryTrial(t, 0)
 		deadline, mark := startupPresentationDeadline(t, trial), trial.Mark()
@@ -238,6 +243,7 @@ func TestStartupPresentationDispatchFailureUsesBoundedRetry(t *testing.T) {
 }
 
 func TestStartupPresentationGuestCannotRetireTheHostSource(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, landing, _ := newStartupPresentationRecoveryTrial(t, 0)
 		deadline, mark := startupPresentationDeadline(t, trial), trial.Mark()
@@ -268,6 +274,7 @@ func TestStartupPresentationGuestCannotRetireTheHostSource(t *testing.T) {
 }
 
 func TestStartupPresentationPreviousCoordinatorCallbackIsInert(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, landing, _ := newStartupPresentationRecoveryTrial(t, 0)
 		deadline, mark := startupPresentationDeadline(t, trial), trial.Mark()
@@ -290,6 +297,7 @@ func TestStartupPresentationPreviousCoordinatorCallbackIsInert(t *testing.T) {
 }
 
 func TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, landing, _ := newStartupPresentationRecoveryTrial(t, 0)
 		deadline, mark := startupPresentationDeadline(t, trial), trial.Mark()
@@ -342,6 +350,7 @@ func TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart(t *testi
 }
 
 func TestStartupPresentationUsesReplacementSceneReadiness(t *testing.T) {
+	t.Parallel()
 	trial := newPresentationServingTrial(t)
 	trial.player(t, 2, true, true)
 	core, wire := trial.session.selectedCore, trial.session.restorationWire()
@@ -362,6 +371,7 @@ func TestStartupPresentationUsesReplacementSceneReadiness(t *testing.T) {
 }
 
 func TestStartupPresentationEmptyScriptSceneDoesNotHideNativeSupersession(t *testing.T) {
+	t.Parallel()
 	for _, boundary := range []string{"Current crossing", "native reset"} {
 		t.Run(boundary, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

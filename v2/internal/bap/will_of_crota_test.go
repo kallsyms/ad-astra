@@ -10,6 +10,7 @@ import (
 )
 
 func TestWillOfCrotaAuthoredBindingsAndSingleBossOwner(t *testing.T) {
+	t.Parallel()
 	spec := willOfCrotaSpec()
 	bindings, err := spec.resolve()
 	if err != nil {
@@ -79,6 +80,7 @@ func TestWillOfCrotaAuthoredBindingsAndSingleBossOwner(t *testing.T) {
 }
 
 func TestWillOfCrotaGhostAuthorizationEndsAfterDoorOpens(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"jovian", "pursuit"} {
 		commands, err := willOfCrotaObjective(name)
 		if err != nil {
@@ -102,6 +104,7 @@ func TestWillOfCrotaGhostAuthorizationEndsAfterDoorOpens(t *testing.T) {
 }
 
 func TestWillOfCrotaDoorCanReopenAfterCheckpointRetry(t *testing.T) {
+	t.Parallel()
 	initial := willOfCrotaDoorInitial(willScenario, "o_dome_hive_gate01", false)
 	key, err := initial.sensorKey("will-of-crota")
 	if err != nil {

@@ -10,6 +10,7 @@ import (
 )
 
 func TestPublicMonitorAmbushIndependentCaptureConstraints(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("testdata/public-monitor-ambushes.json")
 	if err != nil {
 		t.Fatal(err)
@@ -101,6 +102,7 @@ func TestPublicMonitorAmbushIndependentCaptureConstraints(t *testing.T) {
 }
 
 func TestPublicMonitorAmbushActualSceneBudgetPartition(t *testing.T) {
+	t.Parallel()
 	for _, budget := range []int{0, 2, 3, 5, 6, 16} {
 		t.Run(fmt.Sprintf("budget%d", budget), func(t *testing.T) {
 			_, world := admittedPublicWorldForTest(t, cosmodromePatrolActivity)

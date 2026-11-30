@@ -127,6 +127,7 @@ func exclusionZoneEncodedTerminal(t *testing.T, captured actorLifecycleCase, mem
 }
 
 func TestExclusionZoneActualInputAcceptsSparseAndFullHealthSingletonOneShot(t *testing.T) {
+	t.Parallel()
 	for _, fullBody := range []bool{false, true} {
 		t.Run(map[bool]string{false: "captured_sparse", true: "encoded_BODY15"}[fullBody], func(t *testing.T) {
 			trial, captured, source := exclusionZoneSingletonInputTrial(t)
@@ -157,6 +158,7 @@ func TestExclusionZoneActualInputAcceptsSparseAndFullHealthSingletonOneShot(t *t
 }
 
 func TestExclusionZoneSingletonInputRejectsUnboundZeroAndForeignMember(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"first_zero", "foreign_member", "stale_generation"} {
 		t.Run(name, func(t *testing.T) {
 			trial, captured, source := exclusionZoneSingletonInputTrial(t)

@@ -124,6 +124,7 @@ func guardianVolumeReplacementState(t *testing.T, trial *retailPresentationTrial
 }
 
 func TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge(t *testing.T) {
+	t.Parallel()
 	for _, item := range []struct {
 		id      string
 		trigger int
@@ -227,6 +228,7 @@ func TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge(t *testing.T) {
 }
 
 func TestGuardianRetailVolumeVoiceRetriesFailedWriter(t *testing.T) {
+	t.Parallel()
 	trial, input, _ := guardianVolumeRetailCase(t, "guardian-mine-warning", 49)
 	session := trial.sessions[1]
 	trial.connections[1].fail.Store(true)
@@ -253,6 +255,7 @@ func TestGuardianRetailVolumeVoiceRetriesFailedWriter(t *testing.T) {
 }
 
 func TestGuardianRetailMusicChoiceRetainsObservedAge(t *testing.T) {
+	t.Parallel()
 	segment := loadRetailPresentationSegment(t, "guardian-av-volumes.json", "guardian-music-tripmine-choice")
 	var input retailPresentationInput
 	var owner uint64
@@ -376,6 +379,7 @@ func guardianSniperRefresh(t *testing.T, trial *retailPresentationTrial) guardia
 }
 
 func TestGuardianRetailSecondDropshipEarnsSourceSniper(t *testing.T) {
+	t.Parallel()
 	segment := loadRetailPresentationSegment(t, "guardian-av-volumes.json", "guardian-divide-second-sniper")
 	inputs := map[int]retailPresentationInput{}
 	for _, input := range segment.OriginalInputs {

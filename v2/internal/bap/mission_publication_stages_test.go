@@ -9,6 +9,7 @@ import (
 )
 
 func TestStoryStagesPreserveRoleBarriersAndIntermediateObjectives(t *testing.T) {
+	t.Parallel()
 	a := &activityInstance{kind: "devils-lair"}
 	for role := range 2 {
 		core := &selectedAccountCore{Catalog: "devils-lair"}
@@ -122,6 +123,7 @@ func TestStoryStagesPreserveRoleBarriersAndIntermediateObjectives(t *testing.T) 
 }
 
 func TestStoryStageCounterExhaustionDoesNotCommitEarlierStage(t *testing.T) {
+	t.Parallel()
 	a := &activityInstance{kind: "devils-lair"}
 	core := &selectedAccountCore{Catalog: "devils-lair"}
 	target := &Session{selectedCore: core, selectedCoreOwned: true, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 1), towerBubble: towerBubbleState{responseContext: math.MaxUint32 - 1, sensorSequence: 10}}
@@ -142,6 +144,7 @@ func TestStoryStageCounterExhaustionDoesNotCommitEarlierStage(t *testing.T) {
 }
 
 func TestOversizedMissionStageRejectsRatherThanSplittingDependencies(t *testing.T) {
+	t.Parallel()
 	// Two individually sendable records exceed the framing budget together.
 	// A dependent stage must fail instead of creating a callback boundary.
 	record := initialSensorRecord{Data: make([]byte, maxMissionStageBody/2), Bits: (maxMissionStageBody / 2) * 8}

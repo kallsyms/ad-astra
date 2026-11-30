@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestCrotasRetargetPreservesLiveBossPopulation(t *testing.T) {
+	t.Parallel()
 	// An AI destination update must preserve the native boss's vitality and
 	// cooldown state. Restarting or rewriting quota recreates the actor.
 	for _, name := range []string{"finale-position-0", "finale-position-1", "finale-position-2", "finale-enraged"} {
@@ -26,6 +27,7 @@ func TestCrotasRetargetPreservesLiveBossPopulation(t *testing.T) {
 }
 
 func TestCrotasFinaleCompletionRetiresAddsAndPresence(t *testing.T) {
+	t.Parallel()
 	a := &activityInstance{sockets: [4]*Session{{selectedCore: &selectedAccountCore{}}}}
 	commands, ok, err := a.crotasEndFinaleCommands("finale-clear")
 	if err != nil || !ok {

@@ -7,6 +7,7 @@ import (
 )
 
 func TestAuthoredStrikeNativeInitialReferenceUsesCommittedSlice(t *testing.T) {
+	t.Parallel()
 	const source = "testdata/research/rpcs3/analysis/20261008-strike-trials/nexus-initial-readiness.jsonl"
 	frame := loadFixtureBAPFrameForTest(t, source, MsgSelectedAccountReq, 286)
 	request, err := ParseSelectedAccountRequest(frame.Payload)
@@ -60,6 +61,7 @@ func TestAuthoredStrikeNativeInitialReferenceUsesCommittedSlice(t *testing.T) {
 // The first native Pits/Nexus trials sent player readiness before the entity
 // handshake. A ready player need not change a local encounter sensor again.
 func TestAuthoredStrikeSceneReadinessRetainsEarlyPlayerFeedback(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		change func(*Session)
@@ -148,6 +150,7 @@ func TestAuthoredStrikeSceneReadinessRetainsEarlyPlayerFeedback(t *testing.T) {
 }
 
 func TestAuthoredStrikeNativePrivateCrossingAdvancesScene(t *testing.T) {
+	t.Parallel()
 	const source = "testdata/research/rpcs3/analysis/20261008-strike-trials/pits-gatehouse-crossing.jsonl"
 	requestAt := func(order int) SelectedAccountRequest {
 		frame := loadFixtureBAPFrameForTest(t, source, MsgSelectedAccountReq, order)

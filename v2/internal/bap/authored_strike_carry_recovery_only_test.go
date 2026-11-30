@@ -12,6 +12,7 @@ import (
 // Reuse an independently bound Echo pickup to test the shared declaration.
 // This does not assert a native Sword of Crota pickup or recovery occurrence.
 func TestAuthoredCarryRecoveryOnlyRequiresDeclaredPrimaryPickup(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		mutate func(*authoredStrikeSpec)
@@ -58,6 +59,7 @@ func TestAuthoredCarryRecoveryOnlyRequiresDeclaredPrimaryPickup(t *testing.T) {
 }
 
 func TestAuthoredCarryRecoveryOnlyPublishesPickupWithoutDeposit(t *testing.T) {
+	t.Parallel()
 	activity, snapshot, spec, scenes := carryRecoveryTrial(t)
 	carry := spec.Carries[0]
 	carry.RecoveryOnly, carry.HolderFilter, carry.Interaction = true, "", ""

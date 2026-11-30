@@ -47,6 +47,7 @@ func shadowPassivePublished(t *testing.T, trial *retailPresentationTrial, actor 
 }
 
 func TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife(t *testing.T) {
+	t.Parallel()
 	for _, actor := range shadowFixedActors {
 		for _, cancel := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/explicit_cancel=%v", actor.ID, cancel), func(t *testing.T) {
@@ -99,6 +100,7 @@ func TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife(t *testing.T) {
 }
 
 func TestShadowPassiveRecoveryHeldLivingGetterRetainsGeneration(t *testing.T) {
+	t.Parallel()
 	for _, cancel := range []bool{false, true} {
 		t.Run(fmt.Sprintf("explicit_cancel=%v", cancel), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -118,6 +120,7 @@ func TestShadowPassiveRecoveryHeldLivingGetterRetainsGeneration(t *testing.T) {
 }
 
 func TestShadowPassiveRecoveryStopsNewLegacyRetirementReceipts(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := shadowSecondWalkerTrial(t)
 		actor := shadowFixedActors[2]
@@ -136,6 +139,7 @@ func TestShadowPassiveRecoveryStopsNewLegacyRetirementReceipts(t *testing.T) {
 }
 
 func TestShadowPassiveRecoveryRetainsSavedQualifiedJournalFallback(t *testing.T) {
+	t.Parallel()
 	for _, newerLiving := range []bool{false, true} {
 		t.Run(fmt.Sprintf("newer_held_living=%v", newerLiving), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

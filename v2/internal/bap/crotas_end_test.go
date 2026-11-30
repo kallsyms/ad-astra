@@ -14,6 +14,7 @@ import (
 // Validate the script's complete encounter vocabulary against independently
 // extracted package bindings. A typo or wrong family must fail before launch.
 func TestCrotasCommandsAddressAuthoredControllers(t *testing.T) {
+	t.Parallel()
 	scene, err := packageScene("crotas-end", "53ff6ee4")
 	if err != nil {
 		t.Fatal(err)
@@ -119,6 +120,7 @@ func TestCrotasCommandsAddressAuthoredControllers(t *testing.T) {
 }
 
 func TestCrotasEntranceAcceptsOnlyOwnedEnabledPlate(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		BodyHex      string `json:"body_hex"`
 		CharacterKey string `json:"character_key"`
@@ -196,6 +198,7 @@ func TestCrotasEntranceAcceptsOnlyOwnedEnabledPlate(t *testing.T) {
 }
 
 func TestCrotasAbyssStartsOnlyAfterOwnedScenePublication(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name                                      string
 		role                                      int
@@ -250,6 +253,7 @@ func TestCrotasAbyssStartsOnlyAfterOwnedScenePublication(t *testing.T) {
 }
 
 func TestCrotasAbyssRouteRetainsPopulationAndReplenishmentRoute(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{crotasEndAbyssRegistry, 1, 27}
 	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{
 		key: SquadSensorState{AIObjective: resourcePointer(SensorReference{crotasEndAbyssRegistry, 3, 23}),

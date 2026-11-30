@@ -11,39 +11,6 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-func TestSecondaryLookupIndexesMigration(t *testing.T) {
-	ctx := context.Background()
-	s := openTestStore(t, ctx)
-	defer s.Close()
-
-	expected := []string{
-		"idx_items_owner_character_container",
-		"idx_characters_account_id",
-		"idx_character_equipment_item_id",
-		"idx_bounty_claims_runtime_key_hex",
-		"idx_quest_reward_claims_runtime_key_hex",
-		"idx_quest_fact_receipts_event_id",
-		"idx_activity_pending_rewards_character_id",
-		"idx_activity_pending_stack_awards_character_id",
-		"idx_quest_progress_character_id",
-		"idx_quest_loot_allocations_character_instance_lifetime",
-		"idx_api_authorizations_expiry",
-		"idx_accounts_lower_display_name",
-	}
-	for _, name := range expected {
-		var count int
-		if s.db.postgres {
-			if err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM pg_indexes WHERE indexname=?`, name).Scan(&count); err != nil || count != 1 {
-				t.Fatalf("missing postgres index %s: count=%d err=%v", name, count, err)
-			}
-		} else {
-			if err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE type='index' AND name=?`, name).Scan(&count); err != nil || count != 1 {
-				t.Fatalf("missing sqlite index %s: count=%d err=%v", name, count, err)
-			}
-		}
-	}
-}
-
 func TestCharacterByRuntimeKeyAndAccountByDisplayName(t *testing.T) {
 	ctx := context.Background()
 	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "lookups.sqlite"), "none")

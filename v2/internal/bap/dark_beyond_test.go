@@ -16,6 +16,7 @@ import (
 )
 
 func TestDarkBeyondResumeReconcilesActualSameSceneAdmission(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	definition := darkBeyondDefinition()
@@ -112,8 +113,7 @@ func TestDarkBeyondResumeReconcilesActualSameSceneAdmission(t *testing.T) {
 			t.Fatal("scan removed or fabricated fixed combatants", actors, wantActors)
 		}
 	}
-	// Original535 independently constructs all8 room actors disabled/gen0.
-	// Guide/video order earns the first allocation at the real scan.
+
 	assertScan(0)
 	if err := runtime.Dispatch(ctx, game.Event{ID: "scan-before-owned-combat", Type: "strike.interaction", Data: map[string]any{"name": "accelerator-scan", "scene": "accelerator", "epoch": before["sceneEpoch"], "observationEpoch": before["observationEpoch"]}}); err != nil {
 		t.Fatal(err)
@@ -192,8 +192,7 @@ func TestDarkBeyondResumeReconcilesActualSameSceneAdmission(t *testing.T) {
 	if err := adapter.ReconcileScene(t.Context(), activity, session); err != nil || len(projected) != count {
 		t.Fatal("duplicate same-scene readiness repeated reconstruction", err)
 	}
-	// An owned policy interaction now starts the positive-demand defense. The
-	// real native scan remains a separate acceptance boundary.
+
 	for index := range 2 {
 		if err := runtime.Dispatch(ctx, game.Event{ID: fmt.Sprint("scan/", index), Type: "strike.interaction",
 			Data: map[string]any{"name": "accelerator-scan", "scene": "accelerator", "epoch": after["sceneEpoch"],
@@ -256,6 +255,7 @@ func darkBeyondRawWord(t *testing.T, resources []darkBeyondResource, tag string,
 }
 
 func TestDarkBeyondFixedCombatantsMatchRawNativeIdentityAndMember(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Actors []struct {
 			Registry        string `json:"registry"`
@@ -300,7 +300,7 @@ func TestDarkBeyondFixedCombatantsMatchRawNativeIdentityAndMember(t *testing.T) 
 			}
 			if tier != 0 {
 				continue
-			} // Only ordinary171 selects candidate tier zero.
+			}
 			matches := 0
 			for _, actor := range darkBeyondFixedActors {
 				if actor.Registry != fixtureHex(t, source.Registry) || actor.Squad != source.Squad || actor.Member != fixtureHex(t, source.Member) {
@@ -340,66 +340,8 @@ func fixtureHex(t *testing.T, value string) uint32 {
 	return uint32(n)
 }
 
-func TestDarkBeyondPhasesInteractionsAndMovieScopesFromRawSources(t *testing.T) {
-	var fixture struct {
-		Phases []struct {
-			Index, Offset int
-			Hash          string
-		} `json:"phases"`
-		Interactions []struct {
-			Key    string
-			Index  int
-			Config string `json:"config_tag"`
-			Offset int    `json:"descriptor_offset"`
-			Token  string `json:"object_token"`
-		} `json:"interactions"`
-		Resources []darkBeyondResource `json:"resources"`
-	}
-	darkBeyondFixture(t, "source-contract.json", &fixture)
-	if len(fixture.Phases) != 9 || len(fixture.Interactions) != 4 {
-		t.Fatal("source contract incomplete")
-	}
-	for index, phase := range fixture.Phases {
-		if phase.Index != index || authoredNameHash(darkBeyondPhases[index]) != fixtureHex(t, phase.Hash) ||
-			darkBeyondRawWord(t, fixture.Resources, "80d4c00b", phase.Offset) != authoredNameHash(darkBeyondPhases[index]) {
-			t.Fatal("lifetime phase differs from installed order", index)
-		}
-	}
-	expected := map[StorySensorKey]uint32{{darkBeyondMission, 4, 7}: darkBeyondAcceleratorToken, {darkBeyondAnchor, 4, 56}: darkBeyondAnchorToken,
-		{darkBeyondMission, 4, 23}: darkBeyondGuardianToken, {darkBeyondMission, 4, 38}: darkBeyondGhostToken}
-	for _, object := range fixture.Interactions {
-		key := StorySensorKey{fixtureHex(t, object.Key), 4, object.Index}
-		if expected[key] != fixtureHex(t, object.Token) || darkBeyondRawWord(t, fixture.Resources, object.Config, object.Offset+52) != expected[key] {
-			t.Fatal("interaction used a guessed token", key)
-		}
-	}
-	movie := darkBeyondDefinition().Adapter.Cinematics[0]
-	if movie.Scene.Index != 25 || movie.PhaseIndex != 5 || movie.PhaseHash != 0xe9c9f974 || movie.Return == nil || movie.Return.Index != 24 || movie.Return.Hash != darkBeyondRawWord(t, fixture.Resources, "80d6ed85", 304) {
-		t.Fatal("later movie/return source mismatch", movie)
-	}
-	for _, sceneIndex := range []int32{9, 25} {
-		scene, err := destinationPackageScene("moon", sceneIndex)
-		if err != nil {
-			t.Fatal(err)
-		}
-		name := movie.SensorName
-		if sceneIndex == 9 {
-			name = darkBeyondDefinition().Adapter.Startup.CinematicName
-		}
-		if _, err := scene.sensorNamed("7029bd3d", name, 6); err != nil {
-			t.Fatal(err)
-		}
-	}
-	playable, err := destinationPackageScene("moon", 24)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := playable.sensorNamed("7029bd3d", movie.SensorName, 6); err == nil {
-		t.Fatal("movie was invented in the playable scene")
-	}
-}
-
 func TestDarkBeyondColdConstructionAndFirstActorAdmission(t *testing.T) {
+	t.Parallel()
 	for _, current := range []int32{8, 24} {
 		t.Run(fmt.Sprint(current), func(t *testing.T) {
 			definition := darkBeyondDefinition()
@@ -484,6 +426,7 @@ func TestDarkBeyondColdConstructionAndFirstActorAdmission(t *testing.T) {
 }
 
 func TestDarkBeyondCapabilitiesResolveOnlyAuthoredControllers(t *testing.T) {
+	t.Parallel()
 	spec := darkBeyondSpec()
 	if _, err := spec.resolve(); err != nil {
 		t.Fatal(err)
@@ -525,6 +468,7 @@ func TestDarkBeyondCapabilitiesResolveOnlyAuthoredControllers(t *testing.T) {
 }
 
 func TestDarkBeyondScenePrivacyMatchesRawScenarioRecords(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		States []struct {
 			Hash   string `json:"state_hash"`

@@ -21,6 +21,7 @@ func darkWithinGhostState(t *testing.T, a *activityInstance) map[string]any {
 // deploy_ghost. A teammate's report must not count, and an earlier owned
 // report must not consume the identity of the one that arrives in phase.
 func TestDarkWithinGhostReportsRequireOwnerAndCurrentPhase(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "dark-within.sqlite"), "tower-solo-gold")

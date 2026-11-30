@@ -8,6 +8,7 @@ import (
 )
 
 func TestCosmodromeCombatXPEveryRetailKill(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../progress_logs/mission-completion-20260917-evidence/retail-combat.json")
 	if err != nil {
 		t.Fatal(err)

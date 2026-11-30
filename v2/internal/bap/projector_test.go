@@ -15,6 +15,7 @@ import (
 const defaultAccountParentKey = 0x4000000007bad13f
 
 func TestProjectCharacterInventoryRetainsOrderBeyondReferenceCapacity(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -64,6 +65,7 @@ func TestProjectCharacterInventoryRetainsOrderBeyondReferenceCapacity(t *testing
 }
 
 func TestProjectCharacterInventoryAppliesInvestmentUnlockFlagOverrides(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -123,6 +125,7 @@ func TestProjectCharacterInventoryAppliesInvestmentUnlockFlagOverrides(t *testin
 }
 
 func TestProjectCharacterInventoryAppliesUnlockFlagsToShortLayout(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -150,6 +153,7 @@ func TestProjectCharacterInventoryAppliesUnlockFlagsToShortLayout(t *testing.T) 
 }
 
 func TestLoadVenusMissionInventoryFixture(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionInventory)
 	if err != nil {
 		t.Fatal(err)
@@ -169,6 +173,7 @@ func TestLoadVenusMissionInventoryFixture(t *testing.T) {
 }
 
 func TestLoadReefUnlockedInventoryFixture(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureReefUnlockedInventory)
 	if err != nil {
 		t.Fatal(err)
@@ -198,6 +203,7 @@ func TestLoadReefUnlockedInventoryFixture(t *testing.T) {
 }
 
 func TestLoadReefPreUnlockInventoryFixture(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureReefPreUnlockInventory)
 	if err != nil {
 		t.Fatal(err)
@@ -238,6 +244,7 @@ func countItemReference(body []byte, key uint64, kind uint16) int {
 }
 
 func TestProjectCharacterInventoryReflectsChangedItemDefinition(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture(DefaultCharacterInventoryFixtureName)
 	if err != nil {
 		t.Fatal(err)
@@ -319,6 +326,7 @@ func TestProjectCharacterInventoryReflectsChangedItemDefinition(t *testing.T) {
 }
 
 func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -401,6 +409,7 @@ func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
 }
 
 func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureMoonUnlockedInventory)
 	if err != nil {
 		t.Fatal(err)
@@ -437,6 +446,7 @@ func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T
 }
 
 func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -505,6 +515,7 @@ func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
 }
 
 func TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "d1-showcase")
 	if err != nil {
@@ -560,6 +571,7 @@ func TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests(t *testing.T) {
 }
 
 func TestProjectCreatedCharacterInitialResourcesRewritesRuntimeKeys(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -627,6 +639,7 @@ func TestProjectCreatedCharacterInitialResourcesRewritesRuntimeKeys(t *testing.T
 }
 
 func TestLoadBootstrapResourceFixture(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
 	if err != nil {
 		t.Fatal(err)
@@ -657,6 +670,7 @@ func TestLoadBootstrapResourceFixture(t *testing.T) {
 }
 
 func TestLoadGeneratedResourceSideEffectFixtures(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name       string
 		frameOrder int
@@ -701,6 +715,7 @@ func TestLoadGeneratedResourceSideEffectFixtures(t *testing.T) {
 }
 
 func TestLoadMoonUnlockedCompanionResourceFixtures(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name       string
 		frameOrder int
@@ -745,6 +760,7 @@ func TestLoadMoonUnlockedCompanionResourceFixtures(t *testing.T) {
 }
 
 func TestLoadMarsExclusionZoneInventoryFixture(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureMarsExclusionInventory)
 	if err != nil {
 		t.Fatal(err)
@@ -765,6 +781,7 @@ func TestLoadMarsExclusionZoneInventoryFixture(t *testing.T) {
 }
 
 func TestProjectCharacterInventoryUsesMarsFixtureAndNodeRequirements(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -791,6 +808,7 @@ func TestProjectCharacterInventoryUsesMarsFixtureAndNodeRequirements(t *testing.
 }
 
 func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name       string
 		frameOrder int
@@ -847,6 +865,7 @@ func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
 }
 
 func TestLoadCosmodromePatrolCompanionResourceFixtures(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name       string
 		frameOrder int

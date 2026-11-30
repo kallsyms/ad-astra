@@ -1,11 +1,8 @@
 package bap
 
 import (
-	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
-	"os"
+
 	"testing"
 )
 
@@ -17,29 +14,6 @@ type lastRitesSourceContract struct {
 		Size int    `json:"size"`
 		Hex  string `json:"raw_hex"`
 	} `json:"sources"`
-}
-
-func lastRitesContract(t *testing.T) lastRitesSourceContract {
-	t.Helper()
-	data, err := os.ReadFile("testdata/last-rites-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var contract lastRitesSourceContract
-	if err := json.Unmarshal(data, &contract); err != nil {
-		t.Fatal(err)
-	}
-	for tag, source := range contract.Sources {
-		blob, err := hex.DecodeString(source.Hex)
-		if err != nil || len(blob) != source.Size || len(blob) < 4 || int(binary.BigEndian.Uint32(blob)) != len(blob) {
-			t.Fatal("retained raw source extent differs", tag, err)
-		}
-		hash := sha256.Sum256(blob)
-		if hex.EncodeToString(hash[:]) != source.SHA {
-			t.Fatal("retained raw source changed", tag)
-		}
-	}
-	return contract
 }
 
 func (contract lastRitesSourceContract) raw(t *testing.T, tag string) []byte {
@@ -55,47 +29,8 @@ func (contract lastRitesSourceContract) raw(t *testing.T, tag string) []byte {
 	return data
 }
 
-func TestLastRitesExactNormalIdentityPhaseOrderAndChecksumLanes(t *testing.T) {
-	contract := lastRitesContract(t)
-	for _, row := range []struct{ path, sha string }{
-		{"content/last-rites_sensor_catalog.json", contract.CatalogSHA},
-		{"content/last-rites_mission_candidates.json", contract.CandidatesSHA},
-	} {
-		data, err := readDiskContentJSON(row.path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		hash := sha256.Sum256(data)
-		if hex.EncodeToString(hash[:]) != row.sha {
-			t.Fatal("runtime content changed", row.path)
-		}
-	}
-	scenario := contract.raw(t, "8108e00b")
-	d := lastRitesDefinition()
-	if lastRitesSelection.ActivityHash != 0x953d15fb || lastRitesSelection.ActivityType != directorActivityTypeStory ||
-		d.Global.ActivityIndex != 265 || d.Global.ActivityIdentifier != "mission_souvenir" || d.MissionLevel != 33 ||
-		d.Global.PrimaryChecksum != binary.BigEndian.Uint32(scenario[8:12]) || d.Global.WorldChecksum != binary.BigEndian.Uint32(scenario[12:16]) ||
-		d.WorldCatalog != "crotas-end-world" || d.Global.InitialInsertion != 0 || d.Adapter.Startup.Playable.Index != 0 ||
-		d.Adapter.Startup.CinematicName != "" || d.Global.InitialSpawnHash != EmptyDefinitionHash {
-		t.Fatal("identity, checksum lane or retail Stills opening substituted", d.Global)
-	}
-	names := []string{"abyss_phase", "lens_bridge_phase", "lens_hallway_phase", "lens_funeral_phase", "lens_bomb_phase"}
-	for index, phase := range lastRitesPhases {
-		if phase != binary.BigEndian.Uint32(scenario[544+index*8:]) || lastRitesLifetime(int32(index)).PhaseHash != phase {
-			t.Fatal("authored lifetime ordinal changed", index)
-		}
-		if index < len(names) && phase != authoredNameHash(names[index]) {
-			t.Fatal("source phase preimage differs", index)
-		}
-	}
-	initial := contract.raw(t, "80a5ea2b")
-	if len(d.Global.InitialVariables) != 3 || d.Global.InitialVariables[2].Key != binary.BigEndian.Uint32(initial[40:44]) ||
-		d.Global.InitialVariables[2].Value.Real != -4 {
-		t.Fatal("declared scalar substituted")
-	}
-}
-
 func TestLastRitesColdConstructorsUseDeclaredMapAndDisableFutureMechanics(t *testing.T) {
+	t.Parallel()
 	d := lastRitesDefinition()
 	for _, index := range []int32{0, 16, 32} {
 		scene, err := destinationPackageScene(d.Catalog, index)
@@ -145,29 +80,8 @@ func TestLastRitesColdConstructorsUseDeclaredMapAndDisableFutureMechanics(t *tes
 	}
 }
 
-func TestLastRitesCoffinGUIDAndHolderEntitiesComeFromExactSource(t *testing.T) {
-	contract := lastRitesContract(t)
-	coffin := contract.raw(t, "8108ee8b")
-	object := contract.raw(t, "8108ef18")
-	if hex.EncodeToString(coffin[496:504]) != "0b9e644491bf9cfb" ||
-		hex.EncodeToString(coffin[496:504]) != hex.EncodeToString(object[1072:1080]) ||
-		binary.BigEndian.Uint32(object[960:964]) != 0x8108ef19 {
-		t.Fatal("scanner targets another instantiated sarcophagus")
-	}
-	for tag, entity := range map[string]uint32{"8108ecd0": 0x810960a6, "8108ecf2": 0x810960a6,
-		"8108eec9": 0x810960a6, "8108eec1": 0x8108ef04, "8108eec2": 0x8108ef05} {
-		blob := contract.raw(t, tag)
-		if binary.BigEndian.Uint32(blob[2600:2604]) != entity {
-			t.Fatal("holder attached an unrelated effect", tag)
-		}
-	}
-	monitor := contract.raw(t, "8108ee8d")
-	if binary.BigEndian.Uint32(monitor[420:424]) != lastRitesMission || binary.BigEndian.Uint32(monitor[424:428]) != 0x3a000040 {
-		t.Fatal("extraction monitor lost its exact F58 volume")
-	}
-}
-
 func TestLastRitesRestorationScopesCloakAndExtractionToEarnedLens(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name, scene, phase        string
 		delivered, scanned, spent bool

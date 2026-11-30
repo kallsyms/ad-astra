@@ -15,6 +15,7 @@ func squadRoutingDefinition() SensorInitialDefinition {
 }
 
 func TestSquadRoutingMatchesNativeWarmind(t *testing.T) {
+	t.Parallel()
 	// Exact 35-bit authority records extracted from June16 conn13 S05.
 	// Source: captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl.
 	// Native schema8080071e root011d5b1c: optional field12 width6/bias1,
@@ -64,6 +65,7 @@ func TestSquadRoutingMatchesNativeWarmind(t *testing.T) {
 }
 
 func TestSquadRoutingOptionalBoundsAndJSON(t *testing.T) {
+	t.Parallel()
 	minusOne, zero, max12, max13 := int32(-1), int32(0), int32(62), int32(30)
 	for _, tc := range []struct {
 		name             string
@@ -121,6 +123,7 @@ func TestSquadRoutingOptionalBoundsAndJSON(t *testing.T) {
 }
 
 func TestSepiksBossRoutingPackageJoin(t *testing.T) {
+	t.Parallel()
 	// Reviewed normalized package metadata, not a retail Sepiks authority.
 	path, err := resolveRepoRelativePath("progress_logs/2026-09-20-sepiks-ai-routing.json")
 	if err != nil {

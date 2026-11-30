@@ -7,6 +7,7 @@ import (
 )
 
 func TestSoloTowerBootstrapKeepsAnsweringPolls(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	// No shared room and no loaded current reference: the client is still
@@ -54,6 +55,7 @@ func TestSoloTowerBootstrapKeepsAnsweringPolls(t *testing.T) {
 }
 
 func TestTowerBootstrapLivenessScope(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, role string
 		tower      bool

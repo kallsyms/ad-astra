@@ -10,6 +10,7 @@ import (
 )
 
 func TestTowerMembershipRetailRoundTrip(t *testing.T) {
+	t.Parallel()
 	f, err := os.Open("../../../captures/ps3/analysis/20260913-multiplayer/tower-admission.jsonl")
 	if err != nil {
 		t.Fatal(err)
@@ -59,6 +60,7 @@ func TestTowerMembershipRetailRoundTrip(t *testing.T) {
 }
 
 func TestTowerReservationRetailIdentity(t *testing.T) {
+	t.Parallel()
 	f, err := os.Open("../../../captures/ps3/analysis/20260913-multiplayer/peer-reservation.jsonl")
 	if err != nil {
 		t.Fatal(err)
@@ -126,6 +128,7 @@ func TestTowerReservationRetailIdentity(t *testing.T) {
 }
 
 func TestTowerEntityPoolDisjointAndAtomic(t *testing.T) {
+	t.Parallel()
 	a := &towerInstance{}
 	first, err := a.allocateEntities(nil, [3]int{351, 0, 0})
 	if err != nil {
@@ -157,6 +160,7 @@ func TestTowerEntityPoolDisjointAndAtomic(t *testing.T) {
 }
 
 func TestTowerMembershipRetailDisconnectReason(t *testing.T) {
+	t.Parallel()
 	// captures/ps3/traffic/20260609-154432, frame 2819: slot 2 is
 	// terminated with native reason 6 (biased wire value 7).
 	body, _ := hex.DecodeString("8000031900000003805c00000000000000")

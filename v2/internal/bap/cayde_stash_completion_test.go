@@ -11,6 +11,7 @@ import (
 
 // Policy/persistence fixture on a normally selected238 instance; no native claim.
 func TestCaydeStashNormalSelectionCommitsCompletionAndOwnedQuestWithoutInventedLoot(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "cayde-stash.sqlite"), "tower-solo-gold")
 	if err != nil {

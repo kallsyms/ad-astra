@@ -18,6 +18,7 @@ import (
 // Only the final seven native packets exercise the terminal admission under
 // test; no synthetic actor.killed event substitutes for the captured C12.
 func TestSunlessCellNativeDarkbladeTerminalCompletesAndAwardsOnce(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "sunless.sqlite"), "tower-solo-gold")

@@ -66,6 +66,7 @@ func apiDiscoveryHistoryForTest(t *testing.T, payload []byte) map[int]uint64 {
 }
 
 func TestAPIInventoryPublishesCurrentBucketDiscoveryOnly(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "discovery.sqlite"), "guardian-intro")
 	if err != nil {

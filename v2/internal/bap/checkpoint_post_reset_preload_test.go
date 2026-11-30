@@ -222,6 +222,7 @@ func postResetPreloadTrial(t *testing.T, history bool) (*activityInstance, *Sess
 }
 
 func TestFreshPrivateCurrentPublicPreloadWithAndWithoutCheckpoint(t *testing.T) {
+	t.Parallel()
 	for _, history := range []bool{false, true} {
 		name := "ordinary fresh target"
 		if history {
@@ -286,6 +287,7 @@ func TestFreshPrivateCurrentPublicPreloadWithAndWithoutCheckpoint(t *testing.T) 
 }
 
 func TestFreshPublicPreloadWaitsForInitialPublication(t *testing.T) {
+	t.Parallel()
 	a, main, primary, _ := postResetPreloadTrial(t, true)
 	fresh := admitFreshPreloadService(t, main)
 	updates := capturedPostResetPreload(t, fresh.selectedCore.Join.ServiceToken)
@@ -331,6 +333,7 @@ func TestFreshPublicPreloadWaitsForInitialPublication(t *testing.T) {
 }
 
 func TestPrivateCurrentPublicTargetRequiresAuthoredPolicyAndLocalIntent(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		mutate func(*selectedAccountCore, *worldAuthority)

@@ -49,6 +49,7 @@ func capturedLastRitesCoffinACK(t *testing.T) []byte {
 }
 
 func TestLastRitesCapturedCoffinACKStartsSurvivalOnce(t *testing.T) {
+	t.Parallel()
 	body := capturedLastRitesCoffinACK(t)
 	trial := newLastRitesInputTrial(t)
 	earnLastRitesFuneralInput(t, trial)
@@ -72,6 +73,7 @@ func TestLastRitesCapturedCoffinACKStartsSurvivalOnce(t *testing.T) {
 }
 
 func TestLastRitesCoffinACKRejectsOtherObjectPlacementAndStaleValues(t *testing.T) {
+	t.Parallel()
 	original := capturedLastRitesCoffinACK(t)
 	for _, test := range []struct {
 		name   string
@@ -107,6 +109,7 @@ func TestLastRitesCoffinACKRejectsOtherObjectPlacementAndStaleValues(t *testing.
 }
 
 func TestLastRitesCoffinACKCannotReplaceCarryOrColdAdmission(t *testing.T) {
+	t.Parallel()
 	body := capturedLastRitesCoffinACK(t)
 	for _, test := range []struct {
 		name string

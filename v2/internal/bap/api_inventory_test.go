@@ -9,6 +9,7 @@ import (
 )
 
 func TestAccountDispatcherDoesNotBroadcast(t *testing.T) {
+	t.Parallel()
 	r := NewRegistry()
 	r.sessions["bob"] = &Session{id: "bob", authenticatedAccountID: "bob"}
 	result, e := r.DispatchAccountEvent(context.Background(), "alice", DebugEvent{Type: "raw_bap"})
@@ -18,6 +19,7 @@ func TestAccountDispatcherDoesNotBroadcast(t *testing.T) {
 }
 
 func TestAPIMembershipKeepsSlotRemoval(t *testing.T) {
+	t.Parallel()
 	zero := uint64(0)
 	body, e := BuildSelectedReferenceDeltaBody(100, []SelectedReferenceEntry{{Slot: 93, Key: &zero}})
 	if e != nil {
@@ -30,6 +32,7 @@ func TestAPIMembershipKeepsSlotRemoval(t *testing.T) {
 }
 
 func TestAPIInventoryProjectsLock(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "inventory.sqlite"), "tower-solo-gold")
 	if err != nil {

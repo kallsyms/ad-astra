@@ -13,6 +13,7 @@ import (
 )
 
 func TestParseNativeItemStateFlagsCaptures(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name, payload string
 		key           uint64
@@ -49,6 +50,7 @@ func TestParseNativeItemStateFlagsCaptures(t *testing.T) {
 }
 
 func TestNativeItemStateFlagsPersistAndPublishLockAndTrack(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name, key, bucket, capture string
 		kind                       int
@@ -104,6 +106,7 @@ func TestNativeItemStateFlagsPersistAndPublishLockAndTrack(t *testing.T) {
 }
 
 func TestNativeItemStateFlagsRefuseUnsupportedChanges(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name, bucket, role string
 		key                uint64
@@ -147,6 +150,7 @@ func TestNativeItemStateFlagsRefuseUnsupportedChanges(t *testing.T) {
 }
 
 func TestNativeItemStateFlagsDoNotSucceedBeforePublication(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)
@@ -171,6 +175,7 @@ func TestNativeItemStateFlagsDoNotSucceedBeforePublication(t *testing.T) {
 }
 
 func TestNativeItemStateFlagsRefuseOtherCharacterAndAccount(t *testing.T) {
+	t.Parallel()
 	for _, foreignAccount := range []bool{false, true} {
 		name := "other character"
 		if foreignAccount {
@@ -240,6 +245,7 @@ func TestNativeItemStateFlagsRefuseOtherCharacterAndAccount(t *testing.T) {
 }
 
 func TestNativeItemStateFlagsPreserveImportedMetadata(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)
@@ -263,6 +269,7 @@ func TestNativeItemStateFlagsPreserveImportedMetadata(t *testing.T) {
 }
 
 func TestTrackedProjectionPreservesAbsentAndUnrelatedFlags(t *testing.T) {
+	t.Parallel()
 	meta0, order, flags := 4, 27, 0x142
 	refs := []db.SelectedItemReference{{RuntimeKeyHex: "6000000000000001", RawBAPKind: 38747, Slot: 278, Meta0: &meta0, ItemOrder: &order, Meta2: &flags}}
 	items := []db.Item{{RuntimeKeyHex: refs[0].RuntimeKeyHex, Locked: true}}

@@ -33,6 +33,7 @@ func carryRecoveryTrial(t *testing.T) (*activityInstance, map[string]any, author
 }
 
 func TestAuthoredCarryRecoveryRestartsOnlyCurrentRequiredDeadPickup(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		mutate func(*activityInstance, map[string]any, map[string]any, map[string]any)
@@ -169,6 +170,7 @@ func carryRecoverySenseBatch(records ...StorySenseRecord) []byte {
 }
 
 func TestAuthoredCarryBatchDepositAcknowledgmentWinsOverDeath(t *testing.T) {
+	t.Parallel()
 	for _, acknowledgmentFirst := range []bool{false, true} {
 		t.Run(fmt.Sprint(acknowledgmentFirst), func(t *testing.T) {
 			activity, _, spec, scenes := echoCarryTrial(t)

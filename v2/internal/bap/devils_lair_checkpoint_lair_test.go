@@ -12,6 +12,7 @@ import (
 )
 
 func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
+	t.Parallel()
 	body, err := devilsLairCheckpointScene()
 	if err != nil {
 		t.Fatal(err)
@@ -120,6 +121,7 @@ func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
 }
 
 func TestDevilsCheckpointLairPolicyScope(t *testing.T) {
+	t.Parallel()
 	p, ok := missionCheckpointScene("devils-lair", "lair")
 	if !ok || p.Index != 168 || p.Registry != 0xfe8501fa || p.EntryPhaseIndex != 5 {
 		t.Fatal("Lair binding")
@@ -145,6 +147,7 @@ func TestDevilsCheckpointLairPolicyScope(t *testing.T) {
 }
 
 func TestDevilsCheckpointLairRetryRestartsGuardsPreservingStats(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	def := game.DevilsLairDefinition()
 	// Seed an actual boss-stage snapshot; execute the unchanged production handlers.

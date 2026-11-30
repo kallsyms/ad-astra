@@ -138,6 +138,7 @@ func archiveRecoveryTerminal(t *testing.T, trial *retailPresentationTrial, actor
 }
 
 func TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife(t *testing.T) {
+	t.Parallel()
 	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
 		for _, retired := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/retired=%v", id, retired), func(t *testing.T) {
@@ -193,6 +194,7 @@ func TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife(t *testing.T) {
 }
 
 func TestTheArchiveActorRecoveryQualifiesProofLossBoundary(t *testing.T) {
+	t.Parallel()
 	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
 		for _, boundary := range []string{"departure-return", "legacy-respawn", "cancelled-proposal", "failed-write"} {
 			t.Run(id+"/"+boundary, func(t *testing.T) {
@@ -254,6 +256,7 @@ func TestTheArchiveActorRecoveryQualifiesProofLossBoundary(t *testing.T) {
 }
 
 func TestTheArchiveEarnedActorIsNeverRefought(t *testing.T) {
+	t.Parallel()
 	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
 		t.Run(id, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -283,6 +286,7 @@ func TestTheArchiveEarnedActorIsNeverRefought(t *testing.T) {
 }
 
 func TestTheArchiveRetiredActorReplacementWaitsForPlaying(t *testing.T) {
+	t.Parallel()
 	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
 		t.Run(id, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -337,6 +341,7 @@ func TestTheArchiveRetiredActorReplacementWaitsForPlaying(t *testing.T) {
 }
 
 func TestTheArchiveCommittedRetryRenewsUnfinishedActorWithoutKillCredit(t *testing.T) {
+	t.Parallel()
 	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
 		t.Run(id, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

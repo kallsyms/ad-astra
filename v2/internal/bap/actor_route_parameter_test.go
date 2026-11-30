@@ -12,6 +12,7 @@ import (
 var actorRouteParameterNativeFixture []byte
 
 func TestActorRouteParameterIndexPreservesNativeFixtureAndLegacyJSON(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Records []struct {
 			Frame          int

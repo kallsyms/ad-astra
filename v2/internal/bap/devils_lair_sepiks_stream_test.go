@@ -6,6 +6,7 @@ import (
 )
 
 func TestDevilsLairSepiksInitialStartsNativeStream(t *testing.T) {
+	t.Parallel()
 	native, err := devilsBlastScene()
 	if err != nil {
 		t.Fatal(err)

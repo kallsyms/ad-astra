@@ -7,6 +7,7 @@ import (
 )
 
 func TestStoryProjectionRejectsInvalidLaterCommandBeforeSending(t *testing.T) {
+	t.Parallel()
 	a := &activityInstance{kind: "restoration"}
 	core := &selectedAccountCore{Catalog: "restoration", MissionSeed: 99}
 	target := &Session{activity: a, restorationSocket: 1, selectedCore: core, selectedCoreOwned: true, outbound: make(chan outboundBatch, 2)}

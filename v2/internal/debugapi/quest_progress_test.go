@@ -61,14 +61,16 @@ func TestBountyProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	send(true, true)
 	rec := httptest.NewRecorder()
 	serveSandbox(s, rec, httptest.NewRequest("GET", "/Sandbox/bounties/progress?character_id="+c.ID, nil))
-	if rec.Code != 200 || !bytes.Contains(rec.Body.Bytes(), []byte(`"Eliksni Hunting"`)) {
+	if rec.Code != 200 {
 		t.Fatalf("GET %d %s", rec.Code, rec.Body.String())
 	}
 	var got struct {
 		Quests []db.QuestProgress `json:"quests"`
 	}
-	json.Unmarshal(rec.Body.Bytes(), &got)
-	if len(got.Quests) != 1 || got.Quests[0].Revision != 2 {
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode GET progress: %v", err)
+	}
+	if len(got.Quests) != 1 || got.Quests[0].Revision != 2 || got.Quests[0].Definition.Name != "Eliksni Hunting" {
 		t.Fatalf("GET %+v", got)
 	}
 	raw := []byte(`{"character_id":"` + c.ID + `","runtime_key_hex":"` + key + `","event_id":"typo","mode":"set","objectives":[{"objective_hash":34968766,"value":1}],"materials":9}`)
@@ -82,8 +84,18 @@ func TestBountyProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	raw = []byte(`{"action":"remove","character_id":"` + c.ID + `","runtime_key_hex":"` + key + `"}`)
 	rec = httptest.NewRecorder()
 	serveSandbox(s, rec, httptest.NewRequest("POST", "/Sandbox/bounties", bytes.NewReader(raw)))
-	if rec.Code != 200 || !bytes.Contains(rec.Body.Bytes(), []byte(`"delivery_error"`)) || !bytes.Contains(rec.Body.Bytes(), []byte(`"removed":true`)) {
+	if rec.Code != 200 {
 		t.Fatalf("remove %d %s", rec.Code, rec.Body.String())
+	}
+	var removeResp struct {
+		Removed       bool   `json:"removed"`
+		DeliveryError string `json:"delivery_error"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &removeResp); err != nil {
+		t.Fatalf("decode remove response: %v", err)
+	}
+	if !removeResp.Removed || removeResp.DeliveryError == "" {
+		t.Fatalf("remove response = %+v", removeResp)
 	}
 	if _, err := store.ItemByRuntimeKey(ctx, key); err == nil {
 		t.Fatal("removed bounty retained")

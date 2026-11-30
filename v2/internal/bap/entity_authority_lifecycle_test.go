@@ -7,6 +7,7 @@ import (
 )
 
 func TestEntityAuthorityLifecycle(t *testing.T) {
+	t.Parallel()
 	for _, tower := range []bool{false, true} {
 		name := "private"
 		if tower {
@@ -63,6 +64,7 @@ func TestEntityAuthorityLifecycle(t *testing.T) {
 }
 
 func TestEntityAuthorityZeroMaskAndFailedDelivery(t *testing.T) {
+	t.Parallel()
 	for _, tower := range []bool{false, true} {
 		name := "private"
 		if tower {
@@ -182,6 +184,7 @@ func authorityTestSession(t *testing.T, tower bool) (*Session, func(SelectedAcco
 }
 
 func TestEntityAuthorityPurgeKeepsOtherSourcePending(t *testing.T) {
+	t.Parallel()
 	s, send, _, _ := authorityTestSession(t, false)
 	b := &s.towerBubble
 	b.epoch = 254
@@ -218,6 +221,7 @@ func authorityTestPurge(first byte) []byte {
 }
 
 func TestEntityAuthorityEmptyInitialLoadWithoutCurrent(t *testing.T) {
+	t.Parallel()
 	s, send, _, _ := authorityTestSession(t, false)
 	b := &s.towerBubble
 	b.current = nil
@@ -246,6 +250,7 @@ func TestEntityAuthorityEmptyInitialLoadWithoutCurrent(t *testing.T) {
 }
 
 func TestEntityAuthorityEmptyAbdicationThenEntities(t *testing.T) {
+	t.Parallel()
 	for _, abandon := range []bool{false, true} {
 		name := "abdication"
 		if abandon {
@@ -274,6 +279,7 @@ func TestEntityAuthorityEmptyAbdicationThenEntities(t *testing.T) {
 }
 
 func TestEntityAuthoritySliceChangeKeepsMapLifetime(t *testing.T) {
+	t.Parallel()
 	s, send, _, _ := authorityTestSession(t, false)
 	send(0x19, authorityTestBody(3, 1, true))
 	var current SchemaBitWriter
@@ -288,6 +294,7 @@ func TestEntityAuthoritySliceChangeKeepsMapLifetime(t *testing.T) {
 }
 
 func TestEntityAuthorityAndSceneResetQueueOrder(t *testing.T) {
+	t.Parallel()
 	for _, resetFirst := range []bool{false, true} {
 		name := "claim-first"
 		if resetFirst {
@@ -385,6 +392,7 @@ func TestEntityAuthorityAndSceneResetQueueOrder(t *testing.T) {
 }
 
 func TestEntityAuthorityPreparedBeforeSceneRetirementIsSilent(t *testing.T) {
+	t.Parallel()
 	s := &Session{outbound: make(chan outboundBatch, 1)}
 	b := &s.towerBubble
 	value := EntityAuthorityMask{SourceMapSlot: 3}

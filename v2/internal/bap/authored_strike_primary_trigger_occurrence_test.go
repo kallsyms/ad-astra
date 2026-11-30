@@ -55,6 +55,7 @@ func primaryTriggerOccurrenceContext(t *testing.T) (*activityInstance, *Session,
 }
 
 func TestAuthoredStrikePrimaryTriggerSerialSurvivesReentryAndAllowsNewEntry(t *testing.T) {
+	t.Parallel()
 	activity, primary, scenes, body := primaryTriggerOccurrenceContext(t)
 	input := func(body []byte) {
 		t.Helper()
@@ -89,6 +90,7 @@ func TestAuthoredStrikePrimaryTriggerSerialSurvivesReentryAndAllowsNewEntry(t *t
 }
 
 func TestAuthoredStrikePrimaryTriggerLegacyReceiptSurvivesCacheEviction(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name     string
 		id       string

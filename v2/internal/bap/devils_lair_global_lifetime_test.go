@@ -11,6 +11,7 @@ import (
 )
 
 func TestLairGlobalRegistrationSurvivesAdmissionFailureAndLocalTravel(t *testing.T) {
+	t.Parallel()
 	for _, mode := range []string{"retry", "replacement"} {
 		t.Run(mode, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

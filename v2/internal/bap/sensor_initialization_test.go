@@ -6,6 +6,7 @@ import (
 )
 
 func TestPackageSensorRosters(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		activity, state string
 		count           int
@@ -39,6 +40,7 @@ func TestPackageSensorRosters(t *testing.T) {
 }
 
 func TestAnnotatedTowerFieldsMatchHardwareWithoutSensedReplay(t *testing.T) {
+	t.Parallel()
 	defaults, err := loadTowerSensorDefaults()
 	if err != nil {
 		t.Fatal(err)
@@ -95,6 +97,7 @@ func TestAnnotatedTowerFieldsMatchHardwareWithoutSensedReplay(t *testing.T) {
 }
 
 func TestSceneRetainedStateWinsOverDefaultsAndDoesNotLeak(t *testing.T) {
+	t.Parallel()
 	scene, err := packageScene("tower", "174dce22")
 	if err != nil {
 		t.Fatal(err)
@@ -121,6 +124,7 @@ func TestSceneRetainedStateWinsOverDefaultsAndDoesNotLeak(t *testing.T) {
 }
 
 func TestSensorInitializationRejectsWrongSchemaAndConflictingPolicies(t *testing.T) {
+	t.Parallel()
 	schema := "808007d9"
 	d := SensorInitialDefinition{Key: "12345678", Variant: 4, Name: "device", AuthSchema: &schema}
 	if _, _, err := encodeSensorInitial(d, SensorInitialState{Actor: &ActorInitialState{Enabled: true}}); err == nil {
@@ -136,6 +140,7 @@ func TestSensorInitializationRejectsWrongSchemaAndConflictingPolicies(t *testing
 }
 
 func TestSensorOwnerSlotUsesSourceMapSliceSet(t *testing.T) {
+	t.Parallel()
 	// The earlier destination lookup only happened to work for two-area paths.
 	// In particular North -> Plaza must retire map0, not Hangar's map2.
 	for _, test := range []struct {

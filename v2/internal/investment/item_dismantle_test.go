@@ -126,19 +126,6 @@ func TestExoticDismantleWithoutQualifiedGridKeepsBaseShard(t *testing.T) {
 	}
 }
 
-func TestWeaponDismantleRewardsAreIndependentValues(t *testing.T) {
-	reward, err := WeaponDismantlePolicy(34853, InitialTalentState(34853))
-	if err != nil {
-		t.Fatal(err)
-	}
-	reward.Items[0].Quantity = 999
-	reward.Items[1].Hash = 0
-	again, err := WeaponDismantlePolicy(34853, InitialTalentState(34853))
-	if err != nil || again.Items[0].Quantity != 1 || again.Items[1].Hash != 452597397 {
-		t.Fatal("caller changed the shared salvage policy", again, err)
-	}
-}
-
 func TestWeaponDismantleThresholdsMatchIndependentNativeSourceRecords(t *testing.T) {
 	var fixture struct {
 		Weapons []struct {

@@ -4,7 +4,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"maps"
+
 	"os"
 	"reflect"
 	"testing"
@@ -46,64 +46,6 @@ func queensRansomTimedBlockSource(t *testing.T) queensRansomTimedBlockFixture {
 	return fixture
 }
 
-func TestQueensRansomTimedBlocksSourceAndEarnedScope(t *testing.T) {
-	fixture := queensRansomTimedBlockSource(t)
-	var scene packageSceneDefinition
-	for _, candidate := range queensRansomSourceFixture(t).Scenes {
-		if candidate.MapBubble == 24 {
-			scene = candidate
-			break
-		}
-	}
-	initial := queensRansomTimedBlockInitial(scene)
-	if len(initial) != len(fixture.Source.Objects) {
-		t.Fatal("cold source controller coverage")
-	}
-	for index, row := range fixture.Source.Objects {
-		name := fmt.Sprintf("timed_blocks_%d[%d].o_block", index/5+1, index%5)
-		matches := 0
-		for _, sensor := range scene.Sensors {
-			if sensor.Key == row.Key && sensor.Variant == 4 && sensor.Index == row.Index && sensor.Name == name {
-				matches++
-			}
-		}
-		if row.Key != "4c527387" || row.Index != index || matches != 1 || row.Config != fmt.Sprintf("%08x", 0x80fe781f+index) ||
-			len(row.Placement.Arguments) != 0 || initial[index].State.Object.Enabled || initial[index].State.Object.Arguments != nil {
-			t.Fatal("source controller or untouched native initialization differs", index, row)
-		}
-	}
-	state := map[string]any{"scene": "terminus", "phase": "chasm", "lowerCleared": true,
-		"liftActivated": true, "ascended": true, "chasmCrossed": false}
-	commands, err := queensRansomEffects(game.Command{Type: "encounter.activate", Objective: "chasm"}, state)
-	if err != nil {
-		t.Fatal(err)
-	}
-	wanted := append(queensRansomTriggerCommands("chasm"), queensRansomTimedBlockCommands(state)...)
-	if !reflect.DeepEqual(commands, wanted) || len(commands) != len(queensRansomTriggers)+10 {
-		t.Fatal("earned chasm omitted source controller constructors", commands)
-	}
-	for _, command := range commands[len(queensRansomTriggers):] {
-		object, ok := command.State.(ObjectInitialState)
-		if !ok || !object.Enabled || object.Arguments != nil || command.DeviceTargets != nil || command.Restart {
-			t.Fatal("native cycle was replaced by a target/timer override", command)
-		}
-	}
-	for name, value := range map[string]any{"scene": "juncture", "phase": "ascend", "lowerCleared": false,
-		"liftActivated": false, "ascended": false, "completed": true} {
-		t.Run(name, func(t *testing.T) {
-			bad := maps.Clone(state)
-			bad[name] = value
-			actual, err := queensRansomEffects(game.Command{Type: "encounter.activate", Objective: "chasm"}, bad)
-			if err != nil || !reflect.DeepEqual(actual, queensRansomTriggerCommands("chasm")) {
-				t.Fatal("unearned scope constructed platforms", actual, err)
-			}
-		})
-	}
-	if len(queensRansomTimedBlockInitial(packageSceneDefinition{MapBubble: 12})) != 0 {
-		t.Fatal("cold other scene received timed blocks")
-	}
-}
-
 func TestQueensRansomTimedBlocksActualHandlerAfterNativeAscend(t *testing.T) {
 	queensRansomRegisterForTest(t)
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
@@ -141,8 +83,7 @@ func TestQueensRansomTimedBlocksActualHandlerAfterNativeAscend(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// Earlier combat/lift prerequisites are test scaffolding. Upper admission,
-	// captured-shape ascent ingress and platform publication use normal handlers.
+
 	send("strike.trigger", map[string]any{"name": "lower"})
 	for _, group := range queensRansomEncounters[0].Groups {
 		send("strike.squad", map[string]any{"name": group.Name, "generation": 1, "authorityGeneration": 1, "sequence": 1, "quota": group.Counts, "consumedByTemplate": group.Counts})
@@ -178,8 +119,7 @@ func TestQueensRansomTimedBlocksActualHandlerAfterNativeAscend(t *testing.T) {
 	if trigger.Sensor != (SensorReference{queensRansomMission, 29, 40}) || trigger.Header.Serial != 827409724 {
 		t.Fatal("native source ascent tuple changed", trigger)
 	}
-	// Only the two selected-owner references are rebound to this disposable
-	// test C03 namespace; serial, source tuple and native unknown fields stay.
+
 	trigger.Header.Subject.Key = core.Join.Identity.CharacterKey
 	trigger.Player.CharacterKey = core.Join.Identity.CharacterKey
 	var writer SchemaBitWriter

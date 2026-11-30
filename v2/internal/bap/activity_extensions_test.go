@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestActivityExtensionsStoreTypeIsolationAndLifecycle(t *testing.T) {
+	t.Parallel()
 	type alphaState struct{ count int }
 	type betaState struct{ label string }
 

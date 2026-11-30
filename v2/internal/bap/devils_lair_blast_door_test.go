@@ -6,6 +6,7 @@ import (
 )
 
 func TestDevilsBlastDoorClearPreservesNativeArguments(t *testing.T) {
+	t.Parallel()
 	// Native July27 primary9868/11424 closed authority, 3c3ec728:4:22.
 	// Opening policy changes only the final8080279a triplet; reset/generation
 	// belong to the live stream. Trial W verifies the resulting door opening.

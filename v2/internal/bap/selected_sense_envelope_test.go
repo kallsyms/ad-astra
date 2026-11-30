@@ -39,6 +39,7 @@ func nativeSenseEnvelopeCases(t *testing.T) []nativeSenseEnvelopeCase {
 }
 
 func TestSelectedSenseOpaqueEnvelopeMetadataKeepsNativeSchema(t *testing.T) {
+	t.Parallel()
 	for _, fixture := range nativeSenseEnvelopeCases(t) {
 		t.Run(fixture.Name, func(t *testing.T) {
 			body, err := hex.DecodeString(fixture.SchemaHex)
@@ -69,6 +70,7 @@ func TestSelectedSenseOpaqueEnvelopeMetadataKeepsNativeSchema(t *testing.T) {
 }
 
 func TestSelectedSenseNonzeroEnvelopeRetainsStructuralValidation(t *testing.T) {
+	t.Parallel()
 	fixture := nativeSenseEnvelopeCases(t)[0]
 	body, err := hex.DecodeString(fixture.SchemaHex)
 	if err != nil {
@@ -103,6 +105,7 @@ func TestSelectedSenseNonzeroEnvelopeRetainsStructuralValidation(t *testing.T) {
 }
 
 func TestSelectedSenseNonzeroEnvelopeUsesAuthenticatedGuestSlot(t *testing.T) {
+	t.Parallel()
 	fixture := nativeSenseEnvelopeCases(t)[0]
 	body, err := hex.DecodeString(fixture.SchemaHex)
 	if err != nil {

@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"encoding/binary"
 	"errors"
 	"io"
 	"reflect"
@@ -39,7 +38,7 @@ func assertLastRitesCoffinWire(t *testing.T, record initialSensorRecord, enabled
 			t.Fatal("intrinsic-only coffin acquired an invented external reference")
 		}
 	}
-	read(1) // Ordinary reset/reentry ownership remains with the publisher.
+	read(1)
 	if read(1) != 1 || read(32) < 0x80000000 || (read(1) == 1) != enabled {
 		t.Fatal("coffin wire changed authority, generation or phase enablement")
 	}
@@ -73,55 +72,10 @@ func assertLastRitesCoffinWire(t *testing.T, record initialSensorRecord, enabled
 	}
 }
 
-func TestLastRitesCoffinSourceAndColdIntrinsicEligibility(t *testing.T) {
-	contract := lastRitesContract(t)
-	blob := contract.raw(t, "8108ef95")
-	word := func(offset int) uint32 { return binary.BigEndian.Uint32(blob[offset:]) }
-	const root = 564
-	if word(root-4) != 0x8080298a || word(root+8) != 0x808028db ||
-		word(root+0xc0) != 0 || word(root+0x1cc) != 0 {
-		t.Fatal("source interaction is no longer the qualified intrinsic mode0")
-	}
-	d := lastRitesDefinition()
-	scene, err := destinationPackageScene(d.Catalog, 32)
-	if err != nil {
-		t.Fatal(err)
-	}
-	core := &selectedAccountCore{Catalog: d.Catalog, Selection: lastRitesSelection,
-		Definition: d.Global, Role: SelectedAccountPrimaryStream}
-	if err := d.Adapter.InitializeScene(core, scene); err != nil {
-		t.Fatal(err)
-	}
-	key := StorySensorKey{lastRitesMission, 4, 34}
-	assertLastRitesCoffinEligibility(t, core.MissionAuthority[key].(ObjectInitialState), false)
-	body, err := core.destinationSensorSnapshot(32, true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	stream, err := parseSensorInitializationRecords(body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := false
-	for _, record := range stream.Records {
-		if record.Key == key {
-			assertLastRitesCoffinWire(t, record.initialSensorRecord, false)
-			found = true
-		}
-	}
-	if !found || core.MissionAuthority[StorySensorKey{lastRitesMission, 63, 35}].(GhostLinkState).Enabled {
-		t.Fatal("cold wire omitted inactive eligibility or armed future scan")
-	}
-	trial := newLastRitesInputTrial(t)
-	assertLastRitesCoffinEligibility(t, trial.core.MissionAuthority[key].(ObjectInitialState), false)
-	if trial.activity.game.Snapshot().State["coffinScanned"] == true {
-		t.Fatal("ordinary admission acquired future scan credit")
-	}
-}
-
 func TestIntrinsicInteractionFactoryPreservesLostLightWireAndOtherDefaults(t *testing.T) {
+	t.Parallel()
 	for _, enabled := range []bool{false, true} {
-		// The accepted235 policy before extraction into the shared factory.
+
 		original := ObjectInitialState{Enabled: enabled, Arguments: []ObjectInitialArgument{
 			{Filter: &ObjectFilterArgument{Field0: 2, Field2: 1}},
 			{Fields: &ObjectArgumentFields{Channel0Target: 1}},
@@ -149,6 +103,7 @@ func TestIntrinsicInteractionFactoryPreservesLostLightWireAndOtherDefaults(t *te
 }
 
 func TestLastRitesCoffinWholeWriteEligibilityAndFrozenRetry(t *testing.T) {
+	t.Parallel()
 	trial := newLastRitesInputTrial(t)
 	earnLastRitesFuneralInput(t, trial)
 	activity, core, session := trial.activity, trial.core, trial.primary

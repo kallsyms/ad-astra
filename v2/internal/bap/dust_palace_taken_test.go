@@ -10,6 +10,7 @@ import (
 )
 
 func TestDustPalaceTakenUsesOwnProjectionAndCheckpointSelection(t *testing.T) {
+	t.Parallel()
 	policy := dustPalaceTakenPolicy()
 	spec := policy.spec()
 	if _, err := spec.resolve(); err != nil {
@@ -63,6 +64,7 @@ func TestDustPalaceTakenUsesOwnProjectionAndCheckpointSelection(t *testing.T) {
 }
 
 func TestDustPalaceTakenBindingsMatchIndependentInstalledContract(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-dust-palace/taken-encounter-contracts.json")
 	if err != nil {
 		t.Fatal(err)
@@ -153,6 +155,7 @@ func TestDustPalaceTakenBindingsMatchIndependentInstalledContract(t *testing.T) 
 }
 
 func TestDustPalaceTakenBossesDoNotCreateDynamicDuplicates(t *testing.T) {
+	t.Parallel()
 	commands, err := dustPalaceTakenPolicy().bosses()
 	if err != nil {
 		t.Fatal(err)

@@ -9,6 +9,7 @@ import (
 )
 
 func TestShadowCallSourceBindingsAndBossPopulation(t *testing.T) {
+	t.Parallel()
 	spec := shadowCallSpec()
 	scenes, err := spec.resolve()
 	if err != nil {
@@ -59,6 +60,7 @@ func TestShadowCallSourceBindingsAndBossPopulation(t *testing.T) {
 }
 
 func TestShadowCallRetryClockWaitsForCheckpointLoadCompletion(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	definition := game.Definition{Activity: "shadow-call", Source: `(function(ctx) {
@@ -107,6 +109,7 @@ func TestShadowCallRetryClockWaitsForCheckpointLoadCompletion(t *testing.T) {
 }
 
 func TestObjectiveDeadlineSamplesLatePublicationWithoutRenewingTime(t *testing.T) {
+	t.Parallel()
 	objective := initialPlayerObjectiveState()
 	objective.Timer = &ActivityTimerState{Running: true, MaxElapsedTicks: 12000, RemainingTicks: 12000, Rate: 1}
 	record, err := missionCommandRecord(objective, true)

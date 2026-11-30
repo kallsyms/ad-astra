@@ -37,6 +37,7 @@ func actorRouteMarkerFromRecord(t *testing.T, record initialSensorRecord) uint32
 }
 
 func TestActorRouteMarkerInitializationChangesAndIndependentInputs(t *testing.T) {
+	t.Parallel()
 	configured := func(marker uint32, value float32) *ActorRouteState {
 		return &ActorRouteState{Unknown00: marker, Reference: nullSensorReference(), ParameterIndex: -1,
 			Arguments: []ActorRouteArgument{{Name: 0xed8750e2, Values: [4]float32{value}}}}
@@ -124,6 +125,7 @@ func TestActorRouteMarkerInitializationChangesAndIndependentInputs(t *testing.T)
 }
 
 func TestActorNamedArgumentsQueuedMarkerRetryAndDuplicate(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0xd420fc29, 2, 56}
 	command := storySensorCommand{Role: 1, Registry: key.Key, Family: key.Variant, Name: "test_squad_anchor__ultra",
 		ActorArguments: []ActorRouteArgument{{Name: 0xed8750e2, Values: [4]float32{1}}}}

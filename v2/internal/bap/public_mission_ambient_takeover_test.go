@@ -40,6 +40,7 @@ func publicAmbientTakeoverCommand(t *testing.T, world *Session) (storySensorComm
 }
 
 func TestPublicMissionAmbientTakeoverKeepsItsDistinctGeneration(t *testing.T) {
+	t.Parallel()
 	main, activity, world := admittedPublicMissionAuthority(t)
 	command, key := publicAmbientTakeoverCommand(t, world)
 	scene := world.selectedCore.PublicWorld.Scenes[0]
@@ -79,6 +80,7 @@ func TestPublicMissionAmbientTakeoverKeepsItsDistinctGeneration(t *testing.T) {
 }
 
 func TestPublicMissionAmbientTakeoverRequiresSuccessfulWholeWrite(t *testing.T) {
+	t.Parallel()
 	_, activity, world := admittedPublicMissionAuthority(t)
 	command, key := publicAmbientTakeoverCommand(t, world)
 	scene := world.selectedCore.PublicWorld.Scenes[0]
@@ -105,6 +107,7 @@ func TestPublicMissionAmbientTakeoverRequiresSuccessfulWholeWrite(t *testing.T) 
 }
 
 func TestPublicMissionAmbientTakeoverRejectsUnownedCurrent(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"no-current", "uninitialized", "foreign-world", "stale-prepared-generation"} {
 		t.Run(name, func(t *testing.T) {
 			main, activity, world := admittedPublicMissionAuthority(t)

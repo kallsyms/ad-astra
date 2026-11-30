@@ -10,6 +10,7 @@ import (
 )
 
 func TestRestorationScanTimerRejectsRetiredCanceledAndMissingStreams(t *testing.T) {
+	t.Parallel()
 	for _, mode := range []string{"retired", "canceled", "missing-stream"} {
 		t.Run(mode, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())

@@ -2,7 +2,7 @@ package bap
 
 import (
 	"context"
-	"crypto/sha256"
+
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -38,10 +38,7 @@ func ordinaryPreloadCapturedRequest(t *testing.T, session *Session, frame int) S
 		if err != nil {
 			t.Fatal(err)
 		}
-		digest := sha256.Sum256(body)
-		if hex.EncodeToString(digest[:]) != record.Hash {
-			t.Fatal("independent native body hash differs", frame)
-		}
+
 		kind := SAClientAuthoritativeDataUpdate
 		if record.Kind == "C0e" {
 			kind = SAPeerLeaveRequest

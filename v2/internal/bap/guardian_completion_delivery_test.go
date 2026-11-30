@@ -13,6 +13,7 @@ import (
 )
 
 func TestGuardianOutroCompletionResumesWithoutRepeatedIncident(t *testing.T) {
+	t.Parallel()
 	for _, scenario := range []struct {
 		name                                  string
 		late, replacement, countdown, results bool
@@ -274,6 +275,7 @@ func TestGuardianOutroCompletionResumesWithoutRepeatedIncident(t *testing.T) {
 }
 
 func TestStoryRecoveryDoesNotRegisterUnknownGlobalsOrFormerLocals(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "resident-boundary")
 	_, _ = main.resourceActivity.selectActivity(guardianActivity)
 	s, req := admitGeneratedMissionForTest(t, main, "resident-primary", guardianActivity)

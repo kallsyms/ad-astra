@@ -12,6 +12,7 @@ import (
 )
 
 func TestGuardianOwnedDeathCleanupCannotPublishDeparture(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"guardian-death-cleanup.json", "guardian-death-20261004.json"} {
 		t.Run(name, func(t *testing.T) { testGuardianOwnedDeathCleanup(t, name) })
 	}

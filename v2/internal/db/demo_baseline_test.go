@@ -48,9 +48,7 @@ func TestLegacyDemoBaselineUpgradePreservesOwnedState(t *testing.T) {
 					if _, err := s.db.Exec(`DELETE FROM items WHERE runtime_key_hex=?`, key); err != nil {
 						t.Fatal(err)
 					}
-					if _, err := s.db.Exec(`DELETE FROM schema_migrations WHERE version>=8`); err != nil {
-						t.Fatal(err)
-					}
+					rewindDemoBaselineMigration(t, s)
 					profile["large_custom_value"] = json.RawMessage(`18446744073709551615`)
 				}
 				encoded, err := json.Marshal(profile)
@@ -115,10 +113,10 @@ func TestLegacyDemoBaselineUpgradePreservesOwnedState(t *testing.T) {
 					t.Fatal("lost earned receipt", receipt, err)
 				}
 				var applied string
-				if err := s.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE version=8 AND name='missing-legacy-demo-baselines'`).Scan(&applied); err != nil {
+				if err := s.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE name=?`, demoBaselineMigrationName).Scan(&applied); err != nil {
 					t.Fatal(err)
 				}
-				// A deliberate later removal must remain missing after migration8. Open is
+				// A deliberate later removal must remain missing after baseline migration. Open is
 				// not an automatic seed repair operation, even when a seed is requested.
 				execDemoFixture(t, s, `UPDATE characters SET progression_json=? WHERE id=?`, string(encoded), character.ID)
 				execDemoFixture(t, s, `DELETE FROM account_history`)
@@ -139,7 +137,7 @@ func TestLegacyDemoBaselineUpgradePreservesOwnedState(t *testing.T) {
 					}
 				}
 				var stamp string
-				if err := reopened.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE version=8`).Scan(&stamp); err != nil || stamp != applied {
+				if err := reopened.db.QueryRow(`SELECT applied_at FROM schema_migrations WHERE name=?`, demoBaselineMigrationName).Scan(&stamp); err != nil || stamp != applied {
 					t.Fatal("migration ran again", err)
 				}
 			})
@@ -162,7 +160,7 @@ func TestLegacyDemoBaselinePreservesExplicitValues(t *testing.T) {
 			history, offers := strings.Repeat("00", investment.AccountHistoryEntryCount), strings.Repeat("03", investment.AccountOfferEntryCount)
 			execDemoFixture(t, s, `UPDATE account_history SET state_hex=?`, history)
 			execDemoFixture(t, s, `UPDATE account_offers SET state_hex=?`, offers)
-			execDemoFixture(t, s, `DELETE FROM schema_migrations WHERE version>=8`)
+			rewindDemoBaselineMigration(t, s)
 			s.Close()
 			s, err = openBackendStore(t, ctx, path, "none")
 			if err != nil {
@@ -195,7 +193,7 @@ func TestLegacyDemoBaselineRespectsProvenanceAndAccountScope(t *testing.T) {
 			execDemoFixture(t, s, `UPDATE characters SET progression_json='{"inventory_state_version":1}'`)
 			execDemoFixture(t, s, `DELETE FROM account_history`)
 			execDemoFixture(t, s, `DELETE FROM account_offers`)
-			execDemoFixture(t, s, `DELETE FROM schema_migrations WHERE version>=8`)
+			rewindDemoBaselineMigration(t, s)
 			switch mode {
 			case "new_character", "imported_character", "unmarked":
 				execDemoFixture(t, s, `UPDATE characters SET appearance_json=?`, `{"source":"`+mode+`"}`)
@@ -246,6 +244,17 @@ func TestLegacyDemoBaselineRespectsProvenanceAndAccountScope(t *testing.T) {
 			}
 		})
 	}
+}
+
+const demoBaselineMigrationName = "missing-legacy-demo-baselines"
+
+func rewindDemoBaselineMigration(t *testing.T, store *Store) {
+	t.Helper()
+	var version int
+	if err := store.db.QueryRow(`SELECT version FROM schema_migrations WHERE name=?`, demoBaselineMigrationName).Scan(&version); err != nil {
+		t.Fatal(err)
+	}
+	execDemoFixture(t, store, `DELETE FROM schema_migrations WHERE version>=?`, version)
 }
 
 func execDemoFixture(t *testing.T, store *Store, query string, args ...any) {

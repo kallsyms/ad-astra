@@ -11,6 +11,7 @@ import (
 // Ordinary C03/heartbeat/current/load/player handlers construct and qualify the
 // real definition; this fixture never seeds a core, lifetime, authority or phase.
 func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
 	startTriggerAdmissionWriter(t, main)

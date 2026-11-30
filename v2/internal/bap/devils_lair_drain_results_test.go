@@ -16,6 +16,7 @@ import (
 // Exercise the actual adapter drain, not completeMission/project in isolation:
 // game.Drain holds its mutex while the completion/results projector runs.
 func TestDevilsLairDrainCompletionAndResults(t *testing.T) {
+	t.Parallel()
 	for _, stage := range []string{"completion", "results", "missing-marker"} {
 		t.Run(stage, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())

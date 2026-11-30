@@ -9,6 +9,7 @@ import (
 )
 
 func TestFrameTracerWritesBAPCompatibleJSONL(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "decrypted_bap.jsonl")
 	tracer, err := NewFrameTracer(path)
 	if err != nil {
@@ -57,6 +58,7 @@ func TestFrameTracerWritesBAPCompatibleJSONL(t *testing.T) {
 }
 
 func TestSelectedAccountResolutionTraceEvent(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "decrypted_bap.jsonl")
 	tracer, err := NewFrameTracer(path)
 	if err != nil {

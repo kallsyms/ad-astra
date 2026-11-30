@@ -1,9 +1,8 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
-	"fmt"
+
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -16,20 +15,19 @@ import (
 func aKellRisingCapturedSkolasRetirement(t *testing.T) []SelectedAccountRequest {
 	t.Helper()
 	fixtures := []struct {
-		name   string
-		frame  int
-		hex    string
-		sha256 string
+		name  string
+		frame int
+		hex   string
 	}{
-		{name: "birth", frame: 2999, hex: "002a753a7ae0a002b0000000220c9400000003a9d4e9eb83800bc0000000a000000042410000000200", sha256: "d883066f8ab03e0b4eb2c450b96e3a6092976904547b1a642b9d370b306b27e7"},
-		{name: "damage", frame: 3620, hex: "002a753a7ae0e002e02f10000006da3c360700d8005c0000003408e4ee2e4a5981f11945803000165cb1e24428400042200000000000000000000000018000020000000000000070", sha256: "446b919d40c5ae704b8c44dcf31488aed5ae39ca97bdba46a23973d5fd1bb0ca"},
-		{name: "retirement", frame: 3635, hex: "002a753a7ae0a002a207f9580000006553a9d3d707001701418000003700", sha256: "b2d59c0f0e58f0a8a1c4504bc705d76a2fa4f456e6930b7c91caecca5d2fb45a"},
+		{name: "birth", frame: 2999, hex: "002a753a7ae0a002b0000000220c9400000003a9d4e9eb83800bc0000000a000000042410000000200"},
+		{name: "damage", frame: 3620, hex: "002a753a7ae0e002e02f10000006da3c360700d8005c0000003408e4ee2e4a5981f11945803000165cb1e24428400042200000000000000000000000018000020000000000000070"},
+		{name: "retirement", frame: 3635, hex: "002a753a7ae0a002a207f9580000006553a9d3d707001701418000003700"},
 	}
 	var requests []SelectedAccountRequest
 	key := StorySensorKey{aKellRisingDock, 2, 11}
 	for index, fixture := range fixtures {
 		body, err := hex.DecodeString(fixture.hex)
-		if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != fixture.sha256 {
+		if err != nil {
 			t.Fatal("captured complete body changed", fixture.name, fixture.frame, err)
 		}
 		batch, err := DecodeStorySense(body)

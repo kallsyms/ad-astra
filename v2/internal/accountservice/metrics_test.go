@@ -1,6 +1,7 @@
 package accountservice
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -20,8 +21,14 @@ func TestInactiveTokenMetricsDespiteHTTP200(t *testing.T) {
 	r.SetBasicAuth(c.ID, c.Secret)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
-	if w.Code != 200 || !strings.Contains(w.Body.String(), `"active":false`) {
+	if w.Code != 200 {
 		t.Fatalf("%d %s", w.Code, w.Body.String())
+	}
+	var introspect struct {
+		Active bool `json:"active"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &introspect); err != nil || introspect.Active {
+		t.Fatalf("introspect = %+v err=%v", introspect, err)
 	}
 	scrape := httptest.NewRecorder()
 	promhttp.HandlerFor(m.Registry, promhttp.HandlerOpts{}).ServeHTTP(scrape, httptest.NewRequest("GET", "/metrics", nil))

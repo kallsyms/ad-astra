@@ -32,6 +32,7 @@ func objectiveMaskCore(localGroup int) *selectedAccountCore {
 }
 
 func TestObjectivePlayerMaskFollowsReservedHardwareGroup(t *testing.T) {
+	t.Parallel()
 	// Native 001dac78 selects reserved GROUP by HardwareID; 003a6a48 tests
 	// the resulting network index. F12 ordinal and entity-recipient bits are
 	// independent namespaces. See category-eligibility-evidence.json.
@@ -50,6 +51,7 @@ func TestObjectivePlayerMaskFollowsReservedHardwareGroup(t *testing.T) {
 }
 
 func TestObjectivePlayerMaskRejectsUnresolvedOwners(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*selectedAccountCore)
@@ -103,6 +105,7 @@ func TestObjectivePlayerMaskRejectsUnresolvedOwners(t *testing.T) {
 }
 
 func TestWarsatPresentationResolvesCurrentPublicationOwnerAndClearsStaleMask(t *testing.T) {
+	t.Parallel()
 	sites, err := publicEventSites()
 	if err != nil {
 		t.Fatal(err)

@@ -12,6 +12,7 @@ import (
 )
 
 func TestObjectiveTimerCapturedHiddenRunningRecord(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Record struct {
 			Bits       int    `json:"bits"`
@@ -113,6 +114,7 @@ func TestObjectiveTimerCapturedHiddenRunningRecord(t *testing.T) {
 }
 
 func TestShadowCallCountdownRequestsNativeTimerPresentation(t *testing.T) {
+	t.Parallel()
 	for _, objectiveName := range []string{"race", "failed", "finished"} {
 		t.Run(objectiveName, func(t *testing.T) {
 			commands, err := shadowCallEffects(game.Command{Type: "objective.activate", Objective: objectiveName},
@@ -140,6 +142,7 @@ func TestShadowCallCountdownRequestsNativeTimerPresentation(t *testing.T) {
 }
 
 func TestObjectiveTimerPresentationRetainsLegacyJSON(t *testing.T) {
+	t.Parallel()
 	var objective PlayerObjectiveState
 	if err := json.Unmarshal([]byte(`{"Unknown2C":true,"Unknown2C0":-2147483648,"Unknown2C4":-2147483648,"Unknown38":{"Registry":622926557,"Family":4,"Index":41}}`), &objective); err != nil {
 		t.Fatal(err)
@@ -180,6 +183,7 @@ func TestObjectiveTimerPresentationRetainsLegacyJSON(t *testing.T) {
 }
 
 func TestObjectiveTimerPresentationSparseUpdatePreservesPausedSample(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{9, 32, 1}
 	original := initialPlayerObjectiveState()
 	original.Phase = 3

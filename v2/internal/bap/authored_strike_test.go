@@ -11,6 +11,7 @@ import (
 )
 
 func TestAuthoredStrikeStartupPublishesPlayingWithoutReplacingInsertion(t *testing.T) {
+	t.Parallel()
 	const catalog = "will-of-crota"
 	key := StorySensorKey{storyCommonRegistry, 16, 3}
 	lifetime := willOfCrotaLifetime(3)
@@ -52,6 +53,7 @@ func TestAuthoredStrikeStartupPublishesPlayingWithoutReplacingInsertion(t *testi
 }
 
 func TestAuthoredStrikeRetirementPreservesCohortAndRejectsOldWitness(t *testing.T) {
+	t.Parallel()
 	scenes, err := willOfCrotaSpec().resolve()
 	if err != nil {
 		t.Fatal(err)
@@ -120,6 +122,7 @@ func TestAuthoredStrikeRetirementPreservesCohortAndRejectsOldWitness(t *testing.
 // A real Crota terminal incident exercises the shared fixed-actor admission.
 // The adapter must remain independent of that mission's particular script.
 func TestAuthoredStrikeRejectsUnownedAndAmbiguousBossDeaths(t *testing.T) {
+	t.Parallel()
 	frame := loadFixtureBAPFrameForTest(t, "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl", MsgSelectedAccountReq, 2698)
 	request, err := ParseSelectedAccountRequest(frame.Payload)
 	if err != nil {

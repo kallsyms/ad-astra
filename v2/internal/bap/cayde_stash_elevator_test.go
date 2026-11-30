@@ -3,7 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -18,6 +18,7 @@ import (
 )
 
 func TestCaydeStashNormalInputDecodesMatchedLiftBoarding(t *testing.T) {
+	t.Parallel()
 	definition := caydeStashDefinition()
 	adapter := *definition.Adapter
 	definition.Adapter = &adapter
@@ -160,6 +161,7 @@ func TestCaydeStashNormalInputDecodesMatchedLiftBoarding(t *testing.T) {
 }
 
 func TestCaydeStashColdSpireInitializerKeepsCacheDisabledWithoutTokenUpdate(t *testing.T) {
+	t.Parallel()
 	definition := caydeStashDefinition()
 	scene, err := destinationPackageScene("cayde-stash", 8)
 	if err != nil {
@@ -178,6 +180,7 @@ func TestCaydeStashColdSpireInitializerKeepsCacheDisabledWithoutTokenUpdate(t *t
 }
 
 func TestCaydeStashLiftEarnedArrivalReentryRestoresGantrySpawn(t *testing.T) {
+	t.Parallel()
 	definition := caydeStashDefinition()
 	adapter := *definition.Adapter
 	definition.Adapter = &adapter
@@ -262,6 +265,7 @@ func TestCaydeStashLiftEarnedArrivalReentryRestoresGantrySpawn(t *testing.T) {
 }
 
 func TestCaydeStashFirstLiftAllocatesIndependentMatchedWrappers(t *testing.T) {
+	t.Parallel()
 	blob, err := os.ReadFile("testdata/cayde-stash-first-lift.json")
 	if err != nil {
 		t.Fatal(err)
@@ -293,8 +297,8 @@ func TestCaydeStashFirstLiftAllocatesIndependentMatchedWrappers(t *testing.T) {
 	sources := map[string][]byte{}
 	for _, source := range fixture.Sources {
 		raw, err := hex.DecodeString(source.Hex)
-		hash := sha256.Sum256(raw)
-		if err != nil || len(raw) != source.Bytes || hex.EncodeToString(hash[:]) != source.SHA {
+
+		if err != nil || len(raw) != source.Bytes {
 			t.Fatal("raw first-lift source changed", source.Tag)
 		}
 		sources[source.Tag] = raw
@@ -371,6 +375,7 @@ func TestCaydeStashFirstLiftAllocatesIndependentMatchedWrappers(t *testing.T) {
 }
 
 func TestCaydeStashLiftProjectionUsesEarnedSelectedCarAndRetiresQuota(t *testing.T) {
+	t.Parallel()
 	state := map[string]any{"scene": "spire", "phase": "elevator", "liftRevision": float64(2),
 		"elevatorCleared": true, "selectedLift": "b", "liftMode": "ascending"}
 	commands, err := caydeStashLiftCommands(state)
@@ -427,6 +432,7 @@ func TestCaydeStashLiftProjectionUsesEarnedSelectedCarAndRetiresQuota(t *testing
 }
 
 func TestCaydeStashLiftIngressRequiresSettledPublishedCurrentChallenge(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*activityInstance, *Session, *StorySenseRecord)

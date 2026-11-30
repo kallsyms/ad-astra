@@ -6,6 +6,7 @@ import (
 )
 
 func TestLifetimeCommandsResetCompleteAuthority(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0x4786c0e0, 16, 3}
 	core := &selectedAccountCore{}
 	for _, phase := range []ActivityLifetimePhase{ActivityLifetimeReady, ActivityLifetimePlaying, ActivityLifetimeCinematic, ActivityLifetimeCountdown, ActivityLifetimeResults} {

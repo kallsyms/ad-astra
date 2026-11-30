@@ -11,6 +11,7 @@ import (
 )
 
 func TestActivityEntryWaitsForPublishedSplitBinding(t *testing.T) {
+	t.Parallel()
 	for _, tokenFirst := range []bool{false, true} {
 		name := "kind_first"
 		if tokenFirst {
@@ -136,6 +137,7 @@ func TestActivityEntryWaitsForPublishedSplitBinding(t *testing.T) {
 }
 
 func TestImmediateActivityEntryRequiresSuccessfulBindingWrites(t *testing.T) {
+	t.Parallel()
 	for _, sample := range []struct {
 		name      string
 		selection DirectorSelection

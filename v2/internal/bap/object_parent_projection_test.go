@@ -6,6 +6,7 @@ import (
 )
 
 func TestObjectParentProjectionRequiresCurrentRequestedReport(t *testing.T) {
+	t.Parallel()
 	const character uint64 = 0x2000000011f35ec8
 	parent := StoryValue{Schema: 0x80800478, BoundEntity: &ObjectBoundEntitySenseState{
 		HasParent: true, ParentCharacterKey: character,
@@ -57,6 +58,7 @@ func TestObjectParentProjectionRequiresCurrentRequestedReport(t *testing.T) {
 }
 
 func TestAttachmentParentResolvesExactPublishedFireteamSlot(t *testing.T) {
+	t.Parallel()
 	const registry uint32 = 0x4786c0e0
 	const selected uint64 = 0x2000000011f35ec8
 	const teammate uint64 = selected + 1

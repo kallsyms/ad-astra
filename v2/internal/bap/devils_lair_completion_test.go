@@ -17,6 +17,7 @@ import (
 )
 
 func TestDevilsLairCompletionIdentityAndPolicy(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("devils-lair")
 	if !ok {
 		t.Fatal("missing completion")
@@ -66,6 +67,7 @@ func TestDevilsLairCompletionIdentityAndPolicy(t *testing.T) {
 }
 
 func TestDevilsLairLegacyXPOnlyRetryPreservesMembership(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "strike.sqlite"), "tower-solo-gold")

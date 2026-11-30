@@ -8,6 +8,7 @@ import (
 )
 
 func TestActivityScoreboardUnknown43D4LegacyJSON(t *testing.T) {
+	t.Parallel()
 	// Native808008d0 root2: presence, count5, optional float32 entries.
 	// These literal records hold every other field absent and do not derive
 	// their expected bytes from the Go encoder.

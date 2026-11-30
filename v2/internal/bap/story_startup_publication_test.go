@@ -14,6 +14,7 @@ import (
 )
 
 func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
+	t.Parallel()
 	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity, reefActivity, crotasEndActivity, crotasEndHardActivity} {
 		kind := activityDefinitions[selection].Kind
 		for _, separate := range []bool{false, true} {
@@ -154,6 +155,7 @@ func TestStoryStartupCombinedAndSeparateFeedback(t *testing.T) {
 }
 
 func TestStoryStartupClockFollowsPrimaryWriteReceipt(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "story-startup-receipt")

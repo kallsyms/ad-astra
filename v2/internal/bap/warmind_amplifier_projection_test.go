@@ -7,6 +7,7 @@ import (
 )
 
 func TestWarmindAmplifierEitherOrderAndRetry(t *testing.T) {
+	t.Parallel()
 	for _, first := range []string{"ship", "coast"} {
 		t.Run(first, func(t *testing.T) {
 			second := "ship"

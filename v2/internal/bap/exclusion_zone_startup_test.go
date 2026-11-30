@@ -9,6 +9,7 @@ import (
 // constructor heartbeat, movie retirement and separate playable readiness.
 // They are not a historical193 startup capture or a gameplay completion proof.
 func TestExclusionZoneStartsThroughActualMovieCurrentReadyAndStarted(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
 	startTriggerAdmissionWriter(t, main)

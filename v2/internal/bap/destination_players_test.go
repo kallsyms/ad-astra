@@ -8,6 +8,7 @@ import (
 )
 
 func TestAmbientPlayerInitializationRetainsObservedStateWithoutRefreshReset(t *testing.T) {
+	t.Parallel()
 	join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 77}}
 	core := &selectedAccountCore{Join: join, Membership: initialSelectedAccountMembership(join)}
 	core.Membership.Slots[1] = core.Membership.Slots[0]
@@ -62,6 +63,7 @@ func TestAmbientPlayerInitializationRetainsObservedStateWithoutRefreshReset(t *t
 }
 
 func TestAmbientPlayerDepartureDoesNotLeakIntoRejoin(t *testing.T) {
+	t.Parallel()
 	join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 77}}
 	core := &selectedAccountCore{
 		Join: join, Catalog: "patrol_world", Role: SelectedAccountCurrentWorldStream,
@@ -109,6 +111,7 @@ func TestAmbientPlayerDepartureDoesNotLeakIntoRejoin(t *testing.T) {
 // The native C06 fixture supplies live values, but only the admitted slot
 // identifies their owner. Its historical character is not this fresh account.
 func TestAmbientPlayerObservationUsesAdmittedOwner(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("testdata/venus-prelude-senses.json")
 	if err != nil {
 		t.Fatal(err)

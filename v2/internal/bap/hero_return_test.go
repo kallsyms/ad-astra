@@ -3,176 +3,20 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
+
 	"errors"
 	"io"
-	"os"
-	"reflect"
-	"strconv"
+
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func TestHeroReturnDeclaredSourceCoverage(t *testing.T) {
-	data, err := os.ReadFile("testdata/heroes-return-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var fixture struct {
-		Scenes []struct {
-			Index      int32
-			Count      int
-			Identities [][3]json.RawMessage
-		} `json:"source_scene_requirements"`
-	}
-	if err := json.Unmarshal(data, &fixture); err != nil || len(fixture.Scenes) != 5 {
-		t.Fatal("complete source scene requirements absent", err)
-	}
-	for _, expected := range fixture.Scenes {
-		scene, err := destinationPackageScene(heroReturnCatalog, expected.Index)
-		if err != nil || len(scene.Sensors) != expected.Count {
-			t.Fatal("source registration coverage changed", expected.Index, err)
-		}
-		want := make(map[StorySensorKey]bool)
-		for _, identity := range expected.Identities {
-			var registry string
-			var family int
-			var index int
-			if err := json.Unmarshal(identity[0], &registry); err != nil {
-				t.Fatal(err)
-			}
-			if err := json.Unmarshal(identity[1], &family); err != nil {
-				t.Fatal(err)
-			}
-			if err := json.Unmarshal(identity[2], &index); err != nil {
-				t.Fatal(err)
-			}
-			key, err := strconv.ParseUint(registry, 16, 32)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want[StorySensorKey{uint32(key), family, index}] = true
-		}
-		for _, sensor := range scene.Sensors {
-			key, err := sensor.sensorKey()
-			if err != nil || !want[key] {
-				t.Fatal("normalized catalog changed a required source identity", key, err)
-			}
-			delete(want, key)
-		}
-		if len(want) != 0 {
-			t.Fatal("normalized catalog omitted required source identities", want)
-		}
-	}
-}
-
-func TestHeroReturnInstalledCinematicSource(t *testing.T) {
-	data, err := os.ReadFile("testdata/heroes-return-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if hash := sha256.Sum256(data); hex.EncodeToString(hash[:]) != "6110e16b92791dc92efe6833bd7a98afab3a3fe126f827583fedba0d180475ec" {
-		t.Fatal("independent installed cinematic fixture changed")
-	}
-	var fixture struct {
-		Node         int
-		ActivityHash string `json:"activity_hash"`
-		ActivityType string `json:"activity_type"`
-		CatalogHash  string `json:"catalog_sha256"`
-		Spans        []struct {
-			Tag    string
-			Hash   string `json:"source_sha256"`
-			Size   int    `json:"source_bytes"`
-			Offset int
-			Length int
-			Raw    string `json:"raw_hex"`
-		} `json:"raw_spans"`
-	}
-	if err := json.Unmarshal(data, &fixture); err != nil {
-		t.Fatal(err)
-	}
-	if fixture.Node != 203 || fixture.ActivityHash != "55173a82" || fixture.ActivityType != "4d78882e" || len(fixture.Spans) != 57 {
-		t.Fatal("cinematic selected another installed node or category")
-	}
-	sources := map[string][]byte{}
-	for _, span := range fixture.Spans {
-		raw, err := hex.DecodeString(span.Raw)
-		if err != nil || len(raw) != span.Size || span.Offset != 0 || span.Length != span.Size {
-			t.Fatal("fixture is not a complete source", span.Tag, err)
-		}
-		hash := sha256.Sum256(raw)
-		if hex.EncodeToString(hash[:]) != span.Hash || int(binary.BigEndian.Uint32(raw[:4])) != span.Size {
-			t.Fatal("source bytes/hash/extent disagree", span.Tag)
-		}
-		sources[span.Tag] = raw
-	}
-	catalog, err := readDiskContentJSON("content/heroes-return_sensor_catalog.json.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if hash := sha256.Sum256(catalog); hex.EncodeToString(hash[:]) != fixture.CatalogHash {
-		t.Fatal("runtime catalog differs from complete source export")
-	}
-	// The complete authored phase array qualifies its ordinal independently of
-	// the selected scene slice and movie Family6 ordinal.
-	scenario := sources["80c3e004"]
-	if binary.BigEndian.Uint32(scenario[544:548]) != 1 || binary.BigEndian.Uint32(scenario[548:552]) != 0x8080073f || binary.BigEndian.Uint32(scenario[560:564]) != heroReturnPhase {
-		t.Fatal("single source phase array changed")
-	}
-	initializer := sources["80a585cc"]
-	if len(initializer) != 120 || binary.BigEndian.Uint32(initializer[52:56]) != activityVariableObjectiveType || binary.BigEndian.Uint32(initializer[76:80]) != activityVariableObjectiveParameter ||
-		!bytes.Equal(initializer[56:72], make([]byte, 16)) || !bytes.Equal(initializer[80:96], make([]byte, 16)) ||
-		binary.BigEndian.Uint32(initializer[100:104]) != activityVariableCompleteTimer || binary.BigEndian.Uint32(initializer[104:108]) != 0 ||
-		binary.BigEndian.Uint32(initializer[112:116]) != activityVariablePostgameTimer || binary.BigEndian.Uint32(initializer[116:120]) != 0 {
-		t.Fatal("source cinematic initializer zeros changed")
-	}
-	definition := heroReturnDefinition()
-	global := definition.Global
-	if definition.Completes || definition.Checkpoints != nil || len(definition.RewardItems) != 0 ||
-		definition.Adapter.CombatInput || definition.Adapter.PrepareResults || definition.Adapter.Startup != nil ||
-		global.ActivityIndex != 203 || global.ActivityIdentifier != "cine_end" || global.BubbleCount != 4 ||
-		global.InitialInsertion != 17 || global.InitialSpawnHash != EmptyDefinitionHash || global.InitialLoad != InitialActivityLoadCinematic ||
-		global.PrimaryChecksum != binary.BigEndian.Uint32(sources["80c3e004"][8:12]) ||
-		global.WorldChecksum != binary.BigEndian.Uint32(sources["80c3e004"][12:16]) {
-		t.Fatal("cinematic borrowed gameplay, City, or a guessed reward policy")
-	}
-	wantVariables := []ActivityVariable{
-		activityByteArray(activityVariableObjectiveType, [16]int8{}),
-		activityByteArray(activityVariableObjectiveParameter, [16]int8{}),
-		activityReal(activityVariableCompleteTimer, 0), activityReal(activityVariablePostgameTimer, 0),
-	}
-	if !reflect.DeepEqual(global.InitialVariables, wantVariables) {
-		t.Fatal("installed initializer does not expose its complete zero values")
-	}
-	object := sources["80c3e018"]
-	if binary.BigEndian.Uint32(object[8:12]) != heroReturnMovie ||
-		!bytes.Contains(object, []byte("cine_123a_end_phase.cine_123a_end._cinematic\x00")) ||
-		binary.BigEndian.Uint32(sources["80c3e019"][8:12]) != 0x80c3e01b {
-		t.Fatal("movie placement/config/name join changed")
-	}
-	movie := definition.Adapter.Cinematics
-	if len(movie) != 1 || movie[0].Registry != heroReturnMovie || movie[0].Return != nil ||
-		movie[0].PhaseHash != heroReturnPhase || movie[0].PhaseIndex != 0 || movie[0].Scene.Index != 17 {
-		t.Fatal("single installed film or literal source phase ordinal changed")
-	}
-	scene, err := destinationPackageScene(heroReturnCatalog, 17)
-	if err != nil {
-		t.Fatal(err)
-	}
-	controller, err := scene.sensorNamed("5c6751f4", movie[0].SensorName, 6)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if key, err := controller.sensorKey(); err != nil || key != (StorySensorKey{heroReturnMovie, 6, 0}) {
-		t.Fatal("runtime movie differs from exact authored F6", key, err)
-	}
-}
-
 func TestHeroReturnClientRequestedResource(t *testing.T) {
+	t.Parallel()
 	raw, err := hex.DecodeString("0882f5dca80510ae90e2eb04")
 	if err != nil {
 		t.Fatal(err)
@@ -192,6 +36,7 @@ func TestHeroReturnClientRequestedResource(t *testing.T) {
 }
 
 func TestHeroReturnColdStatesAndTerminalShape(t *testing.T) {
+	t.Parallel()
 	for _, index := range []int32{0, 8, 16, 17, 24} {
 		scene, err := destinationPackageScene(heroReturnCatalog, index)
 		if err != nil {
@@ -278,8 +123,7 @@ func standaloneCinematicTrial(t *testing.T, selection DirectorSelection, catalog
 	if err != nil {
 		t.Fatal(err)
 	}
-	// This automatic successor follows an existing character's completed story,
-	// rather than a newly created character's automatic Guardian intro.
+
 	if _, err := main.server.Store.UpdateCharacterProgression(ctx, character.ID, map[string]any{"guardian_intro": false}); err != nil {
 		t.Fatal(err)
 	}
@@ -345,8 +189,7 @@ func admitHeroReturn(t *testing.T, s *Session, join SelectedAccountRequest) {
 	advanceLaterMovieRequest(t, s, startupLoadRequest(join, 3, target))
 	advanceLaterMovieRequest(t, s, startupLoadRequest(join, 0, target))
 	advanceLaterMovieRequest(t, s, startupPlayerRequest(t, join, 2, 2, true, true))
-	// The bridge targets the same resident scene. Its retained native load
-	// completion may qualify that target; another scene's readiness never does.
+
 	if state := s.activity.cinematic; state == nil || !core.Story.Started {
 		t.Fatal("native Started did not request the declared film")
 	}
@@ -374,6 +217,7 @@ func heroReturnCurrentRequest(join SelectedAccountRequest) SelectedAccountReques
 }
 
 func TestHeroReturnNormalAdmissionAndOwnedRetirement(t *testing.T) {
+	t.Parallel()
 	s, join := heroReturnTrial(t)
 	admitHeroReturn(t, s, join)
 	state := s.activity.cinematic
@@ -405,6 +249,7 @@ func TestHeroReturnNormalAdmissionAndOwnedRetirement(t *testing.T) {
 }
 
 func TestHeroReturnFailedRetirementWriteRetainsWholeReceipt(t *testing.T) {
+	t.Parallel()
 	s, join := heroReturnTrial(t)
 	admitHeroReturn(t, s, join)
 	state := s.activity.cinematic

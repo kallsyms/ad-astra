@@ -96,6 +96,7 @@ func buriedCityMajorInputTrial(t *testing.T) (*actorCohortTrial, actorLifecycleC
 }
 
 func TestBuriedCityActualInputAcceptsSparseAndFullHealthMajorOneShot(t *testing.T) {
+	t.Parallel()
 	for _, fullBody := range []bool{false, true} {
 		t.Run(map[bool]string{false: "native_sparse", true: "encoded_BODY15"}[fullBody], func(t *testing.T) {
 			trial, captured, source := buriedCityMajorInputTrial(t)
@@ -126,6 +127,7 @@ func TestBuriedCityActualInputAcceptsSparseAndFullHealthMajorOneShot(t *testing.
 }
 
 func TestBuriedCityActualMajorInputRejectsUnboundZeroForeignMemberAndStaleGeneration(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"first_zero", "foreign_member", "stale_generation"} {
 		t.Run(name, func(t *testing.T) {
 			trial, captured, source := buriedCityMajorInputTrial(t)

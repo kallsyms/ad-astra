@@ -49,6 +49,7 @@ func publicAmbushTestWorld(t *testing.T, budget int, selections ...DirectorSelec
 }
 
 func TestPublicMonitorAmbushRestorationAuxiliaryUsesPatrolWorldBinding(t *testing.T) {
+	t.Parallel()
 	_, world := publicAmbushTestWorld(t, 0, restorationActivity)
 	if world.selectedCore.Catalog != "patrol_world" || world.selectedCore.Selection != restorationActivity {
 		t.Fatal("Restoration auxiliary did not preserve separate activity/world source identity")
@@ -167,6 +168,7 @@ func assertPublicAmbushQuota(t *testing.T, world *Session, binding publicMonitor
 }
 
 func TestPublicMonitorAmbushActualWriterEntryAndConsumedRefill(t *testing.T) {
+	t.Parallel()
 	_, world := publicAmbushTestWorld(t, 0) // Actual default16, including ordinary Steppes allocation.
 	for _, binding := range steppesMonitorAmbushBindings {
 		publicAmbushSeed(t, world, binding)
@@ -214,6 +216,7 @@ func TestPublicMonitorAmbushActualWriterEntryAndConsumedRefill(t *testing.T) {
 }
 
 func TestPublicMonitorAmbushNoBudgetConsumesEntryAndCapacityDoesNotTrigger(t *testing.T) {
+	t.Parallel()
 	_, world := publicAmbushTestWorld(t, 2)
 	comms, cable := steppesMonitorAmbushBindings[0], steppesMonitorAmbushBindings[1]
 	publicAmbushSeed(t, world, comms)
@@ -244,6 +247,7 @@ func TestPublicMonitorAmbushNoBudgetConsumesEntryAndCapacityDoesNotTrigger(t *te
 }
 
 func TestPublicMonitorAmbushPartialWriteCannotEarnQuotaAndFrozenRetryPreservesBytes(t *testing.T) {
+	t.Parallel()
 	_, world := publicAmbushTestWorld(t, 0)
 	binding := steppesMonitorAmbushBindings[0]
 	publicAmbushSeed(t, world, binding)
@@ -317,6 +321,7 @@ func replacePublicAmbushTestWorld(t *testing.T, main, world *Session) *Session {
 }
 
 func TestPublicMonitorAmbushReplacementRetainsPreseedEntryLatch(t *testing.T) {
+	t.Parallel()
 	main, world := publicAmbushTestWorld(t, 0)
 	binding := steppesMonitorAmbushBindings[0]
 	// A valid monitor entry before its native F1 generation seed is consumed,
@@ -344,6 +349,7 @@ func TestPublicMonitorAmbushReplacementRetainsPreseedEntryLatch(t *testing.T) {
 }
 
 func TestPublicMonitorAmbushReplacementRetainsNoBudgetEntryLatch(t *testing.T) {
+	t.Parallel()
 	main, world := publicAmbushTestWorld(t, 2)
 	binding := steppesMonitorAmbushBindings[0]
 	publicAmbushSeed(t, world, binding)
@@ -365,6 +371,7 @@ func TestPublicMonitorAmbushReplacementRetainsNoBudgetEntryLatch(t *testing.T) {
 }
 
 func TestPublicMonitorAmbushPacketOrderAndFreshness(t *testing.T) {
+	t.Parallel()
 	for _, quotaFirst := range []bool{false, true} {
 		t.Run(fmt.Sprintf("quotaFirst%v", quotaFirst), func(t *testing.T) {
 			_, world := publicAmbushTestWorld(t, 0)
@@ -390,6 +397,7 @@ func TestPublicMonitorAmbushPacketOrderAndFreshness(t *testing.T) {
 }
 
 func TestPublicMonitorAmbushRejectsStaleEpochWrongEchoAndWholePacketForeignKey(t *testing.T) {
+	t.Parallel()
 	_, world := publicAmbushTestWorld(t, 0)
 	binding := steppesMonitorAmbushBindings[0]
 	publicAmbushSeed(t, world, binding)
@@ -417,6 +425,7 @@ func TestPublicMonitorAmbushRejectsStaleEpochWrongEchoAndWholePacketForeignKey(t
 }
 
 func TestPublicMonitorAmbushGenerationAndQuotaExhaustionFailClosed(t *testing.T) {
+	t.Parallel()
 	for _, boundary := range []string{"generation", "quota"} {
 		t.Run(boundary, func(t *testing.T) {
 			_, world := publicAmbushTestWorld(t, 0)

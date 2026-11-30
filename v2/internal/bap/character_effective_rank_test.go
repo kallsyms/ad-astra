@@ -12,6 +12,7 @@ import (
 )
 
 func TestCharacterEffectiveRankMatchesHardware(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("v2/testdata/research/ps3/analysis/20261015-sleeper/character-effective-rank.json")
 	if err != nil {
 		t.Fatal(err)
@@ -52,6 +53,7 @@ func TestCharacterEffectiveRankMatchesHardware(t *testing.T) {
 }
 
 func TestCharacterEffectiveRankBoundaryAndFractionalMaximum(t *testing.T) {
+	t.Parallel()
 	// Continuity at 200/201 is a reconstructed boundary, not a hardware sample.
 	for _, tc := range []struct {
 		level float32
@@ -74,6 +76,7 @@ func TestCharacterEffectiveRankBoundaryAndFractionalMaximum(t *testing.T) {
 }
 
 func TestStoredWorldMetadataProjectsLightRank(t *testing.T) {
+	t.Parallel()
 	fixture, ok, err := LoadNamedResourceFixture("guardian-ack-2")
 	if err != nil || !ok {
 		t.Fatal("missing initial hardware fixture", err)
@@ -112,6 +115,7 @@ func TestStoredWorldMetadataProjectsLightRank(t *testing.T) {
 }
 
 func TestMissionProgressionWorldPreservesLightRank(t *testing.T) {
+	t.Parallel()
 	values := make([][3]int32, 127)
 	d, _ := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
 	values[d.Slot][0] = 5230

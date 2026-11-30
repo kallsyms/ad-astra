@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestNamedSquadAndAIObjectiveInitialFieldsMatchHardware(t *testing.T) {
+	t.Parallel()
 	f, ok, err := LoadSelectedAccountBurstFixture("warmind-terrestrial-primary-scene")
 	if err != nil || !ok {
 		t.Fatal("native scene", err)
@@ -73,6 +74,7 @@ func TestNamedSquadAndAIObjectiveInitialFieldsMatchHardware(t *testing.T) {
 }
 
 func TestSquadAndAIObjectiveInitialValidation(t *testing.T) {
+	t.Parallel()
 	squadSchema, objectiveSchema := "8080071e", "808004fa"
 	squad := SensorInitialDefinition{Name: "squad", AuthSchema: &squadSchema}
 	objective := SensorInitialDefinition{Name: "objective", AuthSchema: &objectiveSchema}
@@ -116,6 +118,7 @@ func assertCompleteAIObjectiveInitial(t *testing.T, record initialSensorRecord) 
 }
 
 func TestLairCheckpointAIObjectiveRecordConsumption(t *testing.T) {
+	t.Parallel()
 	for _, scene := range []string{"aa58dac2", "e54193d4"} {
 		body, err := generatedDevilsLairScene(scene)
 		if err != nil {
@@ -139,6 +142,7 @@ func TestLairCheckpointAIObjectiveRecordConsumption(t *testing.T) {
 }
 
 func TestAIObjectiveOptionalScalarBounds(t *testing.T) {
+	t.Parallel()
 	auth, sense := "808004fa", "80800830"
 	def := SensorInitialDefinition{Name: "objective", AuthSchema: &auth, SenseSchema: &sense}
 	state := &AIObjectiveInitialState{}

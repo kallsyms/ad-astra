@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestDevilsLateObjectivesUseAuthoredNativeSchema(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		command string
 		indices []int
@@ -40,6 +41,7 @@ func TestDevilsLateObjectivesUseAuthoredNativeSchema(t *testing.T) {
 }
 
 func TestDevilsSepiksSceneOnlyAuthoredNewResources(t *testing.T) {
+	t.Parallel()
 	body, err := devilsSepiksScene()
 	if err != nil {
 		t.Fatal(err)

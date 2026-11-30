@@ -7,6 +7,7 @@ import (
 )
 
 func TestTowerDestinationCommitAndReleaseOrder(t *testing.T) {
+	t.Parallel()
 	for _, purgeFirst := range []bool{false, true} {
 		t.Run(map[bool]string{false: "current-first", true: "purge-first"}[purgeFirst], func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

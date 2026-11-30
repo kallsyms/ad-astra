@@ -9,6 +9,7 @@ import (
 // trials G/F. Raw records include unrelated coalesced sensors; only the named
 // owned squad record admitted by the caller is turned into a game event.
 func TestDevilsSquadPopulationPresence(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, body string
 		index      int

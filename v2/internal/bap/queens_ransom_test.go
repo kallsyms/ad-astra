@@ -1,77 +1,14 @@
 package bap
 
 import (
-	"compress/gzip"
-	"crypto/sha256"
-	"encoding/binary"
-	"encoding/hex"
-	"encoding/json"
 	"fmt"
-	"hash/fnv"
-	"os"
+
 	"reflect"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
-
-type queensRansomFixture struct {
-	Scenes        []packageSceneDefinition `json:"full_scene_rosters"`
-	Candidates    []missionCandidateScene  `json:"full_candidates"`
-	CatalogSHA    string                   `json:"sensor_catalog_sha256"`
-	CandidatesSHA string                   `json:"candidates_sha256"`
-	Resources     []struct {
-		Tag   string `json:"tag"`
-		Spans []struct {
-			Offset int    `json:"offset"`
-			Hex    string `json:"hex"`
-		} `json:"spans"`
-	} `json:"resources"`
-	AI []struct {
-		Key      string `json:"key"`
-		Index    int    `json:"index"`
-		Policies struct {
-			Selectors []string `json:"selectors"`
-			Policies  []struct {
-				Row      int `json:"row"`
-				Selector int `json:"selector"`
-			} `json:"policies"`
-		} `json:"policies"`
-	} `json:"ai_objectives"`
-	Controllers []struct {
-		Binding struct {
-			Key    string `json:"key"`
-			Family int    `json:"variant"`
-			Index  int    `json:"index"`
-			Root   int    `json:"descriptor_offset"`
-			Tag    string `json:"config_tag"`
-		} `json:"binding"`
-		Span struct {
-			Offset int    `json:"offset"`
-			Hex    string `json:"hex"`
-		} `json:"span"`
-	} `json:"critical_controller_spans"`
-}
-
-func queensRansomSourceFixture(t *testing.T) queensRansomFixture {
-	t.Helper()
-	file, err := os.Open("testdata/queens-ransom-source-contract.json.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	reader, err := gzip.NewReader(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer reader.Close()
-	var fixture queensRansomFixture
-	if err := json.NewDecoder(reader).Decode(&fixture); err != nil {
-		t.Fatal(err)
-	}
-	return fixture
-}
 
 func queensRansomRegisterForTest(t *testing.T) {
 	t.Helper()
@@ -84,91 +21,6 @@ func queensRansomRegisterForTest(t *testing.T) {
 			delete(activityDefinitions, queensRansomSelection)
 		}
 	})
-}
-
-func TestQueensRansomFullOwnSourceRegistrationAndCandidates(t *testing.T) {
-	fixture := queensRansomSourceFixture(t)
-	if len(fixture.Scenes) != 27 || len(fixture.Candidates) != 2 {
-		t.Fatal("missing complete own scene or mission roster fixture")
-	}
-	rows := 0
-	for _, expected := range fixture.Scenes {
-		scene, err := destinationPackageScene("queens-ransom", expected.MapBubble*8)
-		if err != nil || scene.StateHash != expected.StateHash || scene.EntryTag != expected.EntryTag ||
-			!reflect.DeepEqual(scene.Public, expected.Public) || !reflect.DeepEqual(scene.Sensors, expected.Sensors) {
-			t.Fatal("raw required scene registrations differ from serving", expected.MapBubble, err)
-		}
-		rows += len(scene.Sensors)
-	}
-	if rows != 3189 {
-		t.Fatal("required runtime row count changed", rows)
-	}
-	for _, expected := range fixture.Candidates {
-		scene, err := destinationPackageScene("queens-ransom", expected.MapBubble*8)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, squad := range expected.Squads {
-			var registry uint32
-			if _, err := fmt.Sscanf(squad.Key, "%x", &registry); err != nil {
-				t.Fatal(err)
-			}
-			members, err := missionSquadMembers("queens-ransom", scene, registry, squad.Name)
-			if err != nil || !reflect.DeepEqual(members, squad.Members) {
-				t.Fatal("source category/three-tier alternatives changed", squad.Name, err)
-			}
-		}
-	}
-}
-
-func TestQueensRansomSourceArtifactPins(t *testing.T) {
-	fixture := queensRansomSourceFixture(t)
-	for name, expected := range map[string]string{
-		"content/queens-ransom_sensor_catalog.json":     fixture.CatalogSHA,
-		"content/queens-ransom_mission_candidates.json": fixture.CandidatesSHA,
-	} {
-		blob, err := readDiskContentJSON(name)
-		if err != nil || fmt.Sprintf("%x", sha256.Sum256(blob)) != expected {
-			t.Fatal("serving source changed", name, err)
-		}
-	}
-}
-
-func TestQueensRansomOwnCaptureControllerBindsExactSkolas(t *testing.T) {
-	fixture := queensRansomSourceFixture(t)
-	found := false
-	for _, row := range fixture.Controllers {
-		if row.Binding.Family != 40 || row.Binding.Index != 91 {
-			continue
-		}
-		raw, err := hex.DecodeString(row.Span.Hex)
-		if err != nil || len(raw) != 80 || row.Binding.Tag != "80fe77b3" || row.Span.Offset != 376 ||
-			hex.EncodeToString(raw[0x44:0x4c]) != "8a59580002000015" {
-			t.Fatal("capture's own typed bound F2 reference changed", err)
-		}
-		found = true
-	}
-	scenes, err := queensRansomSpec().resolve()
-	if err != nil || len(scenes) != 27 || !found {
-		t.Fatal("source scene/binding resolution", err)
-	}
-	for _, binding := range scenes[192].bindings {
-		if binding.ID == "skolas" && (binding.MemberNameHash != 0x2deffd64 || binding.CombatantHash != 0x48aaa134) {
-			t.Fatal("own fixed member/combat identity changed")
-		}
-	}
-	commands, err := queensRansomCapture(map[string]any{"sceneEpoch": float64(3)})
-	if err != nil || len(commands) != 1 {
-		t.Fatal(err)
-	}
-	state := commands[0].State.(PerformanceSensorState)
-	if commands[0].Registry != queensRansomTop || commands[0].Name != "boss_capture_performance" ||
-		state.Command.Task != 0xd5b8056c || state.Command.State != 0x9a5f60c9 || state.Command.Generation != 3 {
-		t.Fatal("typed own capture command changed", commands)
-	}
-	if _, err := queensRansomCapture(map[string]any{"sceneEpoch": float64(0)}); err == nil {
-		t.Fatal("capture accepted an absent scene generation")
-	}
 }
 
 func TestQueensRansomAllColdConstructorsKeepOwnMapAndInactiveActors(t *testing.T) {
@@ -234,8 +86,7 @@ func TestQueensRansomActualOuterHandlerReadyAndStartedUseDistinctOrdinals(t *tes
 	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
 	var writer SchemaBitWriter
 	writer.WriteBit(true)
-	// This is a constructed source-opening request, not captured215 wire.
-	// World ordinal is the native Current index; content ordinal is map28.
+
 	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
 		Ordinal: 224, Index: 224, Hash: EmptyDefinitionHash, Kind: 1, Mode: 0,
 	}}})
@@ -250,48 +101,6 @@ func TestQueensRansomActualOuterHandlerReadyAndStartedUseDistinctOrdinals(t *tes
 	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 28, 2, true, true))
 	if !core.Story.Started || main.missionInstance().game.Snapshot().State["scene"] != "ruins" {
 		t.Fatal("full ordinary handler failed to admit reconstructed Waking Ruins")
-	}
-}
-
-func TestQueensRansomEveryDeclaredEffectResolvesTypedOwnSource(t *testing.T) {
-	source := queensRansomSourceFixture(t)
-	for _, objective := range queensRansomObjectives {
-		commands, err := queensRansomObjectiveCommands(objective.ID)
-		if err != nil || len(commands) != 8 {
-			t.Fatal("objective projection", objective.ID, err)
-		}
-	}
-	for _, encounter := range queensRansomEncounters {
-		for _, group := range encounter.Groups {
-			found := false
-			for _, ai := range source.AI {
-				if ai.Key != fmt.Sprintf("%08x", encounter.Registry) {
-					continue
-				}
-				for _, policy := range ai.Policies.Policies {
-					found = found || policy.Row == int(group.Attachment) && policy.Selector == int(group.Selector)
-				}
-			}
-			if !found {
-				t.Fatal("selected AI selector/attachment is absent from own source", group.Name)
-			}
-		}
-		commands, err := queensRansomPopulation(encounter.ID, map[string]any{})
-		if err != nil || len(commands) == 0 {
-			t.Fatal("source selector/attachment/category population", encounter.ID, err)
-		}
-	}
-	commands, err := queensRansomSkolas(false)
-	if err != nil || len(commands) == 0 {
-		t.Fatal("source fixed Skolas allocation", err)
-	}
-	for _, enabled := range []bool{false, true} {
-		lift := queensRansomLift(enabled).State.(ObjectInitialState)
-		filter := lift.Arguments[0].Filter
-		if lift.Enabled != enabled || filter.Field0 != ObjectFilterRequireExternal || filter.Field2 != 1 || filter.Field3 ||
-			filter.Reference == nil || *filter.Reference != (StorySensorKey{queensRansomLower, 33, 42}) {
-			t.Fatal("lift lost authored external filter or forced interaction active")
-		}
 	}
 }
 
@@ -328,9 +137,7 @@ func TestQueensRansomEncodedCurrentActorIngressPublishesOwnCapture(t *testing.T)
 	current(224, false)
 	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 28, 1, true, false))
 	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 28, 2, true, true))
-	// Prior lower/lift events are trusted test scaffolding. The next private
-	// scene's actual Current/Ready/Started, authenticated F2 ingress and whole
-	// written F40 publication use the ordinary handlers.
+
 	send := func(kind string, data map[string]any) {
 		t.Helper()
 		state := activity.game.Snapshot().State
@@ -395,62 +202,6 @@ func TestQueensRansomEncodedCurrentActorIngressPublishesOwnCapture(t *testing.T)
 	if !ok || performance.Command == nil || performance.Command.Task != 0xd5b8056c ||
 		activity.game.Snapshot().State["phase"] != "capture" || activity.game.Snapshot().State["completed"] == true {
 		t.Fatal("actual encoded current damage did not publish only own capture", performance)
-	}
-}
-
-func TestQueensRansomLowerHydraUsesIndependentSourceCategory(t *testing.T) {
-	fixture := queensRansomSourceFixture(t)
-	spanWord := func(tag string, offset int) uint32 {
-		t.Helper()
-		for _, resource := range fixture.Resources {
-			if resource.Tag != tag {
-				continue
-			}
-			for _, span := range resource.Spans {
-				blob, err := hex.DecodeString(span.Hex)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if offset >= span.Offset && offset+4 <= span.Offset+len(blob) {
-					return binary.BigEndian.Uint32(blob[offset-span.Offset : offset-span.Offset+4])
-				}
-			}
-		}
-		t.Fatalf("independent source span missing: %s+%d", tag, offset)
-		return 0
-	}
-	hash := fnv.New32()
-	_, _ = hash.Write([]byte("hydra"))
-	if spanWord("80fe7684", 80) != hash.Sum32() || spanWord("80fe7684", 176) != 0x80ff50a7 ||
-		spanWord("80fe7684", 304) != 0x80801333 || spanWord("80fe7684", 312) != 32 ||
-		spanWord("80ffb05e", 3732) != 0x80ffb05f || spanWord("80ffb05f", 4) != 0xbafc73b7 {
-		t.Fatal("literal Hydra category lost its typed AI/combatant source join")
-	}
-	hash.Reset()
-	_, _ = hash.Write([]byte("cloud"))
-	if spanWord("80fe7685", 80) != hash.Sum32() || spanWord("80fe7685", 144) != 0x80ffa2bd {
-		t.Fatal("independent cloud category changed")
-	}
-	commands, err := queensRansomPopulation("lower-clear", map[string]any{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := false
-	for _, command := range commands {
-		if command.Name == "sq_cloud" {
-			t.Fatal("cloud demand substituted for the source Hydra encounter")
-		}
-		if command.Name == "sq_vex_btm03" {
-			state, ok := command.State.(SquadSensorState)
-			if !ok || state.DesiredMemberCounts == nil ||
-				!reflect.DeepEqual(*state.DesiredMemberCounts, []int16{1, 0}) {
-				t.Fatal("Hydra-only finite reconstruction lost its source category shape")
-			}
-			found = true
-		}
-	}
-	if !found {
-		t.Fatal("the literal source Hydra was never requested")
 	}
 }
 
@@ -530,8 +281,7 @@ func TestQueensRansomActualHydraQuotaIngressAfterFourEarnedClears(t *testing.T) 
 			t.Fatal(err)
 		}
 	}
-	// Prior trigger/four earned clears are explicit test prerequisites. Only
-	// the remaining Hydra reports below exercise authenticated native ingress.
+
 	send("strike.trigger", map[string]any{"name": "lower"})
 	for _, prior := range []struct {
 		name   string

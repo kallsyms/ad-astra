@@ -7,6 +7,7 @@ import (
 )
 
 func TestRegisteredStoryInitialLifetimeUsesDeclaredScene(t *testing.T) {
+	t.Parallel()
 	stories := []struct {
 		name       string
 		selection  DirectorSelection

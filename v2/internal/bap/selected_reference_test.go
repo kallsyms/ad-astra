@@ -6,6 +6,7 @@ import (
 )
 
 func TestBuildSelectedReferenceDeltaBodyEncodesXanderQuestSlot(t *testing.T) {
+	t.Parallel()
 	kind := uint16(0x972c)
 	key := uint64(0x60000019d5b18973)
 	meta0 := int32(1)
@@ -41,6 +42,7 @@ func TestBuildSelectedReferenceDeltaBodyEncodesXanderQuestSlot(t *testing.T) {
 }
 
 func TestBuildSelectedReferenceDeltaBodyEncodesQuestProgressionSlot(t *testing.T) {
+	t.Parallel()
 	kind := uint16(0x98b5)
 	key := uint64(0x60000019d5a40af6)
 	itemOrder := int32(61)
@@ -75,6 +77,7 @@ func TestBuildSelectedReferenceDeltaBodyEncodesQuestProgressionSlot(t *testing.T
 }
 
 func TestBuildSelectedReferenceDeltaBodyRejectsInvalidSlots(t *testing.T) {
+	t.Parallel()
 	if _, err := BuildSelectedReferenceDeltaBody(0, []SelectedReferenceEntry{{Slot: -1}}); err == nil || !strings.Contains(err.Error(), "out of range") {
 		t.Fatalf("slot -1 err = %v, want out of range", err)
 	}

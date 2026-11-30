@@ -33,6 +33,7 @@ func towerReservedFireteamProfileTrial(t *testing.T) (*towerInstance, *Session, 
 }
 
 func TestSharedTowerReservedFireteamModeZeroAdmission(t *testing.T) {
+	t.Parallel()
 	room, host, guest, join, request := towerReservedFireteamProfileTrial(t)
 	beforeRequest := bytes.Clone(request.Marshal())
 	if handled, err := guest.handleSharedTower(t.Context(), request, 1, 0); !handled || err != nil {
@@ -55,6 +56,7 @@ func TestSharedTowerReservedFireteamModeZeroAdmission(t *testing.T) {
 }
 
 func TestSharedTowerModeZeroDoesNotAuthorizeOtherRoutes(t *testing.T) {
+	t.Parallel()
 	for _, condition := range []string{"public-director", "wrong-host", "other-mode", "unreserved", "foreign-reservation", "occupied", "retired", "closed-host", "missing-member", "missing-host-slot", "invalid-host-slot"} {
 		t.Run(condition, func(t *testing.T) {
 			room, host, guest, join, request := towerReservedFireteamProfileTrial(t)

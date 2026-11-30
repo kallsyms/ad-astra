@@ -8,6 +8,7 @@ import (
 )
 
 func TestSquadMemberSelectionMatchesNativeSchemaAndSurvivesRetarget(t *testing.T) {
+	t.Parallel()
 	// Independent 1.24 schema export: 8080071e optional field4 contains
 	// 808015e1, four byte enums with bias1 and widths2/2/2/3.
 	selection := SquadMemberSelection{CandidateSet: 1}
@@ -42,6 +43,7 @@ func TestSquadMemberSelectionMatchesNativeSchemaAndSurvivesRetarget(t *testing.T
 }
 
 func TestCrotaHardFollowupSelectsAuthoredWizardWithoutChangingGatekeeper(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"crotas-end", "crotas-end-hard"} {
 		a := &activityInstance{kind: kind}
 		for _, name := range []string{"finale-spawn-31", "finale-spawn-32", "finale-spawn-37"} {

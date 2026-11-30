@@ -40,8 +40,18 @@ func TestCommittedEventReturnsItemWhenLiveDeliveryFails(t *testing.T) {
 		t.Fatal("response lost committed identity", item, err)
 	}
 	var status, raw string
-	if err = store.DB().QueryRowContext(ctx, `SELECT status,result_json FROM debug_events WHERE id=?`, response.ID).Scan(&status, &raw); err != nil || status != "failed" || !strings.Contains(raw, `"persisted":true`) || !strings.Contains(raw, `"status":"persisted_dispatch_failed"`) {
-		t.Fatal("recorded outcome differs", status, err)
+	if err = store.DB().QueryRowContext(ctx, `SELECT status,result_json FROM debug_events WHERE id=?`, response.ID).Scan(&status, &raw); err != nil {
+		t.Fatalf("query debug_events: %v", err)
+	}
+	var recorded struct {
+		Persisted bool   `json:"persisted"`
+		Status    string `json:"status"`
+	}
+	if err = json.Unmarshal([]byte(raw), &recorded); err != nil {
+		t.Fatalf("decode recorded result_json: %v", err)
+	}
+	if status != "failed" || !recorded.Persisted || recorded.Status != "persisted_dispatch_failed" {
+		t.Fatalf("recorded outcome differs: status=%q recorded=%+v", status, recorded)
 	}
 }
 

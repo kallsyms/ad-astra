@@ -93,6 +93,7 @@ func checkpointAxisApply(t *testing.T, state *sceneCheckpoint, live *checkpointL
 }
 
 func TestCheckpointNativeIndependentAxes(t *testing.T) {
+	t.Parallel()
 	for index, packets := range checkpointAxisSamples(t) {
 		t.Run(fmt.Sprint(index), func(t *testing.T) {
 			state, live := checkpointAxisContext(t, packets)
@@ -141,6 +142,7 @@ func TestCheckpointNativeIndependentAxes(t *testing.T) {
 }
 
 func TestCheckpointPendingResetPhasesConverge(t *testing.T) {
+	t.Parallel()
 	packets := checkpointAxisSamples(t)[0]
 	var start, rejoin worldAuthority
 	for _, packet := range packets {
@@ -242,6 +244,7 @@ func checkpointAxisOrders() [][]int {
 }
 
 func TestCheckpointGoalProgressIndependentOfPendingReset(t *testing.T) {
+	t.Parallel()
 	packets := checkpointAxisSamples(t)[0]
 	start := checkpointAxisAuthority(t, packets[0])
 	var rejoin worldAuthority
@@ -311,6 +314,7 @@ func TestCheckpointGoalProgressIndependentOfPendingReset(t *testing.T) {
 }
 
 func TestCheckpointResetPhasesRequireInitialProof(t *testing.T) {
+	t.Parallel()
 	packets := checkpointAxisSamples(t)[0]
 	for _, phase := range []int8{0, 3, 4, 5} {
 		state, live := checkpointAxisContext(t, packets)
@@ -324,6 +328,7 @@ func TestCheckpointResetPhasesRequireInitialProof(t *testing.T) {
 }
 
 func TestCheckpointAxisInterleavingsWaitForOwnedReleaseAndAcquire(t *testing.T) {
+	t.Parallel()
 	const (
 		reset2 = iota
 		reset3
@@ -428,6 +433,7 @@ func checkpointAxisInterleavings(chains [][]int) [][]int {
 }
 
 func TestCheckpointGoalCompletionRequiresDeliveredAcquire(t *testing.T) {
+	t.Parallel()
 	packets := checkpointAxisSamples(t)[0]
 	start := checkpointAxisAuthority(t, packets[0])
 	for _, release := range []bool{false, true} {
@@ -446,6 +452,7 @@ func TestCheckpointGoalCompletionRequiresDeliveredAcquire(t *testing.T) {
 }
 
 func TestCheckpointLowerFullSnapshotPreservesPartialReadiness(t *testing.T) {
+	t.Parallel()
 	packets := checkpointAxisSamples(t)[0]
 	start := checkpointAxisAuthority(t, packets[0])
 	var rejoin worldAuthority
@@ -522,6 +529,7 @@ func TestCheckpointLowerFullSnapshotPreservesPartialReadiness(t *testing.T) {
 }
 
 func TestCheckpointNewOperationDiscardsReadyTuple(t *testing.T) {
+	t.Parallel()
 	packets := checkpointAxisSamples(t)[1]
 	state, live := checkpointAxisContext(t, packets)
 	for _, packet := range packets {
@@ -559,6 +567,7 @@ func TestCheckpointNewOperationDiscardsReadyTuple(t *testing.T) {
 }
 
 func TestCheckpointReadyTupleValidatesEmptyIdentityBeforeRetention(t *testing.T) {
+	t.Parallel()
 	state, live := checkpointNRejoined(t)
 	current := state.current
 	empty := worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}}

@@ -6,6 +6,7 @@ import (
 )
 
 func TestDevilsCheckpointRequiresKnownIsolatedSolo(t *testing.T) {
+	t.Parallel()
 	r := NewRegistry()
 	server := &Server{Registry: r, RequireAuthentication: true}
 	main := &Session{id: "main", role: "main", server: server, authenticatedAccountID: "owned"}

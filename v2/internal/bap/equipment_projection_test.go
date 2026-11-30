@@ -7,6 +7,7 @@ import (
 )
 
 func TestNativeIntroEquipUsesPrimarySlotSix(t *testing.T) {
+	t.Parallel()
 	f, ok, err := LoadNamedResourceFixture("guardian-grant-p4")
 	if err != nil || !ok {
 		t.Fatal(err)
@@ -34,6 +35,7 @@ func TestNativeIntroEquipUsesPrimarySlotSix(t *testing.T) {
 }
 
 func TestGameplayEquipmentUsesDistinctCharacterSchema(t *testing.T) {
+	t.Parallel()
 	body, err := buildGameplayEquipmentBody([]db.Item{{RuntimeKeyHex: "60000019d4579372", RawBAPKind: 0x8e0e, Bucket: "primary", Container: "equipped"}})
 	if err != nil {
 		t.Fatal(err)

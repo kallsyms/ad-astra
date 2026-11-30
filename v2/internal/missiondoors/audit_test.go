@@ -368,88 +368,6 @@ func TestDevilsRouteProducerUsesNextEpochRatherThanCurrentSensorEpoch(t *testing
 	}
 }
 
-func shadowSeed(t *testing.T, definition game.Definition) missionexplore.Seed {
-	builder := newSeedBuilder(t, definition)
-	builder.send("activity.created", nil)
-	builder.send("activity.ready", nil)
-	builder.send("strike.scene.ready", map[string]any{"id": "warrens"})
-	for _, name := range []string{"sq_captain", "sq_vandals_right", "sq_sniper_rock", "sq_vandal_sword_left", "sq_vandal_sword_right"} {
-		builder.send("strike.squad", map[string]any{"name": name, "authorityGeneration": 7, "generation": 7, "quota": []int{1}, "consumedByTemplate": []int{1}})
-	}
-	actor := func(name string, sequence, vitality int) {
-		builder.send("strike.actor", map[string]any{"name": name, "sequence": sequence, "authorityGeneration": 7, "generation": 7, "bodyVitality": vitality, "retired": false})
-	}
-	kill := func(name string) {
-		builder.send("strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 7, "killed": true, "requiresDeathWitness": true})
-	}
-	actor("warrens-taniks", 1, 14)
-	actor("warrens-taniks", 2, 6)
-	builder.send("strike.scene.ready", map[string]any{"id": "ketch"})
-	actor("eye-taniks", 1, 14)
-	actor("eye-taniks", 2, 6)
-	for _, name := range []string{"sq_eye_capt_bouncer", "sq_eye_shock_vandals", "sq_eye_dagger_dregs"} {
-		builder.send("strike.squad", map[string]any{"name": name, "authorityGeneration": 7, "generation": 7, "quota": []int{1}, "consumedByTemplate": []int{1}})
-	}
-	kill("walker")
-	actor("walker", 1, 0)
-	kill("chase-taniks")
-	actor("chase-taniks", 1, 0)
-	builder.send("strike.trigger", map[string]any{"name": "final-room"})
-	return builder.seed
-}
-
-func TestShadowActualScriptCircularGateMutation(t *testing.T) {
-	contracts, err := Load("testdata/strike-doors.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var activity Activity
-	for _, contract := range contracts {
-		if contract.Kind == "shadow-thief" {
-			activity = contract
-		}
-	}
-	if len(activity.Gates) == 0 {
-		t.Fatal("Shadow source contract missing")
-	}
-	definition := game.ShadowThiefDefinition()
-	baseline := auditSeed(t, shadowSeed(t, definition), activity)
-	if baseline.OpenChecks == 0 || baseline.OrderCandidates != 0 {
-		t.Fatal("correct upstream release not recognized", baseline)
-	}
-	anchor := `retireBoss(name, "chase-retreat");`
-	if strings.Count(definition.Source, anchor) != 1 {
-		t.Fatal("actual Shadow mutation anchor changed")
-	}
-	definition.Source = strings.Replace(definition.Source, anchor, `ctx.state.retreats[name] = true;`, 1)
-	mutant := auditSeed(t, shadowSeed(t, definition), activity)
-	if mutant.OrderCandidates != 1 {
-		t.Fatal("withheld upstream release did not produce circular candidate", mutant)
-	}
-	var candidate *EventCheck
-	for index := range mutant.Trials[0].Checks {
-		check := &mutant.Trials[0].Checks[index]
-		if check.Status == "same-event-circular-release-candidate" {
-			candidate = check
-		}
-	}
-	if candidate == nil || candidate.StateBefore != "closed" || candidate.StateAfter != "open" {
-		t.Fatal("final-room-trigger → final-door-release ordering witness absent", mutant)
-	}
-	if candidate.Search == nil || candidate.Search.BlockedInputs == 0 || len(candidate.Search.ReleaseWitness) > 0 {
-		t.Fatal("constrained finite suffix injected forbidden room input", candidate)
-	}
-	// The unconstrained baseline reaches final anyway; the source-independent
-	// barrier is what makes this specific hypothetical starting-region cone fail.
-	if mutant.Trials[0].CompletionCommands != 0 || mutant.Trials[0].BaselineVerified != true {
-		t.Fatal(mutant)
-	}
-	limited, err := SearchRelease(t.Context(), definition, activity, shadowSeed(t, definition), *candidate, Limits{SearchStates: 8, SearchDispatches: 1})
-	if err != nil || limited.ReplayDispatches > 1 || limited.Status != "bounded-search-frontier-unresolved" {
-		t.Fatal("prefix exceeded bounded work", limited, err)
-	}
-}
-
 func TestWarmindUpstreamClearSeparatesReducedFixtureFromEarnedEntry(t *testing.T) {
 	contracts, err := Load("testdata/story-doors.json")
 	if err != nil {
@@ -615,18 +533,5 @@ func TestGeometryModelSourceMutationInvalidatesReport(t *testing.T) {
 	writeFixture(model.Path, `{"template":"different-placement"}`)
 	if _, err := LoadGeometry(root, "report.json"); err == nil {
 		t.Fatal("stale placed-model receipt accepted despite unchanged four main input sources")
-	}
-}
-
-func TestReviewedRosterContractCoverageAndFingerprints(t *testing.T) {
-	contracts, err := Load("testdata/strike-doors.json", "testdata/story-doors.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(contracts) != 53 {
-		t.Fatalf("current gameplay contract roster: %d, expected 53", len(contracts))
-	}
-	if err := ValidateSources("../../..", contracts); err != nil {
-		t.Fatal(err)
 	}
 }

@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestPublicMonitorObservationSurvivesReplacement(t *testing.T) {
+	t.Parallel()
 	for _, observeBeforeCreation := range []bool{false, true} {
 		t.Run(map[bool]string{false: "after-initialization", true: "before-initialization"}[observeBeforeCreation], func(t *testing.T) {
 			main, session := admittedPublicWorldForTest(t, venusIshtarActivity)
@@ -84,6 +85,7 @@ func TestPublicMonitorObservationSurvivesReplacement(t *testing.T) {
 // declare each monitor in exactly one local slice. A shared/global monitor
 // requires a different lifetime binding, not another freshly zeroed buffer.
 func TestPublicMonitorSceneLifetimeScope(t *testing.T) {
+	t.Parallel()
 	catalogs, err := loadPackageScenes()
 	if err != nil {
 		t.Fatal(err)

@@ -6,6 +6,7 @@ import (
 )
 
 func TestRaidAdmissionKeepsActivityAndScenarioIdentitiesDistinct(t *testing.T) {
+	t.Parallel()
 	for _, selection := range []DirectorSelection{crotasEndActivity, crotasEndHardActivity} {
 		definition, err := activityGlobalDefinition(selection)
 		if err != nil {
@@ -41,6 +42,7 @@ func TestRaidAdmissionKeepsActivityAndScenarioIdentitiesDistinct(t *testing.T) {
 }
 
 func TestRaidAdmissionUsesAuthoredCommonRegistry(t *testing.T) {
+	t.Parallel()
 	scenes, err := loadPackageScenes()
 	if err != nil {
 		t.Fatal(err)

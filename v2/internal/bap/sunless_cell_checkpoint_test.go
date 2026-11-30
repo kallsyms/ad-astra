@@ -17,6 +17,7 @@ import (
 // path before the first Rune checkpoint. This does not infer a Darkness Zone
 // boundary from checkpoint eligibility.
 func TestSunlessCellFountsCheckpointColdResetAndEarnedExit(t *testing.T) {
+	t.Parallel()
 	for _, swordQuest := range []bool{false, true} {
 		for _, completed := range []bool{false, true} {
 			t.Run(fmt.Sprintf("sword=%t/completed=%t", swordQuest, completed), func(t *testing.T) {
@@ -118,6 +119,7 @@ func TestSunlessCellFountsCheckpointColdResetAndEarnedExit(t *testing.T) {
 // exercise its actual lookup, scene generator, lifecycle and authority reset.
 // Trial6 died while Current136 still owned the completed travel interval.
 func TestSunlessCellAsylumCheckpointRestoresEarnedTravel(t *testing.T) {
+	t.Parallel()
 	for _, completed := range []bool{false, true} {
 		t.Run(fmt.Sprintf("completed=%t", completed), func(t *testing.T) {
 			activity := sunlessCellDefinition()

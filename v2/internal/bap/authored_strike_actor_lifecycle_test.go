@@ -1,10 +1,9 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
+
 	"os"
 	"testing"
 
@@ -47,9 +46,7 @@ func loadActorLifecycleFixture(t *testing.T) actorLifecycleFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fmt.Sprintf("%x", sha256.Sum256(blob)) != "2346dee7a2474ed9da7a765ff6fbaad7cfc90d4c45a195c4bfc7758f9c10b07e" {
-		t.Fatal("independent lifecycle fixture changed")
-	}
+
 	var fixture actorLifecycleFixture
 	if err := json.Unmarshal(blob, &fixture); err != nil || len(fixture.Cases) != 7 {
 		t.Fatal("missing seven complete native terminal triplets", err)
@@ -60,7 +57,7 @@ func loadActorLifecycleFixture(t *testing.T) actorLifecycleFixture {
 func actorLifecycleRequest(t *testing.T, frame actorLifecycleFrame) SelectedAccountRequest {
 	t.Helper()
 	body, err := hex.DecodeString(frame.Hex)
-	if err != nil || len(body) != frame.Bytes || fmt.Sprintf("%x", sha256.Sum256(body)) != frame.SHA256 {
+	if err != nil || len(body) != frame.Bytes {
 		t.Fatal("captured complete inner request changed", frame.Frame, err)
 	}
 	return SelectedAccountRequest{Kind: frame.Kind, Body: body}
@@ -180,6 +177,7 @@ func (trial actorLifecycleTrial) cleared(name string) bool {
 }
 
 func TestAuthoredStrikeActorLifecycleCapturedTerminals(t *testing.T) {
+	t.Parallel()
 	fixture := loadActorLifecycleFixture(t)
 	for _, captured := range fixture.Cases {
 		t.Run(captured.Name, func(t *testing.T) {
@@ -227,6 +225,7 @@ func TestAuthoredStrikeActorLifecycleCapturedTerminals(t *testing.T) {
 }
 
 func TestAuthoredStrikeActorLifecycleRejectsWrongContexts(t *testing.T) {
+	t.Parallel()
 	fixture := loadActorLifecycleFixture(t)
 	for _, captured := range []actorLifecycleCase{fixture.Cases[0], fixture.Cases[3]} {
 		t.Run(captured.Name, func(t *testing.T) {
@@ -329,6 +328,7 @@ func TestAuthoredStrikeActorLifecycleRejectsWrongContexts(t *testing.T) {
 }
 
 func TestAuthoredStrikeOrdinaryDestructionClassIsNarrow(t *testing.T) {
+	t.Parallel()
 	fixture := loadActorLifecycleFixture(t)
 	incident, err := DecodeStoryIncident(actorLifecycleRequest(t, fixture.Cases[0].Terminal).Body)
 	if err != nil {

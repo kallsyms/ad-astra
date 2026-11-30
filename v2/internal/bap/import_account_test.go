@@ -9,6 +9,7 @@ import (
 )
 
 func TestImportedSharedReferencesMatchRetailLayout(t *testing.T) {
+	t.Parallel()
 	// Independent expectations: June 9 hardware weapon deposit is at slot 200;
 	// June 8 account inventory has keyless Glimmer at slot 308, value 50.
 	items := []db.Item{{RuntimeKeyHex: "60000019d4579372", RawBAPKind: 0x8e0e, Bucket: "primary", Container: "vault", StackCount: 1, Locked: true}}

@@ -49,6 +49,7 @@ func missionWorldLevels(t *testing.T, body []byte, integer bool) (float32, float
 }
 
 func TestMissionProgressionWorldMatchesNativeSparseFields(t *testing.T) {
+	t.Parallel()
 	// June16 main3165: p0/30d274d2, immediately after public-path combat XP.
 	// Match the native sparse float/display fields exactly, including absent
 	// integer level. Do not add an unrelated integer refresh on each award.
@@ -84,6 +85,7 @@ func (c *missionLevelWriteConn) Write(p []byte) (int, error) {
 }
 
 func TestMissionProgressionWorldNativeIntegerCrossingsAndInitialBaseline(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath(restorationFixtureSource)
 	if err != nil {
 		t.Fatal(err)
@@ -174,6 +176,7 @@ func publishInitialMissionLevelForTest(t *testing.T, s *Session, a db.Account, c
 }
 
 func TestMissionProgressionWorldBaselineScopesAndRefresh(t *testing.T) {
+	t.Parallel()
 	s := &Session{role: "main", conn: &missionLevelWriteConn{}}
 	key := missionWorldLevelKey{10, 20}
 	write := func(parentType uint32, parent, character uint64, token uint32, level int) {

@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestWintersRunPoliciesResolveAgainstAuthoredResources(t *testing.T) {
+	t.Parallel()
 	if _, err := wintersRunSpec().resolve(); err != nil {
 		t.Fatal(err)
 	}

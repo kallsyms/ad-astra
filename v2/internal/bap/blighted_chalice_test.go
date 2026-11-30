@@ -7,6 +7,7 @@ import (
 )
 
 func TestBlightedChaliceProjectionResolvesAgainstInstalledControllers(t *testing.T) {
+	t.Parallel()
 	spec := blightedChaliceSpec()
 	if _, err := spec.resolve(); err != nil {
 		t.Fatal(err)

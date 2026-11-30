@@ -10,6 +10,7 @@ import (
 )
 
 func TestMissionRewardEncodingMatchesHardware(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../captures/ps3/analysis/20260912-mission-reconciliation/reward-record.json")
 	if err != nil {
 		t.Fatal(err)

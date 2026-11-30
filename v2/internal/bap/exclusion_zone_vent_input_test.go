@@ -13,6 +13,7 @@ import (
 // authentication envelope. Publication uses the normal adapter and write path;
 // it does not substitute an inventory of commands for applying those commands.
 func TestExclusionZoneNativeVentInputPublishesOpenAndControl(t *testing.T) {
+	t.Parallel()
 	blob, err := os.ReadFile("../../../testdata/research/rpcs3/analysis/20261012-exclusion-zone-native-vent-error/first-vent-input.json")
 	if err != nil {
 		t.Fatal(err)

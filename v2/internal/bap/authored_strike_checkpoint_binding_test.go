@@ -10,6 +10,7 @@ import (
 // label. Derive the allowed IDs and slice indices from the authored specs so a
 // policy alias typo fails without maintaining another list of expected scenes.
 func TestAuthoredStrikeCheckpointScenesMatchAdapter(t *testing.T) {
+	t.Parallel()
 	specs := authoredStrikeSpecsForBindingTests()
 	scenesByCatalog := make(map[string]map[string]int32, len(specs))
 	for _, spec := range specs {

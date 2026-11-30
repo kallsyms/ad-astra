@@ -12,6 +12,7 @@ import (
 // normal definition's Input wrapper. They are protocol fixtures, not a claim
 // that a native core has already been allocated or destroyed in mission272.
 func TestTheDreadnaughtNormalInputRequiresRequestedCurrentLiveBoundCoreDeath(t *testing.T) {
+	t.Parallel()
 	definition := theDreadnaughtDefinition()
 	adapter := *definition.Adapter
 	definition.Adapter = &adapter

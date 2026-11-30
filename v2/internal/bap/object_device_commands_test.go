@@ -6,6 +6,7 @@ import (
 )
 
 func TestDeviceReversalPreservesOtherArgumentsAndNativeRevisions(t *testing.T) {
+	t.Parallel()
 	original := ObjectInitialState{Generation: 4, Enabled: true, Arguments: []ObjectInitialArgument{
 		{Filter: &ObjectFilterArgument{Field0: 1}},
 		{Fields: &ObjectArgumentFields{Channel0Revision: 3, Channel0Target: 1, Channel2Revision: 8, Channel2Target: 1}},
@@ -40,6 +41,7 @@ func TestDeviceReversalPreservesOtherArgumentsAndNativeRevisions(t *testing.T) {
 }
 
 func TestObjectDeviceTargetCannotAllocateOrResurrectObject(t *testing.T) {
+	t.Parallel()
 	core := selectedAccountCore{}
 	key := StorySensorKey{1, 4, 2}
 	changes := []DeviceChannelTarget{{Channel: 2, Target: 1}}

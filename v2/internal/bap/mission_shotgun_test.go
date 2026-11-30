@@ -8,6 +8,7 @@ import (
 )
 
 func TestCombatAttackTagCompressionMatchesNativeFixtures(t *testing.T) {
+	t.Parallel()
 	// Native 0027f630 and installed 80aac384 independently define these values.
 	// The melee/primary examples are actual reports, not generated Go output.
 	for _, trial := range []struct {
@@ -48,6 +49,7 @@ func TestCombatAttackTagCompressionMatchesNativeFixtures(t *testing.T) {
 }
 
 func TestMissionShotgunRequiresOwnedTerminalAppliedHit(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("testdata/combat-actor-reports.json")
 	if err != nil {
 		t.Fatal(err)

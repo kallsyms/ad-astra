@@ -31,6 +31,7 @@ func pendingWithdrawalForTest(t *testing.T) (*Session, *selectedAccountCore, con
 }
 
 func TestWithdrawalWithoutReleaseUsesOrdinaryCoordinator(t *testing.T) {
+	t.Parallel()
 	s, core, ctx := pendingWithdrawalForTest(t)
 	if _, err := s.queuePreparedSelectedAccountPublication(ctx, core, nil); err != nil {
 		t.Fatal(err)
@@ -49,6 +50,7 @@ func TestWithdrawalWithoutReleaseUsesOrdinaryCoordinator(t *testing.T) {
 }
 
 func TestCompoundWithdrawalKeepsPendingSourceAndFrozenWrite(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s, core, ctx := pendingWithdrawalForTest(t)
 		mask, _ := parseEntityAuthorityMask(authorityTestBody(3, 1, false), false)
@@ -139,6 +141,7 @@ func TestCompoundWithdrawalKeepsPendingSourceAndFrozenWrite(t *testing.T) {
 }
 
 func TestCompoundWithdrawalSerializesOtherSourceAfterCanceledWait(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s, core, ctx := pendingWithdrawalForTest(t)
 		operation, cancel := context.WithCancel(ctx)
@@ -189,6 +192,7 @@ func TestCompoundWithdrawalSerializesOtherSourceAfterCanceledWait(t *testing.T) 
 }
 
 func TestWithdrawalReplacementRebuildsAfterOwnedBaseline(t *testing.T) {
+	t.Parallel()
 	for _, scenario := range []struct {
 		name         string
 		replaceAgain bool

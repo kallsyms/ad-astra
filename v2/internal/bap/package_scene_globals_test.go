@@ -8,6 +8,7 @@ import (
 // Initialization streams are compared across reconnects and checkpoint
 // rebuilds. Appending resident global placements must not depend on map order.
 func TestSceneGlobalDefinitionsProduceStableInitializationStreams(t *testing.T) {
+	t.Parallel()
 	catalogs, err := loadPackageScenes()
 	if err != nil {
 		t.Fatal(err)

@@ -6,6 +6,7 @@ import (
 )
 
 func TestDeviceControllerReopeningPreservesOtherChannelsAndRetry(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0x31978f1d, 22, 100}
 	core := selectedAccountCore{}
 	initial := DeviceControllerState{Channels: [3]DeviceControllerChannel{
@@ -50,6 +51,7 @@ func TestDeviceControllerReopeningPreservesOtherChannelsAndRetry(t *testing.T) {
 }
 
 func TestDeviceControllerRejectsInvalidChannelsAndRevisionWrap(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{1, 22, 2}
 	core := selectedAccountCore{}
 	for _, targets := range [][]DeviceChannelTarget{

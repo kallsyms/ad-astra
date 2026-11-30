@@ -13,6 +13,7 @@ import (
 )
 
 func TestNormalXPUpdateAdvancesOwnedLevelQuestAndRetriesPublication(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)
@@ -99,6 +100,7 @@ func TestNormalXPUpdateAdvancesOwnedLevelQuestAndRetriesPublication(t *testing.T
 }
 
 func TestQuestStageOnlyPublicationRetriesCurrentQualifiedValues(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)

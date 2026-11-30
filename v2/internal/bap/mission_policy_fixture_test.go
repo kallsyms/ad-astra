@@ -42,6 +42,7 @@ func devilsLatePolicyRecords(t *testing.T, core *selectedAccountCore, effect str
 }
 
 func TestStoryInteractionCommandsPreserveNativeArguments(t *testing.T) {
+	t.Parallel()
 	// Native captures independently identify the released endpoints and their
 	// argument changes. Compare generated arguments, omitting reset/generation:
 	// these belong to the current stream's lifetime rather than the capture.
@@ -84,6 +85,7 @@ func TestStoryInteractionCommandsPreserveNativeArguments(t *testing.T) {
 }
 
 func TestWarmindPipeCommandsMatchNativeAuthority(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name        string
 		frame, size int

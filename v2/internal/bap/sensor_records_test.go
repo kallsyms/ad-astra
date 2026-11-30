@@ -6,6 +6,7 @@ import (
 )
 
 func TestSensorFilterPreservesOpaqueRecordsAndRejectsMalformed(t *testing.T) {
+	t.Parallel()
 	f := loadSelectedAccountBurstFixtureForTest(t, "mothyards-primary-scene")
 	var source []byte
 	for _, r := range f.Responses {
@@ -42,6 +43,7 @@ func TestSensorFilterPreservesOpaqueRecordsAndRejectsMalformed(t *testing.T) {
 // The native countdown expires alongside controller state6 ->7. Timer zero
 // alone leaves the client in-world, as the first live completion demonstrated.
 func TestMissionResultsRetainControllerTransitionWithoutCapturedClock(t *testing.T) {
+	t.Parallel()
 	rows, err := loadStoryProjection()
 	if err != nil {
 		t.Fatal(err)
@@ -87,6 +89,7 @@ func TestMissionResultsRetainControllerTransitionWithoutCapturedClock(t *testing
 // Filtering removes records by identity without imposing initialization rules
 // on opaque records. Preserve repeated identities and unknown/empty payloads.
 func TestSensorFilterRetainsOpaqueFramingPolicy(t *testing.T) {
+	t.Parallel()
 	var source SchemaBitWriter
 	source.WriteUint(7, 8)
 	source.WriteBit(false)

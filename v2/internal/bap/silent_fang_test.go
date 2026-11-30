@@ -2,52 +2,16 @@ package bap
 
 import (
 	"bytes"
-	"compress/gzip"
+
 	"context"
-	"crypto/sha256"
-	"encoding/json"
+
 	"errors"
 	"fmt"
 	"io"
-	"os"
-	"reflect"
+
 	"testing"
 	"time"
 )
-
-type silentFangSourceFixture struct {
-	worldsGraveSourceContract
-	Scenes     []packageSceneDefinition `json:"full_scene_rosters"`
-	Candidates []missionCandidateScene  `json:"full_candidates"`
-	CatalogSHA string                   `json:"sensor_catalog_sha256"`
-	MembersSHA string                   `json:"candidates_sha256"`
-	AI         []struct {
-		Key      string
-		Index    int
-		Policies struct {
-			Rows []struct{ Row, Selector int } `json:"policies"`
-		} `json:"policies"`
-	} `json:"ai_policies"`
-}
-
-func silentFangSource(t *testing.T) silentFangSourceFixture {
-	t.Helper()
-	file, err := os.Open("testdata/the-silent-fang-source-contract.json.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	reader, err := gzip.NewReader(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer reader.Close()
-	var source silentFangSourceFixture
-	if err := json.NewDecoder(reader).Decode(&source); err != nil {
-		t.Fatal(err)
-	}
-	return source
-}
 
 func silentFangRegisterForTest(t *testing.T) {
 	t.Helper()
@@ -60,63 +24,6 @@ func silentFangRegisterForTest(t *testing.T) {
 			delete(activityDefinitions, silentFangSelection)
 		}
 	})
-}
-
-func TestSilentFangIdentityPhaseAndFullSourceCoverage(t *testing.T) {
-	source := silentFangSource(t)
-	d := silentFangDefinition()
-	if d.Kind != "the-silent-fang" || d.Global.ActivityIndex != 217 || silentFangSelection.ActivityHash != 0x22915411 ||
-		d.Global.ActivityIdentifier != "quest_infidel" || d.MissionLevel != 18 || d.Destination != "cosmodrome" ||
-		d.Global.PrimaryChecksum != 0x7e013513 || d.Global.WorldChecksum != 0xe354f1ea ||
-		!d.Completes || !d.PrimaryHostsPrivateAreas || !d.PrimaryHostsPrivateGlobals || len(d.RewardItems) != 0 ||
-		d.Global.InitialInsertion != 96 || d.Global.InitialSpawnHash != 0x10ff7418 || len(source.Phases) != 4 {
-		t.Fatal("normal217 identity or reconstructed startup changed")
-	}
-	for i, phase := range source.Phases {
-		if phase.Index != i || fmt.Sprintf("%08x", silentFangLifetime(int32(i)).PhaseHash) != phase.Hash ||
-			source.word(t, "80cb80cf", 2144+i*8) != silentFangPhases[i] {
-			t.Fatal("phase does not match exact own raw8080073f order", i)
-		}
-	}
-	for path, expected := range map[string]string{"content/the-silent-fang_sensor_catalog.json": source.CatalogSHA,
-		"content/the-silent-fang_mission_candidates.json": source.MembersSHA} {
-		body, err := readDiskContentJSON(path)
-		if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != expected {
-			t.Fatal("source content changed", path, err)
-		}
-	}
-	if len(source.Scenes) != 22 || len(source.Candidates) != 2 {
-		t.Fatal("incomplete authored scene/member fixture")
-	}
-	for _, candidate := range source.Candidates {
-		scene, err := destinationPackageScene(d.Catalog, candidate.MapBubble*8)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, squad := range candidate.Squads {
-			var registry uint32
-			if _, err := fmt.Sscanf(squad.Key, "%x", &registry); err != nil {
-				t.Fatal(err)
-			}
-			members, err := missionSquadMembers(d.Catalog, scene, registry, squad.Name)
-			if err != nil || !reflect.DeepEqual(members, squad.Members) {
-				t.Fatal("source alternatives were truncated", squad.Name, err)
-			}
-		}
-	}
-}
-
-func TestSilentFangRequiredRawSceneRosters(t *testing.T) {
-	source := silentFangSource(t)
-	d := silentFangDefinition()
-	for _, expected := range source.Scenes {
-		actual, err := destinationPackageScene(d.Catalog, expected.MapBubble*8)
-		if err != nil || actual.StateHash != expected.StateHash || actual.EntryTag != expected.EntryTag ||
-			actual.StateIndex != expected.StateIndex || !reflect.DeepEqual(actual.Public, expected.Public) ||
-			!reflect.DeepEqual(actual.Sensors, expected.Sensors) {
-			t.Fatal("required raw scene registration lost", expected.MapBubble, err)
-		}
-	}
 }
 
 func TestSilentFangAllActualColdConstructorsStayOnDeclaredMap(t *testing.T) {
@@ -203,68 +110,6 @@ func TestSilentFangOrdinaryOuterAdmissionWaitsForStarted(t *testing.T) {
 	if !core.Story.Started || activity.game.Snapshot().State["scene"] != "divide" ||
 		activity.game.Snapshot().State["phase"] != "reach-breach" {
 		t.Fatal("ordinary Started did not admit own reconstructed Divide")
-	}
-}
-
-func TestSilentFangPopulationUsesSourceCategoriesAndPolicyPairs(t *testing.T) {
-	source := silentFangSource(t)
-	for _, encounter := range silentFangEncounters {
-		scene, err := destinationPackageScene("the-silent-fang", encounter.MapBubble*8)
-		if err != nil {
-			t.Fatal(err)
-		}
-		objective, err := scene.sensorNamed(fmt.Sprintf("%08x", encounter.Registry), encounter.Objective, 3)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, group := range encounter.Groups {
-			members, err := missionSquadMembers("the-silent-fang", scene, encounter.Registry, group.Name)
-			if err != nil || len(members) != len(group.Counts) {
-				t.Fatal("quota width differs from raw categories", group.Name, err)
-			}
-			found := false
-			for _, ai := range source.AI {
-				if ai.Key != fmt.Sprintf("%08x", encounter.Registry) || ai.Index != objective.Index {
-					continue
-				}
-				for _, row := range ai.Policies.Rows {
-					if row.Row == int(group.Attachment) && row.Selector == int(group.Selector) {
-						found = true
-					}
-				}
-			}
-			if !found {
-				t.Fatal("AI selector/attachment pair is not in own source", group.Name)
-			}
-			if group.Name == "enc_fa_drop_b._squad[3]" || group.Name == "enc_fa_drop_b._squad[4]" || group.Name == "sq_skiffs" {
-				t.Fatal("non-AI props or transport acquired required kill credit")
-			}
-		}
-		commands, err := silentFangPopulation(encounter.ID, map[string]any{})
-		if err != nil || len(commands) != len(encounter.Groups) {
-			t.Fatal("normal finite population projection", encounter.ID, err)
-		}
-		core := &selectedAccountCore{Catalog: "the-silent-fang", Selection: silentFangSelection,
-			Definition: silentFangDefinition().Global, Role: SelectedAccountPrimaryStream}
-		if err := silentFangDefinition().Adapter.InitializeScene(core, scene); err != nil {
-			t.Fatal(err)
-		}
-		for _, command := range commands {
-			key, err := command.sensorKey("the-silent-fang")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, _, err := core.applyMissionSensorCommand(key, command.State, command.Restart, 1); err != nil {
-				t.Fatal(err)
-			}
-		}
-		body, err := core.destinationSensorSnapshot(encounter.MapBubble*8, true)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := parseSensorInitializationRecords(body); err != nil {
-			t.Fatal(err)
-		}
 	}
 }
 

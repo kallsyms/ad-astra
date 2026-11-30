@@ -8,6 +8,7 @@ import (
 )
 
 func TestGhostLinkMandatorySchemasAndAuthority(t *testing.T) {
+	t.Parallel()
 	// These native descriptors predate this implementation and independently
 	// establish field order, signed bias and the absence of optional fields.
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/dreadnaught/ghost-link-schemas.json")
@@ -69,6 +70,7 @@ func TestGhostLinkMandatorySchemasAndAuthority(t *testing.T) {
 }
 
 func TestGhostLinkSenseRequiresEnabledMatchingRevisionAndFiniteProgress(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0xcb4a0b0c, 63, 9}
 	record := func(scanning bool, progress float32, revision int32) StorySenseRecord {
 		return StorySenseRecord{Sensor: key, Sequence: 7, NativeFields: map[int]uint64{

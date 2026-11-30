@@ -61,6 +61,7 @@ func passiveAvailabilityCancelAndResume(t *testing.T, trial *dustMusicTrial, lab
 }
 
 func TestAuthoredStrikePassiveActorAvailabilitySamePacketSparseAndSecondLife(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := dustSecondFlayerTrial(t)
 		dustSecondActor(t, trial, 1, 13, false)
@@ -109,6 +110,7 @@ func TestAuthoredStrikePassiveActorAvailabilitySamePacketSparseAndSecondLife(t *
 }
 
 func TestAuthoredStrikePassiveActorAvailabilityRejectsStagedAndForeignJoin(t *testing.T) {
+	t.Parallel()
 	for _, invalid := range []string{"staged allocation", "foreign join"} {
 		t.Run(invalid, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -167,6 +169,7 @@ func TestAuthoredStrikePassiveActorAvailabilityRejectsStagedAndForeignJoin(t *te
 }
 
 func TestAuthoredStrikePassiveActorAvailabilitySurvivesUnrelatedPendingWrite(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := dustSecondFlayerTrial(t)
 		dustSecondActor(t, trial, 1, 13, false)

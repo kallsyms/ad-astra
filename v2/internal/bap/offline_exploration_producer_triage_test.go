@@ -12,6 +12,7 @@ import (
 // original tank incident: a settled receiver reconciles its scene first, while
 // an unsettled receiver cannot supply a current-scoped accepted terminal.
 func TestOfflineExplorationTankTerminalCannotPrecedeItsAdmittedScene(t *testing.T) {
+	t.Parallel()
 	fixture := loadTankDestructionFixture(t)
 	request := tankFixtureRequest(t, fixture, 5)
 	scenes, err := shieldBrothersSpec().resolve()
@@ -73,6 +74,7 @@ func TestOfflineExplorationTankTerminalCannotPrecedeItsAdmittedScene(t *testing.
 // cold Narthex while Tank was unfinished. The real constructor and producer
 // exclude those events independently of JavaScript phase/name checks.
 func TestOfflineExplorationColdShieldBossesCannotProduceQuestKills(t *testing.T) {
+	t.Parallel()
 	spec := shieldBrothersVariantSpec(true)
 	scenes, err := spec.resolve()
 	if err != nil {

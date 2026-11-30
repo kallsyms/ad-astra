@@ -81,6 +81,7 @@ func waitForTowerAdmissionWaiter(t *testing.T, room *towerInstance) {
 }
 
 func TestSharedTowerGuestFirstC03SeparatesPublicDirectorAndFireteamAdmission(t *testing.T) {
+	t.Parallel()
 	for _, public := range []bool{false, true} {
 		name := "direct-fireteam"
 		if public {
@@ -162,6 +163,7 @@ func TestSharedTowerGuestFirstC03SeparatesPublicDirectorAndFireteamAdmission(t *
 }
 
 func TestSharedTowerGuestAdmissionWaitCancelsAndRetires(t *testing.T) {
+	t.Parallel()
 	for _, reason := range []string{"cancel", "retire", "selection-exit", "concurrent-departure"} {
 		t.Run(reason, func(t *testing.T) {
 			room, leader, follower, template, _ := towerGuestFirstTrial(t)
@@ -205,6 +207,7 @@ func TestSharedTowerGuestAdmissionWaitCancelsAndRetires(t *testing.T) {
 }
 
 func TestSharedTowerPublicReservationRequiresHostWriteReceipt(t *testing.T) {
+	t.Parallel()
 	room, leader, follower, template, _ := towerGuestFirstTrial(t)
 	hostJoin := missionGroupJoinIdentity(t, leader, template, 1)
 	host, hostReq := towerAdmissionStream(t, leader, "original-host", hostJoin)

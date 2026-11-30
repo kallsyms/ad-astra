@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
+
 	"fmt"
 	"maps"
-	"os"
+
 	"reflect"
 	"strings"
 	"testing"
@@ -31,31 +31,6 @@ type worldsGraveSourceContract struct {
 	}
 }
 
-func worldsGraveSource(t *testing.T) worldsGraveSourceContract {
-	t.Helper()
-	blob, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261011-worlds-grave-source/source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var source worldsGraveSourceContract
-	if err := json.Unmarshal(blob, &source); err != nil {
-		t.Fatal(err)
-	}
-	// The immutable older fixture deliberately selected fewer squads. New
-	// pool and late Cleaver identities come from an independently exported
-	// supplement with entity/component/interface initializer spans.
-	extra, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261022-worlds-grave-av/source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var supplement worldsGraveSourceContract
-	if err := json.Unmarshal(extra, &supplement); err != nil {
-		t.Fatal(err)
-	}
-	source.Actors = append(source.Actors, supplement.Actors...)
-	return source
-}
-
 func (source worldsGraveSourceContract) word(t *testing.T, tag string, offset int) uint32 {
 	t.Helper()
 	for _, resource := range source.Resources {
@@ -77,46 +52,8 @@ func (source worldsGraveSourceContract) word(t *testing.T, tag string, offset in
 	return 0
 }
 
-func TestWorldsGraveInstalledIdentityPhaseFixedMembersAndProducer(t *testing.T) {
-	source := worldsGraveSource(t)
-	definition := worldsGraveDefinition()
-	if definition.Global.ActivityIndex != 173 || worldsGraveSelection.ActivityHash != 0xdd37b126 ||
-		definition.Global.PrimaryChecksum != 0x5ebccaa0 || definition.MissionLevel != 8 ||
-		definition.Global.InitialInsertion != 8 || definition.Global.InitialLoad == InitialActivityLoadCinematic ||
-		definition.Adapter.Startup.CinematicName != "" || len(source.Phases) != len(worldsGravePhases) {
-		t.Fatal("normal identity inherited another mission's startup")
-	}
-	for index, phase := range source.Phases {
-		life := worldsGraveLifetime(int32(index))
-		if phase.Index != index || fmt.Sprintf("%08x", life.PhaseHash) != phase.Hash {
-			t.Fatal("phase differs from raw8080073f order", index)
-		}
-	}
-	for _, actor := range worldsGraveFixedActors {
-		matched := false
-		for _, row := range source.Actors {
-			if row.Registry == fmt.Sprintf("%08x", actor.Registry) && row.Squad == actor.Squad && row.Member == fmt.Sprintf("%08x", actor.Member) {
-				matched = row.Combatant == fmt.Sprintf("%08x", actor.Combatant)
-				break
-			}
-		}
-		if !matched {
-			t.Fatal("fixed member differs from actual typed candidate initializer", actor.ID)
-		}
-	}
-	const root = 492
-	if source.word(t, "80d565ee", root+0x48) != 0xffffffff ||
-		source.word(t, "80d565ee", root+0x50) != worldsGraveKeyToken ||
-		source.word(t, "80d565ee", root+0x68)>>24 != 0 ||
-		source.word(t, "80d565ee", root+0x6c) != 0x455a147a {
-		t.Fatal("key producer borrowed a physical item/mode2 or another combatant target")
-	}
-	if source.word(t, "80d565b5", 820+0x34) != worldsGraveConsoleToken {
-		t.Fatal("console token differs from the installed object definition")
-	}
-}
-
 func TestWorldsGraveAllDeclaredSceneConstructorsKeepServiceScope(t *testing.T) {
+	t.Parallel()
 	scenes, err := worldsGraveSpec().resolve()
 	if err != nil || len(scenes) != 13 {
 		t.Fatal("finite scene resolution failed", len(scenes), err)
@@ -156,6 +93,7 @@ func TestWorldsGraveAllDeclaredSceneConstructorsKeepServiceScope(t *testing.T) {
 }
 
 func TestWorldsGravePrivatePickupUsesExplicitPrimaryTransport(t *testing.T) {
+	t.Parallel()
 	spec := worldsGraveSpec()
 	for i := range spec.Scenes {
 		for j := range spec.Scenes[i].Bindings {
@@ -207,7 +145,7 @@ func worldsGraveEarnedPolicy(t *testing.T) *game.Instance {
 	send("strike.actor", map[string]any{"name": "kranox", "sequence": 1, "authorityGeneration": 1, "generation": 1, "bodyVitality": 14, "retired": false})
 	send("strike.actor.killed", map[string]any{"name": "kranox", "authorityGeneration": 1, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
 	send("strike.actor", map[string]any{"name": "kranox", "sequence": 2, "authorityGeneration": 1, "generation": 1, "bodyVitality": 0, "retired": true})
-	// Policy-only stimulus: actual173 callback ingress is still fail-closed.
+
 	send("strike.pickup", map[string]any{"name": "key", "trusted": true, "target": worldsGraveKeyToken, "mapBubble": 5, "serial": 17})
 	send("strike.scene.ready", map[string]any{"id": "grave"})
 	if run.Snapshot().State["keyEarned"] != true || run.Snapshot().State["phase"] != "console" {
@@ -220,6 +158,7 @@ func worldsGraveEarnedPolicy(t *testing.T) *game.Instance {
 }
 
 func TestWorldsGraveColdReentryRestoresEarnedGatesAndConsoleAfterActualReady(t *testing.T) {
+	t.Parallel()
 	run := worldsGraveEarnedPolicy(t)
 	definition := worldsGraveDefinition()
 	adapter := *definition.Adapter

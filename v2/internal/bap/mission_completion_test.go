@@ -17,40 +17,49 @@ import (
 )
 
 func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"dark-within", "guardian-intro", "restoration", "warmind", "devils-lair"} {
 		t.Run(kind, func(t *testing.T) { testMissionCompletion(t, kind, false) })
 	}
 }
 
 func TestLastArrayCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "last-array", false)
 }
 
 func TestFistOfCrotaCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "fist-of-crota", false)
 }
 
 func TestSiegeOfTheWarmindCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "siege-warmind", false)
 }
 
 func TestSwordOfCrotaCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "sword-crota", false)
 }
 
 func TestScourgeOfWinterCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "scourge-of-winter", false)
 }
 
 func TestTheWakeningCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "the-wakening", false)
 }
 
 func TestExclusionZoneCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "exclusion-zone", false)
 }
 
 func TestBuriedCityCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("buried-city")
 	if !ok || policy.history != 50 || policy.activity != 195 || policy.statusValue != 17 || len(policy.items) != 0 {
 		t.Fatal("ordinary195 completion policy changed installed history or inferred items", policy)
@@ -63,6 +72,7 @@ func TestBuriedCityCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
 }
 
 func TestEyeGateLordCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("eye-of-a-gate-lord")
 	if !ok || policy.history != 69 || policy.activity != 190 || policy.statusValue != 12 || len(policy.items) != 0 {
 		t.Fatal("ordinary190 completion policy changed installed history or inferred items", policy)
@@ -75,22 +85,27 @@ func TestEyeGateLordCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
 }
 
 func TestChamberNightCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "chamber-night", false)
 }
 
 func TestTheArchiveCompletionAwardsXPOnce(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "the-archive", false)
 }
 
 func TestTheDreadnaughtCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "the-dreadnaught", false)
 }
 
 func TestEnemyOfMyEnemyCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "enemy-of-my-enemy", false)
 }
 
 func TestPrometheanCodeCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("promethean-code")
 	if !ok || policy.history != 937 || policy.activity != 274 || policy.statusValue != 32 || len(policy.items) != 0 {
 		t.Fatal("ordinary274 changed installed history or inferred items", policy)
@@ -102,6 +117,7 @@ func TestPrometheanCodeCompletionKeepsHistoryOnceWithoutInferredRewards(t *testi
 }
 
 func TestLostToLightCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("lost-to-light")
 	if !ok || policy.history != 912 || policy.activity != 235 || policy.statusValue != 31 || len(policy.items) != 0 {
 		t.Fatal("ordinary235 changed installed history or inferred items", policy)
@@ -113,6 +129,7 @@ func TestLostToLightCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.
 }
 
 func TestRisingTideAndAKellRisingCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		kind      string
 		history   int
@@ -138,6 +155,7 @@ func TestRisingTideAndAKellRisingCompletionAwardsHistoryAndHistoricalXPOnce(t *t
 }
 
 func TestGardensSpireCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("gardens-spire")
 	if !ok || policy.history != 52 || policy.activity != 197 || policy.statusValue != 16 || len(policy.items) != 0 {
 		t.Fatal("ordinary197 completion policy changed installed history or inferred items", policy)
@@ -150,6 +168,7 @@ func TestGardensSpireCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
 }
 
 func TestRegicideCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("regicide")
 	if !ok || policy.history != 935 || policy.activity != 270 || policy.statusValue != 34 || len(policy.items) != 0 {
 		t.Fatal("ordinary270 changed installed history or inferred items", policy)
@@ -161,6 +180,7 @@ func TestRegicideCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) 
 }
 
 func TestLastRitesCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("last-rites")
 	if !ok || policy.history != 933 || policy.activity != 265 || policy.statusValue != 33 || len(policy.items) != 0 {
 		t.Fatal("ordinary265 changed installed history or inferred items", policy)
@@ -172,6 +192,7 @@ func TestLastRitesCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T)
 }
 
 func TestShrineOryxCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("shrine-oryx")
 	if !ok || policy.history != 60 || policy.activity != 179 || policy.statusValue != 9 || len(policy.items) != 0 {
 		t.Fatal("ordinary179 changed installed history or inferred items", policy)
@@ -184,6 +205,7 @@ func TestShrineOryxCompletionAwardsHistoricalXPAndHistoryOnce(t *testing.T) {
 }
 
 func TestMissionCompletionWithUnresolvedQuestBaseline(t *testing.T) {
+	t.Parallel()
 	testMissionCompletion(t, "warmind", true)
 }
 
@@ -753,6 +775,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 }
 
 func TestMissionRewardBucketCapacity(t *testing.T) {
+	t.Parallel()
 	var refs []db.SelectedItemReference
 	for slot := 93; slot < 103; slot++ {
 		refs = append(refs, db.SelectedItemReference{Slot: slot})
@@ -836,6 +859,7 @@ func countdownTestGame(t *testing.T, store game.Store) *game.Instance {
 }
 
 func TestMissionResultsCountdownRetriesDurableEvent(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "countdown.sqlite"), "none")
 	if err != nil {
@@ -893,6 +917,7 @@ func TestMissionResultsCountdownRetriesDurableEvent(t *testing.T) {
 }
 
 func TestMissionResultsCountdownStopsWithOwnedSession(t *testing.T) {
+	t.Parallel()
 	for _, reason := range []string{"retired", "closed", "replaced"} {
 		t.Run(reason, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
@@ -932,6 +957,7 @@ func TestMissionResultsCountdownStopsWithOwnedSession(t *testing.T) {
 // Any participant's drain can schedule the countdown. That request's
 // connection closing must not stop results for the still-owned primary.
 func TestMissionResultsCountdownOutlivesSchedulingRequest(t *testing.T) {
+	t.Parallel()
 	request, requestClosed := context.WithCancel(context.Background())
 	g := countdownTestGame(t, nil)
 	primary := &Session{}
@@ -956,6 +982,7 @@ func TestMissionResultsCountdownOutlivesSchedulingRequest(t *testing.T) {
 }
 
 func TestMissionResultsReplacementCannotLoseOrDuplicateCountdown(t *testing.T) {
+	t.Parallel()
 	for _, expired := range []bool{false, true} {
 		t.Run(fmt.Sprint("expired-", expired), func(t *testing.T) {
 			oldCtx, cancel := context.WithCancel(context.Background())
@@ -999,6 +1026,7 @@ func TestMissionResultsReplacementCannotLoseOrDuplicateCountdown(t *testing.T) {
 }
 
 func TestSilentFangCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("the-silent-fang")
 	if !ok || policy.history != 149 || policy.activity != 217 || policy.statusValue != 18 || len(policy.items) != 0 {
 		t.Fatal("ordinary217 changed installed history or inferred items", policy)
@@ -1011,6 +1039,7 @@ func TestSilentFangCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
 }
 
 func TestBlackGardenCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("black-garden")
 	if !ok || policy.history != 54 || policy.activity != 201 || policy.statusValue != 18 || len(policy.items) != 0 {
 		t.Fatal("ordinary201 changed installed history or inferred campaign items", policy)
@@ -1023,6 +1052,7 @@ func TestBlackGardenCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
 }
 
 func TestRulingHouseCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("ruling-house")
 	if !ok || policy.history != 146 || policy.activity != 213 || policy.statusValue != 20 || len(policy.items) != 0 {
 		t.Fatal("ordinary213 changed installed history or inferred items", policy)
@@ -1034,6 +1064,7 @@ func TestRulingHouseCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.
 }
 
 func TestQueensRansomCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("queens-ransom")
 	if !ok || policy.history != 148 || policy.activity != 215 || policy.statusValue != 24 || len(policy.items) != 0 {
 		t.Fatal("ordinary215 changed installed history or inferred campaign items", policy)
@@ -1046,6 +1077,7 @@ func TestQueensRansomCompletionAwardsHistoryAndHistoricalXPOnce(t *testing.T) {
 }
 
 func TestWolvesGambitCompletionKeepsHistoryOnceWithoutInferredRewards(t *testing.T) {
+	t.Parallel()
 	policy, ok := completionPolicy("wolves-gambit")
 	if !ok || policy.history != 151 || policy.activity != 220 || policy.statusValue != 22 || len(policy.items) != 0 {
 		t.Fatal("ordinary220 changed installed history or inferred items", policy)

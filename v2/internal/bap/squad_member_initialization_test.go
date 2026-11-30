@@ -53,6 +53,7 @@ func squadMemberPrefix(t *testing.T, data []byte) (*[]int16, *uint32, int) {
 }
 
 func TestSquadMemberDemandMatchesNativeDock(t *testing.T) {
+	t.Parallel()
 	parsed, err := parseSensorInitializationRecords(nativeInitialFrameForReplacement(t, 3640, 0))
 	if err != nil {
 		t.Fatal(err)
@@ -100,6 +101,7 @@ func TestSquadMemberDemandMatchesNativeDock(t *testing.T) {
 }
 
 func TestSquadMemberDemandOptionalAndBounds(t *testing.T) {
+	t.Parallel()
 	auth, sense := "8080071e", "80800357"
 	def := SensorInitialDefinition{Name: "squad", AuthSchema: &auth, SenseSchema: &sense}
 	ref := StorySensorKey{1, 3, 0}

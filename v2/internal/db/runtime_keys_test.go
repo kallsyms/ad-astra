@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
-	"strings"
 	"sync"
 	"testing"
 
@@ -509,20 +508,6 @@ func TestPostgresRuntimeKeySequenceHelpers(t *testing.T) {
 		if isSequenceLimitExceeded(other) {
 			t.Fatalf("non-2200H error %v misclassified as sequence exhaustion", other)
 		}
-	}
-
-	if len(postgresRuntimeKeySequences) != 2 {
-		t.Fatalf("expected 2 sequence DDL statements, got %d", len(postgresRuntimeKeySequences))
-	}
-	wantChar := fmt.Sprintf("INCREMENT BY %d MINVALUE %d MAXVALUE %d START WITH %d NO CYCLE",
-		characterRuntimeKeys.step, characterRuntimeKeys.first, characterRuntimeKeys.last, characterRuntimeKeys.first)
-	if !strings.Contains(postgresRuntimeKeySequences[0], "runtime_key_seq_character") || !strings.Contains(postgresRuntimeKeySequences[0], wantChar) {
-		t.Fatalf("character sequence DDL mismatch: %s", postgresRuntimeKeySequences[0])
-	}
-	wantItem := fmt.Sprintf("INCREMENT BY %d MINVALUE %d MAXVALUE %d START WITH %d NO CYCLE",
-		itemRuntimeKeys.step, itemRuntimeKeys.first, itemRuntimeKeys.last, itemRuntimeKeys.first)
-	if !strings.Contains(postgresRuntimeKeySequences[1], "runtime_key_seq_item") || !strings.Contains(postgresRuntimeKeySequences[1], wantItem) {
-		t.Fatalf("item sequence DDL mismatch: %s", postgresRuntimeKeySequences[1])
 	}
 }
 

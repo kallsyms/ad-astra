@@ -40,6 +40,7 @@ func capturedServiceSelectForTest(t *testing.T, variant byte, ordinal int8) []by
 }
 
 func TestServiceSelectDecodesDirectorIntent(t *testing.T) {
+	t.Parallel()
 	for _, variant := range []byte{1, 3} {
 		for _, ordinal := range []int8{-1, 0, 5} {
 			body := capturedServiceSelectForTest(t, variant, ordinal)
@@ -67,6 +68,7 @@ func TestServiceSelectDecodesDirectorIntent(t *testing.T) {
 }
 
 func TestServiceLeaseRetainsOnlyPrimaryLaunchIntent(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "director-intent")
 	_, _ = main.resourceActivity.selectActivity(crotasEndActivity)
 	open := func(id string) *Session {
@@ -124,6 +126,7 @@ func TestServiceLeaseRetainsOnlyPrimaryLaunchIntent(t *testing.T) {
 }
 
 func TestServiceSelectHardwareCheckpoint(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("testdata/service_select_host_prefix.json")
 	if err != nil {
 		t.Fatal(err)

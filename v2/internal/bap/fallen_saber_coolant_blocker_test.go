@@ -8,6 +8,7 @@ import (
 )
 
 func TestFallenSaberCoolantOpensOnlyTheQualifiedGrenadeBlocker(t *testing.T) {
+	t.Parallel()
 	const name = "device_mind_a_strikeroom_grenade_blocker"
 	key := StorySensorKey{saberBunker, 22, 100}
 	scene, err := destinationPackageScene("fallen-saber", 128)

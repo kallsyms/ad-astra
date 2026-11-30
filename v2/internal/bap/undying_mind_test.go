@@ -7,6 +7,7 @@ import (
 )
 
 func TestUndyingMindVariantBindingsAndEffects(t *testing.T) {
+	t.Parallel()
 	for _, policy := range []undyingMindPolicy{ordinaryUndyingMindPolicy(), takenUndyingMindPolicy(false), takenUndyingMindPolicy(true)} {
 		t.Run(policy.catalog, func(t *testing.T) {
 			spec := policy.spec()
@@ -52,6 +53,7 @@ func TestUndyingMindVariantBindingsAndEffects(t *testing.T) {
 }
 
 func TestUndyingMindFixedActorsKeepZeroDynamicDemand(t *testing.T) {
+	t.Parallel()
 	for _, policy := range []undyingMindPolicy{ordinaryUndyingMindPolicy(), takenUndyingMindPolicy(false)} {
 		for _, actor := range policy.fixedActors() {
 			commands, err := policy.fixedActorCommands(actor.ID)
@@ -79,6 +81,7 @@ func TestUndyingMindFixedActorsKeepZeroDynamicDemand(t *testing.T) {
 }
 
 func TestUndyingMindDoorMotionAndTakenWaypointIndices(t *testing.T) {
+	t.Parallel()
 	initial := undyingMindDoorInitial(0x66dc83e1, "o_door_hypogeum", false).State.(ObjectInitialState)
 	opened, err := initial.withDeviceChannelTargets(objectDeviceMotion(0x66dc83e1, "o_door_hypogeum", true).DeviceTargets)
 	if err != nil {

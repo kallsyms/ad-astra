@@ -7,6 +7,7 @@ import (
 )
 
 func TestMissionContinuousSenseKeepsStreamAlive(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"dark-within", "restoration", "warmind"} {
 		for _, role := range []int{1, 2} {
 			t.Run(fmt.Sprintf("%s/role%d", kind, role), func(t *testing.T) {
@@ -51,6 +52,7 @@ func testMissionContinuousSenseKeepsStreamAlive(t *testing.T, kind string, role 
 }
 
 func TestMissionSenseStatusRequiresLiveOwnedPrivateAdmission(t *testing.T) {
+	t.Parallel()
 	for _, guard := range []string{"unknown-activity", "wrong-request", "closed", "replaced", "missing-setup"} {
 		t.Run(guard, func(t *testing.T) {
 			a := &activityInstance{kind: "restoration"}
@@ -78,6 +80,7 @@ func TestMissionSenseStatusRequiresLiveOwnedPrivateAdmission(t *testing.T) {
 }
 
 func TestSensorClockAdvancesBetweenSparseResponses(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(1000, 0)
 	b := towerBubbleState{sensorSequence: 1796, sensorClockFrame: 1796, sensorClockAt: now}
 	b.advanceSensorClock(now.Add(30 * time.Second))
@@ -106,6 +109,7 @@ func TestSensorClockAdvancesBetweenSparseResponses(t *testing.T) {
 }
 
 func TestGameplayClockRetainsReferenceAndFreezesThroughReset(t *testing.T) {
+	t.Parallel()
 	key := activityScoreboardKey
 	core := &selectedAccountCore{
 		Definition: ActivityGlobalDefinition{HasGameplayStatistics: true, GameplayClockInitiallyPaused: true},

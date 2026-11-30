@@ -117,6 +117,7 @@ func echoOptionalAuthority(t *testing.T, session *Session, index int, count int1
 }
 
 func TestEchoOptionalNativeRoutesMatchIndependentAuthoredCandidates(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261010-echo-optional-adds/authored-adds-contract.json")
 	if err != nil {
 		t.Fatal(err)
@@ -195,6 +196,7 @@ func TestEchoOptionalNativeRoutesMatchIndependentAuthoredCandidates(t *testing.T
 }
 
 func TestEchoOptionalProjectionKeepsSeededGenerationAndRetiresClearedDemand(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoOptionalPublicationTrial(t)
 	echoCheckpointDeposit(trial, "initial_deposit")
 	echoOptionalProject(t, trial, activity, session)
@@ -246,6 +248,7 @@ func TestEchoOptionalProjectionKeepsSeededGenerationAndRetiresClearedDemand(t *t
 }
 
 func TestEchoOptionalFailedFirstWriteRetriesSameGenerationAndBytes(t *testing.T) {
+	t.Parallel()
 	trial, activity, session := echoOptionalPublicationTrial(t)
 	echoCheckpointDeposit(trial, "initial_deposit")
 	var command game.Command

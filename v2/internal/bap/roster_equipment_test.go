@@ -107,6 +107,7 @@ func previewFromRoster(t *testing.T, payload []byte, key uint64) [20]previewEqui
 }
 
 func TestRosterPreviewUsesPersistedEquipment(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	s, err := db.Open(ctx, filepath.Join(t.TempDir(), "roster.sqlite"), "none")
 	if err != nil {
@@ -177,6 +178,7 @@ func TestRosterPreviewUsesPersistedEquipment(t *testing.T) {
 }
 
 func TestRosterPreviewFiltersOwnershipAndRejectsDuplicateSlots(t *testing.T) {
+	t.Parallel()
 	c := db.Character{ID: "c", AccountID: "a", Class: "titan"}
 	item := db.Item{CharacterID: "c", OwnerAccountID: "a", Container: "equipped", Bucket: "primary", RawBAPKind: 0x8e0e, RuntimeKeyHex: "6000000000000001"}
 	for _, change := range []func(*db.Item){func(i *db.Item) { i.CharacterID = "other" }, func(i *db.Item) { i.OwnerAccountID = "other" }, func(i *db.Item) { i.Container = "backpack" }} {

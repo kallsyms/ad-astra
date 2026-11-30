@@ -10,6 +10,7 @@ import (
 )
 
 func TestResultsApplicationRetainsDeadlineAcrossDelayedPublication(t *testing.T) {
+	t.Parallel()
 	for _, catalog := range []string{"restoration", "crotas-end"} {
 		t.Run(catalog, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -97,6 +98,7 @@ func TestResultsApplicationRetainsDeadlineAcrossDelayedPublication(t *testing.T)
 }
 
 func TestResultsRejectsUnavailableOrOverflowedCountdownBeforeCommit(t *testing.T) {
+	t.Parallel()
 	for _, prior := range []*missionTimerState{nil, {missionCountdownState(1, math.MaxInt32)}} {
 		a := &activityInstance{kind: "restoration"}
 		core := &selectedAccountCore{Catalog: "restoration", MissionAuthority: map[StorySensorKey]missionSensorState{}}

@@ -8,6 +8,7 @@ import (
 )
 
 func TestDevilsLairWalkerScriptAuthority(t *testing.T) {
+	t.Parallel()
 	data, err := readDevilsLairProjection(bytes.NewReader(strikeProjectionFixture(t)))
 	if err != nil {
 		t.Fatal(err)
@@ -71,6 +72,7 @@ func TestDevilsLairWalkerScriptAuthority(t *testing.T) {
 	}
 }
 func TestDevilsLairWalkerNativeInputReceipts(t *testing.T) {
+	t.Parallel()
 	var manifest struct {
 		Inputs []struct {
 			Frame                 int `json:"frame"`

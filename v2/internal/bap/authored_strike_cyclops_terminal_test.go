@@ -46,6 +46,7 @@ func loadCyclopsTerminalFixture(t *testing.T) cyclopsTerminalFixture {
 // sparse generation seed and event/getter ordering independent of the policy
 // that subsequently decides whether the terminal can advance a fixed actor.
 func TestAuthoredStrikeCyclopsNativeTerminalGetterOrdering(t *testing.T) {
+	t.Parallel()
 	fixture := loadCyclopsTerminalFixture(t)
 	key := StorySensorKey{0x66dc83e1, 2, 9}
 	wanted := map[uint32]struct {
@@ -127,6 +128,7 @@ func TestAuthoredStrikeCyclopsNativeTerminalGetterOrdering(t *testing.T) {
 }
 
 func TestAuthoredStrikeCyclopsTerminalRequiresCurrentLifetime(t *testing.T) {
+	t.Parallel()
 	fixture := loadCyclopsTerminalFixture(t)
 	for _, trial := range []struct {
 		name          string
@@ -332,6 +334,7 @@ func TestAuthoredStrikeCyclopsTerminalRequiresCurrentLifetime(t *testing.T) {
 }
 
 func TestAuthoredStrikeCyclopsTerminalClassIsContextual(t *testing.T) {
+	t.Parallel()
 	fixture := loadCyclopsTerminalFixture(t)
 	body, err := hex.DecodeString(fixture.Frames[4].RequestBodyHex)
 	if err != nil {

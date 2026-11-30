@@ -259,6 +259,7 @@ func runRequiredUniqueActorObserverRecovery(t *testing.T, kind string) {
 }
 
 func TestCaydeStashUniqueActorObserverRecovery(t *testing.T) {
+	t.Parallel()
 	runRequiredUniqueActorObserverRecovery(t, "cayde-stash")
 }
 
@@ -318,6 +319,7 @@ func runRequiredUniqueActorResetBoundaries(t *testing.T, kind string) {
 }
 
 func TestCaydeStashUniqueActorResetBoundaries(t *testing.T) {
+	t.Parallel()
 	runRequiredUniqueActorResetBoundaries(t, "cayde-stash")
 }
 
@@ -388,6 +390,7 @@ func runRequiredUniqueActorFrozenRecovery(t *testing.T, kind string) {
 }
 
 func TestCaydeStashUniqueActorFrozenRecovery(t *testing.T) {
+	t.Parallel()
 	runRequiredUniqueActorFrozenRecovery(t, "cayde-stash")
 }
 
@@ -421,6 +424,7 @@ func runRequiredUniqueActorProjectionIsolation(t *testing.T, kind string) {
 }
 
 func TestCaydeStashUniqueActorProjectionIsolation(t *testing.T) {
+	t.Parallel()
 	runRequiredUniqueActorProjectionIsolation(t, "cayde-stash")
 }
 
@@ -428,6 +432,7 @@ func TestCaydeStashUniqueActorProjectionIsolation(t *testing.T) {
 // Require the real inventory publication to finish, independently of whether a
 // particular generated account happens to receive a drop in this trial.
 func TestRequiredUniqueActorTrialDeliversQuestUpdates(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := newRequiredUniqueActorTrial(t, "cayde-stash").serving
 		account, character, err := trial.main.accountProjectionState(trial.ctx)

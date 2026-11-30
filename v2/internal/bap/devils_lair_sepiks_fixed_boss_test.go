@@ -10,6 +10,7 @@ import (
 // squad's single dynamic-member slot has demand0. A fixed actor is not supplied
 // by that dynamic demand. AA demonstrated two live Sepiks with actor4 + demand1.
 func TestDevilsLairSepiksFixedBossNativeWalker(t *testing.T) {
+	t.Parallel()
 	fixture, err := readDevilsLairProjection(bytes.NewReader(strikeProjectionFixture(t)))
 	if err != nil {
 		t.Fatal(err)

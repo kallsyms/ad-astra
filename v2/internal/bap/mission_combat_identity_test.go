@@ -71,6 +71,7 @@ func combatAdmissionRequest(t *testing.T, session *Session, report combatAdmissi
 }
 
 func TestMissionCombatNativeSerialRestartCountsEveryOwnedTerminal(t *testing.T) {
+	t.Parallel()
 	fixture := loadCombatAdmissionFixture(t)
 	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "combat.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -213,6 +214,7 @@ func TestMissionCombatNativeSerialRestartCountsEveryOwnedTerminal(t *testing.T) 
 }
 
 func TestMissionCombatFirstAdmissionIdentitySurvivesRepeatedC03(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	if _, err := main.resourceActivity.selectActivity(restorationActivity); err != nil {
 		t.Fatal(err)
@@ -250,6 +252,7 @@ func TestMissionCombatFirstAdmissionIdentitySurvivesRepeatedC03(t *testing.T) {
 }
 
 func TestMissionCombatAdmissionPrefixSerialization(t *testing.T) {
+	t.Parallel()
 	join := SelectedAccountJoin{CorrelationID: 0x01020304, ServiceToken: 0x05060708090a0b0c,
 		Identity: SelectedAccountJoinIdentity{HardwareID: [8]byte{13, 14, 15, 16, 17, 18, 19, 20},
 			Unknown08: [8]byte{21, 22, 23, 24, 25, 26, 27, 28}, AccountKey: 0x1d1e1f2021222324,

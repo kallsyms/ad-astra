@@ -289,35 +289,6 @@ func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 	}
 }
 
-func TestDebugAPIItemReceivedTypedSelectedReferenceDryRun(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	server := sandboxServer(t, store, &fakeDispatcher{})
-
-	body := bytes.NewBufferString(`{
-		"character_id":"titan-light8",
-		"runtime_key_hex":"60000019d5b18807",
-		"compact_item_kind":"0x954b",
-		"name":"YELLOW CHROMA",
-		"selected_reference_mode":"typed_sparse",
-		"selected_reference_count":112,
-		"selected_slot":59,
-		"dry_run":true
-	}`)
-	rec := httptest.NewRecorder()
-	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", body))
-	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("retired mode accepted: %d %s", rec.Code, rec.Body.String())
-	}
-	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b18807"); err == nil {
-		t.Fatal("retired mode mutated inventory")
-	}
-}
-
 func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
@@ -718,33 +689,6 @@ func TestDebugAPILastDestinationPersistsProjectionMode(t *testing.T) {
 	}
 	if progression["destination_projection_mode"] != bap.DestinationProjectionModeMoonP0P2P4 {
 		t.Fatalf("progression = %#v json=%s", progression, character.ProgressionJSON)
-	}
-}
-
-func TestDebugAPIRetiredInventoryBisectionDoesNotPersist(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	before, err := store.Character(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	server := sandboxServer(t, store, &fakeDispatcher{})
-	body := bytes.NewBufferString(`{"destination":"reef","projection_mode":"reef_tower_add_refs_selected_byte_3834"}`)
-	rec := httptest.NewRecorder()
-	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/last_destination", body))
-	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	after, err := store.Character(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if after.ProgressionJSON != before.ProgressionJSON {
-		t.Fatal("rejected diagnostic changed progression")
 	}
 }
 

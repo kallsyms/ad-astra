@@ -11,6 +11,7 @@ const ghostSenseHex = "003afed1b401600d300000003800000000000000100000000b0100404
 // the general incident envelope against a live input absent from our original
 // hardware fixtures. No semantics are assigned to the event-specific payload.
 func TestDeadGhostCollectionIncident(t *testing.T) {
+	t.Parallel()
 	b, err := hex.DecodeString("12f037889470b89d0c8800000003bcd7b212804000811c9dc5811c9dc5811c9dc5200000000ef35ec80c0003c4dda8b71ca135d50defc3fa1b7b7242edf8383d963ad883d0c1c8260bee30000000e0")
 	if err != nil {
 		t.Fatal(err)
@@ -30,6 +31,7 @@ func TestDeadGhostCollectionIncident(t *testing.T) {
 }
 
 func TestStoryCaptureDecoders(t *testing.T) {
+	t.Parallel()
 	b, _ := hex.DecodeString(ghostSenseHex)
 	x, err := DecodeStorySense(b)
 	if err != nil {
@@ -77,6 +79,7 @@ func TestStoryCaptureDecoders(t *testing.T) {
 	}
 }
 func TestStoryCoalescedSense(t *testing.T) {
+	t.Parallel()
 	b, _ := hex.DecodeString(ghostSenseHex)
 	const recordBits = 607
 	joined := make([]byte, 154)

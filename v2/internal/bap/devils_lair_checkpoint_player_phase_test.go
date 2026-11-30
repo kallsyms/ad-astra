@@ -13,6 +13,7 @@ import (
 var devilsPCheckpointAuthority []byte
 
 func TestDevilsCheckpointPRetainsExtra4WhileAwaitingPlayer(t *testing.T) {
+	t.Parallel()
 	c, live, _ := checkpointLReports(t)
 	live.WaitForPlayer = true
 	var reports []struct {

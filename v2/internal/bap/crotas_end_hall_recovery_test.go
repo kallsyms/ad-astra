@@ -35,6 +35,7 @@ func interruptedCrotasHall(t *testing.T) *game.Instance {
 }
 
 func TestCrotasHallRetryRestoresEarnedPassageAfterSceneReset(t *testing.T) {
+	t.Parallel()
 	g := interruptedCrotasHall(t)
 	core := &selectedAccountCore{Catalog: "crotas-end", Role: SelectedAccountPrimaryStream,
 		Story: &storyMissionState{Kind: "crotas-end"}}
@@ -112,6 +113,7 @@ func TestCrotasHallRetryRestoresEarnedPassageAfterSceneReset(t *testing.T) {
 }
 
 func TestCrotasHallRejectedContactDoesNotConsumeLaterIncident(t *testing.T) {
+	t.Parallel()
 	g := interruptedCrotasHall(t)
 	const character = uint64(1234)
 	key := StorySensorKey{crotasEndHallRegistry, 29, 28}

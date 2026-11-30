@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestAuthoredCollectibleRequiresUniqueOwnedEnabledPlacement(t *testing.T) {
+	t.Parallel()
 	const character = uint64(0x60000021f0009001)
 	key := StorySensorKey{shadowCallSpire, 4, 0}
 	placement := authoredStrikeCollectible{Target: 0xb2033053, Position: [3]float32{-143.3568878, -512.9852905, 512.2797241}}

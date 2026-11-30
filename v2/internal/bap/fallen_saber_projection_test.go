@@ -7,6 +7,7 @@ import (
 )
 
 func TestFallenSaberProjectionScopesAndCarryContract(t *testing.T) {
+	t.Parallel()
 	definition := fallenSaberDefinition()
 	if definition.MissionLevel != 36 || definition.Global.InitialInsertion != 88 ||
 		definition.Global.PrimaryChecksum != 0x3cfb03d3 {
@@ -49,6 +50,7 @@ func TestFallenSaberProjectionScopesAndCarryContract(t *testing.T) {
 }
 
 func TestFallenSaberNativeMotionChannelAndInitialSafety(t *testing.T) {
+	t.Parallel()
 	for _, mapBubble := range []int32{15, 16, 5} {
 		scene, err := destinationPackageScene("fallen-saber", mapBubble*8)
 		if err != nil {
@@ -89,6 +91,7 @@ func TestFallenSaberNativeMotionChannelAndInitialSafety(t *testing.T) {
 }
 
 func TestFallenSaberWarsatGhostArmsNativeAcknowledgement(t *testing.T) {
+	t.Parallel()
 	commands, err := fallenSaberObjective("warsat_deploy", map[string]any{"warsatRevision": float64(2)})
 	if err != nil {
 		t.Fatal(err)

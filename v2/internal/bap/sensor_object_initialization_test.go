@@ -10,6 +10,7 @@ import (
 )
 
 func TestObjectCaptureArgumentMatchesIndependentNativeDescriptor(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		CaptureArgument struct {
 			Vector struct {
@@ -49,6 +50,7 @@ func TestObjectCaptureArgumentMatchesIndependentNativeDescriptor(t *testing.T) {
 }
 
 func TestObjectTimerExcludesActivityControllerExtension(t *testing.T) {
+	t.Parallel()
 	// Native808027e9 embeds only80800ab3, not80800725. Reusing a timer
 	// from an activity controller must not leak that controller's suffix into
 	// the object's dynamic argument and shift the following wire fields.
@@ -74,6 +76,7 @@ func TestObjectTimerExcludesActivityControllerExtension(t *testing.T) {
 }
 
 func TestTypedObjectArgumentsMatchNativeAuthority(t *testing.T) {
+	t.Parallel()
 	schema, sense := "808007d9", "80800387"
 	def := SensorInitialDefinition{Name: "native object", AuthSchema: &schema, SenseSchema: &sense}
 	fixture, ok, err := LoadSelectedAccountBurstFixture("warmind-terrestrial-primary-scene")
@@ -163,6 +166,7 @@ func TestTypedObjectArgumentsMatchNativeAuthority(t *testing.T) {
 }
 
 func TestObjectInitialArgumentsRejectInvalidAnnotations(t *testing.T) {
+	t.Parallel()
 	schema := "808007d9"
 	def := SensorInitialDefinition{Name: "invalid object", AuthSchema: &schema}
 	for _, state := range []ObjectInitialState{

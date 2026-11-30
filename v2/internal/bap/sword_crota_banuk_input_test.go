@@ -75,6 +75,7 @@ func swordCrotaBanukQuotaRequest(consumed []int32, generation uint32) SelectedAc
 }
 
 func TestSwordCrotaBanukRealInputPairsOwnedTerminalWithSourceWorldCategory(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name          string
 		terminalFirst bool

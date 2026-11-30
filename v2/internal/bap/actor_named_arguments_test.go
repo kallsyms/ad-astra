@@ -7,6 +7,7 @@ import (
 )
 
 func TestActorNamedPhasePreservesLiveAuthority(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0xd420fc29, 2, 56}
 	const phaseName uint32 = 0xed8750e2
 	const otherName uint32 = 0x11223344
@@ -64,6 +65,7 @@ func TestActorNamedPhasePreservesLiveAuthority(t *testing.T) {
 }
 
 func TestActorNamedArgumentsRejectInvalidOrUnownedWrites(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{1, 2, 3}
 	core := selectedAccountCore{}
 	argument := ActorRouteArgument{Name: 0xed8750e2, Values: [4]float32{1}}

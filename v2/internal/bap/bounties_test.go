@@ -15,6 +15,7 @@ import (
 )
 
 func TestCapturedBountyClaimBitPacking(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		hex  string
 		key  uint64
@@ -32,6 +33,7 @@ func TestCapturedBountyClaimBitPacking(t *testing.T) {
 	}
 }
 func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../captures/ps3/analysis/20260912-bounties/invincible.json")
 	if err != nil {
 		t.Fatal(err)
@@ -100,6 +102,7 @@ func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
 }
 
 func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "bounties.sqlite"), "tower-solo-gold")
@@ -216,6 +219,7 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 }
 
 func TestBountyLiveKillAndSparseProgressionPrefixes(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../captures/rpcs3/analysis/20260912-bounties/live-kill-and-claim.jsonl")
 	if err != nil {
 		t.Fatal(err)
@@ -295,6 +299,7 @@ func TestBountyLiveKillAndSparseProgressionPrefixes(t *testing.T) {
 }
 
 func TestProgressionAfterActivityCompletionStatus(t *testing.T) {
+	t.Parallel()
 	var w SchemaBitWriter
 	for i := 0; i < 6; i++ {
 		w.WriteBit(false)

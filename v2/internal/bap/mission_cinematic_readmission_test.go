@@ -114,6 +114,7 @@ func requireCinematicReadmissionAck(t *testing.T, s *Session, written []outbound
 }
 
 func TestMissionCinematicReadmissionThroughRepeatedC03(t *testing.T) {
+	t.Parallel()
 	for _, twoFilms := range []bool{false, true} {
 		name := "single-film"
 		if twoFilms {
@@ -190,6 +191,7 @@ func TestMissionCinematicReadmissionThroughRepeatedC03(t *testing.T) {
 }
 
 func TestMissionCinematicReadmissionFailedWriterRetries(t *testing.T) {
+	t.Parallel()
 	previous, join := hangarStakesTrial(t)
 	admitHangarStakes(t, previous, join)
 	movie, oldCore := previous.activity.cinematic, previous.selectedCore
@@ -218,6 +220,7 @@ func TestMissionCinematicReadmissionFailedWriterRetries(t *testing.T) {
 }
 
 func TestMissionCinematicReadmissionRejectsUnqualifiedState(t *testing.T) {
+	t.Parallel()
 	for _, defect := range []string{"foreign-current", "foreign-player-ordinal", "mismatched-retained-movie"} {
 		t.Run(defect, func(t *testing.T) {
 			previous, join := hangarStakesTrial(t)
@@ -264,6 +267,7 @@ func TestMissionCinematicReadmissionRejectsUnqualifiedState(t *testing.T) {
 }
 
 func TestMissionCinematicReadmissionAfterRetirementDoesNotReplay(t *testing.T) {
+	t.Parallel()
 	previous, join := hangarStakesTrial(t)
 	admitHangarStakes(t, previous, join)
 	activity := previous.activity
@@ -284,6 +288,7 @@ func TestMissionCinematicReadmissionAfterRetirementDoesNotReplay(t *testing.T) {
 }
 
 func TestMissionCinematicReadmissionPendingAckSurvivesReplacement(t *testing.T) {
+	t.Parallel()
 	initial, join := hangarStakesTrial(t)
 	admitHangarStakes(t, initial, join)
 	activity, movie := initial.activity, initial.activity.cinematic

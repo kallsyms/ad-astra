@@ -10,6 +10,7 @@ import (
 // C15 must publish the local scenario placements which produce actual route
 // incidents. A registry shared with global objectives does not make them global.
 func TestMissionEntryPublishesAndRetainsTriggerGates(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name, kind string
 		selection  DirectorSelection

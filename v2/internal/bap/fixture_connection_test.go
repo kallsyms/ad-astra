@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestFixtureFrameConnectionPresence(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		line    string
 		present bool

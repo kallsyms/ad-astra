@@ -41,6 +41,7 @@ func insertUnrelatedNativeQuestClaim(t *testing.T, store *db.Store, character db
 }
 
 func TestQuestPublicationKeepsRetirementsScopedToCurrentReceipt(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	store, _, character := newQuestMutationTestStore(t, ctx)
 	claim := insertUnrelatedNativeQuestClaim(t, store, character)
@@ -76,6 +77,7 @@ func TestQuestPublicationKeepsRetirementsScopedToCurrentReceipt(t *testing.T) {
 }
 
 func TestQuestReceiptSyncRetriesOnlyItsRetirementWithCurrentProgress(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	store, account, character := newQuestMutationTestStore(t, ctx)
 	unrelated := insertUnrelatedNativeQuestClaim(t, store, character)

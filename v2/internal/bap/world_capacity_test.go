@@ -9,6 +9,7 @@ import (
 )
 
 func TestWorldPlayerLimits(t *testing.T) {
+	t.Parallel()
 	for destination, want := range map[string]int{"tower": 16, "reef": 9, "cosmodrome": 9, "moon": 9, "venus": 9, "mars": 9, "dreadnaught": 9, "unknown": 16, "": 16} {
 		if got := worldPlayerLimit(destination); got != want || got > maxWorldPlayers {
 			t.Fatalf("%q: limit=%d, want=%d", destination, got, want)
@@ -41,6 +42,7 @@ func loadCapacityTestHost(t *testing.T, main *Session) {
 }
 
 func TestTowerCapacityWaterfallAndRetries(t *testing.T) {
+	t.Parallel()
 	r := NewRegistry()
 	server := &Server{SharedTower: true, Registry: r}
 	req := DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation}
@@ -93,6 +95,7 @@ func TestTowerCapacityWaterfallAndRetries(t *testing.T) {
 }
 
 func TestTowerCapacityConcurrentAdmission(t *testing.T) {
+	t.Parallel()
 	r := NewRegistry()
 	server := &Server{SharedTower: true, Registry: r}
 	players := make([]*Session, 81)
@@ -128,6 +131,7 @@ func TestTowerCapacityConcurrentAdmission(t *testing.T) {
 }
 
 func TestTowerCapacityPendingNativeRelease(t *testing.T) {
+	t.Parallel()
 	r := NewRegistry()
 	server := &Server{SharedTower: true, Registry: r}
 	req := DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation}
@@ -151,6 +155,7 @@ func TestTowerCapacityPendingNativeRelease(t *testing.T) {
 }
 
 func TestTowerCapacityCountsDepartedReservationsAndNewAdmissions(t *testing.T) {
+	t.Parallel()
 	r := NewRegistry()
 	server := &Server{SharedTower: true, Registry: r}
 	req := DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation}
@@ -185,6 +190,7 @@ func TestTowerCapacityCountsDepartedReservationsAndNewAdmissions(t *testing.T) {
 }
 
 func TestTowerReservationsRespectPopulationLimit(t *testing.T) {
+	t.Parallel()
 	identity := func(n int) []byte { b := make([]byte, 40); binary.BigEndian.PutUint64(b, uint64(n)); return b }
 	state := towerMembership{}
 	state.Slots[0].Identity = identity(1)

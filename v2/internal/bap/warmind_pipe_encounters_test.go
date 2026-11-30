@@ -13,6 +13,7 @@ import (
 )
 
 func TestWarmindPipeEncounterNativeSequence(t *testing.T) {
+	t.Parallel()
 	bindings, err := warmindBindings()
 	if err != nil {
 		t.Fatal(err)
@@ -129,6 +130,7 @@ func TestWarmindPipeEncounterNativeSequence(t *testing.T) {
 }
 
 func TestWarmindPipeEncounterAdmission(t *testing.T) {
+	t.Parallel()
 	bindings, err := warmindBindings()
 	if err != nil {
 		t.Fatal(err)
@@ -170,6 +172,7 @@ func TestWarmindPipeEncounterAdmission(t *testing.T) {
 }
 
 func TestWarmindMonitorNativeCodecBounds(t *testing.T) {
+	t.Parallel()
 	var bodies [][]byte
 	for i, raw := range []string{"0030ac728a27600c7c0000000c0000000000000008", "0030ac728a27600c64000000040000000000000010"} {
 		body, _ := hex.DecodeString(raw)

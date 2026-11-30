@@ -130,6 +130,7 @@ func authoredTriggerReportTestContext(t *testing.T, ready bool) (*activityInstan
 }
 
 func TestAuthoredStrikeWorldTriggerCapturedAdmissionOrder(t *testing.T) {
+	t.Parallel()
 	a, primary, world, scenes, body, player := authoredTriggerReportTestContext(t, false)
 	request := SelectedAccountRequest{Kind: SAIncident, Body: body}
 	if err := a.authoredStrikeInput(t.Context(), world, request, scenes); err != nil {
@@ -173,6 +174,7 @@ func TestAuthoredStrikeWorldTriggerCapturedAdmissionOrder(t *testing.T) {
 }
 
 func TestAuthoredStrikeTriggerDefaultStillUsesPrimary(t *testing.T) {
+	t.Parallel()
 	a, primary, world, scenes, body, _ := authoredTriggerReportTestContext(t, true)
 	player := primary.selectedCore.Senses[primary.selectedCore.primaryPlayerSensorKey()]
 	primary.restorationWire().active = true
@@ -200,6 +202,7 @@ func TestAuthoredStrikeTriggerDefaultStillUsesPrimary(t *testing.T) {
 }
 
 func TestAuthoredStrikeWorldTriggerRejectsOtherEventsAndTargets(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		mutate func(*StoryIncident, *TriggerIncident)
@@ -249,6 +252,7 @@ func TestAuthoredStrikeWorldTriggerRejectsOtherEventsAndTargets(t *testing.T) {
 }
 
 func TestAuthoredStrikeWorldTriggerRejectsUnqualifiedContexts(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		mutate func(*activityInstance, *Session, *Session, map[int32]resolvedStrikeScene)
@@ -341,6 +345,7 @@ func TestAuthoredStrikeWorldTriggerRejectsUnqualifiedContexts(t *testing.T) {
 }
 
 func TestAuthoredStrikeWorldTriggerReportMetadataIsExplicit(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		mutate func(*authoredStrikeBinding)

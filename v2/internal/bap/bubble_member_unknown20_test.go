@@ -7,6 +7,7 @@ import (
 )
 
 func TestBubbleMemberUnknown20LegacyJSONAndNativeBits(t *testing.T) {
+	t.Parallel()
 	for _, value := range []uint32{0, 1, 1<<19 | 1, 1<<20 - 1} {
 		member := bubbleMember{Unknown20: value}
 		encoded, err := json.Marshal(member)
@@ -55,6 +56,7 @@ func TestBubbleMemberUnknown20LegacyJSONAndNativeBits(t *testing.T) {
 }
 
 func TestBubbleMemberUnknown20CapturedMembershipJSONRoundTrip(t *testing.T) {
+	t.Parallel()
 	// Original hardware June16 S0b frame1054; this is an encoding/JSON
 	// compatibility witness, not proof of the native field's semantic name.
 	body := crossingResponse(t, 1054, SAReplicateMembership).Body

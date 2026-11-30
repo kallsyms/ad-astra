@@ -6,6 +6,7 @@ import (
 )
 
 func TestWillOfCrotaTerrestrialCheckpointRestoresEarnedTravel(t *testing.T) {
+	t.Parallel()
 	for _, checkpoint := range []string{"indoor", "outdoor", "completed"} {
 		t.Run(checkpoint, func(t *testing.T) {
 			activity := willOfCrotaDefinition()

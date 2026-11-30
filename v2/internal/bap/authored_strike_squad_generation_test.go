@@ -85,6 +85,7 @@ func commitSquadSenseForGenerationTest(core *selectedAccountCore, records ...Sto
 }
 
 func TestAuthoredStrikeNativeSparseSquadGenerationAfterRespawn(t *testing.T) {
+	t.Parallel()
 	initial, final, demand := sunlessSparseGenerationFixture(t)
 	key := initial.Sensor
 	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{key: demand}}
@@ -149,6 +150,7 @@ func TestAuthoredStrikeNativeSparseSquadGenerationAfterRespawn(t *testing.T) {
 }
 
 func TestAuthoredStrikeSquadGenerationRequiresReceivedUnchangedIdentity(t *testing.T) {
+	t.Parallel()
 	initial, final, demand := sunlessSparseGenerationFixture(t)
 	key := initial.Sensor
 	for _, test := range []struct {
@@ -186,6 +188,7 @@ func TestAuthoredStrikeSquadGenerationRequiresReceivedUnchangedIdentity(t *testi
 }
 
 func TestAuthoredStrikeSquadGenerationNeverReplaysRetainedQuota(t *testing.T) {
+	t.Parallel()
 	initial, final, demand := sunlessSparseGenerationFixture(t)
 	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{initial.Sensor: demand}}
 	seed := final
@@ -207,6 +210,7 @@ func TestAuthoredStrikeSquadGenerationNeverReplaysRetainedQuota(t *testing.T) {
 }
 
 func TestAuthoredStrikePreparedAuthorityDoesNotInvalidateLiveGenerationProof(t *testing.T) {
+	t.Parallel()
 	initial, _, demand := sunlessSparseGenerationFixture(t)
 	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{initial.Sensor: demand}}
 	commitSquadSenseForGenerationTest(core, initial)
@@ -220,6 +224,7 @@ func TestAuthoredStrikePreparedAuthorityDoesNotInvalidateLiveGenerationProof(t *
 }
 
 func TestAuthoredStrikeMultipleSquadDeltasPreserveQuotaBeforeOmission(t *testing.T) {
+	t.Parallel()
 	initial, final, demand := sunlessSparseGenerationFixture(t)
 	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{initial.Sensor: demand}}
 	commitSquadSenseForGenerationTest(core, initial)

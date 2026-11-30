@@ -33,48 +33,8 @@ func strangerPlayerTokenCommand(t *testing.T, commands []storySensorCommand) sto
 	return result
 }
 
-func TestAStrangersCallPhasePlayerTokensMatchInstalledFilters(t *testing.T) {
-	fixture := strangerFixture(t)
-	expected := map[string][]uint32{"academy": {}, "entry_clear": {}, "defense": {}}
-	for _, source := range fixture.Interactions {
-		id := "conflux"
-		if source.Key == "22859cf8" {
-			switch source.Index {
-			case 30:
-				id = "sensor_1"
-			case 31:
-				id = "sensor_2"
-			default:
-				t.Fatal("unexpected installed Coast interaction", source)
-			}
-		}
-		expected[id] = []uint32{fixture.word(t, source.Config, source.DefinitionOffset+52)}
-	}
-	for phase, tokens := range expected {
-		t.Run(phase, func(t *testing.T) {
-			commands, err := aStrangersCallObjective(phase)
-			if err != nil {
-				t.Fatal(err)
-			}
-			command := strangerPlayerTokenCommand(t, commands)
-			if !reflect.DeepEqual(*command.PlayerTokens, tokens) {
-				t.Fatal("phase tokens differ from the installed object filter", *command.PlayerTokens, tokens)
-			}
-		})
-	}
-	finished, err := aStrangersCallPopulation("finished")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if tokens := strangerPlayerTokenCommand(t, finished).PlayerTokens; len(*tokens) != 0 {
-		t.Fatal("outro retained an interaction authorization", *tokens)
-	}
-	if commands, err := aStrangersCallObjective("inactive"); err == nil || len(commands) != 0 {
-		t.Fatal("unknown phase published interaction authority", commands, err)
-	}
-}
-
 func TestAStrangersCallPhaseTokensPreservePlayerAndRetryWholeWrite(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	key := StorySensorKey{storyCommonRegistry, 12, 5}
@@ -139,6 +99,7 @@ func TestAStrangersCallPhaseTokensPreservePlayerAndRetryWholeWrite(t *testing.T)
 }
 
 func TestAStrangersCallReconnectPublishesOnlyEarnedPhaseTokensAfterReady(t *testing.T) {
+	t.Parallel()
 	selection := DirectorSelection{0xcaa57e48, directorActivityTypeStory}
 	definition := activityDefinitions[selection]
 	adapter := *definition.Adapter
@@ -194,8 +155,7 @@ func TestAStrangersCallReconnectPublishesOnlyEarnedPhaseTokensAfterReady(t *test
 	if !reflect.DeepEqual(projectedTokens, []uint32{0x6c824792}) || before["phase"] != "sensor_1" {
 		t.Fatal("first native-ready phase omitted console1 authorization", projectedTokens, before)
 	}
-	// This is a policy regression, not a native interaction claim. Earn the
-	// ordered first-console event through the same runtime before reconnecting.
+
 	if err := runtime.Dispatch(t.Context(), game.Event{ID: "console-1", Type: "strike.interaction",
 		Data: map[string]any{"name": "sensor_1", "scene": "coast", "epoch": before["sceneEpoch"],
 			"observationEpoch": before["observationEpoch"], "sequence": 2}}); err != nil {

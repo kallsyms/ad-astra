@@ -7,6 +7,7 @@ import (
 )
 
 func TestGuardianHardwareCombatXP(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath(guardianSource)
 	if err != nil {
 		t.Fatal(err)

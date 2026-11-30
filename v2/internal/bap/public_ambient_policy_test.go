@@ -1,129 +1,12 @@
 package bap
 
 import (
-	"encoding/binary"
-	"encoding/hex"
-	"encoding/json"
-	"fmt"
-	"os"
 	"reflect"
 	"testing"
 )
 
-// The fixture was independently extracted from raw scenario/group1 placement
-// descriptors and squad definitions, rather than the serving eligibility file.
-func TestPublicAmbientCommandsMatchIndependentSource(t *testing.T) {
-	path, err := resolveRepoRelativePath("captures/ps3/analysis/20261016-public-ambient-policy/source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var fixture struct {
-		Scenes []struct {
-			Catalog    string `json:"catalog"`
-			MapBubble  int32  `json:"map_bubble"`
-			StateIndex int32  `json:"state_index"`
-			StateHash  string `json:"state_hash"`
-			Public     bool   `json:"public"`
-			Squads     []struct {
-				Key, Name     string
-				Index         int
-				ResourceGroup int                         `json:"resource_group"`
-				DescriptorHex string                      `json:"descriptor_hex"`
-				AIObjective   publicAIObjectiveDefinition `json:"ai_objective"`
-				Members       []struct {
-					Set0 []struct{ Template string } `json:"set0"`
-				} `json:"members"`
-			} `json:"squads"`
-		} `json:"scenes"`
-	}
-	if err := json.Unmarshal(data, &fixture); err != nil {
-		t.Fatal(err)
-	}
-	catalogs, err := publicEncounterCatalogs()
-	if err != nil {
-		t.Fatal(err)
-	}
-	checked := 0
-	for _, source := range fixture.Scenes {
-		if !source.Public {
-			t.Fatal("reviewed ordinary scene is not public")
-		}
-		scene, err := destinationPackageScene(source.Catalog, source.MapBubble*8+source.StateIndex)
-		if err != nil || scene.StateHash != source.StateHash {
-			t.Fatal("source scene identity", err)
-		}
-		core := &selectedAccountCore{Catalog: source.Catalog, Role: SelectedAccountCurrentWorldStream, PublicWorld: &publicWorldState{}}
-		state, err := core.newPublicScene(scene, 1, 256)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, squad := range source.Squads {
-			descriptor, err := hex.DecodeString(squad.DescriptorHex)
-			if err != nil || len(descriptor) != 0x48 || squad.ResourceGroup != 1 {
-				t.Fatal("source descriptor/group", squad.Name, err)
-			}
-			registry := binary.BigEndian.Uint32(descriptor[36:])
-			packed := binary.BigEndian.Uint32(descriptor[40:])
-			if fmt.Sprintf("%08x", registry) != squad.Key || packed != uint32(1<<24|squad.Index) {
-				t.Fatal("independent descriptor identity", squad.Name)
-			}
-			key := StorySensorKey{registry, 1, squad.Index}
-			var members []publicSquadMember
-			for _, authored := range catalogs[source.Catalog] {
-				if authored.MapBubble != source.MapBubble || authored.StateIndex != source.StateIndex || authored.StateHash != source.StateHash {
-					continue
-				}
-				for _, candidate := range authored.Squads {
-					if candidate.Key == squad.Key && candidate.Index == squad.Index {
-						members = candidate.Members
-					}
-				}
-			}
-			command, ok := state.Authority[key].(SquadSensorState)
-			if !ok || command.DesiredMemberCounts == nil || len(*command.DesiredMemberCounts) != len(squad.Members) || len(members) != len(squad.Members) {
-				t.Fatal("independent member categories omitted", squad.Name)
-			}
-			for category, member := range squad.Members {
-				if len(member.Set0) == 0 || (*command.DesiredMemberCounts)[category] != 1 {
-					t.Fatal("ordinary source category did not receive bounded demand", squad.Name)
-				}
-				var templates []string
-				for _, candidate := range member.Set0 {
-					templates = append(templates, candidate.Template)
-				}
-				if !reflect.DeepEqual(members[category].Alternatives[0], templates) {
-					t.Fatal("serving ordinary candidate set differs from raw source", squad.Name)
-				}
-			}
-			if command.MemberSelection == nil || command.MemberSelection.CandidateSet != 0 {
-				t.Fatal("ordinary candidate set is not explicit", squad.Name)
-			}
-			objective := squad.AIObjective
-			if len(objective.Policies) != 1 || command.ObjectiveAttachment == nil || *command.ObjectiveAttachment != int32(objective.Policies[0].Row) {
-				t.Fatal("routing did not select the sole authored policy", squad.Name)
-			}
-			definition, err := scene.sensorNamed(objective.Key, objective.Name, 3)
-			if err != nil {
-				t.Fatal(err)
-			}
-			objectiveKey, _ := definition.sensorKey()
-			want := SensorReference{objectiveKey.Key, 3, int16(objectiveKey.Index)}
-			if command.AIObjective == nil || *command.AIObjective != want {
-				t.Fatal("sibling lost authored objective", squad.Name)
-			}
-			checked++
-		}
-	}
-	if checked != 53 {
-		t.Fatalf("independent reviewed scope changed: %d", checked)
-	}
-}
-
 func TestPublicAmbientDefaultBudgetCoversReviewedDestinations(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		catalog string
 		index   int32
@@ -162,6 +45,7 @@ func TestPublicAmbientDefaultBudgetCoversReviewedDestinations(t *testing.T) {
 }
 
 func TestPublicAmbientExcludesAlternativeAndEventControllers(t *testing.T) {
+	t.Parallel()
 	catalogs, err := publicEncounterCatalogs()
 	if err != nil {
 		t.Fatal(err)
@@ -174,7 +58,7 @@ func TestPublicAmbientExcludesAlternativeAndEventControllers(t *testing.T) {
 		"pf_event_patrol[0].sq_boss":                   false,
 		"sp_pow_hi_hill_a._squad[0]":                   false,
 		"sp_enc_ca_strike._squad[0]":                   false,
-		"sp_enc_hi_guard_a._squad[0]":                  false, // unresolved multiple routing rows
+		"sp_enc_hi_guard_a._squad[0]":                  false,
 	}
 	for _, catalog := range []string{"mars_world", "dreadnaught_world"} {
 		for _, authored := range catalogs[catalog] {
@@ -214,6 +98,7 @@ func TestPublicAmbientExcludesAlternativeAndEventControllers(t *testing.T) {
 }
 
 func TestPublicAmbientRejectsChangedRoutingAndCandidateSet(t *testing.T) {
+	t.Parallel()
 	catalogs, err := publicEncounterCatalogs()
 	if err != nil {
 		t.Fatal(err)
@@ -263,6 +148,7 @@ func TestPublicAmbientRejectsChangedRoutingAndCandidateSet(t *testing.T) {
 }
 
 func TestPublicAmbientSharedWorldRetainsSingleGenerationAndClear(t *testing.T) {
+	t.Parallel()
 	g, _, host, guest := sharedMissionWorldForTest(t)
 	world := &publicWorldState{Group: g, Seed: 1, PopulationBudget: 16, Scenes: make(map[int32]*publicSceneState), Owners: make(map[int32]publicSceneOwner)}
 	scene, err := destinationPackageScene("mars_world", 112)

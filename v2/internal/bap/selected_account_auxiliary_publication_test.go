@@ -13,6 +13,7 @@ import (
 // Exercise C03, real lease issuance, and normal write receipts: auxiliary
 // clients in four independent retail runs wait for globals without sending C25.
 func TestAuxiliaryAdmissionPublishesWithoutHeartbeat(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()

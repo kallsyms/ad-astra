@@ -8,6 +8,7 @@ import (
 )
 
 func TestDevilsLairLatePhasePreservesNativeControllerTail(t *testing.T) {
+	t.Parallel()
 	baseline, err := devilsLairWalkerController()
 	if err != nil {
 		t.Fatal(err)
@@ -58,6 +59,7 @@ func TestDevilsLairLatePhasePreservesNativeControllerTail(t *testing.T) {
 }
 
 func TestDevilsLairLatePhaseRejectsInvalidAuthority(t *testing.T) {
+	t.Parallel()
 	baseline, err := devilsLairWalkerController()
 	if err != nil {
 		t.Fatal(err)
@@ -80,6 +82,7 @@ func TestDevilsLairLatePhaseRejectsInvalidAuthority(t *testing.T) {
 }
 
 func TestDevilsLairLatePhaseMatchesAuthoredPlacement(t *testing.T) {
+	t.Parallel()
 	var receipt struct {
 		Objects []struct {
 			Tag        string `json:"tag"`

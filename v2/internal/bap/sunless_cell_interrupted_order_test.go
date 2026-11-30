@@ -44,6 +44,7 @@ func sunlessHeldResume(t *testing.T, trial *threeMissionActorRecoveryTrial, id s
 // Original C06s are unchanged; only the independent C12 is withheld. A held
 // getter must stay passive until cancellation/observation recovery selects it.
 func TestSunlessCellHeldNativeRetirementCancellationAndDirectResume(t *testing.T) {
+	t.Parallel()
 	for _, boundary := range []string{"direct-resume", "cancel-resume", "legacy-respawn"} {
 		for _, retired := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/retired=%t", boundary, retired), func(t *testing.T) {
@@ -114,6 +115,7 @@ func TestSunlessCellHeldNativeRetirementCancellationAndDirectResume(t *testing.T
 }
 
 func TestSunlessCellHeldNewPublishedLifeSupersedesOldIssuedRequest(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := sunlessRecoveryTrial(t)
 		sunlessRecoveryOriginalGetters(t, trial, true)

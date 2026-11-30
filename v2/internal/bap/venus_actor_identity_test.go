@@ -8,6 +8,7 @@ import (
 )
 
 func TestVenusTerminalActorsMatchNativeC12Initializer(t *testing.T) {
+	t.Parallel()
 	// Independent manifest-gated package extraction, joined to the native
 	// constructor and C12 producer in cyclops-combatant-identity.json.
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-strike-inventory/fixed-actor-identity-initializers.json")

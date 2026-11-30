@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry(t *testing.T) {
+	t.Parallel()
 	// Independent named groups from Lens resource810b0724, not generated
 	// server state. All three encounters inhabit Current32, so selecting the
 	// right map alone formerly sent every retry to the Bridge entrance.
@@ -56,6 +57,7 @@ func TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry(t *testing.T) {
 }
 
 func TestCheckpointWithoutNamedSpawnPreservesDefault(t *testing.T) {
+	t.Parallel()
 	for _, phase := range []int{0, 1, 2} {
 		life := crotasEndPhaseLifetime(phase)
 		if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {

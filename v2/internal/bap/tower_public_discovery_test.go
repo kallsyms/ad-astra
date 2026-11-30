@@ -6,6 +6,7 @@ import (
 )
 
 func TestTowerPublicDiscoveryWaitsForActualHostBootstrapAndCurrent(t *testing.T) {
+	t.Parallel()
 	room, leader, follower, template, _ := towerGuestFirstTrial(t)
 	delete(room.members, follower)
 	delete(room.directorMembers, follower)
@@ -59,6 +60,7 @@ func TestTowerPublicDiscoveryWaitsForActualHostBootstrapAndCurrent(t *testing.T)
 }
 
 func TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts(t *testing.T) {
+	t.Parallel()
 	for _, state := range []string{"host-closed", "world-closed", "retired", "missing-stream", "missing-identity", "missing-current", "negative-current", "host-not-member"} {
 		t.Run(state, func(t *testing.T) {
 			registry := NewRegistry()

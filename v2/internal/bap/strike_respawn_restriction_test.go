@@ -9,6 +9,7 @@ import (
 )
 
 func TestStrikeRestrictionPoliciesCoverRegisteredOrdinaryAndVariantFactories(t *testing.T) {
+	t.Parallel()
 	catalogs := map[string]bool{
 		"devils-lair": false, "will-of-crota": false, "fallen-saber": false,
 		"shadow-thief": false, "blighted-chalice": false, "nexus": false,
@@ -47,6 +48,7 @@ func TestStrikeRestrictionPoliciesCoverRegisteredOrdinaryAndVariantFactories(t *
 }
 
 func TestStrikeRestrictionPublicTravelDoesNotBorrowRetainedCombatPhase(t *testing.T) {
+	t.Parallel()
 	// These are exact adapter routes and source-public slices from the verified
 	// installed catalogs. Retaining an earlier combat phase does not restrict
 	// them. Native Current/authority guards are tested by the shared runtime.
@@ -76,6 +78,7 @@ func TestStrikeRestrictionPublicTravelDoesNotBorrowRetainedCombatPhase(t *testin
 }
 
 func TestStrikeRetailOrdinaryTravelAndGhostBoundaries(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name    string
 		policy  *missionRespawnRestrictionPolicy
@@ -103,6 +106,7 @@ func TestStrikeRetailOrdinaryTravelAndGhostBoundaries(t *testing.T) {
 }
 
 func TestUndyingRestrictionEarnedOculatorExitAndFinalReadmission(t *testing.T) {
+	t.Parallel()
 	for _, policy := range []undyingMindPolicy{ordinaryUndyingMindPolicy(), takenUndyingMindPolicy(false), takenUndyingMindPolicy(true)} {
 		t.Run(policy.catalog+map[bool]string{true: "-quest", false: ""}[policy.requireMorgath], func(t *testing.T) {
 			node := int16(303)
@@ -247,6 +251,7 @@ func TestUndyingRestrictionEarnedOculatorExitAndFinalReadmission(t *testing.T) {
 }
 
 func TestWintersRunRetailCaveEntryPreservesWaypointAndSpawnFields(t *testing.T) {
+	t.Parallel()
 	for _, taken := range []bool{false, true} {
 		t.Run(fmt.Sprint(taken), func(t *testing.T) {
 			definition, spec := wintersRunDefinition(), wintersRunSpec()

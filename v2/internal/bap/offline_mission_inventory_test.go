@@ -6,11 +6,15 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
+var cachedOfflineMissionInventory = sync.OnceValues(OfflineMissionInventory)
+
 func TestOfflineMissionInventoryCoversServingRegistry(t *testing.T) {
-	inventory, err := OfflineMissionInventory()
+	t.Parallel()
+	inventory, err := cachedOfflineMissionInventory()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +60,8 @@ func TestOfflineMissionInventoryCoversServingRegistry(t *testing.T) {
 }
 
 func TestOfflineMissionInventoryPreservesVariantAndServiceScope(t *testing.T) {
-	inventory, err := OfflineMissionInventory()
+	t.Parallel()
+	inventory, err := cachedOfflineMissionInventory()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +91,8 @@ func TestOfflineMissionInventoryPreservesVariantAndServiceScope(t *testing.T) {
 }
 
 func TestOfflineMissionInventoryExplicitlyMarksLegacyGapsAndExclusions(t *testing.T) {
-	inventory, err := OfflineMissionInventory()
+	t.Parallel()
+	inventory, err := cachedOfflineMissionInventory()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +118,8 @@ func TestOfflineMissionInventoryExplicitlyMarksLegacyGapsAndExclusions(t *testin
 }
 
 func TestOfflineMissionInventoryIncludesKnownCustomOrdinaryInputs(t *testing.T) {
-	inventory, err := OfflineMissionInventory()
+	t.Parallel()
+	inventory, err := cachedOfflineMissionInventory()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,6 +175,7 @@ func TestOfflineMissionInventoryIncludesKnownCustomOrdinaryInputs(t *testing.T) 
 }
 
 func TestOfflineMissionInventoryIsDeterministicAndReadOnly(t *testing.T) {
+	t.Parallel()
 	first, err := OfflineMissionInventory()
 	if err != nil {
 		t.Fatal(err)

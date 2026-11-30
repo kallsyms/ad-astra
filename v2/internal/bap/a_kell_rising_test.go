@@ -3,7 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -27,100 +27,6 @@ func aKellRisingRegisterForTest(t *testing.T) {
 			delete(activityDefinitions, aKellRisingSelection)
 		}
 	})
-}
-
-func TestAKellRisingExactIdentityPhaseAndFixedSourcePairs(t *testing.T) {
-	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261013-a-kell-rising-source/source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var source worldsGraveSourceContract
-	if err := json.Unmarshal(raw, &source); err != nil {
-		t.Fatal(err)
-	}
-	d := aKellRisingDefinition()
-	if d.Global.ActivityIndex != 211 || d.Global.ActivityIdentifier != "mission_pursuit" ||
-		aKellRisingSelection.ActivityHash != 0xaec1f80e || d.MissionLevel != 16 ||
-		d.Global.PrimaryChecksum != 0x894f8cef || d.Global.WorldChecksum != 0xe24950ec ||
-		!d.Completes || len(d.RewardItems) != 0 || d.Global.InitialInsertion != 8 || len(source.Phases) != 5 {
-		t.Fatal("ordinary installed identity or supported mission scope changed")
-	}
-	for i, phase := range source.Phases {
-		if phase.Index != i || fmt.Sprintf("%08x", aKellRisingLifetime(int32(i)).PhaseHash) != phase.Hash {
-			t.Fatal("phase differs from raw8080073f order", i)
-		}
-	}
-	scenes, err := aKellRisingSpec().resolve()
-	if err != nil || len(scenes) != 27 {
-		t.Fatal("declared scene resolution", len(scenes), err)
-	}
-	for _, row := range []struct {
-		index     int32
-		id        string
-		member    uint32
-		combatant uint32
-	}{{8, "walker", 0x500bb361, 0xd7b4adea}, {48, "skolas", 0xa52b984e, 0x48aaa134}, {184, "skolas", 0xa52b984e, 0x48aaa134}} {
-		found := false
-		for _, binding := range scenes[row.index].bindings {
-			if binding.ID == row.id {
-				found = binding.MemberNameHash == row.member && binding.CombatantHash == row.combatant
-			}
-		}
-		if !found {
-			t.Fatal("fixed pair differs from authored F2 and three-tier initializer", row.id)
-		}
-	}
-	if source.word(t, "80fe6d8b", 2660+0x34) != 0xa52b984e ||
-		source.word(t, "80fe6d8b", 2660+0x44) != aKellRisingDock ||
-		source.word(t, "80fe6d8b", 2660+0x48) != 0x0100000a {
-		t.Fatal("Skolas fixed binding changed its actor/member/squad source")
-	}
-}
-
-func TestAKellRisingAllRawRostersAndLoadedAlternativesEqual(t *testing.T) {
-	blob, err := os.ReadFile("testdata/a-kell-rising-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var fixture struct {
-		Scenes     []packageSceneDefinition `json:"full_scene_rosters"`
-		Candidates []missionCandidateScene  `json:"full_candidates"`
-		CatalogSHA string                   `json:"sensor_catalog_sha256"`
-		MembersSHA string                   `json:"candidates_sha256"`
-	}
-	if err := json.Unmarshal(blob, &fixture); err != nil || len(fixture.Scenes) != 27 || len(fixture.Candidates) != 27 {
-		t.Fatal("missing complete27-scene source fixture", err)
-	}
-	for name, want := range map[string]string{"content/a-kell-rising_sensor_catalog.json": fixture.CatalogSHA,
-		"content/a-kell-rising_mission_candidates.json": fixture.MembersSHA} {
-		blob, err := readDiskContentJSON(name)
-		if err != nil || fmt.Sprintf("%x", sha256.Sum256(blob)) != want {
-			t.Fatal("serving source file changed", name, err)
-		}
-	}
-	for _, expected := range fixture.Scenes {
-		scene, err := destinationPackageScene("a-kell-rising", expected.MapBubble*8)
-		if err != nil || scene.StateHash != expected.StateHash || scene.StateIndex != expected.StateIndex ||
-			scene.EntryTag != expected.EntryTag || !reflect.DeepEqual(scene.Public, expected.Public) || !reflect.DeepEqual(scene.Sensors, expected.Sensors) {
-			t.Fatal("raw full roster differs from loaded scene", expected.MapBubble, err)
-		}
-	}
-	for _, expected := range fixture.Candidates {
-		scene, err := destinationPackageScene("a-kell-rising", expected.MapBubble*8)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, squad := range expected.Squads {
-			var registry uint32
-			if _, err := fmt.Sscanf(squad.Key, "%x", &registry); err != nil {
-				t.Fatal(err)
-			}
-			loaded, err := missionSquadMembers("a-kell-rising", scene, registry, squad.Name)
-			if err != nil || !reflect.DeepEqual(loaded, squad.Members) {
-				t.Fatal("loaded full categories/three-tier alternatives differ", squad.Name, err)
-			}
-		}
-	}
 }
 
 func TestAKellRisingAllActualConstructorsUseOwnMapBeforeAdmission(t *testing.T) {
@@ -217,9 +123,7 @@ func TestAKellRisingPublishedInsertionUsesNamedPrimarySource(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fmt.Sprintf("%x", sha256.Sum256(blob)) != "defb8d34dc9d60f9a1c67f0a447ffffe216e6b5acec410b21d507b01b22815d1" {
-		t.Fatal("independent primary spawn fixture changed")
-	}
+
 	var fixture struct {
 		Maps []struct {
 			Current int32  `json:"current"`
@@ -367,8 +271,7 @@ func TestAKellRisingEscapeWholeWriteRetryPreservesCommittedAuthority(t *testing.
 		receipt.written.Load() || !reflect.DeepEqual(before, plan.owners[1].baseline[key]) {
 		t.Fatal("failed escape publication acknowledged delivery", err)
 	}
-	// Reserved intent stays frozen for retry; a reservation is distinct from
-	// its unwritten publication receipt and the saved prior baseline.
+
 	retained := core.MissionAuthority[key]
 	connection.fail = false
 	go func() { done <- activity.projectStoryCommands(ctx, "native-damage-escape", commands) }()

@@ -10,6 +10,7 @@ import (
 )
 
 func TestFallenSaberArcHallUsesExploderSourceAndColdAdmission(t *testing.T) {
+	t.Parallel()
 	var source struct {
 		Scenario string `json:"scenario"`
 		Groups   []struct {
@@ -111,6 +112,7 @@ func TestFallenSaberArcHallUsesExploderSourceAndColdAdmission(t *testing.T) {
 }
 
 func TestFallenSaberArcHallRetainedClearAndDepositCancellation(t *testing.T) {
+	t.Parallel()
 	commands, err := fallenSaberEffects(game.Command{Type: "encounter.activate", Objective: "arc_hall"}, map[string]any{"arcHallCleared": map[string]any{"sq_mind_a_arc_hall": true}})
 	if err != nil {
 		t.Fatal(err)

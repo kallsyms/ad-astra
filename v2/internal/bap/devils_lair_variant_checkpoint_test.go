@@ -6,6 +6,7 @@ import (
 )
 
 func TestDevilsNightfallRecoveryRequiresAdmittedSoloMembership(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		change func(*selectedAccountCore, *Session)
@@ -42,6 +43,7 @@ func TestDevilsNightfallRecoveryRequiresAdmittedSoloMembership(t *testing.T) {
 }
 
 func TestDevilsMatchmadeAliasesKeepSearchRosterRecovery(t *testing.T) {
+	t.Parallel()
 	for _, node := range []int16{299, 308} {
 		selection := installedStrikeActivities[node].Selection
 		definition := activityDefinitions[selection]

@@ -6,6 +6,7 @@ import (
 )
 
 func TestPatrolScanRequiresInteractionBeforeAnalysis(t *testing.T) {
+	t.Parallel()
 	start := time.Unix(100, 0)
 	newScan := func() *patrolMissionState {
 		return &patrolMissionState{Definition: &patrolDestinations["patrol"].Missions[1], Serial: 42}
@@ -42,6 +43,7 @@ func TestPatrolScanRequiresInteractionBeforeAnalysis(t *testing.T) {
 }
 
 func TestPatrolScanRejectsForeignOrWrongTargetInteraction(t *testing.T) {
+	t.Parallel()
 	d := &patrolDestinations["patrol"].Missions[1]
 	key := d.Scan.Object.sensor()
 	incidents := patrolFixtureIncidents(t, "testdata/patrol-scan-rpcs3.json")

@@ -14,6 +14,7 @@ import (
 )
 
 func TestQuestVendorRequestCaptureAndBounds(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		hex  string
 		want QuestVendorRequest
@@ -36,6 +37,7 @@ func TestQuestVendorRequestCaptureAndBounds(t *testing.T) {
 }
 
 func TestQuestVendorNativeClaimRetriesCurrentStateAndRetiredCosts(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)

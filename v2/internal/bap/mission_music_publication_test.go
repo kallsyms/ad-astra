@@ -11,6 +11,7 @@ import (
 )
 
 func TestMusicCommandsRequireCompleteSourceQualifiedChoiceMasks(t *testing.T) {
+	t.Parallel()
 	for _, source := range []struct {
 		registry uint32
 		name     string
@@ -53,6 +54,7 @@ func TestMusicCommandsRequireCompleteSourceQualifiedChoiceMasks(t *testing.T) {
 }
 
 func TestStoppedMusicConstructorsRequireExactPrimarySourceAndRetainAuthority(t *testing.T) {
+	t.Parallel()
 	_, _, session := echoOptionalPublicationTrial(t)
 	scene, err := destinationPackageScene("echo-chamber", session.towerBubble.current.Index)
 	if err != nil {
@@ -107,6 +109,7 @@ func TestStoppedMusicConstructorsRequireExactPrimarySourceAndRetainAuthority(t *
 }
 
 func TestMusicSelectedWriterRetainsCompleteVectorsAndFreezesFailedRetry(t *testing.T) {
+	t.Parallel()
 	_, activity, session := echoOptionalPublicationTrial(t)
 	key := StorySensorKey{0xde6a20d5, 11, 11}
 	command := func(mask uint32) storySensorCommand {
@@ -198,6 +201,7 @@ func TestMusicSelectedWriterRetainsCompleteVectorsAndFreezesFailedRetry(t *testi
 }
 
 func TestMusicActualWriterObservationsAndRefreshHaveNoSequenceFields(t *testing.T) {
+	t.Parallel()
 	trial := newRetailPresentationTrial(t, retailPresentationOptions{
 		Kind: "echo-chamber", Selection: installedStrikeActivities[294].Selection, Scenes: map[int]int32{1: 80},
 	})

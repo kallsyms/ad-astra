@@ -65,8 +65,18 @@ func TestAnonymousProjectionAndOwnedMutations(t *testing.T) {
 	a, _ := s.Store.Account(ctx, alice.AccountID)
 	path := "/D1/Platform/Destiny/2/Account/" + id(a.ParentKeyHex) + "/"
 	w := call(s, "GET", path, "", "")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), `"membershipId":"`+id(a.ParentKeyHex)+`"`) {
+	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
+	}
+	var accountResp struct {
+		Response struct {
+			Data struct {
+				MembershipID string `json:"membershipId"`
+			} `json:"data"`
+		} `json:"Response"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &accountResp); err != nil || accountResp.Response.Data.MembershipID != id(a.ParentKeyHex) {
+		t.Fatalf("unexpected account membershipId: %+v err=%v", accountResp, err)
 	}
 	summary := call(s, "GET", path+"Character/"+id(alice.RuntimeKeyHex)+"/Inventory/Summary/", "", "")
 	var summaryData struct{ Response struct{ Data map[string]any } }
@@ -103,8 +113,35 @@ func TestAnonymousProjectionAndOwnedMutations(t *testing.T) {
 		t.Fatal("lock was not persisted")
 	}
 	w = call(s, "GET", path+"Character/"+id(alice.RuntimeKeyHex)+"/Inventory/", "", "")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), `"itemInstanceId":"`+id(item.RuntimeKeyHex)+`"`) {
+	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
+	}
+	var invResp struct {
+		Response struct {
+			Data struct {
+				Buckets map[string][]struct {
+					Items []struct {
+						ItemInstanceID string `json:"itemInstanceId"`
+					} `json:"items"`
+				} `json:"buckets"`
+			} `json:"data"`
+		} `json:"Response"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &invResp); err != nil {
+		t.Fatalf("decode inventory: %v", err)
+	}
+	foundItem := false
+	for _, group := range invResp.Response.Data.Buckets {
+		for _, bucket := range group {
+			for _, it := range bucket.Items {
+				if it.ItemInstanceID == id(item.RuntimeKeyHex) {
+					foundItem = true
+				}
+			}
+		}
+	}
+	if !foundItem {
+		t.Fatalf("granted item %s missing from inventory response", id(item.RuntimeKeyHex))
 	}
 }
 func TestSandboxFlagAndNestedOwnership(t *testing.T) {
@@ -219,17 +256,62 @@ func TestAccountItemsExcludesPrivateVault(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	body := w.Body.String()
-	if !strings.Contains(body, `"itemInstanceId":"`+id(carried.RuntimeKeyHex)+`"`) {
-		t.Fatalf("carried item missing from /Account/{id}/Items/: %s", body)
+	var accountItemsResp struct {
+		Response struct {
+			Data struct {
+				Items []struct {
+					ItemInstanceID string `json:"itemInstanceId"`
+				} `json:"items"`
+			} `json:"data"`
+		} `json:"Response"`
 	}
-	if strings.Contains(body, `"itemInstanceId":"`+id(vaulted.RuntimeKeyHex)+`"`) {
-		t.Fatalf("private vault item leaked in anonymous /Account/{id}/Items/: %s", body)
+	if err := json.Unmarshal(w.Body.Bytes(), &accountItemsResp); err != nil {
+		t.Fatalf("decode account items: %v", err)
+	}
+	foundCarried, foundVaulted := false, false
+	for _, it := range accountItemsResp.Response.Data.Items {
+		if it.ItemInstanceID == id(carried.RuntimeKeyHex) {
+			foundCarried = true
+		}
+		if it.ItemInstanceID == id(vaulted.RuntimeKeyHex) {
+			foundVaulted = true
+		}
+	}
+	if !foundCarried {
+		t.Fatalf("carried item %s missing from /Account/{id}/Items/", id(carried.RuntimeKeyHex))
+	}
+	if foundVaulted {
+		t.Fatalf("private vault item %s leaked in anonymous /Account/{id}/Items/", id(vaulted.RuntimeKeyHex))
 	}
 
 	vaultResp := call(s, "GET", "/D1/Platform/Destiny/2/MyAccount/Vault/?membershipId="+id(a.ParentKeyHex), "alice", "")
-	if vaultResp.Code != 200 || !strings.Contains(vaultResp.Body.String(), `"itemInstanceId":"`+id(vaulted.RuntimeKeyHex)+`"`) {
-		t.Fatalf("authenticated MyAccount/Vault missing vaulted item: %d %s", vaultResp.Code, vaultResp.Body.String())
+	if vaultResp.Code != 200 {
+		t.Fatalf("authenticated MyAccount/Vault failed: %d %s", vaultResp.Code, vaultResp.Body.String())
+	}
+	var vaultData struct {
+		Response struct {
+			Data struct {
+				Buckets []struct {
+					Items []struct {
+						ItemInstanceID string `json:"itemInstanceId"`
+					} `json:"items"`
+				} `json:"buckets"`
+			} `json:"data"`
+		} `json:"Response"`
+	}
+	if err := json.Unmarshal(vaultResp.Body.Bytes(), &vaultData); err != nil {
+		t.Fatalf("decode vault response: %v", err)
+	}
+	vaultHasItem := false
+	for _, bucket := range vaultData.Response.Data.Buckets {
+		for _, it := range bucket.Items {
+			if it.ItemInstanceID == id(vaulted.RuntimeKeyHex) {
+				vaultHasItem = true
+			}
+		}
+	}
+	if !vaultHasItem {
+		t.Fatalf("authenticated MyAccount/Vault missing vaulted item %s", id(vaulted.RuntimeKeyHex))
 	}
 }
 
@@ -371,17 +453,6 @@ func TestDeclarativeRoutingPrefixesTrailingSlashesAndEnvelopes(t *testing.T) {
 	}
 }
 
-func TestOAuthResultTemplateEmbedded(t *testing.T) {
-	var b strings.Builder
-	if err := apiTokenTemplate.Execute(&b, "tok-example-123"); err != nil {
-		t.Fatal(err)
-	}
-	html := b.String()
-	if !strings.Contains(html, "tok-example-123") || !strings.Contains(html, "API access authorized") {
-		t.Fatalf("unexpected oauth result template output: %s", html)
-	}
-}
-
 func TestInventoryProjectsMultipleQuestObjectivesWithHoistedCache(t *testing.T) {
 	s, alice, _ := apiSetup(t)
 	ctx := context.Background()
@@ -434,11 +505,31 @@ func TestInventoryProjectsMultipleQuestObjectivesWithHoistedCache(t *testing.T) 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status=%d body=%s", w.Code, w.Body.String())
 	}
-	body := w.Body.String()
-	if !strings.Contains(body, `"objectiveHash":1730759188,"progress":12`) {
-		t.Fatalf("bounty objective missing: %s", body)
+	var summaryResp struct {
+		Response struct {
+			Data struct {
+				Items []struct {
+					Objectives []struct {
+						ObjectiveHash uint32 `json:"objectiveHash"`
+						Progress      int32  `json:"progress"`
+					} `json:"objectives"`
+				} `json:"items"`
+			} `json:"data"`
+		} `json:"Response"`
 	}
-	if !strings.Contains(body, `"objectiveHash":2634200877,"progress":4`) {
-		t.Fatalf("quest objective missing: %s", body)
+	if err := json.Unmarshal(w.Body.Bytes(), &summaryResp); err != nil {
+		t.Fatalf("decode inventory summary: %v", err)
+	}
+	gotProgress := map[uint32]int32{}
+	for _, it := range summaryResp.Response.Data.Items {
+		for _, obj := range it.Objectives {
+			gotProgress[obj.ObjectiveHash] = obj.Progress
+		}
+	}
+	if gotProgress[1730759188] != 12 {
+		t.Fatalf("bounty objective 1730759188 progress = %d, want 12 (all=%v)", gotProgress[1730759188], gotProgress)
+	}
+	if gotProgress[2634200877] != 4 {
+		t.Fatalf("quest objective 2634200877 progress = %d, want 4 (all=%v)", gotProgress[2634200877], gotProgress)
 	}
 }

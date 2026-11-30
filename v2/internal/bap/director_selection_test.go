@@ -17,6 +17,7 @@ func reversedDirectorSelection(activity DirectorSelection) []byte {
 }
 
 func TestDirectorSelectionDecodesIndependentWireOrder(t *testing.T) {
+	t.Parallel()
 	// Original retail Lair selector, independent of the new serializer.
 	raw, _ := hex.DecodeString("08d0e0f7df0f1087ba8ba80f")
 	got, err := ParseDirectorSelection(raw)
@@ -31,6 +32,7 @@ func TestDirectorSelectionDecodesIndependentWireOrder(t *testing.T) {
 }
 
 func TestDirectorSelectionRejectsAmbiguousOrIncompleteIdentity(t *testing.T) {
+	t.Parallel()
 	valid := devilsLairActivity.Marshal()
 	for _, raw := range [][]byte{
 		nil, {8, 1}, {8, 1, 16, 0}, {8, 0x80},
@@ -46,6 +48,7 @@ func TestDirectorSelectionRejectsAmbiguousOrIncompleteIdentity(t *testing.T) {
 }
 
 func TestBuriedCityInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	// Independent normal195 and heroic196 bytes from the installed338-node
 	// inventory. The heroic identity is not reconstructed from the serializer.
 	raw, err := hex.DecodeString("088689b69d0510f4b3a6a406")
@@ -75,6 +78,7 @@ func TestBuriedCityInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T
 }
 
 func TestEyeGateLordInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	// Installed190/191 identities are independent of the selector serializer.
 	raw, err := hex.DecodeString("08cefc95d50c10f4b3a6a406")
 	if err != nil {
@@ -103,6 +107,7 @@ func TestEyeGateLordInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.
 }
 
 func TestGardensSpireInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	// Exact normal197/heroic198 bytes from the retained installed338-node inventory.
 	raw, err := hex.DecodeString("088089b69d0510f4b3a6a406")
 	if err != nil {
@@ -131,6 +136,7 @@ func TestGardensSpireInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing
 }
 
 func TestRisingTideAndAKellRisingInstalledOrdinarySelectorsExcludeAliases(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name, ordinary, alias, identifier string
 		selection                         DirectorSelection
@@ -174,6 +180,7 @@ func TestRisingTideAndAKellRisingInstalledOrdinarySelectorsExcludeAliases(t *tes
 }
 
 func TestRegicideInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	raw, err := hex.DecodeString("0897f382940c10f4b3a6a406")
 	if err != nil {
 		t.Fatal(err)
@@ -204,6 +211,7 @@ func TestRegicideInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) 
 }
 
 func TestLastRitesInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	// Exact installed ordinary265/heroic266 bytes, independent of serialization.
 	raw, err := hex.DecodeString("08fbabf4a90910f4b3a6a406")
 	if err != nil {
@@ -236,6 +244,7 @@ func TestLastRitesInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T)
 }
 
 func TestShrineOryxInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	// Installed ordinary179/heroic180 bytes are independent of the serializer.
 	raw, err := hex.DecodeString("08a3e2dee90d10f4b3a6a406")
 	if err != nil {
@@ -267,6 +276,7 @@ func TestShrineOryxInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T
 }
 
 func TestDirectorStructuralSelectionRoutesAndMatches(t *testing.T) {
+	t.Parallel()
 	registry := NewRegistry()
 	session := &Session{role: "main", server: &Server{SharedTower: true, Registry: registry}}
 	session.towerDirector(DirectorActivityRequest{Subtype: DirectorActivitySubtypeDirectorSelection, SelectionRaw: reversedDirectorSelection(towerActivity)})
@@ -286,6 +296,7 @@ func TestDirectorStructuralSelectionRoutesAndMatches(t *testing.T) {
 }
 
 func TestDirectorRejectsMalformedSelectionBeforeChangingSession(t *testing.T) {
+	t.Parallel()
 	registry := NewRegistry()
 	session := &Session{role: "main", server: &Server{SharedTower: true, Registry: registry}, sharedTowerSelected: true}
 	// Director field11 carries the selection; field2 is subtype4.
@@ -303,6 +314,7 @@ func TestDirectorRejectsMalformedSelectionBeforeChangingSession(t *testing.T) {
 }
 
 func TestEnemyOfMyEnemyDirectorSelectionUsesInstalledNormal(t *testing.T) {
+	t.Parallel()
 	// Independent installed normal251 selector; difficulty252 is a separate node.
 	raw, err := hex.DecodeString("08ad9da0e70e10f4b3a6a406")
 	if err != nil {
@@ -324,6 +336,7 @@ func TestEnemyOfMyEnemyDirectorSelectionUsesInstalledNormal(t *testing.T) {
 }
 
 func TestPrometheanCodeInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	// Installed274 and275 selectors are independent of the serializer.
 	raw, err := hex.DecodeString("08bbed92e60f10f4b3a6a406")
 	if err != nil {
@@ -356,6 +369,7 @@ func TestPrometheanCodeInstalledOrdinarySelectorExcludesDifficultyAlias(t *testi
 }
 
 func TestLostToLightInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	raw, err := hex.DecodeString("08eecbb2f90410f4b3a6a406")
 	if err != nil {
 		t.Fatal(err)
@@ -387,6 +401,7 @@ func TestLostToLightInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.
 }
 
 func TestSilentFangInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T) {
+	t.Parallel()
 	raw, err := hex.DecodeString("0891a8c5940210f4b3a6a406")
 	if err != nil {
 		t.Fatal(err)
@@ -423,6 +438,7 @@ func TestSilentFangInstalledOrdinarySelectorExcludesDifficultyAlias(t *testing.T
 }
 
 func TestGardenAndRulingHouseInstalledOrdinarySelectorsExcludeAliases(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		kind, ordinary, alias, identifier string
 		selection                         DirectorSelection
@@ -471,6 +487,7 @@ func TestGardenAndRulingHouseInstalledOrdinarySelectorsExcludeAliases(t *testing
 }
 
 func TestQueensRansomInstalledOrdinarySelectorExcludesAlias(t *testing.T) {
+	t.Parallel()
 	raw, err := hex.DecodeString("08dfb7e4810610f4b3a6a406")
 	if err != nil {
 		t.Fatal(err)
@@ -508,6 +525,7 @@ func TestQueensRansomInstalledOrdinarySelectorExcludesAlias(t *testing.T) {
 }
 
 func TestWolvesGambitInstalledOrdinarySelectorExcludesAlias(t *testing.T) {
+	t.Parallel()
 	raw, err := hex.DecodeString("0894808ca90d10f4b3a6a406")
 	if err != nil {
 		t.Fatal(err)

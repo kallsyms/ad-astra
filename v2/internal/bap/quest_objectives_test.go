@@ -7,6 +7,7 @@ import (
 )
 
 func TestQuestObjectiveLiveVectors(t *testing.T) {
+	t.Parallel()
 	// Independent 33-byte schema-built packet accepted by RPCS3 September 11:
 	// selectors were all -1; root.6 alone displayed 2/10 and 10%.
 	want, _ := hex.DecodeString("030000000500000065000000010000000100000001000000010000000100000000")
@@ -39,6 +40,7 @@ func TestQuestObjectiveLiveVectors(t *testing.T) {
 }
 
 func TestQuestObjectiveValidation(t *testing.T) {
+	t.Parallel()
 	for _, bad := range [][]int32{{-1}, make([]int32, 9)} {
 		if _, err := BuildQuestObjectiveDelta(bad); err == nil {
 			t.Fatalf("accepted %+v", bad)

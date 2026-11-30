@@ -13,6 +13,7 @@ import (
 )
 
 func TestMissionStatsOutboxDoesNotReenterRuntimeLock(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	g, err := game.Open(ctx, "stats-outbox", "titan", "dark-within", game.DarkWithinScript, nil)
@@ -56,6 +57,7 @@ func TestMissionStatsOutboxDoesNotReenterRuntimeLock(t *testing.T) {
 }
 
 func TestMissionCombatHardwareCounts(t *testing.T) {
+	t.Parallel()
 	for name, want := range map[string]missionStats{"dark-within": {Kills: 39, Precision: 11, Primary: 28}, "warmind": {Kills: 63, Precision: 6, Deaths: 2, Primary: 27}} {
 		raw, err := os.ReadFile("../../../captures/ps3/analysis/20260912-mission-reconciliation/" + name + ".json")
 		if err != nil {
@@ -111,6 +113,7 @@ func TestMissionCombatHardwareCounts(t *testing.T) {
 }
 
 func TestMissionStatsWireCounters(t *testing.T) {
+	t.Parallel()
 	raw, err := buildMissionStatsSensorState(activityScoreboardKey, missionStats{Kills: 63, Precision: 6, Deaths: 2, Primary: 27}, false)
 	if err != nil {
 		t.Fatal(err)
@@ -160,6 +163,7 @@ func TestMissionStatsWireCounters(t *testing.T) {
 }
 
 func TestDarkWithinXPMatchesEveryNativeSnapshot(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("../../../captures/ps3/analysis/20260912-mission-reconciliation/dark-within.json")
 	if err != nil {
 		t.Fatal(err)
@@ -208,6 +212,7 @@ func TestDarkWithinXPMatchesEveryNativeSnapshot(t *testing.T) {
 }
 
 func TestMissionInitializationClearsAllInheritedPlayerCounters(t *testing.T) {
+	t.Parallel()
 	body, err := buildMissionStatsSensorState(activityScoreboardKey, missionStats{}, true)
 	if err != nil {
 		t.Fatal(err)
@@ -237,6 +242,7 @@ func TestMissionInitializationClearsAllInheritedPlayerCounters(t *testing.T) {
 }
 
 func TestMissionStatsReassertsOwnedCountersAfterSceneReset(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	primary := &Session{outbound: make(chan outboundBatch, 1)}

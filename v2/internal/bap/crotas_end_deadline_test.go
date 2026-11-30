@@ -17,6 +17,7 @@ import (
 // The private raid opens only the primary service. A real plate activated the
 // defense in X, but waiting for Warmind's role4 stalled its first deadline.
 func TestCrotasDefensePublishesWithOnlyPrimaryStream(t *testing.T) {
+	t.Parallel()
 	for _, failure := range []string{"none", "dispatch", "publication", "retired"} {
 		t.Run(failure, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

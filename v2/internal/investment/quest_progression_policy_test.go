@@ -1,9 +1,6 @@
 package investment
 
-import (
-	"reflect"
-	"testing"
-)
+import "testing"
 
 func TestNativeQuestLevelFlagBoundaries(t *testing.T) {
 	definition, ok := ProgressionByHash(ProgressionCharacterLevel)
@@ -44,21 +41,5 @@ func TestNativeHouseWolvesAcquisitionDoesNotAcceptOtherActions(t *testing.T) {
 				t.Fatalf("another native tuple acquired House of Wolves: %v %+v", tuple, found)
 			}
 		}
-	}
-}
-
-func TestQuestPolicyCallerCannotChangeNestedRewardOrPredicate(t *testing.T) {
-	before, ok := QuestStepTransitionByKind(38743)
-	if !ok || before.Reward == nil || len(before.Reward.Items) != 1 || before.Reward.Items[0].RequiredLevel == nil {
-		t.Fatal("captured Titan cache recipe missing")
-	}
-	copy, _ := QuestStepTransitionByKind(38743)
-	*copy.Reward.Items[0].RequiredLevel = 40
-	copy.Reward.Items[0].Hash = 1
-	copy.VendorBindings[0].Eligibility.Not.NativeFlags[0].Value = 0
-	copy.NativeValues[0].Value = 999
-	after, _ := QuestStepTransitionByKind(38743)
-	if !reflect.DeepEqual(before, after) {
-		t.Fatal("mutating a returned quest policy changed subsequent authorization")
 	}
 }

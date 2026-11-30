@@ -7,6 +7,7 @@ import (
 )
 
 func TestDustPalaceAuthoredProjectionAndCheckpoints(t *testing.T) {
+	t.Parallel()
 	spec := dustPalaceSpec()
 	if _, err := spec.resolve(); err != nil {
 		t.Fatal(err)
@@ -45,6 +46,7 @@ func TestDustPalaceAuthoredProjectionAndCheckpoints(t *testing.T) {
 }
 
 func TestDustPalaceFlayersHaveSeparateFixedAuthority(t *testing.T) {
+	t.Parallel()
 	commands, err := dustPalaceBosses()
 	if err != nil {
 		t.Fatal(err)

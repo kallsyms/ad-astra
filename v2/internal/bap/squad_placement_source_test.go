@@ -7,6 +7,7 @@ import (
 )
 
 func TestSquadPlacementSourcePreservesWireAndHistoricalJSON(t *testing.T) {
+	t.Parallel()
 	// Authority+0x50 occupies the ninth optional field. The following 55-bit
 	// reference is registry c2348fd9, family1, index96. This golden is assembled
 	// from the native schema field order, independently of the Go writer.

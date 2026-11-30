@@ -63,6 +63,7 @@ func worldSwitchHasPerk(t *testing.T, body []byte, want int16) bool {
 }
 
 func TestOrdinarySubclassSwitchPublishesCurrentItemAndWorld(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	store, _, character := newQuestMutationTestStore(t, ctx)
@@ -160,6 +161,7 @@ func TestOrdinarySubclassSwitchPublishesCurrentItemAndWorld(t *testing.T) {
 }
 
 func TestCapturedSubclassSwitchRequestsAndSparseNodeBodies(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Cases []struct {
 			RequestHex string   `json:"request_hex"`

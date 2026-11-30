@@ -42,6 +42,7 @@ func checkpointKRows(t *testing.T) []SelectedAccountResponse {
 }
 
 func TestDevilsCheckpointKObservedAdmissionArms(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	g, err := game.OpenDefinition(ctx, "checkpoint-k", "owner", game.Definition{Activity: "devils-lair", Source: `(function(ctx){ctx.on("seed",function(){ctx.state.scene="refinery";ctx.state.sceneEpoch=1;ctx.state.phase="refinery_wave_1";ctx.state.interrupted=true;});})`}, nil)
@@ -115,6 +116,7 @@ func TestDevilsCheckpointKObservedAdmissionArms(t *testing.T) {
 }
 
 func TestDevilsCheckpointMembershipObservationStrictAndSparse(t *testing.T) {
+	t.Parallel()
 	rows := checkpointKRows(t)
 	var b towerBubbleState
 	for _, r := range rows {
@@ -166,6 +168,7 @@ func TestDevilsCheckpointMembershipObservationStrictAndSparse(t *testing.T) {
 }
 
 func TestDevilsCheckpointContextDiagnostics(t *testing.T) {
+	t.Parallel()
 	_, err := armDevilsLairCheckpoint("refinery", 1, 0, worldReference{}, "owned-death")
 	if err == nil {
 		t.Fatal("zero reference admitted")

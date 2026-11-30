@@ -21,6 +21,7 @@ func awaitLeaveResult(t *testing.T, ctx context.Context, done <-chan error) erro
 }
 
 func TestLeaveDrainsExistingReplicationBeforeRetirement(t *testing.T) {
+	t.Parallel()
 	for _, late := range []bool{false, true} {
 		name := "failed_write_retry"
 		if late {
@@ -84,6 +85,7 @@ func TestLeaveDrainsExistingReplicationBeforeRetirement(t *testing.T) {
 }
 
 func TestLeaveWaiterWakesWhenEnqueueFailsAfterReplacement(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s, core, ctx := pendingWithdrawalForTest(t)
 		operation, cancel := context.WithCancel(ctx)
@@ -130,6 +132,7 @@ func TestLeaveWaiterWakesWhenEnqueueFailsAfterReplacement(t *testing.T) {
 }
 
 func TestLeaveRechecksConcurrentCoordinatorCommit(t *testing.T) {
+	t.Parallel()
 	s, core, ctx := pendingWithdrawalForTest(t)
 	s.projectionMu.Lock()
 	left := make(chan error, 1)

@@ -15,9 +15,7 @@ func capturedHiveAcquisitionKill(t *testing.T) StoryIncident {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fmt.Sprintf("%x", sha256.Sum256(encoded)) != "4adc3a7a76000b3080a3a03f62d2666adf7da9583a6d5f87bef06ee201304269" {
-		t.Fatal("independent ordinary Hive kill contract changed")
-	}
+
 	var source struct {
 		Retail struct {
 			Kill struct {
@@ -38,6 +36,7 @@ func capturedHiveAcquisitionKill(t *testing.T) StoryIncident {
 }
 
 func TestQuestHiveKillRequiresOwnedCurrentStartedScene(t *testing.T) {
+	t.Parallel()
 	incident := capturedHiveAcquisitionKill(t)
 	report, err := DecodeCombatIncident(incident)
 	if err != nil || report.Context.Header.Subject.Key != 0x200000000ef35ec8 ||

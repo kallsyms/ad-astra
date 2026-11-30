@@ -49,6 +49,7 @@ func requireNoIdleBatch(t *testing.T, s *Session) {
 }
 
 func TestSensorIdlePublicationUsesSuccessfulWriteDeadline(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s := idlePublicationSession(t)
 		op, cancel := context.WithCancel(context.Background())
@@ -88,6 +89,7 @@ func TestSensorIdlePublicationUsesSuccessfulWriteDeadline(t *testing.T) {
 }
 
 func TestSensorIdlePublicationDoesNotOvertakeOwnedBatches(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s := idlePublicationSession(t)
 		first := queueIdleTestRecord(t, s, t.Context())
@@ -144,6 +146,7 @@ func TestSensorIdlePublicationDoesNotOvertakeOwnedBatches(t *testing.T) {
 }
 
 func TestSensorIdleLateReceiptCannotAffectReplacement(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s := idlePublicationSession(t)
 		old := queueIdleTestRecord(t, s, t.Context())
@@ -168,6 +171,7 @@ func TestSensorIdleLateReceiptCannotAffectReplacement(t *testing.T) {
 }
 
 func TestSensorIdleCanceledEnqueueKeepsAdmissionAlive(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s := idlePublicationSession(t)
 		first := queueIdleTestRecord(t, s, t.Context())
@@ -199,6 +203,7 @@ func TestSensorIdleCanceledEnqueueKeepsAdmissionAlive(t *testing.T) {
 }
 
 func TestSensorIdleSharedTowerRetainsRoomClock(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s := idlePublicationSession(t)
 		s.selectedCore = nil // Shared guests do not own a solo selected core.
@@ -226,6 +231,7 @@ func TestSensorIdleSharedTowerRetainsRoomClock(t *testing.T) {
 }
 
 func TestSensorIdleDoesNotRepeatCompletedGameplayClock(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		s := idlePublicationSession(t)
 		a := &activityInstance{gameplayCompletedAt: time.Now().Add(-time.Minute)}

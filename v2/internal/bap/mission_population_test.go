@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestMissionPopulationSeparatesFixedActorsFromDynamicDemand(t *testing.T) {
+	t.Parallel()
 	scene := packageSceneDefinition{StateHash: "population-test", Sensors: []SensorInitialDefinition{
 		{Key: "00000001", Name: "squad", Variant: 1, Index: 4},
 		{Key: "00000001", Name: "boss", Variant: 2, Index: 5},

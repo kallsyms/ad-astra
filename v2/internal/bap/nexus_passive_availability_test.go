@@ -41,6 +41,7 @@ func nexusPassiveResume(t *testing.T, trial *threeMissionActorRecoveryTrial, can
 }
 
 func TestNexusPassiveAvailabilityPendingRetirementTwins(t *testing.T) {
+	t.Parallel()
 	for _, cancel := range []bool{false, true} {
 		for _, retired := range []bool{false, true} {
 			t.Run(fmt.Sprintf("cancel=%v/retired=%v", cancel, retired), func(t *testing.T) {
@@ -96,6 +97,7 @@ func TestNexusPassiveAvailabilityPendingRetirementTwins(t *testing.T) {
 }
 
 func TestNexusPassiveAvailabilityFirstHeldGetterAndNewPublishedLife(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, item := nexusPassiveServing(t)
 		core := trial.sessions[1].selectedCore
@@ -136,6 +138,7 @@ func TestNexusPassiveAvailabilityFirstHeldGetterAndNewPublishedLife(t *testing.T
 }
 
 func TestNexusPassiveAvailabilityStopsNewLegacyRetirementReceipts(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, item := nexusPassiveServing(t)
 		key := trial.actorKey(t, item, 2, item.actor)

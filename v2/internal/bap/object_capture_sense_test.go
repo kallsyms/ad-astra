@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestObjectCaptureSenseRequiresCurrentPublishedRequest(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		mutate func(*ObjectSenseState, *ObjectInitialState)

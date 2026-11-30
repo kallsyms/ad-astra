@@ -75,6 +75,7 @@ func darkBeyondTemplePolicyTrial(t *testing.T) (actorLifecycleTrial, *[]game.Com
 }
 
 func TestDarkBeyondCapturedTemplePopulationDestruction(t *testing.T) {
+	t.Parallel()
 	trial, projected := darkBeyondTemplePolicyTrial(t)
 	frames := make(map[int]actorLifecycleFrame)
 	for _, captured := range trial.fixture.Cases {

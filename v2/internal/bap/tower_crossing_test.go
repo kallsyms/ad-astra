@@ -119,6 +119,7 @@ func assertSharedDestination(t *testing.T, output []towerCrossingPublication, se
 }
 
 func TestSharedTowerHostAndGuestCrossingRetainOtherPlayers(t *testing.T) {
+	t.Parallel()
 	for _, hostMoves := range []bool{false, true} {
 		t.Run(map[bool]string{false: "guest", true: "host"}[hostMoves], func(t *testing.T) {
 			room, host, guest := sharedCrossingRoom(t)
@@ -157,6 +158,7 @@ func TestSharedTowerHostAndGuestCrossingRetainOtherPlayers(t *testing.T) {
 }
 
 func TestSharedTowerCrossingWaitsForMatchingSourcePurge(t *testing.T) {
+	t.Parallel()
 	for _, purgeFirst := range []bool{false, true} {
 		t.Run(map[bool]string{false: "current-first", true: "purge-first"}[purgeFirst], func(t *testing.T) {
 			_, host, guest := sharedCrossingRoom(t)
@@ -195,6 +197,7 @@ func TestSharedTowerCrossingWaitsForMatchingSourcePurge(t *testing.T) {
 }
 
 func TestSharedTowerFailedSceneWriteDoesNotCompleteInitialization(t *testing.T) {
+	t.Parallel()
 	_, host, guest := sharedCrossingRoom(t)
 	body := sharedCrossingAuthority(worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 16, Ordinal: 16}}})
 	if _, err := sharedCrossingRequest(t, host, host, guest, SAClientAuthoritativeDataUpdate, body, true); !errors.Is(err, io.ErrClosedPipe) {
@@ -211,6 +214,7 @@ func TestSharedTowerFailedSceneWriteDoesNotCompleteInitialization(t *testing.T) 
 }
 
 func TestSharedTowerMapAuthorityFollowsResidentWithoutDuplicateSimulation(t *testing.T) {
+	t.Parallel()
 	_, host, guest := sharedCrossingRoom(t)
 	move := func(peer *Session, index int32) []towerCrossingPublication {
 		t.Helper()
@@ -286,6 +290,7 @@ func TestSharedTowerMapAuthorityFollowsResidentWithoutDuplicateSimulation(t *tes
 // immediately following byte epoch, whereas repeated S17 fragments may retain
 // the current epoch. Claims remain private; epoch-only barriers do not claim.
 func TestSharedTowerEntityEpochsAcrossInterleavedClaimsAndPurges(t *testing.T) {
+	t.Parallel()
 	room, host, guest := sharedCrossingRoom(t)
 	for _, peer := range []*Session{host, guest} {
 		peer.towerBubble.epoch = 254

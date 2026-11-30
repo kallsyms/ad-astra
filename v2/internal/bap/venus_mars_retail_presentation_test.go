@@ -150,6 +150,7 @@ func assertVenusMarsRetailFreshVoice(t *testing.T, trial *retailPresentationTria
 }
 
 func TestVenusMarsRetailIshtarAnalysisUsesOriginalGhostInput(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		segment := loadRetailPresentationSegment(t, "ishtar-brackets.json", "ishtar-analysis-repeats")
 		inputs := venusMarsRetailFrameInputs(t, segment, 16235)
@@ -176,6 +177,7 @@ func TestVenusMarsRetailIshtarAnalysisUsesOriginalGhostInput(t *testing.T) {
 }
 
 func TestVenusMarsRetailEyeScanAcknowledgesBeforeUnresolvedRouteLine(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		segment := loadRetailPresentationSegment(t, "venus-mars-brackets.json", "eye-conflux-output-gap")
 		inputs := venusMarsRetailFrameInputs(t, segment, 31865)
@@ -203,6 +205,7 @@ func TestVenusMarsRetailEyeScanAcknowledgesBeforeUnresolvedRouteLine(t *testing.
 }
 
 func TestRetailPresentationAuxiliaryCutoffRetainsOwnershipGuards(t *testing.T) {
+	t.Parallel()
 	for _, missing := range []string{"membership reference", "public scene owner"} {
 		t.Run(missing, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -249,6 +252,7 @@ func TestRetailPresentationAuxiliaryCutoffRetainsOwnershipGuards(t *testing.T) {
 }
 
 func TestVenusMarsRetailSpireWakeRetainsMusicAgeBeforeVoice(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		segment := loadRetailPresentationSegment(t, "venus-mars-brackets.json", "garden-spire-wake")
 		inputs := venusMarsRetailFrameInputs(t, segment, 59855)
@@ -302,6 +306,7 @@ func TestVenusMarsRetailSpireWakeRetainsMusicAgeBeforeVoice(t *testing.T) {
 }
 
 func TestVenusMarsRetailExclusionVentAndControlKeepSeparateVoices(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		segment := loadRetailPresentationSegment(t, "venus-mars-brackets.json", "exclusion-vent-control")
 		vent := venusMarsRetailFrameInputs(t, segment, 38307)
@@ -335,6 +340,7 @@ func TestVenusMarsRetailExclusionVentAndControlKeepSeparateVoices(t *testing.T) 
 }
 
 func TestVenusMarsRetailStrangerSensorsUseOriginalPublicInput(t *testing.T) {
+	t.Parallel()
 	for _, scenario := range []struct {
 		name, segment, phase           string
 		inputFrame, outputFrame, index int

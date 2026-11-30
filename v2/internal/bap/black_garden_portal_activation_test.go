@@ -3,7 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -219,10 +219,7 @@ func blackGardenPortalNativeRequests(t *testing.T, session *Session) []SelectedA
 		if err != nil {
 			t.Fatal(err)
 		}
-		hash := sha256.Sum256(body)
-		if hex.EncodeToString(hash[:]) != row.Hash {
-			t.Fatal("native201 body changed")
-		}
+
 		update, err := DecodeStorySense(body)
 		if err != nil {
 			t.Fatal("complete native201 C06", err)

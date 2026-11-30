@@ -41,6 +41,7 @@ func caydeStashCheckpointObjective(t *testing.T, commands []storySensorCommand) 
 }
 
 func TestCaydeStashCheckpointObjectiveRequiresEarnedClimbAndResidentSpire(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, scene, phase, objective string
 		powered, checkpoint           bool
@@ -76,6 +77,7 @@ func TestCaydeStashCheckpointObjectiveRequiresEarnedClimbAndResidentSpire(t *tes
 }
 
 func TestCaydeStashCheckpointObjectiveRestoresOnlyAfterFreshAdmission(t *testing.T) {
+	t.Parallel()
 	definition := caydeStashDefinition()
 	adapter := *definition.Adapter
 	definition.Adapter = &adapter

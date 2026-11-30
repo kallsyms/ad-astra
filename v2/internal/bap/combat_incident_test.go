@@ -11,6 +11,7 @@ import (
 // Identities and compatible layouts were decoded independently from native
 // ELF descriptors, including the retail report that fits both tail schemas.
 func TestCombatActorAttribution(t *testing.T) {
+	t.Parallel()
 	testCombatActorFixtures(t, "testdata/combat-actor-reports.json")
 }
 

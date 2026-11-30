@@ -9,6 +9,7 @@ import (
 )
 
 func TestMissionTimerMatchesHardware(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../captures/ps3/analysis/20260912-mission-reconciliation/timer-records.json")
 	if err != nil {
 		t.Fatal(err)
@@ -43,6 +44,7 @@ func TestMissionTimerMatchesHardware(t *testing.T) {
 }
 
 func TestMissionClockMatchesHardware(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../captures/ps3/analysis/20260912-mission-reconciliation/clock-records.json")
 	if err != nil {
 		t.Fatal(err)

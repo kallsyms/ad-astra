@@ -124,6 +124,7 @@ func requireChaliceActorAdmission(t *testing.T, core *selectedAccountCore, curre
 }
 
 func TestBlightedChaliceIntroductionEstablishesActorLifetime(t *testing.T) {
+	t.Parallel()
 	for _, node := range []int16{87, 327, 335, 336} {
 		t.Run(fmt.Sprint(node), func(t *testing.T) {
 			trial, activity, _, project := newChaliceActorProjectionTrial(t, node)
@@ -178,6 +179,7 @@ func TestBlightedChaliceIntroductionEstablishesActorLifetime(t *testing.T) {
 }
 
 func TestBlightedChaliceMalokSummonAndContinuationsKeepActorLifetime(t *testing.T) {
+	t.Parallel()
 	trial, activity, initialize, project := newChaliceActorProjectionTrial(t, 87)
 	core := activity.sockets[0].selectedCore
 	trial.send("strike.scene.ready", map[string]any{"id": "pits"})

@@ -2,6 +2,7 @@ package destinyapi
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http/httptest"
 	"reflect"
@@ -36,7 +37,8 @@ func TestSandboxTypedIdentityBoundaryBeforeSideEffects(t *testing.T) {
 		{"character_unlock_flags", fmt.Sprintf(`{"character_id":%q,"dry_run":true}`, bob.ID), 403},
 	} {
 		w := call(s, "POST", "/Sandbox/"+request.route, "alice", request.body)
-		if w.Code != request.status || !strings.Contains(w.Body.String(), `"ErrorCode"`) {
+		var errEnv apiError
+		if w.Code != request.status || json.Unmarshal(w.Body.Bytes(), &errEnv) != nil || errEnv.ErrorCode == 0 {
 			t.Fatalf("%s: %d %s", request.route, w.Code, w.Body.String())
 		}
 	}
@@ -70,7 +72,22 @@ func TestSandboxDispatchKeepsURLAndConsumesCanonicalTypedPayload(t *testing.T) {
 	if err := s.Store.DB().QueryRowContext(context.Background(), `SELECT payload_json FROM debug_events`).Scan(&payload); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(payload, bob.ID) || strings.Contains(payload, "metadata") || strings.Contains(payload, "CHARACTER_ID") {
-		t.Fatal("event retained a different interpretation from validated typed payload")
+	var decoded map[string]any
+	if err := json.Unmarshal([]byte(payload), &decoded); err != nil {
+		t.Fatalf("decode persisted payload_json: %v", err)
+	}
+	if decoded["character_id"] != alice.ID {
+		t.Fatalf("persisted character_id = %#v, want %q", decoded["character_id"], alice.ID)
+	}
+	if _, hasMeta := decoded["metadata"]; hasMeta {
+		t.Fatalf("persisted payload retained unused metadata: %+v", decoded)
+	}
+	if _, hasUpper := decoded["CHARACTER_ID"]; hasUpper {
+		t.Fatalf("persisted payload retained raw duplicate key: %+v", decoded)
+	}
+	for k, v := range decoded {
+		if str, ok := v.(string); ok && str == bob.ID {
+			t.Fatalf("persisted payload retained foreign character ID under %q: %+v", k, decoded)
+		}
 	}
 }

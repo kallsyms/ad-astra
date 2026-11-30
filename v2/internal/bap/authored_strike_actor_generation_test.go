@@ -262,6 +262,7 @@ func (trial coldActorTrial) actor() map[string]any {
 }
 
 func TestAuthoredStrikeActorColdGenerationNativeLifecycle(t *testing.T) {
+	t.Parallel()
 	trial := newColdActorTrial(t)
 	trial.send(t, trial.packets[230])
 	if len(trial.actor()) != 0 {
@@ -291,6 +292,7 @@ func TestAuthoredStrikeActorColdGenerationNativeLifecycle(t *testing.T) {
 }
 
 func TestAuthoredStrikeActorColdGenerationOmissionAndEpochControls(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"omit-cold-seed", "disabled", "authority-restart", "replacement-core", "duplicate-after-observation-restart"} {
 		t.Run(name, func(t *testing.T) {
 			trial := newColdActorTrial(t)
@@ -334,6 +336,7 @@ func TestAuthoredStrikeActorColdGenerationOmissionAndEpochControls(t *testing.T)
 }
 
 func TestAuthoredStrikeActorGenerationFreshnessAndOmissions(t *testing.T) {
+	t.Parallel()
 	packets := coldActorPackets(t)
 	key := StorySensorKey{0xf300fb1f, 2, 15}
 	seed, sparse := coldActorRecord(t, packets[230], key), coldActorRecord(t, packets[1386], key)

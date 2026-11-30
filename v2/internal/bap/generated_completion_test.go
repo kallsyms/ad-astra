@@ -20,6 +20,7 @@ func assertGeneratedFailure(t *testing.T, payload []byte, token uint16) {
 }
 
 func TestGeneratedCompletionSeparatesResultFromVersion(t *testing.T) {
+	t.Parallel()
 	for _, version := range []int32{0, 1, 67, 280} {
 		var writer SchemaBitWriter
 		writeGeneratedCompletionHeader(&writer, 0x0195, 0, version)
@@ -43,6 +44,7 @@ func TestGeneratedCompletionSeparatesResultFromVersion(t *testing.T) {
 }
 
 func TestGeneratedMutationDenialsCarryApplicationFailure(t *testing.T) {
+	t.Parallel()
 	for _, request := range []string{
 		"019200000000000000004af14000000080",
 		"0193", "0195", "0321", "0385", "0388",

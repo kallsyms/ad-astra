@@ -73,6 +73,7 @@ func restorationAssertNetworkTarget(t *testing.T, trial *retailPresentationTrial
 }
 
 func TestRestorationRetailNetworkTargetAcknowledgment(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, segment := restorationNetworkTrial(t)
 		mark := trial.Mark()
@@ -133,6 +134,7 @@ func restorationNetworkInput(t *testing.T, trial *retailPresentationTrial, input
 }
 
 func TestRestorationNetworkAcknowledgmentRequiresPublishedTarget(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, segment := restorationNetworkTrial(t)
 		ack := earthMoonRetailInput(t, segment, 3313, SAKind06)
@@ -176,6 +178,7 @@ func TestRestorationNetworkAcknowledgmentRequiresPublishedTarget(t *testing.T) {
 }
 
 func TestRestorationNetworkAcknowledgmentRequiresFreshCommittedReport(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, segment := restorationNetworkTrial(t)
 		restorationAcceptNetwork(t, trial, segment)
@@ -195,6 +198,7 @@ func TestRestorationNetworkAcknowledgmentRequiresFreshCommittedReport(t *testing
 }
 
 func TestRestorationNetworkAcknowledgmentSurvivesUnrelatedPendingOutput(t *testing.T) {
+	t.Parallel()
 	for _, role := range []int{1, 2} {
 		t.Run(fmt.Sprint("pending-role=", role), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -248,6 +252,7 @@ func TestRestorationNetworkAcknowledgmentSurvivesUnrelatedPendingOutput(t *testi
 }
 
 func TestRestorationNetworkAcknowledgmentRetriesFrozenPresentation(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, segment := restorationNetworkTrial(t)
 		restorationAcceptNetwork(t, trial, segment)
@@ -291,6 +296,7 @@ func TestRestorationNetworkAcknowledgmentRetriesFrozenPresentation(t *testing.T)
 }
 
 func TestRestorationNetworkTargetAcknowledgmentLifetimeAndFields(t *testing.T) {
+	t.Parallel()
 	segment := loadRetailPresentationSegment(t, "restoration-network-ack.json", "restoration-network-target-acknowledgment")
 	ack := earthMoonRetailInput(t, segment, 3313, SAKind06)
 	inner := retailPresentationBytes(t, ack.InnerHex, ack.InnerSHA256, ack.ID)
@@ -388,6 +394,7 @@ func restorationReplacePrimary(t *testing.T, trial *retailPresentationTrial) *Se
 }
 
 func TestRestorationNetworkPresentationNewPrimary(t *testing.T) {
+	t.Parallel()
 	for _, earned := range []bool{false, true} {
 		t.Run(fmt.Sprint("earned=", earned), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

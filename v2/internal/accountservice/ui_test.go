@@ -8,12 +8,70 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"golang.org/x/net/html"
 	"golang.org/x/oauth2"
 )
+
+func parseHTMLDoc(t *testing.T, raw string) *html.Node {
+	t.Helper()
+	doc, err := html.Parse(strings.NewReader(raw))
+	if err != nil {
+		t.Fatalf("parse HTML: %v", err)
+	}
+	return doc
+}
+
+func htmlAttr(n *html.Node, key string) (string, bool) {
+	for _, a := range n.Attr {
+		if a.Key == key {
+			return a.Val, true
+		}
+	}
+	return "", false
+}
+
+func htmlHasClass(n *html.Node, class string) bool {
+	val, ok := htmlAttr(n, "class")
+	if !ok {
+		return false
+	}
+	return slices.Contains(strings.Fields(val), class)
+}
+
+func htmlText(n *html.Node) string {
+	var b strings.Builder
+	var walk func(*html.Node)
+	walk = func(cur *html.Node) {
+		if cur.Type == html.TextNode {
+			b.WriteString(cur.Data)
+		}
+		for c := cur.FirstChild; c != nil; c = c.NextSibling {
+			walk(c)
+		}
+	}
+	walk(n)
+	return b.String()
+}
+
+func findHTMLNodes(root *html.Node, match func(*html.Node) bool) []*html.Node {
+	var out []*html.Node
+	var walk func(*html.Node)
+	walk = func(cur *html.Node) {
+		if match(cur) {
+			out = append(out, cur)
+		}
+		for c := cur.FirstChild; c != nil; c = c.NextSibling {
+			walk(c)
+		}
+	}
+	walk(root)
+	return out
+}
 
 func TestHomeBungieLinkSurvivesExpiredTokenAndProviderFailure(t *testing.T) {
 	s, ts := testService(t)
@@ -40,7 +98,7 @@ func TestHomeBungieLinkSurvivesExpiredTokenAndProviderFailure(t *testing.T) {
 		linked, expired, failure bool
 	}{
 		{name: "unlinked", want: "Connect Bungie.net"},
-		{name: "linked", linked: true, want: "✓ Bungie connected"},
+		{name: "linked", linked: true, want: "Bungie connected"},
 		{name: "expired", linked: true, expired: true, want: "Authorize character import"},
 		{name: "provider failure", linked: true, failure: true, want: "Could not load Bungie memberships."},
 	} {
@@ -63,11 +121,20 @@ func TestHomeBungieLinkSurvivesExpiredTokenAndProviderFailure(t *testing.T) {
 			defer resp.Body.Close()
 			b, _ := io.ReadAll(resp.Body)
 			body := string(b)
-			if resp.StatusCode != 200 || !strings.Contains(body, tc.want) || !strings.Contains(body, "</html>") {
-				t.Fatalf("incomplete or unexpected page: status=%d, want=%q", resp.StatusCode, tc.want)
+			if resp.StatusCode != 200 {
+				t.Fatalf("status=%d", resp.StatusCode)
 			}
-			if tc.linked && strings.Contains(body, "Connect Bungie.net") {
-				t.Fatal("connected user still sees connect button")
+			doc := parseHTMLDoc(t, body)
+			pageText := htmlText(doc)
+			if !strings.Contains(pageText, tc.want) {
+				t.Fatalf("page text missing %q", tc.want)
+			}
+			if tc.linked {
+				for _, btn := range findHTMLNodes(doc, func(n *html.Node) bool { return n.Type == html.ElementNode && n.Data == "button" }) {
+					if strings.TrimSpace(htmlText(btn)) == "Connect Bungie.net" {
+						t.Fatal("connected user still sees Connect Bungie.net button")
+					}
+				}
 			}
 			if strings.Contains(body, "test-bungie-token") {
 				t.Fatal("provider token exposed in HTML")
@@ -97,8 +164,9 @@ func TestPublicAPIDocsProjectOnlyPublicEnvironmentFields(t *testing.T) {
 			}
 		}
 		if path == "/docs/" {
-			if !strings.HasSuffix(strings.TrimSpace(string(b)), "</html>") || !strings.Contains(string(b), "EquipItem") {
-				t.Fatal("HTML reference did not render completely")
+			doc := parseHTMLDoc(t, string(b))
+			if !strings.Contains(htmlText(doc), "EquipItem") {
+				t.Fatal("HTML reference did not render EquipItem documentation")
 			}
 			continue
 		}
@@ -186,14 +254,35 @@ func TestImportFeedbackShowsEscapedWarningsWithoutAPIEnvelope(t *testing.T) {
 			raw, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
 			body := string(raw)
-			if !strings.Contains(body, tc.message) || strings.Contains(body, "ErrorCode") || strings.Contains(body, "Import result:") {
+			doc := parseHTMLDoc(t, body)
+			pageText := htmlText(doc)
+			if !strings.Contains(pageText, tc.message) || strings.Contains(body, "ErrorCode") || strings.Contains(body, "Import result:") {
 				t.Fatal("raw or incorrect import feedback")
 			}
-			if strings.Contains(body, `<section class="import-warnings"`) != tc.warnings {
-				t.Fatal("wrong warning panel visibility")
+			warningSections := findHTMLNodes(doc, func(n *html.Node) bool {
+				return n.Type == html.ElementNode && n.Data == "section" && htmlHasClass(n, "import-warnings")
+			})
+			if (len(warningSections) > 0) != tc.warnings {
+				t.Fatalf("warning section count = %d, want present=%v", len(warningSections), tc.warnings)
 			}
-			if tc.warnings && (!strings.Contains(body, "<li>Item unavailable in Taken King.</li>") || !strings.Contains(body, "&lt;script&gt;") || strings.Contains(body, "<script>")) {
-				t.Fatal("warnings not listed/escaped")
+			if tc.warnings {
+				items := findHTMLNodes(warningSections[0], func(n *html.Node) bool {
+					return n.Type == html.ElementNode && n.Data == "li"
+				})
+				var texts []string
+				for _, li := range items {
+					texts = append(texts, strings.TrimSpace(htmlText(li)))
+				}
+				if !slices.Contains(texts, "Item unavailable in Taken King.") || !slices.Contains(texts, "Unsafe <script>alert(1)</script> text.") {
+					t.Fatalf("unexpected warning list items: %q", texts)
+				}
+				// Ensure the untrusted <script> tag was escaped and never parsed as an active script element.
+				if strings.Contains(body, "<script>alert(1)</script>") {
+					t.Fatal("unescaped inline script tag in HTML")
+				}
+				for _, sc := range findHTMLNodes(warningSections[0], func(n *html.Node) bool { return n.Type == html.ElementNode && n.Data == "script" }) {
+					t.Fatalf("unexpected executable <script> node inside warnings: %v", sc)
+				}
 			}
 			resp, err = client.Get(ts.URL + "/account")
 			if err != nil {
@@ -201,7 +290,11 @@ func TestImportFeedbackShowsEscapedWarningsWithoutAPIEnvelope(t *testing.T) {
 			}
 			raw, _ = io.ReadAll(resp.Body)
 			resp.Body.Close()
-			if strings.Contains(string(raw), `<section class="import-warnings"`) {
+			secondDoc := parseHTMLDoc(t, string(raw))
+			secondWarnings := findHTMLNodes(secondDoc, func(n *html.Node) bool {
+				return n.Type == html.ElementNode && n.Data == "section" && htmlHasClass(n, "import-warnings")
+			})
+			if len(secondWarnings) != 0 {
 				t.Fatal("warnings were not consumed")
 			}
 		})

@@ -111,6 +111,7 @@ func crossingDelta(t *testing.T, order int, bodyLen ...int) bubbleDelta {
 }
 
 func TestTowerBubbleMembershipCapture(t *testing.T) {
+	t.Parallel()
 	// Both directions, plus menu-state changes on either side. Revisions are
 	// taken from the previous live state, not hard-coded request ordinals.
 	for _, tc := range []struct {
@@ -136,6 +137,7 @@ func TestTowerBubbleMembershipCapture(t *testing.T) {
 }
 
 func TestTowerBubbleMemberReconciliationCapture(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		before, after int
 		current       int32
@@ -167,6 +169,7 @@ func TestTowerBubbleMemberReconciliationCapture(t *testing.T) {
 }
 
 func TestMemberReadinessRetainsSparseStateAndResetsNewRequest(t *testing.T) {
+	t.Parallel()
 	b := towerBubbleState{
 		current:   &bubbleReference{Index: 24},
 		requested: &bubbleReference{Index: 16},
@@ -211,6 +214,7 @@ func TestMemberReadinessRetainsSparseStateAndResetsNewRequest(t *testing.T) {
 }
 
 func TestTowerBubbleReferenceRejectsUnsupportedData(t *testing.T) {
+	t.Parallel()
 	for _, data := range [][]byte{nil, {0xa1}, {0xa1, 0x81}, {0xa1, 0x80, 0}, {0xff, 0xff}} {
 		if _, ok := parseBubbleDelta(data); ok {
 			t.Errorf("accepted %x", data)
@@ -220,6 +224,7 @@ func TestTowerBubbleReferenceRejectsUnsupportedData(t *testing.T) {
 
 // Exercise the handler and its output queue, not just the individual codecs.
 func TestTowerBubbleRoundTripAndRepeat(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	s := &Session{server: &Server{}, outbound: make(chan outboundBatch, 8)}
@@ -435,6 +440,7 @@ func TestTowerBubbleRoundTripAndRepeat(t *testing.T) {
 }
 
 func TestTowerBubbleScopeAndLeave(t *testing.T) {
+	t.Parallel()
 	req, err := ParseSelectedAccountRequest(crossingPacket(t, 1094, 8, 0x20))
 	if err != nil {
 		t.Fatal(err)

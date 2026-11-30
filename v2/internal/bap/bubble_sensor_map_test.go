@@ -8,6 +8,7 @@ import (
 )
 
 func TestDelayedOwnershipPublicationUsesWorldClock(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		admission := towerBubbleState{}
 		admission.restoreSensorClock(sensorClockState{Sequence: 10, At: time.Now(), Frame: 10})
@@ -43,6 +44,7 @@ func TestDelayedOwnershipPublicationUsesWorldClock(t *testing.T) {
 }
 
 func TestTowerSensorMapCaptureAndRepeat(t *testing.T) {
+	t.Parallel()
 	b := towerBubbleState{}
 	b.observe(crossingResponse(t, 836, SASensorAuthUpdate))
 	originalOwner := b.sensorOwner

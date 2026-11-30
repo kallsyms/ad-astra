@@ -10,6 +10,7 @@ import (
 )
 
 func TestCrotaChestUseRequiresOwnedActiveAuthoredPlacement(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name     string
 		modify   func(*Session, *CollectibleIncident)
@@ -111,6 +112,7 @@ func TestCrotaChestUseRequiresOwnedActiveAuthoredPlacement(t *testing.T) {
 }
 
 func TestCrotaAbyssChestSelectionSurvivesReconnectAndChangesOnlyWithAttempt(t *testing.T) {
+	t.Parallel()
 	definition := game.CrotasEndDefinition(false)
 	definition.Source = `(function(ctx) { ` + definition.Source + `(ctx);
         ctx.on("fixture.abyss", function(event) { ctx.state.phase="abyss"; ctx.state.sceneEpoch=event.epoch; });

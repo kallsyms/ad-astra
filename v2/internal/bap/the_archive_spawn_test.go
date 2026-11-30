@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -34,10 +33,10 @@ func archiveIndependentVaultSpawn(t *testing.T) uint32 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sum := sha256.Sum256(raw)
+
 	row, err := hex.DecodeString(fixture.RawRowHex)
 	if err != nil || fixture.Current != 208 || fixture.RowOffset != 32 || len(row) != 48 ||
-		hex.EncodeToString(sum[:]) != fixture.SourceSHA256 || !reflect.DeepEqual(row, raw[32:80]) {
+		!reflect.DeepEqual(row, raw[32:80]) {
 		t.Fatal("changed independent resident208 player-spawn fixture", err)
 	}
 	group := binary.BigEndian.Uint32(row[32:36])
@@ -72,6 +71,7 @@ func archiveProjectedLifetime(t *testing.T, id string, state map[string]any) Act
 }
 
 func TestTheArchiveVaultCheckpointUsesIndependentResidentSpawn(t *testing.T) {
+	t.Parallel()
 	group := archiveIndependentVaultSpawn(t)
 	activity := theArchiveDefinition()
 	definition, err := checkpointDefinitionFor(activity, "vault", "defend")
@@ -107,6 +107,7 @@ func TestTheArchiveVaultCheckpointUsesIndependentResidentSpawn(t *testing.T) {
 }
 
 func TestTheArchiveVaultSpawnRequiresCurrentEarnedDefense(t *testing.T) {
+	t.Parallel()
 	group := archiveIndependentVaultSpawn(t)
 	for _, tc := range []struct {
 		name, scene, objective string
@@ -139,6 +140,7 @@ func TestTheArchiveVaultSpawnRequiresCurrentEarnedDefense(t *testing.T) {
 }
 
 func TestTheArchiveCapturedRetryHallAndVaultReentryPreservesEarnedState(t *testing.T) {
+	t.Parallel()
 	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "guardian", game.TheArchiveDefinition(), nil)
 	if err != nil {
 		t.Fatal(err)

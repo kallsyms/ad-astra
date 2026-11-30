@@ -10,6 +10,7 @@ import (
 )
 
 func TestCerberusTakenProjectionAndSelectedCheckpoints(t *testing.T) {
+	t.Parallel()
 	spec := cerberusTakenSpec()
 	if _, err := spec.resolve(); err != nil {
 		t.Fatal(err)
@@ -66,6 +67,7 @@ func TestCerberusTakenProjectionAndSelectedCheckpoints(t *testing.T) {
 }
 
 func TestCerberusTakenFixedActorsAndLureGates(t *testing.T) {
+	t.Parallel()
 	for _, actor := range cerberusTakenFixedActors {
 		commands, err := cerberusTakenFixedCommands(actor)
 		if err != nil {
@@ -96,6 +98,7 @@ func TestCerberusTakenFixedActorsAndLureGates(t *testing.T) {
 }
 
 func TestCerberusTakenBindingsAgainstVerifiedPackageContracts(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261008-cerberus-vae-iii/taken-encounter-contracts.json")
 	if err != nil {
 		t.Fatal(err)

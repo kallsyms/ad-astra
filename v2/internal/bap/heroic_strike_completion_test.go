@@ -16,6 +16,7 @@ import (
 )
 
 func TestHeroicPolicyBindsInstalledMissionKinds(t *testing.T) {
+	t.Parallel()
 	for node, installed := range installedStrikeActivities {
 		kind, eligible := investment.HeroicStrikeActivity(installed.Selection.ActivityHash)
 		if eligible != (node >= 318 && node <= 328) {
@@ -34,6 +35,7 @@ func TestHeroicPolicyBindsInstalledMissionKinds(t *testing.T) {
 // Exercise the completion drain and its transport retry. This is an authored
 // completion fixture, not native gameplay or a claim of variant acceptance.
 func TestHeroicCompletionDrainRetainsTimestampAndReprojectsDeliveredBonus(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "heroic.sqlite"), "tower-solo-gold")

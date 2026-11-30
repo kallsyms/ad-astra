@@ -37,6 +37,7 @@ func willPassiveResume(t *testing.T, trial *threeMissionActorRecoveryTrial, canc
 }
 
 func TestWillPassiveAvailabilityPendingRetirementTwins(t *testing.T) {
+	t.Parallel()
 	for _, cancel := range []bool{false, true} {
 		for _, retired := range []bool{false, true} {
 			t.Run(fmt.Sprintf("cancel=%v/retired=%v", cancel, retired), func(t *testing.T) {
@@ -92,6 +93,7 @@ func TestWillPassiveAvailabilityPendingRetirementTwins(t *testing.T) {
 }
 
 func TestWillPassiveAvailabilityFirstHeldGetterAndNewPublishedLife(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, item := willPassiveServing(t)
 		core := trial.sessions[1].selectedCore
@@ -132,6 +134,7 @@ func TestWillPassiveAvailabilityFirstHeldGetterAndNewPublishedLife(t *testing.T)
 }
 
 func TestWillPassiveAvailabilityStopsNewLegacyRetirementReceipts(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial, item := willPassiveServing(t)
 		key := trial.actorKey(t, item, 2, item.actor)

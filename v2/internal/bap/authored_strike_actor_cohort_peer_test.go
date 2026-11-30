@@ -60,6 +60,7 @@ func assertActorCohortPeerSerials(t *testing.T, trial *actorCohortTrial, origina
 }
 
 func TestAuthoredActorCohortPeersSelectEligibleGroupAfterInactiveGroup(t *testing.T) {
+	t.Parallel()
 	trial, _ := newActorCohortPeerTrial(t)
 	trial.live(t)
 	for index, key := range trial.keys {
@@ -76,6 +77,7 @@ func TestAuthoredActorCohortPeersSelectEligibleGroupAfterInactiveGroup(t *testin
 }
 
 func TestAuthoredActorCohortPeersRejectUnqualifiedAuthorityWithoutUpgradingSerial(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*actorCohortTrial, []StorySensorKey)

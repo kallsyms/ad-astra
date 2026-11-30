@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestDevilsRefineryFixtures(t *testing.T) {
+	t.Parallel()
 	for _, role := range []string{"primary", "source"} {
 		for _, phase := range []string{"preload", "loaded", "ready", "scene"} {
 			f := loadSelectedAccountBurstFixtureForTest(t, "devils-refinery-"+role+"-"+phase)
@@ -29,6 +30,7 @@ func TestDevilsRefineryFixtures(t *testing.T) {
 }
 
 func TestDevilsBlastSceneDoesNotRestoreEarlierEncounters(t *testing.T) {
+	t.Parallel()
 	body, err := devilsBlastScene()
 	if err != nil {
 		t.Fatal(err)

@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestLiveAIObjectiveRecordKeepsCompleteNativeSenseBoundary(t *testing.T) {
+	t.Parallel()
 	record, err := zeroAIObjectiveInitialState().record(true)
 	if err != nil {
 		t.Fatal(err)

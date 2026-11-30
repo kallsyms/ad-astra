@@ -11,6 +11,7 @@ import (
 )
 
 func TestFirstFirewallPlacementSourcesMatchIndependentRegions(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Providers []struct {
 			Name   string `json:"name"`
@@ -115,6 +116,7 @@ func TestFirstFirewallPlacementSourcesMatchIndependentRegions(t *testing.T) {
 }
 
 func TestFirstFirewallFixedBindingsMatchIndependentSource(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("v2/testdata/research/ps3/analysis/20261015-sleeper/first-firewall-fixed-actors.json")
 	if err != nil {
 		t.Fatal(err)
@@ -180,6 +182,7 @@ func TestFirstFirewallFixedBindingsMatchIndependentSource(t *testing.T) {
 }
 
 func TestFirstFirewallProjectionUsesOwnedSourceControllersWithoutDuplicateActors(t *testing.T) {
+	t.Parallel()
 	spec := firstFirewallSpec()
 	scenes, err := spec.resolve()
 	if err != nil {

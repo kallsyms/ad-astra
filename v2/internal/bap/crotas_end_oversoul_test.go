@@ -6,6 +6,7 @@ import (
 )
 
 func TestCrotasOversoulFreshAttackAndOwnedDamageTarget(t *testing.T) {
+	t.Parallel()
 	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{
 		crotasEndOversoulKey: ObjectInitialState{Generation: 7, Enabled: true},
 	}}
@@ -61,6 +62,7 @@ func TestCrotasOversoulFreshAttackAndOwnedDamageTarget(t *testing.T) {
 }
 
 func TestObjectTimerDelayedPublicationKeepsDeadlineAndRecoveryAge(t *testing.T) {
+	t.Parallel()
 	started := time.UnixMilli(1700000000000)
 	deadline := started.Add(10 * time.Second)
 	commands, _ := crotasEndOversoulCommands("finale-oversoul-start")

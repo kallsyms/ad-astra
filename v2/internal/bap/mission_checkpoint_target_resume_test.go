@@ -12,6 +12,7 @@ import (
 // Reopen the real persisted script, then use its registered ordinary Resume.
 // No target/earned fields are patched into the snapshot by this fixture.
 func TestCheckpointTargetColdAdapterResume(t *testing.T) {
+	t.Parallel()
 	legacy, _ := activityDefinitionByKind("dark-within")
 	lair, _ := activityDefinitionByKind("devils-lair")
 	cases := []struct {
@@ -141,6 +142,7 @@ func TestCheckpointTargetColdAdapterResume(t *testing.T) {
 }
 
 func TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer(t *testing.T) {
+	t.Parallel()
 	trial := localTargetSurvivorTrial(t)
 	participantRestrictionEvent(t, trial, "sensor.signal", map[string]any{"sensor": "ff4a0c1a:29:13"})
 	participantRestrictionEvent(t, trial, "interaction.evidence", map[string]any{"incident": 2934})
@@ -184,6 +186,7 @@ func TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer(t *testing.T) {
 }
 
 func TestCheckpointTargetPrearmFailureActualRespawnCancelsLocalHold(t *testing.T) {
+	t.Parallel()
 	trial := localTargetSurvivorTrial(t)
 	participantRestrictionEvent(t, trial, "sensor.signal", map[string]any{"sensor": "ff4a0c1a:29:13"})
 	participantRestrictionEvent(t, trial, "interaction.evidence", map[string]any{"incident": 2934})
@@ -220,6 +223,7 @@ func TestCheckpointTargetPrearmFailureActualRespawnCancelsLocalHold(t *testing.T
 }
 
 func TestCheckpointTargetOneShotDeathSurvivesFailedCountdown(t *testing.T) {
+	t.Parallel()
 	trial := localTargetSurvivorTrial(t)
 	participantRestrictionEvent(t, trial, "sensor.signal", map[string]any{"sensor": "ff4a0c1a:29:13"})
 	participantRestrictionEvent(t, trial, "interaction.evidence", map[string]any{"incident": 2934})
@@ -255,6 +259,7 @@ func TestCheckpointTargetOneShotDeathSurvivesFailedCountdown(t *testing.T) {
 }
 
 func TestCheckpointTargetReturnCannotBorrowPriorCurrentOccurrence(t *testing.T) {
+	t.Parallel()
 	trial := localTargetSurvivorTrial(t)
 	fallbackDeath(t, trial, 0x9b4)
 	localTargetStopCountdown(t, trial)

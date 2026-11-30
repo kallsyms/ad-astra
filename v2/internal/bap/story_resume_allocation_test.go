@@ -78,6 +78,7 @@ func resumeAllocationRecord(t *testing.T, messages []outboundMessage, key StoryS
 }
 
 func TestStoryResumeAllocationUsesPublishedGenerationThroughWriter(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name       string
 		actor      bool
@@ -135,6 +136,7 @@ func TestStoryResumeAllocationUsesPublishedGenerationThroughWriter(t *testing.T)
 }
 
 func TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"restart", "world", "role2", "player", "arguments", "device", "timer", "generation", "seed", "actor_generation", "wrong_state", "wrong_family", "disabled_actor", "duplicate_resume", "resume_then_restart", "restart_then_resume"} {
 		t.Run(name, func(t *testing.T) {
 			activity, session, _, _ := resumeAllocationFixture(t)
@@ -194,6 +196,7 @@ func TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublicati
 }
 
 func TestStoryResumeAllocationFailedWholeWriteRetainsOneFrozenFirstAllocation(t *testing.T) {
+	t.Parallel()
 	activity, session, connection, written := resumeAllocationFixture(t)
 	command := resumeAllocationCommand(false)
 	key, err := command.sensorKey("sword-crota")

@@ -199,28 +199,3 @@ func TestTheDreadnaughtRetryDropsLiveProofAndPreservesScan(t *testing.T) {
 		t.Fatal("retry discarded earned scan or reused a pre-death live observation", state)
 	}
 }
-
-func TestTheDreadnaughtTraversalOlderSnapshotPreservesFactsUntilFreshAdmission(t *testing.T) {
-	trial := newDreadnaughtTrial(t)
-	trial.send("combat.report", map[string]any{"kind": "death", "solo": true})
-	// Independent older-state fixture: the retained mission predates the
-	// traversal producer fields. Hash migration/clone guards are separate.
-	delete(trial.runtime.snapshot.State, "traversalRevision")
-	delete(trial.runtime.snapshot.State, "traversalSequences")
-	delete(trial.runtime.snapshot.State, "traversalReports")
-	before := trial.runtime.Snapshot()
-	trial.send("strike.observation.restarted", nil)
-	state := trial.runtime.Snapshot().State
-	if state["scene"] != "" || state["traversalRevision"] != nil ||
-		len(trial.runtime.Snapshot().Pending) != len(before.Pending) {
-		t.Fatal("older replacement projected traversal before fresh admission", state)
-	}
-	trial.send("strike.scene.ready", map[string]any{"id": "landing"})
-	state = trial.runtime.Snapshot().State
-	if state["traversalRevision"] != float64(1) || state["phase"] != "infiltrate" ||
-		state["stats"].(map[string]any)["deaths"] != float64(1) ||
-		len(state["coreScanned"].(map[string]any)) != 0 || len(state["coreDead"].(map[string]any)) != 0 ||
-		state["completed"] != false {
-		t.Fatal("fresh traversal initialization lost older earned facts or imported future credit", state)
-	}
-}

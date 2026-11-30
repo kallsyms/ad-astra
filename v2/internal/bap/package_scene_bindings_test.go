@@ -7,6 +7,7 @@ import (
 )
 
 func TestPackageSceneCatalogDiscovery(t *testing.T) {
+	t.Parallel()
 	blob, err := sensorCatalogFiles.ReadFile("content/guardian_sensor_catalog.json.gz")
 	if err != nil {
 		t.Fatal(err)
@@ -25,6 +26,7 @@ func TestPackageSceneCatalogDiscovery(t *testing.T) {
 }
 
 func TestNamedSceneBindingsAreUnambiguousAndScoped(t *testing.T) {
+	t.Parallel()
 	scene, err := packageScene("guardian", "da43c5ad")
 	if err != nil {
 		t.Fatal(err)
@@ -55,6 +57,7 @@ func TestNamedSceneBindingsAreUnambiguousAndScoped(t *testing.T) {
 }
 
 func TestNamedInitialStateRetainsCurrentInstanceValues(t *testing.T) {
+	t.Parallel()
 	scene, err := packageScene("guardian", "da43c5ad")
 	if err != nil {
 		t.Fatal(err)

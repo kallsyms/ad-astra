@@ -29,6 +29,7 @@ func checkpointMReport(t *testing.T) worldAuthority {
 }
 
 func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
+	t.Parallel()
 	c, live, _ := checkpointLReports(t)
 	m := checkpointMReport(t)
 	advance := func(report checkpointReport) checkpointPlan {
@@ -100,6 +101,7 @@ func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 }
 
 func TestDevilsCheckpointMInitialPhaseTwoBoundaries(t *testing.T) {
+	t.Parallel()
 	cases := []string{"no-release", "no-purge", "missing-extra", "missing-goal", "foreign-request", "no-request", "no-flags", "wrong-state", "current-not-empty", "future-extra", "future-goal"}
 	for _, name := range cases {
 		t.Run(name, func(t *testing.T) {

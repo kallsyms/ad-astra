@@ -7,6 +7,7 @@ import (
 )
 
 func TestSepiksActorFilterNativeGuardian1069(t *testing.T) {
+	t.Parallel()
 	actor := StorySensorKey{Key: 0xfc0e45a3, Variant: 2, Index: 95}
 	// Raw authoritative record from reassembled-through-first-weapon.jsonl,
 	// frame1069, fc0e45a3:33:124; includes reset and authority, no sensed schema.

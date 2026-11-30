@@ -9,6 +9,7 @@ import (
 )
 
 func TestActivityScoreboardConfigurationKeyLegacyJSON(t *testing.T) {
+	t.Parallel()
 	// Native808008d0: reset0/authority1, absent vectors, present raw32
 	// configuration key, absent clock. These literal40-bit records do not
 	// derive their expected bytes from the Go encoder.

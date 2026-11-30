@@ -11,6 +11,7 @@ import (
 )
 
 func TestStoppedSequenceInitialCommandsRequireExactPrimarySources(t *testing.T) {
+	t.Parallel()
 	scene, err := destinationPackageScene("restoration", activityDefinitions[restorationActivity].Global.InitialInsertion)
 	if err != nil {
 		t.Fatal(err)
@@ -50,6 +51,7 @@ func TestStoppedSequenceInitialCommandsRequireExactPrimarySources(t *testing.T) 
 }
 
 func TestMissionSequenceCommandsKeepAgeAndFreezeStopStartRetry(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())

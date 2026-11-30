@@ -7,6 +7,7 @@ import (
 )
 
 func TestShieldBrothersHoldCheckpointRestoresEarnedTravel(t *testing.T) {
+	t.Parallel()
 	for _, quest := range []bool{false, true} {
 		for _, completed := range []bool{false, true} {
 			t.Run(fmt.Sprintf("quest=%t/completed=%t", quest, completed), func(t *testing.T) {

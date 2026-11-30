@@ -47,6 +47,7 @@ func nativeDevilsLairCheckpointGlobals(t *testing.T) map[StorySensorKey]initialS
 }
 
 func TestDevilsLairSepiksNeutralGlobalsMatchNativeCheckpoint(t *testing.T) {
+	t.Parallel()
 	zero, err := devilsLairSepiksGlobalInitial()
 	if err != nil {
 		t.Fatal(err)
@@ -79,6 +80,7 @@ func TestDevilsLairSepiksNeutralGlobalsMatchNativeCheckpoint(t *testing.T) {
 }
 
 func TestDevilsLairSepiksInitialCoversWLoadedResources(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("progress_logs/devils-lair-20260918-evidence/lair-w-initial-pending.json")
 	if err != nil {
 		t.Fatal(err)
@@ -185,6 +187,7 @@ func TestDevilsLairSepiksInitialCoversWLoadedResources(t *testing.T) {
 }
 
 func TestDevilsLairSepiksGlobalSequenceRejectsWrongSchema(t *testing.T) {
+	t.Parallel()
 	scene, err := devilsLairSepiksSceneDefinition()
 	if err != nil {
 		t.Fatal(err)

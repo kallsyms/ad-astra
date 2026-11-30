@@ -9,6 +9,7 @@ import (
 )
 
 func TestEchoNativeCarryParentCycle(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("testdata/echo_charge_parent_cycle.json")
 	if err != nil {
 		t.Fatal(err)
@@ -62,6 +63,7 @@ func TestEchoNativeCarryParentCycle(t *testing.T) {
 }
 
 func TestEchoNativeCarryDepositAcknowledgment(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("testdata/echo_charge_deposit_ack.json")
 	if err != nil {
 		t.Fatal(err)

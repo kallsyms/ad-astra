@@ -11,6 +11,7 @@ import (
 )
 
 func TestWarsatNativeCaptureResetStartsOnlyAfterGhost(t *testing.T) {
+	t.Parallel()
 	sites, err := publicEventSites()
 	if err != nil {
 		t.Fatal(err)
@@ -60,6 +61,7 @@ func TestWarsatNativeCaptureResetStartsOnlyAfterGhost(t *testing.T) {
 }
 
 func TestWarsatCaptureUsesInstalledDurationAndRates(t *testing.T) {
+	t.Parallel()
 	var fixture struct {
 		Component struct {
 			DurationSeconds float64 `json:"duration_seconds"`
@@ -83,6 +85,7 @@ func TestWarsatCaptureUsesInstalledDurationAndRates(t *testing.T) {
 }
 
 func TestPublicEventCatalogQualifiesAllInstalledWarsatSites(t *testing.T) {
+	t.Parallel()
 	sites, err := publicEventSites()
 	if err != nil {
 		t.Fatal(err)
@@ -107,6 +110,7 @@ func TestPublicEventCatalogQualifiesAllInstalledWarsatSites(t *testing.T) {
 }
 
 func TestWarsatRequiresNativeGhostRevisionThenActualOccupancy(t *testing.T) {
+	t.Parallel()
 	sites, err := publicEventSites()
 	if err != nil {
 		t.Fatal(err)
@@ -179,6 +183,7 @@ func TestWarsatRequiresNativeGhostRevisionThenActualOccupancy(t *testing.T) {
 }
 
 func TestWarsatDeadlineCannotSubstituteForNativeCompletion(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(1700000000, 0)
 	event := &patrolPublicEvent{Occurrence: 1, Phase: publicEventDefend, ProgressMillis: warsatDownloadDuration.Milliseconds(), Percent: 100,
 		occupied: true, ringPlayers: 1, Participated: true, lastTick: now, Deadline: now.Add(time.Second).UnixMilli()}
@@ -204,6 +209,7 @@ func TestWarsatDeadlineCannotSubstituteForNativeCompletion(t *testing.T) {
 }
 
 func TestWarsatPresenceBeforeGhostNeedsNoRepeatedMonitorReport(t *testing.T) {
+	t.Parallel()
 	sites, err := publicEventSites()
 	if err != nil {
 		t.Fatal(err)
@@ -284,6 +290,7 @@ func TestWarsatPresenceBeforeGhostNeedsNoRepeatedMonitorReport(t *testing.T) {
 }
 
 func TestWarsatCheckpointNeverRestoresPresenceOrNativeAcknowledgement(t *testing.T) {
+	t.Parallel()
 	event := &patrolPublicEvent{SiteID: "source", Phase: publicEventDefend, Occurrence: 7, ProgressMillis: 1234, Participated: true,
 		occupied: true, ringPresent: true, objectInactive: true, lastTick: time.Now(), owner: &selectedAccountCore{},
 		queuedMonitor: &publicEventMonitorObservation{core: &selectedAccountCore{}, occurrence: 7, sense: PlayerMonitorSense{MatchedCount: 2}, receivedAt: time.Now()}}
@@ -304,6 +311,7 @@ func TestWarsatCheckpointNeverRestoresPresenceOrNativeAcknowledgement(t *testing
 }
 
 func TestPublicEventFailedWriteRetainsOneCohortAndFrozenRows(t *testing.T) {
+	t.Parallel()
 	_, source := admittedPublicWorldForTest(t, moonPatrolActivity)
 	core := source.selectedCore
 	reference := &worldReference{bubbleReference: bubbleReference{Index: 8, Kind: 1}, Peer: &worldPeer{Owner: core.Join.ServiceToken}}

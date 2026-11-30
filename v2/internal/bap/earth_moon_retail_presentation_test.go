@@ -299,6 +299,7 @@ func earthMoonAssertGuardianRetailPair(t *testing.T, batch outboundBatch) {
 }
 
 func TestEarthMoonRetailDarkWithinWizardWarningVolume(t *testing.T) {
+	t.Parallel()
 	for _, phase := range []string{"enter_hive", "combat"} {
 		t.Run(phase, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -352,6 +353,7 @@ func TestEarthMoonRetailDarkWithinWizardWarningVolume(t *testing.T) {
 }
 
 func TestEarthMoonRetailStartupSeparatesLandingPresentation(t *testing.T) {
+	t.Parallel()
 	for _, sample := range []struct {
 		kind                                     string
 		selection                                DirectorSelection
@@ -506,6 +508,7 @@ func TestEarthMoonRetailStartupSeparatesLandingPresentation(t *testing.T) {
 }
 
 func TestEarthMoonRetailWarmindTerminalUpdatesRetainedMusicChoice(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		retail := loadRetailPresentationSegment(t, "initial-brackets.json", "warmind-array-output-gap")
 		priorPlayer := earthMoonRetailPlayerInput(t, retail, 59105)
@@ -578,6 +581,7 @@ func TestEarthMoonRetailWarmindTerminalUpdatesRetainedMusicChoice(t *testing.T) 
 }
 
 func TestEarthMoonRetailRestorationGhostInteractionPresentation(t *testing.T) {
+	t.Parallel()
 	for _, sample := range []struct {
 		name, phase                string
 		playerFrame, frame, output int
@@ -653,6 +657,7 @@ func TestEarthMoonRetailRestorationGhostInteractionPresentation(t *testing.T) {
 }
 
 func TestEarthMoonRetailDarkWithinHiveCrossingRetainsArmedController(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		retail := loadRetailPresentationSegment(t, "initial-brackets.json", "dark-within-hive-transition")
 		player := earthMoonRetailPlayerInput(t, retail, 46214)

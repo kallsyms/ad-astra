@@ -9,6 +9,7 @@ import (
 )
 
 func TestRestorationDirectorAndReturnToTower(t *testing.T) {
+	t.Parallel()
 	registry := NewRegistry()
 	s := &Session{id: "main-1", role: "main", server: &Server{Registry: registry}, outbound: make(chan outboundBatch, 2)}
 	registry.register(s)

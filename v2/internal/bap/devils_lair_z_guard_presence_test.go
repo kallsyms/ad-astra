@@ -9,6 +9,7 @@ import (
 )
 
 func TestDevilsLairZGuardExactSenseBatches(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("../game/testdata/devils_lair_z_lair_presence.json")
 	if err != nil {
 		t.Fatal(err)

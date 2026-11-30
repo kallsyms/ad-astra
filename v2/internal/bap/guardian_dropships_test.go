@@ -8,6 +8,7 @@ import (
 )
 
 func TestGuardianHardwareDropshipAcknowledgments(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath(guardianSource)
 	if err != nil {
 		t.Fatal(err)
@@ -71,6 +72,7 @@ func TestGuardianHardwareDropshipAcknowledgments(t *testing.T) {
 }
 
 func TestGuardianDropshipEarlyDeparturePathWaitsForPassengers(t *testing.T) {
+	t.Parallel()
 	var state guardianDropshipState
 	// N second ship: C06 frame4369 reports path3 with passengers1;
 	// passenger2 follows at4394. The previous stateless gate lost departure.

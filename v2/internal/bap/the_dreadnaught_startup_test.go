@@ -9,6 +9,7 @@ import (
 // Use the existing leased startup handlers with the exact272 definition. The
 // typed client inputs are order fixtures, not a native129/128 admission claim.
 func TestTheDreadnaughtNormalIntroWaitsForFreshPlayableStarted(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	ctx, cancel := context.WithCancel(t.Context())
 	main.lifetime, main.outbound = ctx, make(chan outboundBatch, 8)

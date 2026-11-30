@@ -53,6 +53,7 @@ func finishStoryBatch(s *Session, batch outboundBatch) error {
 }
 
 func TestStoryDeliveryRetriesFailedRoleBatchWithoutReapplying(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	a := &activityInstance{kind: "devils-lair"}
@@ -124,6 +125,7 @@ func TestStoryDeliveryRetriesFailedRoleBatchWithoutReapplying(t *testing.T) {
 }
 
 func TestStoryDeliveryLateReceiptAndSameTokenReplacement(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	a := &activityInstance{kind: "restoration"}
@@ -171,6 +173,7 @@ func TestStoryDeliveryLateReceiptAndSameTokenReplacement(t *testing.T) {
 }
 
 func TestStoryDeliveryDisconnectReleasesUnacknowledgedPublication(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	lifetime, disconnect := context.WithCancel(t.Context())
@@ -217,6 +220,7 @@ func TestStoryDeliveryDisconnectReleasesUnacknowledgedPublication(t *testing.T) 
 }
 
 func TestStoryReplacementResetPrecedesFrozenIntermediateStages(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "frozen-replacement")
@@ -435,6 +439,7 @@ func TestStoryReplacementResetPrecedesFrozenIntermediateStages(t *testing.T) {
 }
 
 func TestStoryAuxiliaryRecoveryWaitsForLocalRegistration(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "auxiliary-frozen-recovery")

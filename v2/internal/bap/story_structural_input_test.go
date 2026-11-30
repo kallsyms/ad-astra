@@ -10,6 +10,7 @@ import (
 )
 
 func TestWarmindAcceptsValidSenseHeaders(t *testing.T) {
+	t.Parallel()
 	for _, prefix := range []uint64{0, 2, 512} {
 		def := game.WarmindDefinition()
 		def.Source = `(function(ctx){ctx.on("setup",function(){ctx.state.phase="destroy_array";});ctx.on("warmind.array.destroyed",function(){ctx.state.received=true;});})`
@@ -69,6 +70,7 @@ func TestWarmindAcceptsValidSenseHeaders(t *testing.T) {
 	}
 }
 func TestGuardianObjectAcceptsMixedSenseBatches(t *testing.T) {
+	t.Parallel()
 	b, _ := hex.DecodeString("003f81c8b460e016eb78108000000200")
 	original, e := DecodeStorySense(b)
 	if e != nil {

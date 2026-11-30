@@ -30,6 +30,7 @@ func towerPlayerObservationBatch(t *testing.T, sequence uint32, keys ...StorySen
 }
 
 func TestTowerRejectsUnownedObservationBatchWithoutMutation(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "Tower-observation-owner")
 	_, _ = main.resourceActivity.selectActivity(towerActivity)
 	s, _ := admitGeneratedMissionForTest(t, main, "primary", towerActivity)
@@ -58,6 +59,7 @@ func TestTowerRejectsUnownedObservationBatchWithoutMutation(t *testing.T) {
 }
 
 func TestSharedTowerPlayerBatchIsAtomicAndSupportsVariableRecords(t *testing.T) {
+	t.Parallel()
 	host, guest := &Session{}, &Session{}
 	room := &towerInstance{world: host, streams: map[*Session]int{host: 0, guest: 1}}
 	room.state.Counters[0] = resourcePointer(uint32(3))

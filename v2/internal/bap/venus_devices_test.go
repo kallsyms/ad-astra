@@ -8,6 +8,7 @@ import (
 )
 
 func TestVenusEncounterDevicesCanReopenAfterCheckpointRetry(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		catalog string
 		initial storySensorCommand
@@ -59,6 +60,7 @@ func TestVenusEncounterDevicesCanReopenAfterCheckpointRetry(t *testing.T) {
 }
 
 func TestVenusDeviceControllersMoveChannelZeroAndPreserveRetryRevisions(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		catalog    string
 		mapIndex   int32

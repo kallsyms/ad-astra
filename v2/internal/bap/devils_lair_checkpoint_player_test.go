@@ -14,6 +14,7 @@ import (
 )
 
 func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing.T) {
+	t.Parallel()
 	const key = 0x20000000abcdef01
 	stats := missionStats{Kills: 17, Primary: 11, Precision: 3, Deaths: 1}
 	records, err := checkpointPlayerRecords(checkpointTestAdmission(), key, stats, nil)
@@ -136,6 +137,7 @@ func checkpointPlayerTestStore(t *testing.T, ctx context.Context) (*db.Store, db
 }
 
 func TestDevilsCheckpointPlayerStateRequiresLaunchOwner(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, account, character := checkpointPlayerTestStore(t, ctx)
 	g, err := game.OpenDefinition(ctx, "player-state", "owner", game.Definition{Activity: "devils-lair", Source: `(function(ctx){ctx.on("seed",function(){ctx.state.stats={kills:7,primary:4,precision:2,deaths:1};});})`}, nil)
@@ -159,6 +161,7 @@ func TestDevilsCheckpointPlayerStateRequiresLaunchOwner(t *testing.T) {
 }
 
 func TestDevilsCheckpointPlayerAdmissionIndependentFreshInputs(t *testing.T) {
+	t.Parallel()
 	native, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
 	content, _ := hex.DecodeString("0000003780000002")
 	unloaded, _ := hex.DecodeString("000000377fffffff")

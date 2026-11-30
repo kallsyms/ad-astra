@@ -23,6 +23,7 @@ func cityEventForTest(core *selectedAccountCore, index int, serial uint32) Cinem
 	return CinematicIncident{SensorIncidentContext: SensorIncidentContext{Header: SensorIncidentHeader{Serial: serial, Subject: IncidentSubject{Kind: 1, Key: core.Join.Identity.CharacterKey}}, Player: SensorIncidentPlayer{CharacterKey: core.Join.Identity.CharacterKey}, Sensor: SensorReference{key.Key, int8(key.Variant), int16(key.Index)}}}
 }
 func TestCityCinematicOwnershipAndOrdering(t *testing.T) {
+	t.Parallel()
 	core := cityStateForTest(t)
 	state := core.City
 	event := cityEventForTest(core, 0, 1)
@@ -75,6 +76,7 @@ func TestCityCinematicOwnershipAndOrdering(t *testing.T) {
 	}
 }
 func TestCityFlyInWaitsForCurrentLoadAndAcknowledgement(t *testing.T) {
+	t.Parallel()
 	core := cityStateForTest(t)
 	state := core.City
 	state.selectPhase(1)

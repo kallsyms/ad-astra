@@ -108,6 +108,7 @@ func runSaberShorePublication(t *testing.T, session *Session, run func(context.C
 }
 
 func TestFallenSaberShoreEncodedProgressRequiresPublishedEnabledDemand(t *testing.T) {
+	t.Parallel()
 	trial, activity, session, key := saberShorePublicationTrial(t)
 	input := func(sequence uint32, revision int32, progress float32) []orderedInitialSensorRecord {
 		t.Helper()
@@ -181,6 +182,7 @@ func TestFallenSaberShoreEncodedProgressRequiresPublishedEnabledDemand(t *testin
 }
 
 func TestFallenSaberShoreArmingWriteRetriesFrozenRevision(t *testing.T) {
+	t.Parallel()
 	trial, activity, session, key := saberShorePublicationTrial(t)
 	conn := session.conn.(*storyPartialWriteConn)
 	conn.fail = true

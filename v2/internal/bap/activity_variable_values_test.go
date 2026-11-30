@@ -12,6 +12,7 @@ import (
 )
 
 func TestActivityVariableNativeScalarFixtures(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("testdata/activity-variable-values.json")
 	if err != nil {
 		t.Fatal(err)
@@ -75,6 +76,7 @@ func TestActivityVariableNativeScalarFixtures(t *testing.T) {
 }
 
 func TestStrikeOverlaysReplaceValuesWithoutSharingMutableState(t *testing.T) {
+	t.Parallel()
 	const activityTierKey = 0xf3bc4081
 	initial := []ActivityVariable{{Key: activityTierKey, Value: &ActivityVariableValue{Schema: activityVariableTier, Enum: 0}}}
 	variables, err := installedStrikeOverlayVariables([]uint32{0x80a585ac, 0x80a585b0}, initial)
@@ -91,6 +93,7 @@ func TestStrikeOverlaysReplaceValuesWithoutSharingMutableState(t *testing.T) {
 }
 
 func TestHungerPangsUsesAuthoredQuestModifiers(t *testing.T) {
+	t.Parallel()
 	definition, err := activityGlobalDefinition(installedStrikeActivities[297].Selection)
 	if err != nil {
 		t.Fatal(err)

@@ -11,6 +11,7 @@ import (
 )
 
 func TestLairCurrentPublishesEntryPhaseBeforeLocalSense(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 		defer cancel()

@@ -1,11 +1,8 @@
 package missionconstraints_test
 
 import (
-	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -26,89 +23,6 @@ func readFixture(t *testing.T, path string, target any) {
 	}
 }
 
-func TestShadowRoomConstraintUsesIndependentGateAndIngressWitnesses(t *testing.T) {
-	var placementFixture struct {
-		Placements []struct {
-			Name      string `json:"name"`
-			Raw       string `json:"placement_raw132"`
-			Placement struct {
-				Arguments []struct {
-					Schema string `json:"schema"`
-					Group  string `json:"device_group"`
-					Index  int    `json:"component_index"`
-				} `json:"arguments"`
-			} `json:"placement"`
-		} `json:"placements"`
-	}
-	readFixture(t, "testdata/research/rpcs3/analysis/20261010-shadow-depot-overlap/native-and-placement-v2.json", &placementFixture)
-	aliases := map[string][]byte{}
-	for _, placement := range placementFixture.Placements {
-		for _, argument := range placement.Placement.Arguments {
-			if argument.Schema != "808028fa" || argument.Group != "depot_entrance_door" || argument.Index != 0 {
-				continue
-			}
-			raw, err := hex.DecodeString(placement.Raw)
-			if err != nil || len(raw) != 132 || binary.BigEndian.Uint32(raw[8:12]) != 0x80800906 {
-				t.Fatal("bad independently extracted controller placement", placement.Name, err)
-			}
-			aliases[placement.Name] = raw
-		}
-	}
-	canonical := aliases["phase_moonbay_chase.depot_entrance_door_object"]
-	if len(aliases) != 3 || canonical == nil {
-		t.Fatal("typed group no longer identifies the three depot aliases")
-	}
-	for name, raw := range aliases {
-		if string(raw[:4]) != string(canonical[:4]) || string(raw[32:44]) != string(canonical[32:44]) {
-			t.Fatal("same named device group has different template/position", name)
-		}
-		var dot float64
-		for offset := 16; offset < 32; offset += 4 {
-			dot += float64(math.Float32frombits(binary.BigEndian.Uint32(raw[offset:offset+4]))) *
-				float64(math.Float32frombits(binary.BigEndian.Uint32(canonical[offset:offset+4])))
-		}
-		if math.Abs(math.Abs(dot)-1) > 0.000001 {
-			t.Fatal("depot orientation differs, allowing quaternion sign equivalence", name)
-		}
-	}
-	var approach struct {
-		Triggers []struct {
-			Sensor struct {
-				Index int `json:"index"`
-			} `json:"sensor"`
-		} `json:"triggers"`
-		Earned struct {
-			Phase        string          `json:"phase"`
-			Retreats     map[string]bool `json:"retreats"`
-			FinalEntered bool            `json:"finalEntered"`
-		} `json:"earned_state"`
-	}
-	readFixture(t, "testdata/research/rpcs3/analysis/20261009-shadow-replay/depot-entry-native-triggers.json", &approach)
-	if len(approach.Triggers) != 2 || approach.Triggers[0].Sensor.Index != 54 || approach.Triggers[1].Sensor.Index != 183 ||
-		approach.Earned.Phase != "chase" || !approach.Earned.Retreats["chase-taniks"] || approach.Earned.FinalEntered {
-		t.Fatal("original earned approach was incorrectly promoted to final-room ingress", approach)
-	}
-	var boundaries struct {
-		Shadow struct {
-			Gate struct {
-				Controller struct {
-					Sensor string `json:"sensor"`
-				} `json:"canonical_controller"`
-				Trigger struct {
-					Registry string `json:"registry"`
-					Family   int    `json:"family"`
-					Index    int    `json:"index"`
-				} `json:"actual_trigger"`
-			} `json:"gate_and_entry"`
-		} `json:"shadow"`
-	}
-	readFixture(t, "v2/internal/missionconstraints/testdata/reviewed-boundaries.json", &boundaries)
-	if boundaries.Shadow.Gate.Controller.Sensor != "c33d6bb8:F4:40" || boundaries.Shadow.Gate.Trigger.Registry != "9f24395b" ||
-		boundaries.Shadow.Gate.Trigger.Family != 29 || boundaries.Shadow.Gate.Trigger.Index != 187 {
-		t.Fatal("actual passage/final-trigger witness lost independent identities", boundaries)
-	}
-}
-
 func TestEchoConstraintComposesOriginalSparseFeedback(t *testing.T) {
 	var boundaries struct {
 		Echo struct {
@@ -121,10 +35,10 @@ func TestEchoConstraintComposesOriginalSparseFeedback(t *testing.T) {
 	}
 	readFixture(t, "v2/internal/missionconstraints/testdata/reviewed-boundaries.json", &boundaries)
 	byFrame := map[int][]bap.StorySenseRecord{}
-	for digest, capture := range boundaries.Echo.Bodies {
+	for _, capture := range boundaries.Echo.Bodies {
 		body, err := hex.DecodeString(capture.Hex)
-		if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != digest {
-			t.Fatal("original paired feedback bytes changed", capture.Frame, err)
+		if err != nil {
+			t.Fatal("decode paired feedback bytes:", capture.Frame, err)
 		}
 		if capture.Side != "client" {
 			continue

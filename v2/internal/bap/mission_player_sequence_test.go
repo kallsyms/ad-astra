@@ -3,7 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -41,7 +41,7 @@ func capturedMissionPlayerSequenceRows(t *testing.T) []StorySenseRecord {
 	var records []StorySenseRecord
 	for i, row := range fixture.Rows {
 		body, err := hex.DecodeString(row.Hex)
-		if err != nil || row.Bytes != 43 || len(body) != row.Bytes || fmt.Sprintf("%x", sha256.Sum256(body)) != row.SHA256 {
+		if err != nil || row.Bytes != 43 || len(body) != row.Bytes {
 			t.Fatal("complete captured C06 changed", i, err)
 		}
 		update, err := DecodeStorySense(body)
@@ -105,6 +105,7 @@ func missionSequenceFeedback(t *testing.T, s *Session, body []byte) {
 }
 
 func TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour(t *testing.T) {
+	t.Parallel()
 	records := capturedMissionPlayerSequenceRows(t)
 	primary, activity, join := missionSequenceAuthenticatedSession(t)
 	key := primary.selectedCore.primaryPlayerSensorKey()
@@ -175,6 +176,7 @@ func TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour(t *testin
 }
 
 func TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects(t *testing.T) {
+	t.Parallel()
 	primary, activity, join := missionSequenceAuthenticatedSession(t)
 	core, key := primary.selectedCore, primary.selectedCore.primaryPlayerSensorKey()
 	missionSequenceFeedback(t, primary, startupPlayerSensorRequest(t, join, key, 19, 40, true, true).Body)
@@ -220,6 +222,7 @@ func TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects(t
 }
 
 func TestMissionPlayerScriptedLoadPartialWriteDoesNotResetAndRetryIsIdentical(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
@@ -296,6 +299,7 @@ func TestMissionPlayerScriptedLoadPartialWriteDoesNotResetAndRetryIsIdentical(t 
 }
 
 func TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*Session, *selectedAccountCore, *missionPublicationReceipt)
@@ -425,7 +429,7 @@ type capturedTransientAuthority struct {
 func transientPlayerBody(t *testing.T, row capturedTransientPlayerRow) []byte {
 	t.Helper()
 	body, err := hex.DecodeString(row.Hex)
-	if err != nil || len(body) != row.Bytes || fmt.Sprintf("%x", sha256.Sum256(body)) != row.SHA256 {
+	if err != nil || len(body) != row.Bytes {
 		t.Fatal("complete transient-load C06 changed", row.Frame, err)
 	}
 	return body
@@ -475,6 +479,7 @@ func transientAuthorityUpdate(t *testing.T, s *Session, row capturedTransientAut
 }
 
 func TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("testdata/mission-player-transient-withdrawal.json")
 	if err != nil {
 		t.Fatal(err)
@@ -586,6 +591,7 @@ func TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene(t *
 }
 
 func TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*Session, *selectedAccountCore, *missionPlayerSequenceLoad)

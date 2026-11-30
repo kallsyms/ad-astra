@@ -9,6 +9,7 @@ import (
 // The fixture supplies protocol stimuli, not manually assigned Current, player
 // readiness, mission state or authority. It checks the emitted Ready lifetime.
 func TestPrometheanCodeActualPublicStartupPrivateAdmissionAndFinalScanInput(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
 	account, character, err := main.accountProjectionState(t.Context())

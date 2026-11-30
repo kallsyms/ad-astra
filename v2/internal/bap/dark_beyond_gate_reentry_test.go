@@ -94,6 +94,7 @@ func assertDarkBeyondTempleGate(t *testing.T, core *selectedAccountCore, open bo
 }
 
 func TestDarkBeyondColdTempleReentryRestoresPersistentGates(t *testing.T) {
+	t.Parallel()
 	for _, phase := range []string{"temple-hive", "temple-court", "collect-ghost"} {
 		t.Run(phase, func(t *testing.T) {
 			trial := darkBeyondEarnedTempleTrial(t, phase)
@@ -201,6 +202,7 @@ func TestDarkBeyondColdTempleReentryRestoresPersistentGates(t *testing.T) {
 }
 
 func TestDarkBeyondTempleGateCommandsRequireEarnedPhase(t *testing.T) {
+	t.Parallel()
 	for _, encounter := range []struct{ name, phase string }{
 		{"temple-hive", "temple-hive"}, {"temple-court", "temple-court"}, {"final-ghost", "collect-ghost"},
 	} {

@@ -9,6 +9,7 @@ import (
 )
 
 func TestCrotasReconnectAcceptsFreshObservationsWithoutResettingProgress(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "raid-observers")
 	_, _ = main.resourceActivity.selectActivity(crotasEndActivity)

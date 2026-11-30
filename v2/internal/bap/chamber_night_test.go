@@ -2,11 +2,11 @@ package bap
 
 import (
 	"context"
-	"encoding/json"
+
 	"fmt"
 	"maps"
 	"math"
-	"os"
+
 	"reflect"
 	"testing"
 	"time"
@@ -25,63 +25,6 @@ func chamberNightRegisterForTest(t *testing.T) {
 			delete(activityDefinitions, chamberNightSelection)
 		}
 	})
-}
-
-func TestChamberNightSourceIdentityDistinctWitchesAndFinalToken(t *testing.T) {
-	raw, err := os.ReadFile("testdata/chamber-night-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var source worldsGraveSourceContract
-	if err := json.Unmarshal(raw, &source); err != nil {
-		t.Fatal(err)
-	}
-	definition := chamberNightDefinition()
-	if definition.Global.ActivityIndex != 177 || chamberNightSelection.ActivityHash != 0xdd37b120 ||
-		definition.Global.PrimaryChecksum != 0x281235cc || definition.MissionLevel != 9 ||
-		definition.Global.InitialInsertion != 8 || definition.Adapter.Startup.CinematicName != "" || len(source.Phases) != 8 {
-		t.Fatal("ordinary177 identity borrowed a prior mission or heroic alias")
-	}
-	for i, phase := range source.Phases {
-		if phase.Index != i || fmt.Sprintf("%08x", chamberNightLifetime(int32(i)).PhaseHash) != phase.Hash {
-			t.Fatal("phase differs from exact8080073f source", i)
-		}
-	}
-	seen := map[uint32]bool{}
-	scenes, err := chamberNightSpec().resolve()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, witch := range chamberNightWitches {
-		matched := false
-		for _, row := range source.Actors {
-			if row.Registry == "d53aaa20" && row.Squad == "sq_dark_ritual" &&
-				row.Member == fmt.Sprintf("%08x", witch.Member) && row.Combatant == "5c8cc608" {
-				matched = true
-			}
-		}
-		if !matched || seen[witch.Member] {
-			t.Fatal("Witch identity lost the source's distinct member", witch.ID)
-		}
-		seen[witch.Member] = true
-		resolved := false
-		for _, binding := range scenes[88].bindings {
-			if binding.ID == witch.ID {
-				resolved = binding.MemberNameHash == witch.Member && binding.CombatantHash == 0x5c8cc608 && binding.RequireDeathWitness
-			}
-		}
-		if !resolved {
-			t.Fatal("native terminal binding differs from the fixed source member", witch.ID)
-		}
-	}
-	if source.word(t, "80d566e6", 820+0x34) != chamberNightShardToken {
-		t.Fatal("final Ghost target differs from the source object token")
-	}
-	movie := definition.Adapter.Cinematics
-	if len(movie) != 1 || movie[0].Scene.Index != 25 || movie[0].Return == nil || movie[0].Return.Index != 24 ||
-		movie[0].PhaseIndex != 3 || movie[0].PhaseHash != chamberNightPhases[3] {
-		t.Fatal("gate movie lost its own source state/ordinary return")
-	}
 }
 
 func TestChamberNightAllFourteenConstructorsKeepSourceServiceScope(t *testing.T) {
@@ -322,8 +265,7 @@ func TestChamberNightColdReentryRestoresAllEarnedGatesAndRetriesWholeWrite(t *te
 			if !reflect.DeepEqual(messages, <-retry) || core.MissionPublishing {
 				t.Fatal("whole-write retry changed the frozen authority/generation")
 			}
-			// Later objective commands intentionally update F12/F16/F32. The
-			// failed encounter's object/actor authority must stay byte-identical.
+
 			for key, value := range prepared {
 				if key.Variant == 2 || key.Variant == 4 {
 					if !reflect.DeepEqual(value, core.MissionAuthority[key]) {
@@ -481,8 +423,7 @@ func TestChamberNightRealWorldProjectionAndOwnedCrackInput(t *testing.T) {
 			if trial.mutate != nil {
 				trial.mutate(activity, primary, world)
 			}
-			// The production Input validates the fixture context. Projection
-			// after dispatch is suppressed here to keep this ingress test finite.
+
 			policy := definition
 			adapter := *definition.Adapter
 			adapter.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }

@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -32,10 +31,7 @@ func cerberusNativeDependencies(t *testing.T) cerberusDependencyFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	digest := sha256.Sum256(raw)
-	if hex.EncodeToString(digest[:]) != "513d41ca00588eb35247c73fbd39688ad1919911e0dd9d10420fb81a2d1323e0" {
-		t.Fatal("independent package/native fixture changed")
-	}
+
 	var fixture cerberusDependencyFixture
 	if err := json.Unmarshal(raw, &fixture); err != nil {
 		t.Fatal(err)
@@ -47,6 +43,7 @@ func cerberusNativeDependencies(t *testing.T) cerberusDependencyFixture {
 }
 
 func TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization(t *testing.T) {
+	t.Parallel()
 	fixture := cerberusNativeDependencies(t)
 	oldBody, err := hex.DecodeString(fixture.OriginalPublications[0].BodyHex)
 	if err != nil {

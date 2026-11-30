@@ -6,6 +6,7 @@ import (
 )
 
 func TestRestorationLocalInitializationPreservesOwnershipAndGlobals(t *testing.T) {
+	t.Parallel()
 	f, ok, err := LoadSelectedAccountBurstFixture("restoration-dock-primary-scene")
 	if err != nil || !ok {
 		t.Fatal("native Dock scene", err)

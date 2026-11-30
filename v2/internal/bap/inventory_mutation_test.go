@@ -11,6 +11,7 @@ import (
 )
 
 func TestCommittedInventoryMutationUsesOwnedStateAfterEnqueue(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "mutation.sqlite"), "none")
 	if err != nil {
@@ -127,6 +128,7 @@ func TestCommittedInventoryMutationUsesOwnedStateAfterEnqueue(t *testing.T) {
 }
 
 func TestEnqueuePreservesExplicitSiblingResourceIdentity(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "siblings.sqlite"), "tower-solo-gold")
 	if err != nil {

@@ -7,6 +7,7 @@ import (
 )
 
 func TestDevilsObjectiveWaypointsMatchNativeWire(t *testing.T) {
+	t.Parallel()
 	cache, err := devilsLairProjectionCache()
 	if err != nil {
 		t.Fatal(err)
@@ -53,6 +54,7 @@ func TestDevilsObjectiveWaypointsMatchNativeWire(t *testing.T) {
 }
 
 func TestDevilsLateWaypointAuthoredGeometryAndRetirement(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name  string
 		index int

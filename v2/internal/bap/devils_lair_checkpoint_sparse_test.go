@@ -45,6 +45,7 @@ func checkpointNRejoined(t *testing.T) (sceneCheckpoint, checkpointLive) {
 	return c, live
 }
 func TestDevilsCheckpointNRetainsSparseRejoinFields(t *testing.T) {
+	t.Parallel()
 	c, live := checkpointNRejoined(t)
 	if c.generation != 4 || c.observed.Requested.Index != 152 || *c.observed.State != 2 || c.observed.Current.Index != -1 {
 		t.Fatalf("N accumulated authority=%+v", c.observed)
@@ -57,6 +58,7 @@ func TestDevilsCheckpointNRetainsSparseRejoinFields(t *testing.T) {
 }
 
 func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
+	t.Parallel()
 	for _, order := range [][]int{{0, 1, 2, 3}, {1, 2, 3, 0}, {0, 3, 2, 1}, {3, 2, 1, 0}} {
 		t.Run(string(rune('A'+order[0]))+string(rune('A'+order[1])), func(t *testing.T) {
 			c, live := checkpointNRejoined(t)
@@ -114,6 +116,7 @@ func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
 }
 
 func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
+	t.Parallel()
 	c, live := checkpointNRejoined(t)
 	// A request restart may advance its version while this exact target is
 	// acquired but unloaded. It mirrors membership without advancing reset.
@@ -174,6 +177,7 @@ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 }
 
 func TestDevilsCheckpointAuthorityPlanDoesNotAlias(t *testing.T) {
+	t.Parallel()
 	c, live, _ := checkpointLReports(t)
 	d := checkpointNReports(t)[0]
 	before := c
@@ -200,6 +204,7 @@ func TestDevilsCheckpointAuthorityPlanDoesNotAlias(t *testing.T) {
 }
 
 func TestDevilsCheckpointRejoinFieldsAfterGoalThree(t *testing.T) {
+	t.Parallel()
 	c, live, _ := checkpointLReports(t)
 	counter := uint32(77)
 	first := worldAuthority{ResetState: checkpointExtra(1, counter), SliceTransitionState: checkpointGoal(1, c.current, counter)}
@@ -253,6 +258,7 @@ func TestDevilsCheckpointRejoinFieldsAfterGoalThree(t *testing.T) {
 }
 
 func TestDevilsCheckpointNRejoinAcknowledgementUpdatesWireCache(t *testing.T) {
+	t.Parallel()
 	c, live, _ := checkpointLReports(t)
 	var wire towerBubbleState
 	for _, d := range checkpointNReports(t) {

@@ -235,6 +235,7 @@ func (trial *actorCohortTrial) assert(t *testing.T, cohorts, receipts float64) {
 }
 
 func TestAuthoredActorCohortInterleavedNativeLayouts(t *testing.T) {
+	t.Parallel()
 	trial := newActorCohortTrial(t)
 	trial.live(t)
 	for index, key := range trial.keys {
@@ -253,6 +254,7 @@ func TestAuthoredActorCohortInterleavedNativeLayouts(t *testing.T) {
 }
 
 func TestAuthoredActorCohortBaselineAndRejectedSerial(t *testing.T) {
+	t.Parallel()
 	trial := newActorCohortTrial(t)
 	trial.sense(t, 0, 10, trial.keys[:3]...)
 	trial.sense(t, 3, 11, trial.keys[:3]...)
@@ -283,6 +285,7 @@ func TestAuthoredActorCohortBaselineAndRejectedSerial(t *testing.T) {
 }
 
 func TestAuthoredActorCohortCapturedOneShotOrdering(t *testing.T) {
+	t.Parallel()
 	fixture := loadActorLifecycleFixture(t)
 	var captured actorLifecycleCase
 	for _, candidate := range fixture.Cases {
@@ -379,6 +382,7 @@ func TestAuthoredActorCohortCapturedOneShotOrdering(t *testing.T) {
 }
 
 func TestAuthoredActorCohortForeignProducerCannotConsume(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*actorCohortTrial)
@@ -412,6 +416,7 @@ func TestAuthoredActorCohortForeignProducerCannotConsume(t *testing.T) {
 }
 
 func TestAuthoredActorCohortRetainsEarnedKillsAcrossPublicationPause(t *testing.T) {
+	t.Parallel()
 	trial := newActorCohortTrial(t)
 	trial.live(t)
 	trial.kill(t, 0)
@@ -428,6 +433,7 @@ func TestAuthoredActorCohortRetainsEarnedKillsAcrossPublicationPause(t *testing.
 }
 
 func TestAuthoredActorCohortReadinessRejectionIsStable(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*actorCohortTrial)
@@ -460,6 +466,7 @@ func TestAuthoredActorCohortReadinessRejectionIsStable(t *testing.T) {
 }
 
 func TestAuthoredActorCohortPartialProofInvalidation(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*testing.T, *actorCohortTrial)
@@ -509,6 +516,7 @@ func TestAuthoredActorCohortPartialProofInvalidation(t *testing.T) {
 }
 
 func TestAuthoredActorCohortDefaultAmbiguityStillRefuses(t *testing.T) {
+	t.Parallel()
 	trial := newActorCohortTrial(t)
 	trial.live(t)
 	scene := trial.scene
@@ -522,6 +530,7 @@ func TestAuthoredActorCohortDefaultAmbiguityStillRefuses(t *testing.T) {
 }
 
 func TestAuthoredActorCohortZeroBeforeTerminalIsNotReusable(t *testing.T) {
+	t.Parallel()
 	trial := newActorCohortTrial(t)
 	trial.live(t)
 	trial.sense(t, 6, 12, trial.keys[0])
@@ -533,6 +542,7 @@ func TestAuthoredActorCohortZeroBeforeTerminalIsNotReusable(t *testing.T) {
 }
 
 func TestAuthoredActorCohortRequiresEveryExplicitRetiredZero(t *testing.T) {
+	t.Parallel()
 	trial := newActorCohortTrial(t)
 	trial.live(t)
 	for index := range 4 {
@@ -549,6 +559,7 @@ func TestAuthoredActorCohortRequiresEveryExplicitRetiredZero(t *testing.T) {
 }
 
 func TestAuthoredActorCohortRejectedReceiptSurvivesReload(t *testing.T) {
+	t.Parallel()
 	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "cohort.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
@@ -582,6 +593,7 @@ func TestAuthoredActorCohortRejectedReceiptSurvivesReload(t *testing.T) {
 }
 
 func TestAuthoredActorCohortResolverRejectsUnboundedDeclarations(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		change func(*authoredStrikeSpec, map[int32]resolvedStrikeScene)

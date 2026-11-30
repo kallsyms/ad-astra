@@ -6,6 +6,7 @@ import (
 )
 
 func TestSunlessCellPoliciesResolveAgainstAuthoredResources(t *testing.T) {
+	t.Parallel()
 	if _, err := sunlessCellSpec().resolve(); err != nil {
 		t.Fatal(err)
 	}
@@ -60,6 +61,7 @@ func TestSunlessCellPoliciesResolveAgainstAuthoredResources(t *testing.T) {
 }
 
 func TestSunlessCellFountsGateProjectsAuthoredWizardRowsAndClosedDoor(t *testing.T) {
+	t.Parallel()
 	scene, err := destinationPackageScene("sunless-cell", 0)
 	if err != nil {
 		t.Fatal(err)

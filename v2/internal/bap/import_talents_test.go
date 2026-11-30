@@ -9,6 +9,7 @@ import (
 )
 
 func TestEquipmentDyesClearUnusedChannels(t *testing.T) {
+	t.Parallel()
 	var w SchemaBitWriter
 	writeEquipmentDyes(&w, []db.ItemDye{{PaletteLookupIndex: 5, Color: 4276}})
 	r := newBubbleReader(w.Bytes())
@@ -40,6 +41,7 @@ func TestEquipmentDyesClearUnusedChannels(t *testing.T) {
 // The legacy JSON keys and complete native dye block come from actual Roster027 B.
 // The 157-bit dye block starts at card bit 1668; only trailing zero padding is added.
 func TestEquipmentDyePaletteLookupIndexCompatibility(t *testing.T) {
+	t.Parallel()
 	const legacy = `[{"channel":1,"color":3805},{"channel":0,"color":567},{"channel":2,"color":569}]`
 	var dyes []db.ItemDye
 	if err := json.Unmarshal([]byte(legacy), &dyes); err != nil {

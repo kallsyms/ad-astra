@@ -94,6 +94,7 @@ func replacePublicMissionWorld(t *testing.T, main, old *Session) *Session {
 }
 
 func TestPublicMissionAuthoritySurvivesActualWorldReplacement(t *testing.T) {
+	t.Parallel()
 	main, activity, world := admittedPublicMissionAuthority(t)
 	command, key := publicMissionSquadCommand(t, 3)
 	scene := world.selectedCore.PublicWorld.Scenes[0]
@@ -131,6 +132,7 @@ func TestPublicMissionAuthoritySurvivesActualWorldReplacement(t *testing.T) {
 }
 
 func TestPublicMissionAuthorityRequiresOptInAndWholeWrite(t *testing.T) {
+	t.Parallel()
 	_, activity, world := admittedPublicMissionAuthority(t)
 	command, key := publicMissionSquadCommand(t, 3)
 	scene := world.selectedCore.PublicWorld.Scenes[0]
@@ -178,6 +180,7 @@ func TestPublicMissionAuthorityRequiresOptInAndWholeWrite(t *testing.T) {
 }
 
 func TestPublicMissionAuthorityRejectsForeignAndStaleContexts(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		mutate func(*Session)

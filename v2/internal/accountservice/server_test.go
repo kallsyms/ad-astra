@@ -23,6 +23,7 @@ import (
 	oauth "github.com/go-oauth2/oauth2/v4"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
+	"golang.org/x/net/html"
 	"golang.org/x/oauth2"
 )
 
@@ -511,16 +512,37 @@ func TestConsentFormAllowlistsOAuthQueryParams(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("consent GET status = %d: %s", resp.StatusCode, body)
 	}
-	html := string(body)
-	for _, want := range []string{`name="client_id"`, `name="redirect_uri"`, `name="response_type"`, `name="scope"`, `name="state"`, `name="code_challenge"`, `name="code_challenge_method"`, `name="nonce"`} {
-		if !strings.Contains(html, want) {
-			t.Fatalf("missing allowlisted field %s in %s", want, html)
+	doc := parseHTMLDoc(t, string(body))
+	inputs := findHTMLNodes(doc, func(n *html.Node) bool {
+		return n.Type == html.ElementNode && n.Data == "input"
+	})
+	inputValues := map[string]string{}
+	hiddenInputs := map[string]bool{}
+	for _, inp := range inputs {
+		name, ok := htmlAttr(inp, "name")
+		if !ok {
+			continue
+		}
+		val, _ := htmlAttr(inp, "value")
+		typ, _ := htmlAttr(inp, "type")
+		inputValues[name] = val
+		if typ == "hidden" {
+			hiddenInputs[name] = true
 		}
 	}
-	for _, forbid := range []string{`name="injected"`, `value="forged"`, `<input type="hidden" name="approve"`} {
-		if strings.Contains(html, forbid) {
-			t.Fatalf("unexpected injected parameter %s in %s", forbid, html)
+	for _, want := range []string{"client_id", "redirect_uri", "response_type", "scope", "state", "code_challenge", "code_challenge_method", "nonce"} {
+		if _, ok := inputValues[want]; !ok {
+			t.Fatalf("missing allowlisted field %q in form inputs %v", want, inputValues)
 		}
+	}
+	if _, ok := inputValues["injected"]; ok {
+		t.Fatalf("unexpected injected parameter in form inputs: %v", inputValues)
+	}
+	if inputValues["csrf"] == "forged" {
+		t.Fatalf("forged csrf value propagated into form: %v", inputValues)
+	}
+	if hiddenInputs["approve"] {
+		t.Fatalf("approve parameter rendered as hidden input: %v", inputValues)
 	}
 }
 

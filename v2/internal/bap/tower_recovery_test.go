@@ -8,6 +8,7 @@ import (
 )
 
 func TestTowerRecoveryClaimsOnlyUnownedAllocatedSlots(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	host := &Session{outbound: make(chan outboundBatch, 1)}
@@ -66,6 +67,7 @@ func TestTowerRecoveryClaimsOnlyUnownedAllocatedSlots(t *testing.T) {
 }
 
 func TestTowerRecoveryWaitsForAllSurvivors(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	host := &Session{outbound: make(chan outboundBatch, 1)}

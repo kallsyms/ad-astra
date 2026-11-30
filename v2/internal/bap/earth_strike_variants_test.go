@@ -5,6 +5,7 @@ import "testing"
 // Levels are independently corroborated by earth-variant-descriptions.json;
 // activity-matrix.json supplies the installed identities and scenario joins.
 func TestEarthSameScenarioAliasesRetainLaunchAndCheckpointIdentity(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		node       int16
 		level      uint8

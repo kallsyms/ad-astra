@@ -89,6 +89,7 @@ func (trial presentationServingTrial) id() string {
 }
 
 func TestMissionPresentationColdReadinessDoesNotRetireFirstCue(t *testing.T) {
+	t.Parallel()
 	trial := newPresentationServingTrial(t)
 	current := trial.session.restorationWire().current
 	trial.session.restorationWire().current = nil
@@ -120,6 +121,7 @@ func TestMissionPresentationColdReadinessDoesNotRetireFirstCue(t *testing.T) {
 }
 
 func TestMissionPresentationQueuedCrossingCannotWriteOrBlockNextCommand(t *testing.T) {
+	t.Parallel()
 	trial := newPresentationServingTrial(t)
 	trial.player(t, 1, true, true)
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
@@ -158,6 +160,7 @@ func TestMissionPresentationQueuedCrossingCannotWriteOrBlockNextCommand(t *testi
 }
 
 func TestMissionPresentationRetrySeparatesObservationRestartFromNativeReset(t *testing.T) {
+	t.Parallel()
 	for _, reset := range []bool{false, true} {
 		t.Run(fmt.Sprintf("native-reset=%t", reset), func(t *testing.T) {
 			trial := newPresentationServingTrial(t)
@@ -211,6 +214,7 @@ func TestMissionPresentationRetrySeparatesObservationRestartFromNativeReset(t *t
 }
 
 func TestMissionPresentationStaleOutboxPrecedesClearedEarnedPredicate(t *testing.T) {
+	t.Parallel()
 	trial := newPresentationServingTrial(t)
 	trial.player(t, 1, true, true)
 	definition := game.Definition{Activity: "presentation-serving", Source: game.AuthoredStrikeScript(`(function(ctx) {
@@ -273,6 +277,7 @@ func TestMissionPresentationStaleOutboxPrecedesClearedEarnedPredicate(t *testing
 }
 
 func TestMissionPresentationDeadOwnedPlayerAndCarryChangesRemainSeparate(t *testing.T) {
+	t.Parallel()
 	trial := newPresentationServingTrial(t)
 	trial.player(t, 1, true, true)
 	core := trial.session.selectedCore
@@ -306,6 +311,7 @@ func TestMissionPresentationDeadOwnedPlayerAndCarryChangesRemainSeparate(t *test
 }
 
 func TestMissionPresentationUsesAdmittedSceneInsteadOfInteractionPrerequisites(t *testing.T) {
+	t.Parallel()
 	trial := newPresentationServingTrial(t)
 	trial.player(t, 1, true, true)
 	core, wire := trial.session.selectedCore, trial.session.restorationWire()
@@ -342,6 +348,7 @@ func TestMissionPresentationUsesAdmittedSceneInsteadOfInteractionPrerequisites(t
 }
 
 func TestMissionPresentationRetainsClockAndSourceReadinessGuards(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name   string
 		change func(presentationServingTrial)
@@ -419,6 +426,7 @@ func TestMissionPresentationRetainsClockAndSourceReadinessGuards(t *testing.T) {
 }
 
 func TestMissionPresentationRetirementPreservesLateWrittenPrefix(t *testing.T) {
+	t.Parallel()
 	trial := newPresentationServingTrial(t)
 	key, err := trial.cues[0].sensorKey("restoration")
 	if err != nil {

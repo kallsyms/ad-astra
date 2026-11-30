@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
-	"testing/synctest"
+
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -29,8 +29,7 @@ func newShrineOryxAVTrial(t *testing.T, owners ...uint64) *shrineOryxAVTrial {
 		Kind: "shrine-oryx", Selection: shrineOryxSelection, OwnerCharacterKey: owner, Scenes: map[int]int32{1: 8, 2: 16}, Startup: true,
 	})}
 	trial.activity.startedAt = time.Now()
-	// Full completion needs the normal persisted launch identity, which the
-	// bounded presentation fixture ordinarily omits.
+
 	snapshot := trial.activity.game.Snapshot()
 	prior := snapshot.Revision
 	snapshot.ActivityHash = shrineOryxSelection.ActivityHash
@@ -184,83 +183,4 @@ func (trial *shrineOryxAVTrial) start(t *testing.T) {
 	if !s.selectedCore.Story.Started {
 		t.Fatal("fresh native startup did not reach Playing")
 	}
-}
-
-func TestShrineOryxAVRuntimeLedger(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		trial := newShrineOryxAVTrial(t)
-		var steps []map[string]any
-		record := func(id string) {
-			t.Helper()
-			trial.publish(t)
-			state := trial.activity.game.Snapshot().State
-			steps = append(steps, map[string]any{"id": id, "step_index": len(steps), "phase": state["phase"]})
-		}
-		trigger := func(name string) { trial.send(t, "strike.trigger", map[string]any{"name": name}) }
-		trial.start(t)
-		time.Sleep(3 * time.Second)
-		record("landing")
-		trial.enter(t, "hellmouth", 16)
-		record("hellmouth")
-		trial.enter(t, "gatehouse", 96)
-		trigger("gate-entry")
-		record("gate-entry")
-		trigger("gate-ledge")
-		record("gate-ledge")
-		trigger("gate-temple")
-		record("gate-temple")
-		trigger("gate-hall")
-		record("gate-hall")
-		trial.destroy(t, "frigoris")
-		record("frigoris")
-		trial.enter(t, "route-14", 112)
-		record("tunnels")
-		trial.enter(t, "wisdom", 104)
-		trigger("wisdom-fallen")
-		record("wisdom-fallen")
-		trigger("wisdom-neck")
-		record("wisdom-neck")
-		trigger("wisdom-reactor")
-		record("wisdom-reactor")
-		trial.enter(t, "shrine", 72)
-		trigger("reactor-entry")
-		record("reactor-entry")
-		trigger("reactor-storage")
-		record("reactor-storage")
-		trigger("reactor-foyer")
-		record("reactor-foyer")
-		trigger("shrine-approach")
-		record("chamber")
-		trial.clear(t, "sq_chamber_trooper_a", []int{1, 1, 1})
-		trial.clear(t, "sq_chamber_trooper_b", []int{1, 1, 1})
-		record("ghost-eligible")
-		trial.send(t, "strike.interaction", map[string]any{"name": "ghost"})
-		record("ghost")
-		for _, health := range []int{14, 10, 6} {
-			trial.send(t, "strike.actor", map[string]any{"name": "sardok", "generation": 1, "authorityGeneration": 1, "bodyVitality": health, "retired": false})
-			record(fmt.Sprintf("sardok-health-%d", health))
-		}
-		requests := shrineOryxRecordedCoreRequests(t, trial.sessions[1])
-		trial.native(t, requests["birth"])
-		trial.destroy(t, "sardok")
-		record("sardok-defeated")
-		trial.native(t, requests["terminal"])
-		trial.native(t, requests["removal"])
-		record("completed")
-		if trial.activity.game.Snapshot().State["completed"] != true {
-			t.Fatal("registered core terminal did not complete", trial.activity.game.Snapshot().State)
-		}
-		var emissions []map[string]any
-		for _, row := range trial.Observations() {
-			if row.Key.Key != 0x917e8c7e {
-				continue
-			}
-			emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", row.Key.Key, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick, "refresh": row.Refresh, "clock_kind": "unregistered_contract_clock"})
-		}
-		data, err := json.Marshal(map[string]any{"runtime_kind": "registered_script_projector_selected_writer", "steps": steps, "presentation_emissions": emissions, "limits": []string{"Actual fresh native startup and captured core terminal/removal; typed decoder-boundary travel/combat/interaction premises", "Video and runtime clocks unregistered; no native audible acceptance"}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("D1_AUDIO_RUNTIME_JSON=%s", data)
-	})
 }

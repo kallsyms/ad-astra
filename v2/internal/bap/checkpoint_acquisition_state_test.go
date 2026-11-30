@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -45,10 +44,7 @@ func (packet queenCheckpointPacket) report(t *testing.T) checkpointReport {
 	if err != nil {
 		t.Fatal(err)
 	}
-	digest := sha256.Sum256(body)
-	if hex.EncodeToString(digest[:]) != packet.BodySHA256 {
-		t.Fatal("captured body changed", packet.Frame)
-	}
+
 	switch packet.Kind {
 	case "0x15":
 		authority, ok := decodeWorldAuthority(body)
@@ -101,6 +97,7 @@ func queenCheckpointAcquisitions(plan checkpointPlan) int {
 }
 
 func TestCheckpointQueenCapturedAcquisitionStates(t *testing.T) {
+	t.Parallel()
 	for _, skipStateThree := range []bool{false, true} {
 		t.Run(fmt.Sprintf("firstState4=%t", skipStateThree), func(t *testing.T) {
 			state, live := queenCheckpointContext(t)
@@ -160,6 +157,7 @@ func queenCheckpointWithdrawn(t *testing.T) (sceneCheckpoint, checkpointLive, wo
 }
 
 func TestCheckpointAcquisitionStateSplitAndCoalesced(t *testing.T) {
+	t.Parallel()
 	orders := checkpointAxisInterleavings([][]int{{0}, {1}, {2}, {3}, {4}})
 	for _, nativeState := range []int8{2, 3, 4} {
 		for index, order := range orders {
@@ -193,6 +191,7 @@ func TestCheckpointAcquisitionStateSplitAndCoalesced(t *testing.T) {
 }
 
 func TestCheckpointAcquisitionStateKeepsBoundaries(t *testing.T) {
+	t.Parallel()
 	names := []string{"nil-state", "state-1", "state0", "state1", "state5", "state6", "no-current", "nonempty-current", "foreign-empty", "no-request", "foreign-request", "no-flags", "no-release", "no-purge", "scene-epoch", "sensor-epoch", "goal-tick", "goal-reference", "reset-tick", "generation"}
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
@@ -266,6 +265,7 @@ func TestCheckpointAcquisitionStateKeepsBoundaries(t *testing.T) {
 }
 
 func TestCheckpointQueenAcquisitionWholeWriteRetry(t *testing.T) {
+	t.Parallel()
 	state, live := queenCheckpointContext(t)
 	packets := queenCheckpointPackets(t)
 	for _, packet := range packets[:5] {

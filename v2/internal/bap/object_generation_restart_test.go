@@ -6,6 +6,7 @@ import (
 )
 
 func TestObjectRestartRetiresDisabledManagedLifetime(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0x8e24a7e8, 4, 122}
 	core := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{
 		key: ObjectInitialState{Generation: 1, Enabled: true},
@@ -42,6 +43,7 @@ func TestObjectRestartRetiresDisabledManagedLifetime(t *testing.T) {
 }
 
 func TestObjectGenerationCannotWrapIntoNativeSignedRange(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0x8e24a7e8, 4, 122}
 	for _, generation := range []int32{-1, math.MaxInt32} {
 		old := ObjectInitialState{Generation: generation, Enabled: true}

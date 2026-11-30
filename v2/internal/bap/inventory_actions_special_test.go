@@ -13,6 +13,7 @@ import (
 )
 
 func TestNativeSpecialVaultRoundTripUsesCapturedSelectors(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	store, account, character := newQuestMutationTestStore(t, ctx)
@@ -98,6 +99,7 @@ func TestNativeSpecialVaultRoundTripUsesCapturedSelectors(t *testing.T) {
 }
 
 func TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		kind   uint16

@@ -7,6 +7,7 @@ import (
 )
 
 func TestAuthoredQuestTerminalAfterQuotaRequiresDurableCurrentProof(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{chamberNightRitual, 1, 29}
 	binding := resolvedStrikeBinding{authoredStrikeBinding: authoredStrikeBinding{ID: "telthor", Registry: key.Key, Name: "sq_minibosses", Family: 1, QuestCombatantHash: 0x1ba8ebe4, QuestTerminalAfterQuota: true}, key: key}
 	scene := resolvedStrikeScene{authoredStrikeScene: authoredStrikeScene{ID: "grave"}, bindings: map[StorySensorKey]resolvedStrikeBinding{key: binding}}
@@ -126,6 +127,7 @@ func TestAuthoredQuestTerminalAfterQuotaRequiresDurableCurrentProof(t *testing.T
 }
 
 func TestAuthoredQuestTerminalAfterQuotaBindingIsNarrow(t *testing.T) {
+	t.Parallel()
 	for _, sample := range []struct {
 		name   string
 		family int
@@ -145,6 +147,7 @@ func TestAuthoredQuestTerminalAfterQuotaBindingIsNarrow(t *testing.T) {
 }
 
 func TestAuthoredQuestTerminalAfterQuotaInventoryPreservesOptin(t *testing.T) {
+	t.Parallel()
 	inventory, err := OfflineMissionInventory()
 	if err != nil {
 		t.Fatal(err)

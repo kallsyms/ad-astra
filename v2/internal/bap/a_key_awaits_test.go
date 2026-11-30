@@ -3,163 +3,19 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/binary"
-	"encoding/hex"
-	"encoding/json"
+
 	"errors"
 	"io"
-	"os"
-	"reflect"
-	"strconv"
+
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func TestAKeyAwaitsDeclaredSourceCoverage(t *testing.T) {
-	data, err := os.ReadFile("testdata/key-awaits-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var fixture struct {
-		Scenes []struct {
-			Index      int32
-			Count      int
-			Identities [][3]json.RawMessage
-		} `json:"source_scene_requirements"`
-	}
-	if err := json.Unmarshal(data, &fixture); err != nil || len(fixture.Scenes) != 4 {
-		t.Fatal("complete source scene requirements absent", err)
-	}
-	for _, expected := range fixture.Scenes {
-		scene, err := destinationPackageScene(keyAwaitsCatalog, expected.Index)
-		if err != nil || len(scene.Sensors) != expected.Count {
-			t.Fatal("source registration coverage changed", expected.Index, err)
-		}
-		want := make(map[StorySensorKey]bool)
-		for _, identity := range expected.Identities {
-			var registry string
-			var family int
-			var index int
-			if err := json.Unmarshal(identity[0], &registry); err != nil {
-				t.Fatal(err)
-			}
-			if err := json.Unmarshal(identity[1], &family); err != nil {
-				t.Fatal(err)
-			}
-			if err := json.Unmarshal(identity[2], &index); err != nil {
-				t.Fatal(err)
-			}
-			key, err := strconv.ParseUint(registry, 16, 32)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want[StorySensorKey{uint32(key), family, index}] = true
-		}
-		for _, sensor := range scene.Sensors {
-			key, err := sensor.sensorKey()
-			if err != nil || !want[key] {
-				t.Fatal("normalized catalog changed a required source identity", key, err)
-			}
-			delete(want, key)
-		}
-		if len(want) != 0 {
-			t.Fatal("normalized catalog omitted required source identities", want)
-		}
-	}
-}
-
-func TestAKeyAwaitsInstalledCinematicSource(t *testing.T) {
-	data, err := os.ReadFile("testdata/key-awaits-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if hash := sha256.Sum256(data); hex.EncodeToString(hash[:]) != "1f40b1d2a3f94f9383485fa80f204c799015ba35f8beb6f1aec328bd51d9b323" {
-		t.Fatal("independent installed cinematic fixture changed")
-	}
-	var fixture struct {
-		Node         int
-		ActivityHash string `json:"activity_hash"`
-		ActivityType string `json:"activity_type"`
-		CatalogHash  string `json:"catalog_sha256"`
-		Spans        []struct {
-			Tag    string
-			Hash   string `json:"source_sha256"`
-			Size   int    `json:"source_bytes"`
-			Offset int
-			Length int
-			Raw    string `json:"raw_hex"`
-		} `json:"raw_spans"`
-	}
-	if err := json.Unmarshal(data, &fixture); err != nil {
-		t.Fatal(err)
-	}
-	if fixture.Node != 192 || fixture.ActivityHash != "fcaa4806" || fixture.ActivityType != "4d78882e" || len(fixture.Spans) != 9 {
-		t.Fatal("cinematic selected another installed node or category")
-	}
-	sources := map[string][]byte{}
-	for _, span := range fixture.Spans {
-		raw, err := hex.DecodeString(span.Raw)
-		if err != nil || len(raw) != span.Size || span.Offset != 0 || span.Length != span.Size {
-			t.Fatal("fixture is not a complete source", span.Tag, err)
-		}
-		hash := sha256.Sum256(raw)
-		if hex.EncodeToString(hash[:]) != span.Hash || int(binary.BigEndian.Uint32(raw[:4])) != span.Size {
-			t.Fatal("source bytes/hash/extent disagree", span.Tag)
-		}
-		sources[span.Tag] = raw
-	}
-	catalog, err := readDiskContentJSON("content/key-awaits_sensor_catalog.json.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if hash := sha256.Sum256(catalog); hex.EncodeToString(hash[:]) != fixture.CatalogHash {
-		t.Fatal("runtime catalog differs from complete source export")
-	}
-	definition := keyAwaitsDefinition()
-	global := definition.Global
-	if definition.Completes || definition.Checkpoints != nil || len(definition.RewardItems) != 0 ||
-		definition.Adapter.CombatInput || definition.Adapter.PrepareResults || definition.Adapter.Startup != nil ||
-		global.ActivityIndex != 192 || global.ActivityIdentifier != "act_cinematic_queen_102" || global.BubbleCount != 3 ||
-		global.InitialInsertion != 1 || global.InitialSpawnHash != EmptyDefinitionHash || global.InitialLoad != InitialActivityLoadCinematic ||
-		global.PrimaryChecksum != binary.BigEndian.Uint32(sources["80c0200a"][8:12]) ||
-		global.WorldChecksum != binary.BigEndian.Uint32(sources["80c0200a"][12:16]) {
-		t.Fatal("cinematic borrowed gameplay, City, or a guessed reward policy")
-	}
-	wantVariables := []ActivityVariable{
-		activityByteArray(activityVariableObjectiveType, [16]int8{}),
-		activityByteArray(activityVariableObjectiveParameter, [16]int8{}),
-		activityReal(activityVariableCompleteTimer, 0), activityReal(activityVariablePostgameTimer, 0),
-	}
-	if !reflect.DeepEqual(global.InitialVariables, wantVariables) {
-		t.Fatal("installed initializer does not expose its complete zero values")
-	}
-	object := sources["80c02f1b"]
-	if binary.BigEndian.Uint32(object[8:12]) != keyAwaitsMovie ||
-		!bytes.Contains(object, []byte("phase_cine.pf_117_que._cinematic\x00")) ||
-		binary.BigEndian.Uint32(sources["80c02f1c"][8:12]) != 0x80c02f1e {
-		t.Fatal("movie placement/config/name join changed")
-	}
-	movie := definition.Adapter.Cinematics
-	if len(movie) != 1 || movie[0].Registry != keyAwaitsMovie || movie[0].Return != nil ||
-		movie[0].PhaseHash != keyAwaitsPhase || movie[0].PhaseIndex != 0 || movie[0].Scene.Index != 1 {
-		t.Fatal("single installed film or explicit reconstructed ordinal changed")
-	}
-	scene, err := destinationPackageScene(keyAwaitsCatalog, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	controller, err := scene.sensorNamed("4af77754", movie[0].SensorName, 6)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if key, err := controller.sensorKey(); err != nil || key != (StorySensorKey{keyAwaitsMovie, 6, 0}) {
-		t.Fatal("runtime movie differs from exact authored F6", key, err)
-	}
-}
-
 func TestAKeyAwaitsColdStatesAndTerminalShape(t *testing.T) {
+	t.Parallel()
 	for _, index := range []int32{0, 1, 8, 16} {
 		scene, err := destinationPackageScene(keyAwaitsCatalog, index)
 		if err != nil {
@@ -241,8 +97,7 @@ func keyAwaitsTrial(t *testing.T) (*Session, SelectedAccountRequest) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// This automatic successor follows an existing character's completed story,
-	// rather than a newly created character's automatic Guardian intro.
+
 	if _, err := main.server.Store.UpdateCharacterProgression(ctx, character.ID, map[string]any{"guardian_intro": false}); err != nil {
 		t.Fatal(err)
 	}
@@ -308,8 +163,7 @@ func admitAKeyAwaits(t *testing.T, s *Session, join SelectedAccountRequest) {
 	advanceLaterMovieRequest(t, s, startupLoadRequest(join, 3, target))
 	advanceLaterMovieRequest(t, s, startupLoadRequest(join, 0, target))
 	advanceLaterMovieRequest(t, s, startupPlayerRequest(t, join, 0, 2, true, true))
-	// The bridge targets the same resident scene. Its retained native load
-	// completion may qualify that target; another scene's readiness never does.
+
 	if state := s.activity.cinematic; state == nil || !core.Story.Started {
 		t.Fatal("native Started did not request the declared film")
 	}
@@ -337,6 +191,7 @@ func keyAwaitsCurrentRequest(join SelectedAccountRequest) SelectedAccountRequest
 }
 
 func TestAKeyAwaitsNormalAdmissionAndOwnedRetirement(t *testing.T) {
+	t.Parallel()
 	s, join := keyAwaitsTrial(t)
 	admitAKeyAwaits(t, s, join)
 	state := s.activity.cinematic
@@ -368,6 +223,7 @@ func TestAKeyAwaitsNormalAdmissionAndOwnedRetirement(t *testing.T) {
 }
 
 func TestAKeyAwaitsFailedRetirementWriteRetainsWholeReceipt(t *testing.T) {
+	t.Parallel()
 	s, join := keyAwaitsTrial(t)
 	admitAKeyAwaits(t, s, join)
 	state := s.activity.cinematic

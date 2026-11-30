@@ -8,6 +8,7 @@ import (
 )
 
 func TestDreadPatrolCompletedRaceRestoresWithoutEnergyOrHaste(t *testing.T) {
+	t.Parallel()
 	trial := newEarnedCheckpointTrial(t, dreadPatrolDefinition(), dreadPatrolSpec())
 	trial.send("strike.scene.ready", map[string]any{"id": "hull"})
 	beacon := func(name string) {

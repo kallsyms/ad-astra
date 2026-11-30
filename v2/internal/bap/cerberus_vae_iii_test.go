@@ -7,6 +7,7 @@ import (
 )
 
 func TestCerberusAuthoredProjectionAndCheckpoints(t *testing.T) {
+	t.Parallel()
 	spec := cerberusSpec()
 	if _, err := spec.resolve(); err != nil {
 		t.Fatal(err)
@@ -48,6 +49,7 @@ func TestCerberusAuthoredProjectionAndCheckpoints(t *testing.T) {
 }
 
 func TestCerberusGuardRestorationDoesNotResurrectEarnedDeaths(t *testing.T) {
+	t.Parallel()
 	commands, err := cerberusEffects(game.Command{Type: "encounter.activate", Objective: "restore-guards"},
 		map[string]any{"guardsDead": map[string]any{"guard-1": true, "guard-2": true}})
 	if err != nil {

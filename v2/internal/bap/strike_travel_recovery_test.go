@@ -11,6 +11,7 @@ import (
 // These formerly uncovered intervals use the production scene constructor and
 // owned retry handshake. No test seeds a completed gate or a future scene.
 func TestStrikeRestrictedTravelRecovery(t *testing.T) {
+	t.Parallel()
 	for _, target := range []string{"launch-tubes", "engineering", "dig_site", "gatehouse", "route-5", "pits", "wormway", "wisdom", "deck"} {
 		t.Run(target, func(t *testing.T) {
 			var trial *earnedCheckpointTrial
@@ -157,6 +158,7 @@ func TestStrikeRestrictedTravelRecovery(t *testing.T) {
 }
 
 func TestWintersRunApproachAndEarnedAshRecovery(t *testing.T) {
+	t.Parallel()
 	for _, taken := range []bool{false, true} {
 		for _, ash := range []bool{false, true} {
 			t.Run(fmt.Sprintf("taken=%t/ash=%t", taken, ash), func(t *testing.T) {
@@ -219,6 +221,7 @@ func TestWintersRunApproachAndEarnedAshRecovery(t *testing.T) {
 }
 
 func TestDustPalaceEarnedDoorTravelRecovery(t *testing.T) {
+	t.Parallel()
 	for _, taken := range []bool{false, true} {
 		for _, target := range []string{"palace", "overwatch"} {
 			t.Run(fmt.Sprintf("taken=%t/%s", taken, target), func(t *testing.T) {
@@ -297,6 +300,7 @@ func TestDustPalaceEarnedDoorTravelRecovery(t *testing.T) {
 }
 
 func TestCerberusEarnedTrenchworksTravelRecovery(t *testing.T) {
+	t.Parallel()
 	for _, taken := range []bool{false, true} {
 		t.Run(fmt.Sprint(taken), func(t *testing.T) {
 			definition, spec := cerberusVaeIIIDefinition(), cerberusSpec()

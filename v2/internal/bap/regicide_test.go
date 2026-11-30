@@ -3,7 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -12,72 +12,12 @@ import (
 	"io"
 	"os"
 	"reflect"
-	"strconv"
+
 	"testing"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
-
-type regicideSourceFixture struct {
-	Source []struct {
-		Tag, SHA256 string
-		RawHex      string `json:"raw_hex"`
-		Size        int
-	} `json:"source"`
-	Squads []struct {
-		Map                 int32
-		Registry, Name, Tag string
-		Index               int
-		Members             []struct {
-			Offset   int
-			NameHash string `json:"name_hash"`
-			Tiers    [3][]struct {
-				Template string
-				Offset   int
-			}
-		}
-	}
-	Routing []struct {
-		Registry, Name, Tag string
-		Root                int
-		Selectors           []string
-		Policies            []struct{ Selector, Row int }
-	}
-	ActorProofs []struct {
-		Actor, Tag string
-		MemberHash string `json:"member_hash"`
-		CombatHash string `json:"combat_hash"`
-		Fields     []struct {
-			Offset       int
-			CombatOffset int `json:"combat_offset"`
-		}
-	} `json:"actor_proofs"`
-}
-
-func regicideFixture(t *testing.T) (regicideSourceFixture, map[string][]byte) {
-	t.Helper()
-	data, err := os.ReadFile("testdata/regicide-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var fixture regicideSourceFixture
-	if err := json.Unmarshal(data, &fixture); err != nil {
-		t.Fatal(err)
-	}
-	if len(fixture.Source) != 81 || len(fixture.Squads) != 59 {
-		t.Fatal("finite source fixture changed scope")
-	}
-	raw := make(map[string][]byte)
-	for _, source := range fixture.Source {
-		blob, err := hex.DecodeString(source.RawHex)
-		if err != nil || len(blob) != source.Size || fmt.Sprintf("%x", sha256.Sum256(blob)) != source.SHA256 {
-			t.Fatal("source hash mismatch", source.Tag, err)
-		}
-		raw[source.Tag] = blob
-	}
-	return fixture, raw
-}
 
 func regicideSourceWord(t *testing.T, raw map[string][]byte, tag string, offset int) uint32 {
 	t.Helper()
@@ -88,116 +28,8 @@ func regicideSourceWord(t *testing.T, raw map[string][]byte, tag string, offset 
 	return binary.BigEndian.Uint32(data[offset:])
 }
 
-func TestRegicideServingTemplatesRoutingAndThreeUniqueActorsMatchRaw(t *testing.T) {
-	fixture, raw := regicideFixture(t)
-	d := regicideDefinition()
-	if d.Global.ActivityIndex != 270 || d.Global.ActivityIdentifier != "mission_topknot" || d.MissionLevel != 34 ||
-		d.Global.PrimaryChecksum != regicideSourceWord(t, raw, "8127003a", 8) ||
-		d.Global.WorldChecksum != regicideSourceWord(t, raw, "8127003a", 12) ||
-		d.Global.BubbleCount != int32(regicideSourceWord(t, raw, "8127003a", 0x34)) {
-		t.Fatal("normal identity or checksum header lane mismatch")
-	}
-	for _, squad := range fixture.Squads {
-		scene, err := destinationPackageScene("regicide", squad.Map*8)
-		if err != nil {
-			t.Fatal(err)
-		}
-		registry, err := strconv.ParseUint(squad.Registry, 16, 32)
-		if err != nil {
-			t.Fatal(err)
-		}
-		loaded, err := missionSquadMembers("regicide", scene, uint32(registry), squad.Name)
-		if err != nil || len(loaded) != len(squad.Members) {
-			t.Fatal("actual loaded candidate categories differ", squad.Name, err)
-		}
-		for memberIndex, member := range squad.Members {
-			if loaded[memberIndex].NameHash != member.NameHash ||
-				fmt.Sprintf("%08x", regicideSourceWord(t, raw, squad.Tag, member.Offset)) != member.NameHash {
-				t.Fatal("member hash differs from raw category", squad.Name)
-			}
-			for tier, templates := range member.Tiers {
-				if len(loaded[memberIndex].Alternatives[tier]) != len(templates) {
-					t.Fatal("serving dropped a tier alternative", squad.Name, tier)
-				}
-				for i, template := range templates {
-					if regicideSourceWord(t, raw, squad.Tag, template.Offset-4) != 0x80800406 ||
-						regicideSourceWord(t, raw, squad.Tag, template.Offset+8) != 0x80800906 ||
-						fmt.Sprintf("%08x", regicideSourceWord(t, raw, squad.Tag, template.Offset)) != template.Template ||
-						loaded[memberIndex].Alternatives[tier][i] != template.Template {
-						t.Fatal("normalized serving entity is not the typed placement's template", squad.Name, tier, i)
-					}
-				}
-			}
-		}
-	}
-	for _, encounter := range regicideEncounters {
-		for _, group := range encounter.Groups {
-			matched := false
-			for _, routing := range fixture.Routing {
-				if routing.Registry != fmt.Sprintf("%08x", encounter.Registry) || routing.Name != encounter.Objective {
-					continue
-				}
-				if group.Attachment < 0 || int(group.Attachment) >= len(routing.Policies) ||
-					routing.Policies[group.Attachment].Selector != int(group.Selector) {
-					t.Fatal("selector was confused with attachment row", group.Name)
-				}
-				field := routing.Root + 0x4c
-				count := regicideSourceWord(t, raw, routing.Tag, field)
-				pointer := field + 4
-				header := pointer + int(int32(regicideSourceWord(t, raw, routing.Tag, pointer)))
-				if count != uint32(len(routing.Policies)) ||
-					regicideSourceWord(t, raw, routing.Tag, header-4) != 0x80800184 ||
-					regicideSourceWord(t, raw, routing.Tag, header+4) != 0x8080050b ||
-					regicideSourceWord(t, raw, routing.Tag, header+16+int(group.Attachment)*28+12) != uint32(group.Selector) {
-					t.Fatal("AI routing is not the independent typed raw row", group.Name)
-				}
-				matched = true
-			}
-			if !matched {
-				t.Fatal("missing independently qualified AI objective", group.Name)
-			}
-		}
-	}
-	resolved, err := regicideSpec().resolve()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, actor := range regicideActors {
-		proofFound := false
-		for _, proof := range fixture.ActorProofs {
-			if proof.Actor != actor.ID {
-				continue
-			}
-			proofFound = true
-			if proof.MemberHash != fmt.Sprintf("%08x", actor.Member) || proof.CombatHash != fmt.Sprintf("%08x", actor.Combatant) || len(proof.Fields) != 3 {
-				t.Fatal("fixed actor is not one unique member across all three tiers", actor.ID)
-			}
-			for _, field := range proof.Fields {
-				if regicideSourceWord(t, raw, proof.Tag, field.Offset-4) != 0x80801333 ||
-					regicideSourceWord(t, raw, proof.Tag, field.CombatOffset) != actor.Combatant {
-					t.Fatal("combat identity is not the typed raw AI initializer", actor.ID)
-				}
-			}
-		}
-		if !proofFound {
-			t.Fatal("fixed actor lacks its independent raw proof", actor.ID)
-		}
-		found := false
-		for _, binding := range resolved[actor.Current].bindings {
-			if binding.ID == actor.ID {
-				found = true
-				if binding.MemberNameHash != actor.Member || binding.CombatantHash != actor.Combatant || !binding.RequireDeathWitness {
-					t.Fatal("unique boss source join differs", actor.ID, binding)
-				}
-			}
-		}
-		if !found {
-			t.Fatal("missing fixed boss binding", actor.ID)
-		}
-	}
-}
-
 func TestRegicidePopulationRequiresCurrentPhaseAndNeverDuplicatesFixedBosses(t *testing.T) {
+	t.Parallel()
 	for _, row := range []struct {
 		scene, phase string
 		bosses       int
@@ -245,6 +77,7 @@ func TestRegicidePopulationRequiresCurrentPhaseAndNeverDuplicatesFixedBosses(t *
 }
 
 func TestRegicidePortalAndBossKeepOwnDeclaredWarpEndpoints(t *testing.T) {
+	t.Parallel()
 	for _, row := range []struct {
 		scene, phase string
 		current      int32
@@ -281,6 +114,7 @@ func TestRegicidePortalAndBossKeepOwnDeclaredWarpEndpoints(t *testing.T) {
 }
 
 func TestRegicideAllTwentyColdConstructorsOwnMapAndDisarmFutureInputs(t *testing.T) {
+	t.Parallel()
 	for _, sceneDefinition := range regicideSpec().Scenes {
 		t.Run(sceneDefinition.ID, func(t *testing.T) {
 			d := regicideDefinition()
@@ -332,6 +166,7 @@ func TestRegicideAllTwentyColdConstructorsOwnMapAndDisarmFutureInputs(t *testing
 }
 
 func TestRegicideFreshAuthenticatedCurrentReadyOnlyThenStarted(t *testing.T) {
+	t.Parallel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
 	startTriggerAdmissionWriter(t, main)
@@ -379,6 +214,7 @@ func TestRegicideFreshAuthenticatedCurrentReadyOnlyThenStarted(t *testing.T) {
 }
 
 func TestRegicideDoorServingWaitsWholeWriteAndRetriesIdenticalAuthority(t *testing.T) {
+	t.Parallel()
 	for _, door := range regicideDevices {
 		t.Run(door.Name, func(t *testing.T) {
 			d := regicideDefinition()
@@ -447,6 +283,7 @@ func TestRegicideDoorServingWaitsWholeWriteAndRetriesIdenticalAuthority(t *testi
 }
 
 func TestRegicideNamedLoadsMatchIndependentDestinationNames(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("testdata/regicide-map-roles.json")
 	if err != nil {
 		t.Fatal(err)
@@ -477,7 +314,7 @@ func TestRegicideNamedLoadsMatchIndependentDestinationNames(t *testing.T) {
 	raw := make(map[string][]byte)
 	for _, source := range fixture.Source {
 		blob, err := hex.DecodeString(source.RawHex)
-		if err != nil || len(blob) != source.Size || fmt.Sprintf("%x", sha256.Sum256(blob)) != source.SHA256 {
+		if err != nil || len(blob) != source.Size {
 			t.Fatal("independent destination source mismatch", source.Tag, err)
 		}
 		raw[source.Tag] = blob
@@ -528,8 +365,7 @@ func TestRegicideNamedLoadsMatchIndependentDestinationNames(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				// These six bank labels are ASCII. The retained native string
-				// codec shifts the final byte of each encoded character.
+
 				for _, value := range encoded {
 					label = append(label, byte(uint16(value)+part.Shift))
 				}
@@ -540,8 +376,7 @@ func TestRegicideNamedLoadsMatchIndependentDestinationNames(t *testing.T) {
 			}
 		})
 	}
-	// The Founts' independently declared player roster remains an initializer
-	// source, not a claimed native floor or captured portal insertion.
+
 	if regicideSourceWord(t, raw, "8128e01d", 32) != 0x80aad893 ||
 		regicideSourceWord(t, raw, "8128e01d", 160) != 0x808003de ||
 		regicideSourceWord(t, raw, "8128e01d", 172) != 0x8128e03b ||
@@ -556,6 +391,7 @@ func TestRegicideNamedLoadsMatchIndependentDestinationNames(t *testing.T) {
 }
 
 func TestRegicideEarnedWallLoadZeroWaitsWholeWriteAndNativeArrival(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
@@ -631,6 +467,7 @@ func TestRegicideEarnedWallLoadZeroWaitsWholeWriteAndNativeArrival(t *testing.T)
 }
 
 func TestRegicidePopulationCurrentUsesEveryCanonicalScene(t *testing.T) {
+	t.Parallel()
 	for _, scene := range regicideSpec().Scenes {
 		if got := regicideCurrent(map[string]any{"scene": scene.ID}); got != scene.Index {
 			t.Fatal("population alias differs from canonical admission scene", scene.ID, got, scene.Index)

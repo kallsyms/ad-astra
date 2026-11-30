@@ -264,8 +264,12 @@ func TestCreateCharacterPersistsAllClassesWithStarterLoadout(t *testing.T) {
 		if created.Character.Class != class || created.Character.Level != 1 || created.Character.Power != 0 {
 			t.Fatalf("%s character = %+v", class, created.Character)
 		}
-		if !strings.Contains(created.Character.ProgressionJSON, `"default_subclass":"`+expectedSubclass[class]+`"`) {
-			t.Fatalf("%s progression_json = %s", class, created.Character.ProgressionJSON)
+		var prog map[string]any
+		if err := json.Unmarshal([]byte(created.Character.ProgressionJSON), &prog); err != nil {
+			t.Fatalf("%s decode progression_json: %v", class, err)
+		}
+		if prog["default_subclass"] != expectedSubclass[class] {
+			t.Fatalf("%s default_subclass = %#v, want %q", class, prog["default_subclass"], expectedSubclass[class])
 		}
 		if len(created.Items) != len(starterLoadoutTemplates) {
 			t.Fatalf("%s starter item count = %d, want %d", class, len(created.Items), len(starterLoadoutTemplates))
@@ -467,4 +471,21 @@ func openTestStore(t *testing.T, ctx context.Context) *Store {
 		t.Fatal(err)
 	}
 	return store
+}
+
+// Fixtures use the same account-scoped mutations as native and public API
+// callers. Preserve an explicitly scoped store for ownership rejection tests.
+func testInventoryMutation(t *testing.T, store *Store, mutation APIMutation) error {
+	t.Helper()
+	if store.accountID == "" {
+		character, err := store.Character(t.Context(), mutation.CharacterID)
+		if err != nil {
+			return err
+		}
+		store, err = store.WithAccount(t.Context(), character.AccountID)
+		if err != nil {
+			return err
+		}
+	}
+	return store.APIMutate(t.Context(), mutation)
 }

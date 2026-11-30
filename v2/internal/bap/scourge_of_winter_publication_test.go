@@ -11,6 +11,7 @@ import (
 )
 
 func TestScourgeOfWinterEarnedDoorAndPlayerWholeWriteRetry(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	scene, err := destinationPackageScene("scourge-of-winter", 88)

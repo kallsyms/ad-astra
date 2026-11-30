@@ -10,6 +10,7 @@ import (
 const nativeDevilsBlastApproach = "0d348627a3df99a8800000003bcd7b20800000003bcd7b2030000f137070907412cb4c3670af4012324f0fb1ca0f4017c08e4ee280"
 
 func TestDevilsBlastApproachNativeOwnershipAndScope(t *testing.T) {
+	t.Parallel()
 	raw, _ := hex.DecodeString(nativeDevilsBlastApproach)
 	in, err := DecodeStoryIncident(raw)
 	if err != nil {

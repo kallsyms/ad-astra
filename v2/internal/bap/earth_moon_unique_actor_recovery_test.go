@@ -154,6 +154,7 @@ func (trial *moonUniqueActorTrial) sense(t *testing.T, sequence uint32, retired 
 }
 
 func TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery(t *testing.T) {
+	t.Parallel()
 	for kind, targets := range moonRequiredActorTargets {
 		for _, target := range targets {
 			t.Run(kind+"/"+target, func(t *testing.T) {
@@ -271,6 +272,7 @@ func moonUniquePublishedCohorts(t *testing.T, trial *retailPresentationTrial) ma
 }
 
 func TestEarthMoonRequiredUniqueActorRecoveryRejectsUnqualifiedLoss(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"sword-crota", "worlds-grave", "chamber-night", "shrine-oryx"} {
 		for _, condition := range []string{"live", "wrong-generation", "stale-sequence", "nonretired-zero"} {
 			t.Run(kind+"/"+condition, func(t *testing.T) {
@@ -333,6 +335,7 @@ func (trial *moonUniqueActorTrial) readyInput(t *testing.T) error {
 }
 
 func TestEarthMoonRequiredActorRecoveryFrozenWholeWrite(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"sword-crota", "worlds-grave", "chamber-night", "shrine-oryx"} {
 		t.Run(kind, func(t *testing.T) {
 			trial := moonUniqueActorRecoveryTrial(t, kind, moonRequiredActorTargets[kind][0])
@@ -409,6 +412,7 @@ func TestEarthMoonRequiredActorRecoveryFrozenWholeWrite(t *testing.T) {
 }
 
 func TestEarthMoonRequiredActorRecoveryValidatedPrimaryReplacement(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"sword-crota", "worlds-grave", "chamber-night", "shrine-oryx"} {
 		t.Run(kind, func(t *testing.T) {
 			trial := moonUniqueActorRecoveryTrial(t, kind, moonRequiredActorTargets[kind][0])
@@ -490,6 +494,7 @@ func TestEarthMoonRequiredActorRecoveryValidatedPrimaryReplacement(t *testing.T)
 // The original Crota C12 shape is rebound only to installed normal victim
 // identities. The owner fixture matches its original canonical character.
 func TestEarthMoonRequiredActorRecoveryNeedsFreshNativeTerminal(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"sword-crota", "worlds-grave", "chamber-night", "shrine-oryx"} {
 		t.Run(kind, func(t *testing.T) {
 			target := moonRequiredActorTargets[kind][0]
@@ -558,6 +563,7 @@ func TestEarthMoonRequiredActorRecoveryNeedsFreshNativeTerminal(t *testing.T) {
 // the real writer authority. Modern cancellation keeps the observation epoch;
 // a legacy accepted interruption invalidates it and needs a new required life.
 func TestEarthMoonRequiredActorRecoveryCheckpointBoundaries(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"sword-crota", "worlds-grave", "chamber-night", "shrine-oryx"} {
 		for _, boundary := range []string{"pending-cancel", "legacy-respawn", "committed-retry"} {
 			t.Run(kind+"/"+boundary, func(t *testing.T) {

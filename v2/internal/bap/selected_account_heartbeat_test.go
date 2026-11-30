@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestClientHeartbeatRejectsInvalidDynamicReport(t *testing.T) {
+	t.Parallel()
 	if report, err := ParseClientHeartbeat([]byte{0}); err != nil || report.ReportSchema != 0 {
 		t.Fatal("optional telemetry was not accepted", err)
 	}

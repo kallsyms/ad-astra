@@ -15,6 +15,7 @@ import (
 )
 
 func TestObjectCaptureSenseUsesIndependentHardwareFields(t *testing.T) {
+	t.Parallel()
 	path, err := resolveRepoRelativePath("captures/ps3/analysis/peer-parity-20260929/dynamic-value-244d.json")
 	if err != nil {
 		t.Fatal(err)
@@ -55,6 +56,7 @@ func TestObjectCaptureSenseUsesIndependentHardwareFields(t *testing.T) {
 }
 
 func TestObjectCaptureSenseAppliedCommandRevisionLegacyJSON(t *testing.T) {
+	t.Parallel()
 	const legacy = `{"OwnerTeam":-2,"HoldReset":true,"ResetRevision":7,"OwnerResetRevision":13}`
 	var sense ObjectCaptureSense
 	if err := json.Unmarshal([]byte(legacy), &sense); err != nil {
@@ -109,6 +111,7 @@ func observeWarsatCapture(core *selectedAccountCore, site publicEventSite, event
 }
 
 func TestWarsatNativeCaptureOwnsProgressAcrossTrafficGaps(t *testing.T) {
+	t.Parallel()
 	_, source, site, event, now := warsatCaptureTrial(t)
 	core := source.selectedCore
 	observeWarsatCapture(core, site, event, warsatCaptureRecord(site, 1, -2, 2), now)
@@ -139,6 +142,7 @@ func TestWarsatNativeCaptureOwnsProgressAcrossTrafficGaps(t *testing.T) {
 }
 
 func TestObjectCaptureFractionMatchesNativeEndpointCodec(t *testing.T) {
+	t.Parallel()
 	// The independently recovered real32 codec reserves both endpoints.
 	// These interior representatives also appear in the earlier native actor
 	// scalar investigation recorded in notes/bap-schema-bitstream.md.
@@ -162,6 +166,7 @@ func TestObjectCaptureFractionMatchesNativeEndpointCodec(t *testing.T) {
 }
 
 func TestWarsatWavesRequireCaptureBinLowerBound(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		tiers int
 		code  uint8
@@ -193,6 +198,7 @@ func TestWarsatWavesRequireCaptureBinLowerBound(t *testing.T) {
 }
 
 func TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name   string
 		mutate func(*selectedAccountCore, *patrolPublicEvent, *StorySenseRecord)
@@ -232,6 +238,7 @@ func TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback(t *testing.T) {
 }
 
 func TestWarsatNativeCaptureReconnectRetainsHistoryWithoutInventingRestore(t *testing.T) {
+	t.Parallel()
 	_, source, site, event, now := warsatCaptureTrial(t)
 	core := source.selectedCore
 	observeWarsatCapture(core, site, event, warsatCaptureRecord(site, 1, -2, 6), now)
@@ -271,6 +278,7 @@ func TestWarsatNativeCaptureReconnectRetainsHistoryWithoutInventingRestore(t *te
 }
 
 func TestWarsatFrozenCapturePreservesOrderedTerminalAndReceiptTime(t *testing.T) {
+	t.Parallel()
 	_, source, site, event, now := warsatCaptureTrial(t)
 	core := source.selectedCore
 	first := warsatCaptureRecord(site, 1, -2, 14)
@@ -296,6 +304,7 @@ func TestWarsatFrozenCapturePreservesOrderedTerminalAndReceiptTime(t *testing.T)
 }
 
 func TestWarsatFrozenCaptureKeepsLaterNonlocalBaseline(t *testing.T) {
+	t.Parallel()
 	_, source, site, event, now := warsatCaptureTrial(t)
 	core := source.selectedCore
 	for i, owner := range []int32{0, -2, 0, 0} {
@@ -313,6 +322,7 @@ func TestWarsatFrozenCaptureKeepsLaterNonlocalBaseline(t *testing.T) {
 }
 
 func TestWarsatNativeTerminalUsesExistingOnceOnlyRewardLane(t *testing.T) {
+	t.Parallel()
 	main, source, site, event, now := warsatCaptureTrial(t)
 	core := source.selectedCore
 	observeWarsatCapture(core, site, event, warsatCaptureRecord(site, 1, -2, 14), now)

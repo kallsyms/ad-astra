@@ -14,6 +14,7 @@ import (
 )
 
 func TestCaydeStashRecoveryUsesIndependentEarnedSpawnGroups(t *testing.T) {
+	t.Parallel()
 	blob, err := os.ReadFile("testdata/cayde-stash-spawn-groups.json")
 	if err != nil {
 		t.Fatal(err)
@@ -94,6 +95,7 @@ func TestCaydeStashRecoveryUsesIndependentEarnedSpawnGroups(t *testing.T) {
 }
 
 func TestCaydeStashSpawnOverrideWaitsForActualSpireAdmission(t *testing.T) {
+	t.Parallel()
 	definition := caydeStashDefinition()
 	adapter := *definition.Adapter
 	definition.Adapter = &adapter

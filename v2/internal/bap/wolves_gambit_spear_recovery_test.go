@@ -7,6 +7,7 @@ import (
 )
 
 func TestWolvesGambitSpearReceiverConsumesRetirementOnce(t *testing.T) {
+	t.Parallel()
 	for _, repeatedBeforeAdmission := range []bool{false, true} {
 		t.Run(map[bool]string{false: "ordinary", true: "repeated-before-admission"}[repeatedBeforeAdmission], func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -45,6 +46,7 @@ func TestWolvesGambitSpearReceiverConsumesRetirementOnce(t *testing.T) {
 }
 
 func TestWolvesGambitSpearReceiverQualifiesProofLossBoundary(t *testing.T) {
+	t.Parallel()
 	for _, boundary := range []string{"legacy-respawn", "departure-return", "cancelled-proposal"} {
 		for _, retired := range []bool{false, true} {
 			t.Run(boundary+"/"+map[bool]string{false: "live", true: "retired"}[retired], func(t *testing.T) {
@@ -88,6 +90,7 @@ func TestWolvesGambitSpearReceiverQualifiesProofLossBoundary(t *testing.T) {
 }
 
 func TestWolvesGambitSpearReceiverCommittedRetryUsesColdAuthority(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := newWolvesAVTrial(t)
 		trial.finale()

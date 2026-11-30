@@ -10,6 +10,7 @@ import (
 )
 
 func TestStrikeSoloSearchAllowsClientLaunch(t *testing.T) {
+	t.Parallel()
 	r := NewRegistry()
 	srv := &Server{Registry: r}
 	now := time.Now()
@@ -55,6 +56,7 @@ func TestStrikeSoloSearchAllowsClientLaunch(t *testing.T) {
 }
 
 func TestStrikeConcurrentSearchCleanup(t *testing.T) {
+	t.Parallel()
 	m := new(strikeMatchmaker)
 	var wg sync.WaitGroup
 	for i := range 20 {
@@ -79,6 +81,7 @@ func TestStrikeConcurrentSearchCleanup(t *testing.T) {
 	}
 }
 func TestStrikeSearchCompatibilityAndCancellation(t *testing.T) {
+	t.Parallel()
 	m := new(strikeMatchmaker)
 	now := time.Now()
 	a := &Session{authenticatedAccountID: "a"}
@@ -112,6 +115,7 @@ func TestStrikeSearchCompatibilityAndCancellation(t *testing.T) {
 }
 
 func TestStrikeSearchSelectionFields(t *testing.T) {
+	t.Parallel()
 	hash, kind, ok := directorActivityHash(devilsLairSelection)
 	if !ok || hash != devilsLairHash || kind != 4110605575 {
 		t.Fatal("strike selection decode", hash, kind, ok)

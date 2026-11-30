@@ -7,6 +7,7 @@ import (
 )
 
 func TestShadowThiefAuthoredProjectionAndCheckpoints(t *testing.T) {
+	t.Parallel()
 	spec := shadowThiefSpec()
 	if _, err := spec.resolve(); err != nil {
 		t.Fatal(err)
@@ -44,6 +45,7 @@ func TestShadowThiefAuthoredProjectionAndCheckpoints(t *testing.T) {
 }
 
 func TestShadowThiefContinuityUsesOnlyItsActiveIncarnation(t *testing.T) {
+	t.Parallel()
 	// These indices independently follow the installed actor/filter/holder
 	// descriptors. One shared Taniks name must not join other incarnations.
 	for _, expected := range []struct {

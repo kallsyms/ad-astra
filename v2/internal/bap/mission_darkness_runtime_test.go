@@ -178,6 +178,7 @@ func (trial darknessParticipantTrial) wipe(t *testing.T) HardWipeState {
 }
 
 func TestManagedRestrictionActualAdmissionFreshLifeAndWholeWrite(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	trial := trials[0]
 	if trial.wipe(t).RespawnRestricted {
@@ -236,6 +237,7 @@ func TestManagedRestrictionActualAdmissionFreshLifeAndWholeWrite(t *testing.T) {
 }
 
 func TestPartyDeathRequiresEveryCurrentLifeAndReviveCancels(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	for _, trial := range trials {
 		trial.reconcile(t)
@@ -307,6 +309,7 @@ func TestPartyDeathRequiresEveryCurrentLifeAndReviveCancels(t *testing.T) {
 }
 
 func TestCheckpointNativeResetEpochRejectsDelayedStarted(t *testing.T) {
+	t.Parallel()
 	body, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
 	decoded, err := DecodeStorySense(body)
 	if err != nil || len(decoded.Records) != 1 || decoded.Records[0].LoadEpoch != 1 {
@@ -372,6 +375,7 @@ func failedRestrictionSnapshotFor(t *testing.T, trial darknessParticipantTrial, 
 }
 
 func TestRestrictionRetainsFailedDeferredSnapshotOwner(t *testing.T) {
+	t.Parallel()
 	trial, pending := failedRestrictionSnapshotTrial(t)
 	frozen := clonePublicationRows(pending.owner.snapshot.rows)
 	trial.conn.mu.Lock()
@@ -398,6 +402,7 @@ func TestRestrictionRetainsFailedDeferredSnapshotOwner(t *testing.T) {
 }
 
 func TestPeerSceneKeepsFailedRestrictionSnapshotDemand(t *testing.T) {
+	t.Parallel()
 	trial, pending := failedRestrictionSnapshotTrial(t)
 	oldSnapshot := pending.owner.snapshot
 	trial.activity.mu.Lock()
@@ -424,6 +429,7 @@ func TestPeerSceneKeepsFailedRestrictionSnapshotDemand(t *testing.T) {
 }
 
 func TestCurrentChangeRetiresRestrictionOwnerBeforeFreshSceneInitialization(t *testing.T) {
+	t.Parallel()
 	trial, pending := failedRestrictionSnapshotTrial(t)
 	oldSnapshot := pending.owner.snapshot
 	core := trial.session.selectedCore
@@ -473,6 +479,7 @@ func TestCurrentChangeRetiresRestrictionOwnerBeforeFreshSceneInitialization(t *t
 }
 
 func TestAuxiliaryCloseDoesNotCancelPrimaryRestrictionSnapshot(t *testing.T) {
+	t.Parallel()
 	trial, pending := failedRestrictionSnapshotTrial(t)
 	auxiliary := &Session{activity: trial.activity, restorationSocket: 2}
 	trial.activity.sockets[1] = auxiliary
@@ -490,6 +497,7 @@ func TestAuxiliaryCloseDoesNotCancelPrimaryRestrictionSnapshot(t *testing.T) {
 }
 
 func TestGenericCurrentSnapshotContinuesAfterRestrictionOwnerRetires(t *testing.T) {
+	t.Parallel()
 	leader, _, join, _ := newMissionGroupPair(t)
 	selection := installedStrikeActivities[300].Selection
 	if _, err := leader.resourceActivity.selectActivity(selection); err != nil {
@@ -569,6 +577,7 @@ func TestGenericCurrentSnapshotContinuesAfterRestrictionOwnerRetires(t *testing.
 }
 
 func TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry(t *testing.T) {
+	t.Parallel()
 	for _, scenario := range []struct {
 		name                    string
 		followerFirst, departed bool
@@ -684,6 +693,7 @@ func TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry(t *testing.T) {
 }
 
 func TestPartyReadmissionDepartureAndSplitSceneCannotInheritDeath(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	for _, trial := range trials {
 		trial.reconcile(t)
@@ -743,6 +753,7 @@ func TestPartyReadmissionDepartureAndSplitSceneCannotInheritDeath(t *testing.T) 
 }
 
 func TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot(t *testing.T) {
+	t.Parallel()
 	trials := liveAsymmetricCheckpointPair(t)
 	for _, trial := range trials {
 		trial.reconcile(t)

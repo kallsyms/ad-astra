@@ -21,6 +21,7 @@ import (
 // The actual production projector retires Chase and opens its existing door
 // in one earned effect; an interrupted publication retains that effect.
 func TestShadowChaseRetreatOpensDepotBeforeFinalRoom(t *testing.T) {
+	t.Parallel()
 	for _, failPublication := range []bool{false, true} {
 		t.Run(fmt.Sprintf("publication_retry=%t", failPublication), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)

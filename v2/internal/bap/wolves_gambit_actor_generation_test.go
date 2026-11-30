@@ -91,6 +91,7 @@ func newWolvesColdActorTrial(t *testing.T) coldActorTrial {
 }
 
 func TestWolvesGambitActualColdGenerationSpearInput(t *testing.T) {
+	t.Parallel()
 	trial := newWolvesColdActorTrial(t)
 	trial.send(t, trial.packets[230])
 	trial.enable()
@@ -112,6 +113,7 @@ func TestWolvesGambitActualColdGenerationSpearInput(t *testing.T) {
 }
 
 func TestWolvesGambitActualColdGenerationCaptainCohort(t *testing.T) {
+	t.Parallel()
 	packets := coldActorPacketsFrom(t, "captains-cold-generation-actual-fixture.json", 26,
 		"857bfb5e14f21fa5f5804eeb893a282a43067ed3026ed7681ffb945c11c61731")
 	left, right := StorySensorKey{0xf300fb1f, 2, 9}, StorySensorKey{0xf300fb1f, 2, 12}

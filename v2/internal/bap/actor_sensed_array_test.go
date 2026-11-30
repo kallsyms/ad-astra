@@ -7,6 +7,7 @@ import (
 )
 
 func TestNativeActorSensedArrayPreservesFollowingFields(t *testing.T) {
+	t.Parallel()
 	// Independent May28 Guardian and June16 Tower initializations. Native
 	// 808047ac at0115ebf8 contains four optional u31 entries (4x4-byte stride).
 	// The actor authority ends at550 in these full native records; the sensed

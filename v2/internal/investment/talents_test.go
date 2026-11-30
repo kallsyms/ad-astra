@@ -36,54 +36,20 @@ func TestActiveNativePassivePerks(t *testing.T) {
 	}
 }
 
-func TestPassivePerksSkipStepsWithoutProperties(t *testing.T) {
-	ensureTalentGridsLoaded()
-	const hash = uint32(1)
-	previous, existed := talentGrids[hash]
-	talentGrids[hash] = TalentGrid{Index: 99999, Nodes: []TalentNode{{Variable: 0, Steps: []TalentStep{
-		{Step: 0, Property: -1, PropertyCount: 0, PassivePerks: []int16{101}},
-		{Step: 0, Property: -2, PropertyCount: -1, PassivePerks: []int16{102}},
-		{Step: 0, Property: 1, PropertyCount: 2, PassivePerks: []int16{103}},
-	}}}}
-	t.Cleanup(func() {
-		if existed {
-			talentGrids[hash] = previous
-		} else {
-			delete(talentGrids, hash)
-		}
-	})
-	state := TalentState{Grid: 99999, Nodes: [36]byte{1}, Rolls: [8]byte{3}}
-	got := ActivePassivePerks(state)
-	if len(got) != 1 || got[0] != 103 {
-		t.Fatalf("invalid property counts emitted perks or hid valid roll: %v", got)
-	}
-}
+func TestTalentHelpersGuardOutOfBoundsSelections(t *testing.T) {
+	state := InitialTalentState(0x82c6)
+	state.Abilities[0] = [3]int8{38, 0, 0}  // node index beyond 36-byte Nodes array
+	state.Abilities[1] = [3]int8{-1, 0, 0}  // negative node index
+	state.Abilities[2] = [3]int8{0, 99, 0}  // step index beyond activated value
+	state.Abilities[3] = [3]int8{0, 0, 99}  // ability index out of range
+	state.Abilities[4] = [3]int8{0, -1, -1} // negative step/ability indices
 
-func TestTalentHelpersGuardOutOfBoundsNodesAndAbilities(t *testing.T) {
-	ensureTalentGridsLoaded()
-	const hash = uint32(2)
-	nodes := make([]TalentNode, 40)
-	nodes[0] = TalentNode{Variable: -1, Steps: []TalentStep{
-		{InitiallyUnlocked: true, Step: 0, Property: 0, PropertyCount: 1, Abilities: [][2]int{{-1, 0}, {99, 0}, {1, 0}}, PassivePerks: []int16{7}},
-	}}
-	nodes[38] = TalentNode{Variable: -1, Steps: []TalentStep{
-		{InitiallyUnlocked: true, Step: 0, Property: 0, PropertyCount: 1, PassivePerks: []int16{9}},
-	}}
-	previous, existed := talentGrids[hash]
-	talentGrids[hash] = TalentGrid{Hash: hash, Index: 99998, Nodes: nodes}
-	t.Cleanup(func() {
-		if existed {
-			talentGrids[hash] = previous
-		} else {
-			delete(talentGrids, hash)
-		}
-	})
-	state := TalentState{Grid: 99998, Nodes: [36]byte{1}}
-	state.Abilities[0] = [3]int8{38, 0, 0}
-	if perks := ActivePassivePerks(state); len(perks) != 1 || perks[0] != 7 {
-		t.Fatalf("unexpected passive perks with >36 nodes: %v", perks)
+	patterns := ActiveAbilityPatterns(state)
+	if patterns != [5]int8{-1, -1, -1, -1, -1} {
+		t.Fatalf("out-of-bounds ability selections emitted patterns: %v", patterns)
 	}
-	if patterns := ActiveAbilityPatterns(state); patterns[0] != -1 {
-		t.Fatalf("out-of-bounds ability node emitted pattern: %v", patterns)
+
+	if perks := ActivePassivePerks(TalentState{Grid: -1, Nodes: [36]byte{1}}); len(perks) != 0 {
+		t.Fatalf("unknown grid emitted passive perks: %v", perks)
 	}
 }

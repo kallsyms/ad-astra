@@ -76,6 +76,7 @@ func assertStoredInventory(t *testing.T, store *db.Store, cid string, payload []
 }
 
 func TestStoredInventoryProjectsEveryObjectiveFromDefinitionsAndProgress(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "objectives.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -140,6 +141,7 @@ func TestStoredInventoryProjectsEveryObjectiveFromDefinitionsAndProgress(t *test
 	t.Fatal("missing stored quest item")
 }
 func TestStoredInventoryDoesNotResurrectAcrossDestinationsAndRestart(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "stored.sqlite")
 	store, err := db.Open(ctx, path, "tower-solo-gold")

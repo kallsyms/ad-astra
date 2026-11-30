@@ -18,6 +18,7 @@ import (
 // actual Shield policy and its production projection. Fixed actor destruction
 // opens Hold once; it neither finishes the strike nor supplies player credit.
 func TestShieldBrothersNativeTankDestructionOpensHoldOnceWithoutPlayerCredit(t *testing.T) {
+	t.Parallel()
 	for _, failPublication := range []bool{false, true} {
 		t.Run(fmt.Sprintf("publication_retry=%t", failPublication), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)

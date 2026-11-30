@@ -13,6 +13,7 @@ import (
 )
 
 func TestCheckpointClockLateWriteKeepsExactAdmission(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"canceled-wait", "replacement", "canceled-lifecycle"} {
 		replace := name == "replacement"
 		t.Run(name, func(t *testing.T) {
@@ -164,6 +165,7 @@ func checkpointWipeSession(t *testing.T) (*checkpointSession, *activityInstance,
 }
 
 func TestCheckpointCountdownFailureRetriesTypedOwnedPublication(t *testing.T) {
+	t.Parallel()
 	c, a, s, ctx := checkpointWipeSession(t)
 	conn := s.conn.(*storyPartialWriteConn)
 	conn.fail = true
@@ -207,6 +209,7 @@ func TestCheckpointCountdownFailureRetriesTypedOwnedPublication(t *testing.T) {
 }
 
 func TestCheckpointRespawnRetainsFailedClearAndContinuation(t *testing.T) {
+	t.Parallel()
 	c, a, s, ctx := checkpointWipeSession(t)
 	done := make(chan error, 1)
 	go func() { done <- c.arm(ctx, a, s, "death/one", func() bool { return true }, checkpointTestScene) }()
@@ -256,6 +259,7 @@ func TestCheckpointRespawnRetainsFailedClearAndContinuation(t *testing.T) {
 }
 
 func TestCheckpointLateCountdownCannotUndoRespawnOrChangeAdmission(t *testing.T) {
+	t.Parallel()
 	for _, replace := range []bool{false, true} {
 		name := "respawn"
 		if replace {
@@ -332,6 +336,7 @@ func TestCheckpointLateCountdownCannotUndoRespawnOrChangeAdmission(t *testing.T)
 }
 
 func TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry(t *testing.T) {
+	t.Parallel()
 	c, a, baseline, ctx := checkpointWipeSession(t)
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "checkpoint-owned-input")
 	_, _ = main.resourceActivity.selectActivity(devilsLairActivity)

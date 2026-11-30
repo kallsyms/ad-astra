@@ -57,6 +57,7 @@ func sceneObservationEpoch(trial darknessParticipantTrial) float64 {
 }
 
 func TestSceneObservationConsumesUnchangedParticipantCurrents(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	for _, trial := range trials {
 		observeMissionScene(t, trial) // A matching shared scene still consumes it.
@@ -92,6 +93,7 @@ func TestSceneObservationConsumesUnchangedParticipantCurrents(t *testing.T) {
 }
 
 func TestSceneObservationWaitsForStartedAndFreshResetEpoch(t *testing.T) {
+	t.Parallel()
 	trial := darknessPairTrial(t)[0]
 	observeMissionScene(t, trial)
 	enterObservedMissionScene(t, trial, 56, 2, false)
@@ -124,6 +126,7 @@ func TestSceneObservationWaitsForStartedAndFreshResetEpoch(t *testing.T) {
 }
 
 func TestSceneObservationReturnCannotBorrowPredeparturePlayer(t *testing.T) {
+	t.Parallel()
 	for _, consumed := range []bool{false, true} {
 		t.Run(fmt.Sprintf("initial-consumed-%t", consumed), func(t *testing.T) {
 			trials := darknessPairTrial(t)
@@ -153,6 +156,7 @@ func TestSceneObservationReturnCannotBorrowPredeparturePlayer(t *testing.T) {
 }
 
 func TestSceneObservationDispatchFailureDoesNotConsumeOccurrence(t *testing.T) {
+	t.Parallel()
 	trial := darknessPairTrial(t)[0]
 	observeMissionScene(t, trial)
 	// Prepare an actual new Current, without its later F12 dispatch yet.
@@ -179,6 +183,7 @@ func TestSceneObservationDispatchFailureDoesNotConsumeOccurrence(t *testing.T) {
 }
 
 func TestSceneObservationMatchingArrivalPreservesEarnedState(t *testing.T) {
+	t.Parallel()
 	trial := darknessPairTrial(t)[0]
 	for index, event := range []game.Event{
 		{Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:13"}},
@@ -198,6 +203,7 @@ func TestSceneObservationMatchingArrivalPreservesEarnedState(t *testing.T) {
 }
 
 func TestSceneObservationSuccessfulDispatchSurvivesFailedDrain(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	for _, trial := range trials {
 		observeMissionScene(t, trial)
@@ -241,6 +247,7 @@ func TestSceneObservationSuccessfulDispatchSurvivesFailedDrain(t *testing.T) {
 }
 
 func TestSceneObservationActualReplacementRequiresOwnFreshArrival(t *testing.T) {
+	t.Parallel()
 	trial := queenRestrictionArrivalTrial(t)
 	old := trial.session
 	oldObservation := old.selectedCore.missionSceneObservation
@@ -275,6 +282,7 @@ func TestSceneObservationActualReplacementRequiresOwnFreshArrival(t *testing.T) 
 }
 
 func TestSceneObservationDefersDuringCheckpointInterruption(t *testing.T) {
+	t.Parallel()
 	trial := darknessPairTrial(t)[0]
 	observeMissionScene(t, trial)
 	if err := trial.activity.game.Dispatch(t.Context(), game.Event{ID: "scene-observation/qualified-death", Type: "combat.report",
@@ -302,6 +310,7 @@ func TestSceneObservationDefersDuringCheckpointInterruption(t *testing.T) {
 }
 
 func TestSceneObservationExplicitResumeRestoresOnlyItsFreshParticipant(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	for _, member := range trials {
 		observeMissionScene(t, member)
@@ -340,6 +349,7 @@ func TestSceneObservationExplicitResumeRestoresOnlyItsFreshParticipant(t *testin
 }
 
 func TestSceneObservationRestoreFloorPrecedesOneShotStarted(t *testing.T) {
+	t.Parallel()
 	trial := darknessPairTrial(t)[0]
 	observeMissionScene(t, trial)
 	demand := trial.activity.prepareMissionSceneRestore()
@@ -372,6 +382,7 @@ func TestSceneObservationRestoreFloorPrecedesOneShotStarted(t *testing.T) {
 }
 
 func TestSceneObservationRestoreRejectsFailedDispatchAndChangedCurrent(t *testing.T) {
+	t.Parallel()
 	trial := darknessPairTrial(t)[0]
 	observeMissionScene(t, trial)
 	ctx, cancel := context.WithCancel(t.Context())

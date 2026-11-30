@@ -32,6 +32,7 @@ func newQuestMutationTestStore(t *testing.T, ctx context.Context) (*db.Store, db
 }
 
 func TestQuestProjectionRefusesLiveOrNonItemRetirement(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "projection.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -61,6 +62,7 @@ func TestQuestProjectionRefusesLiveOrNonItemRetirement(t *testing.T) {
 }
 
 func TestQuestProjectionUsesCurrentQualifiedNativeAndAccountState(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "native-state.sqlite"), "tower-solo-gold")
 	if err != nil {

@@ -8,6 +8,7 @@ import (
 )
 
 func TestMissionMisadventureLiveDeath(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("../../../progress_logs/devils-lair-20260918-evidence/refinery-j-misadventure.json")
 	if err != nil {
 		t.Fatal(err)

@@ -22,6 +22,7 @@ func nativePlayerObjectRecord(t *testing.T, frame, size int, key StorySensorKey)
 }
 
 func TestPlayerObjectTokensNativeRoundTrip(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		frame, size int
 		key         StorySensorKey
@@ -46,6 +47,7 @@ func TestPlayerObjectTokensNativeRoundTrip(t *testing.T) {
 }
 
 func TestPlayerObjectTokensReverseOrderPreservesOtherState(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		frame, size int
 		key         StorySensorKey
@@ -88,6 +90,7 @@ func TestPlayerObjectTokensReverseOrderPreservesOtherState(t *testing.T) {
 }
 
 func TestPlayerObjectTokensRejectMalformedRecords(t *testing.T) {
+	t.Parallel()
 	source := nativePlayerObjectRecord(t, 57303, 67, StorySensorKey{0xeaaf16e2, 12, 0})
 	mutate := func(bit, width int, value uint64) initialSensorRecord {
 		var w SchemaBitWriter

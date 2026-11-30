@@ -10,6 +10,7 @@ import (
 // Exercise resolved adapter metadata instead of hand-authoring the death
 // witness flag in a JavaScript-only test.
 func TestDreadnaughtTerminalActorsRequireNativeDeathWitness(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name string
 		spec authoredStrikeSpec

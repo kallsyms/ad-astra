@@ -6,6 +6,7 @@ import (
 )
 
 func TestWarmindPipeRoomNativeAdmission(t *testing.T) {
+	t.Parallel()
 	bindings, err := warmindBindings()
 	if err != nil {
 		t.Fatal(err)

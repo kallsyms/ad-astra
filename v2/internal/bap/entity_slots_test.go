@@ -6,6 +6,7 @@ import (
 )
 
 func TestSoloTowerReturnsSlotsToSharedPoolBeforeGuestJoins(t *testing.T) {
+	t.Parallel()
 	registry := NewRegistry()
 	server := &Server{SharedTower: true, Registry: registry}
 	main := &Session{role: "main", server: server}
@@ -27,6 +28,7 @@ func TestSoloTowerReturnsSlotsToSharedPoolBeforeGuestJoins(t *testing.T) {
 }
 
 func TestTowerReturnsUnusedEntitySlotsAcrossChurn(t *testing.T) {
+	t.Parallel()
 	host, guest := &Session{}, &Session{}
 	room := &towerInstance{streams: map[*Session]int{host: 0, guest: 1}}
 	hostGrant, err := room.allocateEntities(host, [3]int{100, 0, 0})
@@ -63,6 +65,7 @@ func TestTowerReturnsUnusedEntitySlotsAcrossChurn(t *testing.T) {
 }
 
 func TestMissionEntityReturnsCannotFreeAnotherParticipant(t *testing.T) {
+	t.Parallel()
 	_, room, host, guest := sharedMissionWorldForTest(t)
 	hostGrant, err := host.updateSelectedEntitySlotsLocked(host.selectedCore.MissionGroup, 100, EntitySlotMask{})
 	if err != nil {

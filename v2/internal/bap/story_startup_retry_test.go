@@ -39,6 +39,7 @@ func (s *startupRetryStore) CommitGameState(ctx context.Context, id string, revi
 }
 
 func TestStoryStartupRetriesObservedDemandOnOrdinaryTraffic(t *testing.T) {
+	t.Parallel()
 	for _, failure := range []string{"projection", "dispatch", "outbox"} {
 		t.Run(failure, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)

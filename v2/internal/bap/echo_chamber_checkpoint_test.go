@@ -212,6 +212,7 @@ func armEchoCheckpoint(t *testing.T, trial *earnedCheckpointTrial, current int32
 }
 
 func TestEchoCheckpointClassifiedDeathArmsAndRestoresCurrentScene(t *testing.T) {
+	t.Parallel()
 	stages := []string{"guards", "southern_empty", "southern_one", "southern_two", "southern_travel",
 		"north_charge", "northern_travel", "arena", "initial_charge", "boss"}
 	for _, stage := range stages {
@@ -314,6 +315,7 @@ func TestEchoCheckpointClassifiedDeathArmsAndRestoresCurrentScene(t *testing.T) 
 }
 
 func TestEchoRegisteredCheckpointAliasesRetainEarnedTravel(t *testing.T) {
+	t.Parallel()
 	for _, node := range []int16{89, 283, 294, 322} {
 		activity := activityDefinitions[installedStrikeActivities[node].Selection]
 		for _, scene := range []struct {
@@ -331,6 +333,7 @@ func TestEchoRegisteredCheckpointAliasesRetainEarnedTravel(t *testing.T) {
 }
 
 func TestEchoPartialGuardRetryRetainsOnlyCompletedCohort(t *testing.T) {
+	t.Parallel()
 	trial, current := echoCheckpointTrial(t, "guards")
 	trial.clear("sq_charge_guard[0]")
 	trial.death()
@@ -381,6 +384,7 @@ func TestEchoPartialGuardRetryRetainsOnlyCompletedCohort(t *testing.T) {
 }
 
 func TestEchoEarnedTravelTransfersCheckpointOwnershipToNextScene(t *testing.T) {
+	t.Parallel()
 	for _, stage := range []string{"southern_travel", "northern_travel"} {
 		t.Run(stage, func(t *testing.T) {
 			trial, current := echoCheckpointTrial(t, stage)
@@ -407,6 +411,7 @@ func TestEchoEarnedTravelTransfersCheckpointOwnershipToNextScene(t *testing.T) {
 }
 
 func TestEchoPublicApproachAndPartyDeathDoNotArmPrivateCheckpoint(t *testing.T) {
+	t.Parallel()
 	for _, scene := range []string{"waking_ruins", "campus", "steps", "tracker"} {
 		t.Run(scene, func(t *testing.T) {
 			trial := newEarnedCheckpointTrial(t, echoChamberDefinition(), echoChamberSpec())

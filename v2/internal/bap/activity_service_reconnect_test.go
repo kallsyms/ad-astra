@@ -205,7 +205,10 @@ func TestMissionReconnectPublishesWithoutWorldHeartbeat(t *testing.T) {
 			t.Fatal(err)
 		}
 		synctest.Wait()
-		if !replacement.selectedCore.Publication.initial {
+		replacement.mu.Lock()
+		initial := replacement.selectedCore.Publication.initial
+		replacement.mu.Unlock()
+		if !initial {
 			t.Fatal("reconnecting primary waits for a C25 that retail does not send")
 		}
 		time.Sleep(selectedAccountPublicationInterval)
@@ -215,7 +218,10 @@ func TestMissionReconnectPublishesWithoutWorldHeartbeat(t *testing.T) {
 			rows[2].RowKind != SASensorAuthUpdate || rows[3].RowKind != SASensorAuthUpdate {
 			t.Fatal("reconnect omitted globals, world or retained-scene baseline")
 		}
-		if replacement.selectedCore.ResumedScene != 0 {
+		replacement.mu.Lock()
+		resumedScene := replacement.selectedCore.ResumedScene
+		replacement.mu.Unlock()
+		if resumedScene != 0 {
 			t.Fatal("reconnect returned to the entrance instead of the current scene")
 		}
 		ownership := readSensorHeader(newBubbleReader(rows[2].Body))

@@ -46,6 +46,7 @@ func loadDarkbladeTerminalFixture(t *testing.T) darkbladeTerminalFixture {
 }
 
 func TestAuthoredStrikeDarkbladeNativeTerminalGetterOrdering(t *testing.T) {
+	t.Parallel()
 	fixture := loadDarkbladeTerminalFixture(t)
 	key := StorySensorKey{sunlessCrypts, 2, 7}
 	wantedBody := map[uint32]uint64{99: 14, 122: 2, 172: 1, 300: 0}
@@ -118,6 +119,7 @@ func TestAuthoredStrikeDarkbladeNativeTerminalGetterOrdering(t *testing.T) {
 }
 
 func TestAuthoredStrikeOrdinaryCoalescedTerminalNeedsPriorCurrentWitness(t *testing.T) {
+	t.Parallel()
 	fixture := loadDarkbladeTerminalFixture(t)
 	for _, trial := range []struct {
 		name        string

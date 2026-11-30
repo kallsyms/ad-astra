@@ -5,6 +5,7 @@ import (
 )
 
 func TestBuildZeroLengthResourceUpdate(t *testing.T) {
+	t.Parallel()
 	child := BuildZeroLengthResourceUpdate(BAP7BTokenRuntimeItem, 0x60000019d42416a9)
 	if child.Token != BAP7BTokenRuntimeItem || child.Key != 0x60000019d42416a9 {
 		t.Fatalf("zero-length child selector = %#x/%#x", child.Token, child.Key)
@@ -38,6 +39,7 @@ func TestBuildZeroLengthResourceUpdate(t *testing.T) {
 }
 
 func TestChangeCharacterZeroLengthChildrenFromCapture(t *testing.T) {
+	t.Parallel()
 	source := "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl"
 	tests := []struct {
 		name          string

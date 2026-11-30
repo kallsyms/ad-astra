@@ -21,6 +21,7 @@ func sunlessRecoveryCase() threeMissionRecoveryCase {
 }
 
 func TestSunlessCellRecoveryFrozenWriterRejectsStagedAndObsoleteLife(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := sunlessRecoveryTrial(t)
 		item := sunlessRecoveryCase()
@@ -106,6 +107,7 @@ func sunlessRecoveryTrial(t *testing.T) *threeMissionActorRecoveryTrial {
 }
 
 func TestSunlessCellRecoveryWaitsForActualTwiceC03StartedAndEarnsRewards(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := sunlessRecoveryTrial(t)
 		item := sunlessRecoveryCase()
@@ -220,6 +222,7 @@ func sunlessRecoveryOriginalGetters(t *testing.T, trial *threeMissionActorRecove
 }
 
 func TestSunlessCellRecoveryRequiresPublishedNativeRetirementProof(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		trial := sunlessRecoveryTrial(t)
 		key := StorySensorKey{sunlessCrypts, 2, 7}
@@ -245,6 +248,7 @@ func TestSunlessCellRecoveryRequiresPublishedNativeRetirementProof(t *testing.T)
 }
 
 func TestSunlessCellRecoveryOriginalDarkbladeGettersThroughResume(t *testing.T) {
+	t.Parallel()
 	for _, retired := range []bool{false, true} {
 		t.Run(fmt.Sprintf("retired=%t", retired), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

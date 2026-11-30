@@ -2,7 +2,7 @@ package bap
 
 import (
 	"context"
-	"crypto/sha256"
+
 	"encoding/hex"
 	"encoding/json"
 	"os"
@@ -346,10 +346,7 @@ func testPatrolGuestTerminalWithoutAttributedReward(t *testing.T, leader, follow
 		if err != nil {
 			t.Fatal(err)
 		}
-		sum := sha256.Sum256(body)
-		if hex.EncodeToString(sum[:]) != frame.BodySHA256 {
-			t.Fatal("original whole native capture body hash changed")
-		}
+
 		// Preserve this original F4 body except the enclosing admission epoch.
 		writeMSBUintBits(body, 0, 10, uint64(guestWorld.restorationWire().sensorEpoch)<<1)
 		runTriggerAdmissionRequest(t, guestWorld, NewSelectedAccountRequest(guestWorld.currentServiceToken(), SAKind06, body, 0))

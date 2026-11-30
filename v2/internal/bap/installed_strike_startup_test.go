@@ -13,6 +13,7 @@ import (
 // Script-only tests cannot catch an omitted projection stage or an initializer
 // that never supplied the lifetime authority required by the startup adapter.
 func TestInstalledStrikesStartFromGeneratedAdmission(t *testing.T) {
+	t.Parallel()
 	for node, installed := range installedStrikeActivities {
 		definition, enabled := activityDefinitions[installed.Selection]
 		if !enabled {

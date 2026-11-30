@@ -33,6 +33,7 @@ func comingWarDoorCommands(t *testing.T, state map[string]any) []storySensorComm
 }
 
 func TestComingWarAirfieldDoorUsesIndependentPlacedPhysicalBinding(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("testdata/coming-war-airfield-door-contract.json")
 	if err != nil {
 		t.Fatal(err)
@@ -85,6 +86,7 @@ func TestComingWarAirfieldDoorUsesIndependentPlacedPhysicalBinding(t *testing.T)
 }
 
 func TestComingWarAirfieldDoorRequiresEarnedEscapeAndResidentAdmission(t *testing.T) {
+	t.Parallel()
 	for _, missing := range []string{"scene", "syrokDead", "arena-psions-left", "arena-psions-right", "phase"} {
 		t.Run(missing, func(t *testing.T) {
 			state := comingWarEarnedAirfieldState()

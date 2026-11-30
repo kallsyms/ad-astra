@@ -37,6 +37,7 @@ func projectAuthoredStrikeCommonCapability(t *testing.T, spec authoredStrikeSpec
 }
 
 func TestAuthoredStrikeCommonCapabilitiesUseAdapterProjection(t *testing.T) {
+	t.Parallel()
 	for _, spec := range authoredStrikeSpecsForBindingTests() {
 		t.Run(spec.Catalog, func(t *testing.T) {
 			// Any fallback into mission-specific Effects is a dispatch failure,

@@ -11,6 +11,7 @@ import (
 )
 
 func TestGuardianEmptyEffectLeavesNextEffectAndIdlePublicationLive(t *testing.T) {
+	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		main := newPeerPublicationSession(t, NewRegistry(), nil, "guardian-empty-effect")
 		_, _ = main.resourceActivity.selectActivity(guardianActivity)
@@ -70,6 +71,7 @@ func TestGuardianEmptyEffectLeavesNextEffectAndIdlePublicationLive(t *testing.T)
 }
 
 func TestGuardianContinuationAndMixedSnapshotDemandSurviveReplacement(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "guardian-delivery")
@@ -198,6 +200,7 @@ func TestGuardianContinuationAndMixedSnapshotDemandSurviveReplacement(t *testing
 }
 
 func TestFailedDeferredSnapshotRegeneratesForNewAdmission(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "deferred-refresh-recovery")

@@ -12,6 +12,7 @@ import (
 
 // This exercises normal bound272 persistence policy, not native gameplay.
 func TestTheDreadnaughtNormalSelectionCommitsOnlyOwnedQuestAndHistoryOnce(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "the-dreadnaught.sqlite"), "tower-solo-gold")
 	if err != nil {

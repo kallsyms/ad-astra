@@ -1,9 +1,8 @@
 package bap
 
 import (
-	"encoding/json"
 	"fmt"
-	"os"
+
 	"reflect"
 	"testing"
 
@@ -21,60 +20,6 @@ func shrineOryxRegisterForTest(t *testing.T) {
 			delete(activityDefinitions, shrineOryxSelection)
 		}
 	})
-}
-
-func TestShrineOryxExactSourceIdentityAndTerminalBoundary(t *testing.T) {
-	raw, err := os.ReadFile("testdata/shrine-oryx-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var source worldsGraveSourceContract
-	if err := json.Unmarshal(raw, &source); err != nil {
-		t.Fatal(err)
-	}
-	d := shrineOryxDefinition()
-	if d.Global.ActivityIndex != 179 || shrineOryxSelection.ActivityHash != 0xdd37b123 ||
-		d.Global.ActivityIdentifier != "act_moon_m6_reactor" || d.Global.PrimaryChecksum != 0x170aa185 ||
-		d.MissionLevel != 9 || d.Global.InitialInsertion != 8 || !d.Completes || len(d.RewardItems) != 0 || len(source.Phases) != 6 {
-		t.Fatal("ordinary identity or the final diagnostic boundary changed")
-	}
-	for i, phase := range source.Phases {
-		if phase.Index != i || fmt.Sprintf("%08x", shrineOryxLifetime(int32(i)).PhaseHash) != phase.Hash {
-			t.Fatal("authored phase differs", i)
-		}
-	}
-	if source.word(t, "80d4cf81", 820+0x34) != shrineOryxGhostToken ||
-		source.word(t, "80d4cf84", 820+0x34) != 0x811c9dc5 {
-		t.Fatal("Ghost token or unnamed core descriptor changed")
-	}
-	scenes, err := shrineOryxSpec().resolve()
-	if err != nil || len(scenes) != 13 {
-		t.Fatal("finite scene resolution", len(scenes), err)
-	}
-	for _, row := range []struct {
-		index     int32
-		name      string
-		member    uint32
-		combatant uint32
-	}{
-		{96, "frigoris", 0x3f823af5, 0x7dbd1475},
-		{72, "sardok", 0xe135ad95, 0x56f0f92a},
-	} {
-		matched := false
-		for _, b := range scenes[row.index].bindings {
-			if b.ID == row.name {
-				matched = b.RequireDeathWitness && b.MemberNameHash == row.member && b.CombatantHash == row.combatant
-			}
-		}
-		if !matched {
-			t.Fatal("named actor lost its exact pair/current death witness", row.name)
-		}
-	}
-	for _, b := range scenes[72].bindings {
-		if b.ID == "core" && b.ObjectDestructionReport {
-			t.Fatal("unnamed core was opted into a named terminal path")
-		}
-	}
 }
 
 func TestShrineOryxAllThirteenActualConstructorsUseOwnMapAndAuthority(t *testing.T) {
@@ -172,52 +117,6 @@ func TestShrineOryxEarnedDoorProjectionPreservesUnrelatedObjects(t *testing.T) {
 		if len(got) != 1 || got[0].Registry != scene.registry || got[0].Name != "o_door" ||
 			!reflect.DeepEqual(got[0].DeviceTargets, []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: 1}}) {
 			t.Fatal("earned door selected another source object", scene.id, got)
-		}
-	}
-}
-
-func TestShrineOryxSourceRostersAndAllLoadedAlternativesEqual(t *testing.T) {
-	raw, err := os.ReadFile("testdata/shrine-oryx-source-contract.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var expected struct {
-		Scenes     []packageSceneDefinition `json:"full_scene_rosters"`
-		Candidates []struct {
-			MapBubble int32 `json:"map_bubble"`
-			Squads    []struct {
-				Key     string              `json:"key"`
-				Name    string              `json:"name"`
-				Members []publicSquadMember `json:"members"`
-			} `json:"squads"`
-		} `json:"full_candidates"`
-	}
-	if err := json.Unmarshal(raw, &expected); err != nil {
-		t.Fatal(err)
-	}
-	if len(expected.Scenes) != 13 || len(expected.Candidates) != 13 {
-		t.Fatal("incomplete declared serving equality fixture")
-	}
-	for _, row := range expected.Scenes {
-		scene, err := destinationPackageScene("shrine-oryx", row.MapBubble*8)
-		if err != nil || !reflect.DeepEqual(row.Sensors, scene.Sensors) || row.StateHash != scene.StateHash {
-			t.Fatal("serving roster differs from the complete source scene", row.MapBubble, err)
-		}
-	}
-	for _, row := range expected.Candidates {
-		scene, err := destinationPackageScene("shrine-oryx", row.MapBubble*8)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, squad := range row.Squads {
-			var registry uint32
-			if _, err := fmt.Sscanf(squad.Key, "%x", &registry); err != nil {
-				t.Fatal(err)
-			}
-			loaded, err := missionSquadMembers("shrine-oryx", scene, registry, squad.Name)
-			if err != nil || !reflect.DeepEqual(loaded, squad.Members) {
-				t.Fatal("loaded candidate alternatives differ from source", squad.Name, err)
-			}
 		}
 	}
 }

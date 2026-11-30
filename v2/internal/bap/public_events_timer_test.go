@@ -6,6 +6,7 @@ import (
 )
 
 func TestWarsatObjectiveTimerPresentationAcrossInstalledSites(t *testing.T) {
+	t.Parallel()
 	sites, err := publicEventSites()
 	if err != nil {
 		t.Fatal(err)
@@ -56,6 +57,7 @@ func TestWarsatObjectiveTimerPresentationAcrossInstalledSites(t *testing.T) {
 }
 
 func TestWarsatObjectiveRefreshKeepsDeadlineAndRequestsZeroAtExpiry(t *testing.T) {
+	t.Parallel()
 	sites, err := publicEventSites()
 	if err != nil {
 		t.Fatal(err)

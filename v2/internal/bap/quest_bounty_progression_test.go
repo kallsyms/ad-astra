@@ -12,6 +12,7 @@ import (
 )
 
 func TestNativeBountyClaimCreditsOnlyAnAlreadyOwnedQuest(t *testing.T) {
+	t.Parallel()
 	for _, ownedBefore := range []bool{true, false} {
 		name := "owned-before-claim"
 		if !ownedBefore {

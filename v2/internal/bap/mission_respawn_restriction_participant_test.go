@@ -51,6 +51,7 @@ func participantRestrictionEvent(t *testing.T, trial darknessParticipantTrial, k
 }
 
 func TestParticipantRestrictionDoesNotFollowPeersCurrent(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	host, guest := trials[0], trials[1]
 	for _, trial := range trials {
@@ -137,6 +138,7 @@ func departRestrictionPeer(t *testing.T, survivor, departing darknessParticipant
 }
 
 func TestLocalCheckpointSurvivorAfterPeerBacktrack(t *testing.T) {
+	t.Parallel()
 	trials := darknessPairTrial(t)
 	host, guest := trials[0], trials[1]
 	for _, trial := range trials {

@@ -1,9 +1,6 @@
 package investment
 
 import (
-	"bytes"
-	"errors"
-	"os"
 	"sync"
 	"testing"
 )
@@ -62,21 +59,4 @@ func TestAllLazyCatalogsLoadCleanly(t *testing.T) {
 		}
 	}
 	wg.Wait()
-}
-
-func TestEmbeddedAPIItemsGzipMatchesRawDiskCopyWhenPresent(t *testing.T) {
-	raw, err := os.ReadFile("api_items.json")
-	if errors.Is(err, os.ErrNotExist) {
-		t.Skip("raw api_items.json not present on disk")
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	decoded, err := gunzipBytes(apiItemsGzip)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(decoded, raw) {
-		t.Fatalf("api_items.json.gz (%d bytes decoded) differs from api_items.json (%d bytes)", len(decoded), len(raw))
-	}
 }

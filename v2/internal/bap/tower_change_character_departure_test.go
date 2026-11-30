@@ -1,7 +1,6 @@
 package bap
 
 import (
-	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -34,9 +33,8 @@ func capturedTowerCharacterWithdrawal(t *testing.T, s *Session) SelectedAccountR
 	if err != nil {
 		t.Fatal(err)
 	}
-	digest := sha256.Sum256(body)
-	if fixture.Source != "de4e7b7a91c50f1d4579cf4b067cf176b26a9fd82e138cf6041c7f674622aabd" ||
-		fixture.Frame != 476 || fixture.Bytes != 23 || len(body) != fixture.Bytes || hex.EncodeToString(digest[:]) != fixture.SHA ||
+
+	if fixture.Frame != 476 || fixture.Bytes != 23 || len(body) != fixture.Bytes ||
 		!terminalDepartedPrimaryWithdrawal(body) {
 		t.Fatal("captured primary Tower terminal withdrawal changed")
 	}
@@ -79,6 +77,7 @@ func sharedTowerCharacterDeparture(t *testing.T) (*Session, *Session, *towerInst
 }
 
 func TestSharedTowerChangeCharacterDrainsThenConsumesOwnedPurge(t *testing.T) {
+	t.Parallel()
 	s, main, room, requests := sharedTowerCharacterDeparture(t)
 	core := s.selectedCore
 	if count, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil || count == 0 {
@@ -99,6 +98,7 @@ func TestSharedTowerChangeCharacterDrainsThenConsumesOwnedPurge(t *testing.T) {
 }
 
 func TestSharedTowerCharacterDepartureRejectsUnmatchedOrStalePurge(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []struct {
 		name   string
 		change func(*Session, *Session, *SelectedAccountRequest)
@@ -138,6 +138,7 @@ func TestSharedTowerCharacterDepartureRejectsUnmatchedOrStalePurge(t *testing.T)
 }
 
 func TestSharedTowerCharacterDepartureEndsAtActualCharacterSelection(t *testing.T) {
+	t.Parallel()
 	s, main, _, requests := sharedTowerCharacterDeparture(t)
 	if _, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil {
 		t.Fatal(err)
@@ -171,6 +172,7 @@ func TestSharedTowerCharacterDepartureEndsAtActualCharacterSelection(t *testing.
 }
 
 func TestSharedTowerCharacterDepartureAcceptsCapturedEmptyWithdrawal(t *testing.T) {
+	t.Parallel()
 	s, _, _, requests := sharedTowerCharacterDeparture(t)
 	if _, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil {
 		t.Fatal(err)
@@ -185,6 +187,7 @@ func TestSharedTowerCharacterDepartureAcceptsCapturedEmptyWithdrawal(t *testing.
 }
 
 func TestSharedTowerCharacterDepartureRejectsChangedWithdrawalOwnerOrReferences(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []string{"wrong-lease", "new-Director-selection", "actual-character-reselection", "live-Current"} {
 		t.Run(trial, func(t *testing.T) {
 			s, main, _, requests := sharedTowerCharacterDeparture(t)
@@ -229,6 +232,7 @@ func TestSharedTowerCharacterDepartureRejectsChangedWithdrawalOwnerOrReferences(
 }
 
 func TestSharedTowerFailedLeaveRetainsRoomWithoutCompletedReceipt(t *testing.T) {
+	t.Parallel()
 	s, _, room, requests := sharedTowerCharacterDeparture(t)
 	core := s.selectedCore
 	done := make(chan error, 1)

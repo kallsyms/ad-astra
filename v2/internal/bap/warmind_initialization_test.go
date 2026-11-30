@@ -40,6 +40,7 @@ func assertWarmindPipeMemberFields(t *testing.T, record orderedInitialSensorReco
 }
 
 func TestWarmindLocalInitializationRejectsPartialPublicOwnership(t *testing.T) {
+	t.Parallel()
 	rows, err := loadStoryProjection()
 	if err != nil {
 		t.Fatal(err)
@@ -55,6 +56,7 @@ func TestWarmindLocalInitializationRejectsPartialPublicOwnership(t *testing.T) {
 }
 
 func TestWarmindObjectsInitializationAddsOnlyNativeObjectAuthority(t *testing.T) {
+	t.Parallel()
 	source := nativeInitialFrameForReplacement(t, 58400, 0)
 	original, err := parseSensorInitializationRecords(source)
 	if err != nil {

@@ -11,6 +11,7 @@ import (
 )
 
 func TestTheArchivePhaseTokensFollowActualGhostGate(t *testing.T) {
+	t.Parallel()
 	for _, id := range []string{"hall", "clear-hall", "access", "vault", "core", "defend", "repair-1", "repair-2", "clear-final", "extract"} {
 		t.Run(id, func(t *testing.T) {
 			commands, err := theArchiveObjectiveCommands(id)
@@ -54,6 +55,7 @@ func TestTheArchivePhaseTokensFollowActualGhostGate(t *testing.T) {
 }
 
 func TestTheArchiveTokensPreserveCurrentPlayerAndFrozenRetry(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	key := StorySensorKey{storyCommonRegistry, 12, 5}

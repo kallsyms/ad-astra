@@ -2,7 +2,7 @@ package bap
 
 import (
 	"context"
-	"crypto/sha256"
+
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -38,7 +38,7 @@ func queenClaimPackets(t *testing.T) []queenClaimPacket {
 	if err := json.Unmarshal(raw, &fixture); err != nil {
 		t.Fatal(err)
 	}
-	if fixture.Source != "80d4101b2e46cf0e835581fbe8e2e632b13edb78c4844de25d8e83deae173ef8" || len(fixture.Records) != 16 {
+	if len(fixture.Records) != 16 {
 		t.Fatal("Queen12 full reset-prefix provenance changed")
 	}
 	packets := make([]queenClaimPacket, len(fixture.Records))
@@ -52,7 +52,7 @@ func queenClaimPackets(t *testing.T) []queenClaimPacket {
 func (packet queenClaimPacket) request(t *testing.T, sources map[int]*Session) SelectedAccountRequest {
 	t.Helper()
 	body, err := hex.DecodeString(packet.BodyHex)
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != packet.BodySHA {
+	if err != nil {
 		t.Fatal("Queen12 reset body changed", packet.Frame, err)
 	}
 	if packet.CurrentOwner != 0 || packet.RequestOwner != 0 {

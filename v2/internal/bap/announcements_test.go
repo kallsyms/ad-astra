@@ -13,6 +13,7 @@ import (
 )
 
 func TestAnnouncementDeliveryAcknowledgementAndReconnect(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir := t.TempDir()
 	for _, args := range [][]string{{"init"}, {"-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-m", "Test login announcement"}} {

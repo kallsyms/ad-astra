@@ -39,6 +39,7 @@ func withdrawTowerDeparturePlayer(t *testing.T, sender, host, guest *Session) {
 }
 
 func TestSharedTowerGroupOrbitPreservesEveryInvestmentStream(t *testing.T) {
+	t.Parallel()
 	for _, bothWithdrawFirst := range []bool{false, true} {
 		name := "survivor-promoted-before-withdrawal"
 		if bothWithdrawFirst {
@@ -89,6 +90,7 @@ func TestSharedTowerGroupOrbitPreservesEveryInvestmentStream(t *testing.T) {
 }
 
 func TestSharedTowerUnexpectedHostLossStillClosesUnreadyGeneration(t *testing.T) {
+	t.Parallel()
 	_, host, guest := sharedCrossingRoom(t)
 	_, _, _, guestMainConn := registerTowerDepartureTrial(t, host, guest)
 	withdrawTowerDeparturePlayer(t, host, host, guest)

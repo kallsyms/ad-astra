@@ -3,6 +3,7 @@ package bap
 import "testing"
 
 func TestInitialParticipationHasNoCapturedNetworkSession(t *testing.T) {
+	t.Parallel()
 	var w SchemaBitWriter
 	writeInitialParticipation(&w)
 	r := newBubbleReader(w.Bytes())
@@ -74,6 +75,7 @@ func syntheticParticipation(phase, state int, fieldValue bool) []byte {
 }
 
 func TestParticipationRejectsTruncation(t *testing.T) {
+	t.Parallel()
 	body := syntheticParticipation(5, 4, true)
 	report, err := DecodeActivityParticipation(body)
 	if err != nil || report.SessionMemberSlots != 5 || report.BlockingFlags != 4 || !report.Unknown3D9 {

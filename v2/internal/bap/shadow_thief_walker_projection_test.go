@@ -18,6 +18,7 @@ import (
 // actual Shadow policy/projection. Walker destruction opens Chase once; it
 // neither finishes the strike nor manufactures player credit or rewards.
 func TestShadowWalkerNativeDestructionOpensChaseOnceWithoutPlayerCredit(t *testing.T) {
+	t.Parallel()
 	for _, failPublication := range []bool{false, true} {
 		t.Run(fmt.Sprintf("publication_retry=%t", failPublication), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)

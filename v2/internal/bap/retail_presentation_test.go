@@ -10,6 +10,7 @@ import (
 // Decoder/oracle integrity is distinct from mission parity. The real Runtime
 // cases live in the activity-specific *_retail_presentation_test.go files.
 func TestRetailPresentationOriginalOracleIntegrity(t *testing.T) {
+	t.Parallel()
 	files, err := filepath.Glob("testdata/retail-presentation/*.json")
 	if err != nil || len(files) == 0 {
 		t.Fatal("missing independent retail presentation fixtures", err)

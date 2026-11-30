@@ -43,6 +43,7 @@ func saberEncodedCapture(key StorySensorKey, sequence uint32, generation, owner,
 }
 
 func TestAuthoredStrikeCaptureInputRequiresSettledOwnedPlayableScene(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"current", "stable frozen objective", "uncommitted load", "ready only", "withdrawn", "unowned", "not started", "uncommitted release", "written release waiter pending", "not fresh"} {
 		t.Run(name, func(t *testing.T) {
 			definition := game.Definition{Activity: "capture-input", Source: `(function(ctx) {
@@ -138,6 +139,7 @@ func TestAuthoredStrikeCaptureInputRequiresSettledOwnedPlayableScene(t *testing.
 }
 
 func TestAuthoredStrikeCaptureRequiresSelectedRosterAndAuthoredFilter(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{saberWarsat, 4, 121}
 	filter := StorySensorKey{saberWarsat, 33, 152}
 	binding := resolvedStrikeBinding{authoredStrikeBinding: authoredStrikeBinding{CaptureFilter: &filter}, key: key}
@@ -172,6 +174,7 @@ func TestAuthoredStrikeCaptureRequiresSelectedRosterAndAuthoredFilter(t *testing
 }
 
 func TestCommittedObjectCaptureRetainsOrderedRecordsAndReceiptTime(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{saberWarsat, 4, 121}
 	received := time.UnixMilli(1234)
 	update := StorySenseUpdate{Records: []StorySenseRecord{{Sensor: key, Sequence: 11}, {Sensor: key, Sequence: 12}, {Sensor: key, Sequence: 11}}}
@@ -190,6 +193,7 @@ func TestCommittedObjectCaptureRetainsOrderedRecordsAndReceiptTime(t *testing.T)
 }
 
 func TestFallenSaberCaptureResetIsStableThroughHUDProgress(t *testing.T) {
+	t.Parallel()
 	var previous *ObjectCaptureArgument
 	for _, elapsed := range []float64{0, 1000, 60000} {
 		commands, err := fallenSaberObjective("warsat", map[string]any{"warsatRevision": float64(6), "downloadMilliseconds": elapsed})
@@ -220,6 +224,7 @@ func TestFallenSaberCaptureResetIsStableThroughHUDProgress(t *testing.T) {
 }
 
 func TestObjectCaptureSequenceStartsOnlyFromCurrentNativeGeneration(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{saberWarsat, 4, 121}
 	core := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{key: ObjectInitialState{
 		Enabled: true, Generation: 8, Arguments: []ObjectInitialArgument{{Capture: &ObjectCaptureArgument{Revision: 2}}},
@@ -239,6 +244,7 @@ func TestObjectCaptureSequenceStartsOnlyFromCurrentNativeGeneration(t *testing.T
 }
 
 func TestPublishedCaptureAuthorityRejectsAbsentBaselineAndAmbiguousPlans(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{saberWarsat, 4, 121}
 	authority := ObjectInitialState{Enabled: true, Generation: 2}
 	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{key: authority}}
@@ -260,6 +266,7 @@ func TestPublishedCaptureAuthorityRejectsAbsentBaselineAndAmbiguousPlans(t *test
 }
 
 func TestPublishedCaptureTeamUsesReceivedRoster(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{strikeCommonRegistry, 12, 0}
 	old := missionPlayerState{PlayerSensorState{CharacterKey: 22, Team: 7}}
 	next := missionPlayerState{PlayerSensorState{CharacterKey: 22, Team: 9}}

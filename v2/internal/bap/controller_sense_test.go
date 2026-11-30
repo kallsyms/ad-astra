@@ -6,6 +6,7 @@ import (
 )
 
 func TestControllerSenseHardwareAndLive(t *testing.T) {
+	t.Parallel()
 	// Hardware June 16 frame46769 and live P frame8415. Both are complete
 	// single-record updates; the latter carries sparse quantized array slot21.
 	for _, tc := range []struct {

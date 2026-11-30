@@ -148,6 +148,7 @@ func (trial checkpointAvailabilityTrial) requireAcquiredOnly(t *testing.T) {
 }
 
 func TestCheckpointMembershipAvailabilityCapturedStateThree(t *testing.T) {
+	t.Parallel()
 	trial := newCheckpointAvailabilityTrial(t)
 	trial.replay(t, 1435, 1441) // Original full C15 envelope/actual State3 body.
 	member := trial.outgoingTarget(t)
@@ -158,6 +159,7 @@ func TestCheckpointMembershipAvailabilityCapturedStateThree(t *testing.T) {
 }
 
 func TestCheckpointMembershipAvailabilityDirectStateFour(t *testing.T) {
+	t.Parallel()
 	trial := newCheckpointAvailabilityTrial(t)
 	trial.status(t, 4)
 	if !trial.outgoingTarget(t).Ready {
@@ -167,6 +169,7 @@ func TestCheckpointMembershipAvailabilityDirectStateFour(t *testing.T) {
 }
 
 func TestCheckpointMembershipAvailabilityTracksOnlyReceivedStatus(t *testing.T) {
+	t.Parallel()
 	trial := newCheckpointAvailabilityTrial(t)
 	trial.status(t, 2)
 	if trial.outgoingTarget(t).Ready {
@@ -196,6 +199,7 @@ func TestCheckpointMembershipAvailabilityTracksOnlyReceivedStatus(t *testing.T) 
 }
 
 func TestCheckpointMembershipAvailabilityCoalescedResetStatus(t *testing.T) {
+	t.Parallel()
 	trial := newCheckpointAvailabilityTrial(t)
 	trial.status(t, 2)
 	trial.activity.mu.Lock()
@@ -232,6 +236,7 @@ func TestCheckpointMembershipAvailabilityCoalescedResetStatus(t *testing.T) {
 }
 
 func TestCheckpointMembershipAvailabilityFrozenWriteRetry(t *testing.T) {
+	t.Parallel()
 	state, live, tuple := queenCheckpointWithdrawn(t)
 	tuple.State = resourcePointer(int8(2))
 	checkpointAxisApply(t, &state, &live, checkpointReport{Authority: &tuple})

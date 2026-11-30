@@ -45,6 +45,7 @@ func admitTowerNativeHostForTest(t *testing.T, leader *Session, template Selecte
 }
 
 func TestSharedTowerSimultaneousNativeHostsKeepIndependentRooms(t *testing.T) {
+	t.Parallel()
 	original, leader, follower, template, _ := towerGuestFirstTrial(t)
 	guestJoin := towerNativeHostJoinForTest(t, follower, template, 2)
 	guest, guestReq := towerAdmissionStream(t, follower, "native-fallback", guestJoin)
@@ -97,6 +98,7 @@ func TestSharedTowerSimultaneousNativeHostsKeepIndependentRooms(t *testing.T) {
 }
 
 func TestSharedTowerNativeFallbackRefusesExistingRoomOwnership(t *testing.T) {
+	t.Parallel()
 	for _, state := range []string{"admitted-stream", "admission", "pending", "published-reservation", "wire-reservation", "retired"} {
 		t.Run(state, func(t *testing.T) {
 			room, _, follower, template, _ := towerGuestFirstTrial(t)
@@ -128,6 +130,7 @@ func TestSharedTowerNativeFallbackRefusesExistingRoomOwnership(t *testing.T) {
 }
 
 func TestSharedTowerPublicGuestMustNameOfferedNativeHost(t *testing.T) {
+	t.Parallel()
 	room, leader, follower, template, _ := towerGuestFirstTrial(t)
 	_, hostJoin := admitTowerNativeHostForTest(t, leader, template)
 	wrong := hostJoin.Identity.HardwareID
@@ -146,6 +149,7 @@ func TestSharedTowerPublicGuestMustNameOfferedNativeHost(t *testing.T) {
 }
 
 func TestSharedTowerDirectReservationDoesNotRewriteNativeSelfHost(t *testing.T) {
+	t.Parallel()
 	room, leader, follower, template, reservation := towerGuestFirstTrial(t)
 	delete(room.directorMembers, follower)
 	host, _ := admitTowerNativeHostForTest(t, leader, template)
@@ -168,6 +172,7 @@ func TestSharedTowerDirectReservationDoesNotRewriteNativeSelfHost(t *testing.T) 
 }
 
 func TestSharedTowerAdmittedGuestKeepsOriginalProfileOnRepeatedJoin(t *testing.T) {
+	t.Parallel()
 	room, leader, follower, template, _ := towerGuestFirstTrial(t)
 	_, hostJoin := admitTowerNativeHostForTest(t, leader, template)
 	join := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
@@ -207,6 +212,7 @@ func TestSharedTowerAdmittedGuestKeepsOriginalProfileOnRepeatedJoin(t *testing.T
 }
 
 func TestSharedTowerGuestPreservesOptionalNativeProfileOnWire(t *testing.T) {
+	t.Parallel()
 	room, leader, follower, template, _ := towerGuestFirstTrial(t)
 	_, hostJoin := admitTowerNativeHostForTest(t, leader, template)
 	join := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
@@ -252,6 +258,7 @@ func TestSharedTowerGuestPreservesOptionalNativeProfileOnWire(t *testing.T) {
 }
 
 func TestSharedTowerNativeFallbackConcurrentStreamBinding(t *testing.T) {
+	t.Parallel()
 	for iteration := range 64 {
 		registry := NewRegistry()
 		server := &Server{Registry: registry, SharedTower: true, RequireAuthentication: true}

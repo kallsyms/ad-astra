@@ -8,6 +8,7 @@ import (
 )
 
 func TestLastArrayRecoveryPublishesOnlyItsFiniteWorldCohort(t *testing.T) {
+	t.Parallel()
 	activity, _, world, pickup := admittedLootPickupContext(t)
 	key := StorySensorKey{lastArrayRecoveryWorld, 1, 7}
 	initial, ok := world.selectedCore.MissionAuthority[key].(SquadSensorState)
@@ -50,6 +51,7 @@ func TestLastArrayRecoveryPublishesOnlyItsFiniteWorldCohort(t *testing.T) {
 }
 
 func TestLastArrayRecoveryOldSnapshotAndExhaustedResumeDemand(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name  string
 		state map[string]any
@@ -77,6 +79,7 @@ func TestLastArrayRecoveryOldSnapshotAndExhaustedResumeDemand(t *testing.T) {
 // The ordinary public scene has no Darkness checkpoint. Replay the independently
 // captured owned personal-respawn class through missionCombatInput instead.
 func TestLastArrayRecoveryNativePersonalRespawnWithoutSkywatchWipe(t *testing.T) {
+	t.Parallel()
 	activity, primary, world, pickup := admittedLootPickupContext(t)
 	for serial := uint32(101); serial <= 102; serial++ {
 		pickup.Header.Serial = serial

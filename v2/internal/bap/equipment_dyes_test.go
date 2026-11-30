@@ -8,6 +8,7 @@ import (
 )
 
 func TestEquipmentMaterialsUseManifestDefaultsAndLockedPalettes(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		kind     int
 		expected map[uint32]uint32

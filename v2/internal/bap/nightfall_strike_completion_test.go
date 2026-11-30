@@ -17,6 +17,7 @@ import (
 )
 
 func TestNightfallPolicyBindsEveryInstalledMissionKind(t *testing.T) {
+	t.Parallel()
 	eligible := 0
 	for node, installed := range installedStrikeActivities {
 		kind, admitted := investment.NightfallStrikeActivity(installed.Selection.ActivityHash)
@@ -95,6 +96,7 @@ func nightfallProjectedVanguard(messages []outboundMessage) ([3]int32, bool, err
 // Exercise committed command admission and both initial/post-delivery
 // publication failure. This is an encoded server fixture, not a native trial.
 func TestNightfallCompletionRetriesProjectCurrentReputationAfterLootDelivery(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "nightfall.sqlite"), "tower-solo-gold")

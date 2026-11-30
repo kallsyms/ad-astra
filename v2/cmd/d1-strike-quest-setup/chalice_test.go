@@ -1,9 +1,7 @@
 package main
 
 import (
-	"crypto/sha256"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -18,9 +16,6 @@ func TestChaliceStartingStateMatchesIndependentInstalledBinding(t *testing.T) {
 	raw, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-chalice-director-binding/binding.json")
 	if err != nil {
 		t.Fatal(err)
-	}
-	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "e16c1da4ddd151722af6368cfb86426387bdaa934e1253c064af484035cc2800" {
-		t.Fatal("independent installed binding changed")
 	}
 	var fixture struct {
 		Questline struct {

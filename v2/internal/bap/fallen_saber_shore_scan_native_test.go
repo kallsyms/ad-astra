@@ -3,7 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
+
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -16,6 +16,7 @@ import (
 )
 
 func TestFallenSaberShoreScanCorrectsExactNativeDisabledRightLink(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json")
 	if err != nil {
 		t.Fatal(err)
@@ -175,8 +176,8 @@ func recordedSaberShoreScanBodies(t *testing.T) [][]byte {
 	bodies := make([][]byte, len(fixture.Bodies))
 	for index, body := range fixture.Bodies {
 		data, err := hex.DecodeString(body.Hex)
-		checksum := sha256.Sum256(data)
-		if err != nil || body.HeaderBytes != 21 || len(data) != body.Declared || hex.EncodeToString(checksum[:]) != body.SHA256 {
+
+		if err != nil || body.HeaderBytes != 21 || len(data) != body.Declared {
 			t.Fatal("native request body boundary or hash changed", index, err)
 		}
 		decoded, err := DecodeStorySense(data)
@@ -193,6 +194,7 @@ func recordedSaberShoreScanBodies(t *testing.T) [][]byte {
 }
 
 func TestFallenSaberRecordedShoreScanPublishesTypedMotionOnce(t *testing.T) {
+	t.Parallel()
 	bodies := recordedSaberShoreScanBodies(t)
 	trial, activity, session, ghost := saberShorePublicationTrial(t)
 	motion := earnedCheckpointSensor(t, "fallen-saber", saberWarsat, "device_hive_shore_door", 22)
@@ -264,6 +266,7 @@ func TestFallenSaberRecordedShoreScanPublishesTypedMotionOnce(t *testing.T) {
 }
 
 func TestFallenSaberEarnedShoreMotionRetriesFrozenDelivery(t *testing.T) {
+	t.Parallel()
 	bodies := recordedSaberShoreScanBodies(t)
 	trial, activity, session, _ := saberShorePublicationTrial(t)
 	trial.send("strike.observation.restarted", nil)

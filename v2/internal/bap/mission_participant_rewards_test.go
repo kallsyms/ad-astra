@@ -23,6 +23,7 @@ type missionParticipantRewardFixture struct {
 }
 
 func TestMissionParticipantCompletionRewardsAndResultsStayPrivate(t *testing.T) {
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "shared-rewards.sqlite"), "none")
@@ -291,6 +292,7 @@ func TestMissionParticipantCompletionRewardsAndResultsStayPrivate(t *testing.T) 
 }
 
 func TestMissionParticipantCombatSerialNamespacesKeepCharacterIdentity(t *testing.T) {
+	t.Parallel()
 	const serial = "00000001"
 	var combatIDs, deathIDs []string
 	for _, identity := range []SelectedAccountJoinIdentity{{AccountKey: 10, CharacterKey: 11}, {AccountKey: 20, CharacterKey: 21}} {
@@ -317,6 +319,7 @@ func TestMissionParticipantCombatSerialNamespacesKeepCharacterIdentity(t *testin
 }
 
 func TestMissionParticipantProgressionRejectsChangedCharacterAndRetirement(t *testing.T) {
+	t.Parallel()
 	store, account, character := newQuestMutationTestStore(t, t.Context())
 	activity := &activityInstance{owner: account.ID + "/" + character.ID}
 	main := &Session{role: "main", server: &Server{Store: store}, activity: activity}

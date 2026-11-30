@@ -56,6 +56,7 @@ func collidingSquadSenseBody(t *testing.T, rows []collidingSquadSense) []byte {
 }
 
 func TestSquadSenseCohortIdenticalKeySequenceConsumesOnlyAdmittedPosition(t *testing.T) {
+	t.Parallel()
 	old := collidingSquadSense{generation: resourcePointer(uint32(1)), consumed: 1}
 	live := collidingSquadSense{generation: resourcePointer(uint32(2)), consumed: 0}
 	sparseOld := collidingSquadSense{consumed: 1}

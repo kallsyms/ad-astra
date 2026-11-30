@@ -9,6 +9,7 @@ import (
 )
 
 func TestCrotasCouncilSongPreservesLiveBossAndRetirementClearsDemand(t *testing.T) {
+	t.Parallel()
 	core := selectedAccountCore{}
 	key := StorySensorKey{crotasEndCouncilRegistry, 2, 37}
 	generation := uint32(1)
@@ -51,6 +52,7 @@ func TestCrotasCouncilSongPreservesLiveBossAndRetirementClearsDemand(t *testing.
 }
 
 func TestCrotasCouncilCompletionRetiresEveryRequestedPopulation(t *testing.T) {
+	t.Parallel()
 	spawned := map[StorySensorKey]bool{}
 	for _, capability := range game.CrotasEndDefinition(false).Commands {
 		if capability.Type != "encounter.activate" {
@@ -104,6 +106,7 @@ func TestCrotasCouncilCompletionRetiresEveryRequestedPopulation(t *testing.T) {
 }
 
 func TestCrotasCouncilRequestsOnlyItsAuthoredBoss(t *testing.T) {
+	t.Parallel()
 	commands, ok := crotasEndCouncilPopulation("council-opening")
 	if !ok {
 		t.Fatal("missing Council opening")

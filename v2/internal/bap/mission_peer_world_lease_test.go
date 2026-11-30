@@ -107,6 +107,7 @@ func admitBareWorldGuest(t *testing.T, main *Session, name string, join Selected
 }
 
 func TestMissionGroupBareAuxiliaryLeaseRetainsExactOverlappingManagers(t *testing.T) {
+	t.Parallel()
 	leader, follower, _, primary, hostJoin, guestJoin, reservation := bareWorldLeaseTrial(t)
 	source := admitMissionGroupNativePrimary(t, leader, "host-source-world", hostJoin)
 	target := admitMissionGroupNativePrimary(t, leader, "host-target-world", hostJoin)
@@ -135,6 +136,7 @@ func TestMissionGroupBareAuxiliaryLeaseRetainsExactOverlappingManagers(t *testin
 }
 
 func TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers(t *testing.T) {
+	t.Parallel()
 	for _, negative := range []string{"retired-manager", "stale-generation", "occupied-manager"} {
 		t.Run(negative, func(t *testing.T) {
 			leader, follower, _, primary, hostJoin, guestJoin, reservation := bareWorldLeaseTrial(t)

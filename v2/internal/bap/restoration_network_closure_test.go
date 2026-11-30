@@ -6,6 +6,7 @@ import (
 )
 
 func TestRestorationNativeNetworkWorldPlayerClear(t *testing.T) {
+	t.Parallel()
 	key := StorySensorKey{0xeaaf16e2, 12, 0}
 	before := nativePlayerObjectRecord(t, 2851, 51, key)
 	after := nativePlayerObjectRecord(t, 3273, 63, key)

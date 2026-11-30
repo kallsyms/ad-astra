@@ -12,6 +12,7 @@ import (
 )
 
 func TestEarthMoonRestrictionBoundariesHaveActualRecovery(t *testing.T) {
+	t.Parallel()
 	// These rows are the guide/hardware entry and off intervals, independently
 	// listed here rather than discovered from the policy under test. The
 	// cinematic and early Wakening recovery rows deliberately remain off.
@@ -148,6 +149,7 @@ func TestEarthMoonRestrictionBoundariesHaveActualRecovery(t *testing.T) {
 }
 
 func TestGuardianTutorialAndWakeningEarlyRecoveryStayUnrestricted(t *testing.T) {
+	t.Parallel()
 	guardian, ok := activityDefinitionByKind("guardian-intro")
 	if !ok || guardian.RespawnRestriction == nil || guardian.Checkpoints != nil {
 		t.Fatal("tutorial policy must explicitly preserve ordinary respawn")
@@ -171,6 +173,7 @@ func TestGuardianTutorialAndWakeningEarlyRecoveryStayUnrestricted(t *testing.T) 
 }
 
 func TestLegacyEarthResetUsesOriginalColdConstructorsAndDiscardsAttemptEvidence(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		kind, scene, effect string
 		selection           DirectorSelection
@@ -256,6 +259,7 @@ func TestLegacyEarthResetUsesOriginalColdConstructorsAndDiscardsAttemptEvidence(
 }
 
 func TestRestorationTrueWipeStartsNewSupportObservationScope(t *testing.T) {
+	t.Parallel()
 	activity, session, bindings := restorationArchonAdapterTrialAtInitialWave(t, false)
 	serial := 0
 	send := func(kind string, data map[string]any) {
@@ -395,6 +399,7 @@ func TestRestorationTrueWipeStartsNewSupportObservationScope(t *testing.T) {
 }
 
 func TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		kind, scene, endpoint, entryEffect string
 		selection                          DirectorSelection

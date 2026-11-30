@@ -80,26 +80,6 @@ jobs:
       - name: Run full test suite (sqlite)
         if: matrix.database == 'sqlite'
         run: go test -timeout=10m ./...
-      - name: Verify BAP lock hierarchy (sqlite)
-        if: matrix.database == 'sqlite'
-        run: go test -tags=lockorder -timeout=10m ./v2/internal/bap
-      - name: Run race detector on concurrency-critical packages (sqlite)
-        if: matrix.database == 'sqlite'
-        run: >-
-          go test -race -timeout=15m
-          ./internal/demonware
-          ./internal/httpcommon
-          ./v2/internal/identity
-          ./v2/internal/stun
-          ./v2/internal/worldhost
-          ./v2/internal/accountservice
-          ./v2/internal/destinyapi
-          ./v2/internal/debugapi
-          ./v2/internal/http
-          ./v2/internal/game
-          ./v2/internal/persistence
-          ./v2/internal/db
-          ./v2/internal/bap
       # Only ./v2/internal/db and ./v2/internal/accountservice consume
       # D1_TEST_POSTGRES; scope the PostgreSQL leg to those packages with -race.
       - name: Run PostgreSQL integration tests with race detector
@@ -107,6 +87,49 @@ jobs:
         run: go test -race -timeout=10m ./v2/internal/db ./v2/internal/accountservice
         env:
           D1_TEST_POSTGRES: postgres://ad_astra:ci-only-password@localhost:5432/ad_astra_test?sslmode=disable
+
+  lockorder:
+    name: BAP lock hierarchy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - run: go test -tags=lockorder -timeout=15m ./v2/internal/bap
+
+  race:
+    name: Race (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # bap alone takes most of the race budget; give it its own runner.
+        include:
+          - shard: bap
+            packages: ./v2/internal/bap
+          - shard: services
+            packages: >-
+              ./internal/demonware
+              ./internal/httpcommon
+              ./v2/internal/identity
+              ./v2/internal/stun
+              ./v2/internal/worldhost
+              ./v2/internal/accountservice
+              ./v2/internal/destinyapi
+              ./v2/internal/debugapi
+              ./v2/internal/http
+              ./v2/internal/game
+              ./v2/internal/persistence
+              ./v2/internal/db
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - run: go test -race -timeout=50m ${{ matrix.packages }}
 
   python-tools:
     runs-on: ubuntu-latest
@@ -139,7 +162,7 @@ jobs:
 
   images:
     name: Images (${{ matrix.image }})
-    needs: [gofmt, staticcheck, tests, python-tools, inventory-ui]
+    needs: [gofmt, staticcheck, tests, lockorder, race, python-tools, inventory-ui]
     runs-on: ubuntu-latest
     permissions:
       contents: read

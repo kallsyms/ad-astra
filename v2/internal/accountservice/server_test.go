@@ -473,8 +473,17 @@ func TestRegisterDistinguishesDuplicateFromDBError(t *testing.T) {
 	}
 
 	// Simulate an unexpected database error during insert rather than a unique conflict.
-	if _, err := s.Store.SQL.Exec(`CREATE TRIGGER fail_user_insert BEFORE INSERT ON aa_users BEGIN SELECT RAISE(FAIL, 'disk full'); END`); err != nil {
-		t.Fatal(err)
+	failUserInsert := []string{`CREATE TRIGGER fail_user_insert BEFORE INSERT ON aa_users BEGIN SELECT RAISE(FAIL, 'disk full'); END`}
+	if s.Store.SQL.DriverName() == "pgx" {
+		failUserInsert = []string{
+			`CREATE FUNCTION fail_user_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'disk full'; END $$`,
+			`CREATE TRIGGER fail_user_insert BEFORE INSERT ON aa_users FOR EACH ROW EXECUTE FUNCTION fail_user_insert()`,
+		}
+	}
+	for _, statement := range failUserInsert {
+		if _, err := s.Store.SQL.Exec(statement); err != nil {
+			t.Fatal(err)
+		}
 	}
 	resp, err = c.PostForm(ts.URL+"/register", url.Values{"csrf": {csrf}, "username": {"freshuser"}, "password": {"a long test password"}})
 	if err != nil {

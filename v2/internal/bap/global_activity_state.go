@@ -205,7 +205,7 @@ func (s GlobalActivityState) Marshal() ([]byte, error) {
 	w.WriteUint(uint64(uint8(d.CheckpointOrdinal)^0x80), 8)
 	if d.Build == bapwire.ClientBuildOrbis56578 {
 		if int(d.Orbis.Count) > len(d.Orbis.Pairs) {
-			return nil, fmt.Errorf("Orbis activity option capacity exceeded")
+			return nil, fmt.Errorf("activity option count exceeds Orbis capacity")
 		}
 		w.WriteUint(uint64(uint16(d.Orbis.Unknown06)^0x8000), 16)
 		w.WriteUint(uint64(d.Orbis.Count), 6)
@@ -295,7 +295,7 @@ func readActivityDescriptor(r *bubbleReader, build bapwire.ClientBuild) Activity
 		d.Orbis.Unknown06 = int16(uint16(r.u(16)) ^ 0x8000)
 		d.Orbis.Count = uint8(r.u(6))
 		if int(d.Orbis.Count) > len(d.Orbis.Pairs) {
-			r.err = fmt.Errorf("Orbis activity option capacity exceeded")
+			r.err = fmt.Errorf("activity option count exceeds Orbis capacity")
 			return d
 		}
 		for i := range d.Orbis.Count {

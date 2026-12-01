@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 
 from activity_index import array
+from map_names import destination_names
 
 
 def u32(blob, offset):
@@ -33,7 +34,11 @@ def main():
     parser.add_argument("entry_directory", type=Path, nargs="?")
     parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--entry-tags", action="store_true", help="list the related tags for extraction")
+    parser.add_argument("--destination", type=Path, help="optional native map root")
+    parser.add_argument("--map-tags", type=Path, help="destination name table, scenario string bank and English tag")
     args = parser.parse_args()
+    if bool(args.destination) != bool(args.map_tags):
+        parser.error("supply both --destination and --map-tags")
     if not args.entry_tags and (args.entry_directory is None or args.output is None):
         parser.error("provide the extracted entry directory and output path, or use --entry-tags")
     blob = args.scenario.read_bytes()
@@ -59,6 +64,13 @@ def main():
                                resourceList=f"{u32(entry, 28):08x}"))
     if args.entry_tags:
         return
+    if args.destination:
+        names = destination_names(blob, args.destination.read_bytes(), lambda tag: tag_file(args.map_tags, tag))
+        for state in states:
+            identity = (state["mapBubble"], int(state["bubbleHash"], 16))
+            if identity in names:
+                state["displayName"], tag = names[identity]
+                state["mapTag"] = f"{tag:08x}"
     result = dict(name=name, scenarioHash=f"{u32(blob, 0x38):08x}", states=states)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"{name}: {len(states)} scenario states resolved to map bubble and resource list")

@@ -35,12 +35,19 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 	if err != nil {
 		return err
 	}
+	build := s.server.clientBuild
+	worldToken := uint32(BAP7BTokenCharacterState)
+	profileToken := uint32(selectedCharacterSummaryChildToken)
+	itemToken := uint32(runtimeItemChildToken)
+	if build == bapwire.ClientBuildOrbis56578 {
+		worldToken, profileToken, itemToken = orbisWorldCharacterChecksum, orbisProfileChecksum, orbisItemChecksum
+	}
 	var batch []outboundMessage
 	var last uint32
 	for _, row := range []struct{ parent, character, account uint32 }{
-		{ResourceParentWorld, BAP7BTokenCharacterState, BAP7BTokenType0Link},
-		{ResourceParentCompactActivity, BAP7BTokenCompactActivity, BAP7BTokenType2Link},
-		{ResourceParentInvestment, selectedCharacterSummaryChildToken, accountSummaryChildToken},
+		{ResourceParentWorld, worldToken, BAP7BTokenType0Link},
+		{ResourceParentCompactActivity, compactActivityChecksum(build), BAP7BTokenType2Link},
+		{ResourceParentInvestment, profileToken, accountInvestmentChecksum(build)},
 	} {
 		children := []ResourceChild{{Token: row.character, Key: ck}}
 		if row.parent == ResourceParentInvestment {
@@ -52,14 +59,14 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 				if err != nil {
 					return err
 				}
-				children = append(children, ResourceChild{Token: runtimeItemChildToken, Key: key})
+				children = append(children, ResourceChild{Token: itemToken, Key: key})
 			}
 		}
 		// P0/P2 field 1 and P4 field 3 are the selected-character key.
 		var body []byte
 		if row.parent == ResourceParentInvestment {
 			var w SchemaBitWriter
-			for i := range selectedSchemas[SchemaAccountInvestment].Fields {
+			for i := range accountInvestmentFieldCount(build) {
 				w.WriteBit(i == 3)
 				if i == 3 {
 					w.WriteUint(0, 64)

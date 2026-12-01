@@ -210,6 +210,13 @@ func accountInvestmentChecksum(build bapwire.ClientBuild) uint32 {
 	return BAP7BTokenAccountContainer
 }
 
+func accountInvestmentFieldCount(build bapwire.ClientBuild) int {
+	if build == bapwire.ClientBuildOrbis56578 {
+		return orbisAccountFields
+	}
+	return len(selectedSchemas[SchemaAccountInvestment].Fields)
+}
+
 func compactActivityChecksum(build bapwire.ClientBuild) uint32 {
 	if build == bapwire.ClientBuildOrbis56578 {
 		return orbisCompactChecksum

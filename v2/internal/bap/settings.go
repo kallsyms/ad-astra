@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -93,11 +92,8 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 	if err != nil {
 		return err
 	}
-	fields := len(selectedSchemas[SchemaAccountInvestment].Fields)
+	fields := accountInvestmentFieldCount(s.server.clientBuild)
 	token := accountInvestmentChecksum(s.server.clientBuild)
-	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
-		fields = orbisAccountFields
-	}
 	body, err := preferencesDelta(settings, fields)
 	if err != nil {
 		return err

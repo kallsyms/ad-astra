@@ -118,3 +118,9 @@ On shadPS4 0.21.0 apply `patches/shadps4/0002-volume-leading-slices.patch`
 as well to reach the first Cosmodrome slice. The renderer encounters a 32-slice
 volume after some of its leading layers have already been bound as a 2D array.
 The patch preserves those layers when constructing the full volume.
+
+For localized names add `--destination DESTINATION_ROOT --map-tags DIRECTORY`
+to the detailed scenario export. The tag directory must include the destination
+name table, the scenario's string bank and that bank's English resource. For
+the Plaguelands these are `817da003`, `817bc157` and `817c676f` under
+root `817da002`. Names are keyed by map index and hash within that bank.

@@ -3,6 +3,8 @@ package bap
 import (
 	"fmt"
 	"math"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // ActivityScoreboard is schema808008d0. Nil vectors mean absent; non-nil empty
@@ -34,8 +36,9 @@ type ActivityScoreboardPlayer struct {
 	ClearRewards bool
 }
 type ActivityScoreboardTeam struct {
-	Team       *int8
-	Statistics *[]*float32
+	OrbisUnknown01 bool
+	Team           *int8
+	Statistics     *[]*float32
 }
 type ActivityScoreboardEntry struct {
 	// DefinitionKey matches an authored scoreboard entry key (native003a5490).
@@ -89,6 +92,10 @@ func readFloatVector(r *bubbleReader, width, capacity int) *[]*float32 {
 	return &values
 }
 func (s ActivityScoreboard) marshal(reset bool) (initialSensorRecord, error) {
+	return s.marshalForBuild(reset, bapwire.ClientBuildPS3)
+}
+
+func (s ActivityScoreboard) marshalForBuild(reset bool, build bapwire.ClientBuild) (initialSensorRecord, error) {
 	var w SchemaBitWriter
 	w.WriteBit(reset)
 	w.WriteBit(true)
@@ -116,13 +123,20 @@ func (s ActivityScoreboard) marshal(reset bool) (initialSensorRecord, error) {
 	}
 	w.WriteBit(s.Teams != nil)
 	if s.Teams != nil {
-		if len(*s.Teams) > 8 {
+		capacity := 8
+		if build == bapwire.ClientBuildOrbis56578 {
+			capacity = 12
+		}
+		if len(*s.Teams) > capacity {
 			return initialSensorRecord{}, fmt.Errorf("scoreboard team capacity")
 		}
 		w.WriteUint(uint64(len(*s.Teams)), 4)
 		for _, p := range *s.Teams {
 			if err := writeScoreboardTeam(&w, p.Team); err != nil {
 				return initialSensorRecord{}, err
+			}
+			if build == bapwire.ClientBuildOrbis56578 {
+				w.WriteBit(p.OrbisUnknown01)
 			}
 			if err := writeFloatVector(&w, p.Statistics, 4, 12); err != nil {
 				return initialSensorRecord{}, err

@@ -3,6 +3,8 @@ package bap
 import (
 	"fmt"
 	"math"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // PlayerCore is 80800540 (native16 bytes), shared by sensed and authoritative
@@ -31,6 +33,7 @@ type PlayerSensorState struct {
 	// level 40/Light 335. Authority visual and combat effects remain unqualified.
 	// Preserve the historical JSON key used by captures and debug consumers.
 	LevelMetric                     float32 `json:"Level"`
+	OrbisUnknown28                  int32
 	Unknown38, Unknown39, Unknown3A bool
 	CharacterKey                    uint64 // 80800646.+00, containing native+3c
 	Unknown44                       uint8
@@ -82,6 +85,10 @@ func readPlayerCore(r *bubbleReader) PlayerCore {
 	return PlayerCore{ContentOrdinal: int32(uint32(r.u(32)) ^ 0x80000000), DefinitionHash: uint32(r.u(32)), Unknown08: r.bit(), Unknown09: r.bit(), Unknown0A: r.bit(), Unknown0B: int8(r.u(3)) - 1, Unknown0C: int8(r.u(2)) - 1}
 }
 func (s PlayerSensorState) write(w *SchemaBitWriter) error {
+	return s.writeForBuild(w, bapwire.ClientBuildPS3)
+}
+
+func (s PlayerSensorState) writeForBuild(w *SchemaBitWriter, build bapwire.ClientBuild) error {
 	if len(s.Adjustments) > 4 || len(s.ObjectTokens) > 8 || s.Team < -3 || s.Team > 60 {
 		return fmt.Errorf("player state exceeds native capacity")
 	}
@@ -94,6 +101,9 @@ func (s PlayerSensorState) write(w *SchemaBitWriter) error {
 		w.WriteUint(uint64(a.Unknown04), 32)
 	}
 	w.WriteUint(uint64(math.Float32bits(s.LevelMetric)), 32)
+	if build == bapwire.ClientBuildOrbis56578 {
+		w.WriteUint(uint64(uint32(s.OrbisUnknown28)^0x80000000), 32)
+	}
 	w.WriteBit(s.Unknown38)
 	w.WriteBit(s.Unknown39)
 	w.WriteBit(s.Unknown3A)
@@ -120,6 +130,9 @@ func readPlayerSensorState(r *bubbleReader) PlayerSensorState {
 		s.Adjustments = append(s.Adjustments, PlayerAdjustment{uint32(r.u(32)), uint32(r.u(32))})
 	}
 	s.LevelMetric = math.Float32frombits(uint32(r.u(32)))
+	if r.build == bapwire.ClientBuildOrbis56578 {
+		s.OrbisUnknown28 = int32(uint32(r.u(32)) ^ 0x80000000)
+	}
 	s.Unknown38 = r.bit()
 	s.Unknown39 = r.bit()
 	s.Unknown3A = r.bit()
@@ -140,11 +153,15 @@ func readPlayerSensorState(r *bubbleReader) PlayerSensorState {
 	return s
 }
 func (p PlayerSensorRecord) marshal() (initialSensorRecord, error) {
+	return p.marshalForBuild(bapwire.ClientBuildPS3)
+}
+
+func (p PlayerSensorRecord) marshalForBuild(build bapwire.ClientBuild) (initialSensorRecord, error) {
 	var w SchemaBitWriter
 	w.WriteBit(p.Reset)
 	w.WriteBit(p.Authority != nil)
 	if p.Authority != nil {
-		if err := p.Authority.write(&w); err != nil {
+		if err := p.Authority.writeForBuild(&w, build); err != nil {
 			return initialSensorRecord{}, err
 		}
 	}
@@ -154,7 +171,7 @@ func (p PlayerSensorRecord) marshal() (initialSensorRecord, error) {
 		w.WriteBit(s.Reset)
 		w.WriteBit(s.State != nil)
 		if s.State != nil {
-			if err := s.State.write(&w); err != nil {
+			if err := s.State.writeForBuild(&w, build); err != nil {
 				return initialSensorRecord{}, err
 			}
 		}

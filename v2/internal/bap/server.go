@@ -916,6 +916,17 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 		return err
 	}
 	for index, row := range groupRows {
+		if s.server != nil && s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
+			switch row.RowKind {
+			case SASensorAuthUpdate:
+				row.Body, err = orbisSensorAuthority(row.Body)
+			case SAIncident:
+				row.Body, err = toOrbisIncident.translate(row.Body)
+			}
+			if err != nil {
+				return err
+			}
+		}
 		messages[groupRowIndices[index]].payload = row.Marshal()
 	}
 	wires := make([][]byte, 0, len(messages))
@@ -1735,6 +1746,18 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	req, err := ParseSelectedAccountRequest(plain.Payload)
 	if err != nil {
 		return err
+	}
+	if s.server != nil && s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
+		switch req.Kind {
+		case SAKind06:
+			req.Body, err = orbisSenseForMission(req.Body)
+		case SAIncident:
+			req.Body, err = fromOrbisIncident.translate(req.Body)
+		}
+		if err != nil {
+			slog.Debug("ignoring unsupported Orbis report", "kind", req.Kind, "error", err)
+			return nil
+		}
 	}
 	if handled, err := s.handleDepartedSelectedAccountTail(req); handled {
 		return err

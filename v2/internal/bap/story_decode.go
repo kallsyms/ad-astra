@@ -6,6 +6,8 @@ import (
 	"maps"
 	"math"
 	"slices"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // C06 uses the sensed schemas declared by the native package descriptors.
@@ -62,6 +64,7 @@ func senseSchemaFields(spans []selectedFieldSpan) map[int]SenseSchemaField {
 }
 
 type StorySenseRecord struct {
+	orbisPlayerWordBit int
 	// LoadEpoch is the C06 manager byte copied from the committed native S05
 	// load tail. It fences delayed records from the preceding true reset.
 	LoadEpoch    byte                     `json:"load_epoch,omitempty"`
@@ -101,7 +104,12 @@ func sensedRecordLimit(size int) int {
 }
 
 func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
+	return decodeStorySenseForBuild(data, bapwire.ClientBuildPS3)
+}
+
+func decodeStorySenseForBuild(data []byte, build bapwire.ClientBuild) (StorySenseUpdate, error) {
 	r := newBubbleReader(data)
+	r.build = build
 	out := StorySenseUpdate{Prefix: uint16(r.u(10))}
 	// Native builder001decb0 writes a Boolean, an eight-bit manager value
 	// (+0x608), then a literal zero before the record chain. The middle byte
@@ -138,6 +146,10 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 			x.SchemaFields = senseSchemaFields(spans)
 			if x.Sensor.Variant == 12 {
 				core := newBubbleReader(r.Data)
+				core.build = r.build
+				if r.build == bapwire.ClientBuildOrbis56578 {
+					x.orbisPlayerWordBit = spans[1].Children[2].Start
+				}
 				core.Position = spans[0].Start
 				x.PlayerCore = readOpaqueBits(core, 72)
 				core.Position = spans[0].Start

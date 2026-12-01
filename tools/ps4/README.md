@@ -135,3 +135,17 @@ To resolve player start locations, use `map_spawns.py MAP_RESOURCE --missing`,
 extract the listed tags, then add `--tags DIRECTORY` and repeat until the
 list is empty. Run without `--missing` to export authored positions, rotations,
 spawn groups and placement transforms. The Lords' Watch map is `817da18a`.
+
+To regenerate the cross-build incident map, extract the client registry tag
+of class `80800659` referenced by `client_startup_globals`. On this installation
+the root is `80b1a000` and the reference at +0x3c is `81656598`. Supply
+the 1.24 incident catalog report and the extracted registry to
+`incident_indices.py LEGACY_REPORT ORBIS_REGISTRY OUTPUT`. Each output line
+gives the native index for that legacy index. A dash identifies a missing name
+hash. The server uses the resulting file in both directions. [Legacy catalog report](https://github.com/p3n1cillin/d1reimagined-source/blob/2942b70/lab/history/ps3-era/research/JOIN218-incident-catalog-report.json)
+
+For the build 56578 Linux solo trial, run `python3 player_position.py HOST_PID`
+on the emulator host before and after a bounded controller input. Use the host
+PID of the owned shadPS4 process. It opens process memory read-only and checks
+the guest instructions, the solo player, the live body and its finite position.
+This permits checking displacement even before the player has a weapon or HUD.

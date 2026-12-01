@@ -8603,4 +8603,5 @@ source failure there remains terminal; this gate does not retry it or start any
 experiment deadline while the world is loading.
 
 The [Orbis lab tools](ps4/README.md) cover the CUSA00219 01.33 emulator
-startup profile, shadNet sign-in, signed package catalog and PS4 item index.
+startup profile, shadNet sign-in, signed package catalog, item index and
+cross-build incident index extraction.

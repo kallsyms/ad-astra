@@ -73,7 +73,7 @@ func reconcileQuestTransitionsTx(ctx context.Context, tx *transaction, account, 
 		conflicts := conflictedQuestParents(items)
 		for _, state := range progress {
 			transition, known := investment.QuestStepTransitionByKind(state.Definition.RawKind)
-			if !known || conflicts[transition.QuestHash] || transition.Trigger != investment.QuestTransitionAutomatic || investment.QuestStepRequiresMissionCompletion(transition.RawKind) || !state.ObjectivesComplete {
+			if !known || conflicts[transition.QuestHash] || transition.Trigger != investment.QuestTransitionAutomatic || investment.QuestStepRequiresMissionCompletion(transition.RawKind) || investment.QuestStepRequiresNativeInteraction(transition.RawKind) || !state.ObjectivesComplete {
 				continue
 			}
 			definition, defined := investment.QuestByRawKind(state.Definition.RawKind)

@@ -261,6 +261,9 @@ func newRetailPresentationTrial(t *testing.T, options retailPresentationOptions)
 	}
 	gameDefinition.ActivityHash = options.Selection.ActivityHash
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	if definition.Build != "" {
+		main.server.clientBuild = definition.Build
+	}
 	account, character, err := main.accountProjectionState(t.Context())
 	if err != nil {
 		t.Fatal(err)

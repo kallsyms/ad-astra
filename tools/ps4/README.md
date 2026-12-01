@@ -131,6 +131,67 @@ and authored slot names, families and indices. The resource list for Lords'
 Watch is `817a5824`. Slot declarations establish which objects are available.
 Placement and active phase still determine which ones participate at runtime.
 
+`scene_catalog.py` follows the complete placed-sensor dependency closure for a
+selected scenario. Use `--missing` repeatedly with `tag_meta` until it prints no
+tags, then export the source contract and compact server catalog. Multiple
+`--tags` directories are supported, but conflicting revisions are rejected.
+
+```sh
+python3 tools/ps4/scene_catalog.py --tags /private/extracted \
+  --scenario 8179e026 --missing
+python3 tools/ps4/scene_catalog.py --tags /private/extracted \
+  --scenario 8179e026 --output /private/oath-source.json.gz \
+  --runtime-output /private/oath-runtime.json.gz
+```
+
+The reader validates native 64-bit object/placement arrays, 88-byte indirect
+roots and source-qualified configuration descriptors. It preserves authored
+resource groups, map/global scope, schemas and family-4 tokens; missing or
+unsupported placements block runtime export. It does not decode AI policy,
+terrain or encounter activation. A declared slot, extracted catalog or initial
+spawn candidate does not make an implemented or authorized activity. Keep a
+scenario's package symbol separate from the destination name stored in its raw
+resource. Save exports by scenario tag when several activities share that name.
+
+`roi_campaign_sources.py SOURCE.json.gz --tags DIRECTORY --missing` follows
+the exported roster's native squad and AI dependencies. After extracting its
+closure, add `--candidates CANDIDATES.json.gz --routing ROUTING.json.gz` to
+export source member alternatives, selectors and authored AI policy rows. Counts
+of alternatives do not establish population demand or safe insertion positions.
+
+`roi_strike_contract.py --source SOURCE.json.gz --tags DIRECTORY --registry HEX`
+exports scoped native squad candidates, fixed/object entity placements, AI rows,
+firing-area membership and component references. Repeat `--registry` for each
+owned registry. Use `--missing` until the typed closure is extracted, then supply
+`--output SOURCE.json.gz --candidates CANDIDATES.json.gz`. It preserves all three
+candidate tiers and does not select population counts or encounter activation.
+The Wretched Eye scope and reproducible registry list are in
+[its work log](../../progress_logs/ps4-port/roi-strike.md).
+
+`roi_strike_collectible_layout.py --legacy-elf ELF --native-image ELF --component
+TAG.bin --output LAYOUT.json` joins the registered collectible GUID and complete
+typed field order before translating the independently known legacy target
+field. It exports metadata/source hashes and the actual native component target,
+not executable bytes. Import `native_fields(image, guid)` and
+`legacy_fields(path, descriptor_va, guid)` for another explicitly qualified class;
+the command-line target recovery remains scoped to Wretched Eye's collectible.
+An ordinal match does not recover semantics for other fields.
+
+`roi_strike_inventory.py NATIVE_DIRECTOR.bin JOINED_ACTIVITIES.csv OUTPUT.json`
+preserves the named strike variants' actual descriptor pointers, scenario symbols,
+initializer tags and entry-category words. It checks the native descriptor`+a4`
+field against complete independent story/social/cinematic/patrol/ordinary-strike
+cohorts before exporting it; a matching English title does not establish that
+the encounter scripts or other difficulty policies are interchangeable.
+
+`roi_raid_siege_contract.py --source RAID_SOURCE --tags DIRECTORY --native-image
+IMAGE --legacy-elf ELF --output SOURCE.json.gz` preserves Siege rig, explicitly
+hard-mode carry placements and their complete entity/component references.
+Repeat `--tags` for scoped additional component extracts; conflicting revisions
+are rejected. It exports matched metadata fields and explicitly unresolved
+carry layouts, without inferring an ordinary-mode pickup or repair producer.
+See the [bounded Siege source pass](../../progress_logs/ps4-port/roi-raid-siege.md).
+
 To resolve player start locations, use `map_spawns.py MAP_RESOURCE --missing`,
 extract the listed tags, then add `--tags DIRECTORY` and repeat until the
 list is empty. Run without `--missing` to export authored positions, rotations,
@@ -149,3 +210,41 @@ on the emulator host before and after a bounded controller input. Use the host
 PID of the owned shadPS4 process. It opens process memory read-only and checks
 the guest instructions, the solo player, the live body and its finite position.
 This permits checking displacement even before the player has a weapon or HUD.
+
+## Rise of Iron quest and social source contracts
+
+`roi_quest_contract.py WORLD ITEM_CSV EXTRACTED_TAGS OUTPUT` joins the original
+main quest's ordered parent, children, objective master table, scalar source map
+and native NPC predicates. Use `--chain koviks-sin` for the separately owned
+Wretched Eye quest. Keep the installed CSV's native indices separate from the
+new stable server item identities in the output. The exporter validates the
+main final Tyra declaration as one actual SIVA Cache Key; it does not infer the
+separate cinematic sword from reward display text.
+
+`iron_temple_contract.py COMPLETE_SENSOR_SOURCE.json.gz EXTRACTED_TAGS OUTPUT`
+retains normal Director node398/social_observatory, the three distinct torch
+controller slots and their placed-template interface dependencies. It validates
+the Orbis 88-byte component binding layout. Its placement coordinates are local;
+the output explicitly lists the still-unqualified native interaction and normal
+social activation boundaries. Current semantics and source paths are in
+[the quest note](../../notes/ps4-quests.md).
+
+`roi_raid_quest_contract.py WORLD ITEM_CSV EXTRACTED_TAGS OUTPUT` joins Metal
+and Flesh's three separate native objectives, its successor's exact Shiro
+dialog action and its two original SIVA Cache Keys. It assigns stable server
+kinds `a300..a302` independently of the installed item indices. It infers no
+acquisition, raid loot roll or cache opening.
+
+`roi_raid_foundry_contract.py EXTRACTED_TAGS OUTPUT --native-image EBOOT
+--legacy-elf LEGACY_ELF` preserves station/beacon component interfaces, event
+namespaces, range inputs, expression channels and raw monitor operands. It
+compares full typed metadata for five classes by GUID and hashes both private
+executable inputs. Those layouts do not establish a personal voltage deposit;
+see the [raid source and acceptance record](../../progress_logs/ps4-port/roi-raid.md).
+
+Use `uv run --with capstone python roi_raid_monitor_contract.py --image EBOOT
+--tags EXTRACTED_TAGS --output OUTPUT` for the direct PS4 monitor follow-up. It
+resolves SCE relative relocations, validates the registered method handlers,
+checks the unique count-getter fingerprint and retains the source instructions.
+It records the numeric runtime type-ID linkage limit separately from the proven
+count/identifier fields. It infers no individual player or voltage deposit.

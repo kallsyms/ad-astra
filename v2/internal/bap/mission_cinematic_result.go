@@ -176,7 +176,7 @@ func (s *Session) publishCurrentQuestMutation(ctx context.Context, accountID, ch
 	if err != nil {
 		return err
 	}
-	payload, err := BuildQuestInventoryUpdate(ctx, s.server.Store, characterID, sequence, changes.RetiredKeys, changes.NativeValuesUpdated)
+	payload, err := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, characterID, sequence, changes.RetiredKeys, changes.NativeValuesUpdated, s.activityBuild())
 	if err != nil {
 		return err
 	}

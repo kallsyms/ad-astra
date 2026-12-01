@@ -55,7 +55,7 @@ func (s *Session) handleItemUse(ctx context.Context, plain Plaintext) error {
 		return sequenceErr
 	}
 	retiredKeys := append([]string{claim.RuntimeKeyHex}, mutations.RetiredKeys...)
-	body, err := BuildQuestInventoryUpdate(ctx, s.server.Store, cid, resourceSequence, retiredKeys, mutations.NativeValuesUpdated)
+	body, err := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, cid, resourceSequence, retiredKeys, mutations.NativeValuesUpdated, s.activityBuild())
 	if err != nil {
 		return err
 	}

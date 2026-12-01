@@ -1,5 +1,7 @@
 package bap
 
+import "github.com/kallsyms/ad-astra/internal/bapwire"
+
 // The actual wire identity scopes the baseline, including character switches.
 // No database level is substituted for state successfully sent to this client.
 type missionWorldLevelKey struct {
@@ -29,10 +31,10 @@ func (s *Session) observePublishedMissionLevels(payload []byte) {
 			continue
 		}
 		for _, child := range parent.Children {
-			if child.Token != BAP7BTokenCharacterState {
+			if child.Token != worldCharacterChecksum(s.activityBuild()) {
 				continue
 			}
-			level, present := missionWorldIntegerLevel(child.Body)
+			level, present := missionWorldIntegerLevelForBuild(child.Body, s.activityBuild())
 			if !present {
 				continue
 			}
@@ -47,16 +49,21 @@ func (s *Session) observePublishedMissionLevels(payload []byte) {
 }
 
 func missionWorldIntegerLevel(body []byte) (int, bool) {
+	return missionWorldIntegerLevelForBuild(body, bapwire.ClientBuildPS3)
+}
+
+func missionWorldIntegerLevelForBuild(body []byte, build bapwire.ClientBuild) (int, bool) {
 	r := newBubbleReader(body)
+	r.build = build
 	root, err := scanSelectedSchema(r, SchemaWorldCharacter, -1, 0)
 	if err != nil || !root[3].Present {
 		return 0, false
 	}
 	r.Position = root[3].Start + 1
-	build, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
-	if err != nil || !build[0].Present {
+	fields, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
+	if err != nil || !fields[0].Present {
 		return 0, false
 	}
-	level := int(int32(uint32(readMSBUintBits(body, build[0].Start+1, 32)) ^ 0x80000000))
+	level := int(int32(uint32(readMSBUintBits(body, fields[0].Start+1, 32)) ^ 0x80000000))
 	return level, level >= 1 && level <= 40
 }

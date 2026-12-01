@@ -217,7 +217,7 @@ func StrikeQuestCreditByName(name string) (StrikeQuestCredit, bool) {
 			ActivityHashes: []uint32{0x75aaf5c8, 0x7b8b5941, 0x78882a7c, 0xacb681d8}, // nodes87/327/335/336
 		}
 	default:
-		return StrikeQuestCredit{}, false
+		return roiRaidQuestCredit(name)
 	}
 	return credit, true
 }

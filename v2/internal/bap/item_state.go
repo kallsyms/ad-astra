@@ -99,6 +99,19 @@ func (s RuntimeItemState) write(w *SchemaBitWriter) {
 	optional(uint64(uint32(s.Talents.RequiredLevel)^0x80000000), 32)
 	optional(uint64(uint16(s.Talents.QualityLevel)^0x8000), 16)
 	optional(uint64(s.RawKind), 16)
+	s.writeTalents(w)
+	w.WriteBit(true)
+	for _, v := range s.ValueSelectors {
+		w.WriteUint(uint64(uint16(v)^0x8000), 16)
+	}
+	w.WriteBit(true)
+	for _, v := range s.Objectives {
+		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
+	}
+}
+
+func (s RuntimeItemState) writeTalents(w *SchemaBitWriter) {
+	optional := func(v uint64, n int) { w.WriteBit(true); w.WriteUint(v, n) }
 	w.WriteBit(true)
 	w.WriteBit(true)
 	for _, v := range s.Talents.XP {
@@ -121,12 +134,4 @@ func (s RuntimeItemState) write(w *SchemaBitWriter) {
 		w.WriteUint(uint64(v), 8)
 	}
 	optional(uint64(s.UpgradeMaterialSetIndex), 8)
-	w.WriteBit(true)
-	for _, v := range s.ValueSelectors {
-		w.WriteUint(uint64(uint16(v)^0x8000), 16)
-	}
-	w.WriteBit(true)
-	for _, v := range s.Objectives {
-		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
-	}
 }

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // selectedAccountCore owns one admitted activity stream. Request counters never
@@ -161,11 +160,15 @@ func (s *Session) ownedActivitySelection() DirectorSelection {
 }
 
 func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAccountRequest, selection DirectorSelection) ([]SelectedAccountResponse, error) {
+	activity, err := activityDefinitionForBuild(selection, s.activityBuild())
+	if err != nil {
+		return nil, err
+	}
 	_, join, err := ParseSelectedAccountJoinRequest(req.Marshal())
 	if err != nil {
 		return nil, err
 	}
-	definition, err := activityGlobalDefinition(selection)
+	definition, err := activityGlobalDefinitionFromEntry(selection, activity)
 	if err != nil {
 		return nil, err
 	}
@@ -174,9 +177,9 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		return nil, err
 	}
 	if s.server != nil && s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
-		scenario, ok := investment.OrbisScenarioByName(definition.ActivityIdentifier)
-		if !ok {
-			return nil, fmt.Errorf("missing Orbis scenario for %q", definition.ActivityIdentifier)
+		scenario, err := orbisScenarioForActivity(activity)
+		if err != nil {
+			return nil, err
 		}
 		definition.PrimaryChecksum = scenario.PrivateChecksum
 		definition.WorldChecksum = scenario.PublicChecksum
@@ -224,7 +227,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		global.Descriptor.Orbis = orbisOptions
 	}
 	global.Descriptor.CheckpointOrdinal = checkpointOrdinal
-	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
+	core := &selectedAccountCore{Catalog: activity.Catalog, VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
 	core.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)
 	core.Role = s.selectedAccountStreamRole()
 	core.PlayerCharacterKey = join.Identity.CharacterKey
@@ -251,7 +254,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		}
 		core.Admission = &layout
 		if checkpointOrdinal >= 0 && core.Role == SelectedAccountPrimaryStream {
-			policy := activityDefinitions[selection].Checkpoints
+			policy := activity.Checkpoints
 			scenePolicy := policy.Scenes[policy.DirectorScenes[checkpointOrdinal]].Scene
 			life := policy.Lifetime(scenePolicy.EntryPhaseIndex)
 			life.Phase = ActivityLifetimeInitial
@@ -265,7 +268,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	}
 	core.Membership.Load = core.Load.Marshal()
 	if core.Catalog != "" && core.Role != SelectedAccountPrimaryStream {
-		core.Catalog = activityDefinitions[selection].WorldCatalog
+		core.Catalog = activity.WorldCatalog
 	}
 	if kind := generatedStoryKind(selection); kind != "" {
 		core.Story = &storyMissionState{Kind: kind}
@@ -284,6 +287,11 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	if core.Catalog == "guardian" && core.Role == SelectedAccountPrimaryStream {
 		core.Guardian, err = newGuardianMissionState(core)
 		if err != nil {
+			return nil, err
+		}
+	}
+	if adapter := core.activityAdapter(); adapter != nil && adapter.Social != nil && adapter.Social.PrepareAdmission != nil {
+		if err := adapter.Social.PrepareAdmission(ctx, s, core); err != nil {
 			return nil, err
 		}
 	}

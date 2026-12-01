@@ -35,7 +35,7 @@ func (s *Session) handleWeaponDismantle(ctx context.Context, plain Plaintext, re
 		return err
 	}
 	changes := receipt.Inventory
-	payload, err := BuildQuestInventoryUpdate(ctx, s.server.Store, character.ID, sequence, changes.RetiredKeys, changes.NativeValuesUpdated)
+	payload, err := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, character.ID, sequence, changes.RetiredKeys, changes.NativeValuesUpdated, s.activityBuild())
 	if err != nil {
 		return err
 	}

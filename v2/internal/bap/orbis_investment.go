@@ -15,6 +15,9 @@ const orbisAccountChecksum uint32 = 0x6b30d2b4
 const orbisAccountFields = 25
 const orbisRosterCharacterChecksum uint32 = 0x3431f1ba
 const orbisProfileChecksum uint32 = 0x003bc6e5
+const orbisAccountOfferEntryCount = 512
+const orbisFullPurchaseOfferSlot = 13
+const ps3FullPurchaseOfferSlot = 16
 
 // A selected profile and its item rows must use the same instance keys and
 // native content indices. 56578 has 340 reference slots and 2,560 history slots.
@@ -52,21 +55,11 @@ func orbisCharacterRows(ctx context.Context, store *db.Store, key uint64) ([]Res
 			equipped[slot] = instance
 		}
 		itemState := itemStates[instance]
-		var w SchemaBitWriter
-		writeOptionalSelectedUint64(&w, &instance)
-		w.WriteBit(true)
-		w.WriteUint(itemState.Metadata, 64)
-		w.WriteUint(uint64(itemState.MetadataState), 2)
-		w.WriteBit(true)
-		w.WriteBit(true)
-		w.WriteUint(uint64(uint32(itemState.Talents.ItemLevel)^0x80000000), 32)
-		w.WriteBit(true)
-		w.WriteUint(uint64(uint32(itemState.Talents.RequiredLevel)^0x80000000), 32)
-		w.WriteBit(true)
-		w.WriteUint(uint64(uint16(itemState.Talents.QualityLevel)^0x8000), 16)
-		writeOptionalSelectedUint16(&w, &raw)
-		w.WriteUint(0, 4) // Optional build-specific talent and stat subobjects.
-		rows = append(rows, ResourceChild{Token: orbisItemChecksum, Key: instance, Body: w.Bytes()})
+		body, err := orbisRuntimeItemBody(item, itemState, raw)
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, ResourceChild{Token: orbisItemChecksum, Key: instance, Body: body})
 	}
 	refs, err := storedReferenceEntries(state.Items, state.References, state.TrackedItems)
 	if err != nil {
@@ -116,13 +109,81 @@ func orbisCharacterRows(ctx context.Context, store *db.Store, key uint64) ([]Res
 		w.WriteBit(true)
 		w.WriteUint(uint64(value), 2)
 	}
-	w.WriteUint(0, 5) // Fields 12 through 16.
+	values, err := investment.OrbisCharacterNativeValues(character.ProgressionJSON)
+	if err != nil {
+		return nil, err
+	}
+	w.WriteBit(values != nil)
+	for _, value := range values {
+		w.WriteUint(uint64(uint32(value)^0x80000000), 32)
+	}
+	w.WriteUint(0, 4) // Fields 13 through 16 remain outside the recovered owned state.
 	w.WriteBit(true)
 	level, light := int32(character.Level), int32(character.Light)
 	display := orbisCharacterDisplay(state)
 	(bapwire.CharacterLevelDisplay{Level: &level, Light: &light, Display: &display}).WriteTo(&w)
 	rows[0] = ResourceChild{Token: orbisProfileChecksum, Key: key, Body: w.Bytes()}
 	return rows, nil
+}
+
+// Native 80801732 adds an eight-short subobject at field 4. Its meaning and
+// native talent/grid indices are not qualified. Quest selectors and positional
+// counters are separate fields 6 and 7 and come from the installed item policy.
+func orbisRuntimeItemBody(item db.Item, state RuntimeItemState, raw uint16) ([]byte, error) {
+	var w SchemaBitWriter
+	writeOptionalSelectedUint64(&w, &state.Key)
+	w.WriteBit(true)
+	w.WriteUint(state.Metadata, 64)
+	w.WriteUint(uint64(state.MetadataState), 2)
+	w.WriteBit(true)
+	w.WriteBit(true)
+	w.WriteUint(uint64(uint32(state.Talents.ItemLevel)^0x80000000), 32)
+	w.WriteBit(true)
+	w.WriteUint(uint64(uint32(state.Talents.RequiredLevel)^0x80000000), 32)
+	w.WriteBit(true)
+	w.WriteUint(uint64(uint16(state.Talents.QualityLevel)^0x8000), 16)
+	writeOptionalSelectedUint16(&w, &raw)
+	w.WriteBit(false) // Native field 4 remains unqualified.
+	if qualified, ok := orbisQualifiedItemTalents(item, state); ok {
+		qualified.writeTalents(&w)
+	} else {
+		w.WriteBit(false)
+	}
+	quest, known := investment.OrbisQuestByPublicHash(uint32(item.PublicHash))
+	w.WriteBit(known)
+	if known {
+		if len(quest.Objectives) > len(state.ValueSelectors) {
+			return nil, fmt.Errorf("too many native objectives for item %d", item.PublicHash)
+		}
+		for slot := range state.ValueSelectors {
+			selector := int16(-1)
+			if slot < len(quest.Objectives) {
+				selector = quest.Objectives[slot].Selector
+			}
+			w.WriteUint(uint64(uint16(selector)^0x8000), 16)
+		}
+	}
+	w.WriteBit(known)
+	if known {
+		for _, value := range state.Objectives {
+			w.WriteUint(uint64(uint32(value)^0x80000000), 32)
+		}
+	}
+	return w.Bytes(), nil
+}
+
+func orbisQualifiedItemTalents(item db.Item, state RuntimeItemState) (RuntimeItemState, bool) {
+	definition, known := investment.APIItemByHash(uint32(item.PublicHash))
+	if !known {
+		return state, false
+	}
+	legacy, known := investment.TalentGridByHash(definition.TalentGridHash)
+	grid, progression, qualified := investment.OrbisTalentIndices(definition.TalentGridHash)
+	if !known || !qualified || state.Talents.Grid != legacy.Index || state.Talents.Progression != legacy.Progression {
+		return state, false
+	}
+	state.Talents.Grid, state.Talents.Progression = int(grid), int(progression)
+	return state, true
 }
 
 func orbisCharacterDisplay(state CharacterInvestmentState) bapwire.CharacterDisplay {
@@ -186,7 +247,15 @@ func orbisAccountSubscription(ctx context.Context, store *db.Store, account Acco
 		}
 		copySchemaBits(&w, account.Preferences, 0, spans[len(spans)-1].End)
 	}
-	w.WriteUint(0, orbisAccountFields-6)
+	for field := 6; field < orbisAccountFields; field++ {
+		if field == 14 {
+			if err := writeOrbisBaseGameOffer(&w, account.Offers); err != nil {
+				return nil, err
+			}
+		} else {
+			w.WriteBit(false)
+		}
+	}
 	parent := ResourceParent{Type: ResourceParentInvestment, Key: account.Key, Sequence: sequence, Flags: 1, Children: []ResourceChild{{Token: orbisAccountChecksum, Key: account.Key, Body: w.Bytes()}}}
 	if account.SelectedCharacter != 0 {
 		rows, err := orbisCharacterRows(ctx, store, account.SelectedCharacter)
@@ -196,6 +265,29 @@ func orbisAccountSubscription(ctx context.Context, store *db.Store, account Acco
 		parent.Children = append(parent.Children, rows...)
 	}
 	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
+}
+
+// Full Purchase, public hash 276016ec, is source slot 16/runtime 838 in the
+// legacy account-offer map and slot 13/runtime 835 in installed 80a5ffcc's
+// second source array. Other platform/expansion cache entries remain absent.
+// Native 80801807 has a 512-element cache; values are not platform licenses.
+func writeOrbisBaseGameOffer(w *SchemaBitWriter, legacy []uint8) error {
+	if legacy == nil {
+		w.WriteBit(false)
+		return nil
+	}
+	if len(legacy) != investment.AccountOfferEntryCount || legacy[ps3FullPurchaseOfferSlot] > 3 {
+		return fmt.Errorf("invalid trusted base-game offer baseline")
+	}
+	w.WriteBit(true)  // Account field 14.
+	w.WriteBit(false) // Cached timestamp is not reconstructed.
+	for slot := range orbisAccountOfferEntryCount {
+		w.WriteBit(slot == orbisFullPurchaseOfferSlot)
+		if slot == orbisFullPurchaseOfferSlot {
+			w.WriteUint(uint64(legacy[ps3FullPurchaseOfferSlot]), 2)
+		}
+	}
+	return nil
 }
 
 const orbisItemChecksum uint32 = 0xef38431d
@@ -222,6 +314,13 @@ func compactActivityChecksum(build bapwire.ClientBuild) uint32 {
 		return orbisCompactChecksum
 	}
 	return BAP7BTokenCompactActivity
+}
+
+func worldCharacterChecksum(build bapwire.ClientBuild) uint32 {
+	if build == bapwire.ClientBuildOrbis56578 {
+		return orbisWorldCharacterChecksum
+	}
+	return BAP7BTokenCharacterState
 }
 
 // 8080183c fields 0 and 1 identify the instance and its definition. The
@@ -265,13 +364,56 @@ func writeOrbisRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.It
 	return nil
 }
 
-func orbisWorldCharacter(state CharacterInvestmentState, key uint64, display bapwire.CharacterDisplay) (ResourceChild, error) {
+func orbisWorldCharacter(state CharacterInvestmentState, talents []db.ItemTalentState, key uint64, display bapwire.CharacterDisplay) (ResourceChild, error) {
+	patterns, err := orbisOwnedAbilityPatterns(state.Character, state.Items, talents)
+	if err != nil {
+		return ResourceChild{}, err
+	}
 	var w SchemaBitWriter
 	writeCharacterIdentity(&w, key, state.Character, state.Appearance)
-	if err := writeVisibleBuild(&w, state.Character, bapwire.ClientBuildOrbis56578, state.Items); err != nil {
+	if err := writeVisibleBuildWithPatterns(&w, state.Character, bapwire.ClientBuildOrbis56578, state.Items, &patterns); err != nil {
 		return ResourceChild{}, err
 	}
 	w.WriteBit(true)
 	display.WriteTo(&w)
 	return ResourceChild{Token: orbisWorldCharacterChecksum, Key: key, Body: w.Bytes()}, nil
+}
+
+func orbisOwnedAbilityPatterns(character db.Character, items []db.Item, talents []db.ItemTalentState) ([5]int8, error) {
+	patterns := [5]int8{-1, -1, -1, -1, -1}
+	var subclass *db.Item
+	for index := range items {
+		item := &items[index]
+		if item.Bucket != "subclass" || item.Container != "equipped" || item.CharacterID != character.ID || item.OwnerAccountID != character.AccountID {
+			continue
+		}
+		if subclass != nil {
+			return patterns, fmt.Errorf("duplicate equipped native subclass")
+		}
+		subclass = item
+	}
+	if subclass == nil {
+		return patterns, nil
+	}
+	definition, known := investment.APIItemByHash(uint32(subclass.PublicHash))
+	class, validClass := investment.ParseClass(character.Class)
+	if !known || !validClass || definition.ClassType != int(class) {
+		return patterns, nil
+	}
+	seen := false
+	for _, talent := range talents {
+		if talent.RuntimeKeyHex != subclass.RuntimeKeyHex {
+			continue
+		}
+		if seen {
+			return patterns, fmt.Errorf("duplicate stored native subclass talents")
+		}
+		seen = true
+		if _, qualified := orbisQualifiedItemTalents(*subclass, RuntimeItemState{Talents: talent.State}); qualified {
+			// Resolve the persisted original grid; only the six independently
+			// matched base grids qualify these pattern-byte identities in 56578.
+			patterns = investment.ActiveAbilityPatterns(talent.State)
+		}
+	}
+	return patterns, nil
 }

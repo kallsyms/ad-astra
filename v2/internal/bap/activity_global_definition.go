@@ -99,6 +99,10 @@ func activityGlobalDefinition(selection DirectorSelection) (ActivityGlobalDefini
 	if !ok {
 		return ActivityGlobalDefinition{}, fmt.Errorf("global activity definition unavailable for %v", selection)
 	}
+	return activityGlobalDefinitionFromEntry(selection, entry)
+}
+
+func activityGlobalDefinitionFromEntry(selection DirectorSelection, entry activityDefinition) (ActivityGlobalDefinition, error) {
 	d := entry.Global
 	// Callers own their mutable slices.
 	d.DisabledBubbles = append([]int(nil), d.DisabledBubbles...)

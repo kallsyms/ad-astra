@@ -45,8 +45,8 @@ func TestPS3CatalogExcludesRiseOfIron(t *testing.T) {
 		110672197,  // Silver Dust
 		1292865184, // Outbreak Prime quest step
 	} {
-		if def, ok := APIItemByHash(hash); ok {
-			t.Errorf("Rise of Iron item %d (%s) admitted by PS3 catalog", hash, def.Name)
+		if _, ok := PS3ItemRawKind(hash); ok {
+			t.Errorf("Rise of Iron item %d admitted by PS3 catalog", hash)
 		}
 	}
 	for _, hash := range []uint32{1274330687, 3577482763} { // Year 1 Gjallarhorn, Wyestar X9

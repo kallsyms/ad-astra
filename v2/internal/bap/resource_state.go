@@ -58,6 +58,9 @@ type AccountInvestmentState struct {
 }
 
 func (s CharacterInvestmentState) Marshal() ([]byte, error) {
+	if err := validatePS3InventoryItems(s.Items); err != nil {
+		return nil, err
+	}
 	key, err := parseHexUint64(s.Character.RuntimeKeyHex)
 	if err != nil {
 		return nil, err
@@ -160,6 +163,9 @@ func writeCharacterIdentity(w *SchemaBitWriter, key uint64, c db.Character, a *b
 }
 
 func (s AccountInvestmentState) Marshal() ([]byte, error) {
+	if err := validatePS3InventoryItems(s.Items); err != nil {
+		return nil, err
+	}
 	if len(s.CharacterKeys) > 10 {
 		return nil, fmt.Errorf("account character capacity exceeded")
 	}
@@ -210,6 +216,25 @@ func (s AccountInvestmentState) Marshal() ([]byte, error) {
 		}
 	}
 	return w.Bytes(), nil
+}
+
+func validatePS3InventoryItems(items []db.Item) error {
+	for _, item := range items {
+		if item.PublicHash != 0 {
+			if _, ok := investment.PS3ItemRawKind(uint32(item.PublicHash)); !ok {
+				return fmt.Errorf("no PS3 definition for inventory item %d", item.PublicHash)
+			}
+			continue
+		}
+		definition, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind))
+		if !ok {
+			return fmt.Errorf("no PS3 definition for inventory kind %04x", item.RawBAPKind)
+		}
+		if _, ok := investment.PS3ItemRawKind(definition.Hash); !ok {
+			return fmt.Errorf("no PS3 definition for inventory kind %04x", item.RawBAPKind)
+		}
+	}
+	return nil
 }
 
 func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference, tracked map[string]bool) ([]SelectedReferenceEntry, error) {
@@ -491,12 +516,12 @@ func worldCharacterFromState(ctx context.Context, store *db.Store, state Charact
 	if err != nil {
 		return child, err
 	}
-	if build == bapwire.ClientBuildOrbis56578 {
-		return orbisWorldCharacter(state, key, orbisCharacterDisplay(state))
-	}
 	talents, err := store.ItemTalentsForCharacter(ctx, state.Character.ID)
 	if err != nil {
 		return child, err
+	}
+	if build == bapwire.ClientBuildOrbis56578 {
+		return orbisWorldCharacter(state, talents, key, orbisCharacterDisplay(state))
 	}
 	body, err := (WorldCharacterState{Investment: state, Talents: talents}).Marshal()
 	if err != nil {

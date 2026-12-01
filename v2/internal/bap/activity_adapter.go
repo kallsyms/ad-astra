@@ -17,6 +17,7 @@ type socialDestinationPolicy struct {
 	SharedRoom       bool
 	PackageScene     func(insertion int32) (packageSceneDefinition, error)
 	EntryAuthorities func(*selectedAccountCore) (map[StorySensorKey]missionSensorState, error)
+	PrepareAdmission func(context.Context, *Session, *selectedAccountCore) error
 }
 
 // activityAdapter joins an activity's authored behavior (story mission, strike,

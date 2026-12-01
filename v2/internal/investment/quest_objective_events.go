@@ -65,6 +65,7 @@ var loadQuestObjectiveEventBindings = sync.OnceValue(func() []QuestObjectiveEven
 
 func QuestObjectiveEventBindings() []QuestObjectiveEventBinding {
 	out := append([]QuestObjectiveEventBinding(nil), loadQuestObjectiveEventBindings()...)
+	out = append(out, roiCampaignEventBindings()...)
 	for i := range out {
 		out[i].Sources = append([]string(nil), out[i].Sources...)
 		out[i].VendorBindings = cloneQuestVendorBindings(out[i].VendorBindings)

@@ -8604,4 +8604,23 @@ experiment deadline while the world is loading.
 
 The [Orbis lab tools](ps4/README.md) cover the CUSA00219 01.33 emulator
 startup profile, shadNet sign-in, signed package catalog, item index and
-cross-build incident index extraction.
+cross-build incident index extraction. `ps4/scene_catalog.py` exports the native
+placed-sensor closure, and `ps4/roi_campaign_sources.py` joins its squad/member
+alternatives and AI routing without inferring encounter activation.
+
+`ps4/roi_strike_contract.py` preserves scoped native candidate tiers, entity
+placements and firing-area routes. `ps4/roi_strike_collectible_layout.py` joins
+registered executable GUID/typed-field metadata before extracting the Wretched
+Eye Hoard's native target. Usage, private input requirements and limits are in
+the [Orbis tools guide](ps4/README.md); extracted source and acceptance limits
+are in the [Wretched Eye log](../progress_logs/ps4-port/roi-strike.md).
+
+`ps4/roi_raid_quest_contract.py` validates the separate Metal and Flesh
+objectives, native Shiro action and two-key declaration.
+`ps4/roi_raid_foundry_contract.py` retains native station/beacon event and
+expression operands with independent executable layout joins. Reproduction
+commands and the unqualified voltage/deposit boundary are in the
+[Wrath log](../progress_logs/ps4-port/roi-raid.md).
+`ps4/roi_raid_monitor_contract.py` adds a direct PS4 ELF relocation, method-table
+and count/identifier producer trace for the Foundry object monitor; it preserves
+the unresolved dynamic type-ID linkage and grants no voltage credit.

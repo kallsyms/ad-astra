@@ -72,7 +72,7 @@ func (s *Session) handleQuestVendorReward(ctx context.Context, plain Plaintext) 
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, e := BuildQuestInventoryUpdate(ctx, s.server.Store, character.ID, resourceSequence, result.RetiredKeys, result.NativeValuesUpdated)
+	payload, e := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, character.ID, resourceSequence, result.RetiredKeys, result.NativeValuesUpdated, s.activityBuild())
 	if e != nil {
 		return e
 	}

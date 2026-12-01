@@ -336,7 +336,7 @@ func (s *Server) buildMux() *http.ServeMux {
 			s.inventory(w, r, scoped, db.Character{}, true, true)
 		})))
 
-	for _, action := range []string{"EquipItem", "EquipItems", "TransferItem", "SetLockState", "SetQuestTrackedState"} {
+	for _, action := range []string{"EquipItem", "EquipItems", "TransferItem", "PullFromPostmaster", "SetLockState", "SetQuestTrackedState"} {
 		act := action
 		registerDestiny(mux, "/Platform/Destiny/"+act,
 			methodOnly(http.MethodPost, s.requireAuth(func(w http.ResponseWriter, r *http.Request, p identity.Principal) {

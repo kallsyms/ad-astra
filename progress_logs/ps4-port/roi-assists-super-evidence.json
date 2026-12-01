@@ -1,0 +1,104 @@
+{
+  "build": "56578.17.04.12.1251.evil",
+  "game_image_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+  "server_sha256": "9b94b1484ca62002b2ce09ff7944581c919436f5cb813d6c9f1b409fc555eb7b",
+  "source_definition_tag": "80a6a0ab",
+  "source_definition_sha256": "bc0bf695aac8903d91ce95416617bd55a3bac46cf5ec486bdae497257d3331d8",
+  "fixture": "roi-assists-ground-fixture.json",
+  "identity": {
+    "pid": 3906119,
+    "start_ticks": 37545393,
+    "body": "45fac421",
+    "owner": "69fb81d3",
+    "component_handle": "69fac496",
+    "definition": "80a6a0ab",
+    "view": "1450",
+    "schema": "808023e7"
+  },
+  "native_code": [
+    {
+      "address": "9b2604",
+      "bytes": "c4c17a1196fc010000",
+      "meaning": "native float store to component+1fc; read-only hardware watch triggered immediately afterward at9b260d"
+    },
+    {
+      "address": "9b23f0",
+      "bytes": "c5fa1087ec0b0000c3",
+      "meaning": "native getter reads published float component+bec"
+    },
+    {
+      "address": "9b293c",
+      "bytes": "c4c17a1186ec0b0000",
+      "meaning": "native publication store to component+bec"
+    },
+    {
+      "address": "9b2310",
+      "meaning": "native getter subtracts used charges at1f8 from configured charges at198"
+    }
+  ],
+  "natural_sequence": {
+    "initial_energy": 1.0,
+    "ordinary_binding": "L1+R1",
+    "cast_visual": "Golden Gun equipped with3rounds",
+    "after_expiry_energy": 0.05454,
+    "recharge_samples": [
+      0.13039107620716095,
+      0.58102947473526,
+      0.654233,
+      0.7794360518455505,
+      0.8435521721839905,
+      0.9240254759788513,
+      1.0
+    ],
+    "full_published": 1.0000561475753784,
+    "used_charges_after_native_full": 0,
+    "ordinary_reactivation": true,
+    "ordinary_R2_ammo_before_after": [
+      3,
+      2
+    ],
+    "memory_writes": 0,
+    "proof_image": "roi-assists-super-natural.png"
+  },
+  "assisted_sequence": {
+    "total_single_float_refills": 2,
+    "first_receipt": "roi-assists-super-initial.jsonl",
+    "final_phase_guarded_receipt": "roi-assists-super.jsonl",
+    "only_written_offset": "1fc",
+    "requested": 0.9998999834060669,
+    "first_before": 0.45813629031181335,
+    "native_ready_energy": 1.0,
+    "native_ready_published": 1.0000009536743164,
+    "native_available_charges": 1,
+    "ordinary_reactivation": true,
+    "ordinary_R2_ammo_before_after": [
+      3,
+      2
+    ],
+    "proof_image": "roi-assists-super-refilled.png"
+  },
+  "active_guard": {
+    "rule": "Three strictly increasing native energy samples and a spent charge are required; active drain or stalled simulation refuses all writes.",
+    "live_initial_active_energy": 0.9225332736968994,
+    "receipt": "roi-assists-super-active-refusal.jsonl",
+    "exit_status": 1,
+    "planned_write_count": 0,
+    "written_count": 0
+  },
+  "route_limit": {
+    "ordinary_ground_travel_to": [
+      329.452392578125,
+      -835.8633422851562,
+      1.9234424829483032
+    ],
+    "doorway_misstep": [
+      332.9317321777344,
+      -821.1819458007812,
+      -2.7132091522216797
+    ],
+    "observation": "Near-black geometry at first stairs; ordinary movement descended to lower floor. Same body remained live. No memory position writes. No actual mission weapon pickup, enemy combat or objective completion observed."
+  },
+  "vitality_limit": "Original65/65/85/85 scaling and restoration only. No enemy damage, invulnerability or HUD vitality effect established.",
+  "safety_regressions_passed": 13,
+  "historical_status_superseded": "Earlier roi-assists-vitality.json and roi-assists-native-boundaries.json describe their prior trials, before world ability selector publication and this successful super qualification."
+}

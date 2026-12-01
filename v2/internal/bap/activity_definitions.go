@@ -1,11 +1,18 @@
 package bap
 
-import "github.com/kallsyms/ad-astra/v2/internal/game"
+import (
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
 
 // One catalog ties protocol identity, resource/global metadata, routing and
 // metrics to an activity. Mission rewards remain investment policy, joined by
 // this identity; authored controllers remain in their package scene catalogs.
 type activityDefinition struct {
+	// Build restricts a newly implemented activity to its installed dialect.
+	// Empty retains the existing shared activity policies and PS3 identities.
+	Build                      bapwire.ClientBuild
+	Scenario                   string // Installed scenario symbol, independent of its resource's destination label.
 	Kind, Catalog, Destination string
 	WorldCatalog               string
 	PatrolController           *patrolControllerDefinition
@@ -108,6 +115,21 @@ func init() {
 		}
 	}
 	if err := registerMainStoryActivities(activityDefinitions); err != nil {
+		panic(err)
+	}
+	if err := registerOrbisActivityDefinitions(activityDefinitions, roiStrikeActivityDefinitions()); err != nil {
+		panic(err)
+	}
+	if err := registerOrbisActivityDefinitions(activityDefinitions, roiCampaignActivityDefinitions()); err != nil {
+		panic(err)
+	}
+	if err := registerOrbisActivityDefinitions(activityDefinitions, map[DirectorSelection]activityDefinition{roiFallSelection: roiFallActivityDefinition()}); err != nil {
+		panic(err)
+	}
+	if err := registerOrbisActivityDefinitions(activityDefinitions, map[DirectorSelection]activityDefinition{roiPeaceSelection: roiPeaceActivityDefinition()}); err != nil {
+		panic(err)
+	}
+	if err := registerOrbisActivityDefinitions(activityDefinitions, map[DirectorSelection]activityDefinition{roiIronTempleSelection: roiIronTempleActivityDefinition()}); err != nil {
 		panic(err)
 	}
 }

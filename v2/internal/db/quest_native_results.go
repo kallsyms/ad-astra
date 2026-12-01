@@ -34,10 +34,11 @@ type NativeActivityResultRequest struct {
 }
 
 type preparedNativeQuest struct {
-	Key               string                     `json:"key"`
-	Definition        investment.QuestDefinition `json:"definition"`
-	DefinitionVersion string                     `json:"definition_version,omitempty"`
-	Objectives        []QuestObjectiveChange     `json:"objectives"`
+	Cinematic         *preparedNativeCinematicReward `json:"cinematic,omitempty"`
+	Key               string                         `json:"key"`
+	Definition        investment.QuestDefinition     `json:"definition"`
+	DefinitionVersion string                         `json:"definition_version,omitempty"`
+	Objectives        []QuestObjectiveChange         `json:"objectives"`
 }
 
 func nativeResultInstanceTx(ctx context.Context, tx *transaction, request NativeActivityResultRequest) (game.Snapshot, error) {
@@ -105,7 +106,11 @@ func (s *Store) PrepareNativeActivityResult(ctx context.Context, request NativeA
 			}
 			bindings = append(bindings, binding)
 		}
-		if len(bindings) == 0 {
+		cinematicReward, cinematicSource, err := prepareROICinematicRewardTx(ctx, tx, request, snapshot.Activity)
+		if err != nil {
+			return err
+		}
+		if len(bindings) == 0 && !cinematicSource {
 			return fmt.Errorf("native result quest source binding unavailable")
 		}
 		items, err := activeQuestItemsTx(ctx, tx, request.AccountID, request.CharacterID)
@@ -167,6 +172,9 @@ func (s *Store) PrepareNativeActivityResult(ctx context.Context, request NativeA
 			}
 			prepared = append(prepared, candidate)
 		}
+		if cinematicReward != nil {
+			prepared = append(prepared, *cinematicReward)
+		}
 		encodedPrepared, _ := json.Marshal(prepared)
 		if _, err := tx.ExecContext(ctx, `INSERT INTO native_activity_results(instance_id,character_id,account_id,request_json,prepared_json) VALUES(?,?,?,?,?)`, request.InstanceID, request.CharacterID, request.AccountID, encodedRequest, string(encodedPrepared)); err != nil {
 			return err
@@ -191,7 +199,8 @@ func (s *Store) CommitNativeActivityResult(ctx context.Context, request NativeAc
 		if _, err := lockQuestCharacterTx(ctx, tx, request.AccountID, request.CharacterID); err != nil {
 			return fail(err)
 		}
-		if _, err := nativeResultInstanceTx(ctx, tx, request); err != nil {
+		snapshot, err := nativeResultInstanceTx(ctx, tx, request)
+		if err != nil {
 			return fail(err)
 		}
 		var previous, preparedJSON string
@@ -219,6 +228,14 @@ func (s *Store) CommitNativeActivityResult(ctx context.Context, request NativeAc
 		}
 		result := QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "credited"}
 		for _, candidate := range prepared {
+			if candidate.Cinematic != nil {
+				granted, err := commitROICinematicRewardTx(ctx, tx, request, snapshot.Activity, *candidate.Cinematic)
+				if err != nil {
+					return fail(err)
+				}
+				mergeQuestChanges(&result, granted)
+				continue
+			}
 			var kind uint16
 			var hash uint32
 			err := tx.QueryRowContext(ctx, `SELECT i.raw_bap_kind,i.public_hash FROM items i JOIN selected_item_references r ON r.runtime_key_hex=i.runtime_key_hex AND r.character_id=i.character_id AND r.raw_bap_kind=i.raw_bap_kind WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.bucket='quest'`, candidate.Key, request.AccountID, request.CharacterID).Scan(&kind, &hash)

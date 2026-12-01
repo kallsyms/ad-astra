@@ -18,30 +18,32 @@ type MissionRewardPolicy struct {
 	Sources        []string               `json:"sources"`
 }
 type QuestRewardItem struct {
-	RequiredLevel *int              `json:"requiredLevel,omitempty"`
-	QualityLevel  *int              `json:"qualityLevel,omitempty"`
-	ItemLevel     int               `json:"itemLevel,omitempty"`
-	Hash          uint32            `json:"hash"`
-	RawKind       uint16            `json:"rawKind"`
-	Quantity      int               `json:"quantity"`
-	Costs         []QuestRewardItem `json:"costs,omitempty"`
+	PostmasterOverflow bool              `json:"postmasterOverflow,omitempty"`
+	RequiredLevel      *int              `json:"requiredLevel,omitempty"`
+	QualityLevel       *int              `json:"qualityLevel,omitempty"`
+	ItemLevel          int               `json:"itemLevel,omitempty"`
+	Hash               uint32            `json:"hash"`
+	RawKind            uint16            `json:"rawKind"`
+	Quantity           int               `json:"quantity"`
+	Costs              []QuestRewardItem `json:"costs,omitempty"`
 }
 type QuestRewardPolicy struct {
-	Basis          string               `json:"basis,omitempty"`
-	SaleItemHash   uint32               `json:"saleItemHash,omitempty"`
-	SaleRawKind    uint16               `json:"saleRawKind,omitempty"`
-	VendorBindings []QuestVendorBinding `json:"vendorBindings"`
-	StepHash       uint32               `json:"stepHash"`
-	RawKind        uint16               `json:"rawKind"`
-	QuestHash      uint32               `json:"questHash"`
-	Name           string               `json:"name"`
-	VendorTurnIn   bool                 `json:"vendorTurnIn"`
-	VendorHash     uint32               `json:"vendorHash"`
-	Glimmer        int                  `json:"glimmer,omitempty"`
-	Marks          int                  `json:"marks"`
-	Items          []QuestRewardItem    `json:"items"`
-	Choices        []QuestRewardItem    `json:"choices"`
-	Sources        []string             `json:"sources"`
+	Cinematic      *QuestActivityBinding `json:"cinematic,omitempty"`
+	Basis          string                `json:"basis,omitempty"`
+	SaleItemHash   uint32                `json:"saleItemHash,omitempty"`
+	SaleRawKind    uint16                `json:"saleRawKind,omitempty"`
+	VendorBindings []QuestVendorBinding  `json:"vendorBindings"`
+	StepHash       uint32                `json:"stepHash"`
+	RawKind        uint16                `json:"rawKind"`
+	QuestHash      uint32                `json:"questHash"`
+	Name           string                `json:"name"`
+	VendorTurnIn   bool                  `json:"vendorTurnIn"`
+	VendorHash     uint32                `json:"vendorHash"`
+	Glimmer        int                   `json:"glimmer,omitempty"`
+	Marks          int                   `json:"marks"`
+	Items          []QuestRewardItem     `json:"items"`
+	Choices        []QuestRewardItem     `json:"choices"`
+	Sources        []string              `json:"sources"`
 }
 type QuestChainStep struct {
 	PublicHash    uint32 `json:"public_hash"`
@@ -103,6 +105,9 @@ func QuestRewardByKind(kind uint16) (QuestRewardPolicy, bool) {
 }
 func QuestChainStepByKind(kind uint16) (QuestChainStep, uint32, bool) {
 	entry, ok := loadQuestChainsByKind()[kind]
+	if !ok {
+		return roiCampaignChainStep(kind)
+	}
 	return entry.Step, entry.Parent, ok
 }
 
@@ -146,6 +151,10 @@ func MissionRewardByKind(kind string) (MissionRewardPolicy, bool) {
 }
 
 func cloneQuestRewardPolicy(p QuestRewardPolicy) QuestRewardPolicy {
+	if p.Cinematic != nil {
+		binding := *p.Cinematic
+		p.Cinematic = &binding
+	}
 	p.Sources = append([]string(nil), p.Sources...)
 	p.VendorBindings = cloneQuestVendorBindings(p.VendorBindings)
 	p.Items = append([]QuestRewardItem(nil), p.Items...)

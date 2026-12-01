@@ -26,28 +26,9 @@ func BuildQuestInventoryUpdate(ctx context.Context, store *db.Store, characterID
 		return nil, fmt.Errorf("invalid quest inventory parent")
 	}
 	parent := &list.Parents[0]
-	items, err := store.ListItems(ctx)
+	tombstones, err := questRetirementChildren(ctx, store, retiredKeys, runtimeItemChildToken)
 	if err != nil {
 		return nil, err
-	}
-	live := make(map[string]bool, len(items))
-	for _, item := range items {
-		live[item.RuntimeKeyHex] = true
-	}
-	seen := make(map[uint64]bool, len(retiredKeys))
-	var tombstones []ResourceChild
-	for _, retired := range retiredKeys {
-		key, err := parseHexUint64(retired)
-		if err != nil || key>>60 != 6 {
-			return nil, fmt.Errorf("invalid retired quest item %q", retired)
-		}
-		if live[fmt.Sprintf("%016x", key)] {
-			return nil, fmt.Errorf("retired quest item is still owned: %016x", key)
-		}
-		if !seen[key] {
-			tombstones = append(tombstones, ResourceChild{Token: runtimeItemChildToken, Key: key})
-			seen[key] = true
-		}
 	}
 	parent.Children = append(tombstones, parent.Children...)
 	_, characterKey, err := ownedInvestmentKeys(ctx, store, characterID)
@@ -129,6 +110,33 @@ func BuildQuestInventoryUpdate(ctx context.Context, store *db.Store, characterID
 		})
 	}
 	return list.MarshalPayload()
+}
+
+func questRetirementChildren(ctx context.Context, store *db.Store, retiredKeys []string, token uint32) ([]ResourceChild, error) {
+	items, err := store.ListItems(ctx)
+	if err != nil {
+		return nil, err
+	}
+	live := make(map[string]bool, len(items))
+	for _, item := range items {
+		live[item.RuntimeKeyHex] = true
+	}
+	seen := make(map[uint64]bool, len(retiredKeys))
+	var tombstones []ResourceChild
+	for _, retired := range retiredKeys {
+		key, err := parseHexUint64(retired)
+		if err != nil || key>>60 != 6 {
+			return nil, fmt.Errorf("invalid retired quest item %q", retired)
+		}
+		if live[fmt.Sprintf("%016x", key)] {
+			return nil, fmt.Errorf("retired quest item is still owned: %016x", key)
+		}
+		if !seen[key] {
+			tombstones = append(tombstones, ResourceChild{Token: token, Key: key})
+			seen[key] = true
+		}
+	}
+	return tombstones, nil
 }
 
 func questClaimRetiredKeys(claim db.QuestRewardClaim) []string {

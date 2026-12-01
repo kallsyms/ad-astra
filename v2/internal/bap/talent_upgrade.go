@@ -67,7 +67,7 @@ func (s *Session) handleTalentNodeUpgrade(ctx context.Context, plain Plaintext) 
 		if err != nil {
 			return err
 		}
-		payload, err := BuildQuestInventoryUpdate(ctx, s.server.Store, character.ID, sequence, result.RetiredKeys, result.NativeValuesUpdated)
+		payload, err := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, character.ID, sequence, result.RetiredKeys, result.NativeValuesUpdated, s.activityBuild())
 		if err != nil {
 			return err
 		}

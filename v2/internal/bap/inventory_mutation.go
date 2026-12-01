@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -22,6 +23,10 @@ type InventoryMutation struct {
 }
 
 func BuildInventoryMutationResources(ctx context.Context, store *db.Store, mutation InventoryMutation) ([]byte, ResourceList, error) {
+	return BuildInventoryMutationResourcesForBuild(ctx, store, mutation, bapwire.ClientBuildPS3)
+}
+
+func BuildInventoryMutationResourcesForBuild(ctx context.Context, store *db.Store, mutation InventoryMutation, build bapwire.ClientBuild) ([]byte, ResourceList, error) {
 	if mutation.CharacterID == "" {
 		return nil, ResourceList{}, fmt.Errorf("character_id is required")
 	}
@@ -44,7 +49,12 @@ func BuildInventoryMutationResources(ctx context.Context, store *db.Store, mutat
 	if err != nil {
 		return nil, ResourceList{}, err
 	}
-	payload, err := BuildCharacterInvestmentResources(ctx, scoped, character.ID, mutation.Sequence, false)
+	var payload []byte
+	if build == bapwire.ClientBuildPS3 {
+		payload, err = BuildCharacterInvestmentResources(ctx, scoped, character.ID, mutation.Sequence, false)
+	} else {
+		payload, err = BuildAPIInventoryUpdateForBuild(ctx, scoped, character.ID, mutation.Sequence, build)
+	}
 	if err != nil {
 		return nil, ResourceList{}, err
 	}
@@ -81,7 +91,15 @@ func BuildInventoryMutationResources(ctx context.Context, store *db.Store, mutat
 				return nil, ResourceList{}, fmt.Errorf("cannot tombstone an owned item that still exists")
 			}
 		}
-		list.Parents[0].Children = append([]ResourceChild{BuildZeroLengthResourceUpdate(runtimeItemChildToken, old)}, list.Parents[0].Children...)
+		token := uint32(runtimeItemChildToken)
+		if build == bapwire.ClientBuildOrbis56578 {
+			token = orbisItemChecksum
+		}
+		list.Parents[0].Children = append([]ResourceChild{BuildZeroLengthResourceUpdate(token, old)}, list.Parents[0].Children...)
+	}
+	if build == bapwire.ClientBuildOrbis56578 {
+		payload, err = list.MarshalPayload()
+		return payload, list, err
 	}
 	selected, err := parseHexUint64(character.RuntimeKeyHex)
 	if err != nil {
@@ -131,7 +149,7 @@ func (s *Session) pushInventoryMutation(ctx context.Context, mutation InventoryM
 	if err := s.server.Store.DeliverPendingStackAwards(ctx, mutation.CharacterID); err != nil {
 		return err
 	}
-	payload, _, err := BuildInventoryMutationResources(ctx, s.server.Store, mutation)
+	payload, _, err := BuildInventoryMutationResourcesForBuild(ctx, s.server.Store, mutation, s.activityBuild())
 	if err != nil {
 		return err
 	}

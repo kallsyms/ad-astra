@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 var cachedOfflineMissionInventory = sync.OnceValues(OfflineMissionInventory)
@@ -19,14 +21,11 @@ func TestOfflineMissionInventoryCoversServingRegistry(t *testing.T) {
 		t.Fatal(err)
 	}
 	covered := map[DirectorSelection]string{}
-	mainKinds := map[string]bool{}
+	ps3MainKinds := map[string]bool{}
 	strikes := 0
 	for _, entry := range inventory {
 		if entry.Definition.Source == "" || entry.ID == "" || len(entry.Unresolved) == 0 || len(entry.PolicySHA256) != 64 {
 			t.Fatalf("incomplete entry: %s", entry.ID)
-		}
-		if entry.Scope == "main_story" {
-			mainKinds[entry.Kind] = true
 		}
 		for _, alias := range entry.Aliases {
 			if old, exists := covered[alias.Selection]; exists {
@@ -34,8 +33,14 @@ func TestOfflineMissionInventoryCoversServingRegistry(t *testing.T) {
 			}
 			covered[alias.Selection] = entry.ID
 			definition := activityDefinitions[alias.Selection]
-			if definition.Global.ActivityIndex != alias.Node || definition.Kind != entry.Kind {
+			if definition.Global.ActivityIndex != alias.Node || definition.Kind != entry.Kind || definition.Build != alias.RequiredBuild {
 				t.Fatalf("identity mismatch: %+v", alias)
+			}
+			if alias.RequiredBuild != bapwire.ClientBuildPS3 {
+				continue
+			}
+			if entry.Scope == "main_story" {
+				ps3MainKinds[entry.Kind] = true
 			}
 			if _, ok := installedStrikeActivities[alias.Node]; ok {
 				strikes++
@@ -52,10 +57,10 @@ func TestOfflineMissionInventoryCoversServingRegistry(t *testing.T) {
 	if strikes != len(installedStrikeActivities) {
 		t.Fatalf("installed supported strike selections: %d/%d", strikes, len(installedStrikeActivities))
 	}
-	// The campaign roster has 35 ordinary replay missions, plus the separately
+	// The PS3 campaign roster has 35 ordinary replay missions, plus the separately
 	// scoped Guardian tutorial; special Sleeper missions do not fill this count.
-	if len(mainKinds) != 35 || mainKinds["first-firewall"] || mainKinds["shadow-call"] {
-		t.Fatalf("campaign scope: %d, %v", len(mainKinds), mainKinds)
+	if len(ps3MainKinds) != 35 || ps3MainKinds["first-firewall"] || ps3MainKinds["shadow-call"] {
+		t.Fatalf("PS3 campaign scope: %d, %v", len(ps3MainKinds), ps3MainKinds)
 	}
 }
 

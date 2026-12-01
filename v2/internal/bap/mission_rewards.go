@@ -1,6 +1,12 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
 
 // The results page embeds complete 80801732 item rows in type-34 entries
 // selecting 808019a8. Publish the same item identities in pending selected
@@ -17,7 +23,7 @@ func buildMissionRewardRecord(items []missionRewardItem) ([]byte, int, error) {
 	return record.Data, record.Bits, err
 }
 
-func writeMissionRewardItems(w *SchemaBitWriter, items []missionRewardItem) error {
+func writeMissionRewardItemsForBuild(w *SchemaBitWriter, items []missionRewardItem, build bapwire.ClientBuild) error {
 	if len(items) > 4 {
 		return fmt.Errorf("results reward capacity exceeded")
 	}
@@ -28,9 +34,29 @@ func writeMissionRewardItems(w *SchemaBitWriter, items []missionRewardItem) erro
 		}
 		w.WriteBit(true)
 		w.WriteUint(0x808019a8, 32)
-		item.State.write(w)
+		kind := item.Kind
+		if build == bapwire.ClientBuildOrbis56578 {
+			definition, known := investment.APIItemByRawKind(item.Kind)
+			index, installed := investment.OrbisItemIndex(definition.Hash)
+			if !known || !installed {
+				return fmt.Errorf("results reward %04x has no native definition", item.Kind)
+			}
+			kind = uint16(index) ^ 0x8000
+			body, err := orbisRuntimeItemBody(db.Item{PublicHash: int64(definition.Hash)}, item.State, kind)
+			if err != nil {
+				return err
+			}
+			reader := newBubbleReader(body)
+			reader.build = build
+			if _, err := scanSelectedSchema(reader, 0x80801732, -1, 0); err != nil {
+				return err
+			}
+			copySchemaBits(w, body, 0, reader.Position)
+		} else {
+			item.State.write(w)
+		}
 		w.WriteUint(uint64(item.Quantity)^0x80000000, 32)
-		w.WriteUint(uint64(item.Kind), 16)
+		w.WriteUint(uint64(kind), 16)
 	}
 	return nil
 }

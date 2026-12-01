@@ -63,7 +63,7 @@ func (s *Session) pushPersistedQuestMutation(ctx context.Context, requestedChara
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	body, err := BuildQuestInventoryUpdate(ctx, s.server.Store, characterID, resourceSequence, changes.RetiredKeys, changes.NativeValuesUpdated)
+	body, err := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, characterID, resourceSequence, changes.RetiredKeys, changes.NativeValuesUpdated, s.activityBuild())
 	if err != nil {
 		return err
 	}

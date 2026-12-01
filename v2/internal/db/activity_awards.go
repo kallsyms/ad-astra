@@ -220,7 +220,12 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		if discoveryAlreadyComplete {
 			return ActivityAward{InstanceID: award.InstanceID, EventID: award.EventID, AccountID: award.AccountID, CharacterID: award.CharacterID, CompletedHistory: []int{skippedDiscoverySlot}}, false, nil
 		}
-		return fail(fmt.Errorf("empty activity award"))
+		// The normal RoI campaign has source-qualified quest credit even
+		// while its numeric XP/loot policy remains unrecovered. Preserve the
+		// original owned-set decision without inventing an XP amount.
+		if award.CompletionCommandID == "" || instance.State["completed"] != true || !investment.ROICampaignActivity(instance.Activity, instance.ActivityHash) {
+			return fail(fmt.Errorf("empty activity award"))
+		}
 	}
 	const glimmerHash, glimmerCap = 3159615086, 25000
 	if award.Glimmer < 0 || award.Glimmer > glimmerCap {

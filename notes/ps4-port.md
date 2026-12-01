@@ -47,3 +47,95 @@ The private/public scenario checksums are `3a4a9eb0` and `6f6109d6`. All 25 bubb
 The map root `817da002` names all 25 regions through `817da003` and the scenario-local English bank. **Lords' Watch** resolves to map bubble 1, state 0, slice 8, scene entry `8179e049` and resource list `817a5824`. It is a public region. Its primary group includes the patrol controller registry `3e8f7a4c` in `817a5825`. Slot 100, family 59, is named `cosmo_plaguelands_patrol_controller`. The common player registry `4786c0e0` in `817c6744` declares the scoreboard at slot 0, timer at 2, lifetime at 3 and sixteen players starting at 5. Independent playthroughs place a patrol launch at Lords' Watch. This identifies the initial region statically. Server-driven gameplay there remains unverified. [Retail landing walkthrough](https://www.gamesradar.com/destiny-rise-of-iron-iron-medallion-locations-guide/4/)
 
 The Lords' Watch map has 24 authored player spawn points in five groups, all under placement table `817da194` and spawn resource `817da1a1`. Nine belong to the familiar group `2ea8fb98`. The placement has zero translation and an identity rotation. For example, the first point in that group is approximately `(427.87, -122.04, 16.94)`. Native spawn selection and in-world collision at those coordinates have not been verified. [Spawn points and transforms](../progress_logs/ps4-port/lords-watch-spawns.json)
+
+## Native activity and investment projection
+
+`tools/ps4/scene_catalog.py` follows the native placed-sensor closure and exports
+the same normalized scene format used by the existing server. It retains exact
+map/global scope, resource groups, schemas and family-4 tokens, and blocks runtime
+output for missing or unsupported placements. Slots and member alternatives do
+not establish activation, population demand or safe floor. Source symbols and
+the raw destination label are separate: `moon_raid_1:scenario_client` is installed
+as `8108e004`, whose raw label is `moon_hive_raid1`.
+
+New native definitions require an Orbis build restriction, exact public identity
+and installed Director index, matching scenario metadata, a separate native
+catalog and a complete serving adapter. Build checks precede selection and
+admission. Existing PS3 definitions retain their public identities; unsupported
+or extraction-only activities are not registered. See the [shared catalog and
+wire record](../progress_logs/ps4-port/roi-shared-catalog-and-wire.md) for the
+specific source layouts, registered scope and offline checks.
+
+The current Orbis-only normal registrations include the five Rise of Iron
+chapters, Wretched Eye, Iron Temple node 398, and the separate Fall/Peace films.
+Wrath and unsupported difficulty/playlist variants remain outside registration.
+The completion path uses installed activity indices and durable mission/quest
+receipts without inventing PS3 history flags. Results embed native item rows;
+return delivery moves the committed reward references once. A failed native
+delivery write retains a current-inventory publication retry on that connection.
+
+Fall never produces Plaguelands gameplay credit. Peace's result is published
+only after its delivered owned F6 retirement; its sword grant additionally
+requires the already committed real Tomb quest claim. Their native selected
+activity, Ready/Started, Current and retirement paths pass offline serving
+tests. Native playback and automatic successor selection still require client
+observation. Tomb's reactor uses the two installed pickups and separate holder
+filters, with current-parent interaction authorization and earned per-cell
+retirement. The source/authority and retry tests do not establish physical carry
+or deposit behavior in a client.
+
+Native item schema `80801732` has eight fields. Field 4 is an unqualified
+eight-short subobject; talent state is field 5, quest selectors field 6 and
+positional counters field 7. Item and reference indices resolve public hashes
+through the installed 56578 order. Ordinary quest, vendor, award and inventory
+mutation publication selects the negotiated build, including native retirement,
+loot-profile and mission-world resources. A legacy scalar-change receipt still
+delivers its committed item changes if the native scalar baseline is absent.
+
+Profile field 12 accepts only the explicitly qualified 1,024-word
+`orbis_native_values` vector. It never substitutes the PS3 `native_values` array.
+The six base subclass grids have independent cross-build joins for node order,
+activation/prerequisite metadata, ability/property bindings and XP thresholds.
+Their native talent publication requires both the verified public grid and its
+matching stored grid/progression identity. Gear grids remain outside that
+qualification. [Talent evidence](../progress_logs/ps4-port/roi-assists-talents.json)
+
+Native world build field 4 (`80805513`) now publishes those equipped, owned
+base-subclass gameplay ability slots from the saved active node selections.
+Its five `8080196c` slots and sixteen-hash `80805ba4` modifier arrays match the
+legacy executable schema. An alternate subclass cache, mismatched class/grid,
+inactive node or missing owned selection cannot supply an ability. Empty slots
+clear on a full native world refresh; gear perks/stat indices remain outside
+this qualification. [Schema evidence](../progress_logs/ps4-port/orbis-ability-schema.json)
+
+The base-game Full Purchase cache flag is public `276016ec`, legacy offer slot
+16/runtime 838 and native slot 13/runtime 835. Native account field 14 uses 512
+cache slots. Only an existing trusted slot-16 value is projected, unchanged, to
+native slot 13; every other entry stays absent. No baseline or expansion offer
+is seeded by this projection. A cache flag is not platform license evidence.
+
+## Owned-player diagnostic assists
+
+The Linux helpers in [assist-usage.md](../tools/ps4/assist-usage.md) inspect by
+default and require the supported build, one local body, current native handles
+and matching component ownership. Vitality scaling accepts only the qualified
+65/65/85/85 limits, journals bounded writes and restores the same lifetime.
+Native readback/restoration passed; damage resistance and invulnerability are
+not established.
+
+Golden Gun is qualified on the owned Hunter after normal talent acquisition
+and world ability publication. Native observations include ordinary activation,
+three-to-two rounds after firing, natural recharge and reactivation, and a
+single-float refill followed by native readiness and another ordinary cast.
+The helper permits one journalled refill per invocation, requires three rising
+native recharge samples, and refuses active drain or a stalled simulation. Other
+supers remain unqualified. [Native evidence](../progress_logs/ps4-port/roi-assists-super-evidence.json)
+and [trial history](../progress_logs/ps4-port/roi-assists.md) retain the limits.
+
+The returning-character Director fixture showed the actual King of the Mountain
+node's [Requires Rise of Iron gate](../progress_logs/ps4-port/roi-assists-king-blocked.png).
+A base Tower control received the corrected `city_tower_default1` event hash
+`545aec79` but remained at `activity:initial_slice_set_loading`, with the native
+900-tick prologue-filler timeout and no live body or world Ready/Started.
+[Decoded control result](../progress_logs/ps4-port/roi-assists-scenario-result.json)
+This does not establish native Tower gameplay admission or expansion access.

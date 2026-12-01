@@ -1,6 +1,10 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
 
 // Descriptor-backed +48 hashes have lexical FNV-1 preimages "portal" and
 // "daily", but the native field intent is unresolved. The bounded authored,
@@ -55,6 +59,19 @@ func (core *selectedAccountCore) noteActivityEntryMembership(prepared *selectedA
 func (core *selectedAccountCore) admittedEntrySelection() (DirectorSelection, bool) {
 	if core.City != nil {
 		return cityArrivalActivity, true
+	}
+	if definition, registered := activityDefinitions[core.Selection]; registered && definition.Build == bapwire.ClientBuildOrbis56578 {
+		if core.Globals.Descriptor.Build != bapwire.ClientBuildOrbis56578 || validateOrbisActivityDefinition(core.Selection, definition) != nil {
+			return DirectorSelection{}, false
+		}
+		switch core.Selection.ActivityType {
+		case directorActivityTypeStory, directorActivityTypeSocial, directorActivityTypeCinematic:
+			return core.Selection, true
+		case directorActivityTypeStrike:
+			return core.Selection, definition.EntryUnknown48 != 0
+		default:
+			return DirectorSelection{}, false
+		}
 	}
 	if isStrikeActivityType(core.Selection.ActivityType) {
 		definition, registered := activityDefinitions[core.Selection]
@@ -232,14 +249,30 @@ func (core *selectedAccountCore) activityPlayerEvent(selection DirectorSelection
 	if err != nil {
 		return event, err
 	}
-	if scene.PackageName == "" {
+	scenarioName := scene.PackageName
+	if core.Globals.Descriptor.Build == bapwire.ClientBuildOrbis56578 {
+		definition, err := activityDefinitionForBuild(selection, bapwire.ClientBuildOrbis56578)
+		if err != nil {
+			return event, err
+		}
+		// The native scenario root names its destination (observatory_iron,
+		// for example). Activity events identify the installed scenario symbol.
+		if _, err := orbisScenarioForActivity(definition); err != nil {
+			return event, err
+		}
+		scenarioName = definition.Scenario
+		if scenarioName == "" {
+			scenarioName = definition.Global.ActivityIdentifier
+		}
+	}
+	if scenarioName == "" {
 		return event, fmt.Errorf("activity event lacks authored scenario name")
 	}
 	event.Player.CharacterKey = identity.CharacterKey
 	event.Player.Unknown10 = core.MissionSeed
 	event.Player.Unknown18 = identity.ConnectionIdentity
 	event.ActivityHash = selection.ActivityHash
-	event.ScenarioHash = authoredNameHash(scene.PackageName)
+	event.ScenarioHash = authoredNameHash(scenarioName)
 	// These two hash positions agree across story, social and cinematic
 	// captures. Patrol is a counterexample and requires its own authored inputs.
 	switch selection.ActivityType {

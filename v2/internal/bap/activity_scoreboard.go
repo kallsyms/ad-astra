@@ -113,7 +113,7 @@ func (s ActivityScoreboard) marshalForBuild(reset bool, build bapwire.ClientBuil
 			}
 			w.WriteBit(p.ClearRewards || p.Rewards != nil)
 			if p.Rewards != nil {
-				if err := writeMissionRewardItems(&w, *p.Rewards); err != nil {
+				if err := writeMissionRewardItemsForBuild(&w, *p.Rewards, build); err != nil {
 					return initialSensorRecord{}, err
 				}
 			} else if p.ClearRewards {

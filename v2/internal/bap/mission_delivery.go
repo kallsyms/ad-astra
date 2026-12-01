@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -30,6 +31,16 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 	cid, err := s.selectedCharacterID(ctx)
 	if err != nil {
 		return err
+	}
+	s.questSyncMu.Lock()
+	defer s.questSyncMu.Unlock()
+	// The transfer transaction survives a failed transport write. Keep its
+	// publication dirty on this connection; a reconnect receives current owned
+	// inventory through normal login without rerunning the reference transfer.
+	if s.missionRewardDelivery[cid] {
+		if err := s.publishNativeMissionRewardDelivery(ctx, cid); err != nil {
+			return err
+		}
 	}
 	parentKey, characterKey, err := ownedInvestmentKeys(ctx, s.server.Store, cid)
 	if err != nil {
@@ -68,6 +79,17 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 			return err
 		}
 		if !delivered {
+			continue
+		}
+		if s.activityBuild() == bapwire.ClientBuildOrbis56578 {
+			if s.missionRewardDelivery == nil {
+				s.missionRewardDelivery = make(map[string]bool)
+			}
+			s.missionRewardDelivery[cid] = true
+			if err := s.publishNativeMissionRewardDelivery(ctx, cid); err != nil {
+				return err
+			}
+			slog.Info("mission rewards delivered after results", "instance_id", award.InstanceID, "items", len(destinations))
 			continue
 		}
 		// Publish DB-owned equipment and inventory-discovery history alongside
@@ -120,5 +142,23 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 		}
 		slog.Info("mission rewards delivered after results", "instance_id", award.InstanceID, "items", len(destinations))
 	}
+	return nil
+}
+
+// Caller holds questSyncMu. A retry publishes current committed owned rows so
+// later inventory mutations cannot be rewound by a frozen pre-mutation page.
+func (s *Session) publishNativeMissionRewardDelivery(ctx context.Context, characterID string) error {
+	sequence, err := s.nextResourceSeq(ctx)
+	if err != nil {
+		return err
+	}
+	payload, err := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, characterID, sequence, nil, false, s.activityBuild())
+	if err != nil {
+		return err
+	}
+	if err := s.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)}); err != nil {
+		return err
+	}
+	delete(s.missionRewardDelivery, characterID)
 	return nil
 }

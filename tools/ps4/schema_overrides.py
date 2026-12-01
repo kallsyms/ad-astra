@@ -40,7 +40,9 @@ def main():
     args = parser.parse_args()
     rows = {r["tag"]: r for r in json.loads(args.descriptors.read_text())}
     old = json.loads(args.baseline.read_text())
-    unseen = [0x8080193C, 0x80800D06, 0x80802F50, 0x80802C30, 0x808022A5, 0x808008D0, 0x808007D9]
+    unseen = [0x8080193C, 0x80800D06, 0x80802F50, 0x80802C30, 0x808022A5,
+              0x808008D0, 0x808007D9, 0x80801714, 0x80801732, 0x808017FD,
+              0x808018C7]
     reached = {}
     while unseen:
         tag = unseen.pop()

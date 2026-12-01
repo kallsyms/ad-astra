@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"sort"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -177,47 +178,24 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	}
 	var payload []byte
 	if questsChanged || retainedClaims {
-		payload, e = BuildQuestInventoryUpdate(ctx, s.server.Store, cid, resourceSequence, questChanges.RetiredKeys, questChanges.NativeValuesUpdated)
+		payload, e = BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, cid, resourceSequence, questChanges.RetiredKeys, questChanges.NativeValuesUpdated, s.activityBuild())
 	} else {
-		payload, e = BuildAPIInventoryUpdate(ctx, s.server.Store, cid, resourceSequence)
+		payload, e = BuildAPIInventoryUpdateForBuild(ctx, s.server.Store, cid, resourceSequence, s.activityBuild())
 	}
 	if e != nil {
 		return e
 	}
-	items, e := s.server.Store.ItemsForCharacter(ctx, cid)
+	worldChild, e := s.inventoryWorldUpdate(ctx, cid)
 	if e != nil {
 		return e
 	}
-	character, e := s.server.Store.Character(ctx, cid)
-	if e != nil {
-		return e
-	}
-	body, e := buildGameplayEquipmentBody(items, character.Class)
-	if e != nil {
-		return e
-	}
-	// Equipment identity alone leaves the previous gun's stats and intrinsic
-	// perks active (the first Khvostov then used a 12-round default magazine).
-	// Publish the new owned build in the same world delta as its equipment.
-	talents, e := s.server.Store.ItemTalentsForCharacter(ctx, cid)
-	if e != nil {
-		return e
-	}
-	values, _, e := loadCharacterProgressions(ctx, s.server.Store, character)
-	if e != nil {
-		return e
-	}
-	body, e = projectStoredWorldMetadata(body, character, values, items, talents, true)
-	if e != nil {
-		return e
-	}
-	parentKey, characterKey, err := ownedInvestmentKeys(ctx, s.server.Store, cid)
+	parentKey, _, err := ownedInvestmentKeys(ctx, s.server.Store, cid)
 	if err != nil {
 		return err
 	}
 	messages := []outboundMessage{}
-	if len(body) > 0 {
-		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: parentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, parentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: characterKey, Body: body}}}}}
+	if len(worldChild.Body) > 0 {
+		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: parentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, parentKey, 1), Children: []ResourceChild{worldChild}}}}
 		worldPayload, e := world.MarshalPayload()
 		if e != nil {
 			return e
@@ -237,6 +215,43 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	return nil
 }
 
+func (s *Session) inventoryWorldUpdate(ctx context.Context, cid string) (ResourceChild, error) {
+	if s.activityBuild() == bapwire.ClientBuildOrbis56578 {
+		return worldCharacterForBuild(ctx, s.server.Store, cid, s.activityBuild())
+	}
+	items, err := s.server.Store.ItemsForCharacter(ctx, cid)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	character, err := s.server.Store.Character(ctx, cid)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	body, err := buildGameplayEquipmentBody(items, character.Class)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	// Equipment identity alone leaves the previous weapon's stats active.
+	// Keep the existing PS3 owned build projection with its equipment delta.
+	talents, err := s.server.Store.ItemTalentsForCharacter(ctx, cid)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	values, _, err := loadCharacterProgressions(ctx, s.server.Store, character)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	body, err = projectStoredWorldMetadata(body, character, values, items, talents, true)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	key, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	return ResourceChild{Token: BAP7BTokenCharacterState, Key: key, Body: body}, nil
+}
+
 // Project committed inventory and discovery together through the ordinary
 // investment codecs. Retries always read current DB state; no captured item
 // identities or initial activity state are restored into the running client.
@@ -252,7 +267,7 @@ func (s *Session) pushInventoryAndHistory(ctx context.Context, characterID strin
 	if err := s.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: payload}); err != nil {
 		return err
 	}
-	if len(slots) == 0 {
+	if len(slots) == 0 || s.activityBuild() == bapwire.ClientBuildOrbis56578 {
 		return nil
 	}
 	sequence, err := s.nextResourceSeq(ctx)

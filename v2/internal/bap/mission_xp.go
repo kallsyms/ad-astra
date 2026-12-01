@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -91,7 +92,7 @@ func (main *Session) pushRewardProgressions(ctx context.Context, award db.Activi
 	}
 	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
 	if questsChanged || retainedClaims {
-		payload, err := BuildQuestInventoryUpdate(ctx, main.server.Store, characterID, resourceSequence, questChanges.RetiredKeys, questChanges.NativeValuesUpdated)
+		payload, err := BuildQuestInventoryUpdateForBuild(ctx, main.server.Store, characterID, resourceSequence, questChanges.RetiredKeys, questChanges.NativeValuesUpdated, main.activityBuild())
 		if err != nil {
 			return err
 		}
@@ -117,6 +118,10 @@ func (main *Session) pushRewardProgressions(ctx context.Context, award db.Activi
 // XP. Publish its current item state before any Path threshold or quest claim,
 // and on retries after later progression. Node acquisition remains0321-only.
 func (main *Session) appendCurrentSubclassTalent(ctx context.Context, characterID string, list *ResourceList) error {
+	itemToken := uint32(runtimeItemChildToken)
+	if main.activityBuild() == bapwire.ClientBuildOrbis56578 {
+		itemToken = orbisItemChecksum
+	}
 	items, err := main.server.Store.ItemsForCharacter(ctx, characterID)
 	if err != nil {
 		return err
@@ -141,14 +146,19 @@ func (main *Session) appendCurrentSubclassTalent(ctx context.Context, characterI
 			continue
 		}
 		for _, child := range parent.Children {
-			if child.Token == runtimeItemChildToken && len(child.Body) != 0 {
+			if child.Token == itemToken && len(child.Body) != 0 {
 				delete(wanted, child.Key)
 			}
 		}
 		if len(wanted) == 0 {
 			return nil
 		}
-		payload, err := ProjectCharacterInventory(ctx, main.server.Store, characterID, parent.Sequence)
+		var payload []byte
+		if main.activityBuild() == bapwire.ClientBuildOrbis56578 {
+			payload, err = BuildQuestInventoryUpdateForBuild(ctx, main.server.Store, characterID, parent.Sequence, nil, false, main.activityBuild())
+		} else {
+			payload, err = ProjectCharacterInventory(ctx, main.server.Store, characterID, parent.Sequence)
+		}
 		if err != nil {
 			return err
 		}
@@ -161,7 +171,7 @@ func (main *Session) appendCurrentSubclassTalent(ctx context.Context, characterI
 				continue
 			}
 			for _, child := range source.Children {
-				if child.Token == runtimeItemChildToken && wanted[child.Key] {
+				if child.Token == itemToken && wanted[child.Key] {
 					parent.Children = append(parent.Children, child)
 					delete(wanted, child.Key)
 				}

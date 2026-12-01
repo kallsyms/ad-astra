@@ -130,14 +130,7 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 	for field := range 16 {
 		stats.WriteBit(field == 4 || field == 9 || field >= 12)
 		if field == 4 {
-			for _, pattern := range patterns {
-				stats.WriteBit(true)
-				stats.WriteUint(uint64(int(pattern)+128), 8)
-				stats.WriteBit(true)
-				for range 16 {
-					stats.WriteUint(EmptyDefinitionHash, 32)
-				}
-			}
+			writeAbilityPatternSlots(&stats, patterns)
 			continue
 		}
 		if field == 9 {
@@ -190,4 +183,17 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 		}
 	}
 	return body, nil
+}
+
+// The executable descriptors match in both builds: five 8080196c slots, each
+// with a signed byte and sixteen 32-bit modifier hashes (80805ba4).
+func writeAbilityPatternSlots(w *SchemaBitWriter, patterns [5]int8) {
+	for _, pattern := range patterns {
+		w.WriteBit(true)
+		w.WriteUint(uint64(int(pattern)+128), 8)
+		w.WriteBit(true)
+		for range 16 {
+			w.WriteUint(EmptyDefinitionHash, 32)
+		}
+	}
 }

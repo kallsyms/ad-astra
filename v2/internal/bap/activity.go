@@ -165,10 +165,10 @@ func (s *Session) missionInstance() *activityInstance {
 	return s.activity
 }
 func (s *Session) selectMissionInstance(ctx context.Context, selected bool, launchContext uint32, selection DirectorSelection) error {
-	definition, supported := activityDefinitions[selection]
+	definition, definitionErr := activityDefinitionForBuild(selection, s.activityBuild())
 	kind := definition.Kind
-	if selected && !supported {
-		return fmt.Errorf("unknown activity selection %08x/%08x", selection.ActivityHash, selection.ActivityType)
+	if selected && definitionErr != nil {
+		return definitionErr
 	}
 	s.mu.Lock()
 	old, previousContext := s.activity, s.activityLaunchContext
@@ -371,6 +371,11 @@ func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAc
 		return nil
 	}
 	if a.game == nil {
+		if adapter := a.activityAdapter(); adapter != nil && adapter.Social != nil && adapter.Input != nil {
+			if err := adapter.Input(ctx, a, s, req); err != nil {
+				return err
+			}
+		}
 		return a.unscriptedQuestKillInput(ctx, s, req)
 	}
 	if adapter := a.activityAdapter(); adapter != nil && adapter.Input != nil {

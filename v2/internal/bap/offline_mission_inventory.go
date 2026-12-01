@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
@@ -41,17 +42,18 @@ type OfflineMission struct {
 }
 
 type OfflineMissionAlias struct {
-	Selection    DirectorSelection          `json:"selection"`
-	ActivityHash string                     `json:"activity_hash"`
-	ActivityType string                     `json:"activity_type"`
-	Variant      string                     `json:"variant"`
-	Node         int16                      `json:"node"`
-	Identifier   string                     `json:"identifier"`
-	MissionLevel uint8                      `json:"mission_level"`
-	InitialLoad  int                        `json:"initial_load"`
-	InitialScene int32                      `json:"initial_scene"`
-	InitialSpawn string                     `json:"initial_spawn"`
-	Checkpoints  *OfflineMissionCheckpoints `json:"checkpoints,omitempty"`
+	RequiredBuild bapwire.ClientBuild        `json:"required_build,omitempty"`
+	Selection     DirectorSelection          `json:"selection"`
+	ActivityHash  string                     `json:"activity_hash"`
+	ActivityType  string                     `json:"activity_type"`
+	Variant       string                     `json:"variant"`
+	Node          int16                      `json:"node"`
+	Identifier    string                     `json:"identifier"`
+	MissionLevel  uint8                      `json:"mission_level"`
+	InitialLoad   int                        `json:"initial_load"`
+	InitialScene  int32                      `json:"initial_scene"`
+	InitialSpawn  string                     `json:"initial_spawn"`
+	Checkpoints   *OfflineMissionCheckpoints `json:"checkpoints,omitempty"`
 }
 
 type OfflineMissionAdapter struct {
@@ -239,7 +241,8 @@ func OfflineMissionInventory() ([]OfflineMission, error) {
 			groups[policyHash] = entry
 		}
 		entry.Aliases = append(entry.Aliases, OfflineMissionAlias{
-			Selection: selection, ActivityHash: fmt.Sprintf("%08x", selection.ActivityHash),
+			RequiredBuild: definition.Build,
+			Selection:     selection, ActivityHash: fmt.Sprintf("%08x", selection.ActivityHash),
 			ActivityType: fmt.Sprintf("%08x", selection.ActivityType), Variant: offlineVariant(selection),
 			Node: definition.Global.ActivityIndex, Identifier: definition.Global.ActivityIdentifier,
 			MissionLevel: definition.MissionLevel, InitialLoad: int(definition.Global.InitialLoad),

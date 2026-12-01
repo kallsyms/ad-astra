@@ -275,7 +275,7 @@ func (s *Store) applyQuestProgressTx(ctx context.Context, tx *transaction, input
 	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress_events(runtime_key_hex,event_id,request_json) VALUES(?,?,?)`, state.RuntimeKeyHex, input.EventID, string(request)); err != nil {
 		return fail(err)
 	}
-	if supported && transition.Trigger == investment.QuestTransitionAutomatic && !investment.QuestStepRequiresMissionCompletion(def.RawKind) && state.ObjectivesComplete {
+	if supported && transition.Trigger == investment.QuestTransitionAutomatic && !investment.QuestStepRequiresMissionCompletion(def.RawKind) && !investment.QuestStepRequiresNativeInteraction(def.RawKind) && state.ObjectivesComplete {
 		claim, _, e := claimQuestRewardTx(ctx, tx, account, input.CharacterID, input.RuntimeKeyHex, def.RawKind, 0, false)
 		if e != nil {
 			return fail(e)

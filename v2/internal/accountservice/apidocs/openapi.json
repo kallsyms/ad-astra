@@ -1572,6 +1572,58 @@
           }
         }
       }
+    },
+    "/D1/Platform/Destiny/PullFromPostmaster/": {
+      "post": {
+        "summary": "Retrieve a whole owned Postmaster item",
+        "description": "Moves the exact character-owned Postmaster instance into carried inventory when its bucket has capacity. stackSize must equal the complete stored stack. Repeating a successful retrieval of the same still-carried instance succeeds without another grant. Changes synchronize to connected game sessions; native NPC collection remains separate.",
+        "tags": [
+          "Inventory"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PullFromPostmaster"
+              },
+              "example": {
+                "membershipType": 2,
+                "characterId": "1234567890123456789",
+                "itemId": "987654321012345678",
+                "stackSize": 1
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1842,6 +1894,42 @@
         "required": [
           "type",
           "payload"
+        ],
+        "additionalProperties": false
+      },
+      "PullFromPostmaster": {
+        "type": "object",
+        "properties": {
+          "membershipType": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          },
+          "characterId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "itemId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "itemReferenceHash": {
+            "type": "integer",
+            "description": "Public item definition hash."
+          },
+          "stackSize": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "membershipType",
+          "characterId",
+          "itemId",
+          "stackSize"
         ],
         "additionalProperties": false
       }

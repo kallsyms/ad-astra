@@ -150,10 +150,36 @@ func TestAccountRelativeReadsNeverProvisionOrRename(t *testing.T) {
 	}
 }
 
-func TestPostmasterPullEndpointIsExplicitlyUnsupported(t *testing.T) {
-	s, _, _ := apiSetup(t)
-	response := call(s, "POST", "/D1/Platform/Destiny/PullFromPostmaster/", "alice", `{}`)
-	if response.Code != 404 {
-		t.Fatal("unsupported postmaster API accepted", response.Code, response.Body.String())
+func TestPostmasterPullEndpointRequiresExactOwnedItem(t *testing.T) {
+	s, alice, bob := apiSetup(t)
+	scoped, err := s.Store.WithAccount(t.Context(), alice.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	item, err := scoped.GrantItem(t.Context(), db.GrantItemInput{CharacterID: alice.ID, PublicHash: 0x1cba8a98,
+		RawBAPKind: 0x8e0e, Bucket: "primary", Container: "postmaster", StackCount: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := json.Marshal(map[string]any{"membershipType": 2, "characterId": id(alice.RuntimeKeyHex),
+		"itemId": id(item.RuntimeKeyHex), "stackSize": 1, "itemReferenceHash": uint32(item.PublicHash)})
+	path := "/D1/Platform/Destiny/PullFromPostmaster/"
+	if response := call(s, "POST", path, "", string(body)); response.Code != 401 {
+		t.Fatal("anonymous Postmaster retrieval accepted", response.Code)
+	}
+	foreignBody, _ := json.Marshal(map[string]any{"membershipType": 2, "characterId": id(bob.RuntimeKeyHex),
+		"itemId": id(item.RuntimeKeyHex), "stackSize": 1})
+	if response := call(s, "POST", path, "alice", string(foreignBody)); response.Code != 403 {
+		t.Fatal("foreign character Postmaster retrieval accepted", response.Code)
+	}
+	for attempt := 0; attempt < 2; attempt++ {
+		response := call(s, "POST", path, "alice", string(body))
+		if response.Code != 200 {
+			t.Fatal("whole-item retrieval or retry failed", response.Code, response.Body.String())
+		}
+	}
+	current, err := scoped.ItemByRuntimeKey(t.Context(), item.RuntimeKeyHex)
+	if err != nil || current.Container != "backpack" || current.StackCount != 1 {
+		t.Fatal("Postmaster API replaced or duplicated an owned item", current, err)
 	}
 }

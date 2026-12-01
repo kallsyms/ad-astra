@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // Caller owns the activity lock. The primary's actual admitted current scene
@@ -95,8 +97,18 @@ func appendCurrentQuestLoot(ctx context.Context, store *db.Store, accountID, cha
 		return nil, err
 	}
 	state := lootAllocationDelta{Counter: &current.Counter}
+	build := activity.sockets[0].activityBuild()
 	for _, allocation := range current.Slots {
-		state.Slots = append(state.Slots, lootAllocation{Slot: allocation.Slot, RawKind: allocation.RawKind,
+		rawKind := allocation.RawKind
+		if build == bapwire.ClientBuildOrbis56578 && rawKind != -1 {
+			definition, known := investment.APIItemByRawKind(uint16(rawKind))
+			index, installed := investment.OrbisItemIndex(definition.Hash)
+			if !known || !installed {
+				return nil, fmt.Errorf("loot kind %04x has no native item definition", rawKind)
+			}
+			rawKind = int(uint16(index) ^ 0x8000)
+		}
+		state.Slots = append(state.Slots, lootAllocation{Slot: allocation.Slot, RawKind: rawKind,
 			Quantity: allocation.Quantity, Category: allocation.Category, SourceSerial: allocation.SourceSerial,
 			SourceCharacter: allocation.SourceCharacter, AllocationID: allocation.AllocationID})
 	}
@@ -108,7 +120,11 @@ func appendCurrentQuestLoot(ctx context.Context, store *db.Store, accountID, cha
 	if err != nil || len(list.Parents) != 1 || list.Parents[0].Type != ResourceParentInvestment {
 		return nil, fmt.Errorf("loot projection requires its investment parent")
 	}
-	list.Parents[0].Children = append(list.Parents[0].Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: key, Body: body})
+	token := uint32(selectedCharacterSummaryChildToken)
+	if build == bapwire.ClientBuildOrbis56578 {
+		token = orbisProfileChecksum
+	}
+	list.Parents[0].Children = append(list.Parents[0].Children, ResourceChild{Token: token, Key: key, Body: body})
 	return list.MarshalPayload()
 }
 

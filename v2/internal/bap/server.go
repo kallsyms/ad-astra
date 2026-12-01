@@ -190,6 +190,7 @@ type Session struct {
 	resourceSequences      map[publicResourceKey]uint32              // protected by mu; next revision after actual outbound pages
 	characterResourceKeys  map[publicResourceKey]map[uint64]bool     // protected by mu; installed character rows on this connection
 	publishedMissionLevels map[missionWorldLevelKey]int              // protected by mu; successfully written p0 integer levels
+	missionRewardDelivery  map[string]bool                           // protected by questSyncMu; committed native transfers awaiting current inventory publication
 
 	// --- Social & peers ---
 	fireteamEvents          tieredMutex[rankSessionFireteamEvents] // Tier 1 (rank 110): subject target changes and subscription snapshots
@@ -2508,7 +2509,7 @@ func (s *Session) pushQuestProgressionBundle(ctx context.Context, req struct {
 	if err != nil {
 		return err
 	}
-	_, list, err := BuildQuestProgressionResources(ctx, s.server.Store, character.ID, 0, !req.SkipCompanionState)
+	_, list, err := BuildQuestProgressionResourcesForBuild(ctx, s.server.Store, character.ID, 0, !req.SkipCompanionState, s.activityBuild())
 	if err != nil {
 		return err
 	}

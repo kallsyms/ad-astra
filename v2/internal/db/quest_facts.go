@@ -242,6 +242,11 @@ func (s *Store) applyQuestFactTx(ctx context.Context, tx *transaction, request Q
 			if _, _, err := s.applyQuestProgressTx(ctx, tx, QuestProgressMutation{CharacterID: request.CharacterID, RuntimeKeyHex: item.key, EventID: fmt.Sprintf("quest-fact/%x", sha256.Sum256([]byte(evidence.identity))), Mode: mode, Objectives: changes}); err != nil {
 				return fail(err)
 			}
+			if binding, known := investment.ROICampaignActivityObjective(item.kind); known && request.Kind == "activity-completed" && evidence.activityKind == binding.ActivityKind && evidence.activityHash == binding.ActivityHash {
+				if _, _, err := claimQuestRewardTx(ctx, tx, request.AccountID, request.CharacterID, item.key, item.kind, 0, false); err != nil {
+					return fail(err)
+				}
+			}
 			if err := appendQuestClaimByKeyTx(ctx, tx, request.CharacterID, item.key, &result); err != nil {
 				return fail(err)
 			}

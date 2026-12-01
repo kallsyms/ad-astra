@@ -176,6 +176,11 @@ func acquireQuestTx(ctx context.Context, tx *transaction, account, cid string, p
 		return QuestAcquisitionReceipt{}, false, err
 	}
 	nativeValuesUpdated = nativeValuesUpdated || stageKnown && baselineKnown
+	orbisValuesUpdated, err := applyROICampaignQuestStageTx(ctx, tx, cid, parent, step.PublicHash, false)
+	if err != nil {
+		return QuestAcquisitionReceipt{}, false, err
+	}
+	nativeValuesUpdated = nativeValuesUpdated || orbisValuesUpdated
 	receipt := QuestAcquisitionReceipt{CharacterID: cid, PolicyID: policy.ID, QuestHash: parent, StepHash: step.PublicHash, RawKind: step.RawKind, RuntimeKeyHex: key, DefinitionVersion: policy.DefinitionVersion, AcquiredAt: now, NativeValuesUpdated: nativeValuesUpdated}
 	encoded, err := json.Marshal(receipt)
 	if err != nil {

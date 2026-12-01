@@ -105,7 +105,7 @@ func (s *Session) handleQuestVendorPurchase(ctx context.Context, plain Plaintext
 	if err != nil {
 		return err
 	}
-	payload, err := BuildQuestInventoryUpdate(ctx, s.server.Store, character.ID, sequence, changes.RetiredKeys, changes.NativeValuesUpdated)
+	payload, err := BuildQuestInventoryUpdateForBuild(ctx, s.server.Store, character.ID, sequence, changes.RetiredKeys, changes.NativeValuesUpdated, s.activityBuild())
 	if err != nil {
 		return err
 	}

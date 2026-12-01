@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -34,6 +35,16 @@ func completionPolicy(kind string) (missionCompletionPolicy, bool) {
 }
 
 func activityCompletionPolicy(selection DirectorSelection, definition activityDefinition) (missionCompletionPolicy, bool) {
+	if definition.Completes && definition.Build == bapwire.ClientBuildOrbis56578 {
+		index, installed := investment.OrbisActivityIndex(selection.ActivityHash)
+		if !installed || index != definition.Global.ActivityIndex {
+			return missionCompletionPolicy{}, false
+		}
+		// A native completion has its own durable activity/quest receipt. No
+		// legacy history slot is invented for a new-only public identity.
+		return missionCompletionPolicy{items: append([]uint16(nil), definition.RewardItems...), history: -1,
+			activity: uint16(index), statusValue: uint32(definition.MissionLevel)}, true
+	}
 	flag, ok := investment.ActivityCompletionFlag(selection.ActivityHash)
 	if !definition.Completes || !ok {
 		return missionCompletionPolicy{}, false
@@ -141,7 +152,9 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 			award.ActivityHash = a.selection.ActivityHash
 		}
 		// Persist only this mission's completion, never unrelated captured flags.
-		award.CompletedHistory = []int{policy.history}
+		if policy.history >= 0 {
+			award.CompletedHistory = []int{policy.history}
+		}
 		if a.kind == "guardian-intro" {
 			award.ActivityHash = 0
 			// May28 main3369 completes the playable activity at slot40.
@@ -207,7 +220,13 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	inventory, err := ProjectCharacterInventory(ctx, store, ownerCharacter, resourceSequence)
+	native := main.activityBuild() == bapwire.ClientBuildOrbis56578
+	var inventory []byte
+	if native {
+		inventory, err = BuildQuestInventoryUpdateForBuild(ctx, store, ownerCharacter, resourceSequence, nil, false, main.activityBuild())
+	} else {
+		inventory, err = ProjectCharacterInventory(ctx, store, ownerCharacter, resourceSequence)
+	}
 	if err != nil {
 		return err
 	}
@@ -224,6 +243,20 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	}
 	var rewards []missionRewardItem
 	admission := ResourceParent{Type: ResourceParentInvestment, Key: parentKey, Sequence: list.Parents[0].Sequence}
+	itemToken, profileToken := uint32(runtimeItemChildToken), uint32(selectedCharacterSummaryChildToken)
+	var nativeRewardStates map[uint64]RuntimeItemState
+	if native {
+		itemToken, profileToken = orbisItemChecksum, orbisProfileChecksum
+		admission.Children = append(admission.Children, list.Parents[0].Children...)
+		items, err := store.ItemsForCharacter(ctx, ownerCharacter)
+		if err != nil {
+			return err
+		}
+		nativeRewardStates, err = loadRuntimeItemStates(ctx, store, ownerCharacter, items)
+		if err != nil {
+			return err
+		}
+	}
 	var memberships []SelectedReferenceEntry
 	for _, item := range receipt.Items {
 		key, err := parseHexUint64(item.RuntimeKeyHex)
@@ -233,7 +266,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 		var state []byte
 		for _, parent := range list.Parents {
 			for _, child := range parent.Children {
-				if child.Token == runtimeItemChildToken && child.Key == key {
+				if child.Token == itemToken && child.Key == key {
 					state = child.Body
 				}
 			}
@@ -241,12 +274,24 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 		if state == nil {
 			return fmt.Errorf("granted reward missing from projection")
 		}
-		rewardState, err := DecodeRuntimeItemState(state)
-		if err != nil {
-			return err
+		var rewardState RuntimeItemState
+		if native {
+			var exists bool
+			rewardState, exists = nativeRewardStates[key]
+			if !exists {
+				return fmt.Errorf("granted native reward has no owned runtime state")
+			}
+		} else {
+			rewardState, err = DecodeRuntimeItemState(state)
+			if err != nil {
+				return err
+			}
 		}
 		rewards = append(rewards, missionRewardItem{State: rewardState, Quantity: uint32(item.StackCount), Kind: uint16(item.RawBAPKind)})
-		admission.Children = append(admission.Children, ResourceChild{Token: runtimeItemChildToken, Key: key, Body: state})
+		if native {
+			continue // Full native membership and owned rows are already present.
+		}
+		admission.Children = append(admission.Children, ResourceChild{Token: itemToken, Key: key, Body: state})
 		ref := item.SelectedRef
 		if ref == nil {
 			return fmt.Errorf("committed reward membership missing")
@@ -274,18 +319,20 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 		}
 		admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: admissionBody})
 	} // XP-only completion does not change inventory membership or order.
-	progress, err := store.ListRewardProgressions(ctx, ownerCharacter)
-	if err != nil {
-		return err
+	if !native {
+		progress, err := store.ListRewardProgressions(ctx, ownerCharacter)
+		if err != nil {
+			return err
+		}
+		admission.Children = append(admission.Children, ResourceChild{Token: profileToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)})
+		// Publish committed legacy history immediately, including the intro's
+		// cleared first-run flag. Native projection already joined its history.
+		history, err := selectedHistoryDeltaFromInventory(inventory, nil)
+		if err != nil {
+			return err
+		}
+		admission.Children = append(admission.Children, ResourceChild{Token: profileToken, Key: characterKey, Body: history})
 	}
-	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildBountyProgressionDelta(progress, nil)})
-	// Publish the committed history immediately, including the intro's cleared
-	// first-run flag. Waiting for a later login leaves Director eligibility stale.
-	history, err := selectedHistoryDeltaFromInventory(inventory, nil)
-	if err != nil {
-		return err
-	}
-	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: history})
 	completion := ResourceList{Parents: []ResourceParent{admission}}
 	if err = main.appendMissionProgressionWorld(ctx, ownerCharacter, &completion); err != nil {
 		return err
@@ -333,7 +380,7 @@ func (a *activityInstance) completeMissionForSnapshot(ctx context.Context, proje
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: statusBody}}}}}
+	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: resourceSequence, Children: []ResourceChild{{Token: profileToken, Key: characterKey, Body: statusBody}}}}}
 	statusPayload, err := status.MarshalPayload()
 	if err != nil {
 		return err

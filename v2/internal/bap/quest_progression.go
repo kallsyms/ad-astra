@@ -3,6 +3,7 @@ package bap
 import (
 	"context"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -13,7 +14,17 @@ const QuestProgressionZavalaRestoration = "zavala_restoration"
 // objectives and once-only reward receipts are mutated by their DB operations;
 // requesting a resource refresh never simulates a historical quest turn-in.
 func BuildQuestProgressionResources(ctx context.Context, store *db.Store, characterID string, sequence uint32, includeWorld bool) ([]byte, ResourceList, error) {
-	payload, err := BuildCharacterInvestmentResources(ctx, store, characterID, sequence, false)
+	return BuildQuestProgressionResourcesForBuild(ctx, store, characterID, sequence, includeWorld, bapwire.ClientBuildPS3)
+}
+
+func BuildQuestProgressionResourcesForBuild(ctx context.Context, store *db.Store, characterID string, sequence uint32, includeWorld bool, build bapwire.ClientBuild) ([]byte, ResourceList, error) {
+	var payload []byte
+	var err error
+	if build == bapwire.ClientBuildPS3 {
+		payload, err = BuildCharacterInvestmentResources(ctx, store, characterID, sequence, false)
+	} else {
+		payload, err = BuildQuestInventoryUpdateForBuild(ctx, store, characterID, sequence, nil, false, build)
+	}
 	if err != nil {
 		return nil, ResourceList{}, err
 	}
@@ -22,7 +33,7 @@ func BuildQuestProgressionResources(ctx context.Context, store *db.Store, charac
 		return nil, ResourceList{}, err
 	}
 	if includeWorld {
-		world, err := BuildWorldCharacterResource(ctx, store, characterID)
+		world, err := worldCharacterForBuild(ctx, store, characterID, build)
 		if err != nil {
 			return nil, ResourceList{}, err
 		}

@@ -18,6 +18,7 @@ type authoredStrikeCarryBinding struct {
 	Interaction  string
 	RecoveryOnly bool // No deposit authority; current bound-death recovery still applies.
 	Active       func(map[string]any) bool
+	Consumed     func(map[string]any) bool // Earned deposit retires the attached pickup once.
 }
 
 func (activity *activityInstance) authoredStrikeCarryCommands(snapshot map[string]any, carries []authoredStrikeCarryBinding, scenes map[int32]resolvedStrikeScene, projected []storySensorCommand) ([]storySensorCommand, error) {
@@ -85,6 +86,17 @@ func (activity *activityInstance) authoredStrikeCarryCommands(snapshot map[strin
 				(carry.Active == nil || carry.Active(snapshot))
 			player, held := authoredStrikeCarryPlayer(core, pickupKey, witness)
 			held = held && active
+			if carry.Consumed != nil && carry.Consumed(snapshot) {
+				held = false
+				if pickup, exists := core.MissionAuthority[pickupKey].(ObjectInitialState); exists && pickup.Enabled {
+					// Disabling a managed pickup preserves its attached native entity.
+					// Restart only an enabled consumed lifetime; the committed disabled
+					// authority makes repeated projection idempotent.
+					pickup.Enabled = false
+					commands = append(commands, storySensorCommand{Role: 1, Registry: carry.Registry,
+						Name: carry.Object, Family: 4, State: pickup, Restart: true})
+				}
+			}
 			// Phase effects can retire the pickup in this same publication. They
 			// cannot preserve authorization from its previously enabled lifetime.
 			restore := false

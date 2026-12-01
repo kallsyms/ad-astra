@@ -69,6 +69,21 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 			return errors.New("item hash mismatch")
 		}
 		switch in.Action {
+		case "PullFromPostmaster":
+			if !known || item.CharacterID != in.CharacterID || in.ToVault || in.Amount != item.StackCount || in.Amount < 1 {
+				return errors.New("whole owned Postmaster item required")
+			}
+			if item.Container == "backpack" {
+				// An already retrieved instance is an idempotent retry. Its
+				// unchanged key, owner and quantity were checked above.
+				continue
+			}
+			if item.Container != "postmaster" {
+				return errors.New("item is not in this character's Postmaster")
+			}
+			if _, e = tx.ExecContext(ctx, `UPDATE items SET container='backpack',updated_at=? WHERE id=?`, now, item.ID); e != nil {
+				return e
+			}
 		case "EquipItem", "EquipItems":
 			eligibility, err := itemEquipEligibility(ctx, tx, item, Character{ID: in.CharacterID, AccountID: owner, Class: class, Level: level})
 			if err != nil {
@@ -206,7 +221,7 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 			return e
 		}
 	}
-	if in.Action == "TransferItem" {
+	if in.Action == "TransferItem" || in.Action == "PullFromPostmaster" {
 		if e := rebuildCharacterReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
 			return e
 		}

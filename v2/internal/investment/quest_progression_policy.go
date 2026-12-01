@@ -379,6 +379,12 @@ var loadQuestTransitionIndex = sync.OnceValue(func() questTransitionLookup {
 	for _, policy := range policies.Transitions {
 		byKind[policy.RawKind] = policy
 	}
+	for _, policy := range roiCampaignTransitions() {
+		if _, exists := byKind[policy.RawKind]; exists {
+			panic("Rise of Iron canonical quest kind collides with legacy content")
+		}
+		byKind[policy.RawKind] = policy
+	}
 	// Preserve the previously supported reward policies while the finite source
 	// inventory is expanded. This does not infer automatic progression for an
 	// otherwise unclassified quest step.
@@ -485,10 +491,14 @@ func QuestAcquisitions() []QuestAcquisitionPolicy {
 	for i, policy := range policies.Acquisitions {
 		out[i] = cloneQuestAcquisitionPolicy(policy)
 	}
+	out = append(out, roiCampaignAcquisition())
 	return out
 }
 
 func QuestAcquisitionByID(id string) (QuestAcquisitionPolicy, bool) {
+	if id == roiCampaignAcquisitionID {
+		return roiCampaignAcquisition(), true
+	}
 	idx, ok := loadQuestAcquisitionsByID()[id]
 	if !ok {
 		return QuestAcquisitionPolicy{}, false
@@ -512,6 +522,9 @@ func QuestAcquisitionsByVendorEvent(vendor, event, action, sale int) []QuestAcqu
 // Contextual mission XP remains attached to its existing trusted completion
 // binding. A generic counter update must not consume that transition first.
 func QuestStepRequiresMissionCompletion(kind uint16) bool {
+	if _, known := ROICampaignActivityObjective(kind); known {
+		return true
+	}
 	for _, policy := range loadRewardPolicies().Activities {
 		if policy.QuestObjective != nil && policy.QuestObjective.RawKind == kind {
 			return true

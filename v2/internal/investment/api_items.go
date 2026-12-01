@@ -85,7 +85,20 @@ var loadAPIItems = sync.OnceValue(func() apiItemCatalog {
 
 func APIItemByHash(hash uint32) (APIItemDefinition, bool) {
 	d, ok := loadAPIItems().byHash[hash]
+	if !ok {
+		if definition, known := roiCampaignItemByHash(hash); known {
+			return definition, true
+		}
+		return roiStrikeItemByHash(hash)
+	}
 	return d, ok
+}
+
+// PS3ItemRawKind selects only the original installed PS3 definition catalog.
+// Native-only additions cannot borrow an unrelated legacy compact index.
+func PS3ItemRawKind(hash uint32) (uint16, bool) {
+	definition, known := loadAPIItems().byHash[hash]
+	return definition.RawKind, known
 }
 
 var BucketHashes = map[string]uint32{
@@ -130,6 +143,12 @@ func BucketName(hash uint32) string {
 
 func APIItemByRawKind(kind uint16) (APIItemDefinition, bool) {
 	d, ok := loadAPIItems().byKind[kind]
+	if !ok {
+		if definition, known := roiCampaignItemByKind(kind); known {
+			return definition, true
+		}
+		return roiStrikeItemByKind(kind)
+	}
 	return d, ok
 }
 

@@ -211,7 +211,13 @@ func (s *Session) sendResourceClock(ctx context.Context) error {
 // activity host request and the two generated state records use the installed
 // Director table index for that client's build.
 func (s *Session) clientActivityIndex(selection DirectorSelection, ps3 int16) (int16, error) {
-	if s.server == nil || s.server.clientBuild != bapwire.ClientBuildOrbis56578 || selection == (DirectorSelection{}) {
+	if selection == (DirectorSelection{}) {
+		return ps3, nil
+	}
+	if _, err := activityDefinitionForBuild(selection, s.activityBuild()); err != nil {
+		return 0, err
+	}
+	if s.activityBuild() != bapwire.ClientBuildOrbis56578 {
 		return ps3, nil
 	}
 	index, ok := investment.OrbisActivityIndex(selection.ActivityHash)
@@ -222,6 +228,11 @@ func (s *Session) clientActivityIndex(selection DirectorSelection, ps3 int16) (i
 }
 
 func (s *Session) publishResourceSelection(ctx context.Context, selection DirectorSelection) error {
+	if selection != (DirectorSelection{}) {
+		if _, err := activityDefinitionForBuild(selection, s.activityBuild()); err != nil {
+			return err
+		}
+	}
 	s.resourcePublishMu.Lock()
 	defer s.resourcePublishMu.Unlock()
 	s.mu.Lock()
@@ -486,7 +497,7 @@ func (s *Session) sendOwnedCharacterRefresh(ctx context.Context, completion *act
 	if err != nil {
 		return err
 	}
-	_, list, err := BuildQuestProgressionResources(ctx, s.server.Store, character.ID, 0, true)
+	_, list, err := BuildQuestProgressionResourcesForBuild(ctx, s.server.Store, character.ID, 0, true, s.activityBuild())
 	if err != nil {
 		return err
 	}

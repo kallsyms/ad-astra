@@ -54,7 +54,7 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 		retiredKeys = append(retiredKeys, questClaimRetiredKeys(*result.Claim)...)
 		nativeValuesUpdated = nativeValuesUpdated || result.Claim.NativeValuesUpdated
 	}
-	payload, err := BuildQuestInventoryUpdate(ctx, main.server.Store, cid, resourceSequence, retiredKeys, nativeValuesUpdated)
+	payload, err := BuildQuestInventoryUpdateForBuild(ctx, main.server.Store, cid, resourceSequence, retiredKeys, nativeValuesUpdated, main.activityBuild())
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,131 @@
+package bap
+
+import (
+	"compress/gzip"
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func TestROIRaidOpeningActualPublicationFreezesFailedWholeWrite(t *testing.T) {
+	activity, session, connection, written := resumeAllocationFixture(t)
+	definition := roiRaidCandidateDefinition()
+	activity.kind, activity.policy, activity.selection = definition.Kind, &definition, roiRaidNormalSelection
+	session.selectedCore.Catalog = roiRaidCatalog
+	session.selectedCore.Admission = &ActivityAdmissionLayout{Registry: roiRaidCommonRegistry, FirstPlayer: 4, PlayerSlots: 16}
+	command := game.Command{ID: "earned-native-start", Type: "encounter.activate", Objective: "foundry-opening"}
+	state := map[string]any{"phase": "foundry"}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	connection.fail = true
+	if err := activity.projectROIRaid(ctx, command, state); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal("opening did not fail through the actual transport", err)
+	}
+	failed := <-written
+	connection.fail = false
+	if err := activity.projectROIRaid(ctx, command, state); err != nil {
+		t.Fatal(err)
+	}
+	if retry := <-written; !reflect.DeepEqual(failed, retry) {
+		t.Fatal("whole-write retry changed the frozen opening allocation")
+	}
+	for _, index := range []int{50, 56, 58, 66} {
+		key := StorySensorKey{roiRaidFoundryRegistry, 2, index}
+		actor, present := session.selectedCore.MissionAuthority[key].(ActorSensorState)
+		if !present || !actor.Enabled || actor.Generation == nil || *actor.Generation == 0 {
+			t.Fatal("published native opening lost its fixed actor lifetime", key, actor)
+		}
+	}
+	if err := activity.projectROIRaid(ctx, command, state); err != nil || len(written) != 0 {
+		t.Fatal("duplicate opening replaced the admitted cohort", err)
+	}
+}
+
+func TestROIRaidFoundryPopulationUsesIndependentNativeRoutesAndCandidates(t *testing.T) {
+	file, err := os.Open("../../../progress_logs/ps4-port/roi-raid-encounter-source.json.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	reader, err := gzip.NewReader(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	var source struct {
+		Controllers []struct {
+			Key   string `json:"key"`
+			Name  string `json:"name"`
+			Class string `json:"component_class"`
+			AI    struct {
+				Policies []struct{ Row, Selector int } `json:"policies"`
+			} `json:"ai"`
+		} `json:"controllers"`
+	}
+	if err := json.NewDecoder(reader).Decode(&source); err != nil {
+		t.Fatal(err)
+	}
+	scene, err := destinationPackageScene(roiRaidCatalog, 21<<3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, effect := range []string{"foundry-opening", "foundry-retreat", "raid-wipe"} {
+		commands, handled, err := roiRaidFoundryCommands(game.Command{Type: "encounter.activate", Objective: effect}, map[string]any{"phase": "foundry"})
+		if err != nil || !handled || len(commands) == 0 {
+			t.Fatalf("%s: handled=%v, error=%v", effect, handled, err)
+		}
+		actors, objects := 0, 0
+		for _, command := range commands {
+			definition, err := scene.sensorNamed("9248431d", command.Name, command.Family)
+			if err != nil || !sensorResourceScopeAllows(definition, SelectedAccountPrimaryStream) {
+				t.Fatalf("%s/%s: native binding missing: %v", effect, command.Name, err)
+			}
+			if _, err := command.State.record(false); err != nil {
+				t.Fatalf("%s/%s: %v", effect, command.Name, err)
+			}
+			switch state := command.State.(type) {
+			case SquadSensorState:
+				if state.AIObjective == nil || state.Unknown68 == nil || state.ObjectiveAttachment == nil {
+					t.Fatalf("unrouted squad %s", command.Name)
+				}
+				objective := ""
+				for _, sensor := range scene.Sensors {
+					if sensor.Key == "9248431d" && sensor.Variant == 3 && sensor.Index == int(state.AIObjective.Index) {
+						objective = sensor.Name
+					}
+				}
+				matched := false
+				for _, controller := range source.Controllers {
+					if controller.Key == "9248431d" && controller.Name == objective && controller.Class == "80800560" {
+						for _, policy := range controller.AI.Policies {
+							matched = matched || int32(policy.Row) == *state.ObjectiveAttachment && int32(policy.Selector) == *state.Unknown68
+						}
+					}
+				}
+				if !matched {
+					t.Fatalf("%s uses an absent native objective policy", command.Name)
+				}
+			case ActorSensorState:
+				actors++
+				if effect == "foundry-retreat" && command.Restart {
+					t.Fatal("retreat replaces the living boss")
+				}
+			case ObjectInitialState:
+				objects++
+				if effect == "foundry-opening" && len(state.Arguments) != 0 {
+					t.Fatal("opening invents station argument semantics")
+				}
+			}
+		}
+		if effect == "foundry-opening" && (actors != 4 || objects != 3) {
+			t.Fatalf("opening has actors=%d, stations=%d", actors, objects)
+		}
+	}
+}

@@ -148,6 +148,10 @@ func buildRosterCardForBuild(c db.Character, key uint64, build bapwire.ClientBui
 
 // 80801855 is shared by the character selector and the world character.
 func writeVisibleBuild(w *SchemaBitWriter, c db.Character, build bapwire.ClientBuild, items []db.Item) error {
+	return writeVisibleBuildWithPatterns(w, c, build, items, nil)
+}
+
+func writeVisibleBuildWithPatterns(w *SchemaBitWriter, c db.Character, build bapwire.ClientBuild, items []db.Item, patterns *[5]int8) error {
 	w.WriteBit(true) // .4 -> 80801855: visible progression/loadout.
 	w.WriteBit(true)
 	w.WriteUint(0x80000000+uint64(c.Level), 32)
@@ -156,6 +160,11 @@ func writeVisibleBuild(w *SchemaBitWriter, c db.Character, build bapwire.ClientB
 		w.WriteUint(uint64(math.Float32bits(value)), 32)
 	}
 	for i := 4; i < 16; i++ {
+		if i == 4 && patterns != nil {
+			w.WriteBit(true)
+			writeAbilityPatternSlots(w, *patterns)
+			continue
+		}
 		if i == 6 {
 			if build == bapwire.ClientBuildOrbis56578 {
 				if err := writeOrbisRosterEquipment(w, c, items); err != nil {

@@ -166,6 +166,12 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 		}
 	}
 	rewards := append([]investment.QuestRewardItem{}, policy.Items...)
+	if policy.Cinematic != nil {
+		// The earned quest claim authorizes its later cinematic reward. The
+		// native film's prepared whole-write/retirement transaction delivers
+		// the retained item decision; mission or film admission cannot do so.
+		rewards = nil
+	}
 	if len(policy.Choices) > 0 {
 		found := false
 		for _, r := range policy.Choices {
@@ -232,7 +238,7 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 			return fail(allocationErr)
 		}
 		rewardKey := fmt.Sprintf("%016x", allocated)
-		if e = insertItemTx(ctx, tx, backpackGrant(d, accountID, cid, rewardKey, r.Quantity, r.ItemLevel), now); e != nil {
+		if e = insertQuestRewardWithOverflowTx(ctx, tx, backpackGrant(d, accountID, cid, rewardKey, r.Quantity, r.ItemLevel), r.PostmasterOverflow, now); e != nil {
 			return fail(e)
 		}
 		if e = applyQuestRewardTalentsTx(ctx, tx, rewardKey, r); e != nil {
@@ -270,6 +276,13 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 	claim.NativeValuesUpdated = valuesUpdated || successorStageKnown && baselineKnown
 	if e != nil {
 		return fail(e)
+	}
+	if _, known := investment.OrbisQuestScalarByParentHash(parent); known {
+		orbisValuesUpdated, err := applyROICampaignQuestStageTx(ctx, tx, cid, parent, step.SuccessorHash, step.SuccessorHash == 0)
+		if err != nil {
+			return fail(err)
+		}
+		claim.NativeValuesUpdated = claim.NativeValuesUpdated || orbisValuesUpdated
 	}
 	if e = saveJSONReceiptTx(ctx, tx, claim, `INSERT INTO quest_reward_claims(character_id,step_hash,runtime_key_hex,receipt_json) VALUES(?,?,?,?)`, cid, policy.StepHash, key); e != nil {
 		return fail(e)

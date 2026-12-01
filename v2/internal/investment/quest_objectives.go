@@ -48,6 +48,11 @@ var loadQuestDefinitions = sync.OnceValue(func() map[uint16]QuestDefinition {
 
 func QuestByRawKind(kind uint16) (QuestDefinition, bool) {
 	q, ok := loadQuestDefinitions()[kind]
+	if !ok {
+		if item, known := roiCampaignItemByKind(kind); known {
+			return OrbisQuestByPublicHash(item.Hash)
+		}
+	}
 	q.Objectives = append([]QuestObjective(nil), q.Objectives...)
 	return q, ok
 }

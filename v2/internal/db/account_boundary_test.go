@@ -310,7 +310,7 @@ func TestDebugEventOwnershipAndLegacyColumnUpgrade(t *testing.T) {
 	}
 }
 
-func TestPostmasterPullRemainsUnsupportedWithoutMutation(t *testing.T) {
+func TestPostmasterPullRejectsWrongCharacterWithoutMutation(t *testing.T) {
 	ctx := context.Background()
 	root := openTestStore(t, ctx)
 	defer root.Close()
@@ -330,14 +330,18 @@ func TestPostmasterPullRemainsUnsupportedWithoutMutation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := owner.APIMutate(ctx, APIMutation{Action: "PullFromPostmaster", CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, Amount: 1}); err == nil {
-		t.Fatal("unimplemented postmaster pull accepted")
+	other, err := owner.CreateCharacter(ctx, CreateCharacterInput{Class: "hunter"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := owner.APIMutate(ctx, APIMutation{Action: "PullFromPostmaster", CharacterID: other.Character.ID, ItemKey: item.RuntimeKeyHex, Amount: 1}); err == nil {
+		t.Fatal("another character pulled the owned Postmaster item")
 	}
 	after, err := owner.ItemsForCharacter(ctx, character.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(before, after) {
-		t.Fatal("unsupported pull mutated inventory")
+		t.Fatal("rejected cross-character pull mutated inventory")
 	}
 }

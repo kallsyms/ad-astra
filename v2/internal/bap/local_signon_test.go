@@ -62,8 +62,8 @@ func TestLocalSignOnIssuesFreshCredentialAcceptedByC19(t *testing.T) {
 		go func() {
 			defer remote.Close()
 			_, account, err := (&Server{Store: store, MaxFrameBody: 4096}).authenticateConnection(ctx, remote)
-			if err == nil && account != "local-account" {
-				t.Errorf("account %s", account)
+			if err == nil && account.AccountID != "local-account" {
+				t.Errorf("account %s", account.AccountID)
 			}
 			result <- err
 		}()

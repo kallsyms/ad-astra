@@ -148,6 +148,9 @@ func retailClientConfiguration() clientConfiguration {
 
 func retailContentConfig(opts Options) []byte {
 	config := retailClientConfiguration()
+	if opts.RetailManifestGUID != "" {
+		config.ManifestGUID = opts.RetailManifestGUID
+	}
 	if value := strings.TrimSpace(opts.RetailContentBaseURL); value != "" {
 		config.ContentBaseURL = value
 	}

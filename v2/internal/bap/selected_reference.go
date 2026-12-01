@@ -69,17 +69,21 @@ func buildSelectedReferenceDeltaBody(nextItemOrder *uint32, entries []SelectedRe
 			}
 			continue
 		}
-		writeOptionalSelectedUint16(&w, entry.Kind)
-		writeOptionalSelectedUint64(&w, entry.Key)
-		writeOptionalSelectedBiasedInt32(&w, entry.Meta[0])
-		writeOptionalSelectedBiasedInt32(&w, entry.Meta[1])
-		writeOptionalSelectedBiasedInt32(&w, entry.Meta[2])
+		entry.writeTo(&w)
 	}
 
 	for field := selectedReferenceFirstTailField; field < selectedReferenceTopFieldCount; field++ {
 		w.WriteBit(false)
 	}
 	return w.Bytes(), nil
+}
+
+func (entry SelectedReferenceEntry) writeTo(w *SchemaBitWriter) {
+	writeOptionalSelectedUint16(w, entry.Kind)
+	writeOptionalSelectedUint64(w, entry.Key)
+	writeOptionalSelectedBiasedInt32(w, entry.Meta[0])
+	writeOptionalSelectedBiasedInt32(w, entry.Meta[1])
+	writeOptionalSelectedBiasedInt32(w, entry.Meta[2])
 }
 
 func writeOptionalSelectedUint16(w *SchemaBitWriter, value *uint16) {

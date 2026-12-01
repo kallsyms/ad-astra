@@ -26,23 +26,10 @@ type fireteamTarget struct {
 	Stamp      uint64
 }
 
-func decodeFireteamTarget(body []byte, previous fireteamTarget) (fireteamTarget, error) {
-	if _, err := schemaFieldSpans(body, SchemaActivityParticipation); err != nil {
-		return previous, err
-	}
-	r := newBubbleReader(body)
-	handle := SchemaActivityParticipation
-	for _, index := range []int{1, 2} {
-		spans, err := scanSelectedSchema(r, handle, -1, 0)
-		if err != nil {
-			return previous, err
-		}
-		if !spans[index].Present {
-			return previous, nil
-		}
-		r.Position = spans[index].Start
-		r.bit()
-		handle = selectedSchemas[handle].Fields[index].Nested
+func (report participationReport) target(previous fireteamTarget) (fireteamTarget, error) {
+	r, present := report.field(2)
+	if !present {
+		return previous, nil
 	}
 	out := previous
 	if r.bit() {
@@ -100,18 +87,22 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 	if s.role != "main" || s.server == nil || s.server.Store == nil || s.server.Registry == nil {
 		return nil
 	}
+	report, err := parseParticipationReport(body, s.server.clientBuild)
+	if err != nil {
+		return err
+	}
 	s.fireteamEvents.Lock()
 	defer s.fireteamEvents.Unlock()
 	s.mu.Lock()
 	previousPublic := s.publicJoinState
-	target, err := decodeFireteamTarget(body, s.fireteamTarget)
+	target, err := report.target(s.fireteamTarget)
 	public := s.publicJoinState
 	roster := s.participationRoster
 	if err == nil {
-		public, err = decodePublicJoinState(body, public)
+		public, err = report.publicState(public)
 	}
 	if err == nil {
-		roster, err = decodeParticipationRoster(body, roster)
+		roster, err = report.roster(roster)
 	}
 	if err == nil {
 		s.fireteamTarget = target
@@ -167,30 +158,17 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 // contains the live capacity/privacy/join-blocking flags. Replaying the launch
 // tuple leaves an already loaded friend's menu stuck at "Fireteam is Matchmaking".
 // Keep a merged public view; do not echo these client reports into self loading.
-func decodePublicJoinState(body, previous []byte) ([]byte, error) {
-	r := newBubbleReader(body)
-	handle := SchemaActivityParticipation
-	for _, index := range []int{1, 0} {
-		spans, err := scanSelectedSchema(r, handle, -1, 0)
-		if err != nil {
-			return previous, err
-		}
-		span := spans[index]
-		if !span.Present {
-			return previous, nil
-		}
-		r.Position = span.Start + 1
-		handle = selectedSchemas[handle].Fields[index].Nested
-		if handle == SchemaPublicJoinState {
-			var w SchemaBitWriter
-			copySchemaBits(&w, body, r.Position, span.End)
-			if len(previous) == 0 {
-				previous = []byte{0}
-			}
-			return mergeSparseSchema(previous, w.Bytes(), handle)
-		}
+func (report participationReport) publicState(previous []byte) ([]byte, error) {
+	r, present := report.field(0)
+	if !present {
+		return previous, nil
 	}
-	return previous, nil
+	var w SchemaBitWriter
+	copySchemaBits(&w, report.body, r.Position, report.network[0].End)
+	if len(previous) == 0 {
+		previous = []byte{0}
+	}
+	return mergeSparseSchema(previous, w.Bytes(), SchemaPublicJoinState)
 }
 
 func (s *Session) sendFireteamTarget(ctx context.Context, key uint64, target fireteamTarget) error {

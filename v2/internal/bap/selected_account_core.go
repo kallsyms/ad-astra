@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"math"
 	"strconv"
 	"time"
@@ -163,6 +164,10 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		return nil, err
 	}
 	definition, err := activityGlobalDefinition(selection)
+	if err != nil {
+		return nil, err
+	}
+	definition.ActivityIndex, err = s.clientActivityIndex(selection, definition.ActivityIndex)
 	if err != nil {
 		return nil, err
 	}
@@ -1080,7 +1085,11 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 		}
 		return true, s.sendGeneratedAccountResponses(ctx, rows)
 	case SASendClientHeartbeat:
-		if _, err := ParseClientHeartbeat(req.Body); err != nil {
+		var build bapwire.ClientBuild
+		if s.server != nil {
+			build = s.server.clientBuild
+		}
+		if _, err := parseClientHeartbeat(req.Body, build); err != nil {
 			return true, err
 		}
 		// This direct heartbeat publication has no surrounding story batch

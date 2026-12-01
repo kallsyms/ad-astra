@@ -16,12 +16,16 @@ import (
 // IssueLogin binds a verified issuer/user pair, never an online-name or remote
 // address, to an account. Only a hash of the random bearer is persisted.
 func (s *Store) IssueLogin(ctx context.Context, issuer, user, name string, expires time.Time) ([]byte, error) {
+	return s.IssuePlatformLogin(ctx, issuer, user, name, expires, bapwire.ClientBuildPS3)
+}
+
+func (s *Store) IssuePlatformLogin(ctx context.Context, issuer, user, name string, expires time.Time, build bapwire.ClientBuild) ([]byte, error) {
 	return retryValue(ctx, func(ctx context.Context) ([]byte, error) {
-		return s.issueLoginAttempt(ctx, issuer, user, name, expires)
+		return s.issueLoginAttempt(ctx, issuer, user, name, expires, build)
 	})
 }
 
-func (s *Store) issueLoginAttempt(ctx context.Context, issuer, user, name string, expires time.Time) ([]byte, error) {
+func (s *Store) issueLoginAttempt(ctx context.Context, issuer, user, name string, expires time.Time, build bapwire.ClientBuild) ([]byte, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -31,7 +35,7 @@ func (s *Store) issueLoginAttempt(ctx context.Context, issuer, user, name string
 	if err != nil {
 		return nil, err
 	}
-	token, err := issueLoginTx(ctx, tx, account, expires)
+	token, err := issueLoginTx(ctx, tx, account, expires, build)
 	if err != nil {
 		return nil, err
 	}
@@ -60,14 +64,14 @@ func (s *Store) issueLocalLoginAttempt(ctx context.Context, expires time.Time) (
 		return nil, err
 	}
 	defer tx.Rollback()
-	token, err := issueLoginTx(ctx, tx, account.ID, expires)
+	token, err := issueLoginTx(ctx, tx, account.ID, expires, bapwire.ClientBuildPS3)
 	if err != nil {
 		return nil, err
 	}
 	return token, tx.Commit()
 }
 
-func issueLoginTx(ctx context.Context, tx *transaction, account string, expires time.Time) ([]byte, error) {
+func issueLoginTx(ctx context.Context, tx *transaction, account string, expires time.Time, build bapwire.ClientBuild) ([]byte, error) {
 	token := make([]byte, 32)
 	if _, err := rand.Read(token); err != nil {
 		return nil, err
@@ -76,7 +80,7 @@ func issueLoginTx(ctx context.Context, tx *transaction, account string, expires 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM login_sessions WHERE expires_ms<=?`, time.Now().UnixMilli()); err != nil {
 		return nil, err
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO login_sessions(token_hash,account_id,expires_ms) VALUES(?,?,?)`, hex.EncodeToString(hash[:]), account, expires.UnixMilli()); err != nil {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO login_sessions(token_hash,account_id,expires_ms,client_build) VALUES(?,?,?,?)`, hex.EncodeToString(hash[:]), account, expires.UnixMilli(), build); err != nil {
 		return nil, err
 	}
 	keys, err := bapwire.NewTokenKeys()
@@ -90,16 +94,29 @@ func issueLoginTx(ctx context.Context, tx *transaction, account string, expires 
 }
 
 func (s *Store) AuthenticateLogin(ctx context.Context, token []byte) (string, error) {
+	login, err := s.AuthenticatedLogin(ctx, token)
+	return login.AccountID, err
+}
+
+type LoginIdentity struct {
+	AccountID string
+	Build     bapwire.ClientBuild
+}
+
+func (s *Store) AuthenticatedLogin(ctx context.Context, token []byte) (LoginIdentity, error) {
+	var login LoginIdentity
 	if len(token) != 32 {
-		return "", errors.New("invalid login credential")
+		return login, errors.New("invalid login credential")
 	}
 	hash := sha256.Sum256(token)
-	var account string
-	err := s.db.QueryRowContext(ctx, `SELECT account_id FROM login_sessions WHERE token_hash=? AND expires_ms>?`, hex.EncodeToString(hash[:]), time.Now().UnixMilli()).Scan(&account)
+	err := s.db.QueryRowContext(ctx, `SELECT account_id,client_build FROM login_sessions WHERE token_hash=? AND expires_ms>?`, hex.EncodeToString(hash[:]), time.Now().UnixMilli()).Scan(&login.AccountID, &login.Build)
 	if err != nil {
-		return "", fmt.Errorf("login credential rejected: %w", err)
+		return LoginIdentity{}, fmt.Errorf("login credential rejected: %w", err)
 	}
-	return account, nil
+	if login.Build != bapwire.ClientBuildPS3 && login.Build != bapwire.ClientBuildOrbis56578 {
+		return LoginIdentity{}, errors.New("unsupported login build")
+	}
+	return login, nil
 }
 
 func rpcnAccountTx(ctx context.Context, tx *transaction, issuer, user, name string) (string, error) {

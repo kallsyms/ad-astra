@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -290,4 +291,20 @@ func fireteamSchemaRequest(kind SelectedAccountKind, data []byte) SelectedAccoun
 	var trailer [4]byte
 	copy(trailer[:], b[len(b)-4:])
 	return requestFromHistoricalCaptureParts([8]byte{1, 2, 3}, kind, b[:len(b)-4], trailer)
+}
+
+func decodeFireteamTarget(body []byte, previous fireteamTarget) (fireteamTarget, error) {
+	report, err := parseParticipationReport(body, bapwire.ClientBuildPS3)
+	if err != nil {
+		return previous, err
+	}
+	return report.target(previous)
+}
+
+func decodePublicJoinState(body, previous []byte) ([]byte, error) {
+	report, err := parseParticipationReport(body, bapwire.ClientBuildPS3)
+	if err != nil {
+		return previous, err
+	}
+	return report.publicState(previous)
 }

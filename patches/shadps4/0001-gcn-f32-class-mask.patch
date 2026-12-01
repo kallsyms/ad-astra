@@ -1,0 +1,53 @@
+diff --git a/src/shader_recompiler/frontend/translate/vector_alu.cpp b/src/shader_recompiler/frontend/translate/vector_alu.cpp
+index 6f2075f..8c74cad 100644
+--- a/src/shader_recompiler/frontend/translate/vector_alu.cpp
++++ b/src/shader_recompiler/frontend/translate/vector_alu.cpp
+@@ -1366,21 +1366,31 @@ void Translator::V_CMP_U64(ConditionOp op, bool is_signed, bool set_exec, const
+ void Translator::V_CMP_CLASS_F32(const GcnInst& inst) {
+     const IR::F32 src0{GetSrc<IR::F32>(inst.src[0])};
+     const IR::U32 src1{GetSrc(inst.src[1])};
+-    IR::U1 value;
+-    if (src1.IsImmediate()) {
+-        const auto class_mask = static_cast<IR::FloatClassFunc>(src1.U32());
+-        if ((class_mask & IR::FloatClassFunc::NaN) == IR::FloatClassFunc::NaN) {
+-            value = ir.FPIsNan(src0);
+-        } else if ((class_mask & IR::FloatClassFunc::Infinity) == IR::FloatClassFunc::Infinity) {
+-            value = ir.FPIsInf(src0);
+-        } else if ((class_mask & IR::FloatClassFunc::Negative) == IR::FloatClassFunc::Negative) {
+-            value = ir.FPLessThanEqual(src0, ir.Imm32(-0.f));
+-        } else {
+-            UNREACHABLE_MSG("Unsupported float class mask: {:#x}", static_cast<u32>(class_mask));
+-        }
+-    } else {
+-        // We don't know the type yet, delay its resolution.
+-        value = ir.FPCmpClass32(src0, src1);
+-    }
+-    SetDst64(inst.dst[1], ir.Ballot(value));
++    using Class = IR::FloatClassFunc;
++    const auto bits = ir.BitCast<IR::U32>(src0);
++    const auto magnitude = ir.BitwiseAnd(bits, ir.Imm32(0x7fffffffU));
++    const auto negative = ir.ILessThan(bits, ir.Imm32(0U), true);
++    const auto by_sign = [&](Class neg, Class pos) {
++        return IR::U32{ir.Select(negative, ir.Imm32(static_cast<u32>(neg)),
++                                ir.Imm32(static_cast<u32>(pos)))};
++    };
++
++    // Compare the representation to preserve signed zero, subnormals and the
++    // distinction between signalling and quiet NaNs on the host GPU.
++    const auto zero = by_sign(Class::NegativeZero, Class::PositiveZero);
++    const auto subnormal = by_sign(Class::NegativeDenorm, Class::PositiveDenorm);
++    const auto normal = by_sign(Class::NegativeNormal, Class::PositiveNormal);
++    const auto infinity = by_sign(Class::NegativeInfinity, Class::PositiveInfinity);
++    const auto quiet = ir.INotEqual(ir.BitwiseAnd(bits, ir.Imm32(0x00400000U)), ir.Imm32(0U));
++    const IR::U32 nan{ir.Select(quiet, ir.Imm32(static_cast<u32>(Class::QuietNan)),
++                               ir.Imm32(static_cast<u32>(Class::SignalingNan)))};
++    const IR::U32 tiny{ir.Select(ir.IEqual(magnitude, ir.Imm32(0U)), zero, subnormal)};
++    const IR::U32 finite{ir.Select(ir.ILessThan(magnitude, ir.Imm32(0x00800000U), false),
++                                   tiny, normal)};
++    const auto infinity_bits = ir.Imm32(0x7f800000U);
++    const IR::U32 nonfinite{ir.Select(ir.IEqual(magnitude, infinity_bits), infinity, nan)};
++    const IR::U32 classification{ir.Select(ir.ILessThan(magnitude, infinity_bits, false),
++                                           finite, nonfinite)};
++    const auto matches = ir.INotEqual(ir.BitwiseAnd(classification, src1), ir.Imm32(0U));
++    SetDst64(inst.dst[1], ir.Ballot(matches));
+ }

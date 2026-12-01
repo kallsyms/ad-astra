@@ -135,6 +135,9 @@ WHERE i.container = 'equipped' AND i.character_id IS NOT NULL
 		step("quest-combat-occurrence-receipts", backfillQuestCombatOccurrencesTx),
 		step("secondary-lookup-indexes", createSecondaryIndexesTx),
 		step("postgres-runtime-key-sequences", initializePostgresRuntimeKeySequencesTx),
+		step("login-client-build", func(ctx context.Context, tx *transaction) error {
+			return persistence.EnsureColumn(ctx, tx.Tx, "login_sessions", "client_build", "TEXT NOT NULL DEFAULT ''")
+		}),
 	})
 }
 

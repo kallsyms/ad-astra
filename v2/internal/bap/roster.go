@@ -6,6 +6,7 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -39,6 +40,9 @@ func ParseCharacterRoster(payload []byte) (ResourceList, error) {
 // each character card is a separate 80801954 row. Neither count nor membership
 // may be inherited from an activity or character-creation capture.
 func BuildCharacterRoster(account db.Account, characters []db.Character, sequence uint32, items ...db.Item) ([]byte, error) {
+	return characterRosterForBuild(account, characters, sequence, bapwire.ClientBuildPS3, items...)
+}
+func characterRosterForBuild(account db.Account, characters []db.Character, sequence uint32, build bapwire.ClientBuild, items ...db.Item) ([]byte, error) {
 	accountKey, err := strconv.ParseUint(account.ParentKeyHex, 16, 64)
 	if err != nil {
 		return nil, fmt.Errorf("roster account key: %w", err)
@@ -55,12 +59,16 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 			return nil, fmt.Errorf("invalid or duplicate roster character key %q", c.RuntimeKeyHex)
 		}
 		seen[key] = true
-		body, err := buildRosterCard(c, key, items...)
+		token := uint32(rosterCharacterToken)
+		if build == bapwire.ClientBuildOrbis56578 {
+			token = orbisRosterCharacterChecksum
+		}
+		body, err := buildRosterCardForBuild(c, key, build, items...)
 		if err != nil {
 			return nil, err
 		}
 		keys = append(keys, key)
-		cards = append(cards, ResourceChild{Token: rosterCharacterToken, Key: key, Body: body})
+		cards = append(cards, ResourceChild{Token: token, Key: key, Body: body})
 	}
 	if len(keys) > 10 { // 80804621 -> 80804787 capacity, count width four.
 		return nil, fmt.Errorf("roster exceeds ten-character wire capacity")
@@ -74,13 +82,17 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 		w.WriteUint(key, 64)
 	}
 	// Account counters: explicitly initialize the fixed arrays to zero.
-	w.WriteBit(true)
-	for i := 0; i < 27; i++ {
-		w.WriteUint(0x8000, 16)
-	}
-	w.WriteBit(true)
-	for i := 0; i < 5; i++ {
-		w.WriteUint(0x8000, 16)
+	if build == bapwire.ClientBuildOrbis56578 {
+		w.WriteUint(0, 2) // Both account counter vectors absent in the 56578 minimal roster.
+	} else {
+		w.WriteBit(true)
+		for i := 0; i < 27; i++ {
+			w.WriteUint(0x8000, 16)
+		}
+		w.WriteBit(true)
+		for i := 0; i < 5; i++ {
+			w.WriteUint(0x8000, 16)
+		}
 	}
 	children := append([]ResourceChild{{Token: rosterAccountToken, Key: accountKey, Body: w.Bytes()}}, cards...)
 	resource, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentRoster, Key: accountKey, Sequence: sequence, Flags: 1, Children: children}}}).MarshalPayload()
@@ -101,7 +113,7 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 	return out.Bytes(), nil
 }
 
-func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, error) {
+func buildRosterCardForBuild(c db.Character, key uint64, build bapwire.ClientBuild, items ...db.Item) ([]byte, error) {
 	race, okRace := investment.ParseRace(c.Race)
 	class, okClass := investment.ParseClass(c.Class)
 	gender, okGender := investment.ParseGender(c.Gender)
@@ -127,7 +139,16 @@ func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, erro
 		}
 	}
 	w.WriteBit(false) // .3: play-time/history metadata.
-	w.WriteBit(true)  // .4 -> 80801855: visible progression/loadout.
+	if err := writeVisibleBuild(&w, c, build, items); err != nil {
+		return nil, err
+	}
+	w.WriteBit(false) // .5: optional metadata.
+	return w.Bytes(), nil
+}
+
+// 80801855 is shared by the character selector and the world character.
+func writeVisibleBuild(w *SchemaBitWriter, c db.Character, build bapwire.ClientBuild, items []db.Item) error {
+	w.WriteBit(true) // .4 -> 80801855: visible progression/loadout.
 	w.WriteBit(true)
 	w.WriteUint(0x80000000+uint64(c.Level), 32)
 	for _, value := range []float32{float32(c.Level), characterEffectiveRank(float32(c.Level), c.Light), float32(c.Light)} {
@@ -136,8 +157,12 @@ func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, erro
 	}
 	for i := 4; i < 16; i++ {
 		if i == 6 {
-			if err := writeRosterEquipment(&w, c, items); err != nil {
-				return nil, err
+			if build == bapwire.ClientBuildOrbis56578 {
+				if err := writeOrbisRosterEquipment(w, c, items); err != nil {
+					return err
+				}
+			} else if err := writeRosterEquipment(w, c, items); err != nil {
+				return err
 			}
 			continue
 		}
@@ -170,8 +195,7 @@ func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, erro
 			w.WriteUint(uint64(0x80000000+value), 32)
 		}
 	}
-	w.WriteBit(false) // .5: optional metadata.
-	return w.Bytes(), nil
+	return nil
 }
 
 func (s *Session) characterRosterMessage(ctx context.Context, responseContext uint32) (outboundMessage, error) {
@@ -183,7 +207,7 @@ func (s *Session) characterRosterMessage(ctx context.Context, responseContext ui
 	if err != nil {
 		return outboundMessage{}, err
 	}
-	payload, err := BuildCharacterRoster(account, characters, 0, items...)
+	payload, err := characterRosterForBuild(account, characters, 0, s.server.clientBuild, items...)
 	if err != nil {
 		return outboundMessage{}, err
 	}

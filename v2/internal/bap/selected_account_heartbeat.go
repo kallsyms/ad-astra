@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
 
 // ClientHeartbeat is the selected-account telemetry envelope, native80800d06.
 // The report is optional and has its own native dynamic type. Telemetry never
@@ -12,8 +15,13 @@ type ClientHeartbeat struct {
 const clientTelemetrySchema = 0x80802f50
 
 func ParseClientHeartbeat(body []byte) (ClientHeartbeat, error) {
+	return parseClientHeartbeat(body, bapwire.ClientBuildPS3)
+}
+
+func parseClientHeartbeat(body []byte, build bapwire.ClientBuild) (ClientHeartbeat, error) {
 	var report ClientHeartbeat
 	r := newBubbleReader(body)
+	r.build = build
 	if r.bit() {
 		report.ReportSchema = uint32(r.u(32))
 		if report.ReportSchema != clientTelemetrySchema {

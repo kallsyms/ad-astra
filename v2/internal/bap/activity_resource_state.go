@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // SelectedAccountStreamRole is established by the activity connection owner.
@@ -161,13 +162,19 @@ func (s *Session) selectedSessionResourceMessages(ctx context.Context, delta bap
 		if delta.Activity != nil {
 			state.ActivityIndex = &delta.Activity.ActivityIndex
 		}
-		body, err := state.Marshal()
+		body, err := state.MarshalForBuild(s.server.clientBuild)
 		if err != nil {
 			return nil, err
 		}
-		list.Parents = append(list.Parents, ResourceParent{Type: ResourceParentCompactActivity, Key: accountKey, Children: []ResourceChild{{Token: BAP7BTokenCompactActivity, Key: characterKey, Body: body}}})
+		list.Parents = append(list.Parents, ResourceParent{Type: ResourceParentCompactActivity, Key: accountKey, Children: []ResourceChild{{Token: compactActivityChecksum(s.server.clientBuild), Key: characterKey, Body: body}}})
 	}
-	list.Parents = append(list.Parents, ResourceParent{Type: ResourceParentInvestment, Key: accountKey, Children: []ResourceChild{{Token: BAP7BTokenSelectedActivity, Key: characterKey, Body: body}}})
+	// The session delta uses fields 6, 7, 9 and 14 of 80801714.
+	// Both builds have the same layouts for the members written by this encoder.
+	token := uint32(BAP7BTokenSelectedActivity)
+	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
+		token = orbisProfileChecksum
+	}
+	list.Parents = append(list.Parents, ResourceParent{Type: ResourceParentInvestment, Key: accountKey, Children: []ResourceChild{{Token: token, Key: characterKey, Body: body}}})
 	return s.ownedResourceMessages(ctx, list)
 }
 
@@ -200,19 +207,36 @@ func (s *Session) sendResourceClock(ctx context.Context) error {
 	return s.enqueueBatch(ctx, messages)
 }
 
+// The Director selection and authorization use the public identity. The
+// activity host request and the two generated state records use the installed
+// Director table index for that client's build.
+func (s *Session) clientActivityIndex(selection DirectorSelection, ps3 int16) (int16, error) {
+	if s.server == nil || s.server.clientBuild != bapwire.ClientBuildOrbis56578 || selection == (DirectorSelection{}) {
+		return ps3, nil
+	}
+	index, ok := investment.OrbisActivityIndex(selection.ActivityHash)
+	if !ok {
+		return 0, fmt.Errorf("missing native activity %d", selection.ActivityHash)
+	}
+	return index, nil
+}
+
 func (s *Session) publishResourceSelection(ctx context.Context, selection DirectorSelection) error {
 	s.resourcePublishMu.Lock()
 	defer s.resourcePublishMu.Unlock()
 	s.mu.Lock()
 	proposed := s.resourceActivity
 	changed, err := proposed.selectActivity(selection)
-	activity := proposed.Activity
 	s.mu.Unlock()
 	if err != nil || !changed {
 		return err
 	}
+	proposed.Activity.ActivityIndex, err = s.clientActivityIndex(selection, proposed.Activity.ActivityIndex)
+	if err != nil {
+		return err
+	}
 	delta := s.resourceClockDelta(time.Now())
-	delta.Activity = &activity
+	delta.Activity = &proposed.Activity
 	messages, err := s.selectedSessionResourceMessages(ctx, delta, true)
 	if err != nil {
 		return err
@@ -445,7 +469,7 @@ func (s *Session) sendOwnedWorldCharacter(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	world, err := BuildWorldCharacterResource(ctx, s.server.Store, character.ID)
+	world, err := worldCharacterForBuild(ctx, s.server.Store, character.ID, s.server.clientBuild)
 	if err != nil {
 		return err
 	}

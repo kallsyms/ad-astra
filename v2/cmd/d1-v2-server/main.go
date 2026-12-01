@@ -34,6 +34,9 @@ func main() {
 	cfg.IdentityClientSecret = os.Getenv("AD_ASTRA_CLIENT_SECRET")
 	fs.StringVar(&cfg.RPCNPublicKeyFile, "rpcn-public-key", cfg.RPCNPublicKeyFile, "trusted RPCN secp224k1 PUBLIC KEY PEM (required unless insecure local auth)")
 	fs.StringVar(&cfg.RPCNServiceID, "rpcn-service-id", cfg.RPCNServiceID, "expected signed NP ticket service ID")
+	fs.StringVar(&cfg.ShadNetWebAPI, "shadnet-webapi", "", "trusted shadNet WebAPI origin for Orbis authentication")
+	fs.StringVar(&cfg.OrbisManifest, "orbis-manifest", "", "signed PS4 content catalog")
+	fs.StringVar(&cfg.OrbisManifestPublicKey, "orbis-manifest-public-key", "", "public key trusted by the PS4 client for its catalog")
 	fs.BoolVar(&cfg.InsecureLocalAuth, "insecure-local-auth", cfg.InsecureLocalAuth, "UNSAFE: allow unsigned offline research game logins (API authentication is still required)")
 
 	if dsn := os.Getenv("D1_DATABASE_URL"); dsn != "" {

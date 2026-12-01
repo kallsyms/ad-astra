@@ -22,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/manifest"
 	"github.com/kallsyms/ad-astra/internal/signon"
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
@@ -33,6 +34,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 	"github.com/kallsyms/ad-astra/v2/internal/stun"
 	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
@@ -48,6 +50,9 @@ type Config struct {
 	IdentityClientID         string
 	IdentityClientSecret     string
 	RPCNPublicKeyFile        string
+	ShadNetWebAPI            string
+	OrbisManifest            string
+	OrbisManifestPublicKey   string
 	RPCNServiceID            string
 	InsecureLocalAuth        bool
 	STUNAlternateIP          string
@@ -81,11 +86,11 @@ func Run(ctx context.Context, cfg Config) error {
 	if cfg.STUNAlternateIP != "" && net.ParseIP(cfg.STUNAlternateIP).To4() == nil {
 		return fmt.Errorf("stun-alternate-ip must be an IPv4 address")
 	}
-	if !cfg.InsecureLocalAuth && cfg.RPCNPublicKeyFile == "" {
-		return fmt.Errorf("RPCN authentication requires -rpcn-public-key (use -insecure-local-auth only for offline research)")
+	if !cfg.InsecureLocalAuth && cfg.RPCNPublicKeyFile == "" && cfg.ShadNetWebAPI == "" {
+		return fmt.Errorf("configure a platform verifier (-rpcn-public-key or -shadnet-webapi) or explicitly enable offline research with -insecure-local-auth")
 	}
-	if cfg.RPCNPublicKeyFile != "" && (cfg.InsecureLocalAuth || cfg.LocalAccountBindingsFile != "") {
-		return fmt.Errorf("RPCN authentication cannot be combined with insecure login or IP account bindings")
+	if (cfg.RPCNPublicKeyFile != "" || cfg.ShadNetWebAPI != "") && (cfg.InsecureLocalAuth || cfg.LocalAccountBindingsFile != "") {
+		return fmt.Errorf("verified authentication cannot be combined with insecure login or IP account bindings")
 	}
 
 	cfg = cfg.withDefaults()
@@ -381,7 +386,7 @@ func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ..
 	}
 	contentBaseURL := retailContentBaseURL(cfg)
 	var verifier *rpcnauth.Verifier
-	var issue func(context.Context, string, string, string, time.Time) ([]byte, error)
+	var issue func(context.Context, string, string, string, time.Time, bapwire.ClientBuild) ([]byte, error)
 	if cfg.RPCNPublicKeyFile != "" {
 		key, err := os.ReadFile(cfg.RPCNPublicKeyFile)
 		if err != nil {
@@ -394,7 +399,7 @@ func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ..
 		if len(stores) == 0 {
 			return nil, fmt.Errorf("RPCN authentication requires database")
 		}
-		issue = stores[0].IssueLogin
+		issue = stores[0].IssuePlatformLogin
 	}
 	var issueLocal func(context.Context, net.IP, time.Time) ([]byte, error)
 	if cfg.InsecureLocalAuth && len(stores) > 0 {
@@ -433,6 +438,22 @@ func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ..
 			PackageNamespace: cfg.PackageNamespace,
 			File:             cfg.ContentManifest,
 		},
+	}
+	if cfg.ShadNetWebAPI != "" {
+		if len(stores) == 0 {
+			return nil, fmt.Errorf("shadNet requires database")
+		}
+		client, err := shadnet.New(cfg.ShadNetWebAPI)
+		if err != nil {
+			return nil, err
+		}
+		catalog, err := manifest.LoadOrbisCatalog(cfg.OrbisManifest, cfg.OrbisManifestPublicKey)
+		if err != nil {
+			return nil, fmt.Errorf("read Orbis content manifest: %w", err)
+		}
+		httpConfig.ShadNet = client
+		httpConfig.OrbisManifest = catalog
+		httpConfig.IssueLogin = stores[0].IssuePlatformLogin
 	}
 	if len(stores) > 0 {
 		httpConfig.LoginTokenKeys = stores[0].LoginTokenKeys

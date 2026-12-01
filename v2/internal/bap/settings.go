@@ -4,15 +4,16 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const SchemaAccountPreferences uint32 = 0x80801716
 
-func accountPreferencesDelta(settings []byte) ([]byte, error) {
+func preferencesDelta(settings []byte, fields int) ([]byte, error) {
 	var w SchemaBitWriter
-	for field := range selectedSchemas[SchemaAccountInvestment].Fields {
+	for field := range fields {
 		present := field == 5 && len(settings) > 0
 		w.WriteBit(present)
 		if present {
@@ -92,7 +93,13 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 	if err != nil {
 		return err
 	}
-	body, err := accountPreferencesDelta(settings)
+	fields := len(selectedSchemas[SchemaAccountInvestment].Fields)
+	token := uint32(accountSummaryChildToken)
+	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
+		fields = orbisAccountFields
+		token = orbisAccountChecksum
+	}
+	body, err := preferencesDelta(settings, fields)
 	if err != nil {
 		return err
 	}
@@ -100,7 +107,7 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 	if err != nil {
 		return err
 	}
-	children := []ResourceChild{{Token: accountSummaryChildToken, Key: key, Body: body}}
+	children := []ResourceChild{{Token: token, Key: key, Body: body}}
 	var messages []outboundMessage
 	if len(helmetMode) > 0 {
 		_, c, err := s.accountProjectionState(ctx)

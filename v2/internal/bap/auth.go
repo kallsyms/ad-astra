@@ -16,12 +16,12 @@ const maxLoginFrameBody = 64 << 10
 
 // Authenticate before allocating account state or registering a public peer.
 // Retail C19 is a protobuf whose field 1 echoes SignOn's opaque session blob.
-func (s *Server) authenticateConnection(ctx context.Context, conn net.Conn) (Frame, string, error) {
+func (s *Server) authenticateConnection(ctx context.Context, conn net.Conn) (Frame, db.LoginIdentity, error) {
 	if s.Store == nil {
-		return Frame{}, "", fmt.Errorf("authentication database unavailable")
+		return Frame{}, db.LoginIdentity{}, fmt.Errorf("authentication database unavailable")
 	}
 	if err := conn.SetDeadline(time.Now().Add(15 * time.Second)); err != nil {
-		return Frame{}, "", err
+		return Frame{}, db.LoginIdentity{}, err
 	}
 	defer conn.SetDeadline(time.Time{})
 	limit := maxLoginFrameBody
@@ -31,36 +31,36 @@ func (s *Server) authenticateConnection(ctx context.Context, conn net.Conn) (Fra
 	for i := 0; i < 2; i++ {
 		frame, err := ReadFrame(conn, limit)
 		if err != nil {
-			return Frame{}, "", err
+			return Frame{}, db.LoginIdentity{}, err
 		}
 		if frame.Kind != FrameKindClear {
-			return Frame{}, "", fmt.Errorf("expected login")
+			return Frame{}, db.LoginIdentity{}, fmt.Errorf("expected login")
 		}
 		p, err := ParsePlaintext(frame.Body)
 		if err != nil {
-			return Frame{}, "", err
+			return Frame{}, db.LoginIdentity{}, err
 		}
 		if i == 0 && p.ID == MsgRetailPrefaceReq {
 			payload, err := generateRetailPrefaceResponse(p.Payload)
 			if err != nil {
-				return Frame{}, "", err
+				return Frame{}, db.LoginIdentity{}, err
 			}
 			if _, err = conn.Write(BuildClearBAPMessage(MsgRetailPrefaceResp, p.Context, payload)); err != nil {
-				return Frame{}, "", err
+				return Frame{}, db.LoginIdentity{}, err
 			}
 			continue
 		}
 		if p.ID != MsgSessionLoginReq {
-			return Frame{}, "", fmt.Errorf("expected login credential")
+			return Frame{}, db.LoginIdentity{}, fmt.Errorf("expected login credential")
 		}
 		token, err := loginCredential(p.Payload)
 		if err != nil {
-			return Frame{}, "", err
+			return Frame{}, db.LoginIdentity{}, err
 		}
-		account, err := s.Store.AuthenticateLogin(ctx, token)
+		account, err := s.Store.AuthenticatedLogin(ctx, token)
 		return frame, account, err
 	}
-	return Frame{}, "", fmt.Errorf("missing login")
+	return Frame{}, db.LoginIdentity{}, fmt.Errorf("missing login")
 }
 
 // A newly authenticated account has no character yet. Account/roster bootstrap

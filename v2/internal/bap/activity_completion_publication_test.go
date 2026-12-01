@@ -125,7 +125,11 @@ func TestParticipationFinalByteDoesNotPublishActivityCompletion(t *testing.T) {
 					if fields[7].Present {
 						var report SchemaBitWriter
 						copySchemaBits(&report, child.Body, fields[7].Start+1, fields[7].End)
-						roster, err := decodeParticipationRoster(report.Bytes(), bapwire.ParticipationRoster{})
+						parsed, err := parseParticipationReport(report.Bytes(), bapwire.ClientBuildPS3)
+						if err != nil {
+							t.Fatal(err)
+						}
+						roster, err := parsed.roster(bapwire.ParticipationRoster{})
 						if err != nil {
 							t.Fatal(err)
 						}

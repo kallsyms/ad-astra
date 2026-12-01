@@ -127,10 +127,15 @@ type CompactCharacterActivity struct {
 	Join          *PublicJoinState
 }
 
-func (s CompactCharacterActivity) Marshal() ([]byte, error) {
+func (s CompactCharacterActivity) Marshal() ([]byte, error) { return s.MarshalForBuild(ClientBuildPS3) }
+
+func (s CompactCharacterActivity) MarshalForBuild(build ClientBuild) ([]byte, error) {
 	var w bitstream.SchemaBitWriter
 	optionalResourceScalar(&w, s.CharacterKey, 64, 0)
 	optionalResourceScalar(&w, s.ActivityIndex, 16, 0x8000)
+	if build == ClientBuildOrbis56578 {
+		w.WriteBit(false)
+	} // 80801810 +0x0a: additional content index.
 	optionalResourceScalar(&w, s.Class, 8, 0x80)
 	w.WriteBit(s.Display != nil)
 	if s.Display != nil {

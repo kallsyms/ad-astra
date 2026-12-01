@@ -38,7 +38,7 @@ func TestSecureHTTPRejectsUnauthenticatedRequests(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := New(Config{RPCN: verifier, IssueLogin: func(context.Context, string, string, string, time.Time) ([]byte, error) {
+	server := New(Config{RPCN: verifier, IssueLogin: func(context.Context, string, string, string, time.Time, bapwire.ClientBuild) ([]byte, error) {
 		t.Fatal("issued login without verified identity")
 		return nil, nil
 	}})
@@ -160,7 +160,7 @@ func TestRPCNLinkingTicketRejectedByGameEndpointsAndTrackedInMetrics(t *testing.
 	server := New(Config{
 		Metrics: metrics,
 		RPCN:    verifier,
-		IssueLogin: func(context.Context, string, string, string, time.Time) ([]byte, error) {
+		IssueLogin: func(context.Context, string, string, string, time.Time, bapwire.ClientBuild) ([]byte, error) {
 			return []byte("session-blob"), nil
 		},
 		LoginTokenKeys: func(context.Context, []byte) (bapwire.TokenKeys, error) {

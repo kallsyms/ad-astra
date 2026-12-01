@@ -41,6 +41,7 @@ type Options struct {
 	RetailRoot           bool
 	RetailContentBaseURL string
 	RetailContentPath    string
+	RetailManifestGUID   string
 }
 
 func ResponseForRequest(opts Options, requestBody []byte) []byte {

@@ -39,6 +39,7 @@ const (
 )
 
 type Server struct {
+	clientBuild bapwire.ClientBuild
 	// WorldPopulationBudget bounds local ambient demand; zero uses16 actors per scene.
 	WorldPopulationBudget int
 	Changelog             *changelog.History
@@ -609,16 +610,17 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 			slog.Warn("BAP authentication rejected")
 			return
 		}
-		view, err := s.Store.WithAccount(ctx, account)
+		view, err := s.Store.WithAccount(ctx, account.AccountID)
 		if err != nil {
 			_ = conn.Close()
 			return
 		}
 		bound := *s
 		bound.Store = view
+		bound.clientBuild = account.Build
 		s = &bound
 		authenticatedLogin = &frame
-		authenticatedAccountID = account
+		authenticatedAccountID = account.AccountID
 		s.Metrics.Auth("bap", "success")
 	}
 
@@ -1347,7 +1349,7 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, err := BuildAccountInvestmentResources(ctx, s.server.Store, account, 0, resourceSequence)
+	payload, err := accountInvestmentForBuild(ctx, s.server.Store, account, 0, resourceSequence, s.server.clientBuild)
 	if err != nil {
 		return err
 	}
@@ -2395,7 +2397,12 @@ func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string
 	if err != nil {
 		return err
 	}
-	payload, err := BuildCharacterInvestmentResources(ctx, s.server.Store, characterID, sequence, initialize)
+	var payload []byte
+	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
+		payload, err = orbisSelectedInvestment(ctx, s.server.Store, characterID, sequence)
+	} else {
+		payload, err = BuildCharacterInvestmentResources(ctx, s.server.Store, characterID, sequence, initialize)
+	}
 	if err != nil {
 		return err
 	}

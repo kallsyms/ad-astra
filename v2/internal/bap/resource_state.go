@@ -33,6 +33,14 @@ type CharacterProgression struct {
 	DefinitionIndex int16
 }
 
+func (p CharacterProgression) writeTo(w *SchemaBitWriter) {
+	for _, v := range p.Values {
+		writeOptionalSelectedBiasedInt32(w, &v)
+	}
+	index := uint16(p.DefinitionIndex) ^ 0x8000
+	writeOptionalSelectedUint16(w, &index)
+}
+
 // AccountInvestmentState holds the owned portions of 808018c7. Preferences are
 // the validated, presence-aware native client settings stored by C02bd; they
 // are current account data rather than a captured default.
@@ -106,11 +114,7 @@ func (s CharacterInvestmentState) Marshal() ([]byte, error) {
 	values := make([][3]int32, len(s.Progressions))
 	for i, p := range s.Progressions {
 		values[i] = p.Values
-		for _, v := range p.Values {
-			writeOptionalSelectedBiasedInt32(&w, &v)
-		}
-		index := uint16(p.DefinitionIndex) ^ 0x8000
-		writeOptionalSelectedUint16(&w, &index)
+		p.writeTo(&w)
 	}
 	w.WriteBit(false) // play time is not tracked by this server
 	w.WriteBit(false) // acquisition metadata belongs to individual grant events
@@ -392,6 +396,10 @@ func BuildCharacterInvestmentResources(ctx context.Context, store *db.Store, cid
 }
 
 func BuildAccountInvestmentResources(ctx context.Context, store *db.Store, account db.Account, selected uint64, sequence uint32) ([]byte, error) {
+	return accountInvestmentForBuild(ctx, store, account, selected, sequence, bapwire.ClientBuildPS3)
+}
+
+func accountInvestmentForBuild(ctx context.Context, store *db.Store, account db.Account, selected uint64, sequence uint32, build bapwire.ClientBuild) ([]byte, error) {
 	scoped, err := store.WithAccount(ctx, account.ID)
 	if err != nil {
 		return nil, err
@@ -399,6 +407,9 @@ func BuildAccountInvestmentResources(ctx context.Context, store *db.Store, accou
 	state, err := loadAccountInvestmentState(ctx, scoped, account, selected)
 	if err != nil {
 		return nil, err
+	}
+	if build == bapwire.ClientBuildOrbis56578 {
+		return orbisAccountSubscription(ctx, scoped, state, sequence)
 	}
 	body, err := state.Marshal()
 	if err != nil {
@@ -463,20 +474,31 @@ func (s WorldCharacterState) Marshal() ([]byte, error) {
 }
 
 func BuildWorldCharacterResource(ctx context.Context, store *db.Store, cid string) (ResourceChild, error) {
-	var child ResourceChild
+	return worldCharacterForBuild(ctx, store, cid, bapwire.ClientBuildPS3)
+}
+
+func worldCharacterForBuild(ctx context.Context, store *db.Store, cid string, build bapwire.ClientBuild) (ResourceChild, error) {
 	state, err := loadCharacterInvestmentState(ctx, store, cid)
+	if err != nil {
+		return ResourceChild{}, err
+	}
+	return worldCharacterFromState(ctx, store, state, build)
+}
+
+func worldCharacterFromState(ctx context.Context, store *db.Store, state CharacterInvestmentState, build bapwire.ClientBuild) (ResourceChild, error) {
+	var child ResourceChild
+	key, err := parseHexUint64(state.Character.RuntimeKeyHex)
 	if err != nil {
 		return child, err
 	}
-	talents, err := store.ItemTalentsForCharacter(ctx, cid)
+	if build == bapwire.ClientBuildOrbis56578 {
+		return orbisWorldCharacter(state, key, orbisCharacterDisplay(state))
+	}
+	talents, err := store.ItemTalentsForCharacter(ctx, state.Character.ID)
 	if err != nil {
 		return child, err
 	}
 	body, err := (WorldCharacterState{Investment: state, Talents: talents}).Marshal()
-	if err != nil {
-		return child, err
-	}
-	key, err := parseHexUint64(state.Character.RuntimeKeyHex)
 	if err != nil {
 		return child, err
 	}

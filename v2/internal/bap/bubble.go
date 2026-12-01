@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"sort"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 const entityMaskBytes = 3 * 512
@@ -22,7 +24,8 @@ func selectedAccountSchemaBody(req SelectedAccountRequest) (uint32, []byte, bool
 
 type bubbleReader struct {
 	*SchemaBitReader
-	err error
+	build bapwire.ClientBuild
+	err   error
 }
 
 func newBubbleReader(b []byte) *bubbleReader {

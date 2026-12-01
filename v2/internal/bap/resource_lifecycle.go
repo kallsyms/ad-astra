@@ -27,6 +27,7 @@ func storedCharacterDisplay(c db.Character, progress [][3]int32, items []db.Item
 // CharacterSessionState is the caller-owned current activity and admission
 // state. It carries no historical fixture, ordinal, or account credentials.
 type CharacterSessionState struct {
+	Build         bapwire.ClientBuild
 	ActivityIndex int16
 	Join          bapwire.PublicJoinState
 }
@@ -63,6 +64,9 @@ func BuildCharacterSessionResources(ctx context.Context, store *db.Store, charac
 		progress[i] = p.Values
 	}
 	display := storedCharacterDisplay(state.Character, progress, state.Items)
+	if session.Build == bapwire.ClientBuildOrbis56578 {
+		display = orbisCharacterDisplay(state)
+	}
 	compact := bapwire.CompactCharacterActivity{
 		CharacterKey: &characterKey, ActivityIndex: &session.ActivityIndex,
 		Class: resourcePointer(int8(characterIdentity(state.Character)[2])),
@@ -72,18 +76,18 @@ func BuildCharacterSessionResources(ctx context.Context, store *db.Store, charac
 		},
 		Join: &session.Join,
 	}
-	compactBody, err := compact.Marshal()
+	compactBody, err := compact.MarshalForBuild(session.Build)
 	if err != nil {
 		return list, err
 	}
-	world, err := BuildWorldCharacterResource(ctx, store, characterID)
+	world, err := worldCharacterFromState(ctx, store, state, session.Build)
 	if err != nil {
 		return list, err
 	}
 	list.Parents = []ResourceParent{
 		{Type: ResourceParentCompactActivity, Key: accountKey, Flags: 1, Children: []ResourceChild{
 			{Token: BAP7BTokenType2Link, Key: accountKey, Body: links.Marshal()},
-			{Token: BAP7BTokenCompactActivity, Key: characterKey, Body: compactBody},
+			{Token: compactActivityChecksum(session.Build), Key: characterKey, Body: compactBody},
 		}},
 		{Type: ResourceParentWorld, Key: accountKey, Flags: 1, Children: []ResourceChild{
 			{Token: BAP7BTokenType0Link, Key: accountKey, Body: links.Marshal()}, world,
@@ -108,7 +112,7 @@ func (s *Session) sessionResourceMessages(ctx context.Context, characterID strin
 		}
 	}
 	activity, _ := s.currentResourceActivity()
-	list, err := BuildCharacterSessionResources(ctx, s.server.Store, characterID, CharacterSessionState{ActivityIndex: activity.ActivityIndex, Join: join})
+	list, err := BuildCharacterSessionResources(ctx, s.server.Store, characterID, CharacterSessionState{Build: s.server.clientBuild, ActivityIndex: activity.ActivityIndex, Join: join})
 	if err != nil {
 		return nil, err
 	}

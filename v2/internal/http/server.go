@@ -22,12 +22,15 @@ import (
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 )
 
 type Config struct {
+	ShadNet         *shadnet.Client
+	OrbisManifest   *manifest.OrbisCatalog
 	Metrics         *observability.Metrics
 	RPCN            *rpcnauth.Verifier
-	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
+	IssueLogin      func(context.Context, string, string, string, time.Time, bapwire.ClientBuild) ([]byte, error)
 	IssueLocalLogin func(context.Context, net.IP, time.Time) ([]byte, error)
 	LoginTokenKeys  func(context.Context, []byte) (bapwire.TokenKeys, error)
 	SignOn          signon.Options
@@ -68,19 +71,27 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 		"method", r.Method,
 		"host", host,
 		"path", path,
-		"query", r.URL.RawQuery,
+
 		"content_type", r.Header.Get("Content-Type"),
 		"user_agent", r.UserAgent(),
 		"body_len", len(body),
 	}
 	slog.Info("request", attrs...)
 	// Unsigned research logins only: bodies can carry session material.
-	if s.cfg.RPCN == nil && len(body) > 0 {
+	if s.cfg.RPCN == nil && s.cfg.ShadNet == nil && path != shadnet.TokenPath && r.URL.Query().Get("platform") != "orbis" && len(body) > 0 {
 		slog.Debug("request body", "path", path, "body_hex", hex.EncodeToString(body))
 	}
 
 	rec := &httpcommon.StatusRecorder{ResponseWriter: w, Status: nethttp.StatusOK}
 	switch {
+	case path == shadnet.TokenPath:
+		if s.cfg.ShadNet == nil {
+			nethttp.NotFound(rec, r)
+		} else {
+			s.orbisToken(rec, r)
+		}
+	case path == orbisManifestPath:
+		s.orbisManifest(rec, r)
 	case httpcommon.IsContentManifestRequest(path):
 		httpcommon.ContentManifest(rec, s.cfg.ContentManifest)
 	case httpcommon.IsSignOnRequest(host, path):
@@ -101,7 +112,8 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 }
 
 func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
-	if fields, err := wire.Parse(body); err == nil && s.cfg.RPCN == nil {
+	orbis := r.URL.Query().Get("platform") == "orbis"
+	if fields, err := wire.Parse(body); err == nil && s.cfg.RPCN == nil && s.cfg.ShadNet == nil && !orbis {
 		slog.Debug("decoded signon request", "fields", wire.Summary(fields))
 	} else if len(body) != 0 && err != nil {
 		slog.Warn("failed to decode signon request", "err", err)
@@ -119,26 +131,46 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
 		opts.ObservedClientIP = net.ParseIP(host)
 	}
-	if s.cfg.RPCN != nil {
+	var ticket []byte
+	if orbis || s.cfg.RPCN != nil {
 		if r.TLS == nil {
 			nethttp.Error(w, "TLS required", nethttp.StatusForbidden)
 			return
 		}
+		if r.Method != nethttp.MethodPost {
+			w.Header().Set("Allow", "POST")
+			nethttp.Error(w, "POST required", nethttp.StatusMethodNotAllowed)
+			return
+		}
 		fields, err := wire.Parse(body)
-		var ticket []byte
 		for _, f := range fields {
-			if f.Number == 2 {
-				if ticket != nil || f.Type != wire.TypeBytes {
-					err = fmt.Errorf("duplicate or invalid ticket")
-					break
-				}
-				ticket = f.Bytes
+			if f.Number != 2 {
+				continue
 			}
+			if len(ticket) != 0 || f.Type != wire.TypeBytes || len(f.Bytes) == 0 {
+				err = fmt.Errorf("invalid platform ticket")
+				break
+			}
+			ticket = f.Bytes
 		}
 		if err != nil {
 			nethttp.Error(w, "invalid signon", nethttp.StatusBadRequest)
 			return
 		}
+	}
+	if orbis {
+		if s.cfg.ShadNet == nil || s.cfg.OrbisManifest == nil || r.URL.Query().Get("build") != orbisBuild {
+			nethttp.Error(w, "unsupported Orbis client", nethttp.StatusForbidden)
+			return
+		}
+		credential, ok := s.orbisLogin(w, r, ticket, opts.SessionExpires)
+		if !ok {
+			return
+		}
+		opts.SessionBlob = credential
+		opts.RetailContentPath = orbisManifestPath
+		opts.RetailManifestGUID = s.cfg.OrbisManifest.GUID
+	} else if s.cfg.RPCN != nil {
 		identity, err := s.cfg.RPCN.Verify(ticket, time.Now())
 		if err == nil && bytes.HasPrefix(identity.Cookie, []byte("ad-astra:link:")) {
 			err = fmt.Errorf("ticket is for account linking")
@@ -156,12 +188,15 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			nethttp.Error(w, "authentication unavailable", nethttp.StatusServiceUnavailable)
 			return
 		}
-		credential, err := s.cfg.IssueLogin(r.Context(), identity.Issuer, identity.UserID, identity.OnlineID, opts.SessionExpires)
+		credential, err := s.cfg.IssueLogin(r.Context(), identity.Issuer, identity.UserID, identity.OnlineID, opts.SessionExpires, bapwire.ClientBuildPS3)
 		if err != nil {
 			nethttp.Error(w, "authentication unavailable", nethttp.StatusServiceUnavailable)
 			return
 		}
 		opts.SessionBlob = credential
+	} else if s.cfg.ShadNet != nil {
+		nethttp.Error(w, "unsupported login platform", nethttp.StatusForbidden)
+		return
 	} else {
 		var err error
 		if s.cfg.IssueLocalLogin != nil {
@@ -182,7 +217,7 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			return
 		}
 		opts.TokenKeys = &keys
-	} else if s.cfg.RPCN != nil {
+	} else if s.cfg.RPCN != nil || s.cfg.ShadNet != nil {
 		nethttp.Error(w, "login keys unavailable", nethttp.StatusServiceUnavailable)
 		return
 	}
@@ -196,6 +231,10 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 }
 
 func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
+	if s.cfg.ShadNet != nil && s.cfg.RPCN == nil {
+		nethttp.Error(w, "unsupported platform ticket", nethttp.StatusForbidden)
+		return
+	}
 	if s.cfg.RPCN != nil && r.TLS == nil {
 		nethttp.Error(w, "TLS required", nethttp.StatusForbidden)
 		return

@@ -27,3 +27,12 @@ func DefaultTokenKeys() (key, macKey []byte) {
 			0xf7, 0xb0, 0xa9, 0x39, 0xb0, 0xdd, 0xb0, 0x43,
 		}
 }
+
+// ClientBuild selects the schema dialect negotiated by SignOn for this lease.
+// The empty value preserves all leases created before Orbis support.
+type ClientBuild string
+
+const (
+	ClientBuildPS3        ClientBuild = ""
+	ClientBuildOrbis56578 ClientBuild = "orbis-56578"
+)

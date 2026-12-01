@@ -1,6 +1,8 @@
 package bap
 
 import (
+	_ "embed"
+	"encoding/json"
 	"fmt"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
@@ -24,6 +26,20 @@ const (
 // Shared structural metadata exported from the retail 1.24 schema registry.
 var selectedSchemas = bapwire.SchemaDefinitions()
 
+// Extracted differences in the participation and heartbeat graphs. The native
+// optional report at 80800d06 selects 80802f50 dynamically.
+//
+//go:embed orbis56578_schema.json
+var orbisSchemaJSON []byte
+
+var orbisReportSchemas = func() map[uint32]bapwire.SchemaDefinition {
+	var definitions map[uint32]bapwire.SchemaDefinition
+	if err := json.Unmarshal(orbisSchemaJSON, &definitions); err != nil {
+		panic(err)
+	}
+	return definitions
+}()
+
 type selectedFieldSpan struct {
 	Start, End int
 	Present    bool
@@ -42,6 +58,11 @@ func scanSelectedSchemaState(r *bubbleReader, handle uint32, count, depth int, r
 		return nil, fmt.Errorf("selected schema nesting limit")
 	}
 	s, ok := selectedSchemas[handle]
+	if r.build == bapwire.ClientBuildOrbis56578 {
+		if native, found := orbisReportSchemas[handle]; found {
+			s, ok = native, true
+		}
+	}
 	if !ok {
 		return nil, fmt.Errorf("unknown selected schema %08x", handle)
 	}

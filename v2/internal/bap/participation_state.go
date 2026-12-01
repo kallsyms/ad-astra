@@ -2,32 +2,41 @@ package bap
 
 import (
 	"context"
-	"fmt"
 	"unicode/utf16"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
-// participationNestedReader locates a present native subobject without searching
-// its encoded contents. Omitted subobjects preserve the previous live state.
-func participationNestedReader(body []byte, path ...int) (*bubbleReader, bool, error) {
+type participationReport struct {
+	body    []byte
+	network []selectedFieldSpan
+}
+
+func parseParticipationReport(body []byte, build bapwire.ClientBuild) (participationReport, error) {
 	r := newBubbleReader(body)
-	handle := SchemaActivityParticipation
-	for _, index := range path {
-		spans, err := scanSelectedSchema(r, handle, -1, 0)
-		if err != nil {
-			return nil, false, err
-		}
-		if index >= len(spans) {
-			return nil, false, fmt.Errorf("invalid participation field %d", index)
-		}
-		if !spans[index].Present {
-			return nil, false, nil
-		}
-		r.Position = spans[index].Start + 1
-		handle = selectedSchemas[handle].Fields[index].Nested
+	r.build = build
+	root, err := scanSelectedSchema(r, SchemaActivityParticipation, -1, 0)
+	if err != nil {
+		return participationReport{}, err
 	}
-	return r, true, nil
+	if err := storyPadding(r, len(body)); err != nil {
+		return participationReport{}, err
+	}
+	report := participationReport{body: body}
+	if root[1].Present {
+		r.Position = root[1].Start + 1
+		report.network, err = scanSelectedSchema(r, selectedSchemas[SchemaActivityParticipation].Fields[1].Nested, -1, 0)
+	}
+	return report, err
+}
+
+func (report participationReport) field(index int) (*bubbleReader, bool) {
+	if len(report.network) == 0 || !report.network[index].Present {
+		return nil, false
+	}
+	r := newBubbleReader(report.body)
+	r.Position = report.network[index].Start + 1
+	return r, true
 }
 
 func readParticipationScalar[T ~uint64 | ~int32 | ~int16 | ~int8 | ~uint8](r *bubbleReader, previous *T, width int, bias uint64) *T {
@@ -38,10 +47,10 @@ func readParticipationScalar[T ~uint64 | ~int32 | ~int16 | ~int8 | ~uint8](r *bu
 	return &v
 }
 
-func decodeParticipationRoster(body []byte, previous bapwire.ParticipationRoster) (bapwire.ParticipationRoster, error) {
-	r, present, err := participationNestedReader(body, 1, 1)
-	if err != nil || !present {
-		return previous, err
+func (report participationReport) roster(previous bapwire.ParticipationRoster) (bapwire.ParticipationRoster, error) {
+	r, present := report.field(1)
+	if !present {
+		return previous, nil
 	}
 	out := previous
 	if r.bit() {

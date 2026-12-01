@@ -124,3 +124,9 @@ to the detailed scenario export. The tag directory must include the destination
 name table, the scenario's string bank and that bank's English resource. For
 the Plaguelands these are `817da003`, `817bc157` and `817c676f` under
 root `817da002`. Names are keyed by map index and hash within that bank.
+
+`scene_objects.py RESOURCE_LIST` prints the object tags to extract for a scene.
+Add `--objects DIRECTORY` to emit each object's resource group, registry key
+and authored slot names, families and indices. The resource list for Lords'
+Watch is `817a5824`. Slot declarations establish which objects are available.
+Placement and active phase still determine which ones participate at runtime.

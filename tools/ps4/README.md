@@ -130,3 +130,8 @@ Add `--objects DIRECTORY` to emit each object's resource group, registry key
 and authored slot names, families and indices. The resource list for Lords'
 Watch is `817a5824`. Slot declarations establish which objects are available.
 Placement and active phase still determine which ones participate at runtime.
+
+To resolve player start locations, use `map_spawns.py MAP_RESOURCE --missing`,
+extract the listed tags, then add `--tags DIRECTORY` and repeat until the
+list is empty. Run without `--missing` to export authored positions, rotations,
+spawn groups and placement transforms. The Lords' Watch map is `817da18a`.

@@ -203,6 +203,13 @@ const orbisItemChecksum uint32 = 0xef38431d
 const orbisWorldCharacterChecksum uint32 = 0x67d97fc4
 const orbisCompactChecksum uint32 = 0x0444d2d9
 
+func accountInvestmentChecksum(build bapwire.ClientBuild) uint32 {
+	if build == bapwire.ClientBuildOrbis56578 {
+		return orbisAccountChecksum
+	}
+	return BAP7BTokenAccountContainer
+}
+
 func compactActivityChecksum(build bapwire.ClientBuild) uint32 {
 	if build == bapwire.ClientBuildOrbis56578 {
 		return orbisCompactChecksum

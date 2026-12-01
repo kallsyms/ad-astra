@@ -30,18 +30,24 @@ def native_string(blob, pointer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", type=Path)
-    parser.add_argument("entry_directory", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("entry_directory", type=Path, nargs="?")
+    parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument("--entry-tags", action="store_true", help="list the related tags for extraction")
     args = parser.parse_args()
+    if not args.entry_tags and (args.entry_directory is None or args.output is None):
+        parser.error("provide the extracted entry directory and output path, or use --entry-tags")
     blob = args.scenario.read_bytes()
     name = native_string(blob, 0x30)
     states = []
     for group in array(blob, 0x48, 0x8080060C, 24):
         bubble = u32(blob, group)
-        for state_index, offset in enumerate(array(blob, group + 8, 0x808006A8, 56)):
+        for state_index, offset in enumerate(array(blob, group + 8, 0x808006A8, 60)):
             if u32(blob, offset + 48) != bubble:
                 raise ValueError("scenario state does not name its owning bubble")
             entry_tag = u32(blob, offset + 52)
+            if args.entry_tags:
+                print(f"{entry_tag:08x}")
+                continue
             entry = tag_file(args.entry_directory, entry_tag)
             if struct.unpack_from("<Q", entry)[0] != len(entry) or native_string(entry, 8) != name:
                 raise ValueError("scene entry belongs to a different scenario")
@@ -51,6 +57,8 @@ def main():
                                stateHash=f"{u32(blob, offset + 4):08x}", public=bool(blob[offset + 12]),
                                mapBubble=u32(entry, 24), entryTag=f"{entry_tag:08x}",
                                resourceList=f"{u32(entry, 28):08x}"))
+    if args.entry_tags:
+        return
     result = dict(name=name, scenarioHash=f"{u32(blob, 0x38):08x}", states=states)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"{name}: {len(states)} scenario states resolved to map bubble and resource list")

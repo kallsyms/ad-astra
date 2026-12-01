@@ -85,7 +85,7 @@ func (s *Session) clearSelectedAccountCoreIfOwned(expected *selectedAccountCore,
 	retiredCore.Publication.stop()
 	s.selectedCore = nil
 	s.resourceJoin = nil
-	s.towerBubble = towerBubbleState{responseContext: s.towerBubble.responseContext}
+	s.towerBubble = towerBubbleState{build: s.towerBubble.build, responseContext: s.towerBubble.responseContext}
 	s.mu.Unlock()
 	s.retireMissionGroupStreamLocked(retiredCore)
 	return true

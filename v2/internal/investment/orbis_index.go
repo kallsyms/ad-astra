@@ -86,3 +86,36 @@ func OrbisActivityIndex(publicHash uint32) (int16, bool) {
 }
 
 func OrbisProgressions() []OrbisProgression { return slices.Clone(orbisProgressions()) }
+
+type OrbisScenario struct {
+	PrivateChecksum uint32
+	PublicChecksum  uint32
+	BubbleCount     int32
+}
+
+//go:embed orbis56578_scenarios.csv
+var orbisScenarioCSV string
+
+var orbisScenarios = sync.OnceValue(func() map[string]OrbisScenario {
+	scenarios := make(map[string]OrbisScenario)
+	for row := range strings.Lines(orbisScenarioCSV) {
+		fields := strings.Split(strings.TrimSpace(row), ",")
+		if len(fields) != 4 || fields[0] == "" {
+			panic("invalid embedded Orbis scenario row")
+		}
+		private, e1 := strconv.ParseUint(fields[1], 16, 32)
+		public, e2 := strconv.ParseUint(fields[2], 16, 32)
+		count, e3 := strconv.ParseInt(fields[3], 10, 32)
+		_, duplicate := scenarios[fields[0]]
+		if e1 != nil || e2 != nil || e3 != nil || count <= 0 || count > 64 || duplicate {
+			panic("invalid embedded Orbis scenario")
+		}
+		scenarios[fields[0]] = OrbisScenario{uint32(private), uint32(public), int32(count)}
+	}
+	return scenarios
+})
+
+func OrbisScenarioByName(name string) (OrbisScenario, bool) {
+	scenario, ok := orbisScenarios()[name]
+	return scenario, ok
+}

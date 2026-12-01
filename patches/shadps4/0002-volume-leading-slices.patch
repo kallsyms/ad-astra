@@ -1,0 +1,35 @@
+diff --git a/src/video_core/texture_cache/texture_cache.cpp b/src/video_core/texture_cache/texture_cache.cpp
+index a4ab6ce..16d8465 100644
+--- a/src/video_core/texture_cache/texture_cache.cpp
++++ b/src/video_core/texture_cache/texture_cache.cpp
+@@ -360,6 +360,30 @@ std::tuple<ImageId, int, int> TextureCache::ResolveOverlap(const ImageInfo& imag
+             return {ExpandImage(image_info, cache_image_id), -1, -1};
+         }
+
++        // A set of leading render-target slices can be bound before the complete
++        // volume. Preserve GPU-written slices and source the rest from the guest.
++        const auto& old = cache_image.info;
++        if (image_info.type == AmdGpu::ImageType::Color3D &&
++            old.type == AmdGpu::ImageType::Color2D && old.resources.levels == 1 &&
++            image_info.resources.levels == 1 && old.num_samples == 1 &&
++            image_info.num_samples == 1 && old.pixel_format == image_info.pixel_format &&
++            old.tile_mode == image_info.tile_mode && old.pitch == image_info.pitch &&
++            old.size.width == image_info.size.width && old.size.height == image_info.size.height &&
++            old.resources.layers < image_info.size.depth &&
++            old.guest_size * image_info.size.depth == image_info.guest_size * old.resources.layers) {
++            if (!merged_image_id) {
++                return {ExpandImage(image_info, cache_image_id), -1, -1};
++            }
++            if (cache_image.HasGpuValidData()) {
++                runtime.CopyImage(&cache_image, &slot_images[merged_image_id]);
++            }
++            if (cache_image.binding.is_bound || cache_image.binding.is_target) {
++                cache_image.binding.needs_rebind = 1u;
++            }
++            FreeImage(cache_image_id);
++            return {merged_image_id, -1, -1};
++        }
++
+         const bool pow2_padding_only =
+             image_info.props.is_pow2 != cache_image.info.props.is_pow2 &&
+             image_info.tile_mode == cache_image.info.tile_mode &&

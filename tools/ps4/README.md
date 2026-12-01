@@ -104,3 +104,17 @@ python3 tools/ps4/activity_index.py /private/80a63a73.bin /private/80a5ffcc.bin 
 Read the version-specific results and remaining gameplay gaps in [the port notes](../../notes/ps4-port.md).
 
 Use `--activity-hash-order` to write the Director's native hash order. Pass `--progressions /private/80a5ffc5.bin --progression-index orbis56578_progressions.csv` to extract the 37 character progression definitions and their native short IDs. Use `scenario_index.py SCENARIO ENTRY_DIRECTORY OUTPUT.json` on an extracted Orbis client scenario and its entry tags for bubble, state, map and resource-list associations. The [Plaguelands export](../../progress_logs/ps4-port/plaguelands-bubbles.json) contains 25 resolved states.
+
+`scenario_globals.py PACKAGES` lists the scenario tags for extraction with
+`tag_meta`. Use the complete installed packages directory because a symbol
+can name a tag stored in a different package. After extracting those tags, run
+`scenario_globals.py PACKAGES --rows EXTRACTED_DIRECTORY` to regenerate
+`v2/internal/investment/orbis56578_scenarios.csv`. Each row gives the
+scenario symbol, private and public resource checksums and number of bubbles.
+For a single scenario, `scenario_index.py SCENARIO --entry-tags` lists the
+entry resources needed for the detailed export.
+
+On shadPS4 0.21.0 apply `patches/shadps4/0002-volume-leading-slices.patch`
+as well to reach the first Cosmodrome slice. The renderer encounters a 32-slice
+volume after some of its leading layers have already been bound as a 2D array.
+The patch preserves those layers when constructing the full volume.

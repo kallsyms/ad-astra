@@ -430,7 +430,7 @@ func (s *Session) prepareResourceServiceMessages(ctx context.Context, join Selec
 	bindings[0] = bapwire.AccountServiceBinding{Service: resourcePointer(bapwire.ServiceConnection), Token: &join.Identity.ConnectionIdentity}
 	bindings[1] = bapwire.AccountServiceBinding{Service: resourcePointer(bapwire.ServiceActivity), Token: &join.ServiceToken}
 	services := bapwire.AccountServices{Bindings: &bindings}
-	parents := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: accountKey, Children: []ResourceChild{{Token: BAP7BTokenAccountContainer, Key: accountKey, Body: services.Marshal()}}}}}
+	parents := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: accountKey, Children: []ResourceChild{{Token: accountInvestmentChecksum(s.server.clientBuild), Key: accountKey, Body: services.MarshalForBuild(s.server.clientBuild)}}}}}
 	bindingMessages, err := s.ownedResourceMessages(ctx, parents)
 	if err != nil {
 		return nil, err

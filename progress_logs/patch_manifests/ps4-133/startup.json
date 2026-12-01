@@ -1,0 +1,66 @@
+{
+  "title": "CUSA00219",
+  "version": "01.33",
+  "executable_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+  "source_xml_sha256": "4743aefc943d20b59497786fa74bb4a96d7852f8a615700620890f6c8ba13121",
+  "startup_only_xml_sha256": "9ac5be94da28435096cf2a34e71fe6ff8072dadbef80025e02f7bdafe1ea926b",
+  "isolated_catalog_trial_xml_sha256": "d75cf54f1990bd6efc25decec94b81eaea2710f58095d62c7e6d88fdeda466ee",
+  "startup_groups": [
+    {
+      "group": "D1 diagnostics: route retail_log sink to stdout (1.33)",
+      "patches": [
+        {
+          "address": "4E4AA0",
+          "length": 14,
+          "original_sha256": "98a0bb89ef56ea943d7d250d59506a50ccb0591b5a456633321a125e31b27061",
+          "replacement_sha256": "a44fc890c39efd92c2ff8ab638c955de11851b331ade3747c59438dbf08eabc8"
+        }
+      ]
+    },
+    {
+      "group": "D1 diagnostics: threshold T=1 (1.33)",
+      "patches": [
+        {
+          "address": "4E4D70",
+          "length": 7,
+          "original_sha256": "49edaa3e3f9e13eb3f60a22a4bfb5d4cd65ebd2835ea2a75abe5c3e152de8068",
+          "replacement_sha256": "7004fcd386a7478307b23ecbe507dfa93fc616a3d1e948685b943be31941cc73"
+        }
+      ]
+    },
+    {
+      "group": "D1 DLC: mark a task running before its completion signal (1.33)",
+      "patches": [
+        {
+          "address": "0x4B79E7",
+          "length": 21,
+          "original_sha256": "3cf18c5cd10fbacbaa1cf6856b64c445f1b4c8e1a0d931d281041c9bb6c83f2a",
+          "replacement_sha256": "b70a761eb1de256bcdc9df52ff76ff502e0082dbdde832ce94cdeb794aa4da31"
+        }
+      ]
+    },
+    {
+      "group": "D1 startup: null-safe worker context getter for the Graphics Heartbeat race (1.33)",
+      "patches": [
+        {
+          "address": "4E4AD0",
+          "length": 33,
+          "original_sha256": "faa0f3125c465f480e3a2217333a7ff5329073ac47617f6bb40666cd9c5b5c44",
+          "replacement_sha256": "0b787ad423f2ce57812a7360a136ffce22d75a57d10249d39e3b2a333fba8afe"
+        },
+        {
+          "address": "4E4B50",
+          "length": 16,
+          "original_sha256": "2a696a04730d3c4bae2fda13319fee7c7b566be37eb31ee72079092f4ecf7f39",
+          "replacement_sha256": "25c9aef83e7b6c3fd2cb8918c725bac9c46f6ce469488731479d790b7fc2c372"
+        },
+        {
+          "address": "4FC520",
+          "length": 5,
+          "original_sha256": "9dc794223a206b61a7c2f2ab5615d13b8a2c5230c036748cb72501d3ab0547bd",
+          "replacement_sha256": "a5c1d86fb8a279dd84011807a7ecc8567519c7613c9dde44a4e178df248492a1"
+        }
+      ]
+    }
+  ]
+}

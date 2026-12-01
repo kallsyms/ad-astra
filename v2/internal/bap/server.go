@@ -1215,7 +1215,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	case MsgServiceSelectRequest:
 		selection := s.ownedActivitySelection()
 		if s.role == "activity" && usesSelectedAccountCore(selection) {
-			request, err := ParseServiceSelectRequest(plain.Payload)
+			request, err := parseServiceSelectRequestForBuild(plain.Payload, s.server.clientBuild)
 			if err != nil {
 				return err
 			}

@@ -5,8 +5,9 @@ import (
 )
 
 // The typed global schema carries the active slice independently of membership.
-func guardianGlobalBubble(body []byte, ref bubbleReference) []byte {
-	state, err := ParseGlobalActivityState(body)
+func (b *towerBubbleState) guardianGlobalBubble(ref bubbleReference) []byte {
+	body := b.global
+	state, err := parseGlobalActivityForBuild(body, b.build)
 	if err != nil {
 		return body
 	}
@@ -76,7 +77,7 @@ func (s *Session) handlePrivateBubbleLocked(ctx context.Context, req SelectedAcc
 		}
 		if d.Current != nil {
 			b.setCurrent(d.Current)
-			b.global = guardianGlobalBubble(b.global, *d.Current)
+			b.global = b.guardianGlobalBubble(*d.Current)
 			b.membersDirty = true
 		}
 		if d.Requested != nil {

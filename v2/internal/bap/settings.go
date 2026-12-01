@@ -94,10 +94,9 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 		return err
 	}
 	fields := len(selectedSchemas[SchemaAccountInvestment].Fields)
-	token := uint32(accountSummaryChildToken)
+	token := accountInvestmentChecksum(s.server.clientBuild)
 	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
 		fields = orbisAccountFields
-		token = orbisAccountChecksum
 	}
 	body, err := preferencesDelta(settings, fields)
 	if err != nil {

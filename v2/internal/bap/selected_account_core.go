@@ -5,10 +5,12 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"math"
 	"strconv"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // selectedAccountCore owns one admitted activity stream. Request counters never
@@ -171,6 +173,15 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	if err != nil {
 		return nil, err
 	}
+	if s.server != nil && s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
+		scenario, ok := investment.OrbisScenarioByName(definition.ActivityIdentifier)
+		if !ok {
+			return nil, fmt.Errorf("missing Orbis scenario for %q", definition.ActivityIdentifier)
+		}
+		definition.PrimaryChecksum = scenario.PrivateChecksum
+		definition.WorldChecksum = scenario.PublicChecksum
+		definition.BubbleCount = scenario.BubbleCount
+	}
 	variables, err := s.ownedActivityGlobalVariables(ctx, join.Identity.CharacterKey)
 	if err != nil {
 		return nil, err
@@ -178,6 +189,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	s.mu.Lock()
 	leased := s.resourceServiceOwned
 	s.mu.Unlock()
+	orbisOptions := OrbisActivityOptions{Unknown06: -1}
 	checkpointOrdinal := int8(-1)
 	if leased {
 		main := s.associatedMain()
@@ -192,6 +204,11 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		if s.ownedActivitySelection() != selection {
 			return nil, fmt.Errorf("activity selection changed during admission")
 		}
+		main.mu.Lock()
+		if descriptor := main.activityServiceLeases[s.id].RequestedActivity; descriptor != nil {
+			orbisOptions = descriptor.Orbis
+		}
+		main.mu.Unlock()
 		checkpointOrdinal, err = s.prepareCheckpointAdmission(ctx, main, selection, join.Identity.CharacterKey, &definition)
 		if err != nil {
 			return nil, err
@@ -202,6 +219,10 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		return nil, err
 	}
 
+	if s.server != nil && s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
+		global.Descriptor.Build = s.server.clientBuild
+		global.Descriptor.Orbis = orbisOptions
+	}
 	global.Descriptor.CheckpointOrdinal = checkpointOrdinal
 	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
 	core.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)
@@ -324,6 +345,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		return nil, err
 	}
 	s.selectedCore = core
+	s.towerBubble.build = global.Descriptor.Build
 	s.selectedDeparture = nil
 	s.selectedCoreOwned = true
 	b := &s.towerBubble

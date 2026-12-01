@@ -406,9 +406,15 @@ type AccountServices struct {
 	Unknown7048 *uint32
 }
 
-func (s AccountServices) Marshal() []byte {
+func (s AccountServices) Marshal() []byte { return s.MarshalForBuild(ClientBuildPS3) }
+
+func (s AccountServices) MarshalForBuild(build ClientBuild) []byte {
 	var w bitstream.SchemaBitWriter
-	w.WriteUint(0, 23)
+	bindingField := 23
+	if build == ClientBuildOrbis56578 {
+		bindingField = 21
+	}
+	w.WriteUint(0, bindingField)
 	w.WriteBit(s.Bindings != nil)
 	if s.Bindings != nil {
 		for _, b := range s.Bindings {
@@ -423,6 +429,9 @@ func (s AccountServices) Marshal() []byte {
 		}
 	}
 	optionalResourceScalar(&w, s.Unknown7048, 32, 0)
+	if build == ClientBuildOrbis56578 {
+		w.WriteBit(false)
+	} // Native field 24 is an independent 64-bit scalar.
 	return w.Bytes()
 }
 

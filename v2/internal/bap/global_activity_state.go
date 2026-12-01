@@ -3,6 +3,8 @@ package bap
 import (
 	"fmt"
 	"math"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // ActivityVariableValue is the native tagged value in 80800d17. The selected
@@ -99,7 +101,18 @@ func readActivityVariableValue(r *bubbleReader) *ActivityVariableValue {
 // CheckpointOrdinal is the signed index into that node's checkpoint array;
 // -1 selects a fresh start. Native 00c3d6fc and the Director publishers
 // 00797868/0079c2cc establish its meaning (notes/crotas-end.md).
+// Orbis 56578 replaces the PS3 identifier and hash with a signed short
+// and up to 32 signed-short pairs (8080032b/2c/2a). A fresh ordinary
+// launch sends -1 with an empty list. The pair meanings remain unknown.
+type OrbisActivityOptions struct {
+	Unknown06 int16
+	Count     uint8
+	Pairs     [32][2]int16
+}
+
 type ActivityDescriptor struct {
+	Build             bapwire.ClientBuild `json:",omitempty"`
+	Orbis             OrbisActivityOptions
 	Unknown01         int8
 	ResolvedIndex     int16
 	CheckpointOrdinal int8
@@ -190,8 +203,21 @@ func (s GlobalActivityState) Marshal() ([]byte, error) {
 	w.WriteUint(uint64(d.Unknown01+1), 3)
 	w.WriteUint(uint64(uint16(d.ResolvedIndex)^0x8000), 16)
 	w.WriteUint(uint64(uint8(d.CheckpointOrdinal)^0x80), 8)
-	writeActivityIdentifier(&w, d.Identifier)
-	w.WriteUint(uint64(d.IdentifierHash), 32)
+	if d.Build == bapwire.ClientBuildOrbis56578 {
+		if int(d.Orbis.Count) > len(d.Orbis.Pairs) {
+			return nil, fmt.Errorf("Orbis activity option capacity exceeded")
+		}
+		w.WriteUint(uint64(uint16(d.Orbis.Unknown06)^0x8000), 16)
+		w.WriteUint(uint64(d.Orbis.Count), 6)
+		for _, pair := range d.Orbis.Pairs[:d.Orbis.Count] {
+			for _, v := range pair {
+				w.WriteUint(uint64(uint16(v)^0x8000), 16)
+			}
+		}
+	} else {
+		writeActivityIdentifier(&w, d.Identifier)
+		w.WriteUint(uint64(d.IdentifierHash), 32)
+	}
 	w.WriteUint(uint64(uint16(s.ActiveActivityIndex)^0x8000), 16)
 	w.WriteUint(uint64(uint16(s.Unknown62A)^0x8000), 16)
 	w.WriteUint(uint64(uint32(s.Unknown62C)^0x80000000), 32)
@@ -210,6 +236,10 @@ func readActivityIdentifier(r *bubbleReader) (out [40]byte) {
 	return out
 }
 func ParseGlobalActivityState(body []byte) (GlobalActivityState, error) {
+	return parseGlobalActivityForBuild(body, bapwire.ClientBuildPS3)
+}
+
+func parseGlobalActivityForBuild(body []byte, build bapwire.ClientBuild) (GlobalActivityState, error) {
 	r := newBubbleReader(body)
 	s := GlobalActivityState{Unknown00: r.bit(), Unknown01: r.bit(), Unknown02: r.bit(), Unknown08: r.u(64), BubbleCount: int32(uint32(r.u(32)) ^ 0x80000000)}
 	if s.BubbleCount < 0 || s.BubbleCount > 64 {
@@ -248,7 +278,7 @@ func ParseGlobalActivityState(body []byte) (GlobalActivityState, error) {
 		}
 		s.OptionalIndices = append(s.OptionalIndices, v)
 	}
-	s.Descriptor = readActivityDescriptor(r)
+	s.Descriptor = readActivityDescriptor(r, build)
 	s.ActiveActivityIndex = int16(uint16(r.u(16)) ^ 0x8000)
 	s.Unknown62A = int16(uint16(r.u(16)) ^ 0x8000)
 	s.Unknown62C = int32(uint32(r.u(32)) ^ 0x80000000)
@@ -259,8 +289,22 @@ func ParseGlobalActivityState(body []byte) (GlobalActivityState, error) {
 	return s, nil
 }
 
-func readActivityDescriptor(r *bubbleReader) ActivityDescriptor {
-	d := ActivityDescriptor{Unknown01: int8(r.u(3)) - 1, ResolvedIndex: int16(uint16(r.u(16)) ^ 0x8000), CheckpointOrdinal: int8(uint8(r.u(8)) ^ 0x80)}
+func readActivityDescriptor(r *bubbleReader, build bapwire.ClientBuild) ActivityDescriptor {
+	d := ActivityDescriptor{Build: build, Unknown01: int8(r.u(3)) - 1, ResolvedIndex: int16(uint16(r.u(16)) ^ 0x8000), CheckpointOrdinal: int8(uint8(r.u(8)) ^ 0x80)}
+	if build == bapwire.ClientBuildOrbis56578 {
+		d.Orbis.Unknown06 = int16(uint16(r.u(16)) ^ 0x8000)
+		d.Orbis.Count = uint8(r.u(6))
+		if int(d.Orbis.Count) > len(d.Orbis.Pairs) {
+			r.err = fmt.Errorf("Orbis activity option capacity exceeded")
+			return d
+		}
+		for i := range d.Orbis.Count {
+			for j := range d.Orbis.Pairs[i] {
+				d.Orbis.Pairs[i][j] = int16(uint16(r.u(16)) ^ 0x8000)
+			}
+		}
+		return d
+	}
 	d.Identifier = readActivityIdentifier(r)
 	d.IdentifierHash = uint32(r.u(32))
 	return d

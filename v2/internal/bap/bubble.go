@@ -190,6 +190,7 @@ func writeBubbleMember(w *SchemaBitWriter, m bubbleMember) {
 }
 
 type towerBubbleState struct {
+	build         bapwire.ClientBuild
 	admittedGroup bool // Core-bound cache; legacy shared-room observers retain their solo guard.
 	localGroup    int  // Admitted membership slot; legacy solo construction owns slot zero.
 
@@ -239,7 +240,7 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 		}
 	case SAGlobalActivityState:
 		b.global = append([]byte(nil), resp.Body...)
-		if state, err := ParseGlobalActivityState(resp.Body); err == nil && state.ActiveActivityIndex == 1 && state.ResourceChecksum == 0xdf967705 {
+		if state, err := parseGlobalActivityForBuild(resp.Body, b.build); err == nil && state.ActiveActivityIndex == 1 && string(bytes.TrimRight(state.ActivityIdentifier[:], "\x00")) == activityDefinitions[towerActivity].Global.ActivityIdentifier {
 			b.tower = true
 		}
 	case 0x02:
@@ -583,7 +584,7 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 		handled = b.active
 	case SAPeerLeaveRequest:
 		s.stopSensorIdle()
-		*b = towerBubbleState{responseContext: b.responseContext}
+		*b = towerBubbleState{build: b.build, responseContext: b.responseContext}
 	}
 	s.mu.Unlock()
 	if !handled {

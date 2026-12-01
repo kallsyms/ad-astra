@@ -3,6 +3,8 @@ package bap
 import (
 	"encoding/binary"
 	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // ServiceSelectRequest is the native 0048e5bc transport of
@@ -29,6 +31,10 @@ type ActivityHostRequestPrefix struct {
 }
 
 func ParseServiceSelectRequest(body []byte) (ServiceSelectRequest, error) {
+	return parseServiceSelectRequestForBuild(body, bapwire.ClientBuildPS3)
+}
+
+func parseServiceSelectRequestForBuild(body []byte, build bapwire.ClientBuild) (ServiceSelectRequest, error) {
 	var out ServiceSelectRequest
 	if len(body) != 0x100f {
 		return out, fmt.Errorf("service select extent %d, want 4111", len(body))
@@ -59,7 +65,7 @@ func ParseServiceSelectRequest(body []byte) (ServiceSelectRequest, error) {
 	out.HostRequest.Unknown00 = int8(r.u(4)) - 1
 	out.HostRequest.Unknown04 = uint32(r.u(32))
 	out.HostRequest.Unknown08 = int8(r.u(2)) - 1
-	out.HostRequest.Descriptor = readActivityDescriptor(r)
+	out.HostRequest.Descriptor = readActivityDescriptor(r, build)
 	if r.err != nil {
 		return out, fmt.Errorf("truncated activity host descriptor: %w", r.err)
 	}

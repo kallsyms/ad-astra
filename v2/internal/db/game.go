@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -84,8 +85,16 @@ func (s *Store) commitGameStateAttempt(ctx context.Context, id string, revision 
 	if _, err = tx.ExecContext(ctx, "INSERT INTO game_events(instance_id,revision,event_json) VALUES(?,?,?)", id, revision+1, string(event)); err != nil {
 		return err
 	}
-	for _, eventID := range processedIDs {
-		if _, err = tx.ExecContext(ctx, `INSERT INTO game_event_receipts(instance_id,event_id,revision) VALUES(?,?,?) ON CONFLICT(instance_id,event_id) DO NOTHING`, id, eventID, revision+1); err != nil {
+	// The first commit of a legacy snapshot migrates its full event history.
+	// Keep each insert below 999 bind parameters, with three per receipt.
+	const receiptsPerInsert = 256
+	for batch := range slices.Chunk(processedIDs, receiptsPerInsert) {
+		args := make([]any, 0, 3*len(batch))
+		for _, eventID := range batch {
+			args = append(args, id, eventID, revision+1)
+		}
+		values := "(?,?,?)" + strings.Repeat(",(?,?,?)", len(batch)-1)
+		if _, err = tx.ExecContext(ctx, "INSERT INTO game_event_receipts(instance_id,event_id,revision) VALUES "+values+" ON CONFLICT(instance_id,event_id) DO NOTHING", args...); err != nil {
 			return err
 		}
 	}

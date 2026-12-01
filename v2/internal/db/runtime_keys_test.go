@@ -557,7 +557,8 @@ func TestPostgresSequencesAndTransactionIsolation(t *testing.T) {
 	for _, stmt := range []string{
 		`DROP SEQUENCE runtime_key_seq_character`,
 		`DROP SEQUENCE runtime_key_seq_item`,
-		`DELETE FROM schema_migrations WHERE name='postgres-runtime-key-sequences'`,
+		`ALTER TABLE login_sessions DROP COLUMN client_build`,
+		`DELETE FROM schema_migrations WHERE version >= (SELECT version FROM schema_migrations WHERE name='postgres-runtime-key-sequences')`,
 		`INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(2, 3170534137668829200) ON CONFLICT(resource_type) DO UPDATE SET last_key=excluded.last_key`,
 		`INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(6, 7854277723482161168) ON CONFLICT(resource_type) DO UPDATE SET last_key=excluded.last_key`,
 	} {

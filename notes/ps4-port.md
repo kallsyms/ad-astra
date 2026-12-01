@@ -28,7 +28,7 @@ The latest profile also contains owned starting equipment and all 37 native char
 
 Build 56578 has 224 named client scenarios. The package records supply the private and public resource checksums at offsets 0x0c and 0x10 and the bubble array at 0x48. A Guardian Rises has 22 bubbles and 24 state entries. Its opening region is map bubble 14, state 1, bubble hash `d6ad210e`. This agrees with the client's reported region `PRV113.1`. The client loaded that region and reported a completed slice switch on the patched renderer. Reaching controllable gameplay is still unverified.
 
-The [returning character](../progress_logs/ps4-port/returning-guardian.jpg), [orbit](../progress_logs/ps4-port/orbit.jpg) and [Earth Director](../progress_logs/ps4-port/earth.jpg) screenshots came from the live private client.
+The [opening cinematic](../progress_logs/ps4-port/prologue.jpg), [returning character](../progress_logs/ps4-port/returning-guardian.jpg), [orbit](../progress_logs/ps4-port/orbit.jpg) and [Earth Director](../progress_logs/ps4-port/earth.jpg) screenshots came from the live private client.
 
 ## Plaguelands patrol
 

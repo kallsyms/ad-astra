@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "purpose": "ordinary scoped keyboard aim/fire/melee pulses without per-wtype virtual-keyboard warmup",
+  "scope": "copied Walls trial only; no emulator or guest game change",
+  "source_sha256": {
+    "wayland_keyboard.c": "75aa7a340b605fcaf9628d97273f7d8f26f230caf8bd691d97a5fafdedd91815",
+    "combat_keyboard.c": "cd5910caa3b37f7bc2c83f8eace1084bece20e25d06c9e35d1d9136b0f88c0a3",
+    "route_follow.py": "e638ef87e2f974ee6f711ef7071dba8c9f92217853533127a1535cab31f2a6c6",
+    "combat_pad.py": "ea028ebcdea3b77cbbbeb767cde3684022b782c17615f411e9ad981c6baa076a",
+    "d1-combat-keyboard": "34e53a993059debba271b52b4ba229a9e9d356c3df84011361b02f991ff3999a"
+  },
+  "patch_sha256": "3e54544adb5b0e3fc94eea479d73cf21e24b8e2e812f20a52ba94cd7874cb5ac",
+  "behavior": "existing bounded 1..2000ms one-key pulse and release/pipe-loss semantics unchanged; allow i,k,o,u additionally",
+  "native_acceptance": "actual Wizard terminal and Hive7 consumed quota on same body, stats15 to16; aggregate receipt roi-walls-native-hive7.json",
+  "rollback": "after controllers stop, restore private d1-pad-keyboard.original to runs/roi-walls-rocketyard/d1-pad-keyboard; shared source and original compiled helper were untouched",
+  "limits": "whole-session generic input integration not committed; remaining original safety controls are inherited unchanged, not a fresh native claim for every key"
+}

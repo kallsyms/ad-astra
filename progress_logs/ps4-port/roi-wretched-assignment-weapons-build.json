@@ -1,0 +1,289 @@
+{
+  "target": "wretched-assignment-weapons-src",
+  "source": "src",
+  "patch_sha256": "ac14dd565c74400018436063e14adc899d7676e3e93c9949c598a703f1c3bf8e",
+  "files": [
+    {
+      "path": "v2/internal/bap/orbis_weapon_stats.go",
+      "before_sha256": null,
+      "after_sha256": "74dae809bf7c0eeeab3c183b6eb0dd079a9e0b572de1ca8a82f5677ce51ead1a",
+      "production": true
+    },
+    {
+      "path": "v2/internal/bap/roster.go",
+      "before_sha256": "26d34a1d2489f74ecb37737ca9961f9ce729b1476272847a487640a00afb3274",
+      "after_sha256": "774cd7bb890a5520134d4158fe7c35d522f380125837d22e2bfdeebb95f0ed64",
+      "production": true
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "before_sha256": "aa5c1e3dbda3ba8c338619b3feecacb1efc8ac02b22e5090fa4b67e462d5bf9f",
+      "after_sha256": "520a30a0206b522436ceb052c40e58fa3e4ecba20d00df757be944ebc8318a13",
+      "production": true
+    },
+    {
+      "path": "v2/internal/bap/orbis_investment.go",
+      "before_sha256": "9de02322de449ced188380f524ce659e7512a030ff8fe46552559dc083df0b36",
+      "after_sha256": "005ae49c3011bd8c90f95a5c308b692d5087acacea2001c594447189450f90f2",
+      "production": true
+    },
+    {
+      "path": "v2/internal/investment/orbis_weapon_stats.go",
+      "before_sha256": null,
+      "after_sha256": "6b6cc929448d7deb23776f132f899baf19f557d0f329e1d1f82090766e1c9f12",
+      "production": true
+    },
+    {
+      "path": "v2/internal/investment/orbis_weapon_stats.json",
+      "before_sha256": null,
+      "after_sha256": "2eec4d5fc7aef3be096d38da93acf30280c78bb6a3d085569cf93d8061af1025",
+      "production": true
+    },
+    {
+      "path": "v2/internal/investment/orbis_item_power.go",
+      "before_sha256": null,
+      "after_sha256": "f13ab3091e7c9e0035cbfe306eeeb8f4456eef1903564465b83f947ed02ab66c",
+      "production": true
+    },
+    {
+      "path": "v2/internal/investment/orbis_item_power.json",
+      "before_sha256": null,
+      "after_sha256": "a27ffbdf0e219e32f678ba890f38b410a9bce4a2bd6f2fb32453c4ce4d78af3d",
+      "production": true
+    },
+    {
+      "path": "v2/internal/investment/light.go",
+      "before_sha256": "da7e96c540234808a57388f9c07e7ec1e2c7cecd151d8554d5e0df63c4e09756",
+      "after_sha256": "3b32e6d1b24bb7ccb49d717b484fc5ff49d60f578923975ff47ce05c1801d4bd",
+      "production": true
+    },
+    {
+      "path": "v2/internal/bap/orbis_weapon_stats_test.go",
+      "before_sha256": null,
+      "after_sha256": "15b01d5e8704fb28c414bbaa56f5f561fbc42321ae0b43a315f4d5ab97c11662",
+      "production": false
+    },
+    {
+      "path": "v2/internal/bap/orbis_equipment_visuals_test.go",
+      "before_sha256": "b20a27f3f36ef7d947e7d85113f7fb96fcecd616774a919f3e3ed275e45ee23b",
+      "after_sha256": "e2872f5eb03129817247aebd97999f9c28a0269374e4017382e1bbb66804e48a",
+      "production": false
+    },
+    {
+      "path": "v2/internal/bap/orbis_world_abilities_test.go",
+      "before_sha256": "5a94a8369bd3968a7da24bc1b6b9583cba89d7cadd8a375f48f3a5fd68904859",
+      "after_sha256": "c70abb255bd92c34a1fa00a7a7f5cbcb9d9a54229243c31d3632b3de00062dfc",
+      "production": false
+    },
+    {
+      "path": "v2/internal/investment/orbis_weapon_stats_test.go",
+      "before_sha256": null,
+      "after_sha256": "40506cc77de8c8ecd8fc0a46d378a9a162c98fd7d0f746a1ee185c371c2c724a",
+      "production": false
+    },
+    {
+      "path": "v2/internal/investment/orbis_item_power_test.go",
+      "before_sha256": null,
+      "after_sha256": "a0906c3275d55ace01823d19aba239fe4d931d24cc5ded7bb982c3a26cbeef66",
+      "production": false
+    }
+  ],
+  "assignment_base": {
+    "source": "roi-strike/player-assignment-src",
+    "manifest_sha256": "db3066bf4e6697d3d7fe427cfad1b277bda3c6e806887c17590f2287c035e324",
+    "files": [
+      {
+        "path": "v2/internal/bap/bubble.go",
+        "sha256": "e791879a597eba2511ebf47b2d7259523e39d9b18903036e90bbd029cccf1acc",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/bubble_sensors.go",
+        "sha256": "c0b4955243d530c24b901726cc19535139d45e2d196221f88a261e063140de11",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/destination_sensors.go",
+        "sha256": "e4b0b5e07fa785ca7a7f5371dc3deda066d082806dc069e2101dc12ed07f0bd6",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/orbis_player_assignment.go",
+        "sha256": "e46f94fded861caf251959fe3bc8cae9a5e4f5d5660a621ea3299362223b5832",
+        "added": true
+      },
+      {
+        "path": "v2/internal/bap/orbis_player_assignment_test.go",
+        "sha256": "93423182f1c0a2c8897436f653c716e6a067e0070eb8dd42843c142938e1b390",
+        "added": true
+      },
+      {
+        "path": "v2/internal/bap/orbis_sensor.go",
+        "sha256": "b52ef21437813130bda4e97310af283b67c8fff931b88a9adde2b9cad0560c67",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/packets.go",
+        "sha256": "6b544ad99f0bafd5e42ad4754af98fe2a901033d673ead5f00ea5ac9a154833e",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/roi_strike_outer_startup_test.go",
+        "sha256": "157d3ffd7caf93576d8f3100146524d00f20e493839dd5f53a7fde9211b42f8a",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/selected_account_core.go",
+        "sha256": "18734a67fe301ad281f42db85e6b81fcfdf542ca1fb2687f81bf0293de68aff2",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/selected_account_envelope.go",
+        "sha256": "a624490f5aeb13b32b0cd65f711e1ee3481569a05dcaa1aa816ec4d59575dde1",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/selected_sense_replay.go",
+        "sha256": "944cfdcc7a41072a4d744072c315603a245d43bfbe41b2607dfddeddf071ea3a",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/server.go",
+        "sha256": "53a88179b2e3f28d4e2969f4f431b87fc7b789298becc496c27e3f512100eed7",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/story_projection.go",
+        "sha256": "128a8ebe49d5c18c1a1b665448d7aaccd4f1d7d42cb421281613a4c7fd65abb5",
+        "added": false
+      },
+      {
+        "path": "v2/internal/bap/testdata/roi-wretched-native-ready.json",
+        "sha256": "e780d11b9da5105169dacaa4d9bcf5cffd988bfe013768092b0b0192682540a4",
+        "added": true
+      }
+    ],
+    "consumer": "progress_logs/ps4-port/roi-wretched-native-assignment-consumer.json",
+    "prior_binary_sha256": "5c51838cd9c96f131992318813048bc4e08c02656ee0ac8185ed813ca6885759"
+  },
+  "binary": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-wretched-assignment-weapons",
+    "sha256": "28a21c71c4c197b150c9b0be42d332a9ac6347cd901a66dae30f1b731d2d456a",
+    "compiler": "go1.26.3"
+  },
+  "extra_visual_catalog": {
+    "path": "v2/internal/investment/orbis_equipment_visuals.json",
+    "sha256": "317aa44df6385c6a7f25948ef478d574438bf1df0507322ccdb211c83b229e0b",
+    "added_public_hash": 1623420384,
+    "old_nine_runtime_rows_unchanged": true,
+    "scope": "Previouslysourcequalified10thSwordrow;noequippeditemchange."
+  },
+  "readonly_test_fixtures": [
+    {
+      "path": "progress_logs/ps4-port/roi-hunter-gear-fixture-source.json",
+      "sha256": "6cc28ce0c3aba8818b103acac0fac582d141d1c4e7a6efbbf88cce4387d32941"
+    },
+    {
+      "path": "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl",
+      "sha256": "cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac"
+    }
+  ],
+  "checks": {
+    "focused": "BAP1.446s/investment0.148s; wirecompiled/no matchingtests",
+    "race": "-race -count=5 BAP58.607s/investment2.212s",
+    "staticcheck": "v0.8.1 PASS BAP/investment",
+    "lockorder": "PASS BAP2.032s"
+  },
+  "scope": "Frozen native-assignment/envelope candidate plus sourcequalified threeweaponworldstats and10thvisualmetadata. NoDB/equipment/progression/license/cache change bythisbuild.",
+  "native": {
+    "server_sha256": "28a21c71c4c197b150c9b0be42d332a9ac6347cd901a66dae30f1b731d2d456a",
+    "rows": [
+      {
+        "frame": 192,
+        "direction": "server",
+        "native_word28": -1,
+        "ready": false,
+        "started": false
+      },
+      {
+        "frame": 195,
+        "direction": "server",
+        "native_word28": -1,
+        "ready": false,
+        "started": false
+      },
+      {
+        "frame": 193,
+        "direction": "client",
+        "current": 24,
+        "hash": "811c9dc5"
+      },
+      {
+        "frame": 199,
+        "direction": "client",
+        "native_word28": 0,
+        "content": 3,
+        "ready": true,
+        "started": false
+      },
+      {
+        "frame": 200,
+        "direction": "server",
+        "native_word28": 0,
+        "lifetime_phase": 1,
+        "ready": true,
+        "started": false
+      },
+      {
+        "frame": 229,
+        "direction": "client",
+        "native_word28": 0,
+        "content": 3,
+        "ready": true,
+        "started": true
+      },
+      {
+        "frame": 230,
+        "direction": "server",
+        "native_word28": 0,
+        "lifetime_phase": 3,
+        "ready": true,
+        "started": true
+      }
+    ],
+    "body": "Owned nativebody andHUD16/114 rendered; ordinary movement positive",
+    "positions": [
+      [
+        94.148,
+        440.74,
+        -0.5058
+      ],
+      [
+        88.819,
+        445.308
+      ],
+      [
+        67.065,
+        459.87
+      ]
+    ],
+    "assists": false,
+    "scope": "Normal assignment/start/body/movement; enemy damage and completion remain separate."
+  },
+  "native_wretched_primary": {
+    "trial": "roi-wretched-eye-native",
+    "server_sha256": "28a21c71c4c197b150c9b0be42d332a9ac6347cd901a66dae30f1b731d2d456a",
+    "source": "progress_logs/ps4-port/roi-strike-native-primary-damage.png",
+    "damage": 1042,
+    "ammo_before": 6,
+    "ammo_after": 5,
+    "creation_inputs": [
+      50,
+      40,
+      0
+    ],
+    "fixture_change": false,
+    "scope": "Ordinary primary damage; no enemy kill or completion claim.",
+    "image_sha256": "df875121ad14816c05899f05bb1d69b01de3a6f854dab056804d8d3e226a71cb"
+  }
+}

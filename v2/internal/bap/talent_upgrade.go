@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -52,7 +53,14 @@ func (s *Session) handleTalentNodeUpgrade(ctx context.Context, plain Plaintext) 
 	if err != nil || character.ID == "" {
 		return reject("no owned selected character")
 	}
-	result, _, err := s.server.Store.UpgradeItemTalent(ctx, db.TalentNodeUpgradeRequest{
+	store := s.server.Store
+	if build := s.activityBuild(); build == bapwire.ClientBuildOrbis56578 {
+		store, err = store.WithClientBuild(build)
+		if err != nil {
+			return reject(err.Error())
+		}
+	}
+	result, _, err := store.UpgradeItemTalent(ctx, db.TalentNodeUpgradeRequest{
 		AccountID: account.ID, CharacterID: character.ID, RequestID: fmt.Sprintf("%s/%d", s.id, plain.Context),
 		ItemKey: fmt.Sprintf("%016x", request.ItemKey), NodeIndex: request.NodeIndex,
 		SwitchOnly: token == GeneratedTokenTalentNodeSwitch,

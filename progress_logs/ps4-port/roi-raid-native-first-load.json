@@ -1,0 +1,52 @@
+{
+  "trial": "roi-raid-foundry-native",
+  "date": "2026-12-01",
+  "server_sha256": "03f5fc31f9944ecff562d7124cf3467d6f9f6872fb3cb0bd70bb9eb6cad3d7a2",
+  "emulator_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "selection": {
+    "public_hash": 260765522,
+    "native_director_index": 380,
+    "mode": "normal",
+    "native_launch_control": "green LAUNCH",
+    "character_level": 40,
+    "equipped_light": 400
+  },
+  "native_world_state": {
+    "initial_slice_set_loading": true,
+    "prologue_filler_timeout_ticks": 900,
+    "physics_join": true,
+    "in_world_log_state": true,
+    "ready_and_started_f12": true,
+    "content_ordinal": 21,
+    "effective_level_metric": 60,
+    "visual_body_or_movement_verified": false
+  },
+  "server_startup_failure": {
+    "command": "activity.player-ready/wrath-of-the-machine",
+    "error": "wrath native effect remains unqualified",
+    "first_time_utc": "2026-12-01T22:14:02Z",
+    "rejected_reconnect_times_utc": [
+      "2026-12-01T22:14:13Z",
+      "2026-12-01T22:14:20Z",
+      "2026-12-01T22:14:28Z"
+    ],
+    "native_result": "error.private_activity_host_lost_connection_to_bap"
+  },
+  "later_cleanup_crash": {
+    "thread": "SceFiosCallback",
+    "exit_code": 139,
+    "oom_killed": false,
+    "root_cause_qualified": false,
+    "interpretation": "Occurs after established startup dispatch rejection and native BAP-loss cleanup. Retry corrected startup before attributing a separate emulator fault."
+  },
+  "opening_source_observation": {
+    "registry": "9248431d",
+    "family_1_records": 76,
+    "family_2_records": 16,
+    "family_22_records": 16,
+    "family_4_records": 0,
+    "beacon_contact_verified": false
+  },
+  "earned_raid_progress_or_rewards": false,
+  "next_boundary": "Ordinary Ready/Started dispatch and source initial F16 must whole-write the opening before genuine player movement and beacon contact can be evaluated."
+}

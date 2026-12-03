@@ -1,0 +1,231 @@
+{
+  "image_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "build": "Orbis56578",
+  "scope": "Read-only source consumer; no guest writes.",
+  "method_table": [
+    {
+      "slot": "019a35e0",
+      "function": "00409420",
+      "method_hash": "3088896a"
+    },
+    {
+      "slot": "019a35f8",
+      "function": "00409710",
+      "method_hash": "4d7ddecb"
+    },
+    {
+      "slot": "019a3610",
+      "function": "004098e0",
+      "method_hash": "12d35ead"
+    }
+  ],
+  "schema_handles": [
+    {
+      "schema": "808022a5",
+      "guid": "117666f8",
+      "index_offset": 19615568,
+      "descriptor_offset": 19859776,
+      "span": 320,
+      "size": 120,
+      "parent": null,
+      "consumer_got": "019b2ad8",
+      "registry_guid_rva": "019cd398",
+      "runtime_handle": "028f5b20"
+    },
+    {
+      "schema": "80802c30",
+      "guid": "b69c9e40",
+      "index_offset": 19770864,
+      "descriptor_offset": 20092496,
+      "span": 320,
+      "size": 120,
+      "parent": null,
+      "consumer_got": "019b2ae0",
+      "registry_guid_rva": "019dd438",
+      "runtime_handle": "028f5b40"
+    }
+  ],
+  "functions": {
+    "authority": {
+      "start": "00409710",
+      "end": "004098e0",
+      "sha256": "25bc2e6511a8bf9f3936d1e2fb66a7b5288948ead639cb35e9759cfdff52346b",
+      "instructions": [
+        {
+          "rva": "0040973f",
+          "operation": "lea",
+          "operands": "rax, [rip + 0x15a9392]"
+        },
+        {
+          "rva": "004097c5",
+          "operation": "lea",
+          "operands": "rdi, [r14 + 0x218]"
+        },
+        {
+          "rva": "004097cc",
+          "operation": "mov",
+          "operands": "ecx, 0x1e"
+        },
+        {
+          "rva": "004097d1",
+          "operation": "mov",
+          "operands": "rsi, rbx"
+        },
+        {
+          "rva": "004097d4",
+          "operation": "rep movsd",
+          "operands": "dword ptr [rdi], dword ptr [rsi]"
+        }
+      ]
+    },
+    "getter": {
+      "start": "004098e0",
+      "end": "00409e90",
+      "sha256": "1d8941e60fa2f4d487d641ed58347a3805134b1228cd7854e45a2ef9afbd626a",
+      "instructions": [
+        {
+          "rva": "00409bf4",
+          "operation": "mov",
+          "operands": "dword ptr [r12 + 0x304], eax"
+        },
+        {
+          "rva": "00409bfc",
+          "operation": "movzx",
+          "operands": "eax, di"
+        },
+        {
+          "rva": "00409bff",
+          "operation": "imul",
+          "operands": "r14, rax, 0x2af0"
+        },
+        {
+          "rva": "00409c06",
+          "operation": "movsx",
+          "operands": "eax, byte ptr [r13 + r14 + 0x738]"
+        },
+        {
+          "rva": "00409c0f",
+          "operation": "mov",
+          "operands": "dword ptr [r12 + 0x2c8], eax"
+        },
+        {
+          "rva": "00409c17",
+          "operation": "vmovss",
+          "operands": "xmm0, dword ptr [r13 + r14 + 0x166c]"
+        },
+        {
+          "rva": "00409c21",
+          "operation": "vmovss",
+          "operands": "dword ptr [r12 + 0x2c4], xmm0"
+        },
+        {
+          "rva": "00409ccf",
+          "operation": "jmp",
+          "operands": "0x409d09"
+        },
+        {
+          "rva": "00409cd1",
+          "operation": "mov",
+          "operands": "byte ptr [r12 + 0x298], 1"
+        },
+        {
+          "rva": "00409cda",
+          "operation": "cmp",
+          "operands": "byte ptr [r12 + 0x299], 0"
+        },
+        {
+          "rva": "00409ce3",
+          "operation": "jne",
+          "operands": "0x409d09"
+        },
+        {
+          "rva": "00409ce5",
+          "operation": "mov",
+          "operands": "eax, dword ptr [r12 + 0x250]"
+        },
+        {
+          "rva": "00409ced",
+          "operation": "cmp",
+          "operands": "eax, dword ptr [r12 + 0x2c8]"
+        },
+        {
+          "rva": "00409cf5",
+          "operation": "jne",
+          "operands": "0x409d09"
+        },
+        {
+          "rva": "00409cf7",
+          "operation": "call",
+          "operands": "0x77b920"
+        },
+        {
+          "rva": "00409cfc",
+          "operation": "test",
+          "operands": "al, al"
+        },
+        {
+          "rva": "00409cfe",
+          "operation": "je",
+          "operands": "0x409d09"
+        },
+        {
+          "rva": "00409d00",
+          "operation": "mov",
+          "operands": "byte ptr [r12 + 0x299], 1"
+        },
+        {
+          "rva": "00409e19",
+          "operation": "lea",
+          "operands": "rcx, [rip + 0x15a8cc0]"
+        }
+      ]
+    },
+    "initialization": {
+      "start": "0090f180",
+      "end": "0090fbe0",
+      "sha256": "102f8ac3a34abd65f8dcb34583ce5f6eadac858efc30e992e134ea8ff6febbd4",
+      "instructions": [
+        {
+          "rva": "0090f6ed",
+          "operation": "mov",
+          "operands": "dword ptr [r15 + r14 + 0x738], 0xffffffff"
+        },
+        {
+          "rva": "0090f712",
+          "operation": "call",
+          "operands": "0x9111c0"
+        }
+      ]
+    },
+    "configuration": {
+      "start": "009111c0",
+      "end": "00911760",
+      "sha256": "61260ccbbe5347ca0712e89b4f5006ff9949278ff49647b036e3fe7759050c95",
+      "instructions": [
+        {
+          "rva": "0091131a",
+          "operation": "mov",
+          "operands": "r12d, dword ptr [rax + 0x90]"
+        },
+        {
+          "rva": "009113cc",
+          "operation": "mov",
+          "operands": "esi, r12d"
+        },
+        {
+          "rva": "00911487",
+          "operation": "mov",
+          "operands": "dword ptr [rbx + r14 + 0x738], esi"
+        }
+      ]
+    }
+  },
+  "conclusions": [
+    "Getter4098e0 sign-extends the local player's byte+738 into sensed runtime+2c8.",
+    "Authority409710 copies120bytes into runtime+218; the compared authority word+250 is offset38 in that state.",
+    "Started at runtime+299 requires equality of authority+250 and sensed+2c8, plus a separate77b920 prerequisite.",
+    "Initialization sets player+738 to-1; configuration9111c0 later writes the source configuration+90 value there.",
+    "Therefore-1 is a baseline, not an unconditional assignment for every native activity."
+  ],
+  "limits": "Assignment enum and77b920 prerequisite remain unnamed. Echoing an admitted observation cannot itself prove Started or a playable body."
+}

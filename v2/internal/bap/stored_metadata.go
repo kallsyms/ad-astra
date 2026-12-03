@@ -130,7 +130,7 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 	for field := range 16 {
 		stats.WriteBit(field == 4 || field == 9 || field >= 12)
 		if field == 4 {
-			writeAbilityPatternSlots(&stats, patterns)
+			writeAbilityPatternSlots(&stats, worldAbilitySlots{patterns: patterns})
 			continue
 		}
 		if field == 9 {
@@ -145,19 +145,8 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 			continue
 		}
 		if field >= 13 {
-			values := weaponStats[field]
-			if len(values) > 16 {
-				return nil, fmt.Errorf("weapon stats exceed native capacity")
-			}
-			for i := range 16 {
-				stat := investment.NativeStat{Index: -1}
-				if i < len(values) {
-					stat = values[i]
-				}
-				stats.WriteBit(true)
-				stats.WriteUint(uint64(int(stat.Index)+128), 8)
-				stats.WriteBit(true)
-				stats.WriteUint(uint64(uint32(stat.Value)^0x80000000), 32)
+			if err := writeWeaponStatVector(&stats, weaponStats[field]); err != nil {
+				return nil, err
 			}
 			continue
 		}
@@ -185,15 +174,42 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 	return body, nil
 }
 
+func writeWeaponStatVector(writer *SchemaBitWriter, values []investment.NativeStat) error {
+	if len(values) > 16 {
+		return fmt.Errorf("weapon stats exceed native capacity")
+	}
+	for index := range 16 {
+		stat := investment.NativeStat{Index: -1}
+		if index < len(values) {
+			stat = values[index]
+		}
+		writer.WriteBit(true)
+		writer.WriteUint(uint64(uint8(stat.Index)^0x80), 8)
+		writer.WriteBit(true)
+		writer.WriteUint(uint64(uint32(stat.Value)^0x80000000), 32)
+	}
+	return nil
+}
+
+type worldAbilitySlots struct {
+	patterns [5]int8
+	// Only one qualified exclusive-set modifier is published per slot.
+	modifiers [5]uint32
+}
+
 // The executable descriptors match in both builds: five 8080196c slots, each
 // with a signed byte and sixteen 32-bit modifier hashes (80805ba4).
-func writeAbilityPatternSlots(w *SchemaBitWriter, patterns [5]int8) {
-	for _, pattern := range patterns {
+func writeAbilityPatternSlots(w *SchemaBitWriter, abilities worldAbilitySlots) {
+	for slot, pattern := range abilities.patterns {
 		w.WriteBit(true)
 		w.WriteUint(uint64(int(pattern)+128), 8)
 		w.WriteBit(true)
-		for range 16 {
-			w.WriteUint(EmptyDefinitionHash, 32)
+		for index := range 16 {
+			hash := uint32(EmptyDefinitionHash)
+			if index == 0 && abilities.modifiers[slot] != 0 {
+				hash = abilities.modifiers[slot]
+			}
+			w.WriteUint(uint64(hash), 32)
 		}
 	}
 }

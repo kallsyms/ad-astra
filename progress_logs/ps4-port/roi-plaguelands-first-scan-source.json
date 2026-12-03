@@ -1,0 +1,673 @@
+{
+  "version": 1,
+  "build": 56578,
+  "native": {
+    "image_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+    "functions": {
+      "003cfb50": {
+        "start": "003cfb50",
+        "end": "003cfd20",
+        "sha256": "9a201288b42b50f972fbef919c9b5387a1f6a00782996696164beb0e9b484331",
+        "instructions": [
+          {
+            "rva": "003cfb94",
+            "operation": "lea",
+            "operands": "rax, [rip + 0x15e3845]"
+          },
+          {
+            "rva": "003cfb9b",
+            "operation": "mov",
+            "operands": "rax, qword ptr [rax]"
+          },
+          {
+            "rva": "003cfb9e",
+            "operation": "mov",
+            "operands": "eax, dword ptr [rax]"
+          },
+          {
+            "rva": "003cfba0",
+            "operation": "lea",
+            "operands": "rdx, [rbp - 0x60]"
+          },
+          {
+            "rva": "003cfba4",
+            "operation": "mov",
+            "operands": "rdi, rsi"
+          },
+          {
+            "rva": "003cfba7",
+            "operation": "mov",
+            "operands": "esi, eax"
+          },
+          {
+            "rva": "003cfba9",
+            "operation": "xor",
+            "operands": "ecx, ecx"
+          },
+          {
+            "rva": "003cfbab",
+            "operation": "call",
+            "operands": "0x337fe0"
+          },
+          {
+            "rva": "003cfbb0",
+            "operation": "test",
+            "operands": "al, al"
+          },
+          {
+            "rva": "003cfbb2",
+            "operation": "je",
+            "operands": "0x3cfcf5"
+          },
+          {
+            "rva": "003cfc4b",
+            "operation": "mov",
+            "operands": "rdi, r14"
+          },
+          {
+            "rva": "003cfc4e",
+            "operation": "call",
+            "operands": "0x108470"
+          },
+          {
+            "rva": "003cfc53",
+            "operation": "mov",
+            "operands": "rdi, rbx"
+          },
+          {
+            "rva": "003cfc56",
+            "operation": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "rva": "003cfc58",
+            "operation": "je",
+            "operands": "0x3cfc61"
+          },
+          {
+            "rva": "003cfc5a",
+            "operation": "mov",
+            "operands": "esi, 2"
+          },
+          {
+            "rva": "003cfc5f",
+            "operation": "jmp",
+            "operands": "0x3cfc66"
+          },
+          {
+            "rva": "003cfc61",
+            "operation": "mov",
+            "operands": "esi, 1"
+          },
+          {
+            "rva": "003cfc66",
+            "operation": "call",
+            "operands": "0x3d5710"
+          },
+          {
+            "rva": "003cfcd0",
+            "operation": "mov",
+            "operands": "rdi, rbx"
+          },
+          {
+            "rva": "003cfcd3",
+            "operation": "mov",
+            "operands": "rsi, r12"
+          },
+          {
+            "rva": "003cfcd6",
+            "operation": "mov",
+            "operands": "rdx, rcx"
+          },
+          {
+            "rva": "003cfcd9",
+            "operation": "call",
+            "operands": "0x3d5720"
+          },
+          {
+            "rva": "003cfcde",
+            "operation": "lea",
+            "operands": "rdi, [rbp - 0x30]"
+          },
+          {
+            "rva": "003cfce2",
+            "operation": "mov",
+            "operands": "esi, r15d"
+          },
+          {
+            "rva": "003cfce5",
+            "operation": "call",
+            "operands": "0x72050"
+          },
+          {
+            "rva": "003cfcea",
+            "operation": "mov",
+            "operands": "rax, qword ptr [rbp - 0x30]"
+          },
+          {
+            "rva": "003cfcee",
+            "operation": "mov",
+            "operands": "qword ptr [r14 + 0x20c], rax"
+          }
+        ]
+      },
+      "003cfa40": {
+        "start": "003cfa40",
+        "end": "003cfb50",
+        "sha256": "cb2ddd5df8c6961389df7b05887cf4ad085a50b5802db9dcba084468cac4a65e",
+        "instructions": [
+          {
+            "rva": "003cfa40",
+            "operation": "push",
+            "operands": "rbp"
+          },
+          {
+            "rva": "003cfa41",
+            "operation": "mov",
+            "operands": "rbp, rsp"
+          },
+          {
+            "rva": "003cfa44",
+            "operation": "push",
+            "operands": "r15"
+          },
+          {
+            "rva": "003cfa46",
+            "operation": "push",
+            "operands": "r14"
+          },
+          {
+            "rva": "003cfa48",
+            "operation": "push",
+            "operands": "rbx"
+          },
+          {
+            "rva": "003cfa49",
+            "operation": "push",
+            "operands": "rax"
+          },
+          {
+            "rva": "003cfa4a",
+            "operation": "mov",
+            "operands": "r15, rsi"
+          },
+          {
+            "rva": "003cfa4d",
+            "operation": "mov",
+            "operands": "rbx, rdi"
+          },
+          {
+            "rva": "003cfa50",
+            "operation": "lea",
+            "operands": "rdi, [rbx + 0x20c]"
+          },
+          {
+            "rva": "003cfa57",
+            "operation": "call",
+            "operands": "0x71f60"
+          },
+          {
+            "rva": "003cfa5c",
+            "operation": "cmp",
+            "operands": "eax, -1"
+          },
+          {
+            "rva": "003cfa5f",
+            "operation": "jne",
+            "operands": "0x3cfa6a"
+          },
+          {
+            "rva": "003cfab3",
+            "operation": "add",
+            "operands": "rdi, rax"
+          },
+          {
+            "rva": "003cfab6",
+            "operation": "sub",
+            "operands": "rdi, rdx"
+          },
+          {
+            "rva": "003cfab9",
+            "operation": "mov",
+            "operands": "rsi, r14"
+          },
+          {
+            "rva": "003cfabc",
+            "operation": "call",
+            "operands": "0x3d5820"
+          },
+          {
+            "rva": "003cfac1",
+            "operation": "mov",
+            "operands": "rdi, rbx"
+          },
+          {
+            "rva": "003cfac4",
+            "operation": "call",
+            "operands": "0x108cb0"
+          },
+          {
+            "rva": "003cfac9",
+            "operation": "mov",
+            "operands": "edx, eax"
+          },
+          {
+            "rva": "003cfacb",
+            "operation": "sar",
+            "operands": "edx, 0xd"
+          }
+        ]
+      },
+      "003d51d0": {
+        "start": "003d51d0",
+        "end": "003d5280",
+        "sha256": "3c63e912cf3b135551fdc63d1dd17445509ea22e5812b20e2349a41749f43738",
+        "instructions": [
+          {
+            "rva": "003d5213",
+            "operation": "lea",
+            "operands": "r15, [r14 + 0x30]"
+          },
+          {
+            "rva": "003d5217",
+            "operation": "mov",
+            "operands": "rdi, r15"
+          },
+          {
+            "rva": "003d521a",
+            "operation": "call",
+            "operands": "0x3d3670"
+          },
+          {
+            "rva": "003d521f",
+            "operation": "test",
+            "operands": "rax, rax"
+          },
+          {
+            "rva": "003d5222",
+            "operation": "je",
+            "operands": "0x3d5232"
+          },
+          {
+            "rva": "003d5224",
+            "operation": "vmovss",
+            "operands": "xmm0, dword ptr [rax + 0x24]"
+          },
+          {
+            "rva": "003d5229",
+            "operation": "vmovss",
+            "operands": "dword ptr [r14 + 0x288], xmm0"
+          },
+          {
+            "rva": "003d5232",
+            "operation": "test",
+            "operands": "rbx, rbx"
+          },
+          {
+            "rva": "003d5235",
+            "operation": "je",
+            "operands": "0x3d525b"
+          },
+          {
+            "rva": "003d5237",
+            "operation": "lea",
+            "operands": "rsi, [rbx + 0xc]"
+          },
+          {
+            "rva": "003d523b",
+            "operation": "mov",
+            "operands": "rdi, r15"
+          },
+          {
+            "rva": "003d523e",
+            "operation": "call",
+            "operands": "0x3d2790"
+          },
+          {
+            "rva": "003d5243",
+            "operation": "vmovss",
+            "operands": "xmm0, dword ptr [rbx + 0x18]"
+          },
+          {
+            "rva": "003d5248",
+            "operation": "vxorps",
+            "operands": "xmm1, xmm1, xmm1"
+          },
+          {
+            "rva": "003d524c",
+            "operation": "vucomiss",
+            "operands": "xmm0, xmm1"
+          },
+          {
+            "rva": "003d5250",
+            "operation": "jb",
+            "operands": "0x3d525b"
+          },
+          {
+            "rva": "003d5252",
+            "operation": "vmovss",
+            "operands": "dword ptr [r14 + 0x288], xmm0"
+          }
+        ]
+      },
+      "003d5720": {
+        "start": "003d5720",
+        "end": "003d5820",
+        "sha256": "b0fd6d6985dbeedafb78b4b997875f9d08861216fcf8a580938434849fde6b70",
+        "instructions": [
+          {
+            "rva": "003d57b9",
+            "operation": "mov",
+            "operands": "eax, dword ptr [r14]"
+          },
+          {
+            "rva": "003d57bc",
+            "operation": "cmp",
+            "operands": "eax, dword ptr [rbx + 0x28c]"
+          },
+          {
+            "rva": "003d57c2",
+            "operation": "jle",
+            "operands": "0x3d57fa"
+          },
+          {
+            "rva": "003d57c4",
+            "operation": "mov",
+            "operands": "dword ptr [rbx + 0x294], 0"
+          },
+          {
+            "rva": "003d57ce",
+            "operation": "lea",
+            "operands": "r15, [rbx + 0x30]"
+          },
+          {
+            "rva": "003d57d2",
+            "operation": "mov",
+            "operands": "rdi, r15"
+          },
+          {
+            "rva": "003d57d5",
+            "operation": "vxorps",
+            "operands": "xmm0, xmm0, xmm0"
+          },
+          {
+            "rva": "003d57d9",
+            "operation": "call",
+            "operands": "0x3d3f80"
+          },
+          {
+            "rva": "003d57de",
+            "operation": "mov",
+            "operands": "eax, dword ptr [r14]"
+          },
+          {
+            "rva": "003d57e1",
+            "operation": "mov",
+            "operands": "dword ptr [rbx + 0x28c], eax"
+          },
+          {
+            "rva": "003d57e7",
+            "operation": "movzx",
+            "operands": "esi, byte ptr [r14 + 4]"
+          },
+          {
+            "rva": "003d57ec",
+            "operation": "mov",
+            "operands": "rdi, r15"
+          },
+          {
+            "rva": "003d57ef",
+            "operation": "call",
+            "operands": "0x3d4040"
+          }
+        ]
+      },
+      "003d5820": {
+        "start": "003d5820",
+        "end": "003d5850",
+        "sha256": "10fbe2e2ff2400991e5c15992e96f639912a382ea8a734bb163f4e32f213a9d7",
+        "instructions": [
+          {
+            "rva": "003d5820",
+            "operation": "mov",
+            "operands": "al, byte ptr [rdi + 0x291]"
+          },
+          {
+            "rva": "003d5826",
+            "operation": "mov",
+            "operands": "byte ptr [rsi], al"
+          },
+          {
+            "rva": "003d5828",
+            "operation": "vmovss",
+            "operands": "xmm0, dword ptr [rdi + 0x294]"
+          },
+          {
+            "rva": "003d5830",
+            "operation": "vdivss",
+            "operands": "xmm0, xmm0, dword ptr [rdi + 0x288]"
+          },
+          {
+            "rva": "003d5838",
+            "operation": "vmovss",
+            "operands": "dword ptr [rsi + 4], xmm0"
+          },
+          {
+            "rva": "003d583d",
+            "operation": "mov",
+            "operands": "eax, dword ptr [rdi + 0x28c]"
+          },
+          {
+            "rva": "003d5843",
+            "operation": "mov",
+            "operands": "dword ptr [rsi + 8], eax"
+          },
+          {
+            "rva": "003d5846",
+            "operation": "ret",
+            "operands": ""
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "808030de": {
+        "schema": "808030de",
+        "guid": "64359378",
+        "index_offset": 19692160,
+        "descriptor_offset": 20460864,
+        "span": 120,
+        "size": 536,
+        "parent": "80800f51"
+      },
+      "808031f0": {
+        "schema": "808031f0",
+        "guid": "25354814",
+        "index_offset": 19633264,
+        "descriptor_offset": 21204640,
+        "span": 84,
+        "size": 112,
+        "parent": "80800f2f"
+      },
+      "80803139": {
+        "schema": "80803139",
+        "guid": "8cdd522b",
+        "index_offset": 19731216,
+        "descriptor_offset": 21450968,
+        "span": 84,
+        "size": 720,
+        "parent": "80802361"
+      },
+      "8080318f": {
+        "schema": "8080318f",
+        "guid": "b4a3096b",
+        "index_offset": 19769136,
+        "descriptor_offset": 20678400,
+        "span": 312,
+        "size": 672,
+        "parent": "80802470"
+      },
+      "808031cb": {
+        "schema": "808031cb",
+        "guid": "d2dc6302",
+        "index_offset": 19795856,
+        "descriptor_offset": 21610176,
+        "span": 84,
+        "size": 32,
+        "parent": "8080080f"
+      },
+      "8080311a": {
+        "schema": "8080311a",
+        "guid": "7edc8740",
+        "index_offset": 19718208,
+        "descriptor_offset": 20012336,
+        "span": 112,
+        "size": 48,
+        "parent": "8080065b"
+      }
+    },
+    "logical_physical_reference": "20c",
+    "physical_offsets": {
+      "duration": "288",
+      "restart_revision": "28c",
+      "scanning": "291",
+      "progress": "294"
+    },
+    "semantics": "Sense field0 is Scanning, field1 is progress/duration, field2 is the acknowledged restart revision. Enabled belongs to authority808030cc."
+  },
+  "source_catalog_sha256": "2803a05b4287749904ee8915937175a66ef32f18ac016b7cee8a7b82e81910cd",
+  "sources": {
+    "817a9918": {
+      "schema": "80800861",
+      "bytes": 971,
+      "sha256": "5b646fec344820964a495ac59a2eeebb81e175c85d8830344f497b5c1392c630"
+    },
+    "817a990d": {
+      "schema": "8080076e",
+      "bytes": 1126,
+      "sha256": "f5d5bd9a6c422a9af94012133d1e3051136094390d534bcd80861071488a2413"
+    },
+    "817a991f": {
+      "schema": "808009a2",
+      "bytes": 192,
+      "sha256": "3a53e53ae91459e1505268663a325b176d444ebfdf2354be0409fe006377c2ed"
+    },
+    "817bcd5f": {
+      "schema": "80800734",
+      "bytes": 7940,
+      "sha256": "8fa2d71b42a7e5a30f15197e152334d85344dd258530426645c4f6e51e4b9a25"
+    },
+    "817bcd62": {
+      "schema": "80800861",
+      "bytes": 1888,
+      "sha256": "2052c731baadb984f3a5195a06e3c03cda5800a96ef35275af32270183b4ddfe"
+    }
+  },
+  "controller": {
+    "key": "cb140fae",
+    "variant": 63,
+    "index": 0,
+    "config_tag": "817a9918",
+    "descriptor_offset": 648,
+    "component_class": "808030de",
+    "map_bubble": 14,
+    "sense_schema": "8080315e",
+    "auth_schema": "808030cc",
+    "definition_root": 648,
+    "placement_identity": "a5d5606f60bb6679",
+    "authority": "808030cc",
+    "sense": "8080315e"
+  },
+  "unmanaged_source": {
+    "object_tag": "817a990d",
+    "registry": "79d0106b",
+    "resource_group": 2,
+    "declaration_row": 464,
+    "map": -1,
+    "phase_hash": "811c9dc5",
+    "table_tag": "817a991f",
+    "placement": {
+      "identity": "a5d5606f60bb6679",
+      "offset": 48,
+      "template": "817bcd5f",
+      "rotation": [
+        0.0,
+        0.0,
+        0.42261815071105957,
+        -0.9063078165054321
+      ],
+      "position": [
+        361.6346130371094,
+        -268.29437255859375,
+        9.047337532043457
+      ],
+      "arguments": []
+    },
+    "components": [
+      "817bcd60",
+      "817bcd61",
+      "817bcd62",
+      "80ab0f7a",
+      "817bcd63",
+      "809a496e",
+      "817bcd64",
+      "80aade40",
+      "80ced2ba",
+      "80aae1d4"
+    ]
+  },
+  "scanner": {
+    "component_ordinal": 2,
+    "tag": "817bcd62",
+    "definition": "80803139",
+    "definition_root": 824,
+    "runtime": "8080318f",
+    "runtime_view": 144,
+    "initial": "808031cb",
+    "initial_view": 104
+  },
+  "duration": {
+    "authored_override": -1.0,
+    "override_offset": 128,
+    "policy": "Negative override inherits the resolved generic interaction definition+24; no numeric default duration or wall-clock time is inferred.",
+    "inherited_numeric_value": null
+  },
+  "boundary": "This unmanaged target is separate from F1 member demand. The prior 860 direct world placements omitted this declared scenario placement table.",
+  "independent_native_observation": {
+    "source": "progress_logs/ps4-port/roi-plaguelands-native-first-scan.json",
+    "sha256": "39ad01fb27a95903a539faddb82c7f15d7127e92b8a06d6c1429ab354354cae6",
+    "native_completion": {
+      "frame": 7842,
+      "time_unix": 1796224731.787101,
+      "sequence": 32,
+      "scanning": false,
+      "progress": 1.0111106634140015,
+      "restart_revision": 1
+    },
+    "target_position": [
+      361.634613,
+      -268.294373,
+      9.047338
+    ],
+    "input_position": [
+      363.875,
+      -269.292725,
+      9.083407
+    ],
+    "persisted_stage": 1,
+    "earned_scan": true,
+    "kills": 0,
+    "assists": [],
+    "boundary": "Access-owned ordinary input and original completion; source exporter performs no live access. Zero kills independently excludes a mandatory opening F1 kill prerequisite."
+  },
+  "rejected_mutations": [
+    "wrong-F63-target-identity",
+    "missing-unmanaged-table-declaration",
+    "wrong-unmanaged-instance",
+    "live-Vandal-template-substitution",
+    "wrong-physical-scanner-schema",
+    "fabricated-duration-override",
+    "wrong-progress-normalization",
+    "old-Grid-as-scanner-position"
+  ]
+}

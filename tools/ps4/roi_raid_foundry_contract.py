@@ -13,7 +13,8 @@ from pathlib import Path
 import struct
 
 from roi_strike_contract import Tags, pointer, rows, u32
-from roi_strike_collectible_layout import legacy_fields, native_fields
+from roi_strike_collectible_layout import legacy_fields, native_fields_for_schema, native_type_index
+from dynamic_type import decode as dynamic_type
 
 
 # GUIDs and descriptor VAs come from the independently exported PS3 type
@@ -24,7 +25,49 @@ LAYOUTS = {
     "80800610": (0xF0CAF4C6, 0x011523A0),
     "80800883": (0xBEC8BEEF, 0x0113F258),
     "8080054e": (0x7418385E, 0x011215E0),
+    "808029bc": (0x90E7E196, 0x011D2F40),
+    "808029b6": (0x52E047ED, 0x01113DE0),
 }
+
+
+def damage_profiles(tags, component_tags=(0x8179EED9, 0x80AAA3A4)):
+    metadata = dynamic_type(tags.get(0x80AAC4E7, 0x80800000))
+    fields = {member["name"]: member for member in metadata["members"]}
+    expected = {"base_vitality": (0x1C0, 9), "damage_sections": (0x1C8, 23), "shield_sections": (0x2D8, 23)}
+    if any((fields[name]["ordinal_or_offset"], fields[name]["kind"]) != value for name, value in expected.items()):
+        raise ValueError("native named damage fields changed")
+
+    def bits(blob, at, words):
+        return [word * 32 + bit for word in range(words) for bit in range(32)
+                if u32(blob, at + word * 4) & (1 << bit)]
+
+    profiles = {}
+    for tag in component_tags:
+        blob = tags.get(tag, 0x80800861)
+        root = pointer(blob, 24)
+        if u32(blob, root - 4) != 0x80AAC4E7:
+            raise ValueError("holder damage definition class changed")
+        sections = []
+        for section in rows(blob, root + 0x1C8, 0x808029BC, 208):
+            rules = []
+            for rule in rows(blob, section + 192, 0x80802B6A, 84):
+                flags = list(blob[rule + 72:rule + 76])
+                if any(value not in (0, 1) for value in flags):
+                    raise ValueError("invalid native damage-rule ignore flag")
+                rules.append(dict(offset=rule, include_categories=bits(blob, rule, 1),
+                    exclude_categories=bits(blob, rule + 4, 1), include_properties=bits(blob, rule + 8, 8),
+                    exclude_properties=bits(blob, rule + 40, 8), ignore_flags=flags,
+                    scale=struct.unpack_from("<f", blob, rule + 80)[0]))
+            sections.append(dict(offset=section, name_hash=f"{u32(blob, section + 24):08x}",
+                kind=blob[section + 160], default_scale=struct.unpack_from("<f", blob, section + 188)[0],
+                rules=rules))
+        profiles[f"{tag:08x}"] = dict(root=root, base_vitality=struct.unpack_from("<f", blob, root + 0x1C0)[0],
+            sections=sections, shield_sections=[dict(priority=struct.unpack_from("<h", blob, at)[0],
+                section_index=struct.unpack_from("<H", blob, at + 2)[0])
+                for at in rows(blob, root + 0x2D8, 0x80802130, 4)])
+    return dict(metadata=metadata, profiles=profiles,
+        interpretation="The existing native damage rule semantics use the first matching rule, otherwise default scale; higher shield priority is processed first. Their general PS3 consumer is qualified, while live Orbis effect application remains to be observed.",
+        limits="Category4 remains numeric here. A shield rule accepting category4 does not independently prove a SIVA charge pickup, projectile or impact.")
 
 
 def endpoint(blob, at):
@@ -114,21 +157,27 @@ def main():
     tags = Tags(args.tags)
     result = export(tags)
     image = args.native_image.read_bytes()
+    native_index = native_type_index(image)
     result["native_executable_sha256"] = hashlib.sha256(image).hexdigest()
     with args.legacy_elf.open("rb") as handle:
         result["legacy_executable_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
     layouts = {}
     for schema, (guid, legacy_va) in LAYOUTS.items():
-        native_descriptor, table, native = native_fields(image, guid)
+        native_descriptor, table, native = native_fields_for_schema(image, int(schema, 16), native_index)
         legacy_descriptor, legacy = legacy_fields(args.legacy_elf, legacy_va, guid)
         same_order = [(row["kind"], row["extra"]) for row in native] == [(row["kind"], row["extra"]) for row in legacy]
+        if not same_order:
+            raise ValueError(f"native and legacy fixup field orders differ for {schema}")
         layouts[schema] = dict(guid=f"{guid:08x}", native_descriptor=native_descriptor,
+                               native_guid=native_index[int(schema, 16)]["guid"],
                                native_field_table=table, legacy_descriptor=legacy_descriptor,
                                same_typed_field_order=same_order, native=native, legacy=legacy)
     result["layouts"] = layouts
-    # The installed monitor descriptor has this schema, but its old GUID has
-    # no match in this executable. Its +68 operand is retained without naming
-    # it a native target until the new producer/consumer is independently joined.
+    result["holder_damage"] = damage_profiles(tags)
+    result["native_leaf_types"] = {f"{schema:08x}": native_index[schema] for schema in (0x80802B6A, 0x80802130)}
+    # The legacy GUID is absent. roi_raid_monitor_contract.py independently
+    # resolves the changed native GUID through its source ordinal and proves
+    # this reference's count/identifier consumer; no old GUID is substituted.
     result["unmatched_legacy_type_guids"] = {"80800733": "b85be051"}
     if tags.missing:
         raise ValueError("missing Foundry source tags")

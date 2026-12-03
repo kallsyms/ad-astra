@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "date": "2026-12-01",
+  "purpose": "unchanged-state native Quest-tab and Director reference-layout comparison",
+  "build": 56578,
+  "baseline_binary_sha256": "a16697b2db78c52907a0f1a04de4e809fdac04f9a0fe2e54e74bc2d7f7822f92",
+  "baseline_source": "roi-strike/check, frozen exact baseline; copied to roi-catalog/quest-ui-src",
+  "output_binary": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-native-reference-buckets",
+  "output_binary_sha256": "3f41c75b9532d99c1c3f1b4b5e2b6266b61d265d284f31fcfd596bc4995e0eac",
+  "overlaid_files": [
+    {
+      "path": "v2/internal/investment/orbis_inventory_layout.go",
+      "sha256": "f8bd617011caa34ed69ebd10e2aa3fb03eab5878c4b11f49d8dd0a86fd17b226"
+    },
+    {
+      "path": "v2/internal/investment/orbis_inventory_layout.json",
+      "sha256": "72333362bd9aab0c574a0e9782e4fbdcb9472a4d4fabf1f60e1abd34c61f1bbe"
+    },
+    {
+      "path": "v2/internal/investment/orbis_inventory_layout_test.go",
+      "sha256": "e3f33a3b874fb0f404fb38456ff9283ed349cc65b7292ef7ea637dfa6ffb36cd"
+    },
+    {
+      "path": "v2/internal/bap/orbis_inventory_references.go",
+      "sha256": "a089d650bdda9dd009cbe29939b4783f4bda117f099e56e9e845bf09fa0f3088"
+    },
+    {
+      "path": "v2/internal/bap/orbis_inventory_references_test.go",
+      "sha256": "8ed93e753ae1f5e8eedca84c9cf702b26e402a44ce3f3cbe6436c241436c8342"
+    },
+    {
+      "path": "v2/internal/bap/orbis_investment.go",
+      "sha256": "520626fc7299476651365c52cb8727ce0467b5379a778a7e7e151ada6bd386a9"
+    }
+  ],
+  "existing_file_diff": {
+    "v2/internal/bap/orbis_investment.go": [
+      "storedReferenceEntries -> orbisStoredReferenceEntries",
+      "range 340 -> range investment.OrbisSelectedReferenceCapacity"
+    ]
+  },
+  "database_mutated": false,
+  "native_scalar_baseline_added": false,
+  "virtual_quest_parent_granted": false,
+  "provider_modified": false,
+  "test_command": "go test ./v2/internal/investment ./v2/internal/bap -run 'TestOrbis|TestPS3InventoryRefusesOrbisOnly' -count=1",
+  "test_result": {
+    "investment": "pass 0.011s",
+    "bap": "pass 0.673s"
+  },
+  "native_comparison_status": "handed to sole controller; outcome pending",
+  "native_observations": [
+    {
+      "boundary": "ordinary on-orbit Quest tab",
+      "result": "pass",
+      "before_count": 0,
+      "after_count": 3,
+      "shown_step": "Kovik's Sin, step 2: The Wretched Eye",
+      "private_screenshot": "runs/roi-wretched-eye-native/slotfix-quests.png",
+      "same_database_state": true,
+      "canonical_wretched_slot": 280,
+      "parent_granted": false,
+      "scalar_history_changed": false
+    }
+  ]
+}

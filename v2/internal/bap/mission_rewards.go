@@ -57,6 +57,12 @@ func writeMissionRewardItemsForBuild(w *SchemaBitWriter, items []missionRewardIt
 		}
 		w.WriteUint(uint64(item.Quantity)^0x80000000, 32)
 		w.WriteUint(uint64(kind), 16)
+		if build == bapwire.ClientBuildOrbis56578 {
+			// Native 808019a8 adds a required raw32 at +0xc0. The
+			// scoreboard initializer at 010d7050 fills it with the empty
+			// definition value in all four slots. Its use is unqualified.
+			w.WriteUint(EmptyDefinitionHash, 32)
+		}
 	}
 	return nil
 }

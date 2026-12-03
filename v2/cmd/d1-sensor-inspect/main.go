@@ -10,12 +10,15 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("d1-sensor-inspect", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	input := fs.String("input", "", "decrypted_bap.jsonl path, or - for stdin (read once to EOF)")
+	clientBuild := fs.String("client-build", "ps3", "captured schema dialect: ps3 or orbis-56578")
 	conn := fs.Int("conn", -1, "connection index; omit for all")
 	key := fs.String("key", "", "sensor registry key in hexadecimal, e.g.85639451")
 	variant := fs.Int("variant", -1, "sensor variant/family; omit for all")
@@ -32,6 +35,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return fmt.Errorf("filter outside supported integer range")
 	}
 	f := filters{Connection: *conn, Variant: *variant, Index: *index, History: *history, NativeField: *nativeField}
+	switch *clientBuild {
+	case "ps3":
+		f.Build = bapwire.ClientBuildPS3
+	case string(bapwire.ClientBuildOrbis56578):
+		f.Build = bapwire.ClientBuildOrbis56578
+	default:
+		return fmt.Errorf("unsupported client build %q", *clientBuild)
+	}
 	if *key != "" {
 		v, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(*key), "0x"), 16, 32)
 		if err != nil {

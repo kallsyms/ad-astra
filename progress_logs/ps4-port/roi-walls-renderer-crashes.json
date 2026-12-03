@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "emulator_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "guest_eboot_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+  "assists": "None in either saved campaign run.",
+  "observations": [
+    {
+      "attempt": "01",
+      "finished_utc": "2026-12-02T05:30:02.240736139Z",
+      "exit_code": 139,
+      "oom_killed": false,
+      "invalid_address": "0x92",
+      "requested_size": "Not logged; at least1GiB follows from the source branch.",
+      "caller": "Not logged; pending observer.",
+      "last_position": [
+        390.6018,
+        -537.8062,
+        12.995
+      ],
+      "source_tail_path": "roi-campaign/walls-divide-recovery/gpu-crash01-tail-private.log",
+      "source_tail_sha256": "83482b830a8f8ee7e37ef41137ad957e0c2e9de7bfc1f4e348e98f0724debffb",
+      "selected_lines": [
+        "[Render.Vulkan] <Info> (shadPS4:GpuComm) vk_pipeline_cache.cpp:629 CompileModule: Compiling fs shader 0xa983caf7b259828e (permutation)",
+        "[Render.Vulkan] <Info> (shadPS4:GpuComm) vk_pipeline_cache.cpp:351 GetGraphicsPipeline: Compiling graphics pipeline 0x2bda4dfac7ccaf34",
+        "[Debug] <Critical> (shadPS4:GpuComm) memory.cpp:111 ClampRangeSize: Assertion Failed!",
+        "Attempted to access invalid address 0x92"
+      ],
+      "limits": "Last compiled shader/pipeline is proximity evidence, not the faulting caller identity."
+    },
+    {
+      "attempt": "03",
+      "finished_utc": "2026-12-02T05:39:34.339423877Z",
+      "exit_code": 139,
+      "oom_killed": false,
+      "invalid_address": "0x492",
+      "requested_size": "Not logged; at least1GiB follows from the source branch.",
+      "caller": "Not logged; pending observer.",
+      "last_position": [
+        351.2285461425781,
+        -475.4471740722656,
+        7.5523810386657715
+      ],
+      "source_tail_path": "roi-campaign/walls-divide-recovery/gpu-crash03-tail-private.log",
+      "source_tail_sha256": "6522131f91b557b26162ad4dfe71e5af68e011f9d741b78ae1e6ac127f5064fa",
+      "selected_lines": [
+        "[Render.Vulkan] <Info> (shadPS4:GpuComm) vk_pipeline_cache.cpp:629 CompileModule: Compiling fs shader 0x81d35bc9f14ec67e (permutation)",
+        "[Render.Vulkan] <Info> (shadPS4:GpuComm) vk_pipeline_cache.cpp:351 GetGraphicsPipeline: Compiling graphics pipeline 0x38fc33aeabf61a42",
+        "[Debug] <Critical> (shadPS4:GpuComm) memory.cpp:111 ClampRangeSize: Assertion Failed!",
+        "Attempted to access invalid address 0x492"
+      ],
+      "limits": "Last compiled shader/pipeline is proximity evidence, not the faulting caller identity."
+    }
+  ]
+}

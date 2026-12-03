@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "native_image_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "tool_sha256": "0504ee02ed24732f259450d95b6f616ab79b5be4af0ce4826300a2d5a77e9f23",
+  "source_sha256": "b6ac2961de4dbc87616f366483aa2a544a2cf125b484f95e5a01e21ce680b53e",
+  "controls": [
+    {
+      "name": "ambiguous-class",
+      "changed_report_sha256": "6bf2f343a74604cac9235028c03729f2c734a999c3126761f5cc62620f2d62f3",
+      "rejected": "installed attack dictionary is not unique by source class"
+    },
+    {
+      "name": "wrong-tag",
+      "changed_report_sha256": "624d29ebcc0c7c5a0fc77afe3b46c0d07ec12286aad7f39dedb4791ea9ea2760",
+      "rejected": "unique installed attack dictionary entry changed"
+    },
+    {
+      "name": "wrong-package",
+      "changed_report_sha256": "ecd0bcd52f0fe17c8c328b7aa713abb081fb215f048845c0bee1fb8d65edb739",
+      "rejected": "unique installed attack dictionary entry changed"
+    },
+    {
+      "name": "duplicate-entry",
+      "changed_report_sha256": "afa7e3b123facdb43030464ca3aa7ae87d1e00c8893f400b5d481370f4f59ad4",
+      "rejected": "unique installed attack dictionary entry changed"
+    },
+    {
+      "name": "class-GUID",
+      "rva": "01927458",
+      "old": "ea",
+      "new": "eb",
+      "rejected": "native dictionary class registration or descendants changed"
+    },
+    {
+      "name": "class-GOT-selector",
+      "rva": "0031819b",
+      "old": "71",
+      "new": "70",
+      "rejected": "native attack dictionary selector changed at 00318198"
+    },
+    {
+      "name": "type-match-field",
+      "rva": "000e8bec",
+      "old": "08",
+      "new": "09",
+      "rejected": "native attack dictionary selector changed at 000e8bea"
+    }
+  ],
+  "limit": "Installed tag_meta class query plus native read-only source controls; no modified image is executed."
+}

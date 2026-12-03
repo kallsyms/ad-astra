@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "build": "56578.17.04.12.1251.evil",
+  "source": {
+    "registry": "81656598",
+    "root": "80b1a000",
+    "root_reference_offset": 60,
+    "registry_class": "80800659",
+    "registry_sha256": "2262854f7af6a194cd4e3b936150b9f17db54944f046c52c61a43ce4d91c5466",
+    "array_offset": 32,
+    "array_record_stride": 32,
+    "record_name_hash_offset": 0,
+    "record_selector_offset": 24
+  },
+  "catalogue": {
+    "native_records": 3902,
+    "legacy_records": 3083,
+    "shared_hashes": 3082,
+    "native_only_hashes": 820,
+    "canonical_slots": 3903,
+    "wire_capacity": 4096
+  },
+  "native_only_table": {
+    "path": "v2/internal/bap/orbis56578_native_only_incidents.txt",
+    "sha256": "3ca530894e88abd8b8605760062b6cbb101783f1f2c635efaf5817a62a52928e"
+  },
+  "legacy_map_sha256": "2242e853dc980cf061b89cdd01858e008561bce2ec9d8acc5a6c73a9738b5f7c",
+  "observed_companions": [
+    {
+      "native_index": 937,
+      "name_hash": "3f96396f",
+      "canonical_projection_index": 3249
+    },
+    {
+      "native_index": 970,
+      "name_hash": "42d70d5a",
+      "canonical_projection_index": 3262
+    },
+    {
+      "native_index": 1864,
+      "name_hash": "7afc7d54",
+      "canonical_projection_index": 3433
+    },
+    {
+      "native_index": 2920,
+      "name_hash": "bdfc0505",
+      "canonical_projection_index": 3711
+    },
+    {
+      "native_index": 3336,
+      "name_hash": "d889ed18",
+      "canonical_projection_index": 3802
+    },
+    {
+      "native_index": 3689,
+      "name_hash": "f0f0ee15",
+      "canonical_projection_index": 3870
+    }
+  ],
+  "policy": "Legacy canonical indices retain their meanings. Native-only hashes receive distinct internal projection indices after the legacy range; these are not claimed to be legacy client IDs. Every installed native event, order, argument and payload byte survives reversible Orbis translation. Unknown native indices remain rejected; no events are dropped or granted gameplay meaning by this mapping.",
+  "evidence": "Two actual selected-owned terminal reports in roi-king-native-upper-combat.json; anonymized complete payloads in v2/internal/bap/testdata/roi-native-combat-incidents.json. Existing admission/ownership/generation conditions remain independently required.",
+  "verification": {
+    "native_registry_reproduction": "Regenerated legacy map byte-identical; native-only table SHA verified.",
+    "ordinary_outer_ingress": "TestROICampaignNativeCombatIngressCountsOwnedReportsOnce: selected-owned terminal count2, replay idempotent, foreign subject rejected, no objective advance. BAP0.705s.",
+    "race": "Focused actual outer ingress/native union/payload/existing PS3 combat cohort, -race -count=5: BAP12.562s.",
+    "staticcheck": "Workflow-pinned v0.8.1 ./v2/internal/bap passed.",
+    "native_acceptance": "Upper5 source1116bd6e: new ordinary controller attacks accepted four actual selected-owned terminals3210eea4/3210eea5/3210eea8/3210eeaa, each matched to committed combat.report revision792/801/1362/1381. Snapshot deaths5/kills4/primary0. Complete ordered native companions preserved. See roi-king-native-upper5-combat.json. No rejected upper4 report replay."
+  }
+}

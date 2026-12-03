@@ -217,7 +217,7 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 		if err = exoticEquipEligibility(equipped).Err(); err != nil {
 			return err
 		}
-		if e = updateCharacterLightTx(ctx, tx, in.CharacterID, now); e != nil {
+		if e = s.updateCharacterLightTx(ctx, tx, in.CharacterID, now); e != nil {
 			return e
 		}
 	}
@@ -239,7 +239,7 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 	}
 	return tx.Commit()
 }
-func updateCharacterLightTx(ctx context.Context, tx *transaction, characterID, now string) error {
+func (s *Store) updateCharacterLightTx(ctx context.Context, tx *transaction, characterID, now string) error {
 	rows, err := tx.QueryContext(ctx, `SELECT bucket,power_level FROM items WHERE character_id=? AND container='equipped'`, characterID)
 	if err != nil {
 		return err
@@ -259,7 +259,14 @@ func updateCharacterLightTx(ctx context.Context, tx *transaction, characterID, n
 	if err != nil {
 		return err
 	}
-	light := investment.EquippedLight(powers)
+	character := Character{ID: characterID}
+	if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, characterID).Scan(&character.ProgressionJSON); err != nil {
+		return err
+	}
+	light, err := s.EquippedLight(character, powers)
+	if err != nil {
+		return err
+	}
 	_, err = tx.ExecContext(ctx, `UPDATE characters SET light=?,power=?,updated_at=? WHERE id=?`, light, light, now, characterID)
 	return err
 }

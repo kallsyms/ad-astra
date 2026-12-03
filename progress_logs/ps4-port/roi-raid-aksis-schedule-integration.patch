@@ -1,0 +1,91 @@
+--- a/v2/internal/game/roi_raid_definition.go
++++ b/v2/internal/game/roi_raid_definition.go
+@@ -29,7 +29,7 @@
+ 	}
+ 	return Definition{
+ 		Activity: "wrath-of-the-machine", ActivityHash: 260765522,
+-		Source: missionCommonScript(roiRaidVosikScript() + "\n" + MustLoadScript("roi_raid.js", roiRaidSource)),
++		Source: missionCommonScript(roiRaidVosikScript() + "\n" + roiRaidAksisScheduleScript() + "\n" + MustLoadScript("roi_raid.js", roiRaidSource)),
+ 		Commands: []CommandCapability{
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "strike.quest.credit", Names: []string{"roi-raid.vosik", "roi-raid.siege", "roi-raid.aksis"}},
+@@ -55,6 +55,7 @@
+ 			}},
+ 			beaconSuccessors,
+ 			stationPositions,
++			roiRaidAksisScheduleCapability(),
+ 			{Type: "activity.complete", Names: []string{"wrath-of-the-machine"}},
+ 			{Type: "activity.results", Names: []string{"wrath-of-the-machine"}},
+ 		},
+--- a/v2/internal/game/scripts/roi_raid.js
++++ b/v2/internal/game/scripts/roi_raid.js
+@@ -1245,7 +1245,9 @@
+             emit("vosik-rearm");
+         } else if (phase === "guard-boss") {
+             var aksis = ctx.state.aksis;
+-            if (aksis.stage === "teleport" && event.atUnixMilli >= aksis.stunDeadline) { fail("aksis-missed-stun"); return; }
++            if (aksis.stage === "teleport" && event.atUnixMilli >= aksis.stunDeadline) {
++                ROIRaidAksisSchedule.beginMissedStunDensity(ctx,event,{key:key,emit:emit});
++            }
+             if (aksis.stage === "final-stand" && event.atUnixMilli >= aksis.finalDeadline) { fail("aksis-final-stand"); return; }
+             if (aksis.stage !== "density") return;
+             // One source simulator samples the party serially. Protection is
+@@ -1283,4 +1285,5 @@
+             emit("aksis-rearm-" + (aksis.cycle % 3));
+         }
+     });
++    ROIRaidAksisSchedule.install(ctx,{key:key,emit:emit});
+ })
+--- a/v2/internal/bap/roi_raid_contract.go
++++ b/v2/internal/bap/roi_raid_contract.go
+@@ -87,6 +87,9 @@
+ 				if err := activity.roiRaidAksisPostDelivery(ctx); err != nil {
+ 					return err
+ 				}
++				if err := activity.roiRaidAksisSchedulePostDelivery(ctx); err != nil {
++					return err
++				}
+ 				if err := activity.roiRaidFoundryStationPostDelivery(ctx); err != nil {
+ 					return err
+ 				}
+@@ -221,7 +224,7 @@
+ 	}
+ 	for _, project := range []func(game.Command, map[string]any) ([]storySensorCommand, bool, error){
+ 		activity.roiRaidAksisEmpowermentCommands,
+-		roiRaidFoundryStationPositionCommands, roiRaidFoundryBeaconRearmCommands, roiRaidFoundryCommands, roiRaidVosikCommands, roiRaidSiegeCommands, roiRaidAksisCommands,
++		roiRaidFoundryStationPositionCommands, roiRaidFoundryBeaconRearmCommands, roiRaidFoundryCommands, roiRaidVosikCommands, roiRaidSiegeCommands, roiRaidAksisTargetCommands, roiRaidAksisCommands,
+ 	} {
+ 		if handled {
+ 			break
+--- a/v2/internal/bap/roi_raid_deadline.go
++++ b/v2/internal/bap/roi_raid_deadline.go
+@@ -109,7 +109,7 @@
+ 	}
+ 	state := activity.game.Snapshot().State
+ 	deadline := roiRaidNextDeadline(state)
+-	for _, query := range []*missionDeadline{activity.roiRaidAksisPillarDeadline(state), activity.roiRaidFoundryStationDeadline(state)} {
++	for _, query := range []*missionDeadline{activity.roiRaidAksisPillarDeadline(state), activity.roiRaidAksisScheduleDeadline(state), activity.roiRaidFoundryStationDeadline(state)} {
+ 		if query != nil && (deadline == nil || query.At < deadline.At) {
+ 			deadline = query
+ 		}
+--- a/v2/internal/bap/roi_raid_aksis_population.go
++++ b/v2/internal/bap/roi_raid_aksis_population.go
+@@ -209,13 +209,11 @@
+ 		commands = append(commands, roiRaidAksisEmpowermentWithdrawal()...)
+ 	}
+ 	if phase == "guard" {
+-		for index := range 7 {
+-			object := primarySensorCommand(roiRaidGuardRegistry,
+-				fmt.Sprintf("exhaust_vent_controller.exhaust_vent[%d].o_exhaust_vent", index), 4,
+-				ObjectInitialState{Enabled: !retire})
+-			object.Restart = retire
+-			commands = append(commands, object)
+-		}
++		vents, err := roiRaidAksisContainmentVentCommands(state, retire, strings.HasPrefix(effect, "aksis-containment-round-"))
++		if err != nil {
++			return nil, true, err
++		}
++		commands = append(commands, vents...)
+ 		commands = append(commands, roiRaidAksisChestCommand(effect == "aksis-containment-clear"))
+ 	} else if !rearm {
+ 		commands = append(commands, roiRaidAksisChestCommand(false))

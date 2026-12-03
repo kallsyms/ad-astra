@@ -3,9 +3,11 @@ package bap
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const (
@@ -19,7 +21,7 @@ const (
 	roiRaidAksisRegistry    = uint32(0x3b251237)
 )
 
-var roiRaidNormalSelection = DirectorSelection{ActivityHash: 260765522, ActivityType: 2043403989}
+var roiRaidNormalSelection = DirectorSelection{ActivityHash: investment.ROIRaidNormalHash, ActivityType: 2043403989}
 
 type roiRaidPhaseContract struct {
 	Name, NativeName string
@@ -65,7 +67,9 @@ func roiRaidCandidateDefinition() activityDefinition {
 		Scenario: "raid_promise", Catalog: roiRaidCatalog, WorldCatalog: roiRaidCatalog,
 		Destination: "plaguelands", MissionLevel: 42,
 		StoryProtocol: true, PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
-		Checkpoints: roiRaidCheckpointPolicy(), RespawnRestriction: roiRaidRespawnRestriction(),
+		Completes:            true,
+		MissionGroupCapacity: 6, // Installed DestinyActivityDefinition.maxParty.
+		Checkpoints:          roiRaidCheckpointPolicy(), RespawnRestriction: roiRaidRespawnRestriction(),
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 380, ActivityIdentifier: "raid_promise", BubbleCount: 25,
 			InitialInsertion: 21 << 3, InitialSpawnHash: EmptyDefinitionHash,
@@ -73,19 +77,58 @@ func roiRaidCandidateDefinition() activityDefinition {
 			DisabledBubbles: []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20},
 		},
 		Adapter: &activityAdapter{
-			CombatInput: true,
-			Definition:  game.ROIRaidDefinition,
+			// Input invokes common combat accounting after physical observation,
+			// so CombatInput's automatic pre-dispatch hook remains off.
+			Definition: game.ROIRaidDefinition, PrepareResults: true, Cinematics: roiRaidSiegeCinematics(),
+			Schedule: func(ctx context.Context, activity *activityInstance) {
+				activity.scheduleROIRaidDeadline(ctx)
+			},
+			PostDelivery: func(ctx context.Context, activity *activityInstance) error {
+				if err := activity.roiRaidSiegeCinematicPostDelivery(ctx); err != nil {
+					return err
+				}
+				if err := activity.roiRaidAksisPostDelivery(ctx); err != nil {
+					return err
+				}
+				if err := activity.roiRaidAksisSchedulePostDelivery(ctx); err != nil {
+					return err
+				}
+				if err := activity.roiRaidFoundryStationPostDelivery(ctx); err != nil {
+					return err
+				}
+				if err := activity.roiRaidVosikDispenserPostDelivery(ctx); err != nil {
+					return err
+				}
+				return activity.roiRaidVosikRoomPostDelivery(ctx)
+			},
 			Input: func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
-				return activity.roiRaidInput(ctx, session, request)
+				return activity.roiRaidActivityInput(ctx, session, request)
+			},
+			ReconcileScene: func(ctx context.Context, activity *activityInstance, session *Session) error {
+				return activity.reconcileROIRaidFoundryRequest(ctx, session)
 			},
 			Project: func(ctx context.Context, activity *activityInstance, command game.Command, state map[string]any) error {
 				return activity.projectROIRaid(ctx, command, state)
 			},
 			InitializeScene: func(core *selectedAccountCore, scene packageSceneDefinition) error {
-				return core.initializeMissionScene(scene, nil, nil)
+				return roiRaidInitializeScene(core, scene)
 			},
 		},
 	}
+}
+
+func roiRaidInitializeScene(core *selectedAccountCore, scene packageSceneDefinition) error {
+	var commands []storySensorCommand
+	if core.Role == SelectedAccountPrimaryStream {
+		// Native Ready and Started can arrive together. Retain the authored
+		// initial lifetime before that report so startup can advance it through
+		// the ordinary whole-write path. Existing checkpoint/playing state wins.
+		life := roiRaidPhaseLifetime(0)
+		life.Phase, life.MapBubble = ActivityLifetimeInitial, scene.MapBubble
+		commands = append(commands, storySensorCommand{Role: 1, Registry: roiRaidCommonRegistry,
+			Name: "lifetime", Family: 16, State: life})
+	}
+	return core.initializeMissionScene(scene, nil, commands)
 }
 
 func roiRaidPhaseCommands(command game.Command, state map[string]any) ([]storySensorCommand, bool, error) {
@@ -108,6 +151,11 @@ func roiRaidPhaseCommands(command game.Command, state map[string]any) ([]storySe
 		life.PhaseIndex, life.PhaseHash, life.MapBubble = int32(ordinal), phase.Hash, phase.MapBubble
 		commands = append(commands, storySensorCommand{Role: 1, Registry: roiRaidCommonRegistry,
 			Name: "lifetime", Family: 16, State: life})
+	}
+	if phase.Name == "foundry" && command.Type == "objective.complete" {
+		// The placed raid_door is independent of the player exit trigger.
+		// Publish both on the earned objective, including on a restored retreat.
+		commands = append(commands, deviceControllerMotion(roiRaidFoundryRegistry, "d_door", true))
 	}
 	if trigger, found := roiRaidPhaseExitTrigger(phase.Name); found {
 		// Combat exits are armed only after their earned objective. Travel's
@@ -136,20 +184,87 @@ func (activity *activityInstance) projectROIRaid(ctx context.Context, command ga
 	if command.Type == "strike.quest.credit" {
 		return activity.creditStrikeQuest(ctx, command)
 	}
+	deliveryID := command.Type + "/" + command.Objective + "/" + command.ID
+	if handled, err := activity.projectROIRaidFoundryBeaconRecovery(ctx, command, state, deliveryID); handled {
+		return err
+	}
+	if handled, err := activity.projectROIRaidFoundryChargeRefill(ctx, command, state, deliveryID); handled {
+		return err
+	}
+	if handled, err := activity.projectROIRaidVosikDispenser(ctx, command, state); handled {
+		return err
+	}
+	if activity.storyApplied[deliveryID] || activity.storyPending[deliveryID] != nil {
+		// Retry the original whole-write plan before consulting newer reducer
+		// state. Later native observations cannot reinterpret an earned effect.
+		return activity.projectStoryCommands(ctx, deliveryID, nil)
+	}
+	if command.Type == "results.prepare" || command.Type == "results.present" {
+		present := command.Type == "results.present"
+		expected := activity.kind
+		if !present {
+			expected = strings.ReplaceAll(expected, "-", "_")
+		}
+		if command.Objective != expected || activity.selection != roiRaidNormalSelection ||
+			state["scene"] != "guard-boss" || state["completed"] != true || state["phaseCleared"] != true ||
+			present && state["phase"] != "postgame" {
+			return fmt.Errorf("raid results require its completed Normal encounter and lifecycle")
+		}
+		ordinal, _, _ := roiRaidPhase("guard-boss")
+		life := roiRaidPhaseLifetime(int32(ordinal))
+		life.Phase = ActivityLifetimeCountdown
+		if present {
+			life.Phase = ActivityLifetimeResults
+		}
+		return activity.projectStoryCommands(ctx, deliveryID, []storySensorCommand{
+			primarySensorCommand(roiRaidCommonRegistry, "lifetime", 16, life),
+		})
+	}
+	if command.Type == "activity.player-ready" || command.Type == "activity.opening-objective" {
+		if command.Objective != activity.kind {
+			return fmt.Errorf("raid startup command names another activity")
+		}
+		var commands []storySensorCommand
+		if command.Type == "activity.player-ready" {
+			// The ordinary startup dispatcher owns this F16 transition. Reuse
+			// its retained lifetime and whole-write path; no mechanic completes.
+			var err error
+			commands, err = activity.authoredStrikePlayingCommands()
+			if err != nil {
+				return err
+			}
+		}
+		// activity.ready follows these two startup markers and selects the
+		// actual opening objective through the raid's durable script outbox.
+		return activity.projectStoryCommands(ctx, deliveryID, commands)
+	}
 	commands, handled, err := roiRaidPhaseCommands(command, state)
 	if err != nil {
 		return err
 	}
-	if !handled {
-		commands, handled, err = roiRaidFoundryCommands(command, state)
+	for _, project := range []func(game.Command, map[string]any) ([]storySensorCommand, bool, error){
+		activity.roiRaidAksisEmpowermentCommands,
+		roiRaidFoundryStationPositionCommands, roiRaidFoundryBeaconRearmCommands, roiRaidFoundryCommands, roiRaidVosikCommands, roiRaidSiegeCommands, roiRaidAksisTargetCommands, roiRaidAksisCommands,
+	} {
+		if handled {
+			break
+		}
+		commands, handled, err = project(command, state)
 		if err != nil {
 			return err
 		}
 	}
 	if !handled {
+		if command.Type == "encounter.activate" && command.Objective == "raid-player-lost" && state["phase"] != "guard-boss" {
+			// Native body retirement and the common player lifecycle own this
+			// departure. Personal query observers already fence the lost life.
+			// Aksis must first reconcile its explicit paired empowerment
+			// holders through the receiver above; it cannot use this marker ack.
+			return activity.projectStoryCommands(ctx, deliveryID, nil)
+		}
 		// The shared checkpoint service owns the actual countdown, unload,
-		// participant reset and fresh-player barrier. Later encounters have
-		// no published raid population yet to withdraw at this marker.
+		// participant reset and fresh-player barrier. A reset marker follows
+		// its separately emitted opening projection.
 		if command.Type == "encounter.activate" && (command.Objective == "raid-wipe" || command.Objective == "raid-reset") && state["phase"] != "foundry" {
 			return nil
 		}
@@ -157,5 +272,10 @@ func (activity *activityInstance) projectROIRaid(ctx context.Context, command ga
 		// command. In particular this cannot silently fake a boss/repair pass.
 		return fmt.Errorf("wrath native effect remains unqualified: %s/%s", command.Type, command.Objective)
 	}
-	return activity.projectStoryCommands(ctx, command.Type+"/"+command.Objective+"/"+command.ID, commands)
+	monitors, err := activity.roiRaidAksisServitorCommands(commands, state, deliveryID)
+	if err != nil {
+		return err
+	}
+	commands = append(commands, monitors...)
+	return activity.projectStoryCommands(ctx, deliveryID, commands)
 }

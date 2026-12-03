@@ -21,6 +21,7 @@ func main() {
 
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	cfg := app.DefaultConfig()
+	registerAuthoredTravelFlag(fs, &cfg)
 	historyDir := os.Getenv("D1_CHANGELOG_GIT_DIR")
 	if historyDir == "" {
 		historyDir = cfg.ChangelogGitDir

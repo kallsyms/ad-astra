@@ -13,5 +13,12 @@ func decodeSelectedSense(req SelectedAccountRequest) (StorySenseUpdate, error) {
 	if req.Kind != SAKind06 {
 		return StorySenseUpdate{}, fmt.Errorf("not a sensor sense update")
 	}
-	return DecodeStorySense(req.Body)
+	update, err := DecodeStorySense(req.Body)
+	if err != nil {
+		return StorySenseUpdate{}, err
+	}
+	if err := restoreOrbisPlayerWords(req, &update); err != nil {
+		return StorySenseUpdate{}, err
+	}
+	return update, nil
 }

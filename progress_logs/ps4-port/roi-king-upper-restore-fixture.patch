@@ -1,0 +1,404 @@
+--- a/v2/internal/bap/activity.go
++++ b/v2/internal/bap/activity.go
+@@ -204,6 +204,10 @@
+ 			if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
+ 				return err
+ 			}
++			runtime, err = roiKingUpperContinueEarned(ctx, runtime, mission, store)
++			if err != nil {
++				return err
++			}
+ 		} else if definition.Catalog == "" {
+ 			return fmt.Errorf("unknown activity kind %q", kind)
+ 		} else if err := game.CreateUnscriptedActivityWithHash(ctx, id, owner, kind, selection.ActivityHash, store); err != nil {
+--- a/v2/internal/bap/checkpoint_definition.go
++++ b/v2/internal/bap/checkpoint_definition.go
+@@ -17,12 +17,13 @@
+ 	Countdown          time.Duration
+ 	Reset              func(*selectedAccountCore, string) error
+ 	ManagedRestriction bool
++	RestoreLifetime    *checkpointLifetimeRestore
+ }
+ 
+ func (d checkpointDefinition) lifecycle(body []byte, resume bool) ([]byte, error) {
+ 	controller := StorySensorKey{d.Admission.Registry, 16, d.Admission.Lifetime}
+ 	body, err := checkpointSceneLifecycleFor(body, d.Scene, controller, d.Wipe, resume)
+-	if err != nil || !d.ManagedRestriction {
++	if err != nil || !d.ManagedRestriction && d.RestoreLifetime == nil {
+ 		return body, err
+ 	}
+ 	parsed, err := parseSensorInitializationRecords(body)
+@@ -30,7 +31,23 @@
+ 		return nil, err
+ 	}
+ 	for index, record := range parsed.Records {
+-		if record.Key != d.Wipe {
++		if record.Key == controller && d.RestoreLifetime != nil {
++			life, err := readActivityLifetimeRecord(record.initialSensorRecord)
++			if err != nil {
++				return nil, err
++			}
++			life.PhaseIndex = d.RestoreLifetime.PhaseIndex
++			life.PhaseHash = d.RestoreLifetime.PhaseHash
++			if d.RestoreLifetime.SpawnGroupName != 0 {
++				life.SpawnOverrideSlice = d.Scene.Index
++				life.SpawnGroupName = d.RestoreLifetime.SpawnGroupName
++			}
++			parsed.Records[index].initialSensorRecord, err = life.record(true)
++			if err != nil {
++				return nil, err
++			}
++		}
++		if record.Key != d.Wipe || !d.ManagedRestriction {
+ 			continue
+ 		}
+ 		state, err := readHardWipeRecord(record.initialSensorRecord)
+@@ -83,8 +100,19 @@
+ }
+ 
+ type checkpointEncounter struct {
+-	Scene  checkpointScenePolicy
+-	Phases []string
++	Scene     checkpointScenePolicy
++	Phases    []string
++	Lifetimes map[string]checkpointLifetimeRestore
++}
++
++// A retained script phase can resume farther into the same reconstructed
++// scene. Validate its generated entry controller first, then restore only the
++// authored phase and optional named spawn group before publishing Initial or
++// Playing. Activities without this policy retain the existing entry lifetime.
++type checkpointLifetimeRestore struct {
++	PhaseIndex     int32
++	PhaseHash      uint32
++	SpawnGroupName uint32
+ }
+ 
+ func (a *activityInstance) checkpointPolicy() *missionCheckpointPolicy {
+@@ -151,6 +179,9 @@
+ 		Scene: encounter.Scene, RetryType: policy.RetryType,
+ 		Countdown: policy.Countdown, Reset: policy.Reset,
+ 		ManagedRestriction: activity.RespawnRestriction != nil,
++	}
++	if restored, present := encounter.Lifetimes[phase]; present {
++		definition.RestoreLifetime = &restored
+ 	}
+ 
+ 	authored, err := destinationPackageScene(activity.Catalog, definition.Scene.Index)
+--- a/v2/internal/bap/roi_campaign.go
++++ b/v2/internal/bap/roi_campaign.go
+@@ -169,8 +169,21 @@
+ 				break
+ 			}
+ 		}
++		lifetimes := map[string]checkpointLifetimeRestore{}
++		for _, stage := range chapter.Stages {
++			if stage.Cinematic != "" {
++				continue
++			}
++			restored := checkpointLifetimeRestore{PhaseIndex: stage.Phase, PhaseHash: chapter.Phases[stage.Phase]}
++			if respawn, declared := chapter.RespawnGroups[stage.ID]; declared && stage.Map*8 == source.Index {
++				// The retained script can enter this phase only after earning its
++				// preceding stage. Never borrow the target map's spawn in transit.
++				restored.SpawnGroupName = respawn.Name
++			}
++			lifetimes[stage.ID] = restored
++		}
+ 		checkpoints[source.ID] = checkpointEncounter{Scene: checkpointScenePolicy{Index: source.Index,
+-			Registry: storyCommonRegistry, EntryPhaseIndex: phase}, Phases: slices.Clone(playablePhases)}
++			Registry: storyCommonRegistry, EntryPhaseIndex: phase}, Phases: slices.Clone(playablePhases), Lifetimes: lifetimes}
+ 	}
+ 	definition.Checkpoints = spec.checkpointPolicy(chapter.Selection, checkpoints, 4*time.Second,
+ 		func(phase int32) ActivityLifetimeState {
+@@ -184,8 +197,8 @@
+ 	// No DirectorScenes are advertised: earned Director checkpoint ordinals
+ 	// have not been reconstructed. Qualified named respawn groups are published
+ 	// separately through the current stage's lifetime controller.
+-	// A controlled same-scene retry constructs that scene's first source phase;
+-	// the retained script then restores its exact current stage and objectives.
++	// A controlled same-scene retry validates that scene's first source phase,
++	// then restores its retained phase/group before publishing the lifecycle.
+ 	return definition
+ }
+ 
+--- a/v2/internal/bap/roi_campaign_king.go
++++ b/v2/internal/bap/roi_campaign_king.go
+@@ -5,7 +5,7 @@
+ const (
+ 	roiKingMission      uint32 = 0x898e3eb8
+ 	roiKingWorld        uint32 = 0x85519f31
+-	roiKingLandingSpawn uint32 = 0x9f973f52
++	roiKingLandingSpawn uint32 = 0x8c8553cc
+ 	roiKingCatalog             = "orbis56578_roi_king_of_the_mountain"
+ )
+ 
+@@ -37,7 +37,7 @@
+ 		// Publish them only after the preceding route is actually earned; a
+ 		// normal revive must not return a later objective to the lower station.
+ 		RespawnGroups: map[string]roiCampaignRespawnGroup{
+-			"ascend-mountain":       {Name: 0x367749bf, Prerequisite: "escape-gondola"},
++			"ascend-mountain":       {Name: 0x8c8553cc, Prerequisite: "escape-gondola"},
+ 			"defend-mountaintop":    {Name: 0x8c8553cc, Prerequisite: "ascend-mountain"},
+ 			"reach-temple":          {Name: 0x8c8553cc, Prerequisite: "defend-mountaintop"},
+ 			"eliminate-worshippers": {Name: 0x351e4961, Prerequisite: "reach-temple"},
+--- a/v2/internal/bap/roi_campaign_upper_fixture.go
++++ b/v2/internal/bap/roi_campaign_upper_fixture.go
+@@ -0,0 +1,76 @@
++package bap
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"os"
++	"reflect"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// PRIVATE, DISCLOSED FIXTURE OVERLAY ONLY. This file is never copied into the
++// ordinary workspace source. It binds one immutable genuinely earned local
++// snapshot to a fresh selected instance, bypassing only the remaining ascent
++// travel by using an installed player group. Native objectives are not earned
++// by this import. Production selection remains fresh and unmodified.
++const roiKingUpperSource = "/home/nickgregory/d1-ps4-lab/roi-assists/king-ridge/earned-instance-private.json"
++const roiKingUpperSourceSHA = "690493594873566fcb5ed95fe7a598b1bf8c33be4a3b545d3ae0a1b0963100fb"
++
++func roiKingUpperContinueEarned(ctx context.Context, runtime *game.Instance, definition game.Definition, store game.Store) (*game.Instance, error) {
++	if definition.Activity != "king-of-the-mountain" {
++		return runtime, nil
++	}
++	if store == nil {
++		return nil, fmt.Errorf("earned upper fixture requires its copied persistent store")
++	}
++	body, err := os.ReadFile(roiKingUpperSource)
++	if err != nil {
++		return nil, err
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(body)) != roiKingUpperSourceSHA {
++		return nil, fmt.Errorf("immutable earned upper fixture source changed")
++	}
++	var source game.Snapshot
++	if err := json.Unmarshal(body, &source); err != nil {
++		return nil, err
++	}
++	next := runtime.Snapshot()
++	expectedEarned := map[string]any{"capture-observatory": true, "restart-gondola": true, "ride-gondola": true, "escape-gondola": true}
++	expectedStats := map[string]any{"deaths": float64(4), "kills": float64(0), "precision": float64(0), "primary": float64(0)}
++	if source.Revision != 1041 || source.Owner != next.Owner || source.Activity != next.Activity || source.ActivityHash != 103493304 ||
++		source.DefinitionHash != next.DefinitionHash || source.ScriptHash != next.ScriptHash || len(source.Pending) != 0 ||
++		source.State["stageIndex"] != float64(4) || source.State["phase"] != "ascend-mountain" || source.State["scene"] != "slice-8" ||
++		source.State["completed"] != false || source.State["interrupted"] != false ||
++		!reflect.DeepEqual(source.State["earnedStages"], expectedEarned) || !reflect.DeepEqual(source.State["stats"], expectedStats) {
++		return nil, fmt.Errorf("earned upper fixture identity, source version or exact four-stage cutoff mismatch")
++	}
++	// Preserve the exact earned state. Fresh identity/capabilities/receipts
++	// belong to the newly selected instance. Before fresh admission, explicitly
++	// run the existing transport observation reset. Fresh selection itself
++	// does not invoke adapter Resume for the imported scene.
++	next.State = source.State
++	next.Revision++
++	encoded, err := json.Marshal(next)
++	if err != nil {
++		return nil, err
++	}
++	event, err := json.Marshal(map[string]any{"type": "fixture.earned_snapshot.continued", "source_sha256": roiKingUpperSourceSHA,
++		"travel_bypass": "pug ridge to authored pug_mountaintop player group; no ascent trigger or combat credit supplied"})
++	if err != nil {
++		return nil, err
++	}
++	if err := store.CommitGameState(ctx, next.ID, next.Revision-1, encoded, event, "fixture.earned_snapshot.continued"); err != nil {
++		return nil, err
++	}
++	resumed, err := game.OpenDefinition(ctx, next.ID, next.Owner, definition, store)
++	if err != nil {
++		return nil, err
++	}
++	if err := resumed.Dispatch(ctx, game.Event{ID: "fixture/new-transport-observation", Type: "strike.observation.restarted"}); err != nil {
++		return nil, err
++	}
++	return resumed, nil
++}
+--- a/v2/internal/bap/roi_campaign_upper_fixture_test.go
++++ b/v2/internal/bap/roi_campaign_upper_fixture_test.go
+@@ -0,0 +1,124 @@
++package bap
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func TestPrivateROIKingUpperSelectionPreservesExactEarnedCutoff(t *testing.T) {
++	body, err := os.ReadFile(roiKingUpperSource)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var source game.Snapshot
++	if err := json.Unmarshal(body, &source); err != nil {
++		t.Fatal(err)
++	}
++	backup, err := os.ReadFile("/home/nickgregory/d1-ps4-lab/roi-assists/king-ridge/earned-ascend-final.sqlite")
++	if err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(t.TempDir(), "earned-copy.sqlite")
++	if err := os.WriteFile(path, backup, 0600); err != nil {
++		t.Fatal(err)
++	}
++	root, err := db.Open(t.Context(), path, "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer root.Close()
++	account, _, ok := strings.Cut(source.Owner, "/")
++	if !ok {
++		t.Fatal("bad source owner")
++	}
++	store, err := root.WithAccount(t.Context(), account)
++	if err != nil {
++		t.Fatal(err)
++	}
++	main := &Session{id: t.Name(), role: "main", authenticatedAccountID: account,
++		server: &Server{Store: store, clientBuild: bapwire.ClientBuildOrbis56578, Registry: NewRegistry()}}
++	beforeClaims, err := store.ListQuestRewardClaims(t.Context(), strings.Split(source.Owner, "/")[1])
++	if err != nil {
++		t.Fatal(err)
++	}
++	beforeRows := map[string]int{}
++	for _, table := range []string{"activity_awards", "native_activity_results"} {
++		var count int
++		if err := store.DB().QueryRowContext(t.Context(), "SELECT count(*) FROM "+table).Scan(&count); err != nil {
++			t.Fatal(err)
++		}
++		beforeRows[table] = count
++	}
++	if err := main.selectMissionInstance(t.Context(), true, 11, roiKingChapter().Selection); err != nil {
++		t.Fatal(err)
++	}
++	actual := main.missionInstance().game
++	state := actual.Snapshot().State
++	if actual.Snapshot().ID == source.ID || state["stageIndex"] != float64(4) || state["phase"] != "ascend-mountain" ||
++		!reflect.DeepEqual(state["earnedStages"], source.State["earnedStages"]) || !reflect.DeepEqual(state["stats"], source.State["stats"]) ||
++		state["scene"] != "" || state["needsRestore"] != true || state["sceneToRestore"] != "slice-8" ||
++		state["observationEpoch"] != source.State["observationEpoch"].(float64)+1 {
++		t.Fatal("actual selection failed to reset transport observations while preserving exact earned progress", state)
++	}
++	for _, event := range []game.Event{
++		{ID: "fixture-activity-ready", Type: "activity.ready"},
++		{ID: "fixture-native-scene-ready", Type: "strike.scene.ready", Data: map[string]any{"id": "slice-8", "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"]}},
++	} {
++		if err := actual.Dispatch(t.Context(), event); err != nil {
++			t.Fatal(err)
++		}
++	}
++	state = actual.Snapshot().State
++	if state["stageIndex"] != float64(4) || state["phase"] != "ascend-mountain" || !reflect.DeepEqual(state["earnedStages"], source.State["earnedStages"]) {
++		t.Fatal("new observation/admission automatically earned ascent or lost prior earnings", state)
++	}
++	commands, err := roiKingChapter().effects(game.Command{Type: "objective.activate", Objective: "ascend-mountain"}, state)
++	if err != nil {
++		t.Fatal(err)
++	}
++	life := commands[0].State.(ActivityLifetimeState)
++	if life.SpawnOverrideSlice != 8 || life.SpawnGroupName != 0x8c8553cc {
++		t.Fatal("upper continuation did not use the authored player group", life)
++	}
++	commands, err = roiKingChapter().effects(game.Command{Type: "encounter.activate", Objective: "current"}, state)
++	if err != nil {
++		t.Fatal(err)
++	}
++	armed := false
++	for _, command := range commands {
++		if command.Registry == roiKingMission && command.Name == "phase_mountain_climb.obj_ascend_mountain._player_trigger" {
++			trigger, ok := command.State.(TriggerInitialState)
++			armed = ok && trigger.Enabled
++		}
++	}
++	if !armed || life.PhaseIndex != 3 || life.PhaseHash != 0x79ca3cce {
++		t.Fatal("first current scene did not arm the actual retained ascent phase/trigger", life, armed)
++	}
++	afterClaims, err := store.ListQuestRewardClaims(t.Context(), strings.Split(source.Owner, "/")[1])
++	if err != nil || !reflect.DeepEqual(beforeClaims, afterClaims) {
++		t.Fatal("continuation supplied a quest claim", afterClaims, err)
++	}
++	for table, before := range beforeRows {
++		var count int
++		if err := store.DB().QueryRowContext(t.Context(), "SELECT count(*) FROM "+table).Scan(&count); err != nil || count != before {
++			t.Fatal("continuation supplied completion/reward state", table, count, err)
++		}
++	}
++	definition := roiKingChapter().gameDefinition()
++	definition.ActivityHash = 103493304
++	foreign, err := game.OpenDefinition(t.Context(), "unrelated-selection", "unrelated-owner", definition, store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := roiKingUpperContinueEarned(t.Context(), foreign, definition, store); err == nil {
++		t.Fatal("private source cutoff was accepted for an unrelated owner")
++	}
++}
+--- a/v2/internal/db/roi_campaign_native_defaults.go
++++ b/v2/internal/db/roi_campaign_native_defaults.go
+@@ -46,12 +46,20 @@
+ 	if err := json.Unmarshal([]byte(locked.ProgressionJSON), &fields); err != nil {
+ 		return false, err
+ 	}
++	if fields == nil {
++		return false, fmt.Errorf("native-default adoption requires a selected profile object")
++	}
+ 	var creator string
+-	if err := json.Unmarshal(fields["created_by"], &creator); len(fields["created_by"]) != 0 && err != nil {
+-		return false, err
++	if raw, present := fields["created_by"]; present {
++		if err := json.Unmarshal(raw, &creator); err != nil {
++			return false, err
++		}
++	}
++	if creator == "bungie-import" {
++		return false, fmt.Errorf("imported profile cannot adopt fresh native scalar defaults")
+ 	}
+ 	for key := range fields {
+-		if creator == "bungie-import" || strings.HasPrefix(key, "bungie_") {
++		if strings.HasPrefix(key, "bungie_") {
+ 			return false, fmt.Errorf("imported profile cannot adopt fresh native scalar defaults")
+ 		}
+ 	}
+@@ -107,7 +115,10 @@
+ }
+ 
+ func ownedOrbisQuestScalarStagesTx(ctx context.Context, tx *transaction, characterID string) (map[int]int32, error) {
+-	rows, err := tx.QueryContext(ctx, `SELECT public_hash FROM items WHERE character_id=? AND bucket='quest'`, characterID)
++	rows, err := tx.QueryContext(ctx, `SELECT i.public_hash,i.raw_bap_kind FROM items i
++JOIN characters c ON c.id=i.character_id AND c.account_id=i.owner_account_id
++JOIN selected_item_references r ON r.character_id=i.character_id AND r.runtime_key_hex=i.runtime_key_hex AND r.raw_bap_kind=i.raw_bap_kind
++WHERE i.character_id=? AND i.bucket='quest'`, characterID)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -115,10 +126,15 @@
+ 	stages := map[int]int32{}
+ 	for rows.Next() {
+ 		var hash uint32
+-		if err := rows.Scan(&hash); err != nil {
++		var kind int
++		if err := rows.Scan(&hash, &kind); err != nil {
+ 			return nil, err
+ 		}
+ 		if slot, stage, known := investment.OrbisQuestStageByPublicHash(hash); known {
++			definition, declared := investment.OrbisQuestByPublicHash(hash)
++			if !declared || int(definition.RawKind) != kind {
++				return nil, fmt.Errorf("owned native quest definition does not match its source")
++			}
+ 			if previous, exists := stages[slot]; exists && previous != stage {
+ 				return nil, fmt.Errorf("native quest has conflicting retained stages")
+ 			}

@@ -165,6 +165,16 @@ class IntroAuthorityPrefixTests(unittest.TestCase):
         self.assertEqual(result["state"], 5)
         self.assertGreater(result["unparsed_tail_bit"], 0)
 
+    def test_tail_only_delta_has_no_new_bubble_reference(self):
+        # Orbis Lords' Watch C15, frame 15931, with both trailing blocks.
+        payload = bytes.fromhex("94030003957340254ac6c8d1d4000e55c8")
+        self.assertEqual(authority(payload, allow_unparsed_tail=True),
+                         {"unparsed_tail_bit": 3})
+        with self.assertRaises(ValueError):
+            authority(payload)
+        with self.assertRaisesRegex(ValueError, "truncated"):
+            authority(payload[:-1], allow_unparsed_tail=True)
+
 
 class EntityExchangeTests(unittest.TestCase):
     def sequence(self, first=1, coalesced=False):

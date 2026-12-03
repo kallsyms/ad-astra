@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "component": "shadPS4 emulator AppContent local entitlement configuration",
+  "source_revision": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "patch": "patches/shadps4/0002-local-entitlement-configuration.patch",
+  "patch_sha256": "c09a2ac5540395671cf20ac5ab21e19e5bfa9135de08f8941ac1527349861c73",
+  "game_executable_modified": false,
+  "real_license_or_rif_created": false,
+  "protected_retail_key_recovered": false,
+  "default_behavior": "No local_entitlements.json file means existing add-on and license loaders only",
+  "before": {
+    "src/core/libraries/app_content/app_content.cpp": "9f3b8e17e5bdf1f00ba8f2235101d80b981d7354a6e6108a191e5502773afc3b"
+  },
+  "after": {
+    "src/core/libraries/app_content/app_content.cpp": "af33ed5cb955a14cf3f744ca53ae7044eb2a63bf55bf25670f166e8072293f5e",
+    "src/core/libraries/app_content/local_entitlements.h": "434252aec73e40842f85ccd6245e7078edb6e04e096fa22d9af75f67d66c72dc",
+    "tests/test_app_content_local_entitlements.cpp": "45fd84a02b1d6365c14d75773086e2c17182f1bc7d4c6a598ae9c96e5550ddfc"
+  },
+  "binary": {
+    "private_artifact": "roi-access-source/provider-appcontent-integration/shadps4.local-entitlements",
+    "sha256": "365926bfe79c67262df864bf654fae975c0e85059fb9c93e3e6ed12557a191b1",
+    "tracked": false
+  },
+  "native_contract": "progress_logs/ps4-port/roi-native-ownership-contract.json",
+  "native_contract_sha256": "5a0bbf2c8a8ce252de9a04e320fa2ff5cd9e40e034e22fb14797197851030803",
+  "fixture_report": "progress_logs/ps4-port/roi-provider-appcontent-integration.json",
+  "checks": {
+    "patch_reverse_apply_check": "passed on exact modified remote tree",
+    "sdk_release_build": "passed, g++14, cmake --build /build --target shadps4 --parallel 8",
+    "decoder_tests": "passed with g++14 -std=c++23 -Wall -Wextra -Werror",
+    "provider_fixture_tests": "9 passed"
+  },
+  "ownership": "Root access worker feature; assists worker temporary public-only observer overlay and controller"
+}

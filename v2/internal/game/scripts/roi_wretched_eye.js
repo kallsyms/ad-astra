@@ -11,6 +11,24 @@
     }
     function nodeComplete(letter) { return ctx.state.nodes[letter] === true; }
     function allNodes(letters) { return letters.every(nodeComplete); }
+    function nodeEligible(name) {
+        var match = /^node-([a-f])$/.exec(name);
+        if (!match || nodeGroups[match[1]] !== ctx.state.scene || ctx.state.nodes[match[1]]) return null;
+        if (ctx.state.scene === "bunker" && ctx.state.phase !== "bunker-nodes" ||
+            ctx.state.scene === "silos" && ctx.state.phase !== "silo-nodes") return null;
+        if (ctx.state.scene === "bunker" && match[1] !== "a" && !ctx.state.outerOpen) return null;
+        return match[1];
+    }
+    function earnNode(letter) {
+        ctx.state.nodes[letter] = true;
+        if (ctx.state.scene === "bunker") {
+            effect("restore-bunker");
+            updateBunker();
+        } else {
+            ctx.emit("objective.activate", {id:"silo-nodes"});
+            updateSilos();
+        }
+    }
     function outsideClear() { return outside.every(function(name) { return ctx.state.cleared[name] === true; }); }
     function guardsClear() { return guards.every(function(name) { return ctx.state.cleared[name] === true; }); }
 
@@ -121,6 +139,37 @@
         updateBunker();
         updateSilos();
     });
+    ctx.on("roi.node.scope", function(event) {
+        if (typeof event.scope !== "string" || event.scope === ctx.state.nativeNodeScope) return;
+        ctx.state.nativeNodeScope = event.scope;
+        ctx.state.nativeNodeScopeRevision = (ctx.state.nativeNodeScopeRevision || 0) + 1;
+        ctx.state.nativeNodeLives = {};
+    });
+    ctx.on("roi.node.sample", function(event) {
+        if (!common.accept(ctx.state, event) || !event.scope || event.scope !== ctx.state.nativeNodeScope ||
+            event.scopeRevision !== ctx.state.nativeNodeScopeRevision ||
+            !Number.isInteger(event.generation) || event.generation <= 0 ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0 ||
+            typeof event.hasLiveEntity !== "boolean" || typeof event.boundEntityPresent !== "boolean") return;
+        var letter = nodeEligible(event.name);
+        if (!letter) return;
+        var lives = ctx.state.nativeNodeLives || (ctx.state.nativeNodeLives = {});
+        var previous = lives[event.name];
+        if (previous && previous.generation === event.generation && event.sequence <= previous.sequence) return;
+        if (event.hasLiveEntity && event.boundEntityPresent) {
+            lives[event.name] = {generation:event.generation, sequence:event.sequence};
+            return;
+        }
+        // This narrow producer describes installed817c2435 retiring after its
+        // zero-vitality death request. It requires a fresh, requested positive
+        // in the same authenticated map/player life and published generation.
+        // Generic missing F4 getters retain their existing nonterminal meaning.
+        if (event.hasLiveEntity || event.boundEntityPresent || !previous || previous.generation !== event.generation) return;
+        ctx.state.nativeNodeRetirements = ctx.state.nativeNodeRetirements || {};
+        ctx.state.nativeNodeRetirements[letter] = {scope:event.scope, generation:event.generation,
+            liveSequence:previous.sequence, retiredSequence:event.sequence};
+        earnNode(letter);
+    });
     ctx.on("strike.object", function(event) {
         var object = common.observeObject(ctx.state, event);
         if (!object) return;
@@ -134,11 +183,8 @@
             effect("boss-wave-1");
             return;
         }
-        var match = /^node-([a-f])$/.exec(event.name);
-        if (!match || nodeGroups[match[1]] !== ctx.state.scene || ctx.state.nodes[match[1]]) return;
-        if (ctx.state.scene === "bunker" && ctx.state.phase !== "bunker-nodes" ||
-            ctx.state.scene === "silos" && ctx.state.phase !== "silo-nodes") return;
-        if (ctx.state.scene === "bunker" && match[1] !== "a" && !ctx.state.outerOpen) return;
+        var letter = nodeEligible(event.name);
+        if (!letter) return;
         var live = ctx.state.nodeLives[event.name];
         if (object.hasLiveEntity && !object.boundDead) {
             ctx.state.nodeLives[event.name] = {generation:object.authorityGeneration, sequence:object.sequence};
@@ -148,14 +194,7 @@
         // insufficient. Each selected node must have existed in this attempt.
         if (!live || live.generation !== object.authorityGeneration ||
             live.sequence >= object.sequence || object.hasLiveEntity || !object.boundDead) return;
-        ctx.state.nodes[match[1]] = true;
-        if (ctx.state.scene === "bunker") {
-            effect("restore-bunker");
-            updateBunker();
-        } else {
-            ctx.emit("objective.activate", {id:"silo-nodes"});
-            updateSilos();
-        }
+        earnNode(letter);
     });
     ctx.on("strike.monitor", function(event) {
         if (!common.accept(ctx.state, event) || event.name !== "boss-room" ||
@@ -219,6 +258,14 @@
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
             ctx.state.nodeLives = {};
+        }
+        // An unchanged native F4 does not report another live getter when only
+        // the player respawns. Re-arm uncredited placements after the qualified
+        // lifecycle event; earned nodes and outside combat stay retained.
+        if (ctx.state.scene === "bunker" && ctx.state.phase === "bunker-nodes" && !allNodes(["a", "b", "c"])) {
+            effect("rearm-bunker-nodes");
+        } else if (ctx.state.scene === "silos" && ctx.state.phase === "silo-nodes" && !allNodes(["d", "e", "f"])) {
+            effect("rearm-silo-nodes");
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

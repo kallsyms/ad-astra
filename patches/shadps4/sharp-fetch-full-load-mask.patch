@@ -1,0 +1,23 @@
+--- a/src/shader_recompiler/ir/passes/resource_patching_pass.cpp
++++ b/src/shader_recompiler/ir/passes/resource_patching_pass.cpp
+@@ -194,7 +194,8 @@
+             }
+         }
+     }
+-    if (sharp_fetch.summary != Summary::Invalid) {
++    if (sharp_fetch.summary != Summary::Invalid &&
++        sharp_fetch.load_mask == (1u << SharpFetch<T>::N) - 1) {
+         const u32 base = sharp_fetch.offsets[0];
+         for (u32 i = 1; i < sharp.num_dwords; ++i) {
+             if (sharp_fetch.offsets[i] - base != i) {
+--- a/src/video_core/renderer_vulkan/vk_pipeline_serialization.cpp
++++ b/src/video_core/renderer_vulkan/vk_pipeline_serialization.cpp
+@@ -13,7 +13,7 @@
+ namespace Serialization {
+ /* You should increment versions below once corresponding serialization scheme is changed. */
+ static constexpr u32 ShaderBinaryVersion = 11u;
+-static constexpr u32 ShaderMetaVersion = 6u;
++static constexpr u32 ShaderMetaVersion = 7u;
+ static constexpr u32 PipelineKeyVersion = 3u;
+ } // namespace Serialization
+ 

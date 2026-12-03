@@ -1,0 +1,244 @@
+diff --git a/src/core/libraries/app_content/app_content.cpp b/src/core/libraries/app_content/app_content.cpp
+index 0809424..a759b9b 100644
+--- a/src/core/libraries/app_content/app_content.cpp
++++ b/src/core/libraries/app_content/app_content.cpp
+@@ -2,6 +2,8 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ 
+ #include <algorithm>
++#include <atomic>
++#include <cstdint>
+ #include <cmath>
+ #include <cstring>
+ #include <filesystem>
+@@ -72,15 +74,33 @@ int PS4_SYSV_ABI sceAppContentAddcontEnqueueDownloadSp() {
+ int PS4_SYSV_ABI sceAppContentAddcontMount(u32 service_label,
+                                            const OrbisNpUnifiedEntitlementLabel* entitlement_label,
+                                            OrbisAppContentMountPoint* mount_point) {
+-    LOG_INFO(Lib_AppContent, "called");
++    static std::atomic<u64> sequence{0};
++    const u64 call = sequence.fetch_add(1, std::memory_order_relaxed) + 1;
++    LOG_INFO(Lib_AppContent,
++             "D1_APPCONT_MOUNT call={} stage=enter service={} label_present={} mount_present={}",
++             call, service_label, entitlement_label != nullptr, mount_point != nullptr);
++    const auto finish = [&](int result) {
++        const std::string mount = result == ORBIS_OK
++            ? std::string(mount_point->data,
++                          strnlen(mount_point->data, ORBIS_APP_CONTENT_MOUNTPOINT_DATA_MAXSIZE))
++            : std::string{};
++        LOG_INFO(Lib_AppContent,
++                 "D1_APPCONT_MOUNT call={} stage=return result=0x{:08x} mount={}",
++                 call, static_cast<u32>(result), mount);
++        return result;
++    };
+ 
+     if (!is_initialized) {
+-        return ORBIS_APP_CONTENT_ERROR_NOT_INITIALIZED;
++        return finish(ORBIS_APP_CONTENT_ERROR_NOT_INITIALIZED);
+     }
+ 
+     if (service_label > 7 || entitlement_label == nullptr || mount_point == nullptr) {
+-        return ORBIS_APP_CONTENT_ERROR_PARAMETER;
++        return finish(ORBIS_APP_CONTENT_ERROR_PARAMETER);
+     }
++    LOG_INFO(Lib_AppContent, "D1_APPCONT_MOUNT call={} stage=request label={}",
++             call, std::string(entitlement_label->data,
++                               strnlen(entitlement_label->data,
++                                       ORBIS_NP_UNIFIED_ENTITLEMENT_LABEL_SIZE)));
+ 
+     auto* mnt = Common::Singleton<Core::FileSys::MntPoints>::Instance();
+ 
+@@ -98,7 +118,7 @@ int PS4_SYSV_ABI sceAppContentAddcontMount(u32 service_label,
+ 
+     if (i == addcont_count) {
+         // None of the loaded additional content match the entitlement label requested.
+-        return ORBIS_APP_CONTENT_ERROR_NOT_FOUND;
++        return finish(ORBIS_APP_CONTENT_ERROR_NOT_FOUND);
+     }
+ 
+     // Find which directory corresponds to this entitlement
+@@ -145,7 +165,7 @@ int PS4_SYSV_ABI sceAppContentAddcontMount(u32 service_label,
+ 
+             // We've located the correct folder.
+             mnt->Mount(entry.path(), mount_point->data, true);
+-            return ORBIS_OK;
++            return finish(ORBIS_OK);
+         }
+     }
+ 
+@@ -285,14 +305,39 @@ int PS4_SYSV_ABI sceAppContentGetAddcontInfo(u32 service_label,
+ int PS4_SYSV_ABI sceAppContentGetAddcontInfoList(u32 service_label,
+                                                  OrbisAppContentAddcontInfo* list, u32 list_num,
+                                                  u32* hit_num) {
+-    LOG_INFO(Lib_AppContent, "called");
++    static std::atomic<u64> sequence{0};
++    const u64 call = sequence.fetch_add(1, std::memory_order_relaxed) + 1;
++    const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
++    const auto guest_caller = caller >= 0x400000 && caller < 0x2000000 ? caller : 0;
++    LOG_INFO(Lib_AppContent,
++             "D1_APPCONT_ENUM call={} stage=enter service={} list_num={} list_present={} "
++             "hit_present={} initialized={} registry_count={} guest_caller=0x{:x}",
++             call, service_label, list_num, list != nullptr, hit_num != nullptr,
++             is_initialized, addcont_count, guest_caller);
++    const auto finish = [&](int result, bool hit_written = false, u32 returned_rows = 0) {
++        LOG_INFO(Lib_AppContent,
++                 "D1_APPCONT_ENUM call={} stage=return result=0x{:08x} hit_written={} "
++                 "hit={} returned_rows={}",
++                 call, static_cast<u32>(result), hit_written,
++                 hit_written ? *hit_num : 0, returned_rows);
++        for (u32 row = 0; row < returned_rows; ++row) {
++            const auto& info = list[row];
++            LOG_INFO(Lib_AppContent,
++                     "D1_APPCONT_ROW call={} row={} label={} status={}", call, row,
++                     std::string(info.entitlement_label.data,
++                                 strnlen(info.entitlement_label.data,
++                                         ORBIS_NP_UNIFIED_ENTITLEMENT_LABEL_SIZE)),
++                     static_cast<u32>(info.status));
++        }
++        return result;
++    };
+ 
+     if (!is_initialized) {
+-        return ORBIS_APP_CONTENT_ERROR_NOT_INITIALIZED;
++        return finish(ORBIS_APP_CONTENT_ERROR_NOT_INITIALIZED);
+     }
+ 
+     if (service_label > 7) {
+-        return ORBIS_APP_CONTENT_ERROR_PARAMETER;
++        return finish(ORBIS_APP_CONTENT_ERROR_PARAMETER);
+     }
+ 
+     const auto matching_count = static_cast<u32>(std::ranges::count_if(
+@@ -301,11 +346,11 @@ int PS4_SYSV_ABI sceAppContentGetAddcontInfoList(u32 service_label,
+ 
+     if (list_num == 0 || list == nullptr) {
+         if (hit_num == nullptr) {
+-            return ORBIS_APP_CONTENT_ERROR_PARAMETER;
++            return finish(ORBIS_APP_CONTENT_ERROR_PARAMETER);
+         }
+ 
+         *hit_num = matching_count;
+-        return ORBIS_OK;
++        return finish(ORBIS_OK, true);
+     }
+ 
+     u32 dlcs_to_list = std::min(matching_count, list_num);
+@@ -323,24 +368,33 @@ int PS4_SYSV_ABI sceAppContentGetAddcontInfoList(u32 service_label,
+         *hit_num = dlcs_to_list;
+     }
+ 
+-    return ORBIS_OK;
++    return finish(ORBIS_OK, hit_num != nullptr, dlcs_to_list);
+ }
+ 
+ int PS4_SYSV_ABI sceAppContentGetEntitlementKey(
+     u32 service_label, const OrbisNpUnifiedEntitlementLabel* entitlement_label,
+     OrbisAppContentGetEntitlementKey* key) {
+-    LOG_INFO(Lib_AppContent, "called");
++    static std::atomic<u64> sequence{0};
++    const u64 call = sequence.fetch_add(1, std::memory_order_relaxed) + 1;
++    LOG_INFO(Lib_AppContent,
++             "D1_APPCONT_KEY call={} stage=enter service={} label_present={} key_present={}",
++             call, service_label, entitlement_label != nullptr, key != nullptr);
++    const auto finish = [&](int result) {
++        LOG_INFO(Lib_AppContent, "D1_APPCONT_KEY call={} stage=return result=0x{:08x}",
++                 call, static_cast<u32>(result));
++        return result;
++    };
+ 
+     if (!is_initialized) {
+-        return ORBIS_APP_CONTENT_ERROR_NOT_INITIALIZED;
++        return finish(ORBIS_APP_CONTENT_ERROR_NOT_INITIALIZED);
+     }
+ 
+     if (service_label > 7) {
+-        return ORBIS_APP_CONTENT_ERROR_PARAMETER;
++        return finish(ORBIS_APP_CONTENT_ERROR_PARAMETER);
+     }
+ 
+     if (entitlement_label == nullptr || key == nullptr) {
+-        return ORBIS_APP_CONTENT_ERROR_PARAMETER;
++        return finish(ORBIS_APP_CONTENT_ERROR_PARAMETER);
+     }
+ 
+     for (int i = 0; i < addcont_count; i++) {
+@@ -351,10 +405,10 @@ int PS4_SYSV_ABI sceAppContentGetEntitlementKey(
+         }
+ 
+         memcpy(key->data, addcont_info[i].key.data, ORBIS_APP_CONTENT_ENTITLEMENT_KEY_SIZE);
+-        return ORBIS_OK;
++        return finish(ORBIS_OK);
+     }
+ 
+-    return ORBIS_APP_CONTENT_ERROR_DRM_NO_ENTITLEMENT;
++    return finish(ORBIS_APP_CONTENT_ERROR_DRM_NO_ENTITLEMENT);
+ }
+ 
+ int PS4_SYSV_ABI sceAppContentGetRegion() {
+@@ -500,8 +554,12 @@ static void LoadLicenses(std::string_view service_id, u32 service_label) {
+ 
+ int PS4_SYSV_ABI sceAppContentInitialize(const OrbisAppContentInitParam* initParam,
+                                          OrbisAppContentBootParam* bootParam) {
++    LOG_INFO(Lib_AppContent,
++             "D1_APPCONT_INIT stage=enter initialized={} sdk=0x{:x}", is_initialized, sdk_ver);
+     if (sdk_ver >= Common::ElfInfo::FW_150 && is_initialized) {
+         LOG_ERROR(Lib_AppContent, "Already initialized");
++        LOG_INFO(Lib_AppContent, "D1_APPCONT_INIT stage=return result=0x{:08x} count={}",
++                 static_cast<u32>(ORBIS_APP_CONTENT_ERROR_BUSY), addcont_count);
+         return ORBIS_APP_CONTENT_ERROR_BUSY;
+     }
+ 
+@@ -555,6 +613,8 @@ int PS4_SYSV_ABI sceAppContentInitialize(const OrbisAppContentInitParam* initPar
+             LoadAddonFolder(path, srv.service_label);
+         }
+         LoadLicenses(srv.service_id, srv.service_label);
++        LOG_INFO(Lib_AppContent, "D1_APPCONT_SERVICE service={} id={} count_after={}",
++                 srv.service_label, srv.service_id, addcont_count);
+     }
+ 
+     if (addcont_count > 0) {
+@@ -565,6 +625,8 @@ int PS4_SYSV_ABI sceAppContentInitialize(const OrbisAppContentInitParam* initPar
+         SystemService::PushSystemServiceEvent(event);
+     }
+ 
++    LOG_INFO(Lib_AppContent, "D1_APPCONT_INIT stage=return result=0x00000000 count={}",
++             addcont_count);
+     return ORBIS_OK;
+ }
+ 
+diff --git a/src/core/libraries/kernel/file_system.cpp b/src/core/libraries/kernel/file_system.cpp
+index e043cc4..f54a685 100644
+--- a/src/core/libraries/kernel/file_system.cpp
++++ b/src/core/libraries/kernel/file_system.cpp
+@@ -358,15 +358,25 @@ s32 PS4_SYSV_ABI open(const char* raw_path, s32 flags, u16 mode) {
+ }
+ 
+ s32 PS4_SYSV_ABI posix_open(const char* filename, s32 flags, u16 mode) {
+-    return open(filename, flags, mode);
++    const s32 result = open(filename, flags, mode);
++    if (filename != nullptr && std::string_view(filename).starts_with("/addcont")) {
++        const int error = result < 0 ? *__Error() : 0;
++        LOG_INFO(Kernel_Fs,
++                 "D1_APPCONT_OPEN api=posix_open path={} flags=0x{:x} result={} errno={}",
++                 filename, flags, result, error);
++    }
++    return result;
+ }
+ 
+ s32 PS4_SYSV_ABI sceKernelOpen(const char* path, s32 flags, /* SceKernelMode*/ u16 mode) {
+-    s32 result = open(path, flags, mode);
+-    if (result < 0) {
+-        return ErrnoToSceKernelError(*__Error());
+-    }
+-    return result;
++    const s32 result = open(path, flags, mode);
++    const s32 published = result < 0 ? ErrnoToSceKernelError(*__Error()) : result;
++    if (path != nullptr && std::string_view(path).starts_with("/addcont")) {
++        LOG_INFO(Kernel_Fs,
++                 "D1_APPCONT_OPEN api=sceKernelOpen path={} flags=0x{:x} result=0x{:08x}",
++                 path, flags, static_cast<u32>(published));
++    }
++    return published;
+ }
+ 
+ s32 PS4_SYSV_ABI close(s32 fd) {

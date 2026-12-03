@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "build": "56578.17.04.12.1251.evil",
+  "executable_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+  "address_space": "ELF virtual offsets, no emulator load base",
+  "functions": {
+    "0028e590": {
+      "end": "0028e9d0",
+      "sha256": "637e007306469331eafb07d81eac8747b359e0fd7adc8f1a20f940f7ac83fac0",
+      "instructions": 243
+    },
+    "0028d160": {
+      "end": "0028d180",
+      "sha256": "a885e32bbe4a05fbce1f52be9af6d3782368745a66efe743631177bbe12d5e64",
+      "instructions": 8
+    },
+    "0028bc60": {
+      "end": "0028c470",
+      "sha256": "891041db418e2e1c63a6c422c70e3575f3fbafbf1c67d88e54567bfb6035560f",
+      "instructions": 476
+    },
+    "0028c4d0": {
+      "end": "0028c830",
+      "sha256": "2a00953e65ac0cd13b946d1333fb3a6296c4a5fdbc681a6bd68b9c68ce7685a2",
+      "instructions": 201
+    },
+    "0025fc30": {
+      "end": "0025fcb0",
+      "sha256": "6b87114482ff4e347295f46e3ebd1a23bc6c56064e71497e1ca25ac1a8e2a4e1",
+      "instructions": 33
+    }
+  },
+  "profile_values": {
+    "wire_handle": "80801714",
+    "root_anchor": "013b55d8",
+    "field": 12,
+    "decoded_offset": "00005dc0",
+    "child_wire_handle": "80805bc7",
+    "child_anchor": "01332510",
+    "count": 1024,
+    "strides": [
+      4,
+      4,
+      0
+    ],
+    "scalar": {
+      "index": 0,
+      "marker": 20129088,
+      "present": true,
+      "offset": 4,
+      "kind": 5,
+      "child_tag": 4294967295,
+      "raw_bits_or_count_offset": 32,
+      "serialized_start": 0,
+      "raw_parameter0": 2147483648,
+      "raw_parameter2": 0
+    },
+    "schema_export_sha256": "50c1bc63f03c627e555c54d88559fe3e5bf644f5ad0eabe7b62949ee3c53372d"
+  },
+  "installed_source": {
+    "root_tag": "80a58001",
+    "root_field": "00000548",
+    "root_sha256": "b1fc4cc4ef0ab5c1338bd85df0a9f925c7c2e5e6eb2e24acced28b242c49cf02",
+    "map_tag": "80a5ffce",
+    "map_sha256": "bd3226fa17f5ee8a4ae0dcede9a385e5b902e8b8390c304abb959eda68fda5de",
+    "map_array_field": 24,
+    "map_array_type": "80801a25",
+    "slot": 159,
+    "public_hash": 408185636,
+    "runtime_id": 1473,
+    "reserved": 0
+  },
+  "consumer_chain": [
+    {
+      "rva": "0028c434",
+      "fact": "Dispatch table case7 reaches28bfea, the selected-character source path."
+    },
+    {
+      "rva": "0028c050",
+      "fact": "Calls source getter vtable+2c8; relocation190d208 identifies25fc30."
+    },
+    {
+      "rva": "0025fc4d",
+      "fact": "Getter reads installed client root+548; source80a5ffce is returned at its second array+18."
+    },
+    {
+      "rva": "0028c087",
+      "fact": "Reads mapped signed-short runtimeID at each source row+14."
+    },
+    {
+      "rva": "0028c095",
+      "fact": "Reads selected profile+5dc0+sourceSlot*4 and writes the temporary presence/value entry for mapped runtimeID."
+    },
+    {
+      "rva": "0028c7b8",
+      "fact": "Clears4000hex output bytes, copies2000hex flag bytes, then writes each present scalar to output+2000+runtimeID*4."
+    },
+    {
+      "rva": "0028e8b0",
+      "fact": "Requirement opcode10 calls28d160 with scalar cache at context+2000."
+    },
+    {
+      "rva": "0028d160",
+      "fact": "Bounds runtimeID to2047 and returns signed32 scalar at cache+runtimeID*4; out-of-range returns0."
+    }
+  ],
+  "consequence": "The main campaign scalar1473 is fed by native selected-profile field12 source slot159, not directly by its retained quest item hash.",
+  "boundary": "This qualifies the consumer/source mapping only. It does not qualify a full1024-value persisted baseline, grant progression, prove native NPC use, or authorize a fabricated vector. Existing absent-vector policy remains unchanged."
+}

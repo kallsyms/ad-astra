@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-01",
+  "source": "roi-campaign/king-upper6/src",
+  "base": "progress_logs/ps4-port/roi-king-upper5-native-incidents-build.json",
+  "fixture": "progress_logs/ps4-port/roi-king-upper6-earned-identities-fixture.json",
+  "binary_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-king-upper6-earned-identities",
+  "binary_sha256": "413687da31a860b5380a8648d9d8b3a405b7783433e010f055fae8552a85bf39",
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_campaign_king.go",
+      "sha256": "9802bf2af4f086ddf4aefaeb49c33326898dc3fbd0217b2065a0c7a3746ca15f"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign.go",
+      "sha256": "21c7ac11ee937153e669c1ebfda3f9941a2f1310235ee332d12072c28fa3a258"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture.go",
+      "sha256": "af7a4fa7f5b68864de42a8c68783202fd0e945f94054617042dbf5766d5bfb1f"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture_test.go",
+      "sha256": "911556185112ca3c71d61eadf6c8dace37ccdccd74e77fbc12fda9ad45e77d46"
+    }
+  ],
+  "checks": {
+    "focused": "BAP0.802s/investment0.035s",
+    "race": "-race -count=5 BAP10.858s/investment1.305s",
+    "lockorder": "BAP0.733s",
+    "staticcheck": "Only inherited ST1005 at roi_raid_siege_carry.go66/69; shared source already fixed, frozen A/B retained"
+  },
+  "scope": "Campaign-owned exact-earned living cutoff and3fixedcombatant corrections, privateupper8c spawn preserved. No F1 semantic or progress/quest award supply.",
+  "native": "Released to king_driver; acceptance recorded by controller owner."
+}

@@ -16,7 +16,7 @@ type CombatIncidentContext struct {
 	Unknown34            *float32
 	Unknown38            uint32
 	Unknown3C            int32
-	Unknown40            int8
+	Unknown40            int8 // Orbis 56578 applied damage type from native applied hit +0x26.
 	Unknown41            *CombatIncidentPair
 	Unknown43            bool
 	Unknown44            [7]byte

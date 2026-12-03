@@ -14,12 +14,13 @@ type ROICampaignCondition struct {
 }
 
 type ROICampaignStage struct {
-	ID         string                 `json:"id"`
-	Scene      string                 `json:"scene"`
-	Conditions []ROICampaignCondition `json:"conditions"`
-	Cinematic  string                 `json:"cinematic,omitempty"`
-	Actors     []string               `json:"actors,omitempty"`
-	Carries    []string               `json:"carries,omitempty"`
+	ID              string                 `json:"id"`
+	Scene           string                 `json:"scene"`
+	Conditions      []ROICampaignCondition `json:"conditions"`
+	Cinematic       string                 `json:"cinematic,omitempty"`
+	Actors          []string               `json:"actors,omitempty"`
+	Carries         []string               `json:"carries,omitempty"`
+	TimeLimitMillis int64                  `json:"timeLimitMillis,omitempty"`
 }
 
 //go:embed scripts/roi_campaign.js
@@ -35,9 +36,13 @@ func ROICampaignDefinition(kind string, stages []ROICampaignStage) Definition {
 	names := make([]string, 0, len(stages))
 	var cinematics []string
 	seen := map[string]bool{}
-	for _, stage := range stages {
+	for index, stage := range stages {
 		if !validName(stage.ID) || !validName(stage.Scene) || seen[stage.ID] || len(stage.Conditions) == 0 {
 			panic(fmt.Sprintf("invalid Rise of Iron stage %q", stage.ID))
+		}
+		if stage.TimeLimitMillis < 0 || stage.TimeLimitMillis > 2147483647 ||
+			stage.TimeLimitMillis > 0 && (index == 0 || stage.Cinematic != "" || stages[index-1].Scene != stage.Scene) {
+			panic(fmt.Sprintf("invalid Rise of Iron timer for %q", stage.ID))
 		}
 		seen[stage.ID] = true
 		names = append(names, stage.ID)

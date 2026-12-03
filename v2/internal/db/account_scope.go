@@ -15,7 +15,9 @@ func (s *Store) WithAccount(ctx context.Context, id string) (*Store, error) {
 	if _, err := s.Account(ctx, id); err != nil {
 		return nil, err
 	}
-	return &Store{db: s.db, accountID: id}, nil
+	view := *s
+	view.accountID = id
+	return &view, nil
 }
 
 // CurrentAccount resolves the explicit view, or the only account in a local

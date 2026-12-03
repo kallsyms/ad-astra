@@ -65,6 +65,8 @@ type publicResourceKey struct {
 	Account uint64
 }
 
+const schemaPublicCompactActivity uint32 = 0x80801810
+
 // Public pages retain current schema state, never the historical delta stream.
 // Private pages and resources forwarded from another account do not enter it.
 func (s *Session) observePublicResources(payload []byte) error {
@@ -115,10 +117,10 @@ func (s *Session) observePublicResources(payload []byte) error {
 			}
 			var schema uint32
 			switch child.Token {
-			case BAP7BTokenCharacterState:
+			case worldCharacterChecksum(s.server.clientBuild):
 				schema = SchemaWorldCharacter
-			case BAP7BTokenCompactActivity:
-				schema = 0x80801810
+			case compactActivityChecksum(s.server.clientBuild):
+				schema = schemaPublicCompactActivity
 			case BAP7BTokenType0Link:
 				schema = 0x80801921
 			case BAP7BTokenType2Link:
@@ -126,7 +128,7 @@ func (s *Session) observePublicResources(payload []byte) error {
 			default:
 				return fmt.Errorf("unknown public resource token %08x", child.Token)
 			}
-			merged, err := mergeSparseSchema(children[index].Body, child.Body, schema)
+			merged, err := mergeSparseSchemaForBuild(children[index].Body, child.Body, schema, s.server.clientBuild)
 			if err != nil {
 				return fmt.Errorf("merge public resource: %w", err)
 			}
@@ -153,7 +155,7 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		// then C0c resubscribes them. A status-only reply leaves its card at 0/0.
 		// Serve only this authenticated session's own account, and key the cache
 		// by account as well as page type so another peer cannot evict its data.
-		if peer.server == nil || peer.server.Store == nil {
+		if peer.server == nil || peer.server.Store == nil || peer.server.clientBuild != s.server.clientBuild {
 			continue
 		}
 		account, character, err := peer.accountProjectionState(ctx)
@@ -228,7 +230,7 @@ func (s *Session) sendPublicPeerResource(ctx context.Context, peer *Session, typ
 			}
 			subscription.characterKey = characterKey
 			var child ResourceChild
-			child, err = publicCompactChild(characterKey, &subscription.activityIndex, peer.publicJoinState)
+			child, err = publicCompactChild(s.server.clientBuild, characterKey, &subscription.activityIndex, peer.publicJoinState)
 			if err != nil {
 				peer.mu.Unlock()
 				return false, err
@@ -281,7 +283,7 @@ func (s *Session) sendPublicCompactUpdate(ctx context.Context, subject *Session,
 	return s.sendPublicCompactUpdateLocked(ctx, subject, account, character, join)
 }
 
-func publicCompactChild(character uint64, index *int16, state []byte) (ResourceChild, error) {
+func publicCompactChild(build bapwire.ClientBuild, character uint64, index *int16, state []byte) (ResourceChild, error) {
 	compact := bapwire.CompactCharacterActivity{ActivityIndex: index}
 	if len(state) > 0 {
 		join, err := bapwire.ParsePublicJoinState(state)
@@ -290,11 +292,14 @@ func publicCompactChild(character uint64, index *int16, state []byte) (ResourceC
 		}
 		compact.Join = &join
 	}
-	body, err := compact.Marshal()
-	return BuildCompactActivityState(character, body), err
+	body, err := compact.MarshalForBuild(build)
+	return ResourceChild{Token: compactActivityChecksum(build), Key: character, Body: body}, err
 }
 
 func (s *Session) sendPublicCompactUpdateLocked(ctx context.Context, subject *Session, account, character uint64, join []byte) error {
+	if subject.server.clientBuild != s.server.clientBuild {
+		return nil
+	}
 	rk := publicResourceKey{ResourceParentCompactActivity, account}
 	s.mu.Lock()
 	previous, subscribed := s.publicPeerSubscriptions[rk]
@@ -309,7 +314,7 @@ func (s *Session) sendPublicCompactUpdateLocked(ctx context.Context, subject *Se
 	} else if len(join) == 0 {
 		return nil
 	}
-	child, err := publicCompactChild(character, changedIndex, join)
+	child, err := publicCompactChild(s.server.clientBuild, character, changedIndex, join)
 	if err != nil {
 		return err
 	}

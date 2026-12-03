@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "build": 56578,
+  "binary_sha256": "d9b66d4e7cb72c71ff9d713885c1258bd03e45e8cd89fbaec9ef81514c4fa1c4",
+  "baseline_binary_sha256": "12872cb17de186e520c0d89735e58ba6cbd897761ce17c5f8a05d1de8ff8a6ca",
+  "source_files": {
+    "v2/internal/bap/roi_iron_temple_doors.go": "7456ce826e82f884312925c0cfb6fcf17c2fb94d4729f63aefbe0f3987b9e493",
+    "v2/internal/bap/roi_iron_temple_doors_test.go": "c6ee2978dc20af83ac71dab2584d012f56a683e6c0775582e47fab61bc0c2541",
+    "v2/internal/bap/roi_iron_temple_quest.go": "0c74570466fa1f422758cef2b95b0436050f78b56dbefe496e426d103f9c5116"
+  },
+  "source_contract": "progress_logs/ps4-port/roi-iron-temple-door-source.json",
+  "scope": {
+    "catalog": "orbis56578_roi_iron_temple",
+    "map": 1,
+    "state": 0,
+    "registry": "2d745a7a",
+    "family": 22,
+    "indices": [
+      58,
+      59
+    ],
+    "channel": 0,
+    "target": 1,
+    "revision": 1,
+    "immediate": false
+  },
+  "policy": "Reconstructed normal social paired-door initialization; original server script and endpoint polarity not established from source. Native comparison pending.",
+  "independent_state_preserved": {
+    "completed_lighting_backup_sha256": "051f026c9c23554e2e7ee51d35763469465c1e12b380cee15f566960c3e44605",
+    "db_copy_logical_sha256": "ec808c2f16b3181ad46d967f4e96b0c691f41db976e58dcfe0341bd18c231368",
+    "profile_changed": false,
+    "renderer_changed": false,
+    "provider_changed": false,
+    "other_gate_changed": false
+  },
+  "checks": {
+    "focused_bap_seconds": 0.686,
+    "race_bap_seconds": 34.021,
+    "staticcheck_version": "v0.8.1",
+    "staticcheck_exit": 0,
+    "diff_check": "pass"
+  },
+  "rollback": "Stop only owned Temple client/server; retained before-doors container and original native-use DB/binary remain unchanged. Shared provider/catalog are not owned by this rollout.",
+  "native_acceptance": "Both exact doors applied revision1 and reached motion1; ordinary movement crossed the former barrier and the actual Tyra Approach prompt appeared. Vendor transaction remains separate.",
+  "source_contract_sha256": "0d151355e713c3058a9689e72ced48c619493f93c43f8e2e1929ac75499151f2"
+}

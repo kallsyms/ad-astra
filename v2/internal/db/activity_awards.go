@@ -143,6 +143,15 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 	if err = applyCheckpointMutationTx(ctx, tx, &award, instance.Activity); err != nil {
 		return fail(err)
 	}
+	roiRaidCompletion := award.EventID == "mission-complete" && investment.ROIRaidNormalActivity(instance.Activity, instance.ActivityHash)
+	if roiRaidCompletion {
+		if instance.State["completed"] != true {
+			return fail(fmt.Errorf("normal Wrath completion requires the completed encounter"))
+		}
+		if err = qualifyROIRaidCompletionTx(ctx, tx, &award, instance.Pending); err != nil {
+			return fail(err)
+		}
+	}
 	addHeroicStrikeCompletionAwards(&award, instance.Activity, instance.ActivityHash, instance.Pending)
 	addNightfallStrikeCompletionAwards(&award, instance.Activity, instance.ActivityHash, instance.Pending)
 	if err = claimWeeklyAwardsTx(ctx, tx, &award); err != nil {
@@ -223,7 +232,7 @@ func (s *Store) applyActivityAwardAttempt(ctx context.Context, award ActivityAwa
 		// The normal RoI campaign has source-qualified quest credit even
 		// while its numeric XP/loot policy remains unrecovered. Preserve the
 		// original owned-set decision without inventing an XP amount.
-		if award.CompletionCommandID == "" || instance.State["completed"] != true || !investment.ROICampaignActivity(instance.Activity, instance.ActivityHash) {
+		if !roiRaidCompletion && (award.CompletionCommandID == "" || instance.State["completed"] != true || !investment.ROICampaignActivity(instance.Activity, instance.ActivityHash)) {
 			return fail(fmt.Errorf("empty activity award"))
 		}
 	}
@@ -312,6 +321,11 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 	}
 	if err = completeNativeHistoryTx(ctx, tx, award.CharacterID, award.CompletedHistory); err != nil {
 		return fail(err)
+	}
+	if roiRaidCompletion {
+		if err = completeROIRaidHistoryTx(ctx, tx, award.CharacterID); err != nil {
+			return fail(err)
+		}
 	}
 	if award.CompleteGuardianIntro {
 		if instance.Activity != "guardian-intro" || award.EventID != "mission-complete" {
@@ -518,7 +532,7 @@ func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eve
 		}
 	}
 	if equippedAny {
-		if err = updateCharacterLightTx(ctx, tx, characterID, now); err != nil {
+		if err = s.updateCharacterLightTx(ctx, tx, characterID, now); err != nil {
 			return false, err
 		}
 	}

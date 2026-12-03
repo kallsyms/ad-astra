@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "kind": "native authored-group reachability-only server fixture",
+  "production_spawn_group": "9f973f52",
+  "fixture_spawn_group": "c42d3345",
+  "unchanged_scenes": [
+    9,
+    8
+  ],
+  "baseline_note": "catalog combined gun+landing source; since binarybdc4 only unregistered Vosik source sync per catalog owner",
+  "base_source": {
+    "sha256": "a670ef38c906e2cf978f756c72e3a120f819f5a55954684a3bbe17de9593df90",
+    "files": 19177,
+    "scope": "all .go/.json/.gz/.js plus go.mod/go.sum; relative path NUL raw sha256"
+  },
+  "fixture_source": {
+    "sha256": "226d07b24e8eea41c91492eeebc07f9b5782796b9409295b542b0edc7f8abb94",
+    "files": 19177,
+    "scope": "all .go/.json/.gz/.js plus go.mod/go.sum; relative path NUL raw sha256"
+  },
+  "changed_source": "v2/internal/bap/roi_campaign_king.go",
+  "before_sha256": "ff8a39d3e9890b0bec412b4d67e612d78e435b15030a7a7ebe5eb9d5b3824397",
+  "after_sha256": "c4e84afbd8d1e0efb8390ca545ba16ffade2f75ca01f5bad720fb326744bcaf2",
+  "scope": "one constant selects native initial/post-F6 spawn; no mission/quest/offer/inventory state or client cache changes",
+  "limits": "bypasses the ordinary landing-to-gondola walk; cannot establish that route or full normal chapter acceptance",
+  "new_flags": "none; separate dedicated binary; preserve ordinary trial DB/profile",
+  "binary": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-gondola-fixture/d1-v2-server-gondola-reachability",
+  "binary_sha256": "9c0240401aaad9edd24bada342702190bf353a23c3246dafb1918a6e606fbd44",
+  "binary_go_version": "go1.26.3",
+  "overlay_sha256": "5b21a192b9df0f2ffee02dd7815ee7d57a8e30522b9aa212bf9aa0f531d42c43",
+  "serving_test": "TestROIKingNativeOpeningRetirementPublishesLandingGroup PASS0.626s",
+  "production_default_verified_unchanged": "catalog source and shared workspace still9f973f52"
+}

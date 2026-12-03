@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-01",
+  "base": "progress_logs/ps4-port/roi-wretched-assignment-weapons-build.json",
+  "base_sha256": "28a21c71c4c197b150c9b0be42d332a9ac6347cd901a66dae30f1b731d2d456a",
+  "binary_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-wretched-native-union",
+  "binary_sha256": "5fc7fbdc52d296707fee3dc9456674362ddee0edee37a2bedafcbcefb0515a81",
+  "source": "roi-catalog/wretched-native-union-src",
+  "files": [
+    {
+      "path": "v2/internal/bap/orbis_incident.go",
+      "sha256": "2f7726ebc6afb6eb484b73d6b4db82c9c845b0369b9ee522b52650c6c3eb68cb"
+    },
+    {
+      "path": "v2/internal/bap/orbis56578_native_only_incidents.txt",
+      "sha256": "3ca530894e88abd8b8605760062b6cbb101783f1f2c635efaf5817a62a52928e"
+    },
+    {
+      "path": "v2/internal/bap/orbis_incident_test.go",
+      "sha256": "01959204872e6b7d08fafe33a02ab3f5da511ec5d2a57695a0e1d4dbf4214bf5"
+    },
+    {
+      "path": "v2/internal/bap/testdata/roi-native-combat-incidents.json",
+      "sha256": "686f9955c03353932d2a9052e77359ce112fe8fea73ea46613d6d478b4862a92"
+    }
+  ],
+  "source_observation": "progress_logs/ps4-port/roi-wretched-native-incident-companions.json",
+  "scope": "Exactly4 campaign-qualified incident-union files atop frozen28a21. No DB/equipment/progression/cache changes or old report replay.",
+  "checks": {
+    "focused": "BAP1.464s/investment0.124s",
+    "race": "-race -count=5 BAP58.079s/investment2.187s",
+    "lockorder": "BAP2.088s",
+    "staticcheck": "v0.8.1 PASS BAP/investment"
+  },
+  "native": "Released to owner; fresh ordinary kill/stat acceptance pending."
+}

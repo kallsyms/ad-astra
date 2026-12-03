@@ -10,6 +10,10 @@ from player_position import ACCESSORS, OBJECTS, PLAYER_TABLE_POINTER, solo_playe
 ABSENT = 0xFFFFFFFF
 
 
+class PlayerChanged(ValueError):
+    """The guarded local-player identity changed within an observation."""
+
+
 class Memory:
     def __init__(self, pid, writable=False):
         self.pid = pid
@@ -70,7 +74,7 @@ class Memory:
         table = self.pointer(PLAYER_TABLE_POINTER)
         player = self.pointer(table + 8)
         if self.u32(player + 0x644) != body:
-            raise ValueError('local player changed during observation')
+            raise PlayerChanged('local player changed during observation')
         return dict(pid=self.pid, start_ticks=self.start_ticks, body=body, owner=owner,
                     position=state['position'])
 
@@ -78,7 +82,7 @@ class Memory:
         current = self.player()
         for field in ('pid', 'start_ticks', 'body', 'owner'):
             if current[field] != expected[field]:
-                raise ValueError(f'owned player {field} changed')
+                raise PlayerChanged(f'owned player {field} changed')
         return current
 
     def owned_components(self, player):

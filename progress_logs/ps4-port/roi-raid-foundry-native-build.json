@@ -1,0 +1,41 @@
+{
+  "prepared_utc": "2026-12-01T20:23:05.031552+00:00",
+  "trial": "roi-raid-foundry-native",
+  "scope": "isolated diagnostic normal Director admission and Foundry opening only; no playable raid registration in shared source",
+  "source_tree_sha256": "0db993df9e91ca808bea15da4176e9eb13ed27222315e091b64c73fed014d9fc",
+  "source_files": 2457,
+  "private_source_overlay": "package bap\n\n// Private isolated native Foundry diagnostic only. This overlay is absent from\n// the shared source tree and does not claim a playable or completed raid.\nfunc init() {\n\tif err := registerOrbisActivityDefinitions(activityDefinitions, map[DirectorSelection]activityDefinition{\n\t\troiRaidNormalSelection: roiRaidCandidateDefinition(),\n\t}); err != nil {\n\t\tpanic(err)\n\t}\n}\n",
+  "private_source_overlay_sha256": "0c2280be6aa142b88d92e6b848c202536da041720214d8af57160060e926dc0c",
+  "server_sha256": "f96650751ccdf898eb062fa1aa260b87dc338cabacb6c6d9a322c6159f43efac",
+  "emulator_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "game_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+  "profile": "runs/roi-raid-foundry-native",
+  "database": "authenticated-state/roi-raid-foundry-native/game.sqlite",
+  "frozen_source": "roi-appcontent-prerequisites",
+  "provider_namespace": "d1ps4-roi-raid-foundry-native-provider",
+  "provider_ip": "172.20.0.4",
+  "host_ports": 0,
+  "prepared_level": 40,
+  "prepared_light": 300,
+  "gear_apis": [
+    "Store.GrantItem",
+    "Store.APIMutate(EquipItems)"
+  ],
+  "protected_table_count": 23,
+  "protected_table_digests_unchanged": true,
+  "earned_gameplay": false,
+  "profile_graphics_change": "GPU.copy_gpu_buffers=true with qualified fixed64MiB emulator",
+  "game_check_patch": false,
+  "emulator_patch_provenance": "progress_logs/ps4-port/roi-copy-buffer-capacity.json; patches/shadps4/0003-command-buffer-copy-capacity.patch",
+  "source_git_head": "764523e23f040e108be643fa7f725cdd37be597c",
+  "shared_raid_race_checks": {
+    "count": 5,
+    "bap_seconds": 145.791,
+    "game_seconds": 104.785,
+    "staticcheck": "v0.8.1 scoped BAP/game exit0"
+  },
+  "prerequisite_fixture": "progress_logs/ps4-port/roi-raid-native-prerequisite.json",
+  "second_server_sha256": "418ae735020a425181b0857e46c03778c9d20ddd50beebec14100d766a839806",
+  "second_server_delta": "same private candidate registration overlay, refreshed shared source including native scalar-baseline APIs and Siege relay/checkpoint fixes",
+  "first_trial_result": "ordinary Director northeast Plaguelands icons absent; no raid launch"
+}

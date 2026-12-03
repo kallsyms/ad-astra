@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "base_binary_sha256": "42a3b2f89e7019bf9f6886f96e0b99f131ad737c54a145e409447ec8adcc5f58",
+  "delta": "Three Foundry-scoped production files change query from exact singleton to exact singleton minus attached expiryflag, retain nativeNotExpired only on fresh unique positive, and use ambiguous not-matching for zero. No generator credit.",
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_raid_foundry_expiry.go",
+      "before_sha256": "8add49d636d419049b71fc179887754d01e52417d11d368bb2519732cd5f858d",
+      "after_sha256": "857e6b1044a2aed8424f8ed6231b6dd9245d672584020e24aa68fff3e5bc4bd1"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_foundry_station_probe.go",
+      "before_sha256": "3eace6a51bef7acef7a8fd5a6d869cb9f5899e1d2b9c77fb03c928fad4e07444",
+      "after_sha256": "f15eb9a398d6b97e5e6d636df90e465ebe46b6db7a420fa2fd14c91d0cea482c"
+    },
+    {
+      "path": "v2/internal/game/scripts/roi_raid.js",
+      "before_sha256": "f945d6f25bbac31d31d8a0ce9f0b5cf580e7b8115ec84324e7643f3153df0564",
+      "after_sha256": "e8134f25456abca27d66d3500fd268985d2b5e07d1c0e11ceaa87ff7ff0f2922"
+    }
+  ],
+  "patch_sha256": "7fdb9c44266424de1c8dfc1017888e0fb087dd8fc7e8fdd9acd507b8c069c078",
+  "shared_validation": "progress_logs/ps4-port/roi-raid-foundry-expiry-query-and-attack-validation.json",
+  "limits": [
+    "Native query positive still unobserved.",
+    "Same1200ms original window and all restoration/current-life/publication guards.",
+    "Source filter assignment remains disclosed reconstruction."
+  ],
+  "binary": "/home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/d1-foundry-native-station-query-expiry",
+  "binary_bytes": 75919757,
+  "binary_sha256": "4006615cb5f7853cf318e762c6d81b63ba1785ee0cc41fb4de1e35fb48c4b844",
+  "private_source_test": "TestPrivateFoundryAuthoredDraw PASS; production build succeeded"
+}

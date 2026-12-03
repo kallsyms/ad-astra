@@ -1,0 +1,86 @@
+--- a/src/core/memory.cpp
++++ b/src/core/memory.cpp
+@@ -108,8 +108,9 @@
+     }
+ 
+     std::shared_lock lk{mutex};
+-    ASSERT_MSG(IsValidMapping(virtual_addr), "Attempted to access invalid address {:#x}",
+-               virtual_addr);
++    ASSERT_MSG(IsValidMapping(virtual_addr),
++               "Attempted to access invalid address {:#x}, requested size {:#x}", virtual_addr,
++               size);
+ 
+     // Clamp size to the remaining size of the current VMA.
+     auto vma = FindVMA(virtual_addr);
+--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+@@ -499,6 +499,19 @@
+ 
+     // Map buffers for merged ranges
+     for (auto& range : ranges_merged) {
++        if (range.base_address < 1_MB && range.GetSize() >= 1_GB) {
++            LOG_ERROR(Render_Vulkan, "RangeProbe vertex base={:#x} size={:#x} buffers={}",
++                      range.base_address, range.GetSize(), guest_buffers.size());
++            for (u32 i = 0; i < guest_buffers.size(); ++i) {
++                const auto& buffer = guest_buffers[i];
++                const auto words = std::bit_cast<std::array<u32, 4>>(buffer);
++                LOG_ERROR(Render_Vulkan,
++                          "RangeProbe vertex slot={} base={:#x} stride={} records={:#x} type={} "
++                          "words={:08x},{:08x},{:08x},{:08x}",
++                          i, u64(buffer.base_address), u32(buffer.stride), buffer.num_records,
++                          u32(buffer.type), words[0], words[1], words[2], words[3]);
++            }
++        }
+         const u64 size = memory->ClampRangeSize(range.base_address, range.GetSize());
+         std::tie(range.buffer, range.offset) = buffer_cache.ObtainBuffer(range.base_address, size);
+         needs_barrier |= runtime.IsBufferAccessed(range.buffer, range.offset, size);
+@@ -554,6 +567,13 @@
+     const u32 num_indices =
+         is_indirect ? regs.max_index_size : std::min(regs.num_indices, regs.max_index_size);
+     const u64 requested_size = u64(num_indices) * index_size;
++    if (base_address != 0 && index_address < 1_MB && requested_size >= 1_GB) {
++        LOG_ERROR(Render_Vulkan,
++                  "RangeProbe index base={:#x} address={:#x} offset={:#x} size={:#x} count={:#x} "
++                  "element_size={} indirect={} max_indices={:#x} num_indices={:#x}",
++                  base_address, index_address, index_offset, requested_size, num_indices,
++                  index_size, is_indirect, regs.max_index_size, regs.num_indices);
++    }
+     const u64 mapped_size =
+         base_address != 0 ? memory->ClampRangeSize(index_address, requested_size) : 0;
+     u32 index_buffer_size = static_cast<u32>(Common::AlignDown(mapped_size, index_size));
+@@ -814,6 +834,35 @@
+             if (vsharp.base_address == 0 || vsharp.GetSize() == 0) {
+                 buffer_infos.emplace_back(VK_NULL_HANDLE, 0, VK_WHOLE_SIZE);
+             } else {
++                if (vsharp.base_address < 1_MB && vsharp.GetSize() >= 1_GB) {
++                    const auto words = std::bit_cast<std::array<u32, 4>>(vsharp);
++                    const auto& fetch = desc.sharp_fetch;
++                    std::array<u32, 4> offsets{0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu};
++                    std::array<u32, 4> immediates{};
++                    const u32 load_mask = fetch.load_mask;
++                    for (u32 i = 0; i < 4; ++i) {
++                        if (load_mask & (1u << i)) {
++                            offsets[i] = fetch.offsets[i];
++                        } else {
++                            immediates[i] = fetch.immediates[i];
++                        }
++                    }
++                    LOG_ERROR(Render_Vulkan,
++                              "RangeProbe shader pgm={:#x} base={:#x} sw_stage={} binding={} "
++                              "stride={} records={:#x} type={} size={:#x} written={} formatted={} "
++                              "words={:08x},{:08x},{:08x},{:08x}",
++                              stage.pgm_hash, u64(vsharp.base_address), u32(stage.sw_stage),
++                              binding.buffer, u32(vsharp.stride), vsharp.num_records,
++                              u32(vsharp.type), vsharp.GetSize(), desc.is_written,
++                              desc.is_formatted, words[0], words[1], words[2], words[3]);
++                    LOG_ERROR(
++                        Render_Vulkan,
++                        "RangeProbe fetch summary={} flat_words={} mask={:#x} offsets={},{},{},{} "
++                        "immediates={:08x},{:08x},{:08x},{:08x} post_op={} program_base={:#x}",
++                        u32(fetch.summary), stage.flattened_ud_buf.size(), load_mask, offsets[0],
++                        offsets[1], offsets[2], offsets[3], immediates[0], immediates[1],
++                        immediates[2], immediates[3], u32(desc.post_op), stage.pgm_base);
++                }
+                 const u64 size = memory->ClampRangeSize(vsharp.base_address, vsharp.GetSize());
+                 if (size != vsharp.GetSize()) {
+                     LOG_ERROR(Render, "Clamped size from {} to {} for stage {:#x}",

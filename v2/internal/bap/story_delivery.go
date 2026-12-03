@@ -149,6 +149,9 @@ func (s *Session) commitMissionPublication(receipt *missionPublicationReceipt) {
 			receipt.core.commitMissionSceneLoad(receipt.sceneLoad)
 		}
 		receipt.written.Store(true)
+		if receipt.sceneLoad != nil {
+			receipt.core.commitMissionScenePlayerSequenceLoad(s, receipt)
+		}
 	}
 }
 
@@ -357,8 +360,8 @@ func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDelivery
 			return err
 		}
 		unlockGroups()
-		// Authority was applied once. Retry observes only the immutable
-		// batch's wire state, without applying controller commands again.
+		// Prepare wire state once. A frozen retry must not replace a newer
+		// received Current or Requested with its preceding membership rows.
 		if !batch.prepared {
 			s.reconcileImmediateSelectedAccountResponsesLocked(batch.rows)
 			if err := s.prepareImmediateActivityEntryReceiptsLocked(ctx, batch.rows); err != nil {
@@ -366,10 +369,10 @@ func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDelivery
 				s.projectionMu.Unlock()
 				return err
 			}
+			for _, row := range batch.rows {
+				s.restorationWire().observe(row)
+			}
 			batch.prepared = true
-		}
-		for _, row := range batch.rows {
-			s.restorationWire().observe(row)
 		}
 		s.mu.Unlock()
 		done := make(chan error, 1)

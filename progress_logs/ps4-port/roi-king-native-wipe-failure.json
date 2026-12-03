@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "trial": "roi-king-upper2",
+  "server_sha256": "0ca17fffbd2daadd1b5054fc00494d0666ab69a4467957d078956db7d26ac038",
+  "source_db": {
+    "private_path": "roi-assists/king-upper2/earned-defend-final.sqlite",
+    "sha256": "c53759bb14145707127b3495033df92ede7ec73175428fbb28b83f2365d1f659"
+  },
+  "source_snapshot": {
+    "private_path": "roi-assists/king-upper2/earned-instance-private.json",
+    "sha256": "c09b72eb0f2080d1f68aad6277095d863afb6adfc57931aa54928a5755888920",
+    "revision": 1033,
+    "phase": "defend-mountaintop",
+    "stage_index": 5,
+    "scene": "",
+    "scene_to_restore": "",
+    "needs_restore": true,
+    "interrupted": true,
+    "observation_epoch": 6,
+    "scene_epoch": 5,
+    "deaths": 5,
+    "kills": 0,
+    "completed": false
+  },
+  "native_observation": {
+    "source": "assists roi-king-upper-contact-wipe.json",
+    "visible": "multiple level42 Stealth Vandals chased into observed floor near(-57,105..111)",
+    "incoming_damage": true,
+    "ordinary_r2_ammo": "7 to 6",
+    "outgoing_hit_confirmed": false,
+    "kill_confirmed": false,
+    "checkpoint_ui": "The Darkness Consumed You / Restarting From Last Checkpoint; no live body after several minutes",
+    "gpu": "copy64 client remained alive through contact"
+  },
+  "scoped_server_error": {
+    "time": "2026-12-01T21:39:38.851Z",
+    "message": "v2 bap frame handling failed",
+    "error": "unsupported checkpoint controller for slice8: <nil>",
+    "source": "checkpoint-only filter of owned d1ps4-roi-king-upper2-srv logs; credentials excluded"
+  },
+  "persisted_events": {
+    "death_revision": 1015,
+    "transport_resets": [
+      1029,
+      1030,
+      1031,
+      1032,
+      1033
+    ],
+    "death_cause": "Persisted combat.report records death/checkpointWipe, not a qualified physical cause; knockback/fall versus direct damage remains unestablished."
+  },
+  "cause": "The resume path called ownedGenerator, applying Initial lifecycle and phase4 restoration, then passed that body through Playing lifecycle which revalidated original entryphase1. It failed before resume publication, closing the socket. Repeated transport resets then overwrote the retained scene with empty.",
+  "correction": "Generate and validate owned raw scene for each lifecycle exactly once; preserve sceneToRestore across repeated transport resets. Existing entry/owner/readiness/receipt guards remain.",
+  "static_validation": {
+    "focused_bap": "1.079s",
+    "focused_game": "0.253s",
+    "whole_checkpoint_bap": "41.367s",
+    "whole_checkpoint_game": "1.480s"
+  },
+  "native_correction_validation": "pending new stage5 recovery; no live state writes or fake progress used"
+}

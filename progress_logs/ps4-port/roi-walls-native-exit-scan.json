@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-12-02T05:04:35Z",
+  "trial": "roi-walls-exit",
+  "activity": "The Walls Come Down",
+  "server_sha256": "df1a367bdf46178f7d56ba635f485f2940bd1e82284e48259ef901e7f8cbce6d",
+  "build_receipt": "progress_logs/ps4-port/roi-walls-exit-replay-build.json",
+  "spawn_receipt": "progress_logs/ps4-port/roi-walls-exit-player-group.json",
+  "scope": {
+    "kind": "disclosed segmented continuation at installed Map2 player group10ff7418",
+    "source_revision": 19,
+    "source_database_sha256": "222e7091e68b2757961cdf52ec1ec3c0f84be4ca872d8a551ed0f68d18511fcd",
+    "source_snapshot_sha256": "9736d932b059a1c0fa8c179390d6575ba39675cfd932d62b12056d87908b754b",
+    "initial_earned_stages": ["pursue-sepiks", "cross-breach"],
+    "initial_stats": {"deaths": 4, "kills": 0, "precision": 0, "primary": 0},
+    "travel_gap": "The ordinary route from the observed Breach yard to this source player group remains unverified. No arrival, scan, combat, completion or quest credit is supplied by the continuation."
+  },
+  "native_admission_before_movement": {
+    "pid": 1033592,
+    "start_ticks": 42190411,
+    "body": "2efac05c",
+    "scene": 16,
+    "stage": "follow-signs",
+    "scene_epoch": 6,
+    "observation_epoch": 2,
+    "needs_restore": false,
+    "interrupted": false,
+    "current_frame": 168,
+    "current_hash": "10ff7418",
+    "authored_first_point": [411.8431091308594, -684.5826416015625, 9.370781898498535],
+    "settled_position": [411.6709289550781, -684.5826416015625, 8.401641845703125],
+    "observed_yaw_degrees": -78.97463794198725,
+    "observed_floor_limit": "The native body settled approximately .97 below the authored spawn point; this is an observed normal insertion, not a coordinate-memory write.",
+    "earned_state": "Both original arrivals, all four deaths and zero kills preserved; no award or new quest claim."
+  },
+  "ordinary_exit_traversal": {
+    "body": "2efac05c",
+    "poses": [
+      [408.1777649, -681.1456299, 8.1250420],
+      [400.1708984, -680.7620850, 8.0314264],
+      [389.6259460, -680.1408691, 8.0728416],
+      [378.0644836, -679.4599609, 8.0077629],
+      [366.8173523, -678.7974243, 8.0215311],
+      [360.2420349, -678.4100952, 8.0171509],
+      [361.3919067, -677.3278198, 8.0440130],
+      [361.2550354, -674.0432739, 8.3864298],
+      [360.9595642, -670.0393066, 8.7588921],
+      [360.6796265, -663.2178345, 9.1684570],
+      [360.8549194, -657.5247192, 9.6310892],
+      [358.5457153, -654.7262573, 9.4778671]
+    ],
+    "route": "West through the snow corridor, then north near x361 and northwest out the visible doorway. An earlier north probe at x358 encountered the side wall; an ordinary east offset found the passage.",
+    "limit": "Measured controller-driven samples establish the observed traversal; they do not authorize interpolated memory hops."
+  },
+  "actual_divide_arrival": {
+    "trace": "authenticated-state/roi-walls-exit-srv/connection-001.bap.jsonl",
+    "current_scene_56_frame": 728,
+    "owned_trigger_frames": [746, 750, 751],
+    "object_registry": "e2277a66",
+    "family": 29,
+    "index": 26,
+    "native_event": 3403,
+    "serial": 1282312101,
+    "committed_revision": 11,
+    "scene_epoch": 7,
+    "receipt": "First native message and durable graveyard event agree to the millisecond; duplicate messages do not add a second earning.",
+    "durable_cross_check": "progress_logs/ps4-port/roi-walls-native-approach.json"
+  },
+  "actual_siva_scan": {
+    "object_registry": "e2277a66",
+    "family": 63,
+    "index": 8,
+    "name": "phase_scan_graveyard.gl_siva_stalk",
+    "use_position": [316.5639343261719, -611.9431762695312, 8.820965766906738],
+    "ordinary_input": "Square/V held2500ms after the native Scan prompt appeared; Ghost deployed and the prompt disappeared.",
+    "prompt_image": "progress_logs/ps4-port/roi-walls-native-scan-prompt.jpg",
+    "prompt_image_sha256": "de2aa8eb5f40a2740bdf529988132a6ad4039ee5aa08ed4a9d87e77a6184cdbe",
+    "image_limit": "Full-frame JPEG of the native prompt, not standalone proof of scan completion.",
+    "start": {"frame": 1304, "sequence": 3, "scanning": true, "progress": 0},
+    "full_progress": {"frame": 1337, "sequence": 33, "scanning": true, "progress": 1},
+    "retirement": {"frame": 1338, "sequence": 34, "scanning": false, "progress": 1.011111, "restart_revision": 15},
+    "terminal_body_sha256": "6641fed2c68da25d9199bc585a4789d104ce81704847a7e4e34dddd2fa3a3e7c",
+    "committed_revision": 46,
+    "committed_time_unix_ms": 1796187012112,
+    "transition_reset": {"frame": 1341, "sequence": 35, "progress": 0, "restart_revision": 16},
+    "resulting_stage": "find-sensor-grid",
+    "resulting_stage_index": 4
+  },
+  "observed_persistent_state": {
+    "earned_stages": ["pursue-sepiks", "cross-breach", "follow-signs", "investigate-pattern"],
+    "deaths": 4,
+    "kills": 0,
+    "native_quest_scalar_159": 200,
+    "walls_activity_awards": 0,
+    "prior_king_claim": 3731538857,
+    "new_quest_claims": 0,
+    "completed": false
+  },
+  "assists_and_writes": {
+    "active_assists": 0,
+    "vitality_or_super_writes_in_this_trial": 0,
+    "position_enemy_health_sensor_or_completion_writes": 0
+  },
+  "remaining": [
+    "Ordinary Rocketyard route and actual arrival",
+    "Required Hive combat, sensor-grid interaction and Fallen defense",
+    "Native ending, Results, once-only Walls quest claim and Iron Temple NPC chain",
+    "Continuous repeat of the separately disclosed earlier yard-to-exit travel gap"
+  ]
+}

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Retain the direct build56578 monitor method table and report producer.
 
-Uses the ELF's SCE relative relocations and actual x86 instructions. The
-method-interface fingerprint and source field contract identify the producer;
-the package class to dynamic runtime type-ID join remains explicitly bounded.
+Uses the ELF's type index, GUID class registry, SCE relative relocations and
+actual x86 instructions to join the installed class to its report producer.
 Run with: uv run --with capstone python tools/ps4/roi_raid_monitor_contract.py.
 """
 
@@ -11,15 +10,36 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
 from roi_strike_contract import Tags, pointer, u32
+from roi_strike_collectible_layout import native_type_index
 
 
 IMAGE_SHA256 = "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660"
 METHOD_TABLE = 0x1917DE0
+NETWORK_SHA256 = "50c1bc63f03c627e555c54d88559fe3e5bf644f5ad0eabe7b62949ee3c53372d"
+
+
+def network_schemas(path):
+    source = path.read_bytes()
+    if hashlib.sha256(source).hexdigest() != NETWORK_SHA256:
+        raise ValueError("unsupported native network descriptor source")
+    rows = {row["tag"]: row for row in json.loads(source)}
+    schemas, todo = {}, [0x80800671, 0x8080077E]
+    while todo:
+        tag = todo.pop()
+        if f"{tag:08x}" in schemas:
+            continue
+        row = rows[tag]
+        if not all(field["present"] for field in row["fields"]):
+            raise ValueError("incomplete monitor network descriptor")
+        schemas[f"{tag:08x}"] = row
+        todo.extend(field["child_tag"] for field in row["fields"] if field["kind"] & 255 == 1)
+    return dict(source_sha256=NETWORK_SHA256, schemas=schemas)
 
 
 def load_image(path):
@@ -58,7 +78,23 @@ def load_image(path):
 
 def export(image_path, tags_path):
     read, relocations = load_image(image_path)
+    image = image_path.read_bytes()
     decoder = Cs(CS_ARCH_X86, CS_MODE_64)
+
+    # The native type index stores bank and ordinal in separate little-endian
+    # shorts. Its GUID can change between builds even when a source tag stays.
+    index = native_type_index(image)
+    types = {}
+    for schema in (0x80800733, 0x808007CC):
+        row = index[schema]
+        types[f"{schema:08x}"] = dict(index_file_offset=f"{row['index_offset']:08x}",
+            descriptor_file_offset=f"{row['descriptor_offset']:08x}", guid=row["guid"],
+            size=row["size"], parent=row["parent"])
+    runtime_guid = int(types["808007cc"]["guid"], 16)
+    guid_registry = [slot for slot, target in relocations.items() if target == 0x269D980
+                     and slot < 0x1A21530 and struct.unpack_from("<I", read(slot, 16), 8)[0] == runtime_guid]
+    if len(guid_registry) != 1:
+        raise ValueError("monitor type GUID lacks a unique runtime class registration")
 
     def instructions(address, size):
         return [dict(rva=f"{row.address:08x}", operation=row.mnemonic, operands=row.op_str)
@@ -82,6 +118,16 @@ def export(image_path, tags_path):
             raise ValueError("monitor runtime handle relocation changed")
         handles[name] = dict(got_rva=f"{slot:08x}", target_rva=f"{expected:08x}")
     initializer = instructions(0x356562, 0x2A)
+    # The initializer interleaves several class loads and method rows. Retain
+    # the complete straight-line RBX lifetime rather than associating a table
+    # with the next GOT load, which belongs to another class.
+    class_load = instructions(0x356378, 0x1EA)
+    if [(row["operation"], row["operands"]) for row in class_load[:2]] != [
+            ("lea", "rax, [rip + 0x15c4489]"), ("mov", "rbx, qword ptr [rax]")]:
+        raise ValueError("monitor class load changed")
+    if any(row["operation"].startswith("j") or row["operation"] == "call" or
+           re.match(r"(?:rbx|ebx|bx|bl|bh)(?:,|$)", row["operands"]) for row in class_load[2:]):
+        raise ValueError("monitor class register no longer survives to its method row")
     spans = [(0x127B40, 0x141), (0x127C90, 0x63), (0x127D00, 0x5D3)]
     functions = {f"{address:08x}": dict(length=size,
                  sha256=hashlib.sha256(read(address, size)).hexdigest(), instructions=instructions(address, size))
@@ -147,11 +193,14 @@ def export(image_path, tags_path):
     return dict(version=1, build="56578.17.04.12.1251.evil", executable_sha256=IMAGE_SHA256,
                 address_space="ELF virtual offsets; no emulator load base added",
                 methods=methods, runtime_handles=handles, registry_initializer=initializer,
+                class_load_to_registration=class_load,
+                native_types=types, class_guid_registry_rva=f"{guid_registry[0]:08x}",
+                class_guid_registry_target_rva="0269d980",
                 examined_getter_count=len(candidates), getter_fingerprint_matches=[f"{value:08x}" for value in matches],
                 functions=functions, installed_monitors=monitors, source_hashes=tags.sources,
                 authority=dict(filter_offset=0x1AC, identifier_offset=0x1B4, size=12),
                 report=dict(count_offset=0x1B8, identifier_offset=0x1BC, size=8),
-                evidence_limit="The method-interface table, unique count/echo body and exact source operand shape identify this consumer. The numeric dynamic runtime type-ID to package class808007cc mapping was not independently resolved; no inherited PS3 GUID is used as that proof.",
+                evidence_limit="The installed class ordinal joins its native GUID, class registry handle and reflected method table. No inherited PS3 GUID or emulator observation supplies this proof.",
                 remaining="The report carries count and echoed identifier only. It supplies no player identity, voltage stack, consumed deposit or spawned charge acknowledgement.")
 
 
@@ -159,9 +208,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", type=Path, required=True)
     parser.add_argument("--tags", type=Path, required=True)
+    parser.add_argument("--network-descriptors", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(export(args.image, args.tags), indent=2) + "\n")
+    result = export(args.image, args.tags)
+    result["network"] = network_schemas(args.network_descriptors)
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":

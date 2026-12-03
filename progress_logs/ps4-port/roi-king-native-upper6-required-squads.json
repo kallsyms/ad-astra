@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "build": "56578.17.04.12.1251.evil",
+  "trial": "roi-king-upper6",
+  "server_sha256": "413687da31a860b5380a8648d9d8b3a405b7783433e010f055fae8552a85bf39",
+  "observation_utc": "2026-12-01T23:49:59.102440+00:00",
+  "source_contract": "progress_logs/ps4-port/roi-native-squad-feedback-contract.json.gz",
+  "source_contract_sha256": "60cd4d9159aaadfa66d9a2a27d994913005710cd8abe0aeff2ae8eacabe12d64",
+  "private_receipts": [
+    {
+      "path": "roi-campaign/king-control/f1-positions-read.json",
+      "sha256": "574136cf77249bc896befc41cf9174ac6a0227d1b19c150e0cacd1463bebd825"
+    },
+    {
+      "path": "roi-campaign/king-control/f1-ordinal-read.json",
+      "sha256": "ed0dc5e4af853b899fd7baf3bcd80e418d9333770e1d6312f9716be81e96baa2"
+    }
+  ],
+  "validation": [
+    "Owned process start time and three installed instruction fingerprints match before reads.",
+    "Resolve current allocated runtime references from bounded native manager records, not source defaults or heap scanning.",
+    "Each runtime first24-byte definition reference matches its installed config; installed definition binds exact registry/family/index/map1.",
+    "Allocation low-index and unchanged full allocation handle validated around read.",
+    "Each retained member weak-reference serial equals the native pool entry serial; member self and owning squad resource also match.",
+    "Physical entity full handle at object+0x0c matches member+0x3c before/after finite position read.",
+    "Follow member+0x40 through the native component accessor; self+0x24 and physical owner+0x2c match; template ordinal+0xa68 is0."
+  ],
+  "selected_player_position": [
+    37.94281005859375,
+    32.25022506713867,
+    -10.871484756469727
+  ],
+  "squads": [
+    {
+      "source_config": "8180a188",
+      "registry": "898e3eb8",
+      "family": 1,
+      "index": 57,
+      "desired": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed": [
+        0
+      ],
+      "retained_members": 1,
+      "template_ordinals": [
+        0
+      ],
+      "members": [
+        {
+          "entity_type": 9,
+          "position": [
+            -32.14845657348633,
+            95.81425476074219,
+            -9.569087028503418
+          ],
+          "squad_association_matches": true,
+          "self_handle_matches": true,
+          "alternate_link_unset": true
+        }
+      ]
+    },
+    {
+      "source_config": "8180a189",
+      "registry": "898e3eb8",
+      "family": 1,
+      "index": 58,
+      "desired": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed": [
+        0
+      ],
+      "retained_members": 1,
+      "template_ordinals": [
+        0
+      ],
+      "members": [
+        {
+          "entity_type": 9,
+          "position": [
+            -25.8137264251709,
+            93.9272232055664,
+            -9.287908554077148
+          ],
+          "squad_association_matches": true,
+          "self_handle_matches": true,
+          "alternate_link_unset": true
+        }
+      ]
+    },
+    {
+      "source_config": "8180a18e",
+      "registry": "898e3eb8",
+      "family": 1,
+      "index": 67,
+      "desired": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed": [
+        0
+      ],
+      "retained_members": 1,
+      "template_ordinals": [
+        0
+      ],
+      "members": [
+        {
+          "entity_type": 9,
+          "position": [
+            -29.1708984375,
+            86.71051788330078,
+            -7.69212007522583
+          ],
+          "squad_association_matches": true,
+          "self_handle_matches": true,
+          "alternate_link_unset": true
+        }
+      ]
+    },
+    {
+      "source_config": "8180a18f",
+      "registry": "898e3eb8",
+      "family": 1,
+      "index": 68,
+      "desired": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed": [
+        0
+      ],
+      "retained_members": 1,
+      "template_ordinals": [
+        0
+      ],
+      "members": [
+        {
+          "entity_type": 9,
+          "position": [
+            -14.860108375549316,
+            76.65357971191406,
+            -7.2819647789001465
+          ],
+          "squad_association_matches": true,
+          "self_handle_matches": true,
+          "alternate_link_unset": true
+        }
+      ]
+    }
+  ],
+  "finding": "All four required squads have one allocated retained actor of their requested template. The actors have moved from source spawn regions toward the upper approach, explaining the visually empty lower landing platform.",
+  "limits": "Read only. A retained member or consumed0 does not independently establish vitality. These actor coordinates are route guidance, not safe player landing points. No quota, actor, mission, quest or reward state was written; real terminal plus later native retirement/consumption remains required."
+}

@@ -44,11 +44,27 @@ func roiStrikeNodeCommands(scene string, state map[string]any) []storySensorComm
 	return commands
 }
 
+// Native F4 retains an unchanged live getter across a player respawn. Start a
+// new allocation only for the current encounter's uncredited active nodes, so
+// the new player life must observe its own positive before any removal counts.
+func roiStrikeRearmNodes(scene string, state map[string]any) []storySensorCommand {
+	commands := roiStrikeNodeCommands(scene, state)
+	for index := range commands {
+		commands[index].Restart = commands[index].State.(ObjectInitialState).Enabled
+	}
+	return commands
+}
+
 func roiStrikeRestoreBunker(state map[string]any) ([]storySensorCommand, error) {
 	commands := roiStrikeNodeCommands("bunker", state)
+	nodes, _ := state["nodes"].(map[string]any)
+	// The inner door guards the Captain's room. Earned bunker nodes open it
+	// so the player can reach the Captain and earn the next objective.
+	innerOpen := state["bunkerComplete"] == true ||
+		(nodes["a"] == true && nodes["b"] == true && nodes["c"] == true)
 	commands = append(commands,
 		deviceControllerMotion(roiStrikeBunker, "d_bunker_door_outer", state["outerOpen"] == true),
-		deviceControllerMotion(roiStrikeBunker, "d_bunker_door_inner", state["bunkerComplete"] == true))
+		deviceControllerMotion(roiStrikeBunker, "d_bunker_door_inner", innerOpen))
 	return commands, nil
 }
 

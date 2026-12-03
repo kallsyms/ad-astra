@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "built_utc": "2026-12-02T05:54:34.221387+00:00",
+  "base_revision": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "accepted_binary_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "binary_path": "roi-renderer-clamp/shadps4.range-observer-v2",
+  "binary_sha256": "6a952039b3ac86bafee173319e317b2115d7ecdc20abed76074ff188df152bfa",
+  "patch_sha256": "47b3729666606cb7aeb7a3eaac571bf3b52983bf91f2c3d2269584e6f8c01292",
+  "changed_files": [
+    {
+      "path": "src/core/memory.cpp",
+      "original_sha256": "b7f5825a17f48ba6b58f1eb88fa94cfbe3f0fdc68016c5ca552c720f8638d41a",
+      "candidate_sha256": "945148921c85fa636b30870626b74991d9b19a114af20763f0f2c68276aa00a5",
+      "original_inode": 146187041,
+      "candidate_inode": 157590698
+    },
+    {
+      "path": "src/video_core/renderer_vulkan/vk_rasterizer.cpp",
+      "original_sha256": "d57b83f19d477e77d6bf4921282b55cdaf70ab0ad3d156918f494e0e0ac4f414",
+      "candidate_sha256": "18af8c53ea34574984b18fa75ebe70feb4d86a6320b03542a8e99d895a039f57",
+      "original_inode": 148807992,
+      "candidate_inode": 157590700
+    }
+  ],
+  "retained_accepted_source_hashes": {
+    "src/core/libraries/app_content/app_content.cpp": "af33ed5cb955a14cf3f744ca53ae7044eb2a63bf55bf25670f166e8072293f5e",
+    "src/core/libraries/app_content/local_entitlements.h": "434252aec73e40842f85ccd6245e7078edb6e04e096fa22d9af75f67d66c72dc",
+    "src/shader_recompiler/frontend/translate/vector_alu.cpp": "eb95c55fc4f7627ec2ec1809eb5711057d56ae6e0823c989075fa0efeb0378d0",
+    "src/video_core/texture_cache/texture_cache.cpp": "5a15845919cb5b9df37f751e90de37a1b5f6015ad8406178ccf5070719a82454",
+    "src/video_core/amdgpu/liverpool.h": "de03733b90e851caabf338373f3ba7f2e13880b1abfe3746ea5a67b8efd834b7"
+  },
+  "build_exit_code": 0,
+  "kind": "Observation only v2: source load mask and initialized immediate/offset fields retained separately.",
+  "semantics": "Original ClampRangeSize assertion/return algorithm and all three callers retained. Only range/caller/descriptor logging is added. Low-address diagnostics are restricted to base<1MiB and requested_size>=1GiB; existingassert now also prints size.",
+  "logged": "Caller category; bufferbase/size/stride/count/type, shader hash/stage/binding, initialized SharpFetch provenance and flatbuffer length, or index operands. No auth/entitlement data.",
+  "native_acceptance": "Not run yet; campaign retains sole controller for a clean diagnostic A/B.",
+  "controls": {
+    "version": 1,
+    "controls_per_body": 10,
+    "result": "original: 10 controls passed\nobserver: 10 controls passed",
+    "original_body_sha256": "0c0d8925fa026a14e281b3e0f41219a77566777b4e38b55c9d97514bbcdc3ffe",
+    "candidate_body_sha256": "f8b90f95449bf99ae1366ba93c66d01ebbb0a8db2997d83c6f6f0139e4804f0f",
+    "harness_sha256": "b7faacc56f3c778fe243c4cce5657d785ca6594b2c0b60db159e7bee0530025b",
+    "limits": "Synthetic VMA fixture using actual supplied function bodies. The two observed addresses use synthetic large sizes because actual request sizes/callers were not logged. This is not a root-cause fix or native renderer acceptance."
+  },
+  "rollback": "Use accepted roi-assists/emulator-copybuf64/shadps4.copybuf64m mount again; no profile/config/game/provider/server changes are required.",
+  "limits": [
+    "The observed addresses0x92/0x492 establish the large-path lower bound only; exact request sizes and callers await native diagnostics.",
+    "No assertion suppression, null substitution, ignored binding, title/shader hardcode or guest patch."
+  ],
+  "supersedes_logging_only": "The v1 SingleLoad diagnostic normalized the mask to15; v2 preserves the original mask and initialized immediate words. No native v1 result is used as evidence.",
+  "patch_path": "roi-renderer-clamp/renderer-range-observer-v2.patch"
+}

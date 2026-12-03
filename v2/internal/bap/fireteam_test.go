@@ -272,7 +272,7 @@ func TestPublicJoinStateMirrorsLiveFlagsAndMergesSparseReports(t *testing.T) {
 	if err != nil || !spans[0].Present || !spans[1].Present {
 		t.Fatal("sparse report erased flags", err)
 	}
-	child, err := publicCompactChild(42, resourcePointer(int16(1)), got)
+	child, err := publicCompactChild(bapwire.ClientBuildPS3, 42, resourcePointer(int16(1)), got)
 	if err != nil || child.Key != 42 || child.Token != BAP7BTokenCompactActivity {
 		t.Fatal("wrong public row", err)
 	}

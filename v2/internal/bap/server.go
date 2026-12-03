@@ -41,27 +41,29 @@ const (
 type Server struct {
 	clientBuild bapwire.ClientBuild
 	// WorldPopulationBudget bounds local ambient demand; zero uses16 actors per scene.
-	WorldPopulationBudget int
-	Changelog             *changelog.History
-	Sandbox               bool // Environment label in login notices, from -sandbox.
-	Metrics               *observability.Metrics
-	RequireAuthentication bool
-	SharedTower           bool
-	Addr                  string
-	Role                  string
-	ActivityEndpoint      string
-	WorldHost             *worldhost.Identity
-	WorldHosts            *worldhost.Directory
-	WorldEndpoint         string
-	ServiceLocator        string
-	Store                 *db.Store
-	LocalAccountBindings  map[string]string // explicit local harness IP -> DB account; not authentication
-	Registry              *Registry
-	Tracer                *FrameTracer
-	MaxFrameBody          int
+	WorldPopulationBudget    int
+	Changelog                *changelog.History
+	Sandbox                  bool // Environment label in login notices, from -sandbox.
+	Metrics                  *observability.Metrics
+	RequireAuthentication    bool
+	PurchasedOffersAuthority PurchasedOffersAuthority
+	SharedTower              bool
+	Addr                     string
+	Role                     string
+	ActivityEndpoint         string
+	WorldHost                *worldhost.Identity
+	WorldHosts               *worldhost.Directory
+	WorldEndpoint            string
+	ServiceLocator           string
+	Store                    *db.Store
+	LocalAccountBindings     map[string]string // explicit local harness IP -> DB account; not authentication
+	Registry                 *Registry
+	Tracer                   *FrameTracer
+	MaxFrameBody             int
 }
 
 type outboundMessage struct {
+	orbisPlayerAssignments      map[uint64]int32
 	missionMembershipForwarded  bool
 	missionMembershipOrigin     missionMembershipOrigin
 	activityCompletion          *activityCompletionReceipt
@@ -186,6 +188,7 @@ type Session struct {
 	resourceServiceOwned   bool                                      // protected by mu
 	activityServiceLeases  map[string]activityServiceLease           // protected by mu
 	resourceActivity       activityResourceState                     // protected by mu
+	orbisOwnedPageReleases [3]string                                 // protected by resourcePublishMu; own P0/P2 pending renewal by character ID
 	sensorIdle             *sensorIdlePublication                    // protected by mu; exact admitted stream ownership
 	resourceSequences      map[publicResourceKey]uint32              // protected by mu; next revision after actual outbound pages
 	characterResourceKeys  map[publicResourceKey]map[uint64]bool     // protected by mu; installed character rows on this connection
@@ -201,6 +204,7 @@ type Session struct {
 	publicPeers             publicPeerSelection                    // protected by resourcePublishMu
 	publicJoinState         []byte                                 // protected by mu; live 808018db participation
 	participationRoster     bapwire.ParticipationRoster            // protected by mu; current client report
+	privateMultiplayer      privateMultiplayerState                // protected by mu; current subject/title feature lease
 	publicResources         map[publicResourceKey]ResourceParent   // protected by mu; public pages 0/2 only
 	publicPeerSubscriptions compactSubscriptions                   // protected by mu
 	peerDetails             map[uint64]*peerDetailsSubscription    // protected by mu; bounded, including inactive sequence owners
@@ -616,6 +620,11 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 			_ = conn.Close()
 			return
 		}
+		view, err = view.WithClientBuild(account.Build)
+		if err != nil {
+			_ = conn.Close()
+			return
+		}
 		bound := *s
 		bound.Store = view
 		bound.clientBuild = account.Build
@@ -899,6 +908,7 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 			return err
 		}
 		row.missionMembershipForwarded = message.missionMembershipForwarded
+		row.orbisPlayerAssignments = message.orbisPlayerAssignments
 		row.missionMembershipOrigin = message.missionMembershipOrigin
 		row.selectedPublication = message.selectedPublication
 		row.missionPublication = message.missionPublication
@@ -920,7 +930,7 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 		if s.server != nil && s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
 			switch row.RowKind {
 			case SASensorAuthUpdate:
-				row.Body, err = orbisSensorAuthority(row.Body)
+				row.Body, err = orbisSensorAuthorityWithPlayerWords(row.Body, row.orbisPlayerAssignments)
 			case SAIncident:
 				row.Body, err = toOrbisIncident.translate(row.Body)
 			}
@@ -1295,15 +1305,21 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		return s.handleBootstrapResourceGate(ctx, plain)
 	case 0x0e:
 		s.unsubscribeFireteamTarget(plain.Payload)
-		s.unsubscribePublicPeer(plain.Payload)
+		released, err := s.releaseOrbisOwnedPage(ctx, plain.Payload)
+		if err != nil {
+			return err
+		}
+		if !released {
+			s.unsubscribePublicPeer(plain.Payload)
+		}
 		if err := s.unsubscribePeerDetails(ctx, plain.Payload); err != nil {
 			return err
 		}
 		return s.sendEncryptedStatus(ctx, 0x0f, plain.Context, StatusOK)
 	case 0x12:
 		return s.handleClientConfig12(ctx, plain)
-	case MsgIdentityCapabilityReq:
-		return s.sendEncryptedStatus(ctx, MsgIdentityCapability, plain.Context, StatusOK)
+	case MsgPurchasedOffersRequest:
+		return s.handlePurchasedOffers(ctx, plain)
 	case MsgAnnouncementRequest:
 		return s.handleStatus20(ctx, plain)
 	case 0x79:
@@ -1338,6 +1354,9 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if handled, err := s.sendPublicPeerResources(ctx, plain); handled || err != nil {
 		return err
 	}
+	if handled, err := s.renewOrbisOwnedPage(ctx, plain.Payload); handled || err != nil {
+		return err
+	}
 	if err := s.noteGeneratedAckGate(ctx); err != nil {
 		return err
 	}
@@ -1361,7 +1380,7 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, err := accountInvestmentForBuild(ctx, s.server.Store, account, 0, resourceSequence, s.server.clientBuild)
+	payload, err := accountInvestmentForBuild(ctx, s.server.Store, account, 0, resourceSequence, s.server.clientBuild, s.privateMultiplayerValue(time.Now()))
 	if err != nil {
 		return err
 	}
@@ -1481,10 +1500,11 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 		return s.sendGeneratedCompletion(ctx, GeneratedTokenCreateCharacter, plain.Context)
 	}
 	created, err := s.server.Store.CreateCharacter(ctx, db.CreateCharacterInput{
-		Class:          req.Class,
-		Race:           req.Race,
-		Gender:         req.Gender,
-		AppearanceJSON: db.AppearanceJSONFromRawCreatePayload(req.Class, req.Race, req.Gender, req.RawBody),
+		Class:               req.Class,
+		Race:                req.Race,
+		Gender:              req.Gender,
+		AppearanceJSON:      db.AppearanceJSONFromRawCreatePayload(req.Class, req.Race, req.Gender, req.RawBody),
+		OrbisNativeDefaults: s.activityBuild() == bapwire.ClientBuildOrbis56578,
 	})
 	if err != nil {
 		return err
@@ -1495,7 +1515,7 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, err := ProjectCreatedCharacterInitialResources(ctx, s.server.Store, created.Character.ID, resourceSequence)
+	payload, err := s.projectCreatedCharacterResources(ctx, created.Character.ID, resourceSequence)
 	if err != nil {
 		return err
 	}
@@ -1751,7 +1771,7 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	if s.server != nil && s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
 		switch req.Kind {
 		case SAKind06:
-			req.Body, err = orbisSenseForMission(req.Body)
+			req, err = normalizeOrbisSenseRequest(req)
 		case SAIncident:
 			req.Body, err = fromOrbisIncident.translate(req.Body)
 		}
@@ -1815,6 +1835,7 @@ func selectedAccountResponseBatch(responses []SelectedAccountResponse) []outboun
 	for _, response := range responses {
 		message := outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal())
 		message.missionPublication = response.missionPublication
+		message.orbisPlayerAssignments = response.orbisPlayerAssignments
 		message.selectedPublication = response.selectedPublication
 		message.missionMembershipForwarded = response.missionMembershipForwarded
 		message.missionMembershipOrigin = response.missionMembershipOrigin
@@ -1949,7 +1970,7 @@ func (s *Session) noteGeneratedToken(token uint16) int {
 }
 
 func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
-	req, err := ParseDirectorActivityRequest(plain.Payload)
+	req, err := ParseDirectorActivityRequestForBuild(plain.Payload, s.activityBuild())
 	if err != nil {
 		return err
 	}
@@ -1963,8 +1984,8 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			// Matchmaking is reusable, but a strike also needs its own world
 			// admission profile. Never silently launch the Tower fallback here.
 			selection, _ := ParseDirectorSelection(req.SelectionRaw)
-			definition, supported := activityDefinitions[selection]
-			if !supported || definition.Catalog == "" || definition.Adapter == nil {
+			definition, definitionErr := activityDefinitionForBuild(selection, s.activityBuild())
+			if definitionErr != nil || definition.Catalog == "" || definition.Adapter == nil {
 				return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", hash)
 			}
 		}
@@ -2015,7 +2036,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			return err
 		}
 
-		payload = BuildDirectorSelectionStatus(req, selection)
+		payload = BuildDirectorSelectionStatusForBuild(req, selection, s.activityBuild())
 
 	default:
 	}
@@ -2151,7 +2172,11 @@ func (s *Session) traceClient(frameKind byte, plain Plaintext) {
 	if s.server == nil || s.server.Tracer == nil || s.connIndex < 0 {
 		return
 	}
-	s.server.Tracer.RecordFrame(s.connIndex, "client_to_server", int(frameKind), plain.ID, plain.Context, plain.Payload)
+	payload := plain.Payload
+	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 && plain.ID == MsgPurchasedOffersRequest {
+		payload = purchasedOffersTracePayload(payload)
+	}
+	s.server.Tracer.RecordFrame(s.connIndex, "client_to_server", int(frameKind), plain.ID, plain.Context, payload)
 }
 
 // Snapshots expose recent traffic; lifetime totals belong to the metrics counters.
@@ -2357,6 +2382,7 @@ func (s *Session) selectCharacterByRuntimeKey(ctx context.Context, runtimeKey ui
 				// A successful C01f8 ends the old character's cleanup window,
 				// including when the client selects that same character again.
 				s.resourcePublishMu.Lock()
+				s.orbisOwnedPageReleases = [3]string{}
 				s.mu.Lock()
 				if s.resourceActivity.CharacterDeselected {
 					s.resourceActivity = activityResourceState{
@@ -2423,7 +2449,7 @@ func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string
 	}
 	var payload []byte
 	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
-		payload, err = orbisSelectedInvestment(ctx, s.server.Store, characterID, sequence)
+		payload, err = orbisSelectedInvestment(ctx, s.server.Store, characterID, sequence, s.privateMultiplayerValue(time.Now()))
 	} else {
 		payload, err = BuildCharacterInvestmentResources(ctx, s.server.Store, characterID, sequence, initialize)
 	}

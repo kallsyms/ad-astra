@@ -1,0 +1,585 @@
+{
+  "version": 1,
+  "scope": "SOURCE ONLY complete3leg ascent candidate from retained NW pipe floor into physical iris neighborhood; no native control/trajectory/activecollision/transition acceptance",
+  "result": "A complete source-clearance candidate was found after including the omitted NW pipe-floor component. The selected3leg chain has positive center and allfive localfloor probes, with standing headroom at every selected landing.",
+  "domain": {
+    "minimum_xy": [
+      495,
+      -285
+    ],
+    "maximum_xy": [
+      536,
+      -240
+    ],
+    "start": [
+      505.5,
+      -251.25,
+      14.21358
+    ],
+    "target_neighborhood": {
+      "minimum": [
+        526,
+        -278,
+        25
+      ],
+      "maximum": [
+        535,
+        -258,
+        35
+      ]
+    }
+  },
+  "selected_chain": [
+    {
+      "start": [
+        505.5,
+        -251.25,
+        14.21358
+      ],
+      "landing": [
+        510.0,
+        -256.0,
+        18.24448585510254
+      ],
+      "envelope": {
+        "kind": "parabolic",
+        "arc_h": 1.2,
+        "max_foot_rise": 4.061664576307667,
+        "horizontal": 6.5431261641512,
+        "settled_rise": 4.030905855102539,
+        "formula": "a+(b-a)*t+(0,0,4*h*t*(1-t)),t0..1",
+        "h": 1.2,
+        "endpoint_vertical_derivative": -0.7690941448974611
+      },
+      "center_support_normal": 0.9967116713523865,
+      "center_headroom": 36.33062553405762,
+      "landing_floor_probes": [
+        {
+          "offset": [
+            0,
+            0
+          ],
+          "supported": true,
+          "z": 18.24448585510254,
+          "nz": 0.9967116713523865,
+          "headroom": 36.33062553405762,
+          "id": [
+            420,
+            -2122410684
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0.45,
+            0
+          ],
+          "supported": true,
+          "z": 18.216678619384766,
+          "nz": 0.9872943162918091,
+          "headroom": 36.57746887207031,
+          "id": [
+            420,
+            -2122410684
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            -0.45,
+            0
+          ],
+          "supported": true,
+          "z": 18.281051635742188,
+          "nz": 0.9967116713523865,
+          "headroom": 35.963558197021484,
+          "id": [
+            420,
+            -2122410684
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0,
+            0.45
+          ],
+          "supported": true,
+          "z": 18.11780548095703,
+          "nz": 0.8751619458198547,
+          "headroom": 36.22959899902344,
+          "id": [
+            420,
+            -2122410684
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0,
+            -0.45
+          ],
+          "supported": true,
+          "z": 17.86184310913086,
+          "nz": 0.5410076975822449,
+          "headroom": 36.94097900390625,
+          "id": [
+            420,
+            -2122410684
+          ],
+          "standing_gap_clear": true
+        }
+      ],
+      "missing_side_support_count": 0,
+      "side_headroom_failure_count": 0
+    },
+    {
+      "start": [
+        510.0,
+        -256.0,
+        18.24448585510254
+      ],
+      "landing": [
+        518.0,
+        -264.0,
+        24.129823684692383
+      ],
+      "envelope": {
+        "kind": "delayed-rise",
+        "rise": 6.03534,
+        "max_foot_rise": 6.03534,
+        "horizontal": 11.313708498984761,
+        "settled_rise": 5.885337829589844,
+        "waypoints": [
+          [
+            510.0,
+            -256.0,
+            18.24448585510254
+          ],
+          [
+            510.0,
+            -256.0,
+            24.279825855102537
+          ],
+          [
+            518.0,
+            -264.0,
+            24.27982368469238
+          ],
+          [
+            518.0,
+            -264.0,
+            24.129823684692383
+          ]
+        ]
+      },
+      "center_support_normal": 0.9995007514953613,
+      "center_headroom": 31.266450881958008,
+      "landing_floor_probes": [
+        {
+          "offset": [
+            0,
+            0
+          ],
+          "supported": true,
+          "z": 24.129823684692383,
+          "nz": 0.9995007514953613,
+          "headroom": 31.266450881958008,
+          "id": [
+            1805,
+            -2133945462
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0.45,
+            0
+          ],
+          "supported": true,
+          "z": 24.1365966796875,
+          "nz": 0.9995007514953613,
+          "headroom": 31.315505981445312,
+          "id": [
+            1805,
+            -2133945462
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            -0.45,
+            0
+          ],
+          "supported": true,
+          "z": 24.1230525970459,
+          "nz": 0.9995007514953613,
+          "headroom": 31.222929000854492,
+          "id": [
+            1805,
+            -2133945462
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0,
+            0.45
+          ],
+          "supported": true,
+          "z": 24.142333984375,
+          "nz": 0.9995007514953613,
+          "headroom": 31.219654083251953,
+          "id": [
+            1805,
+            -2133945462
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0,
+            -0.45
+          ],
+          "supported": true,
+          "z": 24.1173152923584,
+          "nz": 0.9995007514953613,
+          "headroom": 31.313241958618164,
+          "id": [
+            1805,
+            -2133945462
+          ],
+          "standing_gap_clear": true
+        }
+      ],
+      "missing_side_support_count": 0,
+      "side_headroom_failure_count": 0
+    },
+    {
+      "start": [
+        518.0,
+        -264.0,
+        24.129823684692383
+      ],
+      "landing": [
+        529.0,
+        -269.0,
+        29.948638916015625
+      ],
+      "envelope": {
+        "kind": "delayed-rise",
+        "rise": 5.96882,
+        "max_foot_rise": 5.96882,
+        "horizontal": 12.083045973594572,
+        "settled_rise": 5.818815231323242,
+        "waypoints": [
+          [
+            518.0,
+            -264.0,
+            24.129823684692383
+          ],
+          [
+            518.0,
+            -264.0,
+            30.098643684692384
+          ],
+          [
+            529.0,
+            -269.0,
+            30.098638916015624
+          ],
+          [
+            529.0,
+            -269.0,
+            29.948638916015625
+          ]
+        ]
+      },
+      "center_support_normal": 0.9623581171035767,
+      "center_headroom": 41.254486083984375,
+      "landing_floor_probes": [
+        {
+          "offset": [
+            0,
+            0
+          ],
+          "supported": true,
+          "z": 29.948638916015625,
+          "nz": 0.9623581171035767,
+          "headroom": 41.254486083984375,
+          "id": [
+            1445,
+            -2122413411
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0.45,
+            0
+          ],
+          "supported": true,
+          "z": 29.828914642333984,
+          "nz": 0.9623581171035767,
+          "headroom": 41.649349212646484,
+          "id": [
+            1445,
+            -2122413411
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            -0.45,
+            0
+          ],
+          "supported": true,
+          "z": 30.0683650970459,
+          "nz": 0.9623581171035767,
+          "headroom": 40.8596134185791,
+          "id": [
+            1445,
+            -2122413411
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0,
+            0.45
+          ],
+          "supported": true,
+          "z": 29.885997772216797,
+          "nz": 0.726330578327179,
+          "headroom": 41.25381851196289,
+          "id": [
+            1445,
+            -2122413411
+          ],
+          "standing_gap_clear": true
+        },
+        {
+          "offset": [
+            0,
+            -0.45
+          ],
+          "supported": true,
+          "z": 29.906003952026367,
+          "nz": 0.9623581171035767,
+          "headroom": 41.360429763793945,
+          "id": [
+            1445,
+            -2122413411
+          ],
+          "standing_gap_clear": true
+        }
+      ],
+      "missing_side_support_count": 0,
+      "side_headroom_failure_count": 0
+    }
+  ],
+  "start_support_probes": [
+    {
+      "offset": [
+        0,
+        0
+      ],
+      "supported": true,
+      "z": 14.213582992553711,
+      "nz": 0.9211427569389343,
+      "headroom": 38.60062217712402,
+      "id": [
+        133,
+        -2122415043
+      ],
+      "standing_gap_clear": true
+    },
+    {
+      "offset": [
+        0.45,
+        0
+      ],
+      "supported": true,
+      "z": 13.887066841125488,
+      "nz": 0.9994459748268127,
+      "headroom": 39.128554344177246,
+      "id": [
+        2374,
+        -2133945462
+      ],
+      "standing_gap_clear": true
+    },
+    {
+      "offset": [
+        -0.45,
+        0
+      ],
+      "supported": true,
+      "z": 14.196615219116211,
+      "nz": 0.9694362282752991,
+      "headroom": 36.17441749572754,
+      "id": [
+        133,
+        -2122415043
+      ],
+      "standing_gap_clear": true
+    },
+    {
+      "offset": [
+        0,
+        0.45
+      ],
+      "supported": true,
+      "z": 14.11406135559082,
+      "nz": 0.9593873620033264,
+      "headroom": 36.584794998168945,
+      "id": [
+        133,
+        -2122415043
+      ],
+      "standing_gap_clear": true
+    },
+    {
+      "offset": [
+        0,
+        -0.45
+      ],
+      "supported": true,
+      "z": 14.110833168029785,
+      "nz": 0.9318353533744812,
+      "headroom": 38.98263454437256,
+      "id": [
+        133,
+        -2122415043
+      ],
+      "standing_gap_clear": true
+    }
+  ],
+  "final_relation_to_iris": {
+    "aperture_group_position": [
+      523.7318725585938,
+      -266.1912536621094,
+      43.13376998901367
+    ],
+    "source_common_localY_world_axis": [
+      0.802877,
+      -0.274007,
+      0.529442
+    ],
+    "signed_axis_distance_m": -1.9814876519699096,
+    "limit": "This is proximity/plane math against the authored physical group. It does not prove the active aperture floor or an open-leaf crossing."
+  },
+  "parameters": {
+    "maximum_landing_rise": 6,
+    "maximum_peak_rise": 7,
+    "maximum_horizontal": 20,
+    "side_ray_offset": 0.45,
+    "body_ray_heights": [
+      0.15,
+      0.5,
+      1,
+      1.6,
+      1.8
+    ],
+    "trajectory_spacing": 0.25,
+    "positive_center_normal_minimum": 0.65,
+    "center_headroom": 1.85,
+    "peripheral_support_required": false,
+    "support_probe_offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0.45,
+        0
+      ],
+      [
+        -0.45,
+        0
+      ],
+      [
+        0,
+        0.45
+      ],
+      [
+        0,
+        -0.45
+      ]
+    ],
+    "maximum_candidates": 350,
+    "maximum_legs": 6,
+    "maximum_edges": 900,
+    "time_limit_before_next_depth_seconds": 240,
+    "worker_attempt_deadline_seconds": 230,
+    "maximum_settling_drop": 1.0
+  },
+  "search": {
+    "selected_candidates": 346,
+    "raw_positive_center_candidates": 512,
+    "evaluated_edges": 816,
+    "positive_edges": 163,
+    "elapsed_seconds": 230.1600430580438,
+    "graph_best_seen": [
+      0,
+      91,
+      196,
+      277
+    ],
+    "selected_review_chain": [
+      0,
+      91,
+      188,
+      267
+    ],
+    "selection": "Review selected this complete chain because all3landingcenter/sidefloorprobes and headroom are positive. Other graphgoalchains remainprivate research candidates."
+  },
+  "retained_source_access_provenance": {
+    "private_foundry_route_artifact_sha256": {
+      "jump-candidates-private.json": "c31fcb23dab9d7a362a13b8d4c5d934f3bb2a44857d0ab1258753c4947b818e1",
+      "six-takeoff-route-private.json": "a0f71b31f94ea27bd42f612ada992ffbfe0c510b459a395d0c2c3580b0270be0"
+    },
+    "source_prelude": [
+      [
+        500.5,
+        -253.5,
+        9.282
+      ],
+      [
+        502.5,
+        -253.5,
+        12.937
+      ],
+      [
+        504,
+        -253.5,
+        13.8816
+      ],
+      [
+        505.5,
+        -251.25,
+        14.21358
+      ]
+    ],
+    "limit": "Existingprelude supplies source-only access candidates. Beacon-tour floor/jump screens are not proof of exit or native passage."
+  },
+  "artifacts": {
+    "temple-use-exit-independent-nw-pipe-search.json": "0a811df4871f513a8f79ca301a1918ecbcde9db7fd9e256669de7d1d0f095fa3",
+    "temple-use-exit-independent-nw-pipe-search.py": "18d1573056cae5d4eaccd9881b9b7fb5da86c328726a41e0489886a3b4e9a9cd",
+    "temple-use-exit-independent-nw-pipe-first-arc-check.json": "0680457ddea1401bbfa0a7189aa8a82263a1eda03763e179e9fc171a3685eefe"
+  },
+  "source_mesh": {
+    "private_name": "temple-use-exit-independent-wide.npz",
+    "sha256": "228bebbb63071f955439ecc56bbb583492dbdf8309b0fb9c1964a06b43506b4b"
+  },
+  "limits": [
+    "All3edges pass the same sparse bodyray method: center/\u00b1.45perpendicularoffset, heights.15,.5,1,1.6,1.8m, trajectorysegmentspacing\u2264.25m. This is not a fullcapsulesweep.",
+    "AIRhorizontal\u226420m,settledrise\u22646m,peakfootrise\u22647m are conditional measured-envelope bounds. Actual native Lift timing, cancellation, horizontalcoast and landing must be measured.",
+    "Delayedrise envelopes go vertically first, then across/slightlydown, then settle; source feasibility is not a timing script.",
+    "Sourcedynamic-frame/leaf activepose and collisionfilters are not modeled. OpenF22 endpoint and this staticmesh do not themselves prove a clear active aperture.",
+    "Selectedlandingfivepoint support proves samplesonly, not the size of a fullsafe patch or a native-safe landing.",
+    "No BAPrequest, F29event, scenechange or Nest acceptance is claimed. Finalcandidateis an iris-neighborhood point at29.949m.",
+    "Prior southernplate and12/20m negative artifacts are unchanged; their domains did not contain this NW launchcomponent.",
+    "No runtime controls, guestmemory, services, DB, source-tree changes or newasset extraction occurred in this pass."
+  ]
+}

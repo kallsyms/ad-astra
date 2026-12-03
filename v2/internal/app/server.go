@@ -40,6 +40,7 @@ import (
 )
 
 type Config struct {
+	LabAuthoredTravelSocket  string
 	WorldPopulationBudget    int
 	ChangelogGitDir          string
 	MetricsAddr              string
@@ -122,6 +123,14 @@ func Run(ctx context.Context, cfg Config) error {
 		return err
 	}
 	defer store.Close()
+	var offersAuthority bap.PurchasedOffersAuthority
+	if cfg.ShadNetWebAPI != "" {
+		client, err := shadnet.New(cfg.ShadNetWebAPI)
+		if err != nil {
+			return err
+		}
+		offersAuthority = &shadnetPurchasedOffersAuthority{client: client, store: store}
+	}
 	metrics := observability.New("d1", store.DB().DB)
 	cfg.metrics = metrics
 	var accountBindings map[string]string
@@ -161,6 +170,11 @@ func Run(ctx context.Context, cfg Config) error {
 	defer tracer.Close()
 
 	registry := bap.NewRegistry()
+	closeAuthoredTravel, err := startAuthoredTravel(cfg.LabAuthoredTravelSocket, registry)
+	if err != nil {
+		return err
+	}
+	defer closeAuthoredTravel()
 	metrics.Registry.MustRegister(bap.NewMetricsCollector(registry))
 	gameHandler, err := newGameHTTPHandler(cfg, accountBindings, store)
 	if err != nil {
@@ -299,23 +313,24 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
-				Changelog:             history,
-				Sandbox:               cfg.Sandbox,
-				Metrics:               metrics,
-				RequireAuthentication: !cfg.InsecureLocalAuth,
-				Addr:                  listener.addr,
-				Role:                  listener.role,
-				ActivityEndpoint:      cfg.BAPActivityAddr,
-				WorldEndpoint:         worldEndpoint,
-				WorldHost:             localWorldHost,
-				WorldHosts:            worldHosts,
-				ServiceLocator:        cfg.ServiceLocator,
-				WorldPopulationBudget: cfg.WorldPopulationBudget,
-				Store:                 store,
-				LocalAccountBindings:  accountBindings,
-				Registry:              registry,
-				SharedTower:           cfg.SharedTower,
-				Tracer:                tracer,
+				Changelog:                history,
+				Sandbox:                  cfg.Sandbox,
+				Metrics:                  metrics,
+				RequireAuthentication:    !cfg.InsecureLocalAuth,
+				PurchasedOffersAuthority: offersAuthority,
+				Addr:                     listener.addr,
+				Role:                     listener.role,
+				ActivityEndpoint:         cfg.BAPActivityAddr,
+				WorldEndpoint:            worldEndpoint,
+				WorldHost:                localWorldHost,
+				WorldHosts:               worldHosts,
+				ServiceLocator:           cfg.ServiceLocator,
+				WorldPopulationBudget:    cfg.WorldPopulationBudget,
+				Store:                    store,
+				LocalAccountBindings:     accountBindings,
+				Registry:                 registry,
+				SharedTower:              cfg.SharedTower,
+				Tracer:                   tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap %s listener %s: %w", listener.role, listener.addr, err)
 			}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "range": {
+    "version": 1,
+    "controls_per_body": 10,
+    "result": "original: 10 controls passed\nobserver: 10 controls passed",
+    "original_body_sha256": "0c0d8925fa026a14e281b3e0f41219a77566777b4e38b55c9d97514bbcdc3ffe",
+    "candidate_body_sha256": "f8b90f95449bf99ae1366ba93c66d01ebbb0a8db2997d83c6f6f0139e4804f0f",
+    "harness_sha256": "b7faacc56f3c778fe243c4cce5657d785ca6594b2c0b60db159e7bee0530025b",
+    "limits": "Synthetic VMA fixture using actual supplied function bodies. The two observed addresses use synthetic large sizes because actual request sizes/callers were not logged. This is not a root-cause fix or native renderer acceptance."
+  },
+  "sharp_fetch": {
+    "version": 1,
+    "controls": 8,
+    "result": "baseline: immediate-first and partial-width promotion errors reproduced\ncandidate: 8 descriptor word-preservation/invalid-source controls passed",
+    "fetch_source_sha256": "67dff39f21b29756742b15bfcc8c4332482410fa37c6363adb33c5199a8b9b3c",
+    "original_constructor_sha256": "bf0027ab7e423b76cede95379c133a817d94e0992440f1ed48fafc7771391105",
+    "candidate_constructor_sha256": "8a0558684ec06878317bd292d78ca2234583cb0cf379e44b38b02c5c8e8fa6e8",
+    "harness_sha256": "5b6c49454af3ae32591f336c7a91535b0d900f8a6af02accf93a000bb45ed133",
+    "limits": "Actual fetch/constructor bodies with a controlled IR-value adapter. Synthetic descriptor can turn intended null base0 into flatword0=0x92 on the baseline. Native Walls crash attribution remains separate."
+  },
+  "build": {
+    "observer_v2": 0,
+    "sharp_fix": 0
+  },
+  "format": "clang-format18 dry-run passed",
+  "patch_check": "Both patches apply-check against unchanged accepted source; no active patch application."
+}

@@ -81,3 +81,155 @@ source filters; a count still does not establish an owner or installed part.
 Until those separate native inputs exist, the candidate correctly retains the
 unsupported repair outbox instead of manufacturing progress or registering an
 incomplete ordinary raid.
+
+## 2026-12-01 resumed pass — complete type index and owned carry input
+
+The coordinator resumed this lane alongside a pending native Wretched Eye
+trial. The earlier GUID-only layout boundary above is superseded by the actual
+native source-schema index. `roi_strike_collectible_layout.py` now verifies all
+14,848 entries: header `808000e9` at file `0x12b1124`, countQ at `0x12b1128`,
+entries `0x12b1130..0x12eb130`, stride16. Each entry contains a signed relative
+descriptor pointer, separate u16 bank/ordinal and a zero word. The source ID is
+`80800000 | bank<<13 | ordinal`. This recovers descriptors even when GUIDs
+changed. Recursive kind11 metadata preserves its count, native element stride
+and typed child fields. The complete carry definition's111 fields and
+runtime's86 fields match legacy typed order; neither an absent old GUID nor
+pointer-width-dependent fixed-array strides now require a guessed offset.
+
+Native carry definition `80802580` has GUID `7f68a33b`, size1432; runtime
+`80802719` has GUID `52c278fa`, size1328. The runtime class GUID registry at RVA
+`0x19d3990` relocates to handle `0x2909460`; GOT `0x19b4060` points to that same
+handle. Direct consumer `0x6624f0` looks up this class through that GOT and tests
+its byte `+0x488`. This is direct instruction evidence, separate from the
+registered field table, which does not declare that state byte. A nearby
+reflected carry interaction builds an internal type26 action with state3/4;
+this has **not** been joined to a selected-account C12 producer. No generic
+throw/impact or socket callback is inferred from it.
+
+The version2 normalized artifact now retains12 entities,150 component
+definitions, all endpoint bindings and13 complete metadata joins. It adds the
+skiff, three carried children, common release child and forced-drop child.
+The source field joins identify:
+
+| Part | Carry component | Carried child | Player effect identifier |
+| --- | --- | --- | --- |
+| A | `8179f6d8` | `8179f753` | `e86173f5` |
+| B | `8179f6d1` | `8179f750` | `e86173f6` |
+| C | `8179f6c8` | `8179f74c` | `e86173f7` |
+
+The shared release child `8179f74d` has modifier `8179f8f4`, embedded effect
+identifier `ad169d00`. Its exhaustion duration remains unqualified. Carried
+countdown `8179f8f1` has duration10.0 at native `+0x64`, rate5 at `+0x68`, and
+expiry pattern `8179fa77`, whose retained diagnostic path names `force_drop`.
+That pattern attaches child `8179fcef`. The old timer consumer and complete
+22-field join qualify the duration/rate; the F4 report does not transmit an
+activation timestamp. The server's first admitted parent receipt plus10 seconds
+is therefore reconstructed timing, not an observed expiry field.
+
+Retail sources independently require the Captain drop, three unique relayed
+parts, Meksis/ramp, matching insertion locations and a lost-part wipe. The
+[2016 walkthrough](https://www.destinygamewiki.com/wiki/Wrath_of_the_Machine)
+explicitly requires holding X/Square to insert. The
+[contemporary guide](https://www.gameskinny.com/tips/destiny-rise-of-iron-wrath-of-the-machine-raid-guide/)
+reports10-second carry/cooldown intervals, while
+[Destinypedia](https://www.destinypedia.com/Wrath_of_the_Machine) reports nine.
+The current exhaustion policy uses nine seconds as a disclosed guide choice;
+an actual new native attachment remains necessary, so elapsed policy cannot
+mint possession. Timer extensions on installation remain outstanding.
+
+The coordinator explicitly authorized ordinary reconstruction using the
+installed hard-named physical part assets when their ordinary counterpart is
+not separately labeled. `roi_raid_siege_carry.go` implements that bounded
+projection after a unique qualified parts-Captain terminal. It publishes only
+the three native parts and requested bound-entity responses; no hard-mode tank,
+squads or modifiers accompany them. The raid worker added the durable
+`siege-parts` effect and wired the scoped callbacks into the real adapter.
+
+The input requires an exact committed C06 record, current load, delivered
+enabled generation, living bound entity and present requested response. A
+positive direct player parent can take the object only for the currently
+admitted living personal life. A later positive parentless report releases the
+same allocation; it does not respawn or teleport it. Repeated parent reports do
+not renew its deadline. A first zero and an omitted response cannot destroy a
+part. A same-generation bound death after its earlier live allocation emits the
+separate lost-part event and requires encounter recovery. Wipe withdraws all
+three allocations. A nonplayer parent or aggregate F27 count never emits an
+installed-socket event.
+
+Three focused BAP tests cover source asset resolution/serialization, six
+admission/generation/ownership controls, duplicate attachment, drop/cooldown/
+repick and qualified lost-part recovery. Their encounter prefix and exact
+committed-record receipts are explicit unit fixtures; they do not qualify the
+outer destination publication or claim native play. The combined Wretched/Siege
+focused BAP and game cohort passed on an exact private remote source copy.
+Python compilation, complete source regeneration and diff whitespace checks
+passed. The ordinary opening/core, native repair interaction, matching socket
+producer, native engine animations and physical walkthrough remain outstanding;
+their unsupported durable effects still block ordinary raid registration.
+
+### Same-day follow-up — source release lifetime
+
+The raid worker located an independent prior timed-modifier consumer in
+[`crota-relic-damage-contract.json`](../../captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json).
+The original `8108e670` blob was re-read and its SHA256 matched
+`7997c597ea1a8eb27798cecb05ac76edc0917243ee29ba064f4777c22186dd2a`.
+Its actual component root is`0x154`: lifetime definition`0x2fc` is relative
+`+0x1a8`, and expression`0x33c` is relative`+0x1e8`. Those are precisely the
+complete modifier join's native`+0x2a0` and`+0x300` fields.
+
+That independent consumer's `808027b5` initializer`004a2510` evaluates the
+expression, converts seconds to simulation ticks and starts its remaining-time
+state;`004a2628` ticks it and`004a2414` removes the expired component group.
+The Orbis interface's complete five-field metadata order also matches. The
+release modifier's constant/store program is`34003e00`, with one constant
+float4`[10,10,10,10]`. This qualifies its authored **ten-second lifetime** through
+the cross-build semantic join. It supersedes the nine-second guide choice above.
+The production cooldown is now ten seconds, separate from the carry countdown.
+Neither activation timestamp is transmitted in F4, and native elapsed timing is
+still not a physical acceptance claim. The artifact now retains14 complete
+layout joins and the independent lifetime provenance.
+
+### Same-day follow-up — actual rig interaction children
+
+Following the rig's event operands recovered the previously unexpanded repair
+children. Event component`8179f6a6` one-shots0/1/2 are native`808003bb`, dispatch10,
+and create entities`8179f704/705/706`. Their interaction components are
+`8179f7f6/7f9/7fa`, definition`80802b43`, runtime`8080211f`. This supersedes the
+earlier shallow observation that the rig's own component list had no generic
+accepted-use component; these are actual separately authored child entities.
+
+Complete metadata ordinal57 joins the accepted-use pattern field from legacy
+`+0x1b8` to native`+0x2d0`. The three referenced patterns`8179f9ca/cd/ce` each
+contain two typed`80802761` actions. Their first identifiers are respectively
+`e8b880cf/cc/cd`, exactly equal to the distinct part's`80802be9 +0x64` field.
+Their second identifier is common`52c95207`. This closes an authored matching
+link between each interaction and its particular part; it does not identify a
+wire message or demonstrate an installed part.
+
+The access worker independently traced this shared runtime's actual accepted-use
+consumer`003ec510`: it checks cooldown/count/authority, invokes the authored
+pattern, increments runtime`+0x2f8` at`003ec6bb`, and marks its state dirty.
+Replica consumer`003ec980` copies that count and invokes local property callbacks.
+The reusable class/method proof is in
+[`roi-raid-aksis-input.json.gz`](roi-raid-aksis-input.json.gz). No F4 dynamic getter
+or owner-bound BAP report for this class has been qualified. The named actions
+are local messages; they are not promoted to generic interactions or C12 events.
+
+The version3 Siege artifact now preserves15 entities,156 components and20
+complete metadata joins, including the three interaction children and exact
+matching patterns. Complete private regeneration and Python compilation pass.
+The current production bridge still emits no installed-socket event. A direct
+nonplayer parent, aggregate count or missing part report cannot fill that gap.
+The independently wired carry/drop/lost-part tests pass on the current source,
+including admitted guest carrier resolution through its own current player life.
+
+The subsequent relay regression covers a sparse report that moves directly
+from one admitted player parent to another, without sampling the intermediate
+parentless allocation. A positive new parent proves the old attachment ended;
+the translator first releases the retained previous holder/life, applies its
+source-derived exhaustion, then admits the exact new living guest with a new
+carry countdown. It retains the same pickup generation and never renews a timer
+for repeated reports of the same parent. A dead world simulator can still report
+an admitted living guest, while a dead guest cannot acquire the part. These
+additional production-translator tests pass remotely. No socket installation,
+respawn or physical gameplay is inferred by this ownership repair.

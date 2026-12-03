@@ -32,9 +32,24 @@ The [opening cinematic](../progress_logs/ps4-port/prologue.jpg), [returning char
 
 ## World admission in 1.33
 
-The common player sensor (family 12) adds a signed word at +0x28 in child `80802619` in both directions. The sensed producer compares the local player's signed assignment with authority before reporting Started. The solo unassigned value is −1. The scoreboard team child `808008a2` adds a mandatory bit following its team field, and up to twelve teams can be represented. The object authority `808007d9` has a signed word at +4 between generation and the created flag at +8. Zero worked for the Cosmodrome objects in the playable scene. A malformed object in this baseline prevented creation of the player even after the client had finished switching regions.
+The common player sensor (family 12) adds a signed word at +0x28 in child `80802619` in both directions. Getter `4098e0` reads the local player's signed byte at +`738` and requires equality with authority before reporting Started; a separate prerequisite also applies. Initialization uses −1, but the native player configuration can replace it. The actual normal Wretched Eye Ready report contains 0, so the earlier Cosmodrome −1 baseline cannot be imposed on every activity. The server retains this observation only after admission, current scene, load epoch and sequence checks, and freezes it with each reply. [Native consumer proof](../progress_logs/ps4-port/roi-wretched-native-assignment-consumer.json) · [Actual startup trace](../progress_logs/ps4-port/roi-wretched-native-startup-guard.json)
 
-Incident indices are local to the build. Joining the 1.24 index and the installed 1.33 client registry by name hash maps 3,082 of 3,083 source incidents. The server translates the event IDs in both directions and retains their ordered payloads and arguments. A new-only event has no legacy handler. The live opening emitted 2681 (started), 1726 (skip), 891 (finished), 3403 (trigger), and a compound spawn report beginning with 566. [Reproduction](../tools/ps4/README.md) · [Independent incident catalog](https://github.com/p3n1cillin/d1reimagined-source/blob/2942b70/notes/ps4-56578-incident-catalog-2026-11-05.md)
+The scoreboard team child `808008a2` adds a mandatory bit following its team field, and up to twelve teams can be represented. The object authority `808007d9` has a signed word at +4 between generation and the created flag at +8. Zero worked for the Cosmodrome objects in the playable scene. A malformed object in this baseline prevented creation of the player even after the client had finished switching regions.
+
+Normal Wretched Eye has a segmented solo PS4 playthrough from the Director
+through Orbit. The Hunter destroyed all six SIVA nodes, cleared the guards,
+scanned the Ogre and defeated Kovik. The final segment resumed the earned scan
+and used bounded player vitality and Golden Gun assists. One award delivered
+Cydonia-AR3 and Sinaa Jaguar 2.1 to the backpack on return to Orbit. A separate
+presentation trial resumed the original earned award. After Playing and the
+normal countdown, the Activity Rewards tab showed 27 kills and both item tiles.
+Once the Mission Summary tab settled, it showed the title, 21:49 duration,
+player statistics and both lower panels. The ordinary sparse completion record
+also populated both tabs. [Results framing and native screenshots](../progress_logs/ps4-port/roi-wretched-results-framing.md)
+[Native opening](../progress_logs/ps4-port/roi-strike-native-opening-play.json) ·
+[Kovik, Results and inventory evidence](../progress_logs/ps4-port/roi-wretched-kovik-native.md)
+
+Incident indices are local to the build. Joining the 1.24 index and the installed 1.33 client registry by name hash maps 3,082 of 3,083 source incidents. The server translates the event IDs in both directions and retains their ordered payloads and arguments. Native-only hashes retain distinct internal canonical identities after the legacy index range; they have no inferred legacy gameplay meaning. The reversible Orbis projection preserves all 3,902 installed event identities, including ordered compounds with native-only companions. This fixes actual King kill reports previously discarded because any one companion lacked a legacy hash match. Unknown native indices still reject. [Source and namespace contract](../progress_logs/ps4-port/roi-native-incident-union.json) The live opening emitted 2681 (started), 1726 (skip), 891 (finished), 3403 (trigger), and a compound spawn report beginning with 566. [Reproduction](../tools/ps4/README.md) · [Independent incident catalog](https://github.com/p3n1cillin/d1reimagined-source/blob/2942b70/notes/ps4-56578-incident-catalog-2026-11-05.md)
 
 ## Plaguelands patrol
 
@@ -74,15 +89,24 @@ receipts without inventing PS3 history flags. Results embed native item rows;
 return delivery moves the committed reward references once. A failed native
 delivery write retains a current-inventory publication retry on that connection.
 
+An inactivity return can drop and re-subscribe the local account's World and
+Orbit pages on the same main connection. The standalone Orbis server now
+publishes a complete current owned page after each matching re-subscription
+acknowledgement. The manual Ghost return retained both subscriptions in the
+comparison trace. Native card and relaunch verification after the change is
+pending. [Wire comparison](../progress_logs/ps4-port/orbis-idle-orbit-resource-renewal.md)
+
 Fall never produces Plaguelands gameplay credit. Peace's result is published
 only after its delivered owned F6 retirement; its sword grant additionally
 requires the already committed real Tomb quest claim. Their native selected
 activity, Ready/Started, Current and retirement paths pass offline serving
 tests. Native playback and automatic successor selection still require client
-observation. Tomb's reactor uses the two installed pickups and separate holder
-filters, with current-parent interaction authorization and earned per-cell
-retirement. The source/authority and retry tests do not establish physical carry
-or deposit behavior in a client.
+observation. In The Iron Tomb, the native Titan physically collected and placed
+both reactor cells. The reactor uses the two installed pickups and separate
+holder filters, with current-parent interaction authorization and per-cell
+retirement. The same character later entered Site 6 and deployed Ghost at the
+upper-deck scanner. The native elevator Ghost link and the lower console object
+have different world positions. [Tomb gameplay evidence](../progress_logs/ps4-port/roi-tomb-native.md)
 
 Native item schema `80801732` has eight fields. Field 4 is an unqualified
 eight-short subobject; talent state is field 5, quest selectors field 6 and
@@ -92,27 +116,73 @@ mutation publication selects the negotiated build, including native retirement,
 loot-profile and mission-world resources. A legacy scalar-change receipt still
 delivers its committed item changes if the native scalar baseline is absent.
 
+Selected inventory references also use build-specific positions. Installed
+`80a5ffb6` and `80a5e238` place a twelve-slot Ornaments range before Bounties,
+Artifacts and Quests: their native starts are 262, 280 and 290, respectively.
+Persistent slots retain the canonical layout; Orbis publication joins the
+public bucket hash and retains the position within that bucket. A full refresh
+clears all 340 native entries. This fixes a source mismatch that placed canonical
+quest slot 280 in the native Artifact range. Native Quest-tab and Director
+visibility observations are tracked separately in the
+[reference-layout record](../progress_logs/ps4-port/roi-native-inventory-references.md).
+An unchanged-state native comparison now displays all three already-owned
+quests, including Kovik's Sin/The Wretched Eye, in the ordinary on-orbit Quest
+tab. Director visibility has its own installed gate: the active Earth book
+selects `80a5ffff`, where Wretched tests main RoI scalar1473 ==−1 and the Kovik
+stage, and Wrath's last state hides it while main1473 ≥0. The native selector
+walks states backwards; later computed-input overrides remain intact. See the
+[Director source contract](../progress_logs/ps4-port/roi-native-director-gates.md).
+
 Profile field 12 accepts only the explicitly qualified 1,024-word
 `orbis_native_values` vector. It never substitutes the PS3 `native_values` array.
-The six base subclass grids have independent cross-build joins for node order,
-activation/prerequisite metadata, ability/property bindings and XP thresholds.
-Their native talent publication requires both the verified public grid and its
-matching stored grid/progression identity. Gear grids remain outside that
-qualification. [Talent evidence](../progress_logs/ps4-port/roi-assists-talents.json)
+The six base subclass grids and Sunbreaker have independent cross-build joins
+for node order, activation/prerequisite metadata, ability/property bindings and
+XP thresholds. Native talent publication requires the verified public grid and
+its matching stored grid/progression identity. Gear grids remain unqualified.
+[Base grids](../progress_logs/ps4-port/roi-assists-talents.json) ·
+[Sunbreaker grid](../progress_logs/ps4-port/roi-raid-sunbreaker-talents.json)
 
-Native world build field 4 (`80805513`) now publishes those equipped, owned
-base-subclass gameplay ability slots from the saved active node selections.
-Its five `8080196c` slots and sixteen-hash `80805ba4` modifier arrays match the
-legacy executable schema. An alternate subclass cache, mismatched class/grid,
-inactive node or missing owned selection cannot supply an ability. Empty slots
-clear on a full native world refresh; gear perks/stat indices remain outside
-this qualification. [Schema evidence](../progress_logs/ps4-port/orbis-ability-schema.json)
+Native world build field 4 (`80805513`) publishes gameplay ability slots from
+the saved active selections of the class-matched, equipped subclass. The five
+`8080196c` slots each hold a pattern and a sixteen-hash `80805ba4` modifier
+array. The Orbis Sunbreaker purchase and switch paths require item XP, the
+acquired Hammer node and a verified Taken King account offer for Suncharge or
+Scorched Earth. Offline publication places the single active variant in Hammer
+of Sol's slot. Native activation, modifier effects and Siege part transport
+still require a client trial. [Schema evidence](../progress_logs/ps4-port/orbis-ability-schema.json) ·
+[Titan preflight](../progress_logs/ps4-port/roi-raid-titan-preflight.md)
 
 The base-game Full Purchase cache flag is public `276016ec`, legacy offer slot
 16/runtime 838 and native slot 13/runtime 835. Native account field 14 uses 512
-cache slots. Only an existing trusted slot-16 value is projected, unchanged, to
-native slot 13; every other entry stays absent. No baseline or expansion offer
-is seeded by this projection. A cache flag is not platform license evidence.
+cache slots. An existing trusted slot-16 value is projected, unchanged, to
+native slot13. This legacy baseline projection seeds no expansion ownership.
+
+Orbis outer BAP0x15 is the ordinary purchased-offers refresh. Its packed field2
+reports local offer numbers and field3 carries a private opaque credential.
+The server now independently verifies that credential's provider subject against
+the authenticated game account, reads active CUSA00219/service0 entitlement
+metadata through the scoped OAuth-bound provider endpoint, and intersects
+qualified labels with the client's report. No verifier, failed verification or
+unreported offer produces an ownership mutation. Positive observations persist
+separately from PS3 `account_offers`; missing keys do not revoke earlier facts.
+
+The current native account field14 delta is sent before ordinary0x16 success.
+That response itself grants nothing. Schema bias1 means wire3 decodes to owned2.
+RoI maps only to slot254/flag6029; separately verified/reported TTK maps to its
+own slots249/219/220. The source-qualified table excludes upsells and unknown
+keys. A cache flag is not independent platform license evidence.
+[Request, authority and publication record](../progress_logs/ps4-port/roi-campaign-offer-refresh.md)
+
+The native `E0000002` paid-tier key is a separate current multiplayer feature:
+`59f520` emits it only after the current controller's platform bit15 succeeds.
+Installed purchase4 maps it to account slot12/runtime834; cooperative Wretched
+and Wrath also require that investment flag. A successful SDK result alone did
+not populate it. The server now intersects the actual report with an explicitly
+enabled, verified private provider feature for the same subject/title/service.
+That expiring decision stays in the BAP Session, publishes false on an ordinary
+revocation refresh or expiry clock, and is rejected from durable commercial
+offer storage. It does not inherit a seed account's cache or assert a retail
+subscription. The actual native flag and ordinary Wretched Select → green Launch pane are verified; in-world validation remains separate. [Source and policy contract](../progress_logs/ps4-port/roi-native-cooperative-access.md)
 
 ## Owned-player diagnostic assists
 
@@ -139,3 +209,147 @@ A base Tower control received the corrected `city_tower_default1` event hash
 900-tick prologue-filler timeout and no live body or world Ready/Started.
 [Decoded control result](../progress_logs/ps4-port/roi-assists-scenario-result.json)
 This does not establish native Tower gameplay admission or expansion access.
+
+
+The private shadNet operator granted the US PS4 Rise of Iron product to a copy
+of the test account. Its authenticated entitlement view returned the grant as
+active. With identical rank, gear and binaries, the level-40 Hunter saw
+**Requires Rise of Iron** before and after the grant. In the post-grant trial,
+Cross opened the Collection purchase/code screen. The client stayed in orbit
+and never connected to an activity server. It enumerated local add-ons through
+AppContent and made zero observed entitlement or commerce requests to shadNet.
+The supplied archive contains the title update and extras. Its central
+directory lists no separate add-on or license archive. [Native comparison](../progress_logs/ps4-port/roi-owned-playthrough.md) · [Private provider grant](../progress_logs/ps4-port/roi-provider-entitlement.md) · [Archive inventory](../progress_logs/ps4-port/roi-zip-entitlement-inventory.json)
+
+The exact 56578 ownership consumer distinguishes AppContent status0
+(`NoExtraData`: reads the SDK's 16-byte entitlement key and accepts an `E…`
+offer number) from status4 (`Installed`: mounts and reads `offer_key.txt`,
+accepting a separate `B…` content number). The metadata-only control reached
+the latter file open and returned ENOENT; it did not call the key getter.
+Installed investment row242 names `purchase.entitlement_rise_of_iron`, key
+`E010002E`, and flag6029, which King's leader and fireteam requirements both
+read. The separate upsell key is `E0100032`. The client does not derive the
+purchase number from the product label. These source associations do not
+themselves grant ownership. The [native contract](../progress_logs/ps4-port/roi-native-ownership-contract.json)
+and [static analysis](../progress_logs/ps4-port/roi-entitlement-model.md#december-1-addendum--exact-56578-appcontent-ownership-contract)
+retain executable/library hashes, offsets and the independently qualified
+binary-to-hex parser. Access owns the subsequently authorized opt-in local
+provider representation and its separate native acceptance trial.
+
+That local SDK representation later made the unchanged client report
+`E010002E`, while King's prerequisite remained false. Native source separates
+the local offer list from account field14: its slot254 is copied into flag6029.
+The ordinary purchased-offers request previously received only status200 and
+no cache update. King also requires TTK slot249/flag5021. Existing trusted PS3
+TTK state is raw2, decoded1 false; it cannot be promoted by translation. Normal
+projection requires each offer's own provider authority and actual client
+report; RoI does not imply TTK. [Source mappings and boundary](../progress_logs/ps4-port/roi-entitlement-model.md#december-1-follow-up--sdk-ownership-and-investment-prerequisites)
+and [native cache codec](../progress_logs/ps4-port/roi-bap-offer-refresh-contract.json)
+retain the normal refresh contract. Campaign owns the authorized handler work.
+
+
+Native equipment now publishes individually qualified installed pattern and
+arrangement selectors from `orbis_equipment_visuals.json` (fifteen definitions,
+including five pieces of War Numen Titan armor).
+The unchanged 56578 client drew Hung Jury with an ammo HUD and consumed a round
+on ordinary R2 after this publication. Native world weapon-stat fields13–15
+now publish installed raw vectors for the three individually joined guns,
+with Attack computed from their owned persisted creation inputs. Unknown or
+unequipped weapons explicitly clear those caches. Gear talents and other weapon
+definitions remain unqualified. The unchanged native client now shows16/114
+rounds; isolated ordinary primary fire caused1193 damage and reduced a Vandal's
+health bar while ammo fell10→9. Gear, source checkpoint and quest state were
+unchanged for that comparison.
+See [the source and wire contract](../progress_logs/ps4-port/roi-native-weapon-stats.md)
+and the equipped-weapon addendum in
+`progress_logs/ps4-port/roi-shared-catalog-and-wire.md` for source and trial scope.
+
+King now has native evidence for its lower authored insertion, ordinary gondola
+approach/power/start interactions, passenger travel, escape trigger and earned
+ridge respawn. A disclosed exact-earned continuation bypasses unresolved ascent
+travel; its newly admitted mountaintop player restores the earned phase and can
+kill real enemies. Fresh selected-owned terminals match committed combat
+receipts after the incident-union fix, and same-session checkpoint recovery
+works in the disclosed continuation. The four required F1 guards now have real
+selected-owned terminals, later native consumed-quota increments and empty
+retained-member lists. Defend and the owned Temple approach trigger both earned
+their next objectives. On a fresh connection the saved Temple checkpoint
+restored three surviving worshippers and kept the first defeated. The player
+killed those three and Sepiks, then the ending cinematic played to retirement.
+After the trial server's scratch mount was repaired, the earned post-Sepiks
+journal prefix allowed a second native presentation of the ending. Results
+showed 38 kills and 11 deaths. The server awarded King once, advanced the
+owned quest to Walls, and retained both on return to orbit. Holding Triangle
+for four seconds continued past Results. The station fixture and the
+ridge-to-mountaintop continuation limit coverage of ordinary travel.
+[Current campaign record](../progress_logs/ps4-port/roi-campaign.md) ·
+[Native kill receipts](../progress_logs/ps4-port/roi-king-native-upper5-combat.json) ·
+[Required-squad runtime evidence](../progress_logs/ps4-port/roi-king-native-upper6-required-squads.json) ·
+[Native Defend and Temple receipt](../progress_logs/ps4-port/roi-king-native-defend-clear.json) ·
+[King completion and reward receipt](../progress_logs/ps4-port/roi-king-native-completion.json)
+
+Walls now has native acceptance for all seven required Hive, the real sensor-grid
+Ghost scan and all eight final Fallen on one life in the disclosed Map14 earned
+continuation. Activity Rewards displayed 24 kills and 28 deaths; one durable
+award claimed Walls, created the Saladin hand-in and advanced native quest slot159
+to300. A fully awaited five-second Triangle hold returned normally to orbit.
+Approved player healing and recharge-only super assists were used. The earlier
+Map7 renderer interruption and exact-earned reentry limit ordinary travel
+coverage, and dark interior rendering remains. No item reward was granted by
+this source-limited receipt.
+[Walls completion and quest receipt](../progress_logs/ps4-port/roi-walls-native-completion.json) ·
+[Native Results](../progress_logs/ps4-port/roi-walls-native-results.jpg) ·
+[Native orbit return](../progress_logs/ps4-port/roi-walls-native-orbit.jpg)
+
+Download Complete's opening is the Cortex, before Overwatch. An independent
+2016 playthrough joins the mission HUD, courtyard Cabal and later laboratory
+objective to the installed map names. The only authored three-player group
+before the first-contact line selects slice40/groupd84ee8ad. Native Normal
+launch admitted that group, spawned all eight courtyard populations and
+earned laboratory access at the settled Cortex→Overwatch handoff. The
+authored F4 console uses, Map0 shaft leaf motion, native descent trigger
+and lower archive troops all passed with ordinary gameplay. Native Ghost
+scan and all three defense waves led to Activity Rewards at 34 kills and
+14 deaths, then normal Triangle return to orbit. The one durable
+`mission-complete` record contained zero completion item grants.
+The independent Hunter began with the campaign step already claimed.
+Two exact-earned restarts and bounded player vitality assistance were used.
+[Native route and limits](../progress_logs/ps4-port/roi-download-native-playthrough.md) ·
+[Completion receipt](../progress_logs/ps4-port/roi-download-native-completion.json)
+
+Campaign fixed actors now resolve the report combatant from the typed placement
+AI initializer, falling back to the AI interface on the empty-name sentinel.
+Candidate choice names are a separate identity and caused the first King
+stealth mismatch. Complete native/legacy typed joins and all authored tiers
+qualify the corrected King, Plaguelands Walker and Tomb lord bindings; the
+unplayed bosses still require native terminal corroboration.
+[Identity producer](fixed-actor-combat-identity.md) ·
+[King source join](../progress_logs/ps4-port/roi-king-fixed-combatants.json) ·
+[Walker source join](../progress_logs/ps4-port/roi-plaguelands-fixed-combatants.json) ·
+[Tomb source joins](../progress_logs/ps4-port/roi-tomb-fixed-combatants.json)
+
+## PS4 trial server scratch space
+
+For a Docker trial with a read-only server root, mount writable scratch space
+at `/tmp` with `--tmpfs /tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777`.
+The deployed server already provides this mount. Check that the server UID can
+create and remove a temporary file before starting the client. A writable
+database directory alone allowed King of the Mountain to play through the
+ending, but SQLite returned `SQLITE_IOERR_GETTEMPPATH` (6410) during the award
+transaction. Check the persisted award and successor quest after the film.
+[Deployment configuration](../deploy/vm/compose.yml) ·
+[King completion and award failure](../progress_logs/ps4-port/roi-king-native-sepiks-ending.json)
+
+## Controller timing in the headless PS4 client
+
+On the Sway lab image, put `-s 700` before the first key in every new
+`wtype` invocation. Release each key and wait for the process to exit before
+sampling the player pose or submitting the next input. A long movement can
+outlast the shell tool's default yield. Carry its session ID through to exit;
+otherwise two batches can silently overlap.
+
+An isolated SDL3 window using the lab emulator's library received the requested
+key-down and key-up pairs for W, J followed by W, and Shift+W across separate
+invocations. The emulator binds the SDL key symbol. Check the game's active
+stick layout and compare two completed movements on unobstructed ground before
+using a displacement as a heading calibration.

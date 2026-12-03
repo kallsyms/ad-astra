@@ -49,12 +49,14 @@ type AccountInvestmentState struct {
 	CharacterKeys []uint64
 	// Unknown60 is the unsigned 32-bit native 808018c7 field 2 at +0x60.
 	// Its meaning is unqualified; the literal 3 is separate from the DB roster limit.
-	Unknown60         uint32 `json:"CharacterCapacity"`
-	SelectedCharacter uint64
-	Preferences       []byte
-	Items             []db.Item
-	Currencies        []identity.Currency
-	History, Offers   []uint8
+	Unknown60          uint32 `json:"CharacterCapacity"`
+	SelectedCharacter  uint64
+	Preferences        []byte
+	Items              []db.Item
+	Currencies         []identity.Currency
+	History, Offers    []uint8
+	PlatformOffers     []uint32
+	PrivateMultiplayer *bool // Current authenticated session feature; never stored.
 }
 
 func (s CharacterInvestmentState) Marshal() ([]byte, error) {
@@ -285,6 +287,23 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 	if err != nil {
 		return s, err
 	}
+	// A cached character total may have been produced by another client
+	// generation. Re-evaluate extended item powers in this connection's view;
+	// existing legacy inventories retain their established presentation.
+	powers, extended := map[string]int{}, false
+	for _, item := range s.Items {
+		if item.CharacterID == cid && item.Container == "equipped" {
+			powers[item.Bucket] = item.PowerLevel
+			extended = extended || item.PowerLevel > investment.MaxLightTakenKing
+		}
+	}
+	if extended {
+		light, err := store.EquippedLight(c, powers)
+		if err != nil {
+			return s, err
+		}
+		s.Character.Light, s.Character.Power = light, light
+	}
 	s.References, err = store.ListSelectedItemReferences(ctx, cid)
 	if err != nil {
 		return s, err
@@ -367,6 +386,10 @@ func loadAccountInvestmentState(ctx context.Context, store *db.Store, account db
 		return s, err
 	}
 	s.Offers, err = store.AccountOffers(ctx)
+	if err != nil {
+		return s, err
+	}
+	s.PlatformOffers, err = store.PlatformOffers(ctx, bapwire.ClientBuildOrbis56578)
 	return s, err
 }
 
@@ -424,7 +447,7 @@ func BuildAccountInvestmentResources(ctx context.Context, store *db.Store, accou
 	return accountInvestmentForBuild(ctx, store, account, selected, sequence, bapwire.ClientBuildPS3)
 }
 
-func accountInvestmentForBuild(ctx context.Context, store *db.Store, account db.Account, selected uint64, sequence uint32, build bapwire.ClientBuild) ([]byte, error) {
+func accountInvestmentForBuild(ctx context.Context, store *db.Store, account db.Account, selected uint64, sequence uint32, build bapwire.ClientBuild, feature ...*bool) ([]byte, error) {
 	scoped, err := store.WithAccount(ctx, account.ID)
 	if err != nil {
 		return nil, err
@@ -434,6 +457,9 @@ func accountInvestmentForBuild(ctx context.Context, store *db.Store, account db.
 		return nil, err
 	}
 	if build == bapwire.ClientBuildOrbis56578 {
+		if len(feature) > 0 {
+			state.PrivateMultiplayer = feature[0]
+		}
 		return orbisAccountSubscription(ctx, scoped, state, sequence)
 	}
 	body, err := state.Marshal()

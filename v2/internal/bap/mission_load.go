@@ -10,9 +10,17 @@ import (
 // Keep its membership and global rows together, with the same retry and
 // replacement ownership used by mission sensor publications.
 type missionLoadContinuation struct {
-	target  WorldLoadReference
-	started bool
-	batch   *storyDeliveryBatch
+	target               WorldLoadReference
+	authoredTravelSource *authoredTravelLoadSource
+	started              bool
+	batch                *storyDeliveryBatch
+}
+
+type authoredTravelLoadSource struct {
+	session    *Session
+	core       *selectedAccountCore
+	generation uint64
+	current    bubbleReference
 }
 
 func (c *missionLoadContinuation) finish(ctx context.Context, owner *storyDeliveryOwner) error {
@@ -22,6 +30,17 @@ func (c *missionLoadContinuation) finish(ctx context.Context, owner *storyDelive
 		if s.closed.Load() || s.selectedCore != owner.core || s.resourceJoinGeneration != owner.generation {
 			s.mu.Unlock()
 			return fmt.Errorf("%w: mission load owner changed", errStoryStreamPending)
+		}
+		if source := c.authoredTravelSource; source != nil && (source.session != s || source.core != owner.core ||
+			source.generation != owner.generation || s.towerBubble.current == nil || *s.towerBubble.current != source.current) {
+			s.mu.Unlock()
+			if c.batch != nil {
+				// A replacement admission cannot inherit a private travel
+				// request for the old avatar.
+				c.batch.receipt.retired.Store(true)
+				return nil
+			}
+			return fmt.Errorf("%w: authored travel source changed", errStoryPublicationScope)
 		}
 		prepared := *owner.core
 		if !c.started {
@@ -48,6 +67,9 @@ func (c *missionLoadContinuation) finish(ctx context.Context, owner *storyDelive
 		c.started = true
 		c.batch = &storyDeliveryBatch{rows: rows, receipt: receipt}
 		owner.core.prepareMissionPlayerSequenceLoad(s, receipt, c.target)
+		if c.authoredTravelSource != nil {
+			owner.core.prepareAuthoredTravelReadmission(s, receipt, c.authoredTravelSource.current, c.target)
+		}
 		s.mu.Unlock()
 	}
 	if !c.batch.receipt.written.Load() {
@@ -57,6 +79,10 @@ func (c *missionLoadContinuation) finish(ctx context.Context, owner *storyDelive
 }
 
 func (a *activityInstance) projectMissionLoad(ctx context.Context, id string, target WorldLoadReference) error {
+	return a.projectMissionLoadContinuation(ctx, id, &missionLoadContinuation{target: target})
+}
+
+func (a *activityInstance) projectMissionLoadContinuation(ctx context.Context, id string, load *missionLoadContinuation) error {
 	id = "mission-load/" + id
 	if a.storyApplied[id] {
 		return nil
@@ -84,7 +110,6 @@ func (a *activityInstance) projectMissionLoad(ctx context.Context, id string, ta
 		baseline: make(map[StorySensorKey]missionSensorState), initial: maps.Clone(core.SensorAuthority)}
 	core.MissionPublishing = true
 	s.mu.Unlock()
-	load := &missionLoadContinuation{target: target}
 	plan := &storyDeliveryPlan{owners: map[int]*storyDeliveryOwner{1: owner}}
 	plan.finish = func(ctx context.Context, plan *storyDeliveryPlan) error {
 		return load.finish(ctx, plan.owners[1])
@@ -93,7 +118,18 @@ func (a *activityInstance) projectMissionLoad(ctx context.Context, id string, ta
 		a.storyPending = make(map[string]*storyDeliveryPlan)
 	}
 	a.storyPending[id] = plan
-	return a.deliverStoryPlan(ctx, id, plan)
+	err := a.deliverStoryPlan(ctx, id, plan)
+	if err != nil && load.authoredTravelSource != nil && load.batch == nil {
+		// A preflight failure produced no rows and cannot leave an impossible
+		// lab request blocking the owner's regular gameplay publications.
+		delete(a.storyPending, id)
+		s.mu.Lock()
+		if s.selectedCore == core {
+			core.MissionPublishing = false
+		}
+		s.mu.Unlock()
+	}
+	return err
 }
 func (core *selectedAccountCore) activityLoadRows(wire *towerBubbleState, token [8]byte) ([]SelectedAccountResponse, towerMembership, error) {
 	globals, err := core.Globals.Marshal()

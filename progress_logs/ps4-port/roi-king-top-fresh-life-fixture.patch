@@ -1,0 +1,189 @@
+--- a/v2/internal/bap/roi_campaign.go
++++ b/v2/internal/bap/roi_campaign.go
+@@ -113,6 +113,9 @@
+ 	spec := chapter.spec()
+ 	adapter := spec.adapter()
+ 	adapter.Input = chapter.monitorInput(adapter.Input)
++	if chapter.Kind == "king-of-the-mountain" {
++		adapter.Input = roiKingTopFreshLifeInput(adapter.Input)
++	}
+ 	adapter.Startup = &destinationStartupDefinition{
+ 		ObjectiveRegistry: chapter.Registry, ObjectiveName: chapter.Stages[0].Objective,
+ 		Playable:         WorldLoadReference{Unknown00: 1, Index: chapter.Playable, Hash: initialSpawn},
+--- a/v2/internal/bap/roi_campaign_top_life.go
++++ b/v2/internal/bap/roi_campaign_top_life.go
+@@ -0,0 +1,68 @@
++package bap
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// PRIVATE FIXTURE ONLY. Every King instance in this binary first passes the
++// immutable source/owner/capability guard in roiKingUpperContinueEarned. The
++// imported old death has no in-memory lifecycle record in the fresh instance.
++// Its one new owned, published, living F12 admission can cancel that old hold;
++// later deaths must use the ordinary checkpoint service. No native incident is
++// replayed and no objective, kill or completion proof is supplied here.
++func roiKingTopFreshLifeInput(next func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error) func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error {
++	return func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
++		if err := roiKingTopObserveFreshLife(ctx, activity, session, request); err != nil {
++			return err
++		}
++		return next(ctx, activity, session, request)
++	}
++}
++
++func roiKingTopObserveFreshLife(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
++	if activity == nil || activity.game == nil || session == nil || activity.sockets[0] != session ||
++		session.activityBuild() != bapwire.ClientBuildOrbis56578 || session.restorationSocket != 1 {
++		return nil
++	}
++	if request.Kind != SAKind06 && request.Kind != SAClientAuthoritativeDataUpdate && request.Kind != SAActivityClientRequestRefresh {
++		return nil
++	}
++	state := activity.game.Snapshot().State
++	stats, _ := state["stats"].(map[string]any)
++	earned, _ := state["earnedStages"].(map[string]any)
++	if state["stageIndex"] != float64(5) || state["phase"] != "defend-mountaintop" || state["interrupted"] != true ||
++		state["scene"] != "" || state["needsRestore"] != true || state["observationEpoch"] != float64(7) ||
++		stats["deaths"] != float64(5) || stats["kills"] != float64(0) || len(earned) != 5 || earned["ascend-mountain"] != true {
++		return nil
++	}
++	// The fresh admitted manager starts with no sensed player. Its committed
++	// native F12 can arrive before Current8; keep that one-shot proof in the
++	// same manager/epoch, as ordinary scene admission already does. Never
++	// borrow a different admission's or a dead player's readiness.
++	session.mu.Lock()
++	core, wire := session.selectedCore, session.restorationWire()
++	valid := session.selectedCoreOwned && core != nil && core.Selection == roiKingChapter().Selection &&
++		missionInteractionPlayerReady(core, wire) && wire.current.Index == 8 && core.Load.Epoch == wire.sensorEpoch
++	sequence := uint32(0)
++	var epoch byte
++	var generation uint64
++	if valid {
++		key := core.primaryPlayerSensorKey()
++		record := core.Senses[key]
++		if record.Sequence > 0 && record.LoadEpoch == wire.sensorEpoch {
++			sequence, epoch, generation = record.Sequence, wire.sensorEpoch, session.resourceJoinGeneration
++		}
++	}
++	session.mu.Unlock()
++	if sequence == 0 {
++		return nil
++	}
++	return activity.game.Dispatch(ctx, game.Event{ID: fmt.Sprintf("fixture/new-owned-live-player/%d/%d/%d", generation, epoch, sequence),
++		Type: "player.respawned", Data: map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"],
++			"checkpointCancelled": true, "fixtureSource": roiKingUpperSourceSHA, "nativePlayerSequence": sequence,
++			"nativeLoadEpoch": epoch, "proof": "new owned published F12 Ready+Started/not-dead at actual Current8"}})
++}
+--- a/v2/internal/bap/roi_campaign_upper_fixture_test.go
++++ b/v2/internal/bap/roi_campaign_upper_fixture_test.go
+@@ -7,6 +7,7 @@
+ 	"reflect"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/kallsyms/ad-astra/internal/bapwire"
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+@@ -45,6 +46,12 @@
+ 	}
+ 	main := &Session{id: t.Name(), role: "main", authenticatedAccountID: account,
+ 		server: &Server{Store: store, clientBuild: bapwire.ClientBuildOrbis56578, Registry: NewRegistry()}}
++	main.server.Registry.register(main)
++	main.outbound = make(chan outboundBatch, 8)
++	startTriggerAdmissionWriter(t, main)
++	if _, err := main.resourceActivity.selectActivity(roiKingChapter().Selection); err != nil {
++		t.Fatal(err)
++	}
+ 	beforeClaims, err := store.ListQuestRewardClaims(t.Context(), strings.Split(source.Owner, "/")[1])
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -68,14 +75,55 @@
+ 		state["observationEpoch"] != source.State["observationEpoch"].(float64)+1 {
+ 		t.Fatal("actual selection failed to reset transport observations while preserving exact earned progress", state)
+ 	}
+-	for _, event := range []game.Event{
+-		{ID: "fixture-activity-ready", Type: "activity.ready"},
+-		{ID: "fixture-native-scene-ready", Type: "strike.scene.ready", Data: map[string]any{"id": "slice-8", "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"]}},
+-	} {
+-		if err := actual.Dispatch(t.Context(), event); err != nil {
++	// The source cutoff deliberately remains interrupted. Exercise the actual
++	// native outer input and adapter, rather than dispatching JS scene-ready
++	// directly around its interrupted-scene guard. Cinematic startup is the
++	// explicit prior admission fixture, independently observed in native runs.
++	primary, _ := admitGeneratedMissionForTest(t, main, "private-native-primary", roiKingChapter().Selection)
++	if err := primary.attachGeneratedMission(roiKingChapter().Kind); err != nil {
++		t.Fatal(err)
++	}
++	primary.outbound = make(chan outboundBatch, 8)
++	startTriggerAdmissionWriter(t, primary)
++	core, wire := primary.selectedCore, primary.restorationWire()
++	core.Publication.stop()
++	core.Published, core.ClientSceneInitialized = true, true
++	core.PendingMissionSceneLoad, core.Load.GoalPhase = nil, 0
++	core.Story.Ready, core.Story.Started = true, true
++	if core.Startup != nil {
++		core.Startup.Complete = true
++	}
++	wire.current = &bubbleReference{Index: 8, Ordinal: 8, Hash: 0x8c8553cc, Kind: 1}
++	wire.active, wire.handoff, wire.pendingScene = true, false, nil
++	core.Load.Epoch = wire.sensorEpoch
++	if _, err := core.buildDestinationSensorSnapshot(8, true, true); err != nil {
++		t.Fatal(err)
++	}
++	_, world := core.publicationGameplayClock()
++	clock, err := newGameplayClock(world, 10000)
++	if err != nil {
++		t.Fatal(err)
++	}
++	core.commitGameplayClock(clock)
++	wire.restoreSensorClock(sensorClockState{Sequence: 10000, Frame: 10000, At: time.Now()})
++	core.PhaseScenes.observeCurrent(*wire.current)
++	trial := &retailPresentationTrial{activity: main.activity, main: main, sessions: map[int]*Session{1: primary}, origin: time.Now()}
++	roiCampaignPublishNativeWorld(t, trial)
++	input := func(sequence uint32, started bool) {
++		t.Helper()
++		request := roiCampaignNativePlayerFeedback(t, primary, 1, sequence, started)
++		if err := primary.handleSelectedAccount(t.Context(), Plaintext{Payload: request.Marshal()}); err != nil {
++			t.Fatal(err)
++		}
++		if err := primary.flushSelectedAccountPublication(t.Context(), core); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 	}
++	input(1, false)
++	if actual.Snapshot().State["interrupted"] != true {
++		t.Fatal("Ready-only fixture input cancelled the old death")
++	}
++	input(2, true)
+ 	state = actual.Snapshot().State
+ 	if state["stageIndex"] != float64(5) || state["phase"] != "defend-mountaintop" || !reflect.DeepEqual(state["earnedStages"], source.State["earnedStages"]) {
+ 		t.Fatal("new observation/admission automatically earned ascent or lost prior earnings", state)
+@@ -120,6 +168,21 @@
+ 			t.Fatal("continuation supplied completion/reward state", table, count, err)
+ 		}
+ 	}
++	// A later death in this new life is outside the one supplied old hold.
++	if err := actual.Dispatch(t.Context(), game.Event{ID: "offline-later-death-negative", Type: "combat.report",
++		Data: map[string]any{"kind": "death", "solo": true, "checkpointWipe": true}}); err != nil {
++		t.Fatal(err)
++	}
++	if actual.Snapshot().State["interrupted"] != true {
++		t.Fatal("later-death negative did not arm its ordinary hold")
++	}
++	if err := roiKingTopObserveFreshLife(t.Context(), main.activity, primary,
++		NewSelectedAccountRequest(primary.serviceToken, SAKind06, nil, 0)); err != nil {
++		t.Fatal(err)
++	}
++	if actual.Snapshot().State["interrupted"] != true {
++		t.Fatal("private initial-life classifier bypassed a later ordinary checkpoint")
++	}
+ 	definition := roiKingChapter().gameDefinition()
+ 	definition.ActivityHash = 103493304
+ 	foreign, err := game.OpenDefinition(t.Context(), "unrelated-selection", "unrelated-owner", definition, store)

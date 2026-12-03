@@ -40,6 +40,7 @@ type selectedAccountCore struct {
 	MissionRoomKey              string
 	MissionGroup                *missionGroup
 	MissionProjection           *activityInstance
+	MissionParticipantRecorded  bool // This primary committed a durable guest participation.
 	MissionAdmissionEpoch       byte // Room epoch sampled before this manager's first S04.
 	ResumedScene                int32
 	MissionSeed                 uint64
@@ -71,6 +72,8 @@ type selectedAccountCore struct {
 	respawnRestrictionArrival   *missionRespawnRestrictionArrival // Received new-map readiness may precede its actual Current.
 	Senses                      map[StorySensorKey]StorySenseRecord
 	missionPlayerSequence       *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
+	authoredTravelReadmission   *authoredTravelReadmission                          // Only set by the private lab's owned same-slice load.
+	authoredTravelObservations  authoredTravelObservations                          // Private sequence history under Session.mu.
 	extensions                  activityExtensions                                  // Per-activity state protected by Session.mu; never copied into a replacement core.
 	passengerSquadWritten       map[StorySensorKey]passengerSquadWrittenAuthority   // Actual per-controller whole-write snapshot; local to this admission.
 	passengerSquadProofs        map[StorySensorKey]nativePassengerSquadProof        // Native carrier ACK + published vector; not an explicit F1 identity receive. Never copied into a replacement admission.
@@ -79,6 +82,7 @@ type selectedAccountCore struct {
 	actorGenerationProofs       map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
 	freshActorSenseGenerations  map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
 	freshObjectSenses           map[committedObjectSenseKey]time.Time               // Original receipt time of newly committed F4 records; never transferred to another core.
+	freshRaidDispenserSenses    map[int]StorySenseRecord                            // Owned F22 feedback by C06 packet position.
 	PlayerSenseOwners           map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
 	passengerSenseRetired       map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
 	InspirationRefresh          *int32
@@ -86,6 +90,10 @@ type selectedAccountCore struct {
 	MembershipWireRevision      uint32 // Successful writes on this exact manager, never a prepared high-water mark.
 	HighWater                   *SelectedAccountHighWater
 	Allocated                   [entityMaskBytes]byte
+}
+
+func (core *selectedAccountCore) currentAuthoredTravelOccurrence() uint64 {
+	return core.authoredTravelObservations.currentOccurrence(core.PhaseScenes)
 }
 
 func initialSelectedAccountMembership(join SelectedAccountJoin) towerMembership {
@@ -353,6 +361,7 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 		return nil, err
 	}
 	s.selectedCore = core
+	s.towerBubble.orbisPlayerAssignments = nil
 	s.towerBubble.build = global.Descriptor.Build
 	s.selectedDeparture = nil
 	s.selectedCoreOwned = true
@@ -717,6 +726,7 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 		}
 		if authority.Current != nil {
 			v := authority.Current.bubbleReference
+			core.observeAuthoredTravelCurrent(s, v, authority.Requested)
 			core.observeMissionPlayerSequenceCurrent(s, v.Index)
 			core.observeRespawnRestrictionCurrent(s, v)
 			if b.current == nil || b.current.Index != v.Index {

@@ -120,6 +120,16 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 		availability = a.publishedStrikeActorAvailability(session, scene, actorSenses)
 	}
 	objectSenses := core.committedStrikeObjectSenses(senseUpdate)
+	var travelSequences []uint64
+	var travelRejected []bool
+	if core.currentAuthoredTravelOccurrence() != 0 {
+		travelSequences = make([]uint64, len(senseUpdate.Records))
+		travelRejected = make([]bool, len(senseUpdate.Records))
+		for i, record := range senseUpdate.Records {
+			sequence, current := core.authoredTravelSenseSequence(record)
+			travelSequences[i], travelRejected[i] = sequence, !current
+		}
+	}
 	join := session.resourceJoinGeneration
 	var cohortScope authoredStrikeActorCohortScope
 	if role == 1 && len(scene.actorCohorts) != 0 {
@@ -154,6 +164,9 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 	if request.Kind == SAKind06 {
 		var boundDeaths []map[string]any
 		for recordIndex, record := range senseUpdate.Records {
+			if travelRejected != nil && travelRejected[recordIndex] {
+				continue
+			}
 			binding, bound := scene.bindings[record.Sensor]
 			_, owned := authority[record.Sensor]
 			if !bound || !owned {
@@ -188,6 +201,11 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			if !accepted {
 				continue
 			}
+			sequence := uint64(record.Sequence)
+			if travelSequences != nil && travelSequences[recordIndex] != 0 {
+				sequence = travelSequences[recordIndex]
+				data["sequence"], data["nativeSequence"] = sequence, record.Sequence
+			}
 			if binding.CaptureFilter != nil {
 				receivedAt, fresh := objectSenses[committedObjectSenseKey{record.Sensor, record.Sequence, recordIndex}]
 				if !fresh {
@@ -220,9 +238,12 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 				data["producerCharacter"] = fmt.Sprintf("%016x", character)
 				data["resourceJoin"] = fmt.Sprintf("%016x", join)
 			}
-			identity := fmt.Sprintf("%s/%v/%d", binding.ID, data["authorityGeneration"], record.Sequence)
+			identity := fmt.Sprintf("%s/%v/%d", binding.ID, data["authorityGeneration"], sequence)
 			if binding.ObjectSourceIdentity {
 				identity = authoredStrikeObjectSourceEventIdentity(binding.ID, data["authorityGeneration"], record.Sequence, character)
+				if sequence != uint64(record.Sequence) {
+					identity += fmt.Sprintf("/readmission/%d", sequence)
+				}
 			}
 			if err := event(kind, identity, data); err != nil {
 				return err
@@ -234,7 +255,7 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			}
 			if role == 1 && kind == "object" && data["boundDead"] == true {
 				boundDeaths = append(boundDeaths, map[string]any{
-					"name": binding.ID, "authorityGeneration": data["authorityGeneration"], "sequence": record.Sequence,
+					"name": binding.ID, "authorityGeneration": data["authorityGeneration"], "sequence": sequence,
 				})
 			}
 		}

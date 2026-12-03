@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "scope": "read-only exact native solo Temple startup on olderc381 server",
+  "emulator_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "old_server_sha256": "c38163f620a99cbb22d5f3b497a387faa3c09efa27d8a1fd8cbedabcd9ffee80",
+  "world": "social_observatory",
+  "activity_hash": 2319702946,
+  "current": {
+    "slice": 8,
+    "ordinal": 8,
+    "spawn_hash": "811c9dc5",
+    "admission_frame": 10681,
+    "current_frame": 10728
+  },
+  "owned_source": {
+    "registry": "40aebf90",
+    "family": 12,
+    "index": 4
+  },
+  "published_authority": {
+    "assignment": -1,
+    "direction": "server",
+    "frame": 10690,
+    "sensor": {
+      "key": 1085194128,
+      "variant": 12,
+      "index": 4
+    },
+    "time": 1796204312.6891263
+  },
+  "native_ready": {
+    "assignment": 0,
+    "body_sha256": "f20b14305f8177bf0bf13cc0b3625703fc591f74b49d8df2773cfb154f4fa9ec",
+    "character_present": false,
+    "direction": "client",
+    "frame": 10734,
+    "ready": true,
+    "sensor": {
+      "key": 1085194128,
+      "variant": 12,
+      "index": 4
+    },
+    "sequence": 1,
+    "started": false,
+    "time": 1796204324.7943213
+  },
+  "observed_body": false,
+  "observed_screen": "black",
+  "old_source_behavior": "orbis_sensor.go hardcodes native player word\u22121 and does not retain the actual Ready word",
+  "known_positive_control": "roi-party-native.md two playable nativeTemple clients with same slice/defaultspawn",
+  "inference": "native startup source compares assignmentword before Started; current0 differsfrom published\u22121, so the missing oldsnapshot echo is the bounded candidate cause",
+  "no_changes": "no spawn, sourcevector, inventory, entitlement, game check or guest memory change"
+}

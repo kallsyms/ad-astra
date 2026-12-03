@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"testing"
@@ -37,16 +38,22 @@ func TestROIRaidActualTerminalNeedsCurrentBoundReportAndLaterRetiredZero(t *test
 		retireBefore bool
 		finalRetired uint64
 		finalGen     uint64
+		depleted     bool
 		allow        bool
+		sparse       bool
+		replacedJoin bool
 	}{
-		{"earned", true, 0x5cfe4c22, 24, 14, false, 1, 1, true},
-		{"no-terminal", false, 0x5cfe4c22, 24, 14, false, 1, 1, false},
-		{"foreign-member", true, 0x5cfe4c23, 24, 14, false, 1, 1, false},
-		{"foreign-map", true, 0x5cfe4c22, 21, 14, false, 1, 1, false},
-		{"unbound-default", true, 0x5cfe4c22, 24, 15, false, 1, 1, false},
-		{"zero-before-report", true, 0x5cfe4c22, 24, 14, true, 1, 1, false},
-		{"live-zero", true, 0x5cfe4c22, 24, 14, false, 0, 1, false},
-		{"different-generation", true, 0x5cfe4c22, 24, 14, false, 1, 2, false},
+		{"earned", true, 0x5cfe4c22, 24, 14, false, 1, 1, true, true, false, false},
+		{"earned-sparse-shield", true, 0x5cfe4c22, 24, 14, false, 1, 1, true, true, true, false},
+		{"replaced-join", true, 0x5cfe4c22, 24, 14, false, 1, 1, true, false, true, true},
+		{"before-shield-depletion", true, 0x5cfe4c22, 24, 14, false, 1, 1, false, false, true, false},
+		{"no-terminal", false, 0x5cfe4c22, 24, 14, false, 1, 1, true, false, true, false},
+		{"foreign-member", true, 0x5cfe4c23, 24, 14, false, 1, 1, true, false, false, false},
+		{"foreign-map", true, 0x5cfe4c22, 21, 14, false, 1, 1, true, false, false, false},
+		{"unbound-default", true, 0x5cfe4c22, 24, 15, false, 1, 1, true, false, true, false},
+		{"zero-before-report", true, 0x5cfe4c22, 24, 14, true, 1, 1, true, false, true, false},
+		{"live-zero", true, 0x5cfe4c22, 24, 14, false, 0, 1, true, false, true, false},
+		{"different-generation", true, 0x5cfe4c22, 24, 14, false, 1, 2, true, false, false, false},
 	} {
 		t.Run(trial.name, func(t *testing.T) {
 			activity, session := roiRaidInputFixture(t, "nest-boss")
@@ -61,16 +68,27 @@ func TestROIRaidActualTerminalNeedsCurrentBoundReportAndLaterRetiredZero(t *test
 				t.Fatal(err)
 			}
 			session.selectedCore.Join.Identity.CharacterKey = report.Context.Header.Subject.Key
+			roiRaidAdmitPlayerFixture(activity, session)
+			session.resourceJoinGeneration = 1
 			key := StorySensorKey{roiRaidVosikRegistry, 2, 10}
 			session.selectedCore.MissionAuthority[key] = ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(1))}
 			input := func(sequence uint32, body, retired, generation uint64) {
 				t.Helper()
 				record := StorySenseRecord{Sensor: key, Sequence: sequence, NativeFields: map[int]uint64{0: generation, 6: 0, 8: body, 9: 0, 10: retired, 11: 0}}
+				if trial.sparse {
+					delete(record.NativeFields, 9)
+				}
 				batch := aKellRisingNativeActorBatch(t, record)
 				writeMSBUintBits(batch, 0, 10, 6)
 				request := NewSelectedAccountRequest(session.serviceToken, SAKind06, batch, 0)
 				commitActorInputForTest(t, session.selectedCore, request)
-				roiRaidDispatchInput(t, activity, session, request)
+				if trial.replacedJoin && sequence == 13 {
+					if err := activity.input(t.Context(), session, request); !errors.Is(err, errStoryStreamPending) {
+						t.Fatal("replacement join did not retire the fixture's pending writer", err)
+					}
+				} else {
+					roiRaidDispatchInput(t, activity, session, request)
+				}
 			}
 			input(10, 15, 0, 1)
 			// Charge/carry prerequisites remain an explicit trusted fixture;
@@ -101,6 +119,10 @@ func TestROIRaidActualTerminalNeedsCurrentBoundReportAndLaterRetiredZero(t *test
 					send("charge.impact", pickup)
 				}
 			}
+			if trial.depleted {
+				send("vosik.shield", map[string]any{"depleted": true, "actor": fmt.Sprintf("%08x:2:10", roiRaidVosikRegistry),
+					"actorGeneration": 1})
+			}
 			input(11, trial.liveBody, 0, 1)
 			if trial.retireBefore {
 				input(12, 0, 1, 1)
@@ -108,6 +130,9 @@ func TestROIRaidActualTerminalNeedsCurrentBoundReportAndLaterRetiredZero(t *test
 			if trial.report {
 				request.ServiceToken = session.serviceToken
 				roiRaidDispatchInput(t, activity, session, request)
+			}
+			if trial.replacedJoin {
+				session.resourceJoinGeneration++
 			}
 			input(13, 0, trial.finalRetired, trial.finalGen)
 			state := activity.game.Snapshot()

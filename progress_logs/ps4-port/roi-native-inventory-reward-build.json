@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "date": "2026-12-01",
+  "purpose": "source-qualified exact deferred Results reward reference reserve",
+  "baseline_manifest": "progress_logs/ps4-port/roi-native-inventory-reference-build.json",
+  "baseline_binary_sha256": "3f41c75b9532d99c1c3f1b4b5e2b6266b61d265d284f31fcfd596bc4995e0eac",
+  "source_checkout": "roi-catalog/quest-ui-reward-src",
+  "binary": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-native-reference-rewards",
+  "binary_sha256": "875fde73920dfc973fd97f711ce9ba2bda2da6d07429ed0697f0e990d825e3a2",
+  "overlaid_files": [
+    {
+      "path": "v2/internal/bap/orbis_investment.go",
+      "sha256": "ddb0ff7610bebefd4ec6184210a17cfe023f39dc6f51f90123ce1edb19bac693"
+    },
+    {
+      "path": "v2/internal/bap/orbis_inventory_references.go",
+      "sha256": "968659cfa1ff3318112f307dafa04db71ff37d2454a83e01a9da53969bdc5b61"
+    },
+    {
+      "path": "v2/internal/bap/orbis_inventory_references_test.go",
+      "sha256": "e7a016f7759f8c65b31ab90a107e24f01304e529db0fe9cf05cfd39eb3feab64"
+    }
+  ],
+  "rule": {
+    "public_bucket_hash": 1626737477,
+    "canonical_start": 163,
+    "native_start": 163,
+    "capacity": 5,
+    "authorization": "exact actual PendingActivityAwards deferred receipt key and original selected slot; ordinary item/range fallback forbidden"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/investment ./v2/internal/bap -run 'TestOrbis|TestPS3InventoryRefusesOrbisOnly|TestROIStrikeKovikTerminalCommitsOrdinaryRewardsOnce' -count=1",
+      "result": "pass investment0.012s/BAP1.037s"
+    },
+    {
+      "command": "go test ./v2/internal/bap -run 'TestROIStrike|TestROICampaign|TestROIFilm|TestMission.*(Deliver|Return|Reward)|Test.*QuestInventory|TestOrbis' -count=1",
+      "result": "pass BAP3.914s after copying three missing unchanged source/hardware fixtures"
+    }
+  ],
+  "native_completion_observed": false
+}

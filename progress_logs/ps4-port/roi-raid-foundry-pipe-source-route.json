@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "scope": "SOURCE ONLY Foundry upper connector and bounded Lift candidate; no native passage, trigger, or transition claim",
+  "source": {
+    "build": "56578.17.04.12.1251.evil",
+    "map_bubble": 21,
+    "entry": "817e8398",
+    "destination": "817da002",
+    "collision_descriptor": "817e83b4",
+    "compound": "817e843c",
+    "placement": {
+      "layer": 0,
+      "container": "817e83ac",
+      "table": "817e83a7",
+      "row": 48,
+      "initializer": 200,
+      "descriptor": "817e83b4",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "placement_coverage": {
+      "layers_scanned": 57,
+      "missing_layer_tables": 0,
+      "collision_placements_found": 1
+    },
+    "tag_sha256": {
+      "817da002": "afa0515036b81ea5565ecb072d0d3fb2d154474a7628914cc0fbfc170e89e689",
+      "817e8398": "a8cb7bfd75c5ee8383655ed4ce16d44c3e037d89a1d00c9881f0411f0363e8be",
+      "817e83ac": "4d800bfbaf62ca8c1413f17ede5de4fa8bacbd3e08f43e122a7775cf6eb7664b",
+      "817e83a7": "4ad2015b9088dc64003ea369fa5969e27a6f84b59ec765e6f38ebaac8e141ce1",
+      "817e83b4": "ceacb1dcfaa9f605b3f090774c210a859dc4873e344d84c0195c6c8e7e6df9d1",
+      "817e843c": "11b3db45c6745ceeff8a7885b9b6090c7f0cfb5bac67baa1ea9721b05ebb01f6",
+      "80cdb65c": "e0657ad3fe3449faa8dc14c966f5ece49e7c20813196fecc82c505ee5dd82b1d"
+    },
+    "original_mesh": {
+      "private_path": "roi-assists/foundry-route/entry-Foundry.npz",
+      "sha256": "8df6f57d0e674b45124efc035549dc207062ee4b9d8b48eca605eb73f5a3ad7f",
+      "triangles": 365124,
+      "clip_minimum": [
+        420,
+        -320,
+        -12
+      ],
+      "clip_maximum": [
+        560,
+        -180,
+        36
+      ]
+    },
+    "private_method_files_sha256": {
+      "temple-use-exit-independent-probe.py": "2d244826818a73961be734be49870ac613fac4744c80207d06e2a70253236b51",
+      "temple-use-exit-independent-current-standing.py": "b1097ebc9e7f178404536e13b6661273ebba92a3c43d06e961eab47b50e203fd",
+      "temple-use-exit-independent-current-crouch.py": "e0395d68de66aba462289656c611f1681f208529ecb1b4b4c5fa4d0d479f3a23",
+      "temple-use-exit-independent-direct-jumps.py": "c63df37e5ba4f686c78c0db05e630d6535f19ef7cc2ea26e7970f861db2ea767",
+      "temple-use-exit-independent-mesh.npz": "ac0b049b4b3f1a28b996e362a013504f472acad62f0b86645ead9f2fc4169d21",
+      "temple-use-exit-independent-wide.npz": "228bebbb63071f955439ecc56bbb583492dbdf8309b0fb9c1964a06b43506b4b"
+    },
+    "exporter_sha256": "ef0c8cc4e5748aea4c07b4e2b00ca5636d6946834d2ff3bc91d9ef0c72fbec0c",
+    "nav_sha256": "e869c3031dea479515465f5c4960c2b036994eaea8587dde27a8ff9d79725f91"
+  },
+  "supplement": {
+    "resource": "80cdb65c",
+    "triangles_per_placement": 350,
+    "reason": "Original exporter rejects only final overall mesh declared-versus-actual bounds assertion; independent decoder leaves all per-section assertions intact and records facets",
+    "declared_local_bounds": [
+      [
+        -8.708562850952148,
+        -0.5803022384643555,
+        -6.46201229095459
+      ],
+      [
+        7.546760082244873,
+        0.5238358974456787,
+        9.97140884399414
+      ]
+    ],
+    "actual_local_bounds": [
+      [
+        -8.708562850952148,
+        -0.5803022384643555,
+        -6.46201229095459
+      ],
+      [
+        7.546760082244873,
+        0.5238358974456787,
+        9.693132894654427
+      ]
+    ],
+    "actual_transformed_bounds": [
+      {
+        "instance": 319,
+        "minimum": [
+          513.8803077676066,
+          -272.2264007376967,
+          12.752857042294572
+        ],
+        "maximum": [
+          516.7370731710379,
+          -258.05869653159203,
+          23.836063901564966
+        ]
+      },
+      {
+        "instance": 1983,
+        "minimum": [
+          519.2219362618744,
+          -272.5302843259405,
+          28.57344179671202
+        ],
+        "maximum": [
+          530.0498144902873,
+          -258.4322525616895,
+          30.057179416152373
+        ]
+      },
+      {
+        "instance": 2355,
+        "minimum": [
+          510.6985527723698,
+          -258.851339400885,
+          12.263531634354822
+        ],
+        "maximum": [
+          524.8350537789795,
+          -257.8604619144127,
+          23.30869109188166
+        ]
+      }
+    ],
+    "finding": "All omitted placement minima exceed12.26; they cannot explain lower-floor or9m torso obstructions. They are included in independent jump mesh."
+  },
+  "connector": {
+    "start_provenance": "Coordinator native current pose, same Foundry Current168/body, supplied for source connector",
+    "points": [
+      [
+        514.70184,
+        -265.9855,
+        9.46135
+      ],
+      [
+        513.0,
+        -266.25,
+        9.07796859741211
+      ],
+      [
+        512.25,
+        -267.0,
+        9.314894676208496
+      ],
+      [
+        511.5,
+        -267.75,
+        9.07796859741211
+      ],
+      [
+        513.75,
+        -275.25,
+        9.07796859741211
+      ]
+    ],
+    "standing_checks": [
+      [
+        true,
+        0.298,
+        null
+      ],
+      [
+        true,
+        0.197,
+        null
+      ],
+      [
+        true,
+        0.118,
+        null
+      ],
+      [
+        true,
+        0,
+        null
+      ]
+    ],
+    "crouch_checks": [
+      [
+        true,
+        0.298,
+        null
+      ],
+      [
+        true,
+        0.197,
+        null
+      ],
+      [
+        true,
+        0.118,
+        null
+      ],
+      [
+        true,
+        0,
+        null
+      ]
+    ],
+    "parameters": {
+      "side_ray_offset_m": 0.45,
+      "standing_ray_heights_m": [
+        0.4,
+        0.8,
+        1.2,
+        1.58,
+        1.7,
+        1.8
+      ],
+      "crouch_ray_heights_m": [
+        0.4,
+        0.7,
+        0.95,
+        1.1
+      ],
+      "maximum_xy_sample_spacing_m": 0.2,
+      "maximum_per_sample_floor_step_m": 0.55,
+      "source_support_vertical_normal_absolute_minimum": 0.4,
+      "source_floor_proximity_tolerance_m": 1.25,
+      "standing_vertical_gap_rejection_m": [
+        0.23,
+        1.85
+      ],
+      "crouch_vertical_gap_rejection_m": [
+        0.23,
+        1.15
+      ]
+    },
+    "caution": "Extra.15/.25 ankle rays flag low props on this corridor. These sparse sweeps omit a full capsule, collision materials/filtering, friction and retail step physics. Bounded ordinary movement/shortjump feedback is necessary."
+  },
+  "continuation": {
+    "points": [
+      [
+        513.75,
+        -275.25,
+        9.077969
+      ],
+      [
+        514.5,
+        -279.75,
+        9.077969
+      ]
+    ],
+    "standing_result": [
+      true,
+      0,
+      null
+    ],
+    "parameters": "Same standing.45side/.4..1.8 sweeps as connector"
+  },
+  "lift_candidate": {
+    "start": [
+      514.5,
+      -279.75,
+      9.0777
+    ],
+    "landing": [
+      516.0,
+      -282.0,
+      12.928241729736328
+    ],
+    "arc_formula": "a+(b-a)*t+(0,0,4*h*t*(1-t)); t0..1;h3m",
+    "arc_h_m": 3.0,
+    "maximum_foot_position": [
+      515.4906588581085,
+      -281.2359882871628,
+      14.311859856794014
+    ],
+    "maximum_foot_rise_m": 5.2341598567940135,
+    "ray_side_offset_m": 0.45,
+    "ray_heights_m": [
+      0.15,
+      0.45,
+      0.9,
+      1.3,
+      1.6,
+      1.8
+    ],
+    "ray_trajectory_segments": 17,
+    "clear_source_ray_arc": true,
+    "landing_support": {
+      "p": [
+        516,
+        -282,
+        12.92824
+      ],
+      "samples": [
+        [
+          0,
+          0,
+          12.928241729736328,
+          0.9873848557472229,
+          3.5344009399414062,
+          [
+            2691,
+            -2133975633
+          ]
+        ],
+        [
+          0.45,
+          0,
+          12.839223861694336,
+          0.9868448972702026,
+          3.669452667236328,
+          [
+            2691,
+            -2133975633
+          ]
+        ],
+        [
+          -0.45,
+          0,
+          12.99472713470459,
+          0.9882134795188904,
+          3.7661848068237305,
+          [
+            2691,
+            -2133975633
+          ]
+        ],
+        [
+          0,
+          0.45,
+          12.832321166992188,
+          0.8111280202865601,
+          4.230520248413086,
+          [
+            2691,
+            -2133975633
+          ]
+        ],
+        [
+          0,
+          -0.45,
+          12.95256233215332,
+          0.9873848557472229,
+          3.2324981689453125,
+          [
+            2691,
+            -2133975633
+          ]
+        ]
+      ]
+    },
+    "caution": "Parabolic source arc is a feasibility screen only; native Lift timing/trajectory, landing and later travel remain unproved. Walk to this destination fails and should not replace the Lift candidate."
+  },
+  "relevant_colliders": [
+    {
+      "instance": 773,
+      "resource": "80ce938d"
+    },
+    {
+      "instance": 1645,
+      "resource": "80ce1db4"
+    },
+    {
+      "instance": 2691,
+      "resource": "80ce1daf"
+    },
+    {
+      "instance": 2481,
+      "resource": "817e8451"
+    }
+  ],
+  "f29_geometry": {
+    "reference": "progress_logs/ps4-port/roi-raid-vosik-travel-volumes.json.gz",
+    "family29": "2abaeb83:29:222",
+    "family58": "2abaeb83:58:335",
+    "declared_name": "foundry_phase.tv_complete_phase",
+    "config": "817a4986",
+    "map_bubble": 21,
+    "vertices_xy": [
+      [
+        530.3134765625,
+        -261.2450866699219
+      ],
+      [
+        527.2091064453125,
+        -258.2211608886719
+      ],
+      [
+        510.3912353515625,
+        -276.2661437988281
+      ],
+      [
+        513.140625,
+        -279.1330261230469
+      ]
+    ],
+    "z_bounds": [
+      3.267939567565918,
+      7.267940521240234
+    ],
+    "transform": {
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1
+    },
+    "connector_endpoint_inside_xy": true,
+    "connector_endpoint_inside_z": false,
+    "caution": "The previous514.896,-266.583 endpoint is outside narrow polygon in XY. New endpoint513.75,-275.25 is inside XY atfootZ9.078. Source geometry alone does not establish native volume/query world binding, participant envelope or incident semantics.",
+    "trigger_descriptor": {
+      "key": "2abaeb83",
+      "family": 29,
+      "index": 222,
+      "config_tag": "8179ee54",
+      "descriptor_offset": 552,
+      "component_class": "808007e8",
+      "map_bubble": 21,
+      "reference": "progress_logs/ps4-port/roi-raid-source.json.gz"
+    }
+  },
+  "limits": [
+    "No GPU control, guest memory, services, DB or gameplay mutation by this worker.",
+    "No source/Go implementation edits. All raw assets and bulk geometry remain remote.",
+    "Only source-route support; coordinator owns native movement, state/traces and chronological acceptance.",
+    "No claim that the far Nest Map24 group is currently loaded, reachable from this slice, or an arbitraryXYZ teleport target."
+  ],
+  "lift_takeoff_and_broader_patch": {
+    "scope": "SOURCE ONLY takeoff overhead plus landing patch; no native clearance proof",
+    "takeoff": [
+      514.5,
+      -279.75,
+      9.077969
+    ],
+    "vertical": [
+      {
+        "offset": [
+          0,
+          0
+        ],
+        "hits": [
+          {
+            "z": 18.45914808273599,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          },
+          {
+            "z": 19.126403105824046,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          }
+        ]
+      },
+      {
+        "offset": [
+          0.45,
+          0
+        ],
+        "hits": [
+          {
+            "z": 9.311054157164673,
+            "id": [
+              413,
+              -2133974327
+            ]
+          },
+          {
+            "z": 18.457785495918245,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          },
+          {
+            "z": 18.693119808770525,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          },
+          {
+            "z": 19.33017464834696,
+            "id": [
+              4637,
+              -2122413910
+            ]
+          }
+        ]
+      },
+      {
+        "offset": [
+          -0.45,
+          0
+        ],
+        "hits": [
+          {
+            "z": 19.06154978794455,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          },
+          {
+            "z": 19.559978937971664,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          }
+        ]
+      },
+      {
+        "offset": [
+          0,
+          0.45
+        ],
+        "hits": [
+          {
+            "z": 18.611247350948922,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          },
+          {
+            "z": 19.121056021268252,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          }
+        ]
+      },
+      {
+        "offset": [
+          0,
+          -0.45
+        ],
+        "hits": [
+          {
+            "z": 18.89989218094953,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          },
+          {
+            "z": 19.131750190379837,
+            "id": [
+              1461,
+              -2122410636
+            ]
+          },
+          {
+            "z": 19.780337028666516,
+            "id": [
+              4637,
+              -2122413910
+            ]
+          }
+        ]
+      }
+    ],
+    "landing_grid_summary": [
+      {
+        "y": -284.0,
+        "supported_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          516.0,
+          516.5,
+          517.0,
+          517.5,
+          518.0
+        ],
+        "blocked_x_samples": [],
+        "z_range_m": [
+          12.704174041748047,
+          13.332568168640137
+        ],
+        "minimum_headroom_m": 1.8612337112426758
+      },
+      {
+        "y": -283.5,
+        "supported_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          517.0,
+          517.5
+        ],
+        "blocked_x_samples": [
+          516.0,
+          516.5,
+          518.0
+        ],
+        "z_range_m": [
+          12.77640151977539,
+          13.303857803344727
+        ],
+        "minimum_headroom_m": 1.873478889465332
+      },
+      {
+        "y": -283.0,
+        "supported_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          516.0,
+          516.5
+        ],
+        "blocked_x_samples": [
+          517.0,
+          517.5,
+          518.0
+        ],
+        "z_range_m": [
+          12.906795501708984,
+          13.275147438049316
+        ],
+        "minimum_headroom_m": 2.631502151489258
+      },
+      {
+        "y": -282.5,
+        "supported_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          516.0,
+          516.5,
+          517.0,
+          517.5
+        ],
+        "blocked_x_samples": [
+          518.0
+        ],
+        "z_range_m": [
+          12.72171401977539,
+          13.24182415008545
+        ],
+        "minimum_headroom_m": 1.8850374221801758
+      },
+      {
+        "y": -282.0,
+        "supported_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          516.0,
+          516.5,
+          517.0,
+          517.5
+        ],
+        "blocked_x_samples": [
+          518.0
+        ],
+        "z_range_m": [
+          12.621487617492676,
+          13.167587280273438
+        ],
+        "minimum_headroom_m": 2.749267578125
+      },
+      {
+        "y": -281.5,
+        "supported_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          516.0
+        ],
+        "blocked_x_samples": [
+          516.5,
+          517.0,
+          517.5,
+          518.0
+        ],
+        "z_range_m": [
+          12.80431842803955,
+          13.092138290405273
+        ],
+        "minimum_headroom_m": 4.264895439147949
+      },
+      {
+        "y": -281.0,
+        "supported_x_samples": [
+          514.5
+        ],
+        "blocked_x_samples": [
+          514.0,
+          515.0,
+          515.5,
+          516.0,
+          516.5,
+          517.0,
+          517.5,
+          518.0
+        ],
+        "z_range_m": [
+          12.967790603637695,
+          12.967790603637695
+        ],
+        "minimum_headroom_m": 5.830575942993164
+      },
+      {
+        "y": -280.5,
+        "supported_x_samples": [
+          516.5,
+          517.5
+        ],
+        "blocked_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          516.0,
+          517.0,
+          518.0
+        ],
+        "z_range_m": [
+          12.044636726379395,
+          13.151528358459473
+        ],
+        "minimum_headroom_m": 2.4387645721435547
+      },
+      {
+        "y": -280.0,
+        "supported_x_samples": [
+          516.5,
+          517.5,
+          518.0
+        ],
+        "blocked_x_samples": [
+          514.0,
+          514.5,
+          515.0,
+          515.5,
+          516.0,
+          517.0
+        ],
+        "z_range_m": [
+          12.2134428024292,
+          13.099997520446777
+        ],
+        "minimum_headroom_m": 2.0369558334350586
+      }
+    ],
+    "landing_grid_spacing_m": 0.5,
+    "private_full_probe": "download-finish-tomb-route/temple-use-exit-independent-lift-patch.json",
+    "private_full_probe_sha256": "adb6fd9eaa3c1755c698c941457c6cc5d47babb6d2d582643c4afa7d137887a2"
+  },
+  "alternative_lift_aim": {
+    "scope": "SOURCE ONLY exact native-pose new southerly Lift aim, not native proof",
+    "a": [
+      514.57092,
+      -279.65878,
+      9.03542
+    ],
+    "b": [
+      515.25,
+      -282.75,
+      13.080952644348145
+    ],
+    "support": [
+      {
+        "offset": [
+          0,
+          0
+        ],
+        "z": 13.080952644348145,
+        "nz": 0.9882134795188904,
+        "headroom": 3.964247703552246,
+        "id": [
+          2691,
+          -2133975633
+        ]
+      },
+      {
+        "offset": [
+          0.45,
+          0
+        ],
+        "z": 13.014066696166992,
+        "nz": 0.9873848557472229,
+        "headroom": 3.4715213775634766,
+        "id": [
+          2691,
+          -2133975633
+        ]
+      },
+      {
+        "offset": [
+          -0.45,
+          0
+        ],
+        "z": 13.145696640014648,
+        "nz": 0.9882134795188904,
+        "headroom": 4.412845611572266,
+        "id": [
+          2691,
+          -2133975633
+        ]
+      },
+      {
+        "offset": [
+          0,
+          0.45
+        ],
+        "z": 13.055112838745117,
+        "nz": 0.9882134795188904,
+        "headroom": 4.006326675415039,
+        "id": [
+          2691,
+          -2133975633
+        ]
+      },
+      {
+        "offset": [
+          0,
+          -0.45
+        ],
+        "z": 13.106329917907715,
+        "nz": 0.9873848557472229,
+        "headroom": 3.8763608932495117,
+        "id": [
+          2691,
+          -2133975633
+        ]
+      }
+    ],
+    "delayed_segment_checks": [
+      {
+        "a": [
+          514.57092,
+          -279.65878,
+          9.03542
+        ],
+        "b": [
+          514.57092,
+          -279.65878,
+          13.13542
+        ],
+        "blocked": [
+          {
+            "side": [
+              0.45,
+              0.0,
+              0.0
+            ],
+            "height": 0.15,
+            "position": [
+              515.02092,
+              -279.65878,
+              9.501210962633257
+            ],
+            "id": [
+              413,
+              -2133974327
+            ]
+          },
+          {
+            "side": [
+              0.45,
+              0.0,
+              0.0
+            ],
+            "height": 0.45,
+            "position": [
+              515.02092,
+              -279.65878,
+              9.501210962633255
+            ],
+            "id": [
+              413,
+              -2133974327
+            ]
+          }
+        ]
+      },
+      {
+        "a": [
+          514.57092,
+          -279.65878,
+          13.13542
+        ],
+        "b": [
+          515.25,
+          -282.75,
+          13.080952644348145
+        ],
+        "blocked": []
+      }
+    ]
+  },
+  "next_boundary": "A cheap standing search from516,-282,12.928 found only a small under-roof component, nearest point516,-283.5,13.417. It does not establish a full route to Nest. Immediate straight arcs to surrounding higher roof samples hit collider1461/336. Further native/source feedback is required; do not infer a continuous exit from the screened landing."
+}

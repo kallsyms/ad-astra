@@ -240,7 +240,7 @@ split:
   status and outer `0x11` app-wrapper envelope.
 - `notes/packet-structs/0x12-0x13-token-status.md`: eight-byte token request and
   protobuf-like status body.
-- `notes/packet-structs/0x15-0x16-identity-capability.md`: identity/capability
+- `notes/packet-structs/0x15-0x16-identity-capability.md`: purchased-offers refresh
   protobuf-like request and status response.
 - `notes/packet-structs/0x17-0x18-identity-key-lookup.md`: counted identity
   lookup records and echoed-key response.

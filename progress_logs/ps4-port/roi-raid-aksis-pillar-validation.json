@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-01T23:10:22.081462+00:00",
+  "scope": "Private isolated epyc2 aksis-check snapshot; offline native-writer tests, no live pillar sample or survival claim. Shared raid reducer/deadline integration is separately validated by the raid worker.",
+  "files": {
+    "v2/internal/bap/roi_raid_aksis_pillar.go": "a0933e2e9631a6362da65f71c6135ff26b2aa0439a49d24ac1e88c3e324b4fc9",
+    "v2/internal/bap/roi_raid_aksis_pillar_test.go": "793cef8009c86ff301a6ef92f6f10cdbf942729281d44053ad3ecac3ee5e4aff",
+    "v2/internal/bap/roi_raid_aksis_empowerment.go": "ef9bd8d05f846c0976bdc2e35f1f0cffbb0c3b8dfff5e35f555e38c7dc3ebafd",
+    "v2/internal/bap/roi_raid_aksis_empowerment_test.go": "c4c6267ff75a0cb0e7a702d1d0d341c59c739c5ff24a83152d21667cb46bba31",
+    "v2/internal/bap/roi_raid_aksis_input.go": "912ddbe42999c0fdd67f0960d38c49b6095f349ca2bbf456813a24f4f2252d6b",
+    "tools/ps4/roi_raid_aksis_pillar_contract.py": "b81631d3ece35639b182ffce719f3258843f4b4bcc125d3587105a6ce70cf39d",
+    "tools/ps4/roi_raid_foundry_attached_contract.py": "7fd8617b27d13cb39485623ef02f9f763b5316951093b9d8efe495c81057df6c"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap -run \"TestROIRaidAksis(Pillar|Registered|Empowerment|Stun)\" -count=1 -timeout=45s",
+      "result": "passed",
+      "bap_seconds": 0.87
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run \"TestROIRaidAksis(Pillar|Registered|Empowerment|Stun)\" -count=5 -timeout=120s",
+      "result": "passed",
+      "bap_seconds": 18.299,
+      "scope": "Same final production files and sequence-floor/registered density tests; followed by test-only timer cleanup, checked in focused final cohort."
+    },
+    {
+      "command": "go vet ./v2/internal/bap",
+      "result": "passed"
+    },
+    {
+      "command": "Actual source regeneration of pillar-v2 and Foundry attached-source; Python compilation; git diff --check",
+      "result": "passed"
+    }
+  ],
+  "artifacts": {
+    "progress_logs/ps4-port/roi-raid-aksis-pillar-source-v2.json.gz": {
+      "size": 23765,
+      "sha256": "2108483aadd81132bc6d40a2552275b08f5cfa718aa5fd270c51f1931a7e94e4"
+    },
+    "progress_logs/ps4-port/roi-raid-foundry-attached-source.json.gz": {
+      "size": 2897,
+      "sha256": "d081e0cda7f482257902a83c9ce015891836b3231e719742b2578575be10f25e"
+    }
+  },
+  "remaining": [
+    "No actual native pillar occupancy/expiry/survival was observed.",
+    "Foundry attached-effect candidates have unqualified condition/recipient/lifetime/stack semantics; no personal Voltage credit.",
+    "Native cannon ownership, charged matching-element hit, throw/impact and attributed back-use remain unresolved."
+  ]
+}

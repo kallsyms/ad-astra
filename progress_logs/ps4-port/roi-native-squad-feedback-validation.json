@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "build": 56578,
+  "source_contract": "roi-native-squad-feedback-contract.json.gz",
+  "contract_sha256": "60cd4d9159aaadfa66d9a2a27d994913005710cd8abe0aeff2ae8eacabe12d64",
+  "exporter_sha256": "8940f26dc1925c69c6d34374428f901667f86b1d6f708b7af84321c7967ed41d",
+  "positive_export": true,
+  "controls": [
+    {
+      "control": "consumed_offset",
+      "rejected": true,
+      "reason": "native squad consumed child changed"
+    },
+    {
+      "control": "consumed_count_width",
+      "rejected": true,
+      "reason": "native squad consumed count/element width changed"
+    },
+    {
+      "control": "generation_offset",
+      "rejected": true,
+      "reason": "native squad authority generation changed"
+    },
+    {
+      "control": "consumed_stride",
+      "rejected": true,
+      "reason": "native squad consumed count/element width changed"
+    },
+    {
+      "control": "wrong_image",
+      "rejected": true,
+      "reason": "unsupported 56578 executable"
+    }
+  ],
+  "binding_export": true,
+  "binding_contract": "roi-native-squad-member-binding.json.gz",
+  "binding_sha256": "4d2e64adcdee06d3e8e0657e79f99d6382f4ce69358c72c3019f04685348acee"
+}

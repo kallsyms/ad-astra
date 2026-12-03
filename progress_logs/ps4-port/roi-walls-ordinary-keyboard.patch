@@ -1,0 +1,24 @@
+--- a/tools/ps4/wayland_keyboard.c
++++ b/tools/ps4/wayland_keyboard.c
+@@ -103,6 +103,10 @@
+     case 'j': return KEY_J;
+     case 'l': return KEY_L;
+     case 'n': return KEY_N;
++    case 'i': return KEY_I;
++    case 'k': return KEY_K;
++    case 'o': return KEY_O;
++    case 'u': return KEY_U;
+     default: return 0;
+     }
+ }
+--- a/tools/ps4/route_follow.py
++++ b/tools/ps4/route_follow.py
+@@ -234,7 +234,7 @@
+             def pulse(key, milliseconds, *, sprint=False):
+                 self.focus()
+                 observe()
+-                if (key not in ('w', 'a', 's', 'd', 'v', 'j', 'l', 'n') or
++                if (key not in ('w', 'a', 's', 'd', 'v', 'j', 'l', 'n', 'i', 'k', 'o', 'u') or
+                         type(milliseconds) is not int or not 1 <= milliseconds <= 2000 or
+                         (sprint and (key != 'w' or milliseconds <= 100))):
+                     raise ValueError('invalid bounded key pulse')

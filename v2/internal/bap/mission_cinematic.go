@@ -24,6 +24,9 @@ type missionCinematicDefinition struct {
 	PhaseHash         uint32
 	Result            missionCinematicResultBoundary
 	LifetimeUnknown02 *bool
+	// Admission is an explicit source-qualified common layout for activities
+	// such as the raid. Nil retains the established campaign common layout.
+	Admission *ActivityAdmissionLayout
 }
 
 type missionCinematicResultBoundary uint8
@@ -80,7 +83,11 @@ func resolveMissionCinematic(core *selectedAccountCore, name string) (missionCin
 		return missionCinematicDefinition{}, StorySensorKey{}, err
 	}
 	layout, err := destinationAdmissionLayout(scene)
-	if err != nil || layout.Registry != storyCommonRegistry || layout.Lifetime != 3 || layout.FirstPlayer != 5 {
+	validLayout := err == nil && layout.Registry == storyCommonRegistry && layout.Lifetime == 3 && layout.FirstPlayer == 5
+	if found.Admission != nil {
+		validLayout = err == nil && reflect.DeepEqual(layout, *found.Admission)
+	}
+	if !validLayout {
 		return missionCinematicDefinition{}, StorySensorKey{}, fmt.Errorf("cinematic requires the gameplay common layout")
 	}
 	definition, err := scene.sensorNamed(fmt.Sprintf("%08x", found.Registry), found.SensorName, 6)
@@ -208,8 +215,12 @@ func (a *activityInstance) projectMissionCinematic(ctx context.Context, command 
 	if definition.LifetimeUnknown02 != nil {
 		life.Unknown02 = *definition.LifetimeUnknown02
 	}
+	commonRegistry := storyCommonRegistry
+	if definition.Admission != nil {
+		commonRegistry = definition.Admission.Registry
+	}
 	publicationErr := a.projectStoryCommands(ctx, activationID, []storySensorCommand{
-		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},
+		{Role: 1, Registry: commonRegistry, Name: "lifetime", Family: 16, State: life},
 		{Role: 1, Registry: definition.Registry, Name: definition.SensorName, Family: 6, State: movie, Cinematic: cinematicStart},
 	})
 	s.mu.Lock()
@@ -388,6 +399,7 @@ func coreMissionCinematic(core *selectedAccountCore, key StorySensorKey) (Cinema
 
 type missionSceneLoadPublication struct {
 	target             WorldLoadReference
+	sourceCurrent      int32
 	before             MembershipLoadState
 	priorIndex         int32
 	priorReferenceHash uint32
@@ -398,7 +410,8 @@ type missionSceneLoadPublication struct {
 // C15 may independently retain a newer Current while the writer is in flight.
 func (s *Session) prepareMissionSceneLoad(target WorldLoadReference) ([]SelectedAccountResponse, *missionSceneLoadPublication, error) {
 	core := s.selectedCore
-	publication := &missionSceneLoadPublication{target: target, before: core.Load, priorIndex: core.Globals.ReferenceIndex, priorReferenceHash: core.Globals.ReferenceHash}
+	publication := &missionSceneLoadPublication{target: target, sourceCurrent: -1, before: core.Load,
+		priorIndex: core.Globals.ReferenceIndex, priorReferenceHash: core.Globals.ReferenceHash}
 	globals := core.Globals
 	globals.ReferenceIndex, globals.ReferenceHash = target.Index, target.Hash
 	body, err := globals.Marshal()
@@ -412,6 +425,9 @@ func (s *Session) prepareMissionSceneLoad(target WorldLoadReference) ([]Selected
 	membership.Revision++
 	publication.revision = membership.Revision
 	wire := s.restorationWire()
+	if wire.current != nil {
+		publication.sourceCurrent = wire.current.Index
+	}
 	rows := []SelectedAccountResponse{wire.generatedResponse(s.serviceToken, SAGlobalActivityState, body),
 		wire.generatedResponse(s.serviceToken, SAReplicateMembership, membership.marshal())}
 	// A client can construct this scene after seeing a prefix of the burst.
@@ -436,7 +452,7 @@ func (core *selectedAccountCore) commitMissionSceneLoad(load *missionSceneLoadPu
 	core.Membership.Revision = max(core.Membership.Revision, load.revision)
 }
 
-func (a *activityInstance) projectMissionSceneLoad(ctx context.Context, id string, target WorldLoadReference) error {
+func (a *activityInstance) projectMissionSceneLoad(ctx context.Context, id string, target WorldLoadReference, guards ...storyPublicationGuard) error {
 	if a.storyApplied[id] {
 		return nil
 	}
@@ -450,18 +466,29 @@ func (a *activityInstance) projectMissionSceneLoad(ctx context.Context, id strin
 	if s == nil {
 		return errStoryStreamPending
 	}
+	unlockGroups := lockStoryPublicationGroups(guards)
 	s.mu.Lock()
 	core := s.selectedCore
 	if core == nil || core.PeerWithdrawn || !core.Published || core.MissionPublishing || s.closed.Load() {
 		s.mu.Unlock()
+		unlockGroups()
 		return errStoryStreamPending
+	}
+	for _, guard := range guards {
+		if err := validateStoryPublicationGuardWithGroupLocked(guard, s, core); err != nil {
+			s.mu.Unlock()
+			unlockGroups()
+			return err
+		}
 	}
 	rows, load, err := s.prepareMissionSceneLoad(target)
 	if err != nil {
 		s.mu.Unlock()
+		unlockGroups()
 		return err
 	}
-	receipt := &missionPublicationReceipt{core: core, generation: s.resourceJoinGeneration, sceneLoad: load}
+	receipt := &missionPublicationReceipt{core: core, generation: s.resourceJoinGeneration, sceneLoad: load,
+		guards: append([]storyPublicationGuard(nil), guards...)}
 	for i := range rows {
 		rows[i].missionPublication = receipt
 	}
@@ -472,6 +499,7 @@ func (a *activityInstance) projectMissionSceneLoad(ctx context.Context, id strin
 		{role: 1, rows: clonePublicationRows(rows), receipt: receipt, after: map[StorySensorKey]missionSensorState{}},
 	}}
 	s.mu.Unlock()
+	unlockGroups()
 	if a.storyPending == nil {
 		a.storyPending = make(map[string]*storyDeliveryPlan)
 	}

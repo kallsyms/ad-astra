@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "source_files": {
+    "v2/internal/bap/roi_raid_contract.go": "60924a326f928eea91c1187acf886bdd2bb237b7727df578f6c5f566710cbce0",
+    "v2/internal/bap/roi_raid_input.go": "c93b3e3e29a1934d70dc5ee032f81e6870101469eb423357a491386af013d330",
+    "v2/internal/bap/roi_raid_deadline.go": "5c52d6e676d329915ab68b2e434deb22f78107e60b88297cf4251fa85533c7d8",
+    "v2/internal/bap/roi_raid_foundry_beacons.go": "e07afc672425b3c603f1efc574dc61f69810fcc14c0d5c67919c4c75fed59706",
+    "v2/internal/bap/roi_raid_foundry_beacon_input.go": "1e722f7b25127e01730554f57a9faff741c650ffcc9638d5bb06e5b6c3a605c1",
+    "v2/internal/bap/roi_raid_foundry_station_use.go": "66a5ff0206b0ad9bd4e8c2b938367753ff3413e0f076d317d98a5576cab12e34",
+    "v2/internal/bap/roi_raid_foundry_station_probe.go": "3eace6a51bef7acef7a8fd5a6d869cb9f5899e1d2b9c77fb03c928fad4e07444",
+    "v2/internal/bap/roi_raid_foundry_station_probe_scope.go": "1d7a514d84f6674652c2310c2dfd542195e1867c16d871ac4688e25522d3f64b",
+    "v2/internal/game/roi_raid_definition.go": "b3870ff676c897b7c904915f8b099564c74c00c19c42f6e4cfc5d58079556ae9",
+    "v2/internal/game/scripts/roi_raid.js": "d0fe2ea71dc3e0b280de554cb17b41bd574f767ae6a1334fa7ef7b5ea899f553"
+  },
+  "checks": [
+    {
+      "command": "go test -p 8 ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "exit": 0,
+      "bap_seconds": 13.662,
+      "game_seconds": 7.641
+    },
+    {
+      "command": "go test -p 8 -race ./v2/internal/bap ./v2/internal/game -run 'TestROIRaid(Foundry|NamedPlayer|OrdinaryLoss)' -count=5",
+      "exit": 0,
+      "bap_seconds": 18.561,
+      "game_seconds": 8.738
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "exit": 0
+    }
+  ],
+  "host": "approved epyc2 scoped roi-raid snapshot",
+  "native": "Not established by these offline checks",
+  "full_raid_registered": false
+}

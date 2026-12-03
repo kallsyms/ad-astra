@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-01",
+  "base_binary_sha256": "6c58db86241d74ab88573986e2a26fe5701010a013ce506929f07d1677f5eed5",
+  "server_sha256": "5c51838cd9c96f131992318813048bc4e08c02656ee0ac8185ed813ca6885759",
+  "source": "roi-strike/matchmaking-envelope-src",
+  "base_source": "roi-strike/matchmaking-src",
+  "changes": {
+    "internal/bapwire/director.go": {
+      "before_sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534",
+      "after_sha256": "58dd31313774aabd6811ccc4ac48896583a3ef40e79895b8933f8509fb6f23f7"
+    },
+    "internal/bapwire/director_build_test.go": {
+      "before_sha256": null,
+      "after_sha256": "19e9eb05ef67f205a6ca58dedd966eb839192902b46f4095fd84d568ff8e0d18"
+    },
+    "v2/internal/bap/director_peer_build.go": {
+      "before_sha256": null,
+      "after_sha256": "d9caddb57298307d87bdb7b375e684eb14be137c6061352629638c943ca38a29"
+    },
+    "v2/internal/bap/matchmaking.go": {
+      "before_sha256": "e4742b0826bfe2cde8c153c3032de9b9e5c769ac2a5d52c131c62cb67807f601",
+      "after_sha256": "7eb21c7aee4393366a5cce9164f1716d1353adbad99e40b6b9b6e6b60efc6cfb"
+    },
+    "v2/internal/bap/packets.go": {
+      "before_sha256": "b3251ee8cc200d74ead011beaa688daa71696443d48932911690ded85c4a237f",
+      "after_sha256": "c03c990c1af0dead8bd020d3aab6416e45b3e57695a326b8f112231ad8c9fe42"
+    },
+    "v2/internal/bap/roi_strike_matchmaking_test.go": {
+      "before_sha256": "149bb59f429126f35431e1f05b25690f0909fee34e794db10c35ee7ebcc0e84f",
+      "after_sha256": "e4f6935a70f72d55b7218ef7900c27cd920ec11966e331908f06078acec39fd1"
+    },
+    "v2/internal/bap/server.go": {
+      "before_sha256": "727c8f6a5e567c097fd4df95f8bc1ef5ef7157a156d37a66e7f103e704a47528",
+      "after_sha256": "04e4708aea68143b9574484ed702a6de46f33f4452e2538b49d5792c3f243984"
+    }
+  },
+  "server_scope": "Only ParseDirectorActivityRequestForBuild caller added to frozen6c58 server",
+  "native_descriptor_source": "roi-strike-native-director-envelope.json",
+  "focused_checks": "wire0.010s/BAP1.458s/game0.294s, native descriptor plus full Director/legacy/Wretched/Orbis controls",
+  "staticcheck": "Pinnedv0.8.1 ./... PASS",
+  "race": "PASS count5: wire1.067s/BAP11.242s",
+  "native_acceptance": "Pending rerun; no world or completion claimed",
+  "privacy": "Native descriptor bytes remain private; all test identity/tail bytes are synthetic"
+}

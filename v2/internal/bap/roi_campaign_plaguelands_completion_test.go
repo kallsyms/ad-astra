@@ -119,7 +119,7 @@ func roiCampaignWalkerTerminal(t *testing.T, primary *Session) SelectedAccountRe
 		t.Fatal("independent victim member identity absent")
 	}
 	member := r.BitOffset()
-	writeMSBUintBits(incident.Payload, combatant, 32, 0x03b6df51)
+	writeMSBUintBits(incident.Payload, combatant, 32, 0x95e05fbd)
 	writeMSBUintBits(incident.Payload, member, 32, 0xbf231591)
 	request.Body, err = incident.Marshal()
 	if err != nil {

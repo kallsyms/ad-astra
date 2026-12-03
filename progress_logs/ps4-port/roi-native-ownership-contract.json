@@ -1,0 +1,631 @@
+{
+  "version": 1,
+  "build": "56578.17.04.12.1251.evil",
+  "executable_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "address_space": "ELF virtual offsets, without emulator load base",
+  "imports": [
+    {
+      "name": "sceKernelOpen",
+      "symbol": "1G3lF1Gg1k8#v#F",
+      "got": "01a203f8",
+      "stubs": [
+        {
+          "rva": "012aad70",
+          "callers": [
+            "000870e3",
+            "0008726e",
+            "000873be",
+            "0008751e",
+            "000876cd",
+            "0008c966",
+            "0008ca01",
+            "0008d1ef",
+            "0008d235",
+            "0008d7ec",
+            "000bbdcc",
+            "000bc578",
+            "00fc6ca7",
+            "00fcbbbd",
+            "01274e11",
+            "01274e35",
+            "0127535c"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sceAppContentInitialize",
+      "symbol": "R9lA82OraNs#m#k",
+      "got": "01a20438",
+      "stubs": [
+        {
+          "rva": "012aadf0",
+          "callers": [
+            "0008a0a8"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sceKernelRead",
+      "symbol": "Cg4srZ6TKbU#v#F",
+      "got": "01a20490",
+      "stubs": [
+        {
+          "rva": "012aaea0",
+          "callers": [
+            "0008ca82",
+            "0008cb79",
+            "0008d276",
+            "000bbde3",
+            "00fc6d01",
+            "00fcbbeb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sceAppContentAddcontUnmount",
+      "symbol": "3rHWaV-1KC4#m#k",
+      "got": "01a20620",
+      "stubs": [
+        {
+          "rva": "012ab1c0",
+          "callers": [
+            "000bb0d2",
+            "000bbe36",
+            "000bc6ef"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sceAppContentAddcontMount",
+      "symbol": "VANhIWcqYak#m#k",
+      "got": "01a20630",
+      "stubs": [
+        {
+          "rva": "012ab1e0",
+          "callers": [
+            "000bbd7f",
+            "000bc54c"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sceAppContentGetAddcontInfoList",
+      "symbol": "xnd8BJzAxmk#m#k",
+      "got": "01a20638",
+      "stubs": [
+        {
+          "rva": "012ab1f0",
+          "callers": [
+            "000bbea3",
+            "000bbed3",
+            "000bc0f2",
+            "000bc13d"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sceAppContentGetEntitlementKey",
+      "symbol": "XTWR0UXvcgs#m#k",
+      "got": "01a20640",
+      "stubs": [
+        {
+          "rva": "012ab200",
+          "callers": [
+            "000bc1ba"
+          ]
+        }
+      ]
+    }
+  ],
+  "string_references": {
+    "recording locally determined offer key": [
+      {
+        "string_rva": "01640cb7",
+        "start_rva": "01640c92",
+        "pointer_relocations": [],
+        "code_references": [
+          {
+            "rva": "0059f8f4",
+            "target": "01640c92"
+          },
+          {
+            "rva": "0059f915",
+            "target": "01640c92"
+          }
+        ]
+      },
+      {
+        "string_rva": "01640d08",
+        "start_rva": "01640ce3",
+        "pointer_relocations": [],
+        "code_references": [
+          {
+            "rva": "0059f9a0",
+            "target": "01640ce3"
+          },
+          {
+            "rva": "0059f9c5",
+            "target": "01640ce3"
+          }
+        ]
+      },
+      {
+        "string_rva": "01640d65",
+        "start_rva": "01640d40",
+        "pointer_relocations": [],
+        "code_references": [
+          {
+            "rva": "0059fa33",
+            "target": "01640d40"
+          },
+          {
+            "rva": "0059fa58",
+            "target": "01640d40"
+          }
+        ]
+      }
+    ],
+    "c_dlc_enumerate_entitlements_task": [
+      {
+        "string_rva": "015b5c42",
+        "start_rva": "015b5c40",
+        "pointer_relocations": [
+          "019057f8"
+        ],
+        "code_references": []
+      }
+    ],
+    "requesting ownership refresh from bap": [
+      {
+        "string_rva": "01640f49",
+        "start_rva": "01640f24",
+        "pointer_relocations": [],
+        "code_references": [
+          {
+            "rva": "0059fbad",
+            "target": "01640f24"
+          },
+          {
+            "rva": "0059fbd2",
+            "target": "01640f24"
+          }
+        ]
+      }
+    ]
+  },
+  "callers": {},
+  "functions": {},
+  "native_contract": {
+    "functions": {
+      "000bc0a0": {
+        "start": "000bc0a0",
+        "end": "000bc3a0",
+        "sha256": "735cd9704b91c1a2a16c45485e05e84e1205d30eedb26984d80709a15732bafb"
+      },
+      "000bc3a0": {
+        "start": "000bc3a0",
+        "end": "000bc4d0",
+        "sha256": "d72c167c9f91f2282fc9a417117bf8c29e3182d6293fc4334ef46c7ef174ad49"
+      },
+      "000bbe60": {
+        "start": "000bbe60",
+        "end": "000bbf90",
+        "sha256": "468ceefb7861c0a14356c19473924c4ccbc34f0b079287f1ec4f0cf074b34b5c"
+      },
+      "000bbd50": {
+        "start": "000bbd50",
+        "end": "000bbe60",
+        "sha256": "f9af0826a19980570b52eb3e8adbcd18417b6f9a77128ae1ccbb46ec96529f7e"
+      },
+      "000bbf90": {
+        "start": "000bbf90",
+        "end": "000bc0a0",
+        "sha256": "c1dc5039ff2d869eab9d785bdb7e5f113637fb89d2a0b0e32e460f76ecd6bb62"
+      },
+      "000b8170": {
+        "start": "000b8170",
+        "end": "000b8220",
+        "sha256": "8c744afbed0cd2c8ffbc12ab5afdf51d31abc6176daa096e6abd87659632be8e"
+      },
+      "0059f520": {
+        "start": "0059f520",
+        "end": "0059fae0",
+        "sha256": "1cdb36a4a2e48d071ff7626610751f17ced7ffafb74028f6f978edc4c698081a"
+      },
+      "005a03a0": {
+        "start": "005a03a0",
+        "end": "005a03f0",
+        "sha256": "137f6e32290257d06d739727e135de71a38d7b34e5c12d2e488bae8025921c16"
+      }
+    },
+    "selected_instructions": [
+      {
+        "rva": "000b81e9",
+        "operation": "mov",
+        "operands": "r14d, dword ptr [rcx + 4]"
+      },
+      {
+        "rva": "000bbd7f",
+        "operation": "call",
+        "operands": "0x12ab1e0"
+      },
+      {
+        "rva": "000bbdcc",
+        "operation": "call",
+        "operands": "0x12aad70"
+      },
+      {
+        "rva": "000bbde3",
+        "operation": "call",
+        "operands": "0x12aaea0"
+      },
+      {
+        "rva": "000bbde8",
+        "operation": "cmp",
+        "operands": "eax, 8"
+      },
+      {
+        "rva": "000bbe21",
+        "operation": "cmp",
+        "operands": "ecx, 0xb0000000"
+      },
+      {
+        "rva": "000bbe36",
+        "operation": "call",
+        "operands": "0x12ab1c0"
+      },
+      {
+        "rva": "000bbf10",
+        "operation": "cmp",
+        "operands": "dword ptr [rax + rcx*8 + 0x14], 4"
+      },
+      {
+        "rva": "000bbf20",
+        "operation": "call",
+        "operands": "0xbbd50"
+      },
+      {
+        "rva": "000bc007",
+        "operation": "mov",
+        "operands": "esi, 2"
+      },
+      {
+        "rva": "000bc014",
+        "operation": "call",
+        "operands": "0xb94b0"
+      },
+      {
+        "rva": "000bc17a",
+        "operation": "cmp",
+        "operands": "dword ptr [rdx + rdi*8 + 0x14], 0"
+      },
+      {
+        "rva": "000bc1ba",
+        "operation": "call",
+        "operands": "0x12ab200"
+      },
+      {
+        "rva": "000bc2fd",
+        "operation": "mov",
+        "operands": "edx, 0x10"
+      },
+      {
+        "rva": "000bc302",
+        "operation": "call",
+        "operands": "0x12aabb0"
+      },
+      {
+        "rva": "000bc30b",
+        "operation": "and",
+        "operands": "ecx, 0xf0000000"
+      },
+      {
+        "rva": "000bc311",
+        "operation": "cmp",
+        "operands": "ecx, 0xe0000000"
+      },
+      {
+        "rva": "000bc31f",
+        "operation": "mov",
+        "operands": "dword ptr [r14 + 0x64], eax"
+      },
+      {
+        "rva": "000bc420",
+        "operation": "mov",
+        "operands": "edx, dword ptr [rbx + 0x64]"
+      },
+      {
+        "rva": "000bc436",
+        "operation": "mov",
+        "operands": "esi, 4"
+      },
+      {
+        "rva": "000bc443",
+        "operation": "call",
+        "operands": "0xb94b0"
+      },
+      {
+        "rva": "0059f733",
+        "operation": "mov",
+        "operands": "edi, 4"
+      },
+      {
+        "rva": "0059f73b",
+        "operation": "call",
+        "operands": "0xb9710"
+      },
+      {
+        "rva": "0059f89b",
+        "operation": "call",
+        "operands": "0xb8170"
+      },
+      {
+        "rva": "0059f8c3",
+        "operation": "mov",
+        "operands": "dword ptr [rcx + rax*4], r14d"
+      },
+      {
+        "rva": "005a03a6",
+        "operation": "cmp",
+        "operands": "dword ptr [rip + 0x211d34f], 1"
+      },
+      {
+        "rva": "005a03da",
+        "operation": "cmp",
+        "operands": "dword ptr [rsi], ecx"
+      }
+    ],
+    "sdk_row": {
+      "stride": 24,
+      "label_offset": 0,
+      "label_storage_bytes": 20,
+      "status_offset": 20
+    },
+    "entitlement": {
+      "status": 0,
+      "status_name": "NoExtraData",
+      "category": 4,
+      "key_getter": "sceAppContentGetEntitlementKey",
+      "output_size": 16,
+      "formatting": "16 consecutive lowercase two-digit hexadecimal byte conversions",
+      "parser_import": "zlfEH8FmyUA#w#r",
+      "parser_base": 16,
+      "accepted_high_nibble": "e",
+      "label_to_offer_lookup": false
+    },
+    "installed": {
+      "status": 4,
+      "status_name": "Installed",
+      "category": 2,
+      "path": "<AppContent mountpoint>/offer_key.txt",
+      "bytes_requested": 10,
+      "minimum_bytes": 8,
+      "parsed_ascii_characters": 8,
+      "accepted_high_nibble": "b"
+    },
+    "orbit": {
+      "iterator_category": 4,
+      "key_accessor": "000b8170",
+      "array_rva": "026bd5f8",
+      "count_rva": "026bd6f8",
+      "authority_rva": "026bd6fc"
+    },
+    "limit": "No entitlement key bytes or installed offer payload are reconstructed or generated."
+  },
+  "installed_contract": {
+    "sources": {
+      "80a58001": {
+        "class_id": "80801750",
+        "size": 1448,
+        "sha256": "b1fc4cc4ef0ab5c1338bd85df0a9f925c7c2e5e6eb2e24acced28b242c49cf02"
+      },
+      "80a63a79": {
+        "class_id": "80801822",
+        "size": 25597,
+        "sha256": "ed611c7fcefe6da726360013ad1754699eb83563876a38d778ab1f186cf95a70"
+      },
+      "80a5ffcd": {
+        "class_id": "8080179c",
+        "size": 61896,
+        "sha256": "1bbaca1d43a948b3c001bacf9f2b0f93d541e1e2fae611bd37367bb9a1e94a54"
+      },
+      "80a5ffcc": {
+        "class_id": "8080189f",
+        "size": 44648,
+        "sha256": "5e7ce8d69cf984c8a5a7e3db6ae158b2a88ffa7ac33c0f915cdec120e147956e"
+      },
+      "80a63a73": {
+        "class_id": "80801915",
+        "size": 483846,
+        "sha256": "836a893a42b2b9f5cf10bd3678b7c12116bfe6077d70cce61a160d715a26ab29"
+      }
+    },
+    "client_root": {
+      "tag": "80a58001",
+      "purchase_table_field": "0x2f8"
+    },
+    "offers": [
+      {
+        "index": 242,
+        "offset": "00002600",
+        "public_hash": "1b927010",
+        "symbol": "purchase.entitlement_rise_of_iron",
+        "offer_key": "e010002e",
+        "packed_flags": [
+          "0002178d"
+        ]
+      },
+      {
+        "index": 252,
+        "offset": "00002790",
+        "public_hash": "67034586",
+        "symbol": "upsell.rise_of_iron",
+        "offer_key": "e0100032",
+        "packed_flags": []
+      }
+    ],
+    "account_offer": {
+      "flag": 6029,
+      "public_hash": "a40a00fd",
+      "source_scope": 2,
+      "source_slot": 254
+    },
+    "king": {
+      "node": 387,
+      "public_hash": "062b2eb8",
+      "descriptor_offset": "00023448",
+      "requirements_root": "00069e80",
+      "requirements": [
+        {
+          "field_offset": 0,
+          "expressions": [
+            {
+              "offset": "0006d4b0",
+              "steps": [
+                [
+                  1,
+                  2566
+                ]
+              ]
+            },
+            {
+              "offset": "0006d4c0",
+              "steps": [
+                [
+                  1,
+                  5021
+                ]
+              ]
+            },
+            {
+              "offset": "0006d4d0",
+              "steps": [
+                [
+                  1,
+                  6029
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "field_offset": 16,
+          "expressions": [
+            {
+              "offset": "0006d560",
+              "steps": [
+                [
+                  1,
+                  6029
+                ]
+              ]
+            },
+            {
+              "offset": "0006d570",
+              "steps": [
+                [
+                  1,
+                  5021
+                ]
+              ]
+            },
+            {
+              "offset": "0006d580",
+              "steps": [
+                [
+                  1,
+                  2566
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "limit": "Descriptive installed definitions and prerequisites do not authorize an ownership grant."
+  },
+  "libc_parser_contract": {
+    "executable_sha256": "c464526471be636de799780112d7f2f91e57164e75a8d53d1117d480d6203937",
+    "export": {
+      "name": "zlfEH8FmyUA#C#A",
+      "value": 112016,
+      "size": 7
+    },
+    "parser_rva": "0001b340",
+    "parser_span_sha256": "bd98b732bcf361cd2f05e71c85c0018463a75eef6c6e0e62f2349a8fe1a0f43f",
+    "selected_instructions": [
+      {
+        "rva": "0001b443",
+        "operation": "movzx",
+        "operands": "ebx, byte ptr [rax]"
+      },
+      {
+        "rva": "0001b446",
+        "operation": "cmp",
+        "operands": "rbx, 0x30"
+      },
+      {
+        "rva": "0001b44a",
+        "operation": "je",
+        "operands": "0x1b440"
+      },
+      {
+        "rva": "0001b498",
+        "operation": "imul",
+        "operands": "r12, rbx"
+      },
+      {
+        "rva": "0001b4aa",
+        "operation": "add",
+        "operands": "r12, r14"
+      },
+      {
+        "rva": "0001b532",
+        "operation": "mov",
+        "operands": "r12, 0xffffffffffffffff"
+      },
+      {
+        "rva": "0001b54f",
+        "operation": "mov",
+        "operands": "rax, r12"
+      },
+      {
+        "rva": "0001b590",
+        "operation": "xor",
+        "operands": "ecx, ecx"
+      },
+      {
+        "rva": "0001b592",
+        "operation": "jmp",
+        "operands": "0x1b340"
+      }
+    ],
+    "semantics": "Skips leading ASCII zeroes, accumulates an unsigned 64-bit value, returns UINT64_MAX on overflow.",
+    "width_bits": 64,
+    "leading_zero_skip": true,
+    "overflow_result": "ffffffffffffffff",
+    "representation_limit": "A zero-padded big-endian encoding of a descriptive offer number is not a recovered retail entitlement key."
+  },
+  "comparison": {
+    "executable_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+    "load_segments_identical": true,
+    "segments": [
+      {
+        "rva": "00000000",
+        "size": 26035092,
+        "sha256": "01d2185ba07f2168424a7f7c2cdc1af4d07d265e31b0ca7703c6aeae0ebcee4a"
+      },
+      {
+        "rva": "018d8000",
+        "size": 1348912,
+        "sha256": "e325447bb2767359252179d9e6896156b6e58420bb19406ba09b681481414c22"
+      }
+    ]
+  }
+}

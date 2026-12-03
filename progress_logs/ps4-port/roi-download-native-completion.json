@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "date_utc": "2026-12-02",
+  "activity": {
+    "name": "Download Complete",
+    "mode": "Normal",
+    "build": "Orbis56578",
+    "director_index": 393,
+    "activity_hash": 1783107168,
+    "level": 40,
+    "light": 361,
+    "fixture": "Independent solo Hunter with 13 campaign claims supplied before launch, including Download Complete."
+  },
+  "continuation": {
+    "server_sha256": "12f2fcbbef2fe846ed9e1a82f139b7f417223fd8a4a19914912c8f234727f63b",
+    "earlier_earned_restarts": [
+      "Revision 65, after ordinary shaft console use",
+      "Revision 205, after native shaft motion, footfall trigger and ordinary checkpoint retry to the lower archive"
+    ],
+    "final_scene": 0,
+    "scene_epoch": 20,
+    "observation_epoch": 2,
+    "stage": 10,
+    "phase": "postgame",
+    "completed": true
+  },
+  "defense": {
+    "start_kills": 25,
+    "wave_kills": [6, 1, 2],
+    "final_members": [
+      {
+        "squad": "engineering_wave3_inf2_squad",
+        "display_name": "Imperial Colossus",
+        "native_incident_frame": 5372,
+        "kill_event_revision": 2721,
+        "terminal_squad_event_revision": 2723,
+        "terminal_squad_sequence": 39,
+        "remaining_bound_members": 0
+      },
+      {
+        "squad": "engineering_wave3_inf1_squad",
+        "native_incident_frame": 5416,
+        "kill_event_revision": 2728,
+        "terminal_squad_event_revision": 2730,
+        "terminal_squad_sequence": 38,
+        "remaining_bound_members": 0
+      }
+    ]
+  },
+  "native_results": {
+    "header": "Activity Rewards",
+    "kills": 34,
+    "precision_kills": 0,
+    "deaths": 14,
+    "countdown_elapsed_event_revision": 2734,
+    "orbit_input": "Ordinary five-second Triangle hold on Continue",
+    "orbit_evidence": "Set Destination and Previous Mission Summary were visible."
+  },
+  "completion_receipt": {
+    "table": "activity_awards",
+    "event_id": "mission-complete",
+    "activity_hash": 1783107168,
+    "completed_at_unix_milli": 1796234085679,
+    "records_before_final_wave_mission_complete_results_orbit": [0, 1, 1, 1],
+    "record_sha256_at_mission_complete_results_and_orbit": "17b107a4deb656de9a4783bfa1f799c87cba211731e0c2d9d1322f1571b41524",
+    "item_grants": 0,
+    "pending_item_grants": 0,
+    "inventory_rows_from_archive_descent_through_orbit": 24,
+    "inventory_keys_hashes_and_quantities_equal_from_archive_descent_through_orbit": true,
+    "quest_fact_outcome": "credited",
+    "download_quest_step_hash": 2653973253,
+    "download_quest_step_already_claimed_before_launch": true,
+    "quest_claim_rows_before_and_after": 13,
+    "quest_claim_rows_equal_before_and_after": true,
+    "interpretation": "The row durably records the completed activity. The authored campaign adapter declares zero fixed completion items. The quest fact recorded its original decision with an empty objective change set because the matching Download Complete step was already claimed."
+  },
+  "assists": {
+    "earlier": "Bounded owned-body current-meter healing and later maximum-vitality scaling. An earlier natural Golden Gun cast preceded the defense.",
+    "final_wave": "Existing bounded owned-body maximum-vitality assist. Both last kills used ordinary rifle shots.",
+    "teardown": "After the helper exited early, its guarded restore routine verified the same native body and restored all four original maximum values before exit to orbit.",
+    "restored_limits": [65, 65, 85, 85],
+    "recovery_journal_sha256": "081f34421f12826bde639f893add97877ff88988e9da6ac4dbc3cba9e6efafbd"
+  },
+  "private_evidence_sha256": {
+    "ending_activity_bap_trace": "37079e9bf5bb064fd1f7e7ebe262a6703b444f61d2f41a3ac5029197785baffc",
+    "mission_complete_screenshot": "76e86e3055156e17c4711810f7ed4f6f1f2033dace6691c254b3138c20200cdf",
+    "results_screenshot": "9edf527778c3b465880f7e8c02b3e32b75430cd8dee581b4157ee0033d7bdc6e",
+    "orbit_screenshot": "384633279a944e86c6cdd969e08321574643f1458efc6aafa6fa1dcce2c45492",
+    "mission_complete_db": "0d49e4e2ac903976a9c8d8e37aa95505520d57abfe4c5525791cbcb48ace29e7",
+    "results_db": "c66ad36deb07f96840ae41770ec46f424c9e99c95ef79ce1af1f9c8c86e65246",
+    "orbit_db": "e3d6472b8906bf302e3081de81b7019ee98b147efff3481c20feb6a58b259882"
+  }
+}

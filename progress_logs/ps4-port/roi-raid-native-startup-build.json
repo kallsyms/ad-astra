@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01",
+  "trial": "roi-raid-foundry-native",
+  "server_sha256": "abcedb5a2e09e7853d18b561c6eff85f129e9c19b56972ae7152b68e8b8eb9fd",
+  "base_server_sha256": "03f5fc31f9944ecff562d7124cf3467d6f9f6872fb3cb0bd70bb9eb6cad3d7a2",
+  "private_registration": "Existing private-only normal candidate overlay retained; ordinary shared registry remains unchanged.",
+  "narrow_source_delta": {
+    "roi_raid_contract.go": "6cea68e27f3887b66d4011e6a774d5ff31c2e01d0a26dd49195bc17076729582",
+    "roi_raid_checkpoint.go": "591e09dcb0f1abc37191a44c353b84005d0ebb083f9da91d5bae1e3693a56e3c",
+    "roi_raid_startup_test.go": "d36e1d274daf26446900d3ec17e61ae2a258ea4b99f48c555ca54e6179ba77e7",
+    "roi_raid_aksis_empowerment.go": "d2ce58c5eccb91bed36da11d041b3039349b179a0c36eee977d5f406a7bda6c7"
+  },
+  "checks": {
+    "actual_outer_director_startup": true,
+    "combined_and_split_native_readiness": true,
+    "failed_whole_write_retry": true,
+    "checkpoint_lifetime_preservation": true,
+    "startup_race_count": 5,
+    "startup_race_seconds": 14.994,
+    "staticcheck_v0_8_1_bap": true
+  },
+  "client_or_game_patch_delta": false,
+  "database_fixture_delta": false,
+  "native_gameplay_accepted": false
+}

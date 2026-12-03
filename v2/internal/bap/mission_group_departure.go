@@ -31,6 +31,10 @@ func (s *Session) retireMissionGroupStreamLocked(core *selectedAccountCore) bool
 		}
 		delete(room.entityOwners, s)
 	}
+	if current := room.currentStreams[slot]; current != nil && current != s {
+		g.mu.Unlock()
+		return false
+	}
 	bit := uint32(1) << slot
 	for index, mask := range room.state.Counters {
 		if mask != nil && index != 1 {

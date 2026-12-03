@@ -26,6 +26,7 @@ func TestROIStrikeOuterDirectorJoinCurrentAndEntryPublication(t *testing.T) {
 		t.Fatal(err)
 	}
 	entries := make(chan ActivityPlayerIncident, 16)
+	words := make(chan int32, 128)
 	var writers sync.WaitGroup
 	start := func(session *Session) {
 		session.lifetime, session.outbound = ctx, make(chan outboundBatch, 32)
@@ -44,6 +45,16 @@ func TestROIStrikeOuterDirectorJoinCurrentAndEntryPublication(t *testing.T) {
 								continue
 							}
 							row, parseErr := ParseSelectedAccountResponse(message.payload)
+							if parseErr == nil && row.RowKind == SASensorAuthUpdate {
+								stream, streamErr := parseSensorInitializationRecords(row.Body)
+								if streamErr == nil {
+									for _, record := range stream.Records {
+										if record.Key == (StorySensorKey{0x4786c0e0, 12, 5}) && record.Bits >= 2 && bitAt(record.Data, 1) != 0 {
+											words <- nativeAuthorityPlayerWord(t, row.Body, record.Key)
+										}
+									}
+								}
+							}
 							if parseErr != nil || row.RowKind != SAIncident {
 								continue
 							}
@@ -109,27 +120,38 @@ func TestROIStrikeOuterDirectorJoinCurrentAndEntryPublication(t *testing.T) {
 	var current SchemaBitWriter
 	current.WriteBit(true)
 	writeWorldDelta(&current, worldAuthority{Identity: map[int]uint64{0: 3, 3: join.ServiceToken},
-		Current: &worldReference{bubbleReference: bubbleReference{Index: 24, Ordinal: 24, Hash: EmptyDefinitionHash, Kind: 1}}})
+		Current: &worldReference{bubbleReference: bubbleReference{Index: 24, Ordinal: 24, Hash: EmptyDefinitionHash, Kind: 0}}})
 	input(NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, current.Bytes(), 0))
-	for index, started := range []bool{false, true} {
-		key := primary.selectedCore.primaryPlayerSensorKey()
-		player := initialPlayerSensorState(0)
-		player.Core = PlayerCore{ContentOrdinal: 3, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: started}
-		player.OrbisUnknown28 = -1
-		var feedback SchemaBitWriter
-		feedback.WriteUint(0, 10)
-		feedback.WriteBit(true)
-		feedback.WriteUint(uint64(key.Key), 32)
-		feedback.WriteUint(uint64(key.Variant+1), 7)
-		feedback.WriteUint(uint64(key.Index+32768), 16)
-		feedback.WriteBit(true)
-		if err := player.writeForBuild(&feedback, bapwire.ClientBuildOrbis56578); err != nil {
-			t.Fatal(err)
-		}
-		feedback.WriteUint(uint64(index+1), 32)
-		feedback.WriteBit(false)
-		input(NewSelectedAccountRequest(token, SAKind06, feedback.Bytes(), 0))
+	input(NewSelectedAccountRequest(token, SAKind06, wretchedNativeReadyBody(t), 0))
+	if err := primary.flushSelectedAccountPublication(ctx, primary.selectedCore); err != nil {
+		t.Fatal("native Ready publication", err)
 	}
+	if primary.selectedCore.Story.Started || activity.game.Snapshot().State["phase"] != "loading" {
+		t.Fatal("acknowledging actual assignment fabricated Started")
+	}
+	key := primary.selectedCore.primaryPlayerSensorKey()
+	if word, ok := primary.restorationWire().orbisPlayerAssignments[characterKey]; !ok || word != 0 {
+		t.Fatal("actual admitted native assignment was discarded", word, ok)
+	}
+	for {
+		select {
+		case word := <-words:
+			if word != 0 {
+				continue
+			}
+		case <-ctx.Done():
+			t.Fatal("actual native Ready did not receive assignment zero")
+		}
+		break
+	}
+	// A duplicate sequence and an old load epoch cannot replace the admitted
+	// value, even when they contain a structurally valid native observation.
+	input(NewSelectedAccountRequest(token, SAKind06, nativePlayerFeedback(t, key, 512, 1, 1, false), 0))
+	input(NewSelectedAccountRequest(token, SAKind06, nativePlayerFeedback(t, key, 514, 2, 1, false), 0))
+	if primary.restorationWire().orbisPlayerAssignments[characterKey] != 0 {
+		t.Fatal("duplicate or wrong-epoch observation replaced the assignment")
+	}
+	input(NewSelectedAccountRequest(token, SAKind06, nativePlayerFeedback(t, key, 512, 2, 0, true), 0))
 	if err := primary.flushSelectedAccountPublication(ctx, primary.selectedCore); err != nil {
 		t.Fatal("outer entry publication", err)
 	}

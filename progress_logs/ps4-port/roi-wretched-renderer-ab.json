@@ -1,0 +1,245 @@
+{
+  "date": "2026-12-02",
+  "build": 56578,
+  "scope": "Owned Wretched Eye renderer comparison; no guest, gameplay, ownership, inventory or quest policy changes.",
+  "guest_eboot_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+  "server_sha256": "c9a22880a47008eff65a0e58da7f406ac9c117f3e92384ae49b803235c1a8d6b",
+  "server_private_source": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-renderer-continuation-src",
+  "server_changes": "Only private exact-earned importer/test pin changes from8dd3516c. Production definition/script and all other source files are identical.",
+  "source_cutoff": {
+    "revision": 1223,
+    "sha256": "6114ed321d1c442fcecb7273498463e5739a4b775e2161a0c0c1235dbfd97de5",
+    "stats": {
+      "kills": 8,
+      "deaths": 8
+    },
+    "nodes": {
+      "a": true
+    },
+    "outer_open": true,
+    "earned_squad_clears": 4,
+    "pending": 0
+  },
+  "private_checks": {
+    "focused": "PASS BAP0.374s",
+    "race3": "PASS BAP4.208s",
+    "staticcheck": "PASS pinned0.8.1 ./..."
+  },
+  "baseline": {
+    "renderer_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+    "pid": 917281,
+    "loaded_executable_verified": "/proc/917281/exe",
+    "cold_position": [
+      245.24981689453125,
+      91.52213287353516,
+      4.714456558227539
+    ],
+    "cold_yaw_degrees": 71.52751219551736,
+    "cold_pitch_degrees": 0,
+    "interior_position": [
+      181.41526794433594,
+      168.51658630371094,
+      3.1473422050476074
+    ],
+    "interior_yaw_degrees": -177.56287957946284,
+    "interior_pitch_degrees": 2.263828243137673,
+    "private_screen_prefix": "runs/roi-wretched-eye-native/catalog-renderer-baseline-",
+    "stats_after": {
+      "kills": 8,
+      "deaths": 8
+    },
+    "nodes_after": {
+      "a": true
+    },
+    "assists": "none",
+    "exit_code": 0,
+    "camera_limit": "Incoming fire can cause view flinch; actual basis retained with each capture. A pixel-identical frame is not claimed.",
+    "captures": {
+      "cold": {
+        "camera": {
+          "pid": 917281,
+          "start_ticks": 41690503,
+          "body": "2efac010",
+          "position": [
+            245.24981689453125,
+            91.52213287353516,
+            4.714456558227539
+          ],
+          "eye": [
+            245.24981689453125,
+            91.52213287353516,
+            5.629602909088135
+          ],
+          "eye_height": 0.9151463508605957,
+          "forward": [
+            0.3168492913246155,
+            0.9484760165214539,
+            0.0
+          ],
+          "up": [
+            -0.0,
+            0.0,
+            1.0
+          ],
+          "yaw_degrees": 71.52751219551736,
+          "pitch_degrees": 0.0
+        },
+        "image_sha256": "1dceb168899c8b1a8a77c93744562322be6870a3e466429d2f21adfc5da2f669",
+        "private_image": "/home/nickgregory/d1-ps4-lab/runs/roi-wretched-eye-native/catalog-renderer-baseline-cold-matched.png"
+      },
+      "interior": {
+        "camera": {
+          "pid": 917281,
+          "start_ticks": 41690503,
+          "body": "2efac010",
+          "position": [
+            181.41526794433594,
+            168.51658630371094,
+            3.1473422050476074
+          ],
+          "eye": [
+            181.41526794433594,
+            168.51658630371094,
+            4.774047374725342
+          ],
+          "eye_height": 1.6267051696777344,
+          "forward": [
+            -0.9983157515525818,
+            -0.04248976334929466,
+            0.03950097784399986
+          ],
+          "up": [
+            0.039465248584747314,
+            0.0016796982381492853,
+            0.9992195963859558
+          ],
+          "yaw_degrees": -177.56287957946284,
+          "pitch_degrees": 2.263828243137673
+        },
+        "image_sha256": "99288192fe4a0982d8a77b3946e4ded5fe2b4c8cd885fdfa50343be8b1655d01",
+        "private_image": "/home/nickgregory/d1-ps4-lab/runs/roi-wretched-eye-native/catalog-renderer-baseline-interior-matched.png"
+      }
+    }
+  },
+  "candidate": {
+    "renderer_sha256": "ed0263147630d14e0f24e1cf73458a9078cc1fafaf080d5df1df5a47d0c9a1a6",
+    "pid": 931691,
+    "loaded_executable_verified": "/proc/931691/exe",
+    "patch": "patches/shadps4/0004-volume-copy-leading-layer-bounds.patch",
+    "patch_sha256": "a88153981b8ea69cb96a71e2f88a7938a29dd1e0c22bf6bc50a35557107039a2",
+    "reference": "progress_logs/ps4-port/roi-interior-rendering.md",
+    "CPU_control": "llvmpipe copied2 leading slices and preserved30 trailing slices (32768pixels). This does not prove a lighting effect.",
+    "character_select": "Same black silhouette as baseline.",
+    "world_comparison": "The candidate did not restore the large dark interior regions. Exact cold pose matched; interior position differed0.492m with4.468degrees yaw/1.699degrees pitch difference. This is a negative visibility result, not proof of the cause.",
+    "captures": {
+      "cold": {
+        "camera": {
+          "pid": 931691,
+          "start_ticks": 41753581,
+          "body": "09fac010",
+          "position": [
+            245.24981689453125,
+            91.52213287353516,
+            4.714456558227539
+          ],
+          "eye": [
+            245.24981689453125,
+            91.52213287353516,
+            5.62615966796875
+          ],
+          "eye_height": 0.9117031097412109,
+          "forward": [
+            0.3168492913246155,
+            0.9484760165214539,
+            0.0
+          ],
+          "up": [
+            -0.0,
+            0.0,
+            1.0
+          ],
+          "yaw_degrees": 71.52751219551736,
+          "pitch_degrees": 0.0
+        },
+        "image_sha256": "4545ed9ae829b0c652720882ab092b2c0dac6cb7614f043c3092f7a263b44018",
+        "private_image": "/home/nickgregory/d1-ps4-lab/runs/roi-wretched-eye-native/catalog-renderer-candidate-cold-matched.png"
+      },
+      "interior": {
+        "camera": {
+          "pid": 931691,
+          "start_ticks": 41753581,
+          "body": "09fac010",
+          "position": [
+            181.31362915039062,
+            168.03565979003906,
+            3.151394844055176
+          ],
+          "eye": [
+            181.31362915039062,
+            168.03565979003906,
+            4.763193607330322
+          ],
+          "eye_height": 1.6117987632751465,
+          "forward": [
+            -0.9903729557991028,
+            -0.11993526667356491,
+            0.06911684572696686
+          ],
+          "up": [
+            0.06861552596092224,
+            0.00830941740423441,
+            0.9976085424423218
+          ],
+          "yaw_degrees": -173.09504120310808,
+          "pitch_degrees": 3.9632629512906545
+        },
+        "image_sha256": "f89d229bf3d09f2dc57782862da179d2dea4254cdd6cf56088a603fd36fec35f",
+        "private_image": "/home/nickgregory/d1-ps4-lab/runs/roi-wretched-eye-native/catalog-renderer-candidate-interior-matched.png"
+      }
+    },
+    "gameplay_after_comparison": {
+      "stats": {
+        "kills": 8,
+        "deaths": 10
+      },
+      "nodes": {
+        "a": true
+      },
+      "source_guided_sniper_tests": 3,
+      "new_node_credit": false,
+      "new_kill_credit": false,
+      "notes": "Controlled source/camera-guided shots encountered intervening geometry. Actual ordinary southern traversal reached159.329,123.968,4.188 before a real Repeater Shank death. No enemy health, node counters or sensors were written."
+    }
+  },
+  "database": {
+    "restore_performed": false,
+    "unchanged_table_hashes_during_baseline": 51,
+    "changed_tables_during_baseline": [
+      "accounts",
+      "activity_sessions",
+      "game_event_receipts",
+      "game_events",
+      "game_instances",
+      "login_session_keys",
+      "login_sessions",
+      "resource_sequences"
+    ],
+    "accounts_changed_columns": [
+      "updated_at"
+    ],
+    "commercial_inventory_quest_tables_unchanged": true
+  },
+  "rollout": {
+    "profile_settings": "Same profile; brightness7 retained for both sides, copy_gpu_buffers=true, copy64m.",
+    "changed_client_mount": "Only read-only /custom/shadps4 source path.",
+    "original_client_retained": "d1ps4-roi-wretched-eye-native-before-volume-bounds-20261202",
+    "original_server_retained": "d1ps4-roi-wretched-eye-native-srv-before-renderer-baseline-20261202",
+    "provider_and_catalog_changed": false,
+    "tmpfs": "Server /tmp size32m,mode1777; UID1000 SQLite temporary table/file test passed."
+  },
+  "limits": [
+    "The leading-layer bounds fix has not restored native interior visibility; it remains separately source/CPU-qualified.",
+    "NodesB/C and later strike mechanics/completion remain pending.",
+    "No subscription, base-game or DLC ownership was fabricated."
+  ]
+}

@@ -2,9 +2,73 @@ package bap
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
+
+// A normal Orbis join-in-progress can deliver the host's C0c before the
+// guest's same-selection Director callback. Keep that reserved view until
+// C03 validates the guest's full identity and exact live manager token.
+func (s *Session) retainReservedMissionSelection(ctx context.Context, a *activityInstance, launchContext uint32) (bool, error) {
+	limit := a.playerLimit()
+	if s.activityBuild() != bapwire.ClientBuildOrbis56578 || limit < 2 {
+		return false, nil
+	}
+	s.resourcePublishMu.Lock()
+	defer s.resourcePublishMu.Unlock()
+	s.mu.Lock()
+	current := s.activity == a && s.resourceActivity.Selection == a.selection && s.resourceActivity.Generation != 0 &&
+		!s.resourceActivity.CharacterDeselected && !s.closed.Load()
+	s.mu.Unlock()
+	g := a.missionGroup()
+	if !current || g == nil {
+		return false, nil
+	}
+	account, character, err := s.accountProjectionState(ctx)
+	if err != nil {
+		return false, err
+	}
+	accountKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		return false, err
+	}
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		return false, err
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	slot, reserved := g.slots[a]
+	if !reserved || slot < 0 || slot >= limit || a.isRetired() || g.host == a || g.mains[a] != s ||
+		g.admitted[a] || a.owner != account.ID+"/"+character.ID {
+		return false, nil
+	}
+	room := g.rooms["primary"]
+	if room == nil || !room.primary || room.host == nil || room.host.closed.Load() || room.admissionToken == 0 {
+		return false, nil
+	}
+	hostCore := room.cores[room.host]
+	if hostCore == nil || hostCore.MissionProjection != g.host || !g.admitted[g.host] {
+		return false, nil
+	}
+	bit := uint32(1) << slot
+	if room.state.Counters[1] == nil || *room.state.Counters[1]&bit == 0 ||
+		room.state.Counters[0] != nil && *room.state.Counters[0]&bit != 0 ||
+		room.reservationRevision[slot] == 0 || room.departedPrimaries[slot].core != nil || room.deferredRelease[slot] != nil {
+		return false, nil
+	}
+	identity, err := ParseSelectedAccountJoinIdentity(room.state.Slots[slot].Identity)
+	if err != nil || accountKey == 0 || characterKey == 0 || identity.AccountKey != accountKey || identity.CharacterKey != characterKey {
+		return false, nil
+	}
+	s.mu.Lock()
+	s.activityLaunchContext = launchContext
+	s.mu.Unlock()
+	return true, nil
+}
 
 // Native fireteam guests can open C03 directly, without C06 service selection.
 // Their C03 claims the current host's issued manager token and exact C0c nonce.

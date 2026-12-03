@@ -1,0 +1,270 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 524035c..bcd70ee 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -177,4 +177,21 @@ if(WIN32)
+ 		COMMENT "Deploying Qt runtime and TLS plugins"
+ 		VERBATIM
+ 	)
+-endif()
+\ No newline at end of file
++endif()
++
++option(SHADNET_BUILD_AUTH_TESTS "Build read-only OAuth entitlement HTTP tests" OFF)
++if(SHADNET_BUILD_AUTH_TESTS)
++    enable_testing()
++    add_executable(oauth_entitlements_test
++        tests/oauth_entitlements_test.cpp
++        src/auth_code_store.cpp
++        src/database.cpp
++        src/entitlement_db.cpp
++        src/webapi/webapi_routes_authcode.cpp)
++    target_include_directories(oauth_entitlements_test PRIVATE
++        src common/worlds common/scoreboards common/clientversions
++        "${PROTO_OUT}" "${CMAKE_CURRENT_SOURCE_DIR}/externals/protobuf/src")
++    target_link_libraries(oauth_entitlements_test PRIVATE
++        Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent Qt6::HttpServer libprotobuf)
++    add_test(NAME oauth_entitlements_test COMMAND oauth_entitlements_test)
++endif()
+diff --git a/src/webapi/webapi_routes_authcode.cpp b/src/webapi/webapi_routes_authcode.cpp
+index 0d6428f..1f8d3a9 100644
+--- a/src/webapi/webapi_routes_authcode.cpp
++++ b/src/webapi/webapi_routes_authcode.cpp
+@@ -8,13 +8,16 @@
+ #include <QHttpServer>
+ #include <QHttpServerRequest>
+ #include <QHttpServerResponse>
++#include <QJsonArray>
+ #include <QJsonDocument>
+ #include <QJsonObject>
+ #include <QUrl>
++#include <QUrlQuery>
+ #include <QUuid>
+ 
+ #include "client_session.h"
+ #include "database.h"
++#include "entitlement_db.h"
+ #include "webapi_routes_common.h"
+ 
+ namespace WebApiRoutes {
+@@ -257,6 +260,74 @@ void RegisterAuthCodeRoutes(QHttpServer& http, Database& db, SharedState& shared
+             return OAuthOk(out);
+         });
+ 
++    // Read-only backend authorization lookup. This uses the same OAuth memory grant
++    // as token introspection, never the console's persistent account token or an admin API.
++    // GET /2.0/oauth/token/<access>/entitlements?title_id=CUSA00000&service_label=0
++    http.route(
++        "/2.0/oauth/token/<arg>/entitlements", QHttpServerRequest::Method::Get,
++        [&db, &shared](const QString& token, const QHttpServerRequest& req) -> QHttpServerResponse {
++            const auto client = ReadClient(req, nullptr);
++            if (!client)
++                return InvalidClient();
++            const auto grant = shared.authCodes.FindAccessToken(token);
++            if (!grant || grant->clientId != client->id || !db.GetUsername(grant->userId))
++                return OAuthError(QHttpServerResponse::StatusCode::Unauthorized,
++                                  QStringLiteral("invalid_token"),
++                                  QStringLiteral("Token is invalid"));
++
++            const QUrlQuery query(req.url());
++            const auto items = query.queryItems();
++            if (items.size() != 2 || query.allQueryItemValues(QStringLiteral("title_id")).size() != 1 ||
++                query.allQueryItemValues(QStringLiteral("service_label")).size() != 1)
++                return OAuthError(QHttpServerResponse::StatusCode::BadRequest,
++                                  QStringLiteral("invalid_request"),
++                                  QStringLiteral("One title_id and service_label are required"));
++            const QString title = query.queryItemValue(QStringLiteral("title_id"));
++            bool validLabel = false;
++            const QString rawLabel = query.queryItemValue(QStringLiteral("service_label"));
++            const int serviceLabel = rawLabel.toInt(&validLabel);
++            if (!validLabel || serviceLabel < 0 || serviceLabel > 7 ||
++                QString::number(serviceLabel) != rawLabel || title.isEmpty())
++                return OAuthError(QHttpServerResponse::StatusCode::BadRequest,
++                                  QStringLiteral("invalid_request"),
++                                  QStringLiteral("Invalid title or service label"));
++            if (grant->npTitleId.isEmpty() || grant->npTitleId != title)
++                return OAuthError(QHttpServerResponse::StatusCode::Forbidden,
++                                  QStringLiteral("invalid_scope"),
++                                  QStringLiteral("Title does not match the OAuth grant"));
++
++            EntitlementDb entitlements(db.Conn());
++            const auto rows = entitlements.ListVisible(grant->userId, title, serviceLabel);
++            if (!entitlements.LastError().isEmpty())
++                return OAuthError(QHttpServerResponse::StatusCode::InternalServerError,
++                                  QStringLiteral("server_error"),
++                                  QStringLiteral("Entitlements are unavailable"));
++            const qint64 now = QDateTime::currentSecsSinceEpoch();
++            QJsonArray active;
++            for (const auto& row : rows) {
++                if (!row.IsActive(now))
++                    continue;
++                QJsonObject item;
++                item.insert(QStringLiteral("id"), row.label);
++                item.insert(QStringLiteral("entitlement_type"), row.type);
++                item.insert(QStringLiteral("active_flag"), true);
++                item.insert(QStringLiteral("active_date"), static_cast<qint64>(row.activeDate));
++                if (row.inactiveDate)
++                    item.insert(QStringLiteral("inactive_date"), static_cast<qint64>(*row.inactiveDate));
++                item.insert(QStringLiteral("is_consumable"), row.consumable);
++                active.append(item);
++            }
++            QJsonObject out;
++            out.insert(QStringLiteral("user_id"), QString::number(grant->userId));
++            out.insert(QStringLiteral("client_id"), grant->clientId);
++            out.insert(QStringLiteral("title_id"), title);
++            out.insert(QStringLiteral("service_label"), serviceLabel);
++            out.insert(QStringLiteral("expiration"),
++                       QDateTime::fromSecsSinceEpoch(grant->expiresAt).toUTC().toString(Qt::ISODateWithMs));
++            out.insert(QStringLiteral("entitlements"), active);
++            return OAuthOk(out); // No key, persistent bearer or privileged data is returned/logged.
++        });
++
+     // GET /vl/api/v1/s2s/users/me/info   (Authorization: Bearer <access token>)
+     // Account information for the access token's account.
+     http.route("/vl/api/v1/s2s/users/me/info", QHttpServerRequest::Method::Get,
+diff --git a/src/webapi/webapi_routes_authcode.h b/src/webapi/webapi_routes_authcode.h
+index 3a735c7..25ae01f 100644
+--- a/src/webapi/webapi_routes_authcode.h
++++ b/src/webapi/webapi_routes_authcode.h
+@@ -10,6 +10,7 @@ namespace WebApiRoutes {
+ 
+ // Auth endpoints a game backend uses to turn an authorization code into the player account:
+ // POST /2.0/oauth/token, GET /2.0/oauth/token/<token> and GET /vl/api/v1/s2s/users/me/info.
++// Read-only scoped labels: GET /2.0/oauth/token/<token>/entitlements (same OAuth grant).
+ void RegisterAuthCodeRoutes(QHttpServer& http, Database& db, SharedState& shared);
+ 
+ } // namespace WebApiRoutes
+diff --git a/tests/oauth_entitlements_test.cpp b/tests/oauth_entitlements_test.cpp
+new file mode 100644
+index 0000000..6caf95b
+--- /dev/null
++++ b/tests/oauth_entitlements_test.cpp
+@@ -0,0 +1,128 @@
++// SPDX-FileCopyrightText: Copyright 2026 shadNet Project
++// SPDX-License-Identifier: GPL-2.0-or-later
++#include <stdexcept>
++#include <QCoreApplication>
++#include <QDateTime>
++#include <QEventLoop>
++#include <QHttpServer>
++#include <QJsonArray>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QNetworkAccessManager>
++#include <QNetworkReply>
++#include <QTcpServer>
++#include <QTimer>
++#include "client_session.h"
++#include "database.h"
++#include "entitlement_db.h"
++#include "webapi/webapi_routes_authcode.h"
++
++static void Require(bool value, const char* message) {
++    if (!value)
++        throw std::runtime_error(message);
++}
++
++struct Reply {
++    int status;
++    QJsonObject body;
++    QByteArray cacheControl;
++};
++
++static Reply Get(quint16 port, const QString& token, const QString& client,
++                 const QString& query = "title_id=CUSA00219&service_label=0") {
++    QNetworkAccessManager manager;
++    QNetworkRequest request(QUrl(QString("http://127.0.0.1:%1/2.0/oauth/token/%2/entitlements?%3")
++                                    .arg(port).arg(token, query)));
++    if (!client.isEmpty())
++        request.setRawHeader("Authorization", "Basic " + (client + ":").toUtf8().toBase64());
++    auto* reply = manager.get(request);
++    QEventLoop loop;
++    QTimer timeout;
++    timeout.setSingleShot(true);
++    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
++    QObject::connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
++    timeout.start(5000);
++    loop.exec();
++    Require(reply->isFinished(), "HTTP test request timed out");
++    return {reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(),
++            QJsonDocument::fromJson(reply->readAll()).object(), reply->rawHeader("Cache-Control")};
++}
++
++int main(int argc, char** argv) {
++    QCoreApplication app(argc, argv);
++    try {
++        Database db("oauth_entitlement_test");
++        Require(db.Open(":memory:"), "test database failed");
++        Require(!db.CreateAccount("fixture", "local-test-password", "", "fixture@example.invalid"), "test account failed");
++        Require(!db.CreateAccount("other", "local-test-password", "", "other@example.invalid"), "other account failed");
++        const auto user = *db.GetUserId("fixture");
++        const auto other = *db.GetUserId("other");
++        const auto now = QDateTime::currentSecsSinceEpoch();
++        EntitlementDb rows(db.Conn());
++        auto Add = [&](const QString& label, const QString& title, int service,
++                       qint64 active, std::optional<qint64> inactive, qint64 owner) {
++            Entitlement row;
++            row.userId = owner;
++            row.label = label;
++            row.titleId = title;
++            row.serviceLabel = service;
++            row.type = "unified";
++            row.activeDate = active;
++            row.inactiveDate = inactive;
++            Require(rows.Upsert(row), "test entitlement failed");
++        };
++        Add("OWNED", "CUSA00219", 0, now - 1, std::nullopt, user);
++        Add("EXPIRED", "CUSA00219", 0, now - 2, now - 1, user);
++        Add("FUTURE", "CUSA00219", 0, now + 60, std::nullopt, user);
++        Add("OTHER_TITLE", "CUSA99999", 0, now - 1, std::nullopt, user);
++        Add("OTHER_SERVICE", "CUSA00219", 1, now - 1, std::nullopt, user);
++        Add("OTHER_USER", "CUSA00219", 0, now - 1, std::nullopt, other);
++        SharedState shared;
++        shared.config = nullptr;
++        AuthCodeStore::Grant grant;
++        grant.userId = user;
++        grant.clientId = "qualified-client";
++        grant.npTitleId = "CUSA00219";
++        const auto token = shared.authCodes.IssueAccessToken(grant);
++        QHttpServer http;
++        QTcpServer tcp;
++        WebApiRoutes::RegisterAuthCodeRoutes(http, db, shared);
++        Require(tcp.listen(QHostAddress::LocalHost, 0) && http.bind(&tcp), "test listener failed");
++        const auto port = tcp.serverPort();
++        const auto result = Get(port, token, grant.clientId);
++        Require(result.status == 200 && result.cacheControl == "no-store", "normal request failed");
++        Require(result.body["user_id"].toString() == QString::number(user), "subject changed");
++        Require(result.body["client_id"].toString() == grant.clientId, "client changed");
++        Require(result.body["title_id"].toString() == grant.npTitleId, "title changed");
++        Require(result.body["service_label"].toInt(-1) == 0, "service changed");
++        Require(QDateTime::fromString(result.body["expiration"].toString(), Qt::ISODateWithMs)
++                    .toSecsSinceEpoch() > now, "expiration missing");
++        const auto list = result.body["entitlements"].toArray();
++        Require(list.size() == 1 && list[0].toObject()["id"].toString() == "OWNED",
++                "foreign or inactive grants escaped filtering");
++        const auto entry = list[0].toObject();
++        Require(entry["active_flag"].toBool() && entry["active_date"].toInteger() == now - 1,
++                "active metadata changed");
++        Require(entry.keys().size() == 5 && !entry.contains("entitlement_key"), "extra data returned");
++        Require(Get(port, token, "").status == 401, "missing Basic client accepted");
++        Require(Get(port, token, "wrong-client").status == 401, "foreign client accepted");
++        Require(Get(port, "invalid-or-expired", grant.clientId).status == 401, "invalid token accepted");
++        Require(Get(port, token, grant.clientId, "title_id=CUSA99999&service_label=0").status == 403,
++                "foreign title accepted");
++        Require(Get(port, token, grant.clientId, "title_id=CUSA00219&service_label=0&service_label=1").status == 400,
++                "ambiguous query accepted");
++        Require(Get(port, token, grant.clientId, "title_id=CUSA00219&service_label=-1").status == 400,
++                "invalid service accepted");
++        Require(Get(port, token, grant.clientId, "title_id=CUSA00219&service_label=0&extra=1").status == 400,
++                "unknown query accepted");
++        grant.userId = 99999;
++        const auto foreignSubject = shared.authCodes.IssueAccessToken(grant);
++        Require(Get(port, foreignSubject, grant.clientId).status == 401, "missing subject accepted");
++        Require(rows.ListAll(user).size() == 5, "read-only lookup changed entitlements");
++        qInfo("OAuth entitlement HTTP authorization and isolation tests passed");
++        return 0;
++    } catch (const std::exception& error) {
++        qCritical("%s", error.what());
++        return 1;
++    }
++}

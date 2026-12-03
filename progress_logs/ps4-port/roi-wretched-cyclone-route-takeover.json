@@ -1,0 +1,128 @@
+{
+  "date_utc": "2026-12-02",
+  "scope": "Normal solo Wretched Eye, source-bound exact earned Cyclone recovery; no D/E/F credit supplied",
+  "identity": {
+    "pid": 3101532,
+    "start_ticks": 439585272,
+    "body": "2cfac00d",
+    "trace": "connection-007.bap.jsonl",
+    "admission_frame": 3842,
+    "requested": 32
+  },
+  "current": [
+    128,
+    128,
+    "811c9dc5"
+  ],
+  "renderer": {
+    "sha256": "ff58ba1a92670fde253c7b2a5f3b23639acbf4522f5500537d7a95de7ff29d30",
+    "pipeline_cache_enabled": false,
+    "copy_gpu_buffers": true
+  },
+  "server_sha256": "1276891888aa09a78030f329dfe0e04d871022d9faed5c789be6466d70aac4f0",
+  "observations": {
+    "lower_floor": {
+      "position": [
+        1.6304489374160767,
+        226.4769287109375,
+        -19.6778564453125
+      ],
+      "eye_height": 1.5470161437988281,
+      "yaw_degrees": 179.78642308447144
+    },
+    "raised_floor": {
+      "position": [
+        -0.32316723465919495,
+        224.5103302001953,
+        -17.60645866394043
+      ],
+      "eye_height": 1.6049556732177734,
+      "yaw_degrees": -179.29524245533204
+    },
+    "last_blocked_walk": {
+      "kind": "released",
+      "at": 1796220429.8048337,
+      "key": "w",
+      "hold_ms": 259,
+      "sprint": false,
+      "before": [
+        -2.76818585395813,
+        224.12921142578125,
+        -18.70048713684082
+      ],
+      "after": [
+        -2.768010377883911,
+        224.12930297851562,
+        -18.700435638427734
+      ]
+    }
+  },
+  "assists": {
+    "current_meter0_refresh": true,
+    "maximum_vitality_scale": 100,
+    "maximum_scale_seconds": 600,
+    "maximum_scale_restoration": "refused after process image unmapped during renderer crash",
+    "position_writes": false,
+    "enemy_writes": false,
+    "mission_writes": false
+  },
+  "earned": {
+    "kills": 11,
+    "deaths": 23,
+    "nodes": [
+      "a",
+      "b",
+      "c"
+    ],
+    "d_credited": false,
+    "e_credited": false,
+    "f_credited": false,
+    "awards": 0,
+    "results": 0
+  },
+  "renderer_failure": {
+    "finished_utc": "2026-12-02T14:08:01.980725806Z",
+    "exit_code": 133,
+    "oom_killed": false,
+    "shader": "740037e2a8d345e3",
+    "pipeline": "8fde940d826a1f98",
+    "binding": 2,
+    "base": "492",
+    "stride": 240,
+    "records": "0af03f80",
+    "size": "413b8800",
+    "words": [
+      "00000492",
+      "00f00000",
+      "0af03f80",
+      "00000000"
+    ],
+    "fetch_summary": 0,
+    "flat_words": 40,
+    "mask": "f",
+    "offsets": [
+      24,
+      25,
+      26,
+      27
+    ],
+    "program_base": "2dea5e400",
+    "fatal": "ClampRangeSize memory.cpp:111"
+  },
+  "backup": {
+    "directory": "state/cyclone-next-earned-1796220502710463521",
+    "db_sha256": "83b081a462fd76fac7f8ad209447efe7d2c932a6d038527c22f7843f7558f620",
+    "instance_sha256": "8f04d3888c87ab882c04c8d521d15f1baaab0ef7e79cca6b3a8458a25c87b0b1"
+  },
+  "private_source_digests": {
+    "takeover5-instance-binding.json": "bee19253d71ac74858055897d68ae89c74f876fd36c06a40b06f36c2f629353d",
+    "takeover5-D-lower-floor.json": "59a1c6dd527a71977a80ffa236c058191fe9de0af313eeb98669ab27084f8a1b",
+    "takeover5-D-west-drop-001.jsonl": "24b43d8ea7cd0efa5a8004189a883a060741e209e92afcbed2e4264937826c44",
+    "takeover5-D-raised-floor.json": "b709a7112aa4d6371fd2b8400cdf16f45ce1b85a9e375d1e150b2ecdf92aeab5",
+    "takeover5-D-raised-exit.jsonl": "d02db2b0c0947f9eb4a52bf4450a8c0c31ad0b71f1519c15654dbd3b941daaa6",
+    "takeover5-D-second-lip.jsonl": "79deba1f133a2e4bf6777c8d1501752fbaf34d0279a8f63f39ea9e6edfe56600",
+    "takeover5-vitality-scale.jsonl": "8e9749c61ebb1facc98fbfa07dc8af8ca160093c07d06d86513ffd4d2b773cdf",
+    "takeover5-health-001.jsonl": "ac434b4d9704a860aa8826dd5776f233ddd4d242e40e208a7cfce9218cffa460",
+    "console.log": "a5bb3b9f3d38ca2aadad87098e039e520756c974ad5bd28f21900450ba92b107"
+  }
+}

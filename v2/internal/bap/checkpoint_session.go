@@ -370,16 +370,31 @@ func checkpointOwnedScene(body []byte, commonRegistry uint32) ([]byte, error) {
 	}
 	return append([]byte(nil), body...), nil
 }
-func (c *checkpointSession) ownedGenerator(scene string, epoch byte) ([]byte, error) {
+func (c *checkpointSession) ownedSceneBody(scene string, epoch byte) ([]byte, error) {
 	b, e := c.generate(scene, epoch)
 	if e != nil {
 		return nil, e
 	}
-	b, e = checkpointOwnedScene(b, c.definition.Admission.Registry)
-	if e != nil {
-		return nil, e
+	return checkpointOwnedScene(b, c.definition.Admission.Registry)
+}
+
+func (c *checkpointSession) ownedGenerator(scene string, epoch byte) ([]byte, error) {
+	body, err := c.ownedSceneBody(scene, epoch)
+	if err != nil {
+		return nil, err
 	}
-	return c.definition.lifecycle(b, false)
+	return c.definition.lifecycle(body, false)
+}
+
+func (c *checkpointSession) resumeGenerator(scene string, epoch byte) ([]byte, error) {
+	body, err := c.ownedSceneBody(scene, epoch)
+	if err != nil {
+		return nil, err
+	}
+	// Validate the original generated entry once. An Initial lifecycle can
+	// already restore a retained later phase, so feeding it through entry
+	// validation again would reject a legitimate current-phase resume.
+	return c.definition.lifecycle(body, true)
 }
 
 func (c *checkpointSession) alive(ctx context.Context, a *activityInstance, s *Session) bool {
@@ -640,11 +655,8 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 	var resumePlayer *initialSensorRecord
 	for _, action := range plan.Actions {
 		if action.Retry != nil {
-			body, err := c.ownedGenerator(c.state.scene, plan.Next.epoch)
-			if err != nil {
-				return err
-			}
-			resume, err = c.definition.lifecycle(body, true)
+			var err error
+			resume, err = c.resumeGenerator(c.state.scene, plan.Next.epoch)
 			if err != nil {
 				return err
 			}

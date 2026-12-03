@@ -1,0 +1,120 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -184,6 +184,7 @@
+     enable_testing()
+     add_executable(oauth_entitlements_test
+         tests/oauth_entitlements_test.cpp
++        src/config.cpp
+         src/auth_code_store.cpp
+         src/database.cpp
+         src/entitlement_db.cpp
+diff --git a/src/config.cpp b/src/config.cpp
+--- a/src/config.cpp
++++ b/src/config.cpp
+@@ -103,6 +103,9 @@
+     m_matchingUdpPort = str("MatchingUdpPort", "31314");
+     m_webapiPort = str("WebApiPort", "31315");
+     m_statsEnabled = boolean("StatsEnabled", true);
++    // Deliberately opt-in and exact: for example CUSA00219:0. No wildcard or
++    // commercial subscription/entitlement record is inferred or created.
++    m_privateMultiplayerScopes = strList("PrivateMultiplayerScopes");
+     m_matching2Enabled = boolean("Matching2Enabled", false);
+     bool maxOk = false;
+     m_matching2MaxUsers = str("Matching2MaxUsers", "0").toInt(&maxOk);
+diff --git a/src/config.h b/src/config.h
+--- a/src/config.h
++++ b/src/config.h
+@@ -30,6 +30,12 @@
+         QReadLocker lk(&m_lock);
+         return m_webapiPort;
+     }
++    // Explicit private-network policy, independent of commercial subscriptions.
++    // Exact title/service scopes; an empty configuration authorizes nothing.
++    bool IsPrivateMultiplayerAllowed(const QString& title, int serviceLabel) const {
++        QReadLocker lk(&m_lock);
++        return m_privateMultiplayerScopes.contains(title + ":" + QString::number(serviceLabel));
++    }
+     bool IsStatsEnabled() const {
+         QReadLocker lk(&m_lock);
+         return m_statsEnabled;
+@@ -194,6 +200,7 @@
+     QString m_matchingUdpPort = "31314";
+     QString m_webapiPort = "31315";
+     bool m_statsEnabled = true;
++    QStringList m_privateMultiplayerScopes;
+     bool m_matching2Enabled = false;
+     bool m_trophiesEnabled = true;
+     QString m_avatarBaseUrl = "https://shadps4.net/shad_net/assets/avatar/";
+diff --git a/src/webapi/webapi_routes_authcode.cpp b/src/webapi/webapi_routes_authcode.cpp
+--- a/src/webapi/webapi_routes_authcode.cpp
++++ b/src/webapi/webapi_routes_authcode.cpp
+@@ -325,6 +325,14 @@
+             out.insert(QStringLiteral("expiration"),
+                        QDateTime::fromSecsSinceEpoch(grant->expiresAt).toUTC().toString(Qt::ISODateWithMs));
+             out.insert(QStringLiteral("entitlements"), active);
++            const auto user = db.GetUserRow(grant->userId);
++            const bool multiplayerAllowed = user && !user->banned && shared.config &&
++                shared.config->IsPrivateMultiplayerAllowed(title, serviceLabel);
++            QJsonObject privateFeatures;
++            privateFeatures.insert(QStringLiteral("multiplayer_allowed"), multiplayerAllowed);
++            privateFeatures.insert(QStringLiteral("policy"), QStringLiteral("authenticated-private-network"));
++            privateFeatures.insert(QStringLiteral("expires_at"), out.value(QStringLiteral("expiration")));
++            out.insert(QStringLiteral("private_features"), privateFeatures);
+             return OAuthOk(out); // No key, persistent bearer or privileged data is returned/logged.
+         });
+ 
+diff --git a/tests/oauth_entitlements_test.cpp b/tests/oauth_entitlements_test.cpp
+--- a/tests/oauth_entitlements_test.cpp
++++ b/tests/oauth_entitlements_test.cpp
+@@ -11,6 +11,9 @@
+ #include <QNetworkAccessManager>
+ #include <QNetworkReply>
+ #include <QTcpServer>
++#include <QTemporaryDir>
++#include <QFile>
++#include "config.h"
+ #include <QTimer>
+ #include "client_session.h"
+ #include "database.h"
+@@ -97,6 +100,40 @@
+         Require(result.body["service_label"].toInt(-1) == 0, "service changed");
+         Require(QDateTime::fromString(result.body["expiration"].toString(), Qt::ISODateWithMs)
+                     .toSecsSinceEpoch() > now, "expiration missing");
++        const auto disabled = result.body["private_features"].toObject();
++        Require(disabled.contains("multiplayer_allowed") && !disabled["multiplayer_allowed"].toBool(true),
++                "missing/default private policy authorized multiplayer");
++        Require(disabled["policy"].toString() == "authenticated-private-network" &&
++                disabled["expires_at"] == result.body["expiration"], "private policy binding/expiry changed");
++        QTemporaryDir configDirectory;
++        Require(configDirectory.isValid(), "private policy test directory failed");
++        const QString configPath = configDirectory.filePath("shadnet.cfg");
++        auto WritePolicy = [&](const QString& scopes) {
++            QFile file(configPath);
++            Require(file.open(QIODevice::WriteOnly | QIODevice::Truncate), "private policy config failed");
++            file.write(("AdminApiEnabled=false\nMemberApiEnabled=false\nStatsEnabled=false\nPrivateMultiplayerScopes=" + scopes + "\n").toUtf8());
++        };
++        WritePolicy("CUSA00219:0");
++        ConfigManager privateConfig;
++        Require(privateConfig.Load(configPath), "private policy config load failed");
++        shared.config = &privateConfig;
++        const auto permitted = Get(port, token, grant.clientId);
++        const auto features = permitted.body["private_features"].toObject();
++        Require(permitted.status == 200 && features["multiplayer_allowed"].toBool(),
++                "explicit authenticated private scope did not authorize multiplayer");
++        Require(features["policy"].toString() == "authenticated-private-network" &&
++                features["expires_at"] == permitted.body["expiration"], "private policy lost OAuth expiry");
++        Require(!Get(port, token, grant.clientId, "title_id=CUSA00219&service_label=1")
++                    .body["private_features"].toObject()["multiplayer_allowed"].toBool(true),
++                "private multiplayer scope crossed service labels");
++        Require(db.BanUser(user, true, "local test"), "test ban failed");
++        Require(!Get(port, token, grant.clientId).body["private_features"].toObject()
++                    ["multiplayer_allowed"].toBool(true), "banned subject retained private permission");
++        Require(db.BanUser(user, false), "test unban failed");
++        WritePolicy("");
++        privateConfig.Reload(configPath);
++        Require(!Get(port, token, grant.clientId).body["private_features"].toObject()
++                    ["multiplayer_allowed"].toBool(true), "revoked private scope retained permission");
+         const auto list = result.body["entitlements"].toArray();
+         Require(list.size() == 1 && list[0].toObject()["id"].toString() == "OWNED",
+                 "foreign or inactive grants escaped filtering");

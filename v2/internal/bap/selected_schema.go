@@ -47,6 +47,16 @@ type selectedFieldSpan struct {
 	Children   []selectedFieldSpan
 }
 
+func selectedSchemaDefinition(handle uint32, build bapwire.ClientBuild) (bapwire.SchemaDefinition, bool) {
+	if build == bapwire.ClientBuildOrbis56578 {
+		if native, found := orbisReportSchemas[handle]; found {
+			return native, true
+		}
+	}
+	definition, found := selectedSchemas[handle]
+	return definition, found
+}
+
 // Scan without assuming a fixture byte length or that fields before XP are
 // absent. Presence bits apply to every array element, including absent entries.
 func scanSelectedSchema(r *bubbleReader, handle uint32, count, depth int) ([]selectedFieldSpan, error) {
@@ -57,12 +67,7 @@ func scanSelectedSchemaState(r *bubbleReader, handle uint32, count, depth int, r
 	if depth > 32 {
 		return nil, fmt.Errorf("selected schema nesting limit")
 	}
-	s, ok := selectedSchemas[handle]
-	if r.build == bapwire.ClientBuildOrbis56578 {
-		if native, found := orbisReportSchemas[handle]; found {
-			s, ok = native, true
-		}
-	}
+	s, ok := selectedSchemaDefinition(handle, r.build)
 	if !ok {
 		return nil, fmt.Errorf("unknown selected schema %08x", handle)
 	}

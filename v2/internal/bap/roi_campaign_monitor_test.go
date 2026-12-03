@@ -2,6 +2,7 @@ package bap
 
 import (
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -39,7 +40,7 @@ func TestROICampaignMonitorRequiresAppliedCurrentOccupancy(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			runtime, err := game.OpenDefinition(t.Context(), t.Name(), "owner", game.Definition{Activity: "roi-monitor-contract", Source: `(function(ctx) {
                 ctx.on("activity.created", function() { ctx.state.scene="slice-152"; ctx.state.sceneEpoch=2; ctx.state.observationEpoch=3; ctx.state.interactionRevision=2; ctx.state.stageIndex=0; ctx.state.accepted=0; });
-                ctx.on("roi.monitor", function(event) { if(event.count>0) ctx.state.accepted++; });
+                ctx.on("roi.monitor", function(event) { if(event.count>0) ctx.state.accepted++; ctx.state.monitorClock=event.atUnixMilli; });
             })`}, nil)
 			if err != nil {
 				t.Fatal(err)
@@ -62,6 +63,7 @@ func TestROICampaignMonitorRequiresAppliedCurrentOccupancy(t *testing.T) {
 			if test.change != nil {
 				test.change(activity, session, &record)
 			}
+			before := time.Now().UnixMilli()
 			if err := chapter.monitorSense(t.Context(), activity, session, StorySenseUpdate{Records: []StorySenseRecord{record}}); err != nil {
 				t.Fatal(err)
 			}
@@ -71,6 +73,12 @@ func TestROICampaignMonitorRequiresAppliedCurrentOccupancy(t *testing.T) {
 			}
 			if runtime.Snapshot().State["accepted"] != want {
 				t.Fatal("monitor admission ignored native source/owner/publication guard", runtime.Snapshot().State)
+			}
+			if test.want {
+				clock, present := runtime.Snapshot().State["monitorClock"].(float64)
+				if !present || clock < float64(before) || clock > float64(time.Now().UnixMilli()) {
+					t.Fatal("accepted native monitor omitted its server receipt clock", runtime.Snapshot().State)
+				}
 			}
 		})
 	}

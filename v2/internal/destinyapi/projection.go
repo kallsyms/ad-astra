@@ -440,7 +440,10 @@ func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Cha
 	if previousEmblem == 0 || previousEmblem != view.EmblemHash {
 		view.EmblemPath, view.BackgroundPath = "", ""
 	}
-	light := investment.EquippedLight(powers)
+	light, err := store.EquippedLight(c, powers)
+	if err != nil {
+		return characterViewDTO{}, err
+	}
 	view.CharacterBase.PowerLevel = light
 	view.CharacterBase.PeerView = peerViewDTO{Equipment: equipment}
 	// Full attribute aggregation is not implemented; provider-time totals

@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "build_receipt": "progress_logs/ps4-port/roi-raid-native-station-query-build.json",
+  "trace_sha256": "6d8cb637843009637a99b5d918b846ac8ad90933f8e6635bf106d98e83d9ef73",
+  "trace_bytes": 661264,
+  "result": "Unqualified route; no native contacts, accepted-use107 or personal query.",
+  "initial_death": "Visible Vosik / Scorch Cannon while unassisted at spawn; normal Square respawn then bounded assist.",
+  "native_initial_beacons": [
+    {
+      "index": 5,
+      "frame_order": 167,
+      "frame_ts": 1796176797.5161302,
+      "generation": 1,
+      "sequence": 1,
+      "live": true
+    },
+    {
+      "index": 17,
+      "frame_order": 167,
+      "frame_ts": 1796176797.5161302,
+      "generation": 1,
+      "sequence": 1,
+      "live": true
+    },
+    {
+      "index": 31,
+      "frame_order": 167,
+      "frame_ts": 1796176797.5161302,
+      "generation": 1,
+      "sequence": 1,
+      "live": true
+    },
+    {
+      "index": 34,
+      "frame_order": 167,
+      "frame_ts": 1796176797.5161302,
+      "generation": 1,
+      "sequence": 1,
+      "live": true
+    }
+  ],
+  "backend_bound_positive_witnesses": 4,
+  "native_retirements": 0,
+  "native_station107": 0,
+  "native_incidents": [
+    {
+      "frame_order": 166,
+      "frame_ts": 1796176796.9592102,
+      "native_events": [
+        566,
+        3615,
+        2014
+      ],
+      "argument_count": null,
+      "payload_bytes": 76,
+      "payload_sha256": "2dcd258ccc41e012e63d546648b04e98e59d67267d44881d9a1c8416f53cf0a5"
+    },
+    {
+      "frame_order": 339,
+      "frame_ts": 1796176856.9320219,
+      "native_events": [
+        734,
+        1825,
+        2079,
+        2767
+      ],
+      "argument_count": null,
+      "payload_bytes": 196,
+      "payload_sha256": "589743d5dac51a205556de29d5c31f2e44101504779fe6e15ce01134a8aa9478"
+    },
+    {
+      "frame_order": 440,
+      "frame_ts": 1796176895.8482957,
+      "native_events": [
+        566,
+        3749,
+        222
+      ],
+      "argument_count": null,
+      "payload_bytes": 76,
+      "payload_sha256": "552ce7b00a252f3e3cf0ae8d97ef0ef4815a64aa2535892c91973991ed5f3579"
+    }
+  ],
+  "timed_route_start": [
+    496.9527587890625,
+    -222.07257080078125,
+    4.219592094421387
+  ],
+  "intended_route_start": [
+    493,
+    -219,
+    4
+  ],
+  "controller_sequence": "Private timed-four-station-006.py interrupted before Square after mismatched initial pose; all child wtype processes awaited to exit.",
+  "assistance": {
+    "journal": "private vitality-station-query-009.jsonl",
+    "scale": 100,
+    "limit_seconds": 600,
+    "restored": true
+  },
+  "persisted": {
+    "stations": [
+      0,
+      0,
+      0
+    ],
+    "impacts": 0,
+    "awards": 0,
+    "uses": null
+  },
+  "teardown": "Normal orbit return; owned client/server stopped; no active assist/controller.",
+  "limits": [
+    "Some earlier long exec calls discarded running-session IDs and could sample mid-batch or overlap inputs. Subsequent actions now explicitly await exit; old pose pairs are not completed-batch calibrations.",
+    "Independently retained native4/107 and Voltage Discharge remain valid; this route does not repeat them.",
+    "No production controller/query failure or cold-observation bug is established: all four initial bound-positive witnesses are present.",
+    "A guarded route helper now owns the next physical calibration; no timeout or cooperative gate was weakened."
+  ]
+}

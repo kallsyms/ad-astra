@@ -190,9 +190,10 @@ func writeBubbleMember(w *SchemaBitWriter, m bubbleMember) {
 }
 
 type towerBubbleState struct {
-	build         bapwire.ClientBuild
-	admittedGroup bool // Core-bound cache; legacy shared-room observers retain their solo guard.
-	localGroup    int  // Admitted membership slot; legacy solo construction owns slot zero.
+	orbisPlayerAssignments map[uint64]int32 // Admitted character -> actually observed signed native word.
+	build                  bapwire.ClientBuild
+	admittedGroup          bool // Core-bound cache; legacy shared-room observers retain their solo guard.
+	localGroup             int  // Admitted membership slot; legacy solo construction owns slot zero.
 
 	tower, active             bool
 	membersDirty              bool

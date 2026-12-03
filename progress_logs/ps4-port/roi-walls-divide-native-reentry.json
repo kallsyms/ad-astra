@@ -1,0 +1,55 @@
+{
+  "format_version": 1,
+  "trial": "roi-walls-divide",
+  "date_utc": "2026-12-02",
+  "binary_sha256": "d8f621e20fced4837ac524faa93d5f6b64e5aab349d7c88117377c46028f5910",
+  "source_cutoff": "Exact genuinely earned revision48 post-SIVA snapshot; four earned stages, four deaths, zero kills. See roi-walls-native-idle.json and roi-walls-divide-replay-build.json.",
+  "admission_observed": {
+    "source_group": "c6a5ac08",
+    "source_map": 7,
+    "native_slice": 56,
+    "body": "2dfac05c",
+    "pid": 1105388,
+    "start_ticks": 42465354,
+    "actual_position": [341.0195007324219, -553.173583984375, 8.62179946899414],
+    "phase": "find-sensor-grid",
+    "stage_index": 4,
+    "scene": "slice-56",
+    "observation_epoch": 3,
+    "needs_restore": false,
+    "interrupted": false,
+    "earnings_stats_quest_preserved": true
+  },
+  "travel": {
+    "meaning": "Ordinary controller endpoints, not interpolated safe-hop paths. No new mission gate was earned.",
+    "north_lane": [
+      [345.9378, -545.2946, 7.7342],
+      [351.2090, -540.1008, 8.7084],
+      [358.1833, -539.6716, 8.3864],
+      [358.4787, -535.0488, 9.2856],
+      [362.3439, -535.5064, 8.8142],
+      [365.8046, -529.7933, 8.1964],
+      [368.0229, -519.0101, 7.1713],
+      [366.2362, -507.9066, 6.6000],
+      [364.5892, -497.6635, 6.0239]
+    ],
+    "correction": "The northern corner was prematurely treated as a dead end. Independent retail review matches the RОБА wall and red-edged leaning barricade: approach its left side, keeping it right, then turn right around the building end and left toward Rocketyard. This next turn remains untested.",
+    "unmatched_bank_probe": [
+      [370.5816, -534.6784, 7.4547],
+      [375.7308, -538.2299, 7.8598],
+      [383.8826, -537.3940, 8.9778],
+      [390.6018, -537.8062, 12.9951]
+    ]
+  },
+  "render_crash": {
+    "finished_utc": "2026-12-02T05:30:02.240736196Z",
+    "exit_code": 139,
+    "oom": false,
+    "error": "shadPS4:GpuComm memory.cpp:111 ClampRangeSize Assertion Failed",
+    "consequence": "No live body remained. A subsequent requested reverse input was rejected because the container was stopped. No additional movement or death is claimed."
+  },
+  "preserved_remote_evidence": "runs/roi-walls-divide/console-attempt01.log and source screenshots; roi-campaign/walls-divide-recovery/after-render-crash01.sqlite and render-crash01.json. Exact prior source cutoff remains immutable.",
+  "assists": "None; no memory writes in this trial.",
+  "recovery": "Owned emulator-only restart with unchanged accepted binary/profile. A stale owned XDG socket caused one SDL startup failure; its runtime directory and log were retained, then only XDG runtime was renewed. No game cache, profile, credentials or renderer settings were changed.",
+  "acceptance_boundary": "Actual native Map7 admission and state restoration pass. Remaining Rocketyard turn, combat, final interaction and rewards remain unverified. Earlier yard-to-exit travel gap remains explicit."
+}

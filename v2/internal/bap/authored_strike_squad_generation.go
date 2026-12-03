@@ -35,11 +35,15 @@ func (core *selectedAccountCore) admitSenseSequence(record StorySenseRecord) boo
 		return core.admitActorSenseSequence(record, demand)
 	}
 	if demand, owned := core.MissionAuthority[record.Sensor].(ObjectInitialState); record.Sensor.Variant == 4 && owned {
+		tombAxe := core.Catalog == roiTombCatalog && record.Sensor == roiTombIronAxeKey
+		_, plagueDestructible := roiPlagueRetiringDestructibles[record.Sensor]
+		boundRestarts := tombAxe || (core.Catalog == roiPlagueCatalog && plagueDestructible) || core.roiRaidBoundObjectRestarts(record.Sensor)
 		for _, argument := range demand.Arguments {
-			if argument.Capture != nil {
+			if argument.Capture != nil || argument.ReportBoundEntity && boundRestarts {
 				// F4 always supplies its generation. A current receiver seed can
 				// establish a new sequence domain; stale generations cannot poison
 				// that domain with a larger sequence from an earlier allocation.
+				// Consumers still require whole-written authority before using it.
 				if record.Sequence == 0 || demand.Generation <= 0 || record.State != demand.Generation {
 					return false
 				}

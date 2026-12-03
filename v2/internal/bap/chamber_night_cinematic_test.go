@@ -160,4 +160,20 @@ func TestChamberNightRealGateApproachMovieRequiresNewManagersAndReturnStarted(t 
 	if activity.game.Snapshot().Revision != before || primary.selectedCore.Load.Goal.Index != 24 {
 		t.Fatal("duplicate old approach replayed the completed movie")
 	}
+	// The movie's completed playable return leaves an active sequence domain.
+	// Ordinary onward travel must observe its own C15 instead of only changing
+	// the cached wire Current. It retains this manager's increasing highwater.
+	runTriggerAdmissionRequest(t, primary, movieCurrentRequest(join, 88, EmptyDefinitionHash))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, key, 11, 1, true, true))
+	if activity.game.Snapshot().State["scene"] != "temple" || primary.selectedCore.Senses[key].Sequence != 2 {
+		t.Fatal("onward Current rewound the completed return manager's player sequence")
+	}
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, key, 11, 3, true, false))
+	if activity.game.Snapshot().State["scene"] != "temple" {
+		t.Fatal("onward Ready-only feedback admitted Grave")
+	}
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, key, 11, 4, true, true))
+	if activity.game.Snapshot().State["scene"] != "grave" || primary.selectedCore.Senses[key].Sequence != 4 {
+		t.Fatal("ordinary onward Current and fresh Started failed to admit Grave", activity.game.Snapshot().State)
+	}
 }

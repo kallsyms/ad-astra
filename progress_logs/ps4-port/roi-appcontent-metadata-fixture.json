@@ -1,0 +1,64 @@
+{
+  "format_version": 1,
+  "fixture": "local provider-backed virtual add-on metadata",
+  "grant": {
+    "user_id": 1,
+    "title_id": "CUSA00219",
+    "service_label": 0,
+    "label": "DESTINYRISEIRON1",
+    "entitlement_type": "unified",
+    "active_date": 1796142979,
+    "inactive_date": null,
+    "consumable": false,
+    "operator_grant_audit_id": 2
+  },
+  "product_id": "UP0002-CUSA00219_00-DESTINYRISEIRON1",
+  "product_source": "https://store.playstation.com/en-us/product/UP0002-CUSA00219_00-DESTINYRISEIRON1",
+  "files": [
+    {
+      "path": "CUSA00219/DESTINYRISEIRON1/sce_sys/param.sfo",
+      "size": 116,
+      "sha256": "fcdd3a8bf8fceb0cafe039e281e5b87b7c24e43ce4fedc6863062b642be29595"
+    }
+  ],
+  "payload_files": 0,
+  "license_files": 0,
+  "entitlement_keys": 0,
+  "profile_opt_in": "General.addon_install_dir in a copied profile only",
+  "scope": "enumeration and first key/mount/file boundary; native ownership is not established",
+  "boundary": "record a key/mount request and stop before supplying missing data or changing returns",
+  "profile": {
+    "source_label": "roi-appcontent-observe",
+    "trial_label": "roi-appcontent-metadata",
+    "only_changed_key": "General.addon_install_dir",
+    "before": "",
+    "after": "/trial/virtual-addons",
+    "source_config_unchanged": true,
+    "provider_db_unchanged": true,
+    "config_before_sha256": "e9ff5a10d40ec4a6f04d3eba58a8fc214fdc3bd552edcc374492a76a3b5fefd5",
+    "config_after_sha256": "c5d8aa95373dd5c643c2013441c31b0321b7baa2148211c0ee0cb67eb2bf3758"
+  },
+  "native_static_boundary": {
+    "build": 56578,
+    "status4": "normal mount and offer_key.txt open/read; no payload supplied",
+    "status0": "GetEntitlementKey; no key supplied"
+  },
+  "native_purchase_definition": {
+    "build": 56578,
+    "symbol": "purchase.entitlement_rise_of_iron",
+    "public_hash": "1b927010",
+    "native_row": 242,
+    "offer_key": "e010002e",
+    "root_tag": "80a58001",
+    "definition_table_tag": "80a63a79",
+    "row_file_offset": "2600",
+    "separate_upsell_key": "e0100032",
+    "qualification": "public native purchase identity only; no entitlement-key bytes or payload generated"
+  },
+  "profile_restoration": {
+    "addon_install_dir": "",
+    "config_restored_byte_exact": true,
+    "metadata_retained": true,
+    "source_profile_unchanged": true
+  }
+}

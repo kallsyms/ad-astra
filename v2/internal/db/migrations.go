@@ -138,6 +138,10 @@ WHERE i.container = 'equipped' AND i.character_id IS NOT NULL
 		step("login-client-build", func(ctx context.Context, tx *transaction) error {
 			return persistence.EnsureColumn(ctx, tx.Tx, "login_sessions", "client_build", "TEXT NOT NULL DEFAULT ''")
 		}),
+		step("native-platform-offers", func(ctx context.Context, tx *transaction) error {
+			_, err := tx.ExecContext(ctx, platformOffersSchema)
+			return err
+		}),
 	})
 }
 
@@ -440,6 +444,7 @@ func gameSchema(postgres bool) []string {
  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
  state_hex TEXT NOT NULL CHECK(length(state_hex)=5120)
  )`,
+		platformOffersSchema,
 		`CREATE TABLE IF NOT EXISTS account_offers (
  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
  state_hex TEXT NOT NULL CHECK(length(state_hex)=512)

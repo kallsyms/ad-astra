@@ -200,6 +200,9 @@ func (s *Session) participationResourceDelta(ctx context.Context) (bapwire.Selec
 }
 
 func (s *Session) sendResourceClock(ctx context.Context) error {
+	if err := s.publishPrivateMultiplayerExpiry(ctx); err != nil {
+		return err
+	}
 	messages, err := s.selectedSessionResourceMessages(ctx, s.resourceClockDelta(time.Now()), false)
 	if err != nil {
 		return err

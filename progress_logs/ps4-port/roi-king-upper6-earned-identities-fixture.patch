@@ -1,0 +1,173 @@
+--- a/v2/internal/bap/roi_campaign.go
++++ b/v2/internal/bap/roi_campaign.go
+@@ -113,9 +113,6 @@
+ 	spec := chapter.spec()
+ 	adapter := spec.adapter()
+ 	adapter.Input = chapter.monitorInput(adapter.Input)
+-	if chapter.Kind == "king-of-the-mountain" {
+-		adapter.Input = roiKingTopFreshLifeInput(adapter.Input)
+-	}
+ 	adapter.Startup = &destinationStartupDefinition{
+ 		ObjectiveRegistry: chapter.Registry, ObjectiveName: chapter.Stages[0].Objective,
+ 		Playable:         WorldLoadReference{Unknown00: 1, Index: chapter.Playable, Hash: initialSpawn},
+--- a/v2/internal/bap/roi_campaign_king.go
++++ b/v2/internal/bap/roi_campaign_king.go
+@@ -98,7 +98,7 @@
+ 		id := fmt.Sprintf("stealth-%d", i)
+ 		actor := name + "__vandal"
+ 		stealth.Actors = append(stealth.Actors, id)
+-		defend.Witnesses = append(defend.Witnesses, roiCampaignWitness{ID: id, Registry: roiKingMission, Name: actor, Family: 2, Combatant: 0x828e782b})
++		defend.Witnesses = append(defend.Witnesses, roiCampaignWitness{ID: id, Registry: roiKingMission, Name: actor, Family: 2, Combatant: 0x3152fa45})
+ 		defend.Population = append(defend.Population, roiCampaignPopulation{roiKingMission, name, "phase_mountain_top.obj_mountain_top", 1, 0,
+ 			[]missionFixedActorDefinition{{Name: actor, SquadIndex: 45 + i*2, MemberNameHash: 0x74bdfeeb, State: ActorSensorState{Enabled: true}}}})
+ 	}
+@@ -122,14 +122,14 @@
+ 	population := roiCampaignPopulation{Registry: roiKingWorld, Squad: "sq_worshippers", Objective: "obj_boss_fight", Selector: 2, Attachment: 0}
+ 	for i, member := range []uint32{0x19c57e65, 0x19c57e66, 0x19c57e67, 0x19c57e60} {
+ 		name, id := fmt.Sprintf("sq_worshippers__cell_%d", i+1), fmt.Sprintf("worshipper-%d", i+1)
+-		worshippers.Witnesses = append(worshippers.Witnesses, roiCampaignWitness{ID: id, Type: "actor", Registry: roiKingWorld, Name: name, Family: 2, Combatant: 0xbe8c96a4})
++		worshippers.Witnesses = append(worshippers.Witnesses, roiCampaignWitness{ID: id, Type: "actor", Registry: roiKingWorld, Name: name, Family: 2, Combatant: 0x54cfab9c})
+ 		population.Actors = append(population.Actors, missionFixedActorDefinition{Name: name, SquadIndex: 31, MemberNameHash: member, State: ActorSensorState{Enabled: true}})
+ 	}
+ 	worshippers.Population = append(worshippers.Population, population)
+ 	chapter.Stages = append(chapter.Stages, worshippers,
+ 		roiCampaignStage{ID: "defeat-sepiks", Map: 1, Phase: 5,
+ 			Objective: "phase_boss_fight.obj_kill_sepiks._player_objective",
+-			Witnesses: []roiCampaignWitness{{ID: "sepiks-final", Type: "actor", Registry: roiKingWorld, Name: "sq_sepiks_final__sepiks", Family: 2, Combatant: 0xf363739b}},
++			Witnesses: []roiCampaignWitness{{ID: "sepiks-final", Type: "actor", Registry: roiKingWorld, Name: "sq_sepiks_final__sepiks", Family: 2, Combatant: 0x274e79db}},
+ 			Population: []roiCampaignPopulation{{roiKingWorld, "sq_sepiks_final", "obj_boss_fight", 1, 4,
+ 				[]missionFixedActorDefinition{{Name: "sq_sepiks_final__sepiks", SquadIndex: 29, MemberNameHash: 0x624249b2, State: ActorSensorState{Enabled: true}}}}}},
+ 		roiCampaignStage{ID: "temple-cinematic", Map: 1, Phase: 6, Cinematic: "outro", CinematicSlice: 10,
+--- a/v2/internal/bap/roi_campaign_upper_fixture.go
++++ b/v2/internal/bap/roi_campaign_upper_fixture.go
+@@ -14,11 +14,11 @@
+ // PRIVATE, DISCLOSED FIXTURE OVERLAY ONLY. This file is never copied into the
+ // ordinary workspace source. It binds one immutable genuinely earned local
+ // snapshot to a fresh selected instance, restoring an actual earned Defend cutoff
+-// at its installed player group after a failed wipe. Native objectives are not earned
++// at its installed player group. Prior real kills/deaths are retained; native objectives are not earned
+ // by this import. Production selection remains fresh and unmodified.
+-const roiKingUpperSource = "/home/nickgregory/d1-ps4-lab/roi-assists/king-upper2/earned-instance-private.json"
+-const roiKingTopObservedScript = "a9ebb0648a90bcc9c4e8b3b420079dec176db565651b1bc06b281f7df1f36da4"
+-const roiKingUpperSourceSHA = "c09b72eb0f2080d1f68aad6277095d863afb6adfc57931aa54928a5755888920"
++const roiKingUpperSource = "/home/nickgregory/d1-ps4-lab/roi-assists/king-upper5/earned-defend-driver-private.json"
++const roiKingTopObservedScript = "3a3a0925f305f1cae700d7cfab05eb5fd977857d3b1b119b6bb1562a9e1f02c8"
++const roiKingUpperSourceSHA = "7c8c5146e40395816b04947083dbd28583142b2e72c6bb69811c8bb4cdf24aff"
+ 
+ func roiKingUpperContinueEarned(ctx context.Context, runtime *game.Instance, definition game.Definition, store game.Store) (*game.Instance, error) {
+ 	if definition.Activity != "king-of-the-mountain" {
+@@ -40,21 +40,21 @@
+ 	}
+ 	next := runtime.Snapshot()
+ 	expectedEarned := map[string]any{"capture-observatory": true, "restart-gondola": true, "ride-gondola": true, "escape-gondola": true, "ascend-mountain": true}
+-	expectedStats := map[string]any{"deaths": float64(5), "kills": float64(0), "precision": float64(0), "primary": float64(0)}
+-	if source.Revision != 1033 || source.Owner != next.Owner || source.Activity != next.Activity || source.ActivityHash != 103493304 ||
++	expectedStats := map[string]any{"deaths": float64(8), "kills": float64(16), "precision": float64(0), "primary": float64(0)}
++	if source.Revision != 6446 || source.Owner != next.Owner || source.Activity != next.Activity || source.ActivityHash != 103493304 ||
+ 		source.DefinitionHash != next.DefinitionHash || source.ScriptHash != roiKingTopObservedScript || len(source.Pending) != 0 ||
+-		source.State["stageIndex"] != float64(5) || source.State["phase"] != "defend-mountaintop" || source.State["scene"] != "" ||
+-		source.State["completed"] != false || source.State["interrupted"] != true ||
++		source.State["stageIndex"] != float64(5) || source.State["phase"] != "defend-mountaintop" || source.State["scene"] != "slice-8" ||
++		source.State["completed"] != false || source.State["interrupted"] != false ||
++		source.State["needsRestore"] != false || source.State["sceneEpoch"] != float64(9) ||
++		source.State["observationEpoch"] != float64(7) || !reflect.DeepEqual(source.State["stageProofs"], map[string]any{}) ||
+ 		!reflect.DeepEqual(source.State["earnedStages"], expectedEarned) || !reflect.DeepEqual(source.State["stats"], expectedStats) {
+ 		return nil, fmt.Errorf("earned upper fixture identity, source version or exact five-stage cutoff mismatch")
+ 	}
+-	// The old observed script is pinned separately from the new reviewed binder:
+-	// only unsupported Defend quotas and repeated-reset recovery changed;
+-	// command capabilities and all five actual earlier earnings are retained.
+-	// Preserve the exact earned state. Fresh identity/capabilities/receipts
+-	// belong to the newly selected instance. Before fresh admission, explicitly
+-	// run the existing transport observation reset. Fresh selection itself
+-	// does not invoke adapter Resume for the imported scene.
++	// Preserve the exact genuinely earned living cutoff, including sixteen
++	// actual kills and eight deaths. Only native fixed combatant identity
++	// bindings changed; command capabilities and the reducer remain identical.
++	// Fresh identity/capabilities/receipts belong to this new selected instance.
++	// Reset transport observations through the existing reducer before admission.
+ 	next.State = source.State
+ 	next.Revision++
+ 	encoded, err := json.Marshal(next)
+@@ -62,7 +62,7 @@
+ 		return nil, err
+ 	}
+ 	event, err := json.Marshal(map[string]any{"type": "fixture.earned_snapshot.continued", "source_sha256": roiKingUpperSourceSHA,
+-		"travel_bypass": "earned Defend cutoff resumes at authored pug_mountaintop after failed native wipe; no trigger or combat credit supplied"})
++		"travel_bypass": "earned living Defend cutoff resumes at authored pug_mountaintop; unresolved travel bypass retained, no trigger or combat credit supplied"})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+--- a/v2/internal/bap/roi_campaign_upper_fixture_test.go
++++ b/v2/internal/bap/roi_campaign_upper_fixture_test.go
+@@ -23,7 +23,7 @@
+ 	if err := json.Unmarshal(body, &source); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	backup, err := os.ReadFile("/home/nickgregory/d1-ps4-lab/roi-assists/king-upper2/earned-defend-final.sqlite")
++	backup, err := os.ReadFile("/home/nickgregory/d1-ps4-lab/roi-assists/king-upper5/earned-defend-driver-final.sqlite")
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -71,14 +71,14 @@
+ 	state := actual.Snapshot().State
+ 	if actual.Snapshot().ID == source.ID || state["stageIndex"] != float64(5) || state["phase"] != "defend-mountaintop" ||
+ 		!reflect.DeepEqual(state["earnedStages"], source.State["earnedStages"]) || !reflect.DeepEqual(state["stats"], source.State["stats"]) ||
+-		state["scene"] != "" || state["needsRestore"] != true || state["sceneToRestore"] != "" ||
++		state["scene"] != "" || state["needsRestore"] != true || state["sceneToRestore"] != "slice-8" ||
+ 		state["observationEpoch"] != source.State["observationEpoch"].(float64)+1 {
+ 		t.Fatal("actual selection failed to reset transport observations while preserving exact earned progress", state)
+ 	}
+-	// The source cutoff deliberately remains interrupted. Exercise the actual
+-	// native outer input and adapter, rather than dispatching JS scene-ready
+-	// directly around its interrupted-scene guard. Cinematic startup is the
+-	// explicit prior admission fixture, independently observed in native runs.
++	// This genuine cutoff is restored and living. Exercise ordinary native
++	// admission and scene observation; no private death cancellation is wired.
++	// Cinematic startup is the explicit prior admission fixture, independently
++	// observed in native runs.
+ 	primary, _ := admitGeneratedMissionForTest(t, main, "private-native-primary", roiKingChapter().Selection)
+ 	if err := primary.attachGeneratedMission(roiKingChapter().Kind); err != nil {
+ 		t.Fatal(err)
+@@ -120,8 +120,9 @@
+ 		}
+ 	}
+ 	input(1, false)
+-	if actual.Snapshot().State["interrupted"] != true {
+-		t.Fatal("Ready-only fixture input cancelled the old death")
++	if actual.Snapshot().State["interrupted"] != false ||
++		!reflect.DeepEqual(actual.Snapshot().State["stats"], source.State["stats"]) {
++		t.Fatal("Ready-only native input altered the living cutoff")
+ 	}
+ 	input(2, true)
+ 	state = actual.Snapshot().State
+@@ -168,7 +169,7 @@
+ 			t.Fatal("continuation supplied completion/reward state", table, count, err)
+ 		}
+ 	}
+-	// A later death in this new life is outside the one supplied old hold.
++	// A later death must retain its ordinary hold; no private classifier is hooked.
+ 	if err := actual.Dispatch(t.Context(), game.Event{ID: "offline-later-death-negative", Type: "combat.report",
+ 		Data: map[string]any{"kind": "death", "solo": true, "checkpointWipe": true}}); err != nil {
+ 		t.Fatal(err)
+@@ -176,12 +177,16 @@
+ 	if actual.Snapshot().State["interrupted"] != true {
+ 		t.Fatal("later-death negative did not arm its ordinary hold")
+ 	}
+-	if err := roiKingTopObserveFreshLife(t.Context(), main.activity, primary,
+-		NewSelectedAccountRequest(primary.serviceToken, SAKind06, nil, 0)); err != nil {
++	input(3, true)
++	if actual.Snapshot().State["interrupted"] != true {
++		t.Fatal("ordinary input bypassed a later checkpoint hold")
++	}
++	scenes, err := roiKingChapter().spec().resolve()
++	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if actual.Snapshot().State["interrupted"] != true {
+-		t.Fatal("private initial-life classifier bypassed a later ordinary checkpoint")
++	if len(scenes[8].actorCohorts) != 1 || scenes[8].actorCohorts[0].Actors[0].CombatantHash != 0x3152fa45 {
++		t.Fatal("source-qualified King stealth identity overlay is absent")
+ 	}
+ 	definition := roiKingChapter().gameDefinition()
+ 	definition.ActivityHash = 103493304

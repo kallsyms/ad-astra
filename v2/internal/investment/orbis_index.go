@@ -40,6 +40,13 @@ func OrbisItemIndex(publicHash uint32) (int16, bool) {
 	return index, present
 }
 
+// OrbisCharacterHistoryIndex resolves the installed character source by hash,
+// independently of the legacy history order and native runtime flag number.
+func OrbisCharacterHistoryIndex(publicHash uint32) (int16, bool) {
+	index, present := orbisHistoryIndices()[publicHash]
+	return index, present
+}
+
 // OrbisCharacterHistory projects earned values by public flag hash to the
 // 2,560-slot native array. Flags without a counterpart remain uninitialized.
 func OrbisCharacterHistory(previous []uint8) []uint8 {

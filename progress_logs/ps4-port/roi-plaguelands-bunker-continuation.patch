@@ -1,0 +1,1189 @@
+--- a/v2/internal/bap/activity.go
++++ b/v2/internal/bap/activity.go
+@@ -210,7 +210,7 @@
+ 				return err
+ 			}
+ 			// Private internal earned-state test continuation; not retail checkpoint policy.
+-			runtime, err = roiPlagueLordsWatchContinueEarned(ctx, runtime, mission, store, definition.Build)
++			runtime, err = roiPlagueBunkerContinueEarned(ctx, runtime, mission, store, definition.Build)
+ 			if err != nil {
+ 				return err
+ 			}
+--- a/v2/internal/bap/roi_campaign_king.go
++++ b/v2/internal/bap/roi_campaign_king.go
+@@ -15,7 +15,7 @@
+ 		definitions[chapter.Selection] = chapter.definition()
+ 	}
+ 	// Private internal earned-state test continuation for this isolated trial.
+-	definitions[roiPlaguelandsChapter().Selection] = roiPlagueLordsWatchRecoveryDefinition()
++	definitions[roiPlaguelandsChapter().Selection] = roiPlagueBunkerRecoveryDefinition()
+ 	return definitions
+ }
+ 
+--- a/v2/internal/bap/roi_campaign_plaguelands_lords_watch_recovery.go
++++ b/v2/internal/bap/roi_campaign_plaguelands_lords_watch_recovery.go
+@@ -1,149 +0,0 @@
+-package bap
+-
+-import (
+-	"context"
+-	"crypto/sha256"
+-	"encoding/json"
+-	"fmt"
+-	"os"
+-
+-	"github.com/kallsyms/ad-astra/internal/bapwire"
+-	"github.com/kallsyms/ad-astra/v2/internal/game"
+-)
+-
+-// PRIVATE INTERNAL EARNED-STATE TEST CONTINUATION. The original Hunter earned
+-// the first five stages and crossed the Foundry cut wall into Lords' Watch.
+-// This fixture resumes those exact earnings at the installed Map1 Default group.
+-// It supplies no road traversal, arrival, combat, completion or reward event,
+-// and makes no claim of retail checkpoint/resume parity.
+-const roiPlagueLordsWatchSource = "/home/nickgregory/d1-ps4-lab/roi-campaign/plaguelands-native/earned-lords-watch-cutoff-private.json"
+-const roiPlagueLordsWatchSourceSHA = "ff1946c80c3aff68b48765bc05924582f98bbc938cb5e79859d55d811afc2b81"
+-const roiPlagueLordsWatchSourceScript = "fe0d765323d6ae386b3034d04d13f5e68a8f6f355d3f52cb491812377e9fa304"
+-const roiPlagueLordsWatchSourceDefinition = "b7d8c1b1ca0e95c5f21feaf9f1c7c1f31fec8fd89a232c5972a3edc7ca726248"
+-
+-// Root-approved generator-only r2 changes the script; command capabilities are
+-// unchanged. Keep the original source pins distinct from this exact candidate.
+-const roiPlagueLordsWatchCandidateScript = "efc569581824b5622266976706c9e26ac9a56c093257bc48906faad59349bc5b"
+-const roiPlagueLordsWatchCandidateDefinition = "b7d8c1b1ca0e95c5f21feaf9f1c7c1f31fec8fd89a232c5972a3edc7ca726248"
+-const roiPlagueLordsWatchApprovedPatchSHA = "9cd3956b426303c3063027b0db67fa4132a86be2e59faa044e81524709efc775"
+-const roiPlagueLordsWatchSpawn uint32 = 0x2ea8fb98
+-
+-func roiPlagueLordsWatchRecoveryChapter() roiCampaignChapter {
+-	chapter := roiPlaguelandsChapter()
+-	chapter.Initial, chapter.Playable = 8, 8
+-	chapter.InitialSpawn = roiPlagueLordsWatchSpawn
+-	mapBubble := int32(1)
+-	chapter.RespawnGroups = map[string]roiCampaignRespawnGroup{
+-		"capture-bunker": {Name: roiPlagueLordsWatchSpawn, Prerequisite: "leave-foundry", MapBubble: &mapBubble},
+-	}
+-	return chapter
+-}
+-
+-func roiPlagueLordsWatchRecoveryDefinition() activityDefinition {
+-	chapter := roiPlagueLordsWatchRecoveryChapter()
+-	definition := chapter.definition()
+-	// This mission's installed scene8 declares Public=false. Retain its
+-	// primary-hosted private admission without substituting a world catalog.
+-	startup := *definition.Adapter.Startup
+-	current := chapter.Stages[5]
+-	startup.ObjectiveRegistry, startup.ObjectiveName = chapter.Registry, current.Objective
+-	startup.InitialPhaseHash = chapter.Phases[current.Phase]
+-	startup.PlayablePhaseIndex, startup.PlayablePhaseHash = current.Phase, chapter.Phases[current.Phase]
+-	definition.Adapter.Startup = &startup
+-	return definition
+-}
+-
+-func roiPlagueLordsWatchDecodeSource(body []byte) (game.Snapshot, error) {
+-	if fmt.Sprintf("%x", sha256.Sum256(body)) != roiPlagueLordsWatchSourceSHA {
+-		return game.Snapshot{}, fmt.Errorf("immutable earned Plaguelands cutoff changed")
+-	}
+-	var source game.Snapshot
+-	if err := json.Unmarshal(body, &source); err != nil {
+-		return game.Snapshot{}, err
+-	}
+-	return source, nil
+-}
+-
+-func roiPlagueLordsWatchLoadSource() (game.Snapshot, error) {
+-	body, err := os.ReadFile(roiPlagueLordsWatchSource)
+-	if err != nil {
+-		return game.Snapshot{}, err
+-	}
+-	return roiPlagueLordsWatchDecodeSource(body)
+-}
+-
+-func roiPlagueLordsWatchValidateSource(source, next game.Snapshot) error {
+-	canonical, err := json.Marshal(source)
+-	if err != nil {
+-		return err
+-	}
+-	// The immutable file is already canonical Snapshot JSON. Pinning the
+-	// complete snapshot preserves every Seen entry, participant stat and
+-	// otherwise unmentioned field, rather than checking only cutoff labels.
+-	if fmt.Sprintf("%x", sha256.Sum256(canonical)) != roiPlagueLordsWatchSourceSHA ||
+-		source.Revision != 11757 || source.Owner == "" || source.Owner != next.Owner ||
+-		source.Activity != "the-plaguelands" || source.Activity != next.Activity ||
+-		source.ActivityHash != 2446491566 || next.ActivityHash != source.ActivityHash ||
+-		source.ScriptHash != roiPlagueLordsWatchSourceScript || next.ScriptHash != roiPlagueLordsWatchCandidateScript ||
+-		source.DefinitionHash != roiPlagueLordsWatchSourceDefinition || next.DefinitionHash != roiPlagueLordsWatchCandidateDefinition ||
+-		next.StateVersion != source.StateVersion ||
+-		source.State["stageIndex"] != float64(5) || source.State["phase"] != "capture-bunker" ||
+-		source.State["scene"] != "slice-8" || source.State["sceneEpoch"] != float64(16) ||
+-		source.State["observationEpoch"] != float64(0) || source.State["completed"] != false ||
+-		source.State["interrupted"] != false || source.State["needsRestore"] != false || len(source.Pending) != 0 {
+-		return fmt.Errorf("earned Plaguelands owner, source version or exact five-stage cutoff mismatch")
+-	}
+-	if next.ID == "" || next.ID == source.ID || next.Revision != 1 ||
+-		next.State["phase"] != "loading" || next.State["stageIndex"] != float64(0) ||
+-		len(next.Seen) != 1 || !next.Seen["created"] || len(next.Pending) != 0 {
+-		return fmt.Errorf("earned Plaguelands continuation requires a fresh normally created runtime")
+-	}
+-	return nil
+-}
+-
+-func roiPlagueLordsWatchContinueEarned(ctx context.Context, runtime *game.Instance, definition game.Definition, store game.Store, build bapwire.ClientBuild) (*game.Instance, error) {
+-	if build != bapwire.ClientBuildOrbis56578 || definition.Activity != "the-plaguelands" {
+-		return runtime, nil
+-	}
+-	if runtime == nil || store == nil {
+-		return nil, fmt.Errorf("earned Plaguelands continuation requires its fresh runtime and persistent store")
+-	}
+-	source, err := roiPlagueLordsWatchLoadSource()
+-	if err != nil {
+-		return nil, err
+-	}
+-	next := runtime.Snapshot()
+-	if err := roiPlagueLordsWatchValidateSource(source, next); err != nil {
+-		return nil, err
+-	}
+-	next.State, next.Seen, next.Pending = source.State, source.Seen, source.Pending
+-	next.Revision++
+-	encoded, err := json.Marshal(next)
+-	if err != nil {
+-		return nil, err
+-	}
+-	event, err := json.Marshal(map[string]any{
+-		"type": "fixture.earned_snapshot.continued", "source_sha256": roiPlagueLordsWatchSourceSHA,
+-		"source_instance_id": source.ID, "source_revision": source.Revision,
+-		"source_script_hash": source.ScriptHash, "source_definition_hash": source.DefinitionHash,
+-		"candidate_script_hash": next.ScriptHash, "candidate_definition_hash": next.DefinitionHash,
+-		"migration": "approved-plaguelands-generator-f4-retirement-r2", "approved_patch_sha256": roiPlagueLordsWatchApprovedPatchSHA,
+-		"scope": "internal earned-state test continuation; retain actual five-stage Lords Watch cutoff, all Seen/pending and 30 kills/13 deaths; installed Map1 Default group2ea8fb98; no retail checkpoint/resume parity, road traversal, arrival, combat or reward supplied",
+-	})
+-	if err != nil {
+-		return nil, err
+-	}
+-	if err := store.CommitGameState(ctx, next.ID, next.Revision-1, encoded, event, "fixture.earned_snapshot.continued"); err != nil {
+-		return nil, err
+-	}
+-	resumed, err := game.OpenDefinition(ctx, next.ID, next.Owner, definition, store)
+-	if err != nil {
+-		return nil, err
+-	}
+-	// This internal reset clears transient observations. Real Ready/Started
+-	// must re-establish slice8 before the retained objective is presented.
+-	if err := resumed.Dispatch(ctx, game.Event{ID: "fixture/plague-lords-watch/fresh-observation", Type: "strike.observation.restarted"}); err != nil {
+-		return nil, err
+-	}
+-	return resumed, nil
+-}
+--- a/v2/internal/bap/roi_campaign_plaguelands_lords_watch_recovery_test.go
++++ b/v2/internal/bap/roi_campaign_plaguelands_lords_watch_recovery_test.go
+@@ -1,424 +0,0 @@
+-package bap
+-
+-import (
+-	"bytes"
+-	"context"
+-	"crypto/sha256"
+-	"encoding/json"
+-	"errors"
+-	"fmt"
+-	"os"
+-	"reflect"
+-	"slices"
+-	"strings"
+-	"testing"
+-
+-	"github.com/kallsyms/ad-astra/internal/bapwire"
+-	"github.com/kallsyms/ad-astra/v2/internal/game"
+-)
+-
+-// The recovery tests use only this in-memory Store. No DB is opened or copied.
+-type plagueRecoveryMemoryStore struct {
+-	states           map[string][]byte
+-	seen             map[string]map[string]bool
+-	snapshots        []game.Snapshot
+-	events           []map[string]any
+-	failContinuation bool
+-	failedState      []byte
+-}
+-
+-func (store *plagueRecoveryMemoryStore) LoadGameState(_ context.Context, id string) ([]byte, error) {
+-	return slices.Clone(store.states[id]), nil
+-}
+-
+-func (store *plagueRecoveryMemoryStore) CommitGameState(_ context.Context, id string, prior uint64, body, event []byte, processed ...string) error {
+-	var previous, next game.Snapshot
+-	if before := store.states[id]; len(before) > 0 {
+-		if err := json.Unmarshal(before, &previous); err != nil {
+-			return err
+-		}
+-	}
+-	if err := json.Unmarshal(body, &next); err != nil {
+-		return err
+-	}
+-	if previous.Revision != prior || next.Revision != prior+1 || next.ID != id {
+-		return fmt.Errorf("memory fixture compare-and-swap mismatch")
+-	}
+-	var receipt map[string]any
+-	if err := json.Unmarshal(event, &receipt); err != nil {
+-		return err
+-	}
+-	if receipt["type"] == "fixture.earned_snapshot.continued" && store.failContinuation {
+-		store.failedState = slices.Clone(body)
+-		return errors.New("fixture rejected atomic continuation commit")
+-	}
+-	store.states[id] = slices.Clone(body)
+-	if store.seen[id] == nil {
+-		store.seen[id] = map[string]bool{}
+-	}
+-	for _, key := range processed {
+-		store.seen[id][key] = true
+-	}
+-	store.snapshots = append(store.snapshots, next)
+-	store.events = append(store.events, receipt)
+-	return nil
+-}
+-
+-func (store *plagueRecoveryMemoryStore) GameEventSeen(_ context.Context, id, event string, _ uint64) (bool, error) {
+-	return store.seen[id][event], nil
+-}
+-
+-func plagueRecoveryFresh(t *testing.T) (game.Snapshot, game.Definition, *game.Instance, *plagueRecoveryMemoryStore) {
+-	t.Helper()
+-	source, err := roiPlagueLordsWatchLoadSource()
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	definition := roiPlagueLordsWatchRecoveryChapter().gameDefinition()
+-	definition.ActivityHash = source.ActivityHash
+-	store := &plagueRecoveryMemoryStore{states: map[string][]byte{}, seen: map[string]map[string]bool{}}
+-	runtime, err := game.OpenDefinition(t.Context(), t.Name()+"/new-runtime", source.Owner, definition, store)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := runtime.Dispatch(t.Context(), game.Event{ID: "created", Type: "activity.created"}); err != nil {
+-		t.Fatal(err)
+-	}
+-	return source, definition, runtime, store
+-}
+-
+-func TestPrivateROIPlagueLordsWatchInstalledAdmission(t *testing.T) {
+-	body, err := os.ReadFile("/home/nickgregory/d1-ps4-lab/roi-campaign/downstream-map1-spawns.json")
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	var placements []struct {
+-		Placement string `json:"placementTag"`
+-		Offset    int    `json:"placementOffset"`
+-		Spawn     string `json:"spawnTag"`
+-		Points    []struct {
+-			Group    string     `json:"group"`
+-			Position [3]float64 `json:"position"`
+-		} `json:"points"`
+-	}
+-	if err := json.Unmarshal(body, &placements); err != nil {
+-		t.Fatal(err)
+-	}
+-	count := 0
+-	for _, placement := range placements {
+-		for _, point := range placement.Points {
+-			if point.Group != "2ea8fb98" {
+-				continue
+-			}
+-			count++
+-			if placement.Placement != "817da194" || placement.Offset != 48 || placement.Spawn != "817da1a1" ||
+-				point.Position[0] < 424.5 || point.Position[0] > 429 || point.Position[1] < -123.2 ||
+-				point.Position[1] > -118.5 || point.Position[2] != 16.941822052001953 {
+-				t.Fatal("Default group lost its installed Map1 placement")
+-			}
+-		}
+-	}
+-	if count != 9 || authoredNameHash("default") != roiPlagueLordsWatchSpawn {
+-		t.Fatal("installed Default group changed", count)
+-	}
+-	chapter := roiPlagueLordsWatchRecoveryChapter()
+-	definition := roiPlagueLordsWatchRecoveryDefinition()
+-	registered := activityDefinitions[chapter.Selection]
+-	if definition.Global.InitialInsertion != 8 || definition.Global.InitialSpawnHash != roiPlagueLordsWatchSpawn ||
+-		definition.Adapter.Startup.Playable.Index != 8 || definition.Adapter.Startup.Playable.Hash != roiPlagueLordsWatchSpawn ||
+-		definition.WorldCatalog != "" || registered.WorldCatalog != "" ||
+-		registered.Global.InitialInsertion != 8 || definition.Adapter.Startup.ObjectiveName != chapter.Stages[5].Objective ||
+-		definition.Adapter.Startup.PlayablePhaseIndex != 2 || chapter.RespawnGroups["capture-bunker"].Prerequisite != "leave-foundry" {
+-		t.Fatal("private transport adapter lost its current objective or own-catalog admission")
+-	}
+-	scene, err := destinationPackageScene(chapter.Catalog, 8)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	if scene.MapBubble != 1 || scene.Public == nil || *scene.Public {
+-		t.Fatal("Map1 is not the installed private mission scene")
+-	}
+-	core := &selectedAccountCore{Role: SelectedAccountPrimaryStream, Selection: chapter.Selection, Catalog: chapter.Catalog, Definition: definition.Global}
+-	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
+-	if err != nil || startup.CinematicKey != nil || startup.ObjectiveKey.Variant != 32 {
+-		t.Fatal("private startup cannot construct the installed objective", err)
+-	}
+-}
+-
+-func TestPrivateROIPlagueLordsWatchExactSourceAndFreshContinuation(t *testing.T) {
+-	source, definition, fresh, store := plagueRecoveryFresh(t)
+-	resumed, err := roiPlagueLordsWatchContinueEarned(t.Context(), fresh, definition, store, bapwire.ClientBuildOrbis56578)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	copied := store.snapshots[1]
+-	if copied.ID == source.ID || copied.Owner != source.Owner || copied.Revision != 2 ||
+-		!reflect.DeepEqual(copied.State, source.State) || !reflect.DeepEqual(copied.Seen, source.Seen) || !reflect.DeepEqual(copied.Pending, source.Pending) {
+-		t.Fatal("atomic continuation did not preserve the complete exact cutoff")
+-	}
+-	receipt := store.events[1]
+-	if receipt["source_sha256"] != roiPlagueLordsWatchSourceSHA || receipt["source_revision"] != float64(11757) ||
+-		receipt["source_instance_id"] != source.ID || receipt["candidate_script_hash"] != roiPlagueLordsWatchCandidateScript ||
+-		receipt["candidate_definition_hash"] != roiPlagueLordsWatchCandidateDefinition || receipt["approved_patch_sha256"] != roiPlagueLordsWatchApprovedPatchSHA || !strings.Contains(receipt["scope"].(string), "internal earned-state test continuation") {
+-		t.Fatal("continuation lost its exact provenance")
+-	}
+-	current := resumed.Snapshot()
+-	if current.State["scene"] != "" || current.State["sceneToRestore"] != "slice-8" || current.State["needsRestore"] != true ||
+-		current.State["observationEpoch"] != float64(1) || current.State["sceneEpoch"] != float64(16) || len(current.Pending) != 0 {
+-		t.Fatal("continuation fabricated readiness instead of resetting observations")
+-	}
+-	assertPlagueRecoveryEarnings(t, source, current)
+-	for key, seen := range source.Seen {
+-		actual, err := resumed.EventSeen(t.Context(), key)
+-		if err != nil || actual != seen {
+-			t.Fatal("source Seen receipt was lost", err)
+-		}
+-	}
+-}
+-
+-func assertPlagueRecoveryEarnings(t *testing.T, source, actual game.Snapshot) {
+-	t.Helper()
+-	for _, key := range []string{"earnedStages", "stats", "participantStats", "stageProofs"} {
+-		if !reflect.DeepEqual(actual.State[key], source.State[key]) {
+-			t.Fatal("continuation changed earned field", key)
+-		}
+-	}
+-	if actual.State["phase"] != "capture-bunker" || actual.State["stageIndex"] != float64(5) ||
+-		actual.State["completed"] != false || actual.State["interrupted"] != false {
+-		t.Fatal("continuation advanced the five-stage cutoff")
+-	}
+-}
+-
+-func TestPrivateROIPlagueLordsWatchNormalReadyStartedRestoresOnlyObjective(t *testing.T) {
+-	source, gameDefinition, fresh, store := plagueRecoveryFresh(t)
+-	runtime, err := roiPlagueLordsWatchContinueEarned(t.Context(), fresh, gameDefinition, store, bapwire.ClientBuildOrbis56578)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	chapter := roiPlagueLordsWatchRecoveryChapter()
+-	definition := roiPlagueLordsWatchRecoveryDefinition()
+-	adapter := *definition.Adapter
+-	var commands []game.Command
+-	var effects []storySensorCommand
+-	adapter.Project = func(_ context.Context, _ *activityInstance, command game.Command, state map[string]any) error {
+-		commands = append(commands, command)
+-		if command.Type == "objective.activate" || command.Type == "encounter.activate" {
+-			projected, err := chapter.effects(command, state)
+-			if err != nil {
+-				return err
+-			}
+-			effects = append(effects, projected...)
+-		}
+-		return nil
+-	}
+-	// Transport publication and the runtime Store are independent fixtures.
+-	// This test exercises real startup and scene-reconciliation consumers,
+-	// without opening a DB or claiming a live C03/socket acceptance.
+-	definition.Adapter, definition.Checkpoints, definition.RespawnRestriction = &adapter, nil, nil
+-	activity := &activityInstance{id: runtime.Snapshot().ID, owner: source.Owner, kind: chapter.Kind, selection: chapter.Selection, game: runtime, policy: &definition}
+-	core := &selectedAccountCore{Role: SelectedAccountPrimaryStream, Selection: chapter.Selection, Catalog: chapter.Catalog,
+-		Definition: definition.Global, Published: true, ClientSceneInitialized: true,
+-		Story: &storyMissionState{Kind: chapter.Kind}, Senses: map[StorySensorKey]StorySenseRecord{},
+-		Join: SelectedAccountJoin{ServiceToken: 71, Identity: SelectedAccountJoinIdentity{CharacterKey: 77}},
+-		Load: MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}}
+-	core.Startup, err = newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	session := &Session{id: t.Name(), server: &Server{clientBuild: bapwire.ClientBuildOrbis56578}, activity: activity,
+-		selectedCore: core, selectedCoreOwned: true, restorationSocket: 1, resourceJoinGeneration: 1}
+-	session.towerBubble.current = &bubbleReference{Index: 8, Hash: roiPlagueLordsWatchSpawn, Ordinal: 1}
+-	session.towerBubble.active = true
+-	activity.sockets[0] = session
+-	core.observeMissionSceneCurrent(session)
+-	observe := func(sequence uint32, started bool) {
+-		t.Helper()
+-		request := roiCampaignNativePlayerFeedback(t, session, 1, sequence, started)
+-		decoded, err := decodeStorySenseForBuild(request.Body, bapwire.ClientBuildOrbis56578)
+-		if err != nil || len(decoded.Records) != 1 {
+-			t.Fatal("native F12 fixture did not decode", err)
+-		}
+-		record := decoded.Records[0]
+-		core.Senses[record.Sensor] = record
+-		if _, err := core.advanceDestinationStartup(sequence); err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := activity.advanceRetainedStoryStartup(t.Context(), session, core); err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := definition.Adapter.ReconcileScene(t.Context(), activity, session); err != nil {
+-			t.Fatal(err)
+-		}
+-	}
+-	observe(1, false)
+-	if runtime.Snapshot().State["scene"] != "" || core.Story.Started || core.Startup.Complete || len(commands) != 0 {
+-		t.Fatal("Ready alone restored or presented an objective")
+-	}
+-	observe(2, true)
+-	current := runtime.Snapshot()
+-	assertPlagueRecoveryEarnings(t, source, current)
+-	if current.State["scene"] != "slice-8" || current.State["needsRestore"] != false || !core.Story.Started || !core.Startup.Complete || len(current.Pending) != 0 {
+-		t.Fatal("actual Ready+Started consumers did not restore the retained scene")
+-	}
+-	var objectives int
+-	for _, command := range commands {
+-		switch command.Type {
+-		case "objective.activate":
+-			objectives++
+-			if command.Objective != "capture-bunker" {
+-				t.Fatal("restoration emitted a different objective", command)
+-			}
+-		case "activity.complete", "strike.quest.credit", "results.prepare", "results.present":
+-			t.Fatal("readiness manufactured completion or rewards", command)
+-		}
+-	}
+-	if objectives != 1 {
+-		t.Fatal("restoration did not emit its one current objective", objectives)
+-	}
+-	activeObjectives := 0
+-	for _, effect := range effects {
+-		if effect.Family == 32 {
+-			objective, ok := effect.State.(PlayerObjectiveState)
+-			if !ok {
+-				t.Fatal("objective projection lost its typed state")
+-			}
+-			if objective.Phase != initialPlayerObjectiveState().Phase {
+-				activeObjectives++
+-				if effect.Name != chapter.Stages[5].Objective {
+-					t.Fatal("old objective activated during restoration")
+-				}
+-			}
+-		}
+-		if effect.Family == 1 || effect.Family == 2 {
+-			t.Fatal("startup allocated downstream combat")
+-		}
+-	}
+-	if activeObjectives != 1 {
+-		t.Fatal("restoration omitted its unique active objective", activeObjectives)
+-	}
+-	before := len(commands)
+-	observe(3, true)
+-	if len(commands) != before {
+-		t.Fatal("duplicate Started repeated objective output")
+-	}
+-	assertPlagueRecoveryEarnings(t, source, runtime.Snapshot())
+-}
+-
+-func TestPrivateROIPlagueLordsWatchRejectsChangedSourceAndIdentity(t *testing.T) {
+-	source, definition, fresh, _ := plagueRecoveryFresh(t)
+-	raw, err := os.ReadFile(roiPlagueLordsWatchSource)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	if _, err := roiPlagueLordsWatchDecodeSource(append(slices.Clone(raw), ' ')); err == nil {
+-		t.Fatal("changed immutable SHA accepted")
+-	}
+-	clone := func() game.Snapshot {
+-		t.Helper()
+-		body, err := json.Marshal(source)
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-		var value game.Snapshot
+-		if err := json.Unmarshal(body, &value); err != nil {
+-			t.Fatal(err)
+-		}
+-		return value
+-	}
+-	changes := map[string]func(*game.Snapshot){
+-		"owner":            func(s *game.Snapshot) { s.Owner += "/foreign" },
+-		"activity":         func(s *game.Snapshot) { s.Activity = "the-iron-tomb" },
+-		"activity-hash":    func(s *game.Snapshot) { s.ActivityHash++ },
+-		"script":           func(s *game.Snapshot) { s.ScriptHash = "changed" },
+-		"definition":       func(s *game.Snapshot) { s.DefinitionHash = "changed" },
+-		"revision":         func(s *game.Snapshot) { s.Revision++ },
+-		"scene":            func(s *game.Snapshot) { s.State["scene"] = "slice-32" },
+-		"scene-epoch":      func(s *game.Snapshot) { s.State["sceneEpoch"] = float64(17) },
+-		"observation":      func(s *game.Snapshot) { s.State["observationEpoch"] = float64(1) },
+-		"unearned-arrival": func(s *game.Snapshot) { s.State["earnedStages"].(map[string]any)["capture-bunker"] = true },
+-		"kills":            func(s *game.Snapshot) { s.State["stats"].(map[string]any)["kills"] = float64(31) },
+-		"deaths":           func(s *game.Snapshot) { s.State["stats"].(map[string]any)["deaths"] = float64(0) },
+-		"seen":             func(s *game.Snapshot) { s.Seen["fabricated"] = true },
+-		"pending":          func(s *game.Snapshot) { s.Pending = []game.Command{{Type: "activity.complete"}} },
+-		"completion":       func(s *game.Snapshot) { s.State["completed"] = true },
+-		"stage-proof":      func(s *game.Snapshot) { s.State["stageProofs"].(map[string]any)["trigger/bunker-route"] = true },
+-	}
+-	for name, change := range changes {
+-		t.Run(name, func(t *testing.T) {
+-			changed := clone()
+-			change(&changed)
+-			if roiPlagueLordsWatchValidateSource(changed, fresh.Snapshot()) == nil {
+-				t.Fatal("changed exact cutoff accepted")
+-			}
+-		})
+-	}
+-	next := fresh.Snapshot()
+-	next.Owner += "/foreign"
+-	if roiPlagueLordsWatchValidateSource(source, next) == nil {
+-		t.Fatal("foreign fresh owner accepted")
+-	}
+-	next = fresh.Snapshot()
+-	next.ScriptHash = "changed"
+-	if roiPlagueLordsWatchValidateSource(source, next) == nil {
+-		t.Fatal("different running script accepted")
+-	}
+-	next = fresh.Snapshot()
+-	next.ScriptHash = roiPlagueLordsWatchSourceScript
+-	if roiPlagueLordsWatchValidateSource(source, next) == nil {
+-		t.Fatal("unapproved unmigrated running script accepted")
+-	}
+-	next = fresh.Snapshot()
+-	next.DefinitionHash = "unapproved"
+-	if roiPlagueLordsWatchValidateSource(source, next) == nil {
+-		t.Fatal("unapproved candidate capability version accepted")
+-	}
+-	next = fresh.Snapshot()
+-	next.ID = source.ID
+-	if roiPlagueLordsWatchValidateSource(source, next) == nil {
+-		t.Fatal("source runtime ID reused")
+-	}
+-	next = fresh.Snapshot()
+-	next.Revision++
+-	if roiPlagueLordsWatchValidateSource(source, next) == nil {
+-		t.Fatal("nonfresh runtime accepted")
+-	}
+-	for _, build := range []bapwire.ClientBuild{"", bapwire.ClientBuildPS3} {
+-		actual, err := roiPlagueLordsWatchContinueEarned(t.Context(), fresh, definition, nil, build)
+-		if err != nil || actual != fresh {
+-			t.Fatal("private continuation changed a different client build", err)
+-		}
+-	}
+-	other := definition
+-	other.Activity = "the-walls-come-down"
+-	if actual, err := roiPlagueLordsWatchContinueEarned(t.Context(), fresh, other, nil, bapwire.ClientBuildOrbis56578); err != nil || actual != fresh {
+-		t.Fatal("private continuation changed another activity", err)
+-	}
+-	if _, err := roiPlagueLordsWatchContinueEarned(t.Context(), fresh, definition, nil, bapwire.ClientBuildOrbis56578); err == nil {
+-		t.Fatal("continuation without persistent Store accepted")
+-	}
+-	if got := fmt.Sprintf("%x", sha256.Sum256(raw)); got != roiPlagueLordsWatchSourceSHA {
+-		t.Fatal("independent immutable source digest changed")
+-	}
+-}
+-
+-func TestPrivateROIPlagueLordsWatchFailedCommitRetainsFreshRuntime(t *testing.T) {
+-	source, definition, fresh, store := plagueRecoveryFresh(t)
+-	before := slices.Clone(store.states[fresh.Snapshot().ID])
+-	store.failContinuation = true
+-	if _, err := roiPlagueLordsWatchContinueEarned(t.Context(), fresh, definition, store, bapwire.ClientBuildOrbis56578); err == nil {
+-		t.Fatal("failed continuation commit accepted")
+-	}
+-	if !bytes.Equal(before, store.states[fresh.Snapshot().ID]) || fresh.Snapshot().State["phase"] != "loading" || len(store.events) != 1 {
+-		t.Fatal("failed commit changed the stored fresh runtime")
+-	}
+-	store.failContinuation = false
+-	resumed, err := roiPlagueLordsWatchContinueEarned(t.Context(), fresh, definition, store, bapwire.ClientBuildOrbis56578)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	retried, err := json.Marshal(store.snapshots[1])
+-	if err != nil || !bytes.Equal(retried, store.failedState) {
+-		t.Fatal("retry changed the frozen exact cutoff", err)
+-	}
+-	assertPlagueRecoveryEarnings(t, source, resumed.Snapshot())
+-}
+--- a/v2/internal/bap/roi_campaign_plaguelands_bunker_recovery.go
++++ b/v2/internal/bap/roi_campaign_plaguelands_bunker_recovery.go
+@@ -0,0 +1,149 @@
++package bap
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"os"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// PRIVATE INTERNAL EARNED-STATE TEST CONTINUATION. The original Hunter earned
++// the first six stages and crossed into Bunker Triglav.
++// This fixture resumes those exact earnings at the installed Map4 Default group.
++// It supplies no road traversal, arrival, combat, completion or reward event,
++// and makes no claim of retail checkpoint/resume parity.
++const roiPlagueBunkerSource = "/home/nickgregory/d1-ps4-lab/roi-campaign/plaguelands-bunker-recovery/earned-bunker-canonical-private.json"
++const roiPlagueBunkerSourceSHA = "c05555b6d81ae10f6406530860ef8588aa85ac66f2c9becf36d0dab70fb60592"
++const roiPlagueBunkerSourceScript = "efc569581824b5622266976706c9e26ac9a56c093257bc48906faad59349bc5b"
++const roiPlagueBunkerSourceDefinition = "b7d8c1b1ca0e95c5f21feaf9f1c7c1f31fec8fd89a232c5972a3edc7ca726248"
++
++// Root-approved generator-only r2 is already present in the earned source.
++// This continuation changes neither script nor command capabilities.
++const roiPlagueBunkerCandidateScript = "efc569581824b5622266976706c9e26ac9a56c093257bc48906faad59349bc5b"
++const roiPlagueBunkerCandidateDefinition = "b7d8c1b1ca0e95c5f21feaf9f1c7c1f31fec8fd89a232c5972a3edc7ca726248"
++const roiPlagueBunkerApprovedPatchSHA = "9cd3956b426303c3063027b0db67fa4132a86be2e59faa044e81524709efc775"
++const roiPlagueBunkerSpawn uint32 = 0x2ea8fb98
++
++func roiPlagueBunkerRecoveryChapter() roiCampaignChapter {
++	chapter := roiPlaguelandsChapter()
++	chapter.Initial, chapter.Playable = 32, 32
++	chapter.InitialSpawn = roiPlagueBunkerSpawn
++	mapBubble := int32(4)
++	chapter.RespawnGroups = map[string]roiCampaignRespawnGroup{
++		"enter-bunker": {Name: roiPlagueBunkerSpawn, Prerequisite: "capture-bunker", MapBubble: &mapBubble},
++	}
++	return chapter
++}
++
++func roiPlagueBunkerRecoveryDefinition() activityDefinition {
++	chapter := roiPlagueBunkerRecoveryChapter()
++	definition := chapter.definition()
++	// This mission's installed scene32 declares Public=false. Retain its
++	// primary-hosted private admission without substituting a world catalog.
++	startup := *definition.Adapter.Startup
++	current := chapter.Stages[6]
++	startup.ObjectiveRegistry, startup.ObjectiveName = chapter.Registry, current.Objective
++	startup.InitialPhaseHash = chapter.Phases[current.Phase]
++	startup.PlayablePhaseIndex, startup.PlayablePhaseHash = current.Phase, chapter.Phases[current.Phase]
++	definition.Adapter.Startup = &startup
++	return definition
++}
++
++func roiPlagueBunkerDecodeSource(body []byte) (game.Snapshot, error) {
++	if fmt.Sprintf("%x", sha256.Sum256(body)) != roiPlagueBunkerSourceSHA {
++		return game.Snapshot{}, fmt.Errorf("immutable earned Plaguelands cutoff changed")
++	}
++	var source game.Snapshot
++	if err := json.Unmarshal(body, &source); err != nil {
++		return game.Snapshot{}, err
++	}
++	return source, nil
++}
++
++func roiPlagueBunkerLoadSource() (game.Snapshot, error) {
++	body, err := os.ReadFile(roiPlagueBunkerSource)
++	if err != nil {
++		return game.Snapshot{}, err
++	}
++	return roiPlagueBunkerDecodeSource(body)
++}
++
++func roiPlagueBunkerValidateSource(source, next game.Snapshot) error {
++	canonical, err := json.Marshal(source)
++	if err != nil {
++		return err
++	}
++	// The immutable file is already canonical Snapshot JSON. Pinning the
++	// complete snapshot preserves every Seen entry, participant stat and
++	// otherwise unmentioned field, rather than checking only cutoff labels.
++	if fmt.Sprintf("%x", sha256.Sum256(canonical)) != roiPlagueBunkerSourceSHA ||
++		source.Revision != 15 || source.Owner == "" || source.Owner != next.Owner ||
++		source.Activity != "the-plaguelands" || source.Activity != next.Activity ||
++		source.ActivityHash != 2446491566 || next.ActivityHash != source.ActivityHash ||
++		source.ScriptHash != roiPlagueBunkerSourceScript || next.ScriptHash != roiPlagueBunkerCandidateScript ||
++		source.DefinitionHash != roiPlagueBunkerSourceDefinition || next.DefinitionHash != roiPlagueBunkerCandidateDefinition ||
++		next.StateVersion != source.StateVersion ||
++		source.State["stageIndex"] != float64(6) || source.State["phase"] != "enter-bunker" ||
++		source.State["scene"] != "slice-32" || source.State["sceneEpoch"] != float64(17) ||
++		source.State["observationEpoch"] != float64(1) || source.State["completed"] != false ||
++		source.State["interrupted"] != false || source.State["needsRestore"] != false || len(source.Pending) != 0 {
++		return fmt.Errorf("earned Plaguelands owner, source version or exact six-stage cutoff mismatch")
++	}
++	if next.ID == "" || next.ID == source.ID || next.Revision != 1 ||
++		next.State["phase"] != "loading" || next.State["stageIndex"] != float64(0) ||
++		len(next.Seen) != 1 || !next.Seen["created"] || len(next.Pending) != 0 {
++		return fmt.Errorf("earned Plaguelands continuation requires a fresh normally created runtime")
++	}
++	return nil
++}
++
++func roiPlagueBunkerContinueEarned(ctx context.Context, runtime *game.Instance, definition game.Definition, store game.Store, build bapwire.ClientBuild) (*game.Instance, error) {
++	if build != bapwire.ClientBuildOrbis56578 || definition.Activity != "the-plaguelands" {
++		return runtime, nil
++	}
++	if runtime == nil || store == nil {
++		return nil, fmt.Errorf("earned Plaguelands continuation requires its fresh runtime and persistent store")
++	}
++	source, err := roiPlagueBunkerLoadSource()
++	if err != nil {
++		return nil, err
++	}
++	next := runtime.Snapshot()
++	if err := roiPlagueBunkerValidateSource(source, next); err != nil {
++		return nil, err
++	}
++	next.State, next.Seen, next.Pending = source.State, source.Seen, source.Pending
++	next.Revision++
++	encoded, err := json.Marshal(next)
++	if err != nil {
++		return nil, err
++	}
++	event, err := json.Marshal(map[string]any{
++		"type": "fixture.earned_snapshot.continued", "source_sha256": roiPlagueBunkerSourceSHA,
++		"source_instance_id": source.ID, "source_revision": source.Revision,
++		"source_script_hash": source.ScriptHash, "source_definition_hash": source.DefinitionHash,
++		"candidate_script_hash": next.ScriptHash, "candidate_definition_hash": next.DefinitionHash,
++		"migration": "none; exact same-script continuation retains approved generator-f4-retirement-r2", "approved_patch_sha256": roiPlagueBunkerApprovedPatchSHA,
++		"scope": "internal earned-state test continuation; retain actual six-stage Bunker cutoff, all Seen/pending and 31 kills/13 deaths; installed Map4 Default group2ea8fb98; no retail checkpoint/resume parity, road traversal, arrival, combat or reward supplied",
++	})
++	if err != nil {
++		return nil, err
++	}
++	if err := store.CommitGameState(ctx, next.ID, next.Revision-1, encoded, event, "fixture.earned_snapshot.continued"); err != nil {
++		return nil, err
++	}
++	resumed, err := game.OpenDefinition(ctx, next.ID, next.Owner, definition, store)
++	if err != nil {
++		return nil, err
++	}
++	// This internal reset clears transient observations. Real Ready/Started
++	// must re-establish slice32 before the retained objective is presented.
++	if err := resumed.Dispatch(ctx, game.Event{ID: "fixture/plague-bunker/fresh-observation", Type: "strike.observation.restarted"}); err != nil {
++		return nil, err
++	}
++	return resumed, nil
++}
+--- a/v2/internal/bap/roi_campaign_plaguelands_bunker_recovery_test.go
++++ b/v2/internal/bap/roi_campaign_plaguelands_bunker_recovery_test.go
+@@ -0,0 +1,433 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// The recovery tests use only this in-memory Store. No DB is opened or copied.
++type plagueRecoveryMemoryStore struct {
++	states           map[string][]byte
++	seen             map[string]map[string]bool
++	snapshots        []game.Snapshot
++	events           []map[string]any
++	failContinuation bool
++	failedState      []byte
++}
++
++func (store *plagueRecoveryMemoryStore) LoadGameState(_ context.Context, id string) ([]byte, error) {
++	return slices.Clone(store.states[id]), nil
++}
++
++func (store *plagueRecoveryMemoryStore) CommitGameState(_ context.Context, id string, prior uint64, body, event []byte, processed ...string) error {
++	var previous, next game.Snapshot
++	if before := store.states[id]; len(before) > 0 {
++		if err := json.Unmarshal(before, &previous); err != nil {
++			return err
++		}
++	}
++	if err := json.Unmarshal(body, &next); err != nil {
++		return err
++	}
++	if previous.Revision != prior || next.Revision != prior+1 || next.ID != id {
++		return fmt.Errorf("memory fixture compare-and-swap mismatch")
++	}
++	var receipt map[string]any
++	if err := json.Unmarshal(event, &receipt); err != nil {
++		return err
++	}
++	if receipt["type"] == "fixture.earned_snapshot.continued" && store.failContinuation {
++		store.failedState = slices.Clone(body)
++		return errors.New("fixture rejected atomic continuation commit")
++	}
++	store.states[id] = slices.Clone(body)
++	if store.seen[id] == nil {
++		store.seen[id] = map[string]bool{}
++	}
++	for _, key := range processed {
++		store.seen[id][key] = true
++	}
++	store.snapshots = append(store.snapshots, next)
++	store.events = append(store.events, receipt)
++	return nil
++}
++
++func (store *plagueRecoveryMemoryStore) GameEventSeen(_ context.Context, id, event string, _ uint64) (bool, error) {
++	return store.seen[id][event], nil
++}
++
++func plagueRecoveryFresh(t *testing.T) (game.Snapshot, game.Definition, *game.Instance, *plagueRecoveryMemoryStore) {
++	t.Helper()
++	source, err := roiPlagueBunkerLoadSource()
++	if err != nil {
++		t.Fatal(err)
++	}
++	definition := roiPlagueBunkerRecoveryChapter().gameDefinition()
++	definition.ActivityHash = source.ActivityHash
++	store := &plagueRecoveryMemoryStore{states: map[string][]byte{}, seen: map[string]map[string]bool{}}
++	runtime, err := game.OpenDefinition(t.Context(), t.Name()+"/new-runtime", source.Owner, definition, store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := runtime.Dispatch(t.Context(), game.Event{ID: "created", Type: "activity.created"}); err != nil {
++		t.Fatal(err)
++	}
++	return source, definition, runtime, store
++}
++
++func TestPrivateROIPlagueBunkerInstalledAdmission(t *testing.T) {
++	body, err := os.ReadFile("/home/nickgregory/d1-ps4-lab/roi-campaign/plaguelands-bunker-recovery/map4-spawns-private.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var placements []struct {
++		Placement string `json:"placementTag"`
++		Offset    int    `json:"placementOffset"`
++		Spawn     string `json:"spawnTag"`
++		Points    []struct {
++			Group    string     `json:"group"`
++			Position [3]float64 `json:"position"`
++		} `json:"points"`
++	}
++	if err := json.Unmarshal(body, &placements); err != nil {
++		t.Fatal(err)
++	}
++	count := 0
++	for _, placement := range placements {
++		for _, point := range placement.Points {
++			if point.Group != "2ea8fb98" {
++				continue
++			}
++			count++
++			if placement.Placement != "817da49e" || placement.Offset != 48 || placement.Spawn != "817da4b3" ||
++				point.Position[0] < 242 || point.Position[0] > 246 || point.Position[1] < 91 || point.Position[1] > 98 ||
++				point.Position[2] < 4.2 || point.Position[2] > 5.1 {
++				t.Fatal("Default lost its installed Map4 placement")
++			}
++		}
++	}
++	if count != 3 || authoredNameHash("default") != roiPlagueBunkerSpawn {
++		t.Fatal("installed Default group changed", count)
++	}
++	chapter := roiPlagueBunkerRecoveryChapter()
++	definition := roiPlagueBunkerRecoveryDefinition()
++	registered := activityDefinitions[chapter.Selection]
++	if definition.Global.InitialInsertion != 32 || definition.Global.InitialSpawnHash != roiPlagueBunkerSpawn ||
++		definition.Adapter.Startup.Playable.Index != 32 || definition.Adapter.Startup.Playable.Hash != roiPlagueBunkerSpawn ||
++		definition.WorldCatalog != "" || registered.WorldCatalog != "" ||
++		registered.Global.InitialInsertion != 32 || definition.Adapter.Startup.ObjectiveName != chapter.Stages[6].Objective ||
++		definition.Adapter.Startup.PlayablePhaseIndex != 3 || chapter.RespawnGroups["enter-bunker"].Prerequisite != "capture-bunker" {
++		t.Fatal("private transport adapter lost its current objective or own-catalog admission")
++	}
++	scene, err := destinationPackageScene(chapter.Catalog, 32)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if scene.MapBubble != 4 || scene.Public == nil || *scene.Public {
++		t.Fatal("Map4 is not the installed private mission scene")
++	}
++	core := &selectedAccountCore{Role: SelectedAccountPrimaryStream, Selection: chapter.Selection, Catalog: chapter.Catalog, Definition: definition.Global}
++	startup, err := newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
++	if err != nil || startup.CinematicKey != nil || startup.ObjectiveKey.Variant != 32 {
++		t.Fatal("private startup cannot construct the installed objective", err)
++	}
++}
++
++func TestPrivateROIPlagueBunkerExactSourceAndFreshContinuation(t *testing.T) {
++	source, definition, fresh, store := plagueRecoveryFresh(t)
++	resumed, err := roiPlagueBunkerContinueEarned(t.Context(), fresh, definition, store, bapwire.ClientBuildOrbis56578)
++	if err != nil {
++		t.Fatal(err)
++	}
++	copied := store.snapshots[1]
++	if copied.ID == source.ID || copied.Owner != source.Owner || copied.Revision != 2 ||
++		!reflect.DeepEqual(copied.State, source.State) || !reflect.DeepEqual(copied.Seen, source.Seen) || !reflect.DeepEqual(copied.Pending, source.Pending) {
++		t.Fatal("atomic continuation did not preserve the complete exact cutoff")
++	}
++	receipt := store.events[1]
++	if receipt["source_sha256"] != roiPlagueBunkerSourceSHA || receipt["source_revision"] != float64(15) ||
++		receipt["source_instance_id"] != source.ID || receipt["candidate_script_hash"] != roiPlagueBunkerCandidateScript ||
++		receipt["candidate_definition_hash"] != roiPlagueBunkerCandidateDefinition || receipt["approved_patch_sha256"] != roiPlagueBunkerApprovedPatchSHA || !strings.Contains(receipt["scope"].(string), "internal earned-state test continuation") {
++		t.Fatal("continuation lost its exact provenance")
++	}
++	current := resumed.Snapshot()
++	if current.State["scene"] != "" || current.State["sceneToRestore"] != "slice-32" || current.State["needsRestore"] != true ||
++		current.State["observationEpoch"] != float64(2) || current.State["sceneEpoch"] != float64(17) || len(current.Pending) != 0 {
++		t.Fatal("continuation fabricated readiness instead of resetting observations")
++	}
++	assertPlagueRecoveryEarnings(t, source, current)
++	for key, seen := range source.Seen {
++		actual, err := resumed.EventSeen(t.Context(), key)
++		if err != nil || actual != seen {
++			t.Fatal("source Seen receipt was lost", err)
++		}
++	}
++}
++
++func assertPlagueRecoveryEarnings(t *testing.T, source, actual game.Snapshot) {
++	t.Helper()
++	for _, key := range []string{"earnedStages", "stats", "participantStats", "stageProofs"} {
++		if !reflect.DeepEqual(actual.State[key], source.State[key]) {
++			t.Fatal("continuation changed earned field", key)
++		}
++	}
++	if actual.State["phase"] != "enter-bunker" || actual.State["stageIndex"] != float64(6) ||
++		actual.State["completed"] != false || actual.State["interrupted"] != false {
++		t.Fatal("continuation advanced the six-stage cutoff")
++	}
++}
++
++func TestPrivateROIPlagueBunkerNormalReadyStartedRestoresOnlyObjective(t *testing.T) {
++	source, gameDefinition, fresh, store := plagueRecoveryFresh(t)
++	runtime, err := roiPlagueBunkerContinueEarned(t.Context(), fresh, gameDefinition, store, bapwire.ClientBuildOrbis56578)
++	if err != nil {
++		t.Fatal(err)
++	}
++	chapter := roiPlagueBunkerRecoveryChapter()
++	definition := roiPlagueBunkerRecoveryDefinition()
++	adapter := *definition.Adapter
++	var commands []game.Command
++	var effects []storySensorCommand
++	adapter.Project = func(_ context.Context, _ *activityInstance, command game.Command, state map[string]any) error {
++		commands = append(commands, command)
++		if command.Type == "objective.activate" || command.Type == "encounter.activate" {
++			projected, err := chapter.effects(command, state)
++			if err != nil {
++				return err
++			}
++			effects = append(effects, projected...)
++		}
++		return nil
++	}
++	// Transport publication and the runtime Store are independent fixtures.
++	// This test exercises real startup and scene-reconciliation consumers,
++	// without opening a DB or claiming a live C03/socket acceptance.
++	definition.Adapter, definition.Checkpoints, definition.RespawnRestriction = &adapter, nil, nil
++	activity := &activityInstance{id: runtime.Snapshot().ID, owner: source.Owner, kind: chapter.Kind, selection: chapter.Selection, game: runtime, policy: &definition}
++	core := &selectedAccountCore{Role: SelectedAccountPrimaryStream, Selection: chapter.Selection, Catalog: chapter.Catalog,
++		Definition: definition.Global, Published: true, ClientSceneInitialized: true,
++		Story: &storyMissionState{Kind: chapter.Kind}, Senses: map[StorySensorKey]StorySenseRecord{},
++		Join: SelectedAccountJoin{ServiceToken: 71, Identity: SelectedAccountJoinIdentity{CharacterKey: 77}},
++		Load: MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}}
++	core.Startup, err = newConfiguredDestinationStartup(core, *definition.Adapter.Startup)
++	if err != nil {
++		t.Fatal(err)
++	}
++	session := &Session{id: t.Name(), server: &Server{clientBuild: bapwire.ClientBuildOrbis56578}, activity: activity,
++		selectedCore: core, selectedCoreOwned: true, restorationSocket: 1, resourceJoinGeneration: 1}
++	session.towerBubble.current = &bubbleReference{Index: 32, Hash: roiPlagueBunkerSpawn, Ordinal: 1}
++	session.towerBubble.active = true
++	activity.sockets[0] = session
++	core.observeMissionSceneCurrent(session)
++	observe := func(sequence uint32, started bool) {
++		t.Helper()
++		request := roiCampaignNativePlayerFeedback(t, session, 4, sequence, started)
++		decoded, err := decodeStorySenseForBuild(request.Body, bapwire.ClientBuildOrbis56578)
++		if err != nil || len(decoded.Records) != 1 {
++			t.Fatal("native F12 fixture did not decode", err)
++		}
++		record := decoded.Records[0]
++		core.Senses[record.Sensor] = record
++		if _, err := core.advanceDestinationStartup(sequence); err != nil {
++			t.Fatal(err)
++		}
++		if err := activity.advanceRetainedStoryStartup(t.Context(), session, core); err != nil {
++			t.Fatal(err)
++		}
++		if err := definition.Adapter.ReconcileScene(t.Context(), activity, session); err != nil {
++			t.Fatal(err)
++		}
++	}
++	observe(1, false)
++	if runtime.Snapshot().State["scene"] != "" || core.Story.Started || core.Startup.Complete || len(commands) != 0 {
++		t.Fatal("Ready alone restored or presented an objective")
++	}
++	observe(2, true)
++	current := runtime.Snapshot()
++	assertPlagueRecoveryEarnings(t, source, current)
++	if current.State["scene"] != "slice-32" || current.State["needsRestore"] != false || !core.Story.Started || !core.Startup.Complete || len(current.Pending) != 0 {
++		t.Fatalf("actual Ready+Started consumers did not restore the retained scene: scene=%v restore=%v started=%v complete=%v pending=%v commands=%v", current.State["scene"], current.State["needsRestore"], core.Story.Started, core.Startup.Complete, current.Pending, commands)
++	}
++	var objectives int
++	for _, command := range commands {
++		switch command.Type {
++		case "objective.activate":
++			objectives++
++			if command.Objective != "enter-bunker" {
++				t.Fatal("restoration emitted a different objective", command)
++			}
++		case "activity.complete", "strike.quest.credit", "results.prepare", "results.present":
++			t.Fatal("readiness manufactured completion or rewards", command)
++		}
++	}
++	if objectives != 1 {
++		t.Fatal("restoration did not emit its one current objective", objectives)
++	}
++	activeObjectives := 0
++	for _, effect := range effects {
++		if effect.Family == 32 {
++			objective, ok := effect.State.(PlayerObjectiveState)
++			if !ok {
++				t.Fatal("objective projection lost its typed state")
++			}
++			if objective.Phase != initialPlayerObjectiveState().Phase {
++				activeObjectives++
++				if effect.Name != chapter.Stages[6].Objective {
++					t.Fatal("old objective activated during restoration")
++				}
++			}
++		}
++		if effect.Family == 1 {
++			allowed := false
++			for _, population := range chapter.Stages[6].Population {
++				allowed = allowed || effect.Name == population.Squad
++			}
++			if !allowed {
++				t.Fatal("startup allocated downstream combat", effect.Name)
++			}
++		}
++		if effect.Family == 2 {
++			t.Fatal("startup allocated downstream fixed actors")
++		}
++		if effect.Family == 4 && (effect.Name == "bunker_int_destruct_1.o_siva_tendril_cloud" || effect.Name == "bunker_int_destruct_2.o_siva_tendril_cloud") {
++			if object, ok := effect.State.(ObjectInitialState); !ok || object.Enabled {
++				t.Fatal("readiness activated unearned generators")
++			}
++		}
++	}
++	if activeObjectives != 1 {
++		t.Fatal("restoration omitted its unique active objective", activeObjectives)
++	}
++	before := len(commands)
++	observe(3, true)
++	if len(commands) != before {
++		t.Fatal("duplicate Started repeated objective output")
++	}
++	assertPlagueRecoveryEarnings(t, source, runtime.Snapshot())
++}
++
++func TestPrivateROIPlagueBunkerRejectsChangedSourceAndIdentity(t *testing.T) {
++	source, definition, fresh, _ := plagueRecoveryFresh(t)
++	raw, err := os.ReadFile(roiPlagueBunkerSource)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := roiPlagueBunkerDecodeSource(append(slices.Clone(raw), ' ')); err == nil {
++		t.Fatal("changed immutable SHA accepted")
++	}
++	clone := func() game.Snapshot {
++		t.Helper()
++		body, err := json.Marshal(source)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var value game.Snapshot
++		if err := json.Unmarshal(body, &value); err != nil {
++			t.Fatal(err)
++		}
++		return value
++	}
++	changes := map[string]func(*game.Snapshot){
++		"owner":            func(s *game.Snapshot) { s.Owner += "/foreign" },
++		"activity":         func(s *game.Snapshot) { s.Activity = "the-iron-tomb" },
++		"activity-hash":    func(s *game.Snapshot) { s.ActivityHash++ },
++		"script":           func(s *game.Snapshot) { s.ScriptHash = "changed" },
++		"definition":       func(s *game.Snapshot) { s.DefinitionHash = "changed" },
++		"revision":         func(s *game.Snapshot) { s.Revision++ },
++		"scene":            func(s *game.Snapshot) { s.State["scene"] = "slice-8" },
++		"scene-epoch":      func(s *game.Snapshot) { s.State["sceneEpoch"] = float64(18) },
++		"observation":      func(s *game.Snapshot) { s.State["observationEpoch"] = float64(2) },
++		"unearned-arrival": func(s *game.Snapshot) { s.State["earnedStages"].(map[string]any)["enter-bunker"] = true },
++		"kills":            func(s *game.Snapshot) { s.State["stats"].(map[string]any)["kills"] = float64(32) },
++		"deaths":           func(s *game.Snapshot) { s.State["stats"].(map[string]any)["deaths"] = float64(0) },
++		"seen":             func(s *game.Snapshot) { s.Seen["fabricated"] = true },
++		"pending":          func(s *game.Snapshot) { s.Pending = []game.Command{{Type: "activity.complete"}} },
++		"completion":       func(s *game.Snapshot) { s.State["completed"] = true },
++		"stage-proof":      func(s *game.Snapshot) { s.State["stageProofs"].(map[string]any)["trigger/bunker-route"] = true },
++	}
++	for name, change := range changes {
++		t.Run(name, func(t *testing.T) {
++			changed := clone()
++			change(&changed)
++			if roiPlagueBunkerValidateSource(changed, fresh.Snapshot()) == nil {
++				t.Fatal("changed exact cutoff accepted")
++			}
++		})
++	}
++	next := fresh.Snapshot()
++	next.Owner += "/foreign"
++	if roiPlagueBunkerValidateSource(source, next) == nil {
++		t.Fatal("foreign fresh owner accepted")
++	}
++	next = fresh.Snapshot()
++	next.ScriptHash = "changed"
++	if roiPlagueBunkerValidateSource(source, next) == nil {
++		t.Fatal("different running script accepted")
++	}
++	next = fresh.Snapshot()
++	next.DefinitionHash = "unapproved"
++	if roiPlagueBunkerValidateSource(source, next) == nil {
++		t.Fatal("unapproved candidate capability version accepted")
++	}
++	next = fresh.Snapshot()
++	next.ID = source.ID
++	if roiPlagueBunkerValidateSource(source, next) == nil {
++		t.Fatal("source runtime ID reused")
++	}
++	next = fresh.Snapshot()
++	next.Revision++
++	if roiPlagueBunkerValidateSource(source, next) == nil {
++		t.Fatal("nonfresh runtime accepted")
++	}
++	for _, build := range []bapwire.ClientBuild{"", bapwire.ClientBuildPS3} {
++		actual, err := roiPlagueBunkerContinueEarned(t.Context(), fresh, definition, nil, build)
++		if err != nil || actual != fresh {
++			t.Fatal("private continuation changed a different client build", err)
++		}
++	}
++	other := definition
++	other.Activity = "the-walls-come-down"
++	if actual, err := roiPlagueBunkerContinueEarned(t.Context(), fresh, other, nil, bapwire.ClientBuildOrbis56578); err != nil || actual != fresh {
++		t.Fatal("private continuation changed another activity", err)
++	}
++	if _, err := roiPlagueBunkerContinueEarned(t.Context(), fresh, definition, nil, bapwire.ClientBuildOrbis56578); err == nil {
++		t.Fatal("continuation without persistent Store accepted")
++	}
++	if got := fmt.Sprintf("%x", sha256.Sum256(raw)); got != roiPlagueBunkerSourceSHA {
++		t.Fatal("independent immutable source digest changed")
++	}
++}
++
++func TestPrivateROIPlagueBunkerFailedCommitRetainsFreshRuntime(t *testing.T) {
++	source, definition, fresh, store := plagueRecoveryFresh(t)
++	before := slices.Clone(store.states[fresh.Snapshot().ID])
++	store.failContinuation = true
++	if _, err := roiPlagueBunkerContinueEarned(t.Context(), fresh, definition, store, bapwire.ClientBuildOrbis56578); err == nil {
++		t.Fatal("failed continuation commit accepted")
++	}
++	if !bytes.Equal(before, store.states[fresh.Snapshot().ID]) || fresh.Snapshot().State["phase"] != "loading" || len(store.events) != 1 {
++		t.Fatal("failed commit changed the stored fresh runtime")
++	}
++	store.failContinuation = false
++	resumed, err := roiPlagueBunkerContinueEarned(t.Context(), fresh, definition, store, bapwire.ClientBuildOrbis56578)
++	if err != nil {
++		t.Fatal(err)
++	}
++	retried, err := json.Marshal(store.snapshots[1])
++	if err != nil || !bytes.Equal(retried, store.failedState) {
++		t.Fatal("retry changed the frozen exact cutoff", err)
++	}
++	assertPlagueRecoveryEarnings(t, source, resumed.Snapshot())
++}

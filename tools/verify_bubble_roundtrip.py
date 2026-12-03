@@ -44,12 +44,20 @@ def authority(data, *, allow_unparsed_tail=False):
                 else:
                     identity[str(field)] = b.u(4 if field == 0 else 32 if field in (6, 7) else 64)
     if not b.u(1):
-        b.absent()
-        b.absent()
+        result = {"identity": identity} if identity else {}
+        tail_start = b.pos
+        # ResetState and SliceTransitionState have independent presence bits.
+        # Either can be sent without updating Current or Requested.
+        for width in (43, 85):
+            if b.u(1):
+                if not allow_unparsed_tail:
+                    raise ValueError("unsupported optional field")
+                b.u(width)
+                result["unparsed_tail_bit"] = tail_start
         remaining = len(data) * 8 - b.pos
         if remaining > 7 or b.u(remaining):
             raise ValueError("unexpected schema tail")
-        return {"identity": identity} if identity else {}
+        return result
     d = {}
     if identity:
         d["identity"] = identity

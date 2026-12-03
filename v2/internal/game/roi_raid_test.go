@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"strings"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -59,7 +60,7 @@ func (h *roiRaidHarness) createTake(id, kind, owner string, extra map[string]any
 	maps.Copy(data, extra)
 	data["kind"] = kind
 	h.send("pickup.created", data)
-	data["player"], data["playerLife"] = owner, 1
+	data["player"], data["playerLife"] = owner, h.playerState(owner)["life"]
 	h.send("pickup.taken", data)
 	return data
 }
@@ -169,9 +170,8 @@ func TestROIRaidFoundryRetreatRequiresChargeShieldAndAdmittedDamage(t *testing.T
 		t.Fatal("three fully charged spinners did not produce charges")
 	}
 	h.chargeBoss("foundry-charge", "0", boss, nil)
-	shield := maps.Clone(boss)
-	shield["depleted"] = true
-	h.send("foundry.shield", shield)
+	foundryShieldSample(h, boss, 8, nil)
+	foundryShieldSample(h, boss, 0, nil)
 	damage := maps.Clone(boss)
 	damage["health"], damage["nativeDamage"] = .1, true
 	h.send("boss.damage", damage)
@@ -204,13 +204,28 @@ func TestROIRaidVosikCurrentRoomsAndPersonalSurvival(t *testing.T) {
 		t.Fatal("nine effective native impacts and shield depletion did not admit damage")
 	}
 	h.send("vosik.density", map[string]any{"rooms": []int{0, 2}, "deadline": h.at + 1000})
-	h.send("vosik.room", map[string]any{"player": "0", "playerLife": 1, "room": 0, "inside": true})
-	h.send("vosik.room", map[string]any{"player": "1", "playerLife": 1, "room": 2, "inside": true})
+	deadline := h.mechanic("vosik")["densityDeadline"]
+	// Disclosed trusted-adapter fixtures for the complete native personal
+	// query. The BAP suite independently proves its actual whole-write/echo.
+	for _, target := range []struct {
+		player string
+		room   int
+		stale  bool
+	}{{"0", 0, false}, {"1", 2, false}, {"2", 0, true}} {
+		h.send("player.observed", map[string]any{"player": target.player, "participant": "fixture/" + target.player, "admission": strings.Repeat("a", 64)})
+		expires := deadline.(float64)
+		if target.stale {
+			expires--
+		}
+		h.send("vosik.room.sampled", map[string]any{"player": target.player, "playerLife": h.playerState(target.player)["life"],
+			"room": target.room, "round": h.mechanic("vosik")["round"], "challenge": 1,
+			"admission": strings.Repeat("a", 64), "sourceAdmission": strings.Repeat("b", 64), "sourceJoin": "0000000000000001", "expiresAtUnixMilli": expires})
+	}
 	h.send("vosik.room.closed", map[string]any{"room": 0, "nativeClosed": true})
 	h.reopen()
 	h.at += 1100
 	h.send("elapsed", nil)
-	if h.playerState("0")["alive"] != true || h.playerState("1")["alive"] != false || h.mechanic("vosik")["stage"] != "charges" {
+	if h.playerState("0")["alive"] != true || h.playerState("1")["alive"] != false || h.playerState("2")["alive"] != false || h.mechanic("vosik")["stage"] != "charges" {
 		t.Fatal("an unclosed room protected players or a closed room did not")
 	}
 	h.send("vosik.density", map[string]any{"rooms": []int{0}, "deadline": h.at + 1000})
@@ -221,6 +236,11 @@ func TestROIRaidVosikCurrentRoomsAndPersonalSurvival(t *testing.T) {
 
 func TestROIRaidSiegePartsRequireHandoffsMatchingSocketsAndMeksis(t *testing.T) {
 	h := openROIRaid(t, "horizon")
+	premature := h.actor("premature-parts-captain", "parts-captain", "")
+	h.terminal(premature)
+	if h.commandCount("encounter.activate", "siege-parts") != 0 {
+		t.Fatal("parts were enabled before the repair stage")
+	}
 	h.send("siege.breach", map[string]any{"nativeBreach": true})
 	if h.mechanic("siege")["stage"] != "turrets" {
 		t.Fatal("core breach bypassed two actual turrets")
@@ -232,6 +252,10 @@ func TestROIRaidSiegePartsRequireHandoffsMatchingSocketsAndMeksis(t *testing.T) 
 	h.send("siege.repair", map[string]any{"nativeWallCrossing": true, "deadline": h.at + 100000})
 	carrier := h.actor("parts-captain", "parts-captain", "")
 	h.terminal(carrier)
+	h.terminal(carrier)
+	if h.commandCount("encounter.activate", "siege-parts") != 1 {
+		t.Fatal("earned parts-captain terminal did not enable one durable part projection")
+	}
 	part := maps.Clone(carrier)
 	part["part"], part["carryDeadline"] = 0, h.at+1000
 	held := h.createTake("part/0", "part", "0", part)
@@ -360,6 +384,7 @@ func TestROIRaidAksisContainmentNeedsAllDistinctRoundTargets(t *testing.T) {
 
 func TestROIRaidAksisEmpowermentShiftsAndCompletionDeliverySurvivesFailure(t *testing.T) {
 	h := openROIRaid(t, "guard-boss")
+	h.observeNativeParty(6)
 	boss := h.actor("aksis", "aksis", "")
 	for i := range 3 {
 		charge := h.cannonCharge(fmt.Sprint(i), "1")
@@ -368,13 +393,22 @@ func TestROIRaidAksisEmpowermentShiftsAndCompletionDeliverySurvivesFailure(t *te
 		h.send("charge.impact", charge)
 	}
 	for stun := 1; stun <= 3; stun++ {
-		h.send("aksis.empowered", map[string]any{"revision": stun, "players": []string{"1", "2", "3"}})
+		assignment := h.mechanic("aksis")["empowermentAssignments"].(map[string]any)[fmt.Sprint(stun)].(map[string]any)
+		h.send("aksis.empowered", map[string]any{"revision": stun, "players": assignment["players"], "nativePublished": true})
 		h.send("aksis.teleport", map[string]any{"position": 2, "deadline": h.at + 1000})
-		h.send("aksis.stun", map[string]any{"player": "4", "playerLife": 1, "position": 2, "nativeInteraction": true})
+		people := assignment["players"].([]any)
+		stunner := people[0].(map[string]any)["id"].(string)
+		outsider := "0"
+		for _, person := range people {
+			if person.(map[string]any)["id"] == outsider {
+				outsider = "5"
+			}
+		}
+		h.send("aksis.stun", map[string]any{"player": outsider, "playerLife": h.playerState(outsider)["life"], "position": 2, "nativeInteraction": true})
 		if h.mechanic("aksis")["stage"] != "teleport" {
 			t.Fatal("unempowered player stunned Aksis")
 		}
-		h.send("aksis.stun", map[string]any{"player": "1", "playerLife": 1, "position": 2, "nativeInteraction": true})
+		h.send("aksis.stun", map[string]any{"player": stunner, "playerLife": h.playerState(stunner)["life"], "position": 2, "nativeInteraction": true})
 		if h.mechanic("aksis")["stage"] != "damage" {
 			t.Fatal("current empowered player's native interaction did not stun")
 		}
@@ -393,6 +427,14 @@ func TestROIRaidAksisEmpowermentShiftsAndCompletionDeliverySurvivesFailure(t *te
 		t.Fatal("failed publication was discarded")
 	}
 	h.reopen()
+	if h.commandCount("activity.complete", "wrath-of-the-machine") != 1 || h.commandCount("activity.results", "wrath-of-the-machine") != 0 {
+		t.Fatal("reopen did not retain the completion while Results awaited the countdown")
+	}
+	for range 2 {
+		if err := h.run.Dispatch(t.Context(), game.Event{ID: "results-countdown", Type: "mission.countdown.elapsed"}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if h.commandCount("activity.complete", "wrath-of-the-machine") != 1 || h.commandCount("activity.results", "wrath-of-the-machine") != 1 {
 		t.Fatal("reopen did not deliver original once-only completion and results")
 	}

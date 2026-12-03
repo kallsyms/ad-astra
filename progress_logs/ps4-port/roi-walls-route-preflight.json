@@ -1,0 +1,306 @@
+{
+  "activity": "The Walls Come Down",
+  "build": "56578.17.04.12.1251.evil",
+  "source_scene_sha256": "ea09b861916f78d916a0a5fe21c37498fb50d3bf1a667def975e72a3fc38a85f",
+  "image_sha256": "8f0009a268f5ebd13ae38bac0dd752a95df737574af720e01ac97570d535b660",
+  "legacy_layout_image_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "Current F29 controller +0x68 typed array (808004b1, stride 8), followed by scoped F55 descriptors or the existing trigger_volumes.py F58 decoder. Navigation joins the authored module binding name/reference/map to its unique FNV-1 name hash and matching native point index.",
+  "spatial_triggers": [
+    {
+      "trigger": "d7bf1a45:29:10",
+      "name": "pt_approach_wall",
+      "config": "817a9e16",
+      "config_sha256": "2f517f158ba69338dd4dcc491b235cc92fcbe6d0c399f68c608ac9823d3c3ec0",
+      "root": 552,
+      "bubble": 11,
+      "spatial_operands": [
+        {
+          "key": "d7bf1a45:58:37",
+          "name": "tv_approach_wall",
+          "kind": "F58 trigger volume",
+          "config": "817a9e12",
+          "config_sha256": "3cb8d524d05084f3db57ab1fcff2df47beea23bb57b40faef046868938e9e351",
+          "record_offset": 2768,
+          "map_bubble": 11,
+          "minimum": [
+            266.73931884765625,
+            -964.754150390625,
+            -7.120494842529297
+          ],
+          "maximum": [
+            421.5983581542969,
+            -829.3268432617188,
+            20.56916046142578
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          },
+          "footprint_vertices": [
+            [
+              266.73931884765625,
+              -829.3268432617188,
+              -7.120494842529297
+            ],
+            [
+              325.16644287109375,
+              -936.4086303710938,
+              -7.120494842529297
+            ],
+            [
+              409.81463623046875,
+              -964.754150390625,
+              -7.120494842529297
+            ],
+            [
+              421.5983581542969,
+              -945.5677490234375,
+              -7.120494842529297
+            ],
+            [
+              303.6705322265625,
+              -829.7757568359375,
+              -7.120494842529297
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": "e2277a66:29:25",
+      "name": "phase_highway_gameplay.obj_goto_breach._player_trigger",
+      "config": "817a9d8e",
+      "config_sha256": "f4cbebd69b5bc9b88faded83cc9ac7750b76f3707e128bf28c80aef68bf170d1",
+      "root": 552,
+      "bubble": 2,
+      "spatial_operands": [
+        {
+          "key": "e2277a66:55:49",
+          "name": "phase_highway_gameplay.breach",
+          "kind": "map-scoped F55 operand",
+          "config": "817a9d8f",
+          "map_bubble": 2
+        }
+      ]
+    },
+    {
+      "trigger": "e2277a66:29:26",
+      "name": "phase_goto_graveyard.obj_goto_graveyard._player_trigger",
+      "config": "817a9dde",
+      "config_sha256": "e3a05316ac33cfc2c9e78ec0e5b65f2dd980549e761db812110a72925914692b",
+      "root": 552,
+      "bubble": 7,
+      "spatial_operands": [
+        {
+          "key": "e2277a66:55:52",
+          "name": "phase_goto_graveyard.graveyard",
+          "kind": "map-scoped F55 operand",
+          "config": "817a9ddf",
+          "map_bubble": 7
+        }
+      ]
+    },
+    {
+      "trigger": "e2277a66:29:28",
+      "name": "phase_scan_graveyard.pt_scan_body",
+      "config": "817a9ddd",
+      "config_sha256": "1f5461c5d26a78295d02cea6334c0c1caf4255ce8158ff61d319a3b81719cf47",
+      "root": 552,
+      "bubble": 7,
+      "spatial_operands": [
+        {
+          "key": "e2277a66:58:42",
+          "name": "phase_scan_graveyard.tv_scan_body",
+          "kind": "F58 trigger volume",
+          "config": "817a9fe5",
+          "config_sha256": "a1cb2c39d949d15b6ff61c59dadfcc9892df68d719764f7d89aacb0b0ef37f94",
+          "record_offset": 3104,
+          "map_bubble": 7,
+          "minimum": [
+            344.0800476074219,
+            -661.906982421875,
+            7.660251617431641
+          ],
+          "maximum": [
+            363.9980773925781,
+            -643.3863525390625,
+            13.970596313476562
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          },
+          "footprint_vertices": [
+            [
+              363.9980773925781,
+              -652.8463745117188,
+              7.660251617431641
+            ],
+            [
+              352.7667541503906,
+              -643.3863525390625,
+              7.660251617431641
+            ],
+            [
+              344.0800476074219,
+              -651.3472290039062,
+              7.660251617431641
+            ],
+            [
+              351.8855285644531,
+              -661.906982421875,
+              7.660251617431641
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": "e2277a66:29:29",
+      "name": "phase_goto_rocketyard.obj_goto_rocketyard._player_trigger",
+      "config": "817a9eb0",
+      "config_sha256": "1e5c4718270531f4b2e3f269cfa1c366fdca45aad5d6522048fcf383d89496c8",
+      "root": 552,
+      "bubble": 14,
+      "spatial_operands": [
+        {
+          "key": "e2277a66:55:56",
+          "name": "phase_goto_rocketyard.rocketyard",
+          "kind": "map-scoped F55 operand",
+          "config": "817a9eb1",
+          "map_bubble": 14
+        }
+      ]
+    }
+  ],
+  "navigation": [
+    {
+      "key": "e2277a66:44:31",
+      "name": "phase_goto_rocketyard.obj_goto_rocketyard._nav_point",
+      "bubble": 7,
+      "point": [
+        343.92840576171875,
+        -390.200927734375,
+        12.234704971313477
+      ],
+      "config": "817a9fe4",
+      "source_sha256": "95adff76c2414f7cdcf9c00c799ce98f1556ca6cfdcb998af2a02c902eb45164",
+      "row": 800
+    },
+    {
+      "key": "e2277a66:44:33",
+      "name": "phase_rocketyard_boss.nav_grid",
+      "bubble": 14,
+      "point": [
+        330.0831298828125,
+        -300.92083740234375,
+        10.308371543884277
+      ],
+      "config": "817a9fe4",
+      "source_sha256": "95adff76c2414f7cdcf9c00c799ce98f1556ca6cfdcb998af2a02c902eb45164",
+      "row": 848
+    },
+    {
+      "key": "e2277a66:44:37",
+      "name": "phase_highway_gameplay.obj_goto_breach._nav_point",
+      "bubble": 11,
+      "point": [
+        388.830078125,
+        -798.5670776367188,
+        18.14147186279297
+      ],
+      "config": "817a9fe4",
+      "source_sha256": "95adff76c2414f7cdcf9c00c799ce98f1556ca6cfdcb998af2a02c902eb45164",
+      "row": 896
+    },
+    {
+      "key": "e2277a66:44:39",
+      "name": "phase_siva_reveal.nav_grid",
+      "bubble": 14,
+      "point": [
+        381.2325744628906,
+        -276.1354675292969,
+        10.308371543884277
+      ],
+      "config": "817a9fe4",
+      "source_sha256": "95adff76c2414f7cdcf9c00c799ce98f1556ca6cfdcb998af2a02c902eb45164",
+      "row": 944
+    },
+    {
+      "key": "e2277a66:44:40",
+      "name": "phase_siva_reveal.nav_fallen",
+      "bubble": 14,
+      "point": [
+        356.81744384765625,
+        -261.293212890625,
+        17.764982223510742
+      ],
+      "config": "817a9fe4",
+      "source_sha256": "95adff76c2414f7cdcf9c00c799ce98f1556ca6cfdcb998af2a02c902eb45164",
+      "row": 992
+    },
+    {
+      "key": "e2277a66:44:43",
+      "name": "phase_scan_graveyard.nav_body",
+      "bubble": 7,
+      "point": [
+        315.89923095703125,
+        -610.4857177734375,
+        11.260669708251953
+      ],
+      "config": "817a9fe4",
+      "source_sha256": "95adff76c2414f7cdcf9c00c799ce98f1556ca6cfdcb998af2a02c902eb45164",
+      "row": 1040
+    },
+    {
+      "key": "e2277a66:44:58",
+      "name": "phase_goto_graveyard.obj_goto_graveyard._nav_point",
+      "bubble": 2,
+      "point": [
+        345.573974609375,
+        -645.980712890625,
+        11.840600967407227
+      ],
+      "config": "817a9fe4",
+      "source_sha256": "95adff76c2414f7cdcf9c00c799ce98f1556ca6cfdcb998af2a02c902eb45164",
+      "row": 1088
+    }
+  ],
+  "scan": {
+    "key": "e2277a66",
+    "variant": 63,
+    "index": 8,
+    "config_tag": "817a9ddc",
+    "descriptor_offset": 648,
+    "component_class": "808030de",
+    "map_bubble": 7,
+    "sense_schema": "8080315e",
+    "auth_schema": "808030cc"
+  },
+  "guidance": [
+    "From the authored slice 88 start (232.126,-917.489,5.911), follow the highway toward the wall. The start lies west of the F58:37 approach footprint. F44:37 guides travel in map 11; F29:25 refers to an F55 in the destination map 2.",
+    "F44:58 gives guidance in map 2 toward the graveyard. F29:26 refers to an F55 in map 7. The scan-body F29:28 uses a local F58, while the actual Ghost scan is F63:8 and has a separate F44:43 guidance point.",
+    "F44:31 points the way from map 7 toward the Rocketyard. F29:29 refers to an F55 in map 14. F44:39/40 indicate the reveal grid/Fallen locations and F44:33 the boss phase grid."
+  ],
+  "limits": "Package metadata only. F55 operands establish a named map-scoped input. The native truth predicate is unresolved. No safe floor, traversable route, exact arrival condition, player occupancy, or live playthrough is inferred from markers or bounds."
+}

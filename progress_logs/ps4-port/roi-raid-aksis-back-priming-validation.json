@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "date_local": "2026-12-01",
+  "scope": "private Orbis normal Wrath Aksis back/priming/lifecycle stage",
+  "files": {
+    "v2/internal/bap/roi_raid_aksis_back.go": "dddde27670fd4499575eb069759757abd53104ad6115ff6f71bb8bac13025e98",
+    "v2/internal/bap/roi_raid_aksis_back_test.go": "129d59da045a7af156e5f7abe8bf51f140b81a24ea6e28e1a2d7cc186ea8f062",
+    "v2/internal/bap/roi_raid_aksis_empowerment.go": "0c96e791fe242ea3eba2524fb1d97f95f6ea77e069617aa6f9615d15eb0b83e9",
+    "v2/internal/bap/roi_raid_aksis_empowerment_test.go": "d90611697e30d859976deb342adc99f7d6a5ddf3c034f505e418bfffeb545ebd",
+    "v2/internal/bap/roi_raid_aksis_empowerment_lifecycle.go": "77a467d265d17e6369d37568469139cead5417f2d56984c8e283e06b88f4ee0b",
+    "v2/internal/bap/roi_raid_aksis_empowerment_lifecycle_test.go": "d6179763bd0e19f16c31bce082402081e4b69eb375fc22d4c0dda2b19394b296",
+    "v2/internal/bap/roi_raid_aksis_input.go": "268dffc0eabdfbfc4c2b7925129726e012d6316c47fac2ed925e3fb6ef0730f9",
+    "v2/internal/bap/roi_raid_named_incident.go": "e9f9159de6f69880b918a9aa0d1e7c7df41246063286ead90dd9849eb9d272ff",
+    "v2/internal/bap/roi_raid_named_incident_test.go": "0fe3cb6cb458b7c1ed241a7aa99a84d435cf642c4145270434cb8fc6968369bb",
+    "tools/ps4/roi_raid_named_incident_contract.py": "f8613da29c264e726a6d64a08ff9f007ec8ff377fe3f258bdc4d224983edcf5b",
+    "tools/ps4/roi_raid_aksis_input_contract.py": "5ef4669e77722fff60c1faeca3de696f6ed3c2ca46c3cd6fd5d4494ea0c25832",
+    "progress_logs/ps4-port/roi-raid-named-incident-source-v2.json.gz": "facbd38f88f6e6ad685ca4bf50f68242103736188a214dcd64e109a774fa18bd",
+    "progress_logs/ps4-port/roi-raid-aksis-input-v5.json.gz": "985784385117fdcd8753cd37053997cbbbc5e7ca6987d94e77fc2ffb32d3fbfe",
+    "progress_logs/ps4-port/roi-raid-aksis-priming-policy.json": "12b9857fbeae9747cb943aac4bc063caff6d1789d346664fcd48a3c8faa57ab7"
+  },
+  "shared_context": {
+    "v2/internal/bap/roi_raid_contract.go": "fe1b8a91ce7c7b50b26d972b098e223d76a19b02e72f4421cc06950895853209",
+    "v2/internal/bap/roi_raid_deadline.go": "a851cad3d0079858aa131449215f073d71753ad59ffedc31f25b802988bbfcce",
+    "v2/internal/bap/roi_raid_player_probe.go": "26d43ffde163735707833e0893e3754207ed615dc8c29784d7dfbdfb42776685",
+    "v2/internal/bap/orbis_incident.go": "2f7726ebc6afb6eb484b73d6b4db82c9c845b0369b9ee522b52650c6c3eb68cb",
+    "v2/internal/bap/orbis56578_native_only_incidents.txt": "3ca530894e88abd8b8605760062b6cbb101783f1f2c635efaf5817a62a52928e",
+    "v2/internal/game/scripts/roi_raid.js": "bfad1af879f521c997e3c3cf0f0d9b59c4963187cb8a8f33cbca2c88e5a3c29e"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap -run TestROIRaid -count=1",
+      "host": "epyc2 private aksis-check source copy",
+      "result": "pass",
+      "seconds": 13.357
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestROIRaid(AksisEmpowerment|AksisStun|AksisNativeBack|AksisLost|AksisReconnected|AksisPermissionPrune|NamedPlayer) -count=5",
+      "host": "epyc2 private aksis-check source copy",
+      "result": "pass",
+      "seconds": 139.511
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "result": "pass",
+      "go_toolchain": "go1.26.11"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    },
+    {
+      "command": "memory-only compile() of the three changed Python exporters; JSON parse of priming-policy",
+      "result": "pass"
+    }
+  ],
+  "accepted_offline": [
+    "Native1932 selector3 player source and canonical translation;2290 selector0 rejected as player.",
+    "Current empowered life and boss generation, exact published paired/back gates, no partial teleport write, stable serial replay rejection.",
+    "Same frozen three F12 targets for real priming54/200 and boost55/201; ownership after every recipient whole write.",
+    "Lost/replaced life removal preserves surviving original owners and historical life/revision; partial native cleanup remains pending.",
+    "C03 replacement, a second loss during pending maintenance, and durable lost marker replacing failed side maintenance."
+  ],
+  "native_acceptance": {
+    "actual_aksis_back_c12_observed": false,
+    "empowered_positive": false,
+    "non_empowered_negative": false,
+    "primed_effect_observed": false
+  },
+  "remaining": [
+    "Original script target assignment is unrecovered; reconstructed normal-mode policy is explicit.",
+    "Native Aksis physical acceptance, common cannon/charge allocation and charged impact/consumption remain unqualified."
+  ],
+  "operational": {
+    "controller_actions": false,
+    "service_changes": false,
+    "platform_or_account_grants": false,
+    "game_check_patches": false,
+    "pushed": false
+  }
+}

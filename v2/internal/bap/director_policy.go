@@ -9,6 +9,10 @@ import (
 // accounts and destinations, not session identities. See the Director packet
 // note for native descriptors and remaining unknown field intent.
 func directorSelectionState(selection DirectorSelection) bapwire.DirectorSelectionState {
+	return directorSelectionStateForBuild(selection, bapwire.ClientBuildPS3)
+}
+
+func directorSelectionStateForBuild(selection DirectorSelection, build bapwire.ClientBuild) bapwire.DirectorSelectionState {
 	uint32Ptr := func(v uint32) *uint32 { return &v }
 	policy := bapwire.DirectorSearchPolicy{
 		UnknownField1:        2632241433,
@@ -31,7 +35,7 @@ func directorSelectionState(selection DirectorSelection) bapwire.DirectorSelecti
 		policy.UnknownField5 = uint32Ptr(1)
 		policy.UnknownField6 = nil
 		policy.UnknownField7 = nil
-	} else if strikeMatchmakingAllowed(selection) {
+	} else if strikeMatchmakingAllowedForBuild(selection, build) {
 		policy.UnknownField1 = 4055346497
 		policy.UnknownField2 = 1
 		policy.SearchTimeoutSeconds = uint32(strikeMatchmakingWait.Seconds())
@@ -56,8 +60,12 @@ func directorSelectionState(selection DirectorSelection) bapwire.DirectorSelecti
 }
 
 func BuildDirectorSelectionStatus(req DirectorActivityRequest, selection DirectorSelection) []byte {
+	return BuildDirectorSelectionStatusForBuild(req, selection, bapwire.ClientBuildPS3)
+}
+
+func BuildDirectorSelectionStatusForBuild(req DirectorActivityRequest, selection DirectorSelection, build bapwire.ClientBuild) []byte {
 	body := wire.NewEncoder()
-	body.Bytes(4, directorSelectionState(selection).Marshal())
+	body.Bytes(4, directorSelectionStateForBuild(selection, build).Marshal())
 	return BuildDirectorActivityStatus(req, body.BytesValue())
 }
 

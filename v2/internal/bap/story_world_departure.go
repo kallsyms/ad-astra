@@ -44,6 +44,69 @@ func (s *Session) settleDepartedStoryWorldEffects(ctx context.Context, core *sel
 	return nil
 }
 
+// An acknowledged guest C0e ends its durable participation and socket role
+// together. A fresh reservation can then admit the same account without
+// resuming the intentionally retired core. Both admission and departure use
+// the owning main's publication lock and the group's activity lock.
+func (s *Session) retireMissionGuestAfterLeave(ctx context.Context, main *Session, core *selectedAccountCore, generation uint64) (bool, error) {
+	if core.Role != SelectedAccountPrimaryStream || !core.MissionParticipantRecorded {
+		return false, nil
+	}
+	a, group := core.MissionProjection, core.MissionGroup
+	if main == nil || a == nil || group == nil || s.server == nil || s.server.Store == nil {
+		return true, fmt.Errorf("mission guest departure lost its investment or room owner")
+	}
+	main.resourcePublishMu.Lock()
+	defer main.resourcePublishMu.Unlock()
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if main.missionInstance() != a || a.isRetired() || a.sockets[0] != nil && a.sockets[0] != s {
+		return true, fmt.Errorf("mission guest departure is not the current primary")
+	}
+	s.mu.Lock()
+	current := s.selectedCore == core && s.resourceJoinGeneration == generation && !s.closed.Load() &&
+		s.resourceServiceOwned && s.resourceJoin != nil && s.resourceJoin.Identity == core.Join.Identity &&
+		s.resourceJoin.ServiceToken == core.Join.ServiceToken
+	s.mu.Unlock()
+	main.mu.Lock()
+	lease, leased := main.activityServiceLeases[s.id]
+	current = current && leased && lease.Session == s && lease.Generation == generation &&
+		lease.Role == core.Role && binary.BigEndian.Uint64(lease.Token[:]) == core.Join.ServiceToken &&
+		main.resourceActivity.Generation == generation && main.resourceActivity.Selection == core.Selection
+	main.mu.Unlock()
+	group.mu.Lock()
+	room := group.rooms[core.MissionRoomKey]
+	slot := core.MissionGroupSlot
+	current = current && room != nil && room.primary && room.cores[s] == core &&
+		slot >= 0 && slot < len(room.currentStreams) && room.currentStreams[slot] == s &&
+		group.mains[a] == main && group.admitted[a]
+	group.mu.Unlock()
+	if !current {
+		return true, fmt.Errorf("mission guest departure lost its exact admitted reservation")
+	}
+	account, character, owned := a.ownerIdentity()
+	if !owned {
+		return true, fmt.Errorf("mission guest departure lost its owned character")
+	}
+	if err := s.server.Store.DepartGameParticipant(ctx, a.instanceID(), account, character); err != nil {
+		return true, err
+	}
+	s.retireOwnedPeerPublicationLocked(main, core, generation)
+	if !s.clearSelectedAccountCoreIfOwned(core, generation) {
+		return true, fmt.Errorf("mission guest departure lost its selected-account core")
+	}
+	if a.sockets[0] == s {
+		a.sockets[0] = nil
+	}
+	s.mu.Lock()
+	s.activity, s.restorationSocket = nil, 0
+	s.mu.Unlock()
+	main.mu.Lock()
+	delete(main.activityServiceLeases, s.id)
+	main.mu.Unlock()
+	return true, nil
+}
+
 // Ordinary C0e ends an auxiliary's admission after its publication has drained.
 // Its transport may remain open briefly, but the retired core cannot provide
 // identity or authority for a later closed-owner replacement. Detach that exact

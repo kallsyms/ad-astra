@@ -43,6 +43,11 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	if len(a.storyPending) != 0 {
 		return fmt.Errorf("%w: an earlier mission publication remains due", errStoryStreamPending)
 	}
+	for _, command := range commands {
+		if err := command.validatePlayerReferencePreservation(); err != nil {
+			return err
+		}
+	}
 	// Authored policy names its local player. Fireteam membership chooses the
 	// concrete primary sensor; stream Role remains a separate dimension.
 	if primary := a.sockets[0]; primary != nil {
@@ -55,7 +60,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		if slot != 0 {
 			commands = append([]storySensorCommand(nil), commands...)
 			for i := range commands {
-				if commands[i].Role == 1 && commands[i].Family == 12 && commands[i].Name == "players[0]" {
+				if commands[i].Role == 1 && commands[i].Family == 12 && commands[i].Name == "players[0]" && !commands[i].PreservePlayerReference {
 					commands[i].Name = fmt.Sprintf("players[%d]", slot)
 				}
 			}
@@ -474,6 +479,9 @@ func (core *selectedAccountCore) currentMissionPlayer(key StorySensorKey) Player
 		live := sensed.PlayerState
 		player.Core, player.Adjustments, player.LevelMetric = live.Core, live.Adjustments, live.LevelMetric
 		player.Unknown38, player.Unknown39, player.Unknown3A = live.Unknown38, live.Unknown39, live.Unknown3A
+		if sensed.orbisPlayerWordBit > 0 {
+			player.OrbisUnknown28 = live.OrbisUnknown28
+		}
 	}
 	return player
 }

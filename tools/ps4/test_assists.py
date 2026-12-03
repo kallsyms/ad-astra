@@ -152,6 +152,17 @@ class SuperTests(unittest.TestCase):
                 super_energy.refill(self.memory, self.player, self.identity, output)
         self.assertEqual(self.memory.writes, [])
 
+    def test_hammer_of_sol_requires_its_exact_owned_component(self):
+        self.memory.player = lambda: dict(self.player)
+        self.memory.identity.update(definition=0x80A7E2AC, view=0x15D0)
+        self.memory.owned_components = lambda _player: [dict(self.memory.identity)]
+        with self.assertRaisesRegex(ValueError, 'golden-gun'):
+            super_energy.discover(self.memory)
+        player, hammer = super_energy.discover(self.memory, 'hammer-of-sol')
+        self.assertEqual(super_energy.inspect(self.memory, player, hammer)['energy'], .25)
+        with self.assertRaisesRegex(ValueError, 'unsupported super component'):
+            super_energy.inspect(self.memory, player, dict(hammer, view=0x1450))
+
     def test_no_native_transition_does_not_repeat_the_write(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(super_energy.time, 'monotonic', side_effect=[0, 6]):

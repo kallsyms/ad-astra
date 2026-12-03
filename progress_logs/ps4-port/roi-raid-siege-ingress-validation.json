@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "date": "2026-12-02",
+  "scope": "Offline production ingress repairs and source audit for the ordinary Siege Engine; no native gameplay acceptance.",
+  "host": "epyc2",
+  "isolated_source": "~/d1-ps4-lab/roi-raid/siege-production-preflight/src",
+  "source_hashes": {
+    "v2/internal/bap/roi_raid_siege_actors.go": "26e5eea2e18006b27b070d5fd645864dc6524b3ef16dc40f9bdfb398d06f5d42",
+    "v2/internal/bap/roi_raid_siege_actors_test.go": "05debfaec5a5f53db77294c526a441e2468112bd454037748061c5beb40bb213",
+    "v2/internal/bap/roi_raid_siege_carry.go": "8ec481fdd46067090118087029111c6c4006a6aff833e36d4dab829ef2a90c26",
+    "v2/internal/bap/roi_raid_siege_progress.go": "a4404226bdcac1daa3a207c921b292100150cc29525a3f38baf96ce981ebc759",
+    "v2/internal/bap/roi_raid_siege_progress_test.go": "3ebea92d92940a866a9e4a853c8b64eaead0649dbedeb8b223ef4876f139c080",
+    "v2/internal/bap/roi_raid_siege_cinematic.go": "284657e7377d807f5f40741fae67c33c5c817f2b42966b83838f4ccda795faef",
+    "v2/internal/bap/roi_raid_siege_cinematic_test.go": "cd4fc6c1714a67245f2e1c9fbdf48143468e687695d7badf4ab8f4a9f7c259f3",
+    "v2/internal/bap/mission_cinematic.go": "9bef76b61e92de47b876729c32a7a174af13a2badbe50b9685bf08672b2f53db",
+    "v2/internal/bap/roi_raid_contract.go": "aa301aa0279ff62a1ade4408e287a5f15aa29b67b8211d992eb060f37f6c385c",
+    "v2/internal/bap/roi_raid_input.go": "8a234db480a745c38cae48cae448ea5bdf0ad16f29fe7bc1ca1639760fe3ef89",
+    "v2/internal/bap/roi_campaign_tomb.go": "177c3dbe314c96daedd8a1f5129375f3b9e49ecc420765a8ada31a54f99abf69",
+    "v2/internal/bap/roi_campaign_tomb_escape.go": "e45524b843dc3efa4a2dd45f205151e1705ef7aa2f02759090963d0a06758dc8",
+    "v2/internal/game/roi_raid_definition.go": "c5904ef1a1f29a3acc585d74ca726784617067fc4f303f918a08525496a3351c",
+    "v2/internal/game/scripts/roi_raid.js": "7d13105e9b4404917c401c4e70070d34b549e5d5d46f0e4e678781e9585c6774",
+    "tools/ps4/roi_raid_siege_observation_contract.py": "ceb5afadc479b4d0ba5579c0d5b305df36cc29dce9850fed2e79b235196dfd41",
+    "progress_logs/ps4-port/roi-raid-source.json.gz": "1882e2070d29c9f5c30043a7f8181116d82d57a1865d95c3056bc4964d0a4452",
+    "progress_logs/ps4-port/roi-raid-encounter-source.json.gz": "d9ded32f918b446fa9f693988de13b1dfccce373458a2fee7f8828a7e014251f",
+    "progress_logs/ps4-port/roi-raid-siege-source.json.gz": "1b5256428dde02090c5d7bad24ce008a39f42c88240ae405a6ff8f95057d7178"
+  },
+  "checks": [
+    {
+      "command": "go test -race ./v2/internal/bap -run \"Test(ROIRaidSiege|MissionCinematic)\" -count=1",
+      "result": "PASS",
+      "bap_seconds": 28.161
+    },
+    {
+      "command": "go test ./v2/internal/bap -run TestROIRaidSiege -count=1",
+      "result": "PASS",
+      "bap_seconds": 1.174
+    },
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run \"Test(ROIRaidSiege|MissionCinematic|ROICampaignTombSameSlice)\" -count=1",
+      "result": "PASS",
+      "bap_seconds": 2.957,
+      "game_seconds": 0.26
+    },
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run \"Test(ROIRaid|MissionCinematic|ROICampaignTombSameSlice)\" -count=1",
+      "result": "PASS",
+      "bap_seconds": 16.457,
+      "game_seconds": 11.749
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "PASS",
+      "toolchain": "go1.26.11"
+    },
+    {
+      "command": "gofmt -l scoped Siege Go files and shared hook files",
+      "result": "PASS",
+      "output_empty": true
+    },
+    {
+      "command": "git diff --check scoped code/documentation",
+      "result": "PASS"
+    },
+    {
+      "command": "roi_raid_siege_observation_contract.py with exact native56578 image and private source inputs",
+      "result": "PASS",
+      "rejected_mutations": 21
+    }
+  ],
+  "meaningful_boundaries": [
+    "Native outer Orbis Nest-exit trigger requests separate source F6 movie admission; fresh Current/Ready/Started and owned ordered F6 Started/Retired are required before playable Siege.",
+    "Foreign, early, older and duplicate movie retirements cannot advance; current admitted party members must all finish their own whole publication.",
+    "Opening allocates only exact source rig F4:0 with bound feedback request and fresh generation; whole-rig live/dead feedback does not create turret credit.",
+    "Actual encoded current held-part acquisitions and three distinct socket incidents arm F29:108 only after the repaired operational stage. Failed write and early crossing cannot authorize departure; retry and actual later crossing reach only the trench.",
+    "Repair-stage two Captain routes are source-derived, finite normal population is reconstructed, and the fixed actor owns its own zero-demand squad member.",
+    "Meksis requires positive current-generation F2, owned ordinary map23 C12 exact typed victim, then later same-generation retired-zero F2. No pickup or movement credit follows from actor death.",
+    "Wrong member/combatant/map, independent candidate-choice hash, foreign reporter, missing kill, initial zero, pre-retired life, old generation and duplicate reports fail.",
+    "Unwritten repair publication cannot establish actor life; frozen retry retains its generation.",
+    "Rig source observer checks exact full physical identity and five meter definitions; device local setter, target storage, revision increment and public F22 copy are source-qualified without invocation."
+  ],
+  "explicit_unresolved": [
+    "Per-turret/core public ingress and exact independent meter/section gameplay identities.",
+    "Which damage/event condition invokes local expression/device method28.",
+    "First-wall ride/breakdown, authoritative repair deadline source and original drop-skiff schedule.",
+    "Anonymous parts-Captain exact current-life terminal join.",
+    "Physical ramp target, final engine motion and ordinary native escape.",
+    "Opening combat-add/skiff population parity and movie/default-spawn physical acceptance."
+  ],
+  "no_live_actions": true,
+  "no_services_or_db_mutations": true,
+  "no_push": true
+}

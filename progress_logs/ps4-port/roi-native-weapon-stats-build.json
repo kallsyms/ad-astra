@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-01",
+  "build": 56578,
+  "source": "progress_logs/ps4-port/roi-native-weapon-stats.md",
+  "scope": "Three independently joined native equipped weapons; owned persisted creation inputs; zero unqualified gear perk delta; no DB/quest fixture mutation.",
+  "checks": {
+    "focused": "investment0.030s/BAP0.584s",
+    "race": "-race -count=5 investment1.331s/BAP9.357s",
+    "serving": "campaign+strike+native world BAP2.855s/game0.334s",
+    "staticcheck": "v0.8.1 PASS ./v2/internal/investment ./v2/internal/bap",
+    "source_negatives": "7 rejected; see roi-native-weapon-stats-validation.json",
+    "ps3": "Existing hardware weapon grant remains equal"
+  },
+  "files": [
+    {
+      "path": "v2/internal/bap/orbis_weapon_stats.go",
+      "sha256": "74dae809bf7c0eeeab3c183b6eb0dd079a9e0b572de1ca8a82f5677ce51ead1a"
+    },
+    {
+      "path": "v2/internal/bap/roster.go",
+      "sha256": "774cd7bb890a5520134d4158fe7c35d522f380125837d22e2bfdeebb95f0ed64"
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "520a30a0206b522436ceb052c40e58fa3e4ecba20d00df757be944ebc8318a13"
+    },
+    {
+      "path": "v2/internal/investment/orbis_weapon_stats.go",
+      "sha256": "6b6cc929448d7deb23776f132f899baf19f557d0f329e1d1f82090766e1c9f12"
+    },
+    {
+      "path": "v2/internal/investment/orbis_weapon_stats.json",
+      "sha256": "2eec4d5fc7aef3be096d38da93acf30280c78bb6a3d085569cf93d8061af1025"
+    }
+  ],
+  "shared_caller": "Only orbisWorldCharacter invokes owned native stats. Existing PS3 and roster callers retain their prior behavior.",
+  "native": "Ordinary isolated primary1193 damage confirmed on upper4; secondary/heavy and encounter clear remain separate.",
+  "native_wire_observation": {
+    "trial": "roi-raid-foundry-native",
+    "server_sha256": "03f5fc31f9944ecff562d7124cf3467d6f9f6872fb3cb0bd70bb9eb6cad3d7a2",
+    "source": "actual decrypted BAP server_to_client ResourceList, public stat leaves only",
+    "frame_order": 40,
+    "vectors": [
+      {
+        "field": 13,
+        "stat_count": 12,
+        "attack": 400,
+        "raw_magazine": 64,
+        "raw_rate": 20
+      },
+      {
+        "field": 14,
+        "stat_count": 12,
+        "attack": 400,
+        "raw_magazine": 46,
+        "raw_rate": 40
+      },
+      {
+        "field": 15,
+        "stat_count": 12,
+        "attack": 400,
+        "raw_magazine": 54,
+        "raw_rate": 15
+      }
+    ],
+    "scope": "Actual serialized native world resource; native hit/damage not yet accepted."
+  },
+  "combined_king_upper4": "progress_logs/ps4-port/roi-king-upper4-weapon-build.json",
+  "native_ordinary_primary": {
+    "result": "PASS",
+    "trial": "roi-king-upper4",
+    "server_sha256": "26700bf74cbdcee0a8b162c1da3c6180bd27b8a2a208eb04521eb37d735067c6",
+    "hud": "16/114 after prior7/96",
+    "isolated_input": "ordinary primaryR2, no melee/super in isolated sequence",
+    "damage": 1193,
+    "ammo_before": 10,
+    "ammo_after": 9,
+    "target": "Vandal bar reduced to small red remainder",
+    "private_source": "runs/roi-king-upper4/backstep-primary.png",
+    "fixture_change": false,
+    "scope": "Regular primary damage; no encounter/mission completion claim."
+  },
+  "native_wretched_primary": {
+    "trial": "roi-wretched-eye-native",
+    "server_sha256": "28a21c71c4c197b150c9b0be42d332a9ac6347cd901a66dae30f1b731d2d456a",
+    "source": "progress_logs/ps4-port/roi-strike-native-primary-damage.png",
+    "damage": 1042,
+    "ammo_before": 6,
+    "ammo_after": 5,
+    "creation_inputs": [
+      50,
+      40,
+      0
+    ],
+    "fixture_change": false,
+    "scope": "Ordinary primary damage; no enemy kill or completion claim.",
+    "image_sha256": "df875121ad14816c05899f05bb1d69b01de3a6f854dab056804d8d3e226a71cb"
+  }
+}

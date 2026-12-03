@@ -1,11 +1,14 @@
 package bap
 
 import (
+	"bytes"
 	"log/slog"
 	"sync"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 const strikeMatchmakingWait = 60 * time.Second
@@ -25,11 +28,12 @@ type strikeSearchGroup struct {
 	members   []*strikeSearch
 }
 type strikeSearch struct {
-	session  *Session
-	account  string
-	peer     []byte
-	name     string
-	launched bool
+	session    *Session
+	account    string
+	peer       []byte
+	descriptor *worldwire.JoinDescriptor
+	name       string
+	launched   bool
 }
 
 func (m *strikeMatchmaker) removeLocked(s *Session) {
@@ -93,13 +97,28 @@ func (m *strikeMatchmaker) enter(s *Session, raw []byte, now time.Time) {
 	slog.Info("strike matchmaking queued", "session_id", s.id, "activity_hash", hash, "reserved_slots", len(group.members), "capacity", strikeFireteamSize, "deadline", group.deadline)
 }
 func (m *strikeMatchmaker) publish(s *Session, record []byte, name string) {
+	m.publishDescriptor(s, record, nil, name)
+}
+
+func (m *strikeMatchmaker) publishDescriptor(s *Session, record []byte, descriptor *worldwire.JoinDescriptor, name string) {
 	if len(record) != 60 || name == "" {
+		return
+	}
+	if s.activityBuild() == bapwire.ClientBuildOrbis56578 && descriptor == nil {
+		return
+	}
+	if descriptor != nil && !bytes.Equal(descriptor.Peer.Marshal(), record) {
 		return
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, p := m.findLocked(s); p != nil {
 		p.peer = append([]byte(nil), record...)
+		p.descriptor = nil
+		if descriptor != nil {
+			retained := *descriptor
+			p.descriptor = &retained
+		}
 		p.name = name
 	}
 }
@@ -111,13 +130,23 @@ func (m *strikeMatchmaker) launching(s *Session) {
 	}
 }
 func (m *strikeMatchmaker) candidate(s *Session) ([]byte, string) {
+	peer, _, name := m.candidateWithDescriptor(s)
+	return peer, name
+}
+
+func (m *strikeMatchmaker) candidateWithDescriptor(s *Session) ([]byte, *worldwire.JoinDescriptor, string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	g, p := m.findLocked(s)
 	if g == nil || p.launched {
-		return nil, ""
+		return nil, nil, ""
 	}
-	return append([]byte(nil), p.peer...), p.name
+	var descriptor *worldwire.JoinDescriptor
+	if p.descriptor != nil {
+		retained := *p.descriptor
+		descriptor = &retained
+	}
+	return append([]byte(nil), p.peer...), descriptor, p.name
 }
 
 func directorActivityHash(raw []byte) (uint32, uint32, bool) {
@@ -140,7 +169,7 @@ func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {
 	switch req.Subtype {
 	case DirectorActivitySubtypeDirectorSelection:
 		selection, err := ParseDirectorSelection(req.SelectionRaw)
-		if err == nil && strikeMatchmakingAllowed(selection) {
+		if err == nil && strikeMatchmakingAllowedForBuild(selection, s.activityBuild()) {
 			m.enter(s, req.SelectionRaw, time.Now())
 		} else {
 			m.remove(s)
@@ -150,11 +179,17 @@ func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {
 		if s.server.RequireAuthentication {
 			name = s.localOnlineName
 		}
-		m.publish(s, req.PeerRecord, name)
+		m.publishDescriptor(s, req.PeerRecord, req.PeerJoinDescriptor, name)
 	case DirectorActivitySubtypePeerReservation:
-		peer, name := m.candidate(s)
+		if s.activityBuild() == bapwire.ClientBuildOrbis56578 {
+			selection, err := ParseDirectorSelection(req.SelectionRaw)
+			if err != nil || !strikeMatchmakingAllowedForBuild(selection, s.activityBuild()) {
+				return nil
+			}
+		}
+		peer, descriptor, name := m.candidateWithDescriptor(s)
 		if len(peer) == 60 {
-			return buildPeerDirectorStatus(req, peer, name, 300)
+			return buildPeerDirectorStatusForBuild(req, peer, descriptor, name, 300, s.activityBuild())
 		}
 	}
 	return nil

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "purpose": "King source station approach then separate power-box interaction; combined native equipment and Temple NPC constructors",
+  "normal": {
+    "source": {
+      "sha256": "0df47892f0abc3f6616ee3208aeff86ffacd2894900dab4d24a1a5d016e536c1",
+      "files": 19185,
+      "scope": "all .go/.json/.gz/.js plus go.mod/go.sum; relative path NUL raw sha256"
+    },
+    "binary": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-station-gate/d1-v2-server-king-station-normal",
+    "sha256": "6847530411240914158888fe0c25c988cd293eeabc4ddbe4e44278b33f6ecb49",
+    "spawn_group": "9f973f52"
+  },
+  "reachability_fixture": {
+    "source": {
+      "sha256": "95120f52b8597a13889c4018e9ab0717e45e6b216bd37e65676e442c0ced5c09",
+      "files": 19185,
+      "scope": "all .go/.json/.gz/.js plus go.mod/go.sum; relative path NUL raw sha256"
+    },
+    "binary": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-station-gate/d1-v2-server-king-station-gondola",
+    "sha256": "58e075df5c087551e4f86bb8843dc62430e0b60d6cec64e60b59e030c34d52a9",
+    "spawn_group": "c42d3345",
+    "scope": "one source constant changes native initial and post-F6 spawn selection; no mission/quest/offer/inventory/cache state change",
+    "limits": "bypasses lower landing-to-station travel, so cannot establish full ordinary route acceptance"
+  },
+  "shared_scenes": [
+    9,
+    8
+  ],
+  "compiler": "go1.26.3",
+  "changed_source": "v2/internal/bap/roi_campaign_king.go",
+  "normal_file_sha256": "d55067d499dc3f6d00d79d7c228c378a4fc9c4b5536edc43afe0f0e5c0ae41b7",
+  "fixture_file_sha256": "4298f4c593cbdd79b358bf5415fbea9b4110c5b709d6bb25c8a3ca3072522400",
+  "overlay_sha256": "e59c3e6be3094917f8460718b123418b689198625c49e47bc9243cc55244308c",
+  "new_flags": "none",
+  "source_receipts": [
+    "roi-king-spawn-contract.json",
+    "roi-king-gondola-approach-contract.json",
+    "roi-iron-temple-npc-source.json"
+  ],
+  "tests": {
+    "normal": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.932s",
+    "fixture": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.834s",
+    "equipment_temple": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.750s"
+  },
+  "native_validation": "pending ordinary owned trigger and real power interaction on corrected build; no emulator control by campaign worker"
+}

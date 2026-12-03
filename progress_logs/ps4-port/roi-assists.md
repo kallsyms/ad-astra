@@ -316,3 +316,112 @@ Both owned client/server pairs for the final ground and scenario trials are
 stopped. No assist or debugger remains active. The shared platform/catalog
 adapter was not changed or stopped. Native Tower world admission, actual mission
 weapon pickup and damage resistance remain unverified.
+# 2026-12-01 addendum: equipped King Hunter vitality lifetimes
+
+The later Store-equipped level40/Light300 Hunter retained the same qualified
+native vitality maxima **65/65/85/85**. In the owned `roi-king-copy64` King trial,
+a 100x, 180-second invocation completed and verified exact baseline restoration.
+A separate 300-second invocation stopped when the local body died during
+ordinary traversal. Its journal recorded `restore_refused` at the no-live-body
+guard; it did not follow the replacement. Read-only discovery on the new body
+returned fresh **65/65/85/85**. The helper was not running when that client and
+server stopped cleanly.
+
+The [King travel receipt](roi-king-gondola-travel.json) preserves journal hashes,
+body lifetime boundaries and limitations. These checks qualify readback,
+restoration and replacement refusal on the equipped Hunter. They do not prove
+invulnerability, damage resistance, an outgoing hit or a kill. The new usage
+wording in `tools/ps4/assist-usage.md` reflects the additionally observed baseline.
+
+## 2026-12-01 addendum: upper King combat and controlled restoration
+
+`roi-king-upper2` reached actual rendered, attacking Stealth Vandals, then lost
+the owned body. The vitality helper stopped and refused dead-lifetime
+restoration. A server checkpoint error independently prevented the ensuing
+restart. The death cause was not sufficiently observed to distinguish ordinary
+damage from knockback/fall; max-stat scaling remains unverified as protection.
+The [contact/wipe receipt](roi-king-upper-contact-wipe.json) preserves its exact
+body, journal and original screenshot hashes.
+
+In the fresh `roi-king-upper3` comparison, the equipped Hunter's owned Golden
+Gun naturally charged, and one guarded refill produced native readiness and
+the actual **SUPER CHARGED** HUD message. No cast or enemy kill was tested.
+A private snapshot restoration edge kept the mission phase pending despite a
+responsive body. Before stopping, an owned SIGINT let the vitality helper's
+normal `finally` path restore the same component; a separate read verified
+65/65/85/85. The [native playthrough log](roi-king-native-playthrough.md)
+retains the exact journals and the separate mission-state boundary.
+
+## 2026-12-02 · Sunbreaker and ordinary weapon ammunition
+
+The solo raid operator retained the controller on epyc2 in
+`roi-raid-titan-solo-rev125-full-native`. The inspected 56578 Titan kept
+PID 2905025, start ticks 47950656, body `3afaca95` and Hammer component
+`49facb11` across both casts. The equivalent installed Sunbreaker grid
+selects slot 1, pattern 14 for Hammer of Sol. Live discovery matched the
+exact installed component definition `80a7e2ac`, view `0x15d0` and
+schema `808023e7`. The extracted definition SHA-256 is
+`a52b165278279c9887fbcb27ff2e67c00fe82c580a54bb9c310fd17b0e7cbbd4`.
+The verified native charge and publication instructions match the
+Golden Gun fingerprints. [Installed Sunbreaker progression and selectors](roi-raid-titan-preflight.md)
+
+The initially full Hammer had charge 1.0 and one available charge.
+The operator's ordinary L1+R1 at Unix 1796246024.013 visibly equipped the
+Hammer. The same component reported charge 0.998413 and one used charge at
+1796246024.086. After ordinary R2 throws and cast expiration, charge reached
+0.0 and then naturally recharged. The passive receipt recorded a briefly
+negative published fraction at expiration, followed by positive rising
+charge and publication. The refill helper requires finite, nonnegative
+samples and refuses an active or stalled cast.
+
+The authorized one-shot refill required three increasing native samples
+with zero charges available. The journal planned one write to the exact
+owned component's `+0x1fc` charge float at 1796246118.641. It changed
+0.122109 to 0.999900. A native tick released the used charge and published
+1.000001, with charge 1.0 and one available, by 1796246118.744. The helper
+exited. Ordinary L1+R1 at 1796246148.455 consumed readiness again, and
+subsequent R2 showed a Hammer throw and visible fiery impact. The passive
+readback saw 0.996825 and zero charges available at 1796246148.532. This
+qualifies same-lifetime rechargeable Hammer of Sol and its post-refill
+reactivation on this Titan.
+
+The read-only ammunition comparison resolved the same Guardian's installed
+weapon selector `80a759e9/0x418/808024b2`. The equipped owner handles begin
+at selector `+0x1f4`, at a 12-byte stride. Each weapon object row links
+through `+0xa8` to its `808020ce` component and through that component's
+`+0x60` to the weapon state. The two states matched source definitions
+`80a6a08f/0x3240` and `80a6a0d6/0x3070` of class `80aaba30`.
+The installed dynamic class names a magazine field with schema `80802135`.
+The live magazine offset is `+0x2250` for both exact weapon states, verified
+by owner, schema, signed parent offset, and the self-handle/offset pair.
+Native getters `0x707470` and `0x707320` return reserve and loaded rounds
+from magazine `+0x240` and `+0x244`.
+
+| Ordinary control | Reserve before → after | Loaded before → after |
+| --- | --- | --- |
+| Primary shots | 34 → 34 | 16 → 8 |
+| Primary reload | 34 → 26 | 8 → 16 |
+| Special reload | 4 → 0 | 0 → 4 |
+| Two observed special shots | 0 → 0 | 4 → 2 |
+
+The special reload settled at Unix 1796246298.308. The observer saw the two
+subsequent loaded decrements at 1796246301.950 and 1796246303.326. Both
+reserves later increased in one sample, primary 26 → 130 and special
+0 → 4, while loaded counts held. All ammo observation was read-only.
+Native reserve setter `0x708000` writes `+0x240` and also performs
+weapon notifications and HUD reserve bookkeeping. Ammo replenishment
+continued through ordinary gameplay.
+
+The helpers exited and the operator retained the live raid. The original
+private journals have these SHA-256 values.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Natural Hammer cast and recharge | `df8b2b881ed07c1be1068c3690b01a570a94719ee701fdf81f863471187ca21b` |
+| Single refill | `6cee9ef843f127bf301dfc81d2cd3cbab314daa2dc212eed9748b90ad1d53333` |
+| Passive post-refill cast | `1ed6e2867393e8c31de5fc5ec80e23d81df306f69a9f45059b9de4a57621da48` |
+| Visible post-refill impact, `coord-hammer-cast-c2-3.png` | `6080b3b0b9f3ae4552c2cc41940513d05b34e2495e32dc00849d5ce047f88077` |
+| Primary and special ammunition samples | `6cf45118d0cd5b2f5d63f9a362c59e71f759d18b2879a2af218826506d729e31` |
+
+Fourteen assist regressions passed on epyc2. The current command and
+expected-body option are in [assist usage](../../tools/ps4/assist-usage.md).

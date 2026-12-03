@@ -1,5 +1,34 @@
 # RPCS3 Automation Tools
 
+The PS4 preservation helpers are documented in [tools/ps4/README.md](ps4/README.md).
+
+`tools/ps4/renderer_ce_de_controls.py` runs synthetic PM4 submissions through
+baseline and patched Liverpool schedulers. The
+[PS4 renderer controls](ps4/README.md#check-constant-engine-publication-order)
+describe how to run the comparison against an existing shadPS4 build.
+
+`tools/ps4/roi_raid_carry_incident_contract.py` preserves installed raid carry
+incident selectors and the native accepted-use entry point with explicit missing
+publisher joins. It is an offline source exporter; see the PS4 helper guide.
+Its `np_plus_observe.py` records source-qualified private multiplayer permission
+booleans and identity equality from an owned Linux trial without writing memory.
+`tools/ps4/cooperative_access.py` exports the installed SDK result, paid-tier
+key, native source slot and cooperative requirement join; it grants no access.
+`tools/ps4/orbis_player_startup_contract.py` exports the stock F12 assignment
+comparison and Started prerequisite with hash-pinned native consumer/schema
+joins. It reads only the executable and does not alter player state.
+`tools/ps4/route_follow.py` repeats short, measured floor legs with keyboard-mapped
+controller input and verifies the owned player's displacement after release.
+[PS4 route usage](ps4/README.md#repeat-a-measured-floor-leg).
+Timed routes can reuse one Wayland keyboard for their guarded pulses.
+[Persistent keyboard usage](ps4/README.md#reuse-the-wayland-keyboard-during-timed-routes).
+`tools/ps4/pad_observe.py` samples the supported emulator's live pad axes
+during ordinary inputs. [PS4 pad observation usage](ps4/README.md#observe-the-emulators-pad-state).
+`tools/ps4/camera_observe.py` reports the owned player's native eye position,
+view forward vector, yaw and pitch. [PS4 camera usage](ps4/README.md#read-the-owned-camera-heading).
+`tools/ps4/tomb_sprint.py` measures and steers continuous Site 6 sprint on the
+owned Tomb X11 trial. [Tomb sprint operator commands](../progress_logs/ps4-port/roi-tomb-sprint-control.md).
+
 ## Source declaration inventories and read-only Ghidra queries
 
 `source-symbol-inventory` inventories supplied Go source files with the Go AST,
@@ -178,7 +207,10 @@ The command reads once to the current EOF and prints JSON to stdout. It has no
 client controls, network access, or file writes. `-input -` reads stdin. Omit
 filters to inspect all decoded records; keys are hexadecimal. Explicit directions
 other than `client_to_server` are ignored. An absent direction is accepted for
-legacy traces. `-native-field 7`
+legacy traces. The default schema dialect is `-client-build ps3`; use
+`-client-build orbis-56578` for PS4 1.33 traces. The report retains native sensor
+identities and records the chosen dialect in `client_build`; it does not convert
+Orbis records into the legacy mission schema. `-native-field 7`
 requires that numeric native field to be present, so the returned frame,
 timestamp, sequence, and record index identify its last observed value.
 
@@ -5591,6 +5623,23 @@ identity and array headers; public display values must not replace raw gameplay
 values. The talent catalog generator also exports `80804628` passive perk indices
 from each native property, resolved against stored node/step/random selections.
 
+For build56578, `tools/ps4/weapon_stats.py` separately qualifies the installed
+three-weapon raw vectors, complete36-entry stat order, native world13–15 wire
+fields and executable Attack consumer. Its embedded source is
+`v2/internal/investment/orbis_weapon_stats.json`; `tools/ps4/item_power.py` supplies
+the independently qualified creation-level/quality-to-Attack calculation. See
+`tools/ps4/README.md` for arguments and the deliberately limited item/input scope.
+`tools/ps4/device_controllers.py` independently qualifies build56578 F22 channel
+value/applied-revision feedback and source names. Its contract explicitly leaves
+authored endpoint polarity, grenade/drop mechanics and door closure unresolved.
+With repeated `--tags`, `--world-root HEX` and `--require-targets`, version2 also
+qualifies each controller's exact authored instance through the native64-bit
+placement identity and resolver. The54-controller Vosik source join is retained
+in `progress_logs/ps4-port/roi-raid-vosik-device-targets.json.gz`.
+`tools/ps4/roi_raid_vosik_dispenser_contract.py` follows those nine dispenser
+targets through the stock kind10 entity-creation handler into the carry and
+carried-effect source. It does not manufacture possession, lane or impact.
+
 ### Executable quest and mission reward policies
 
 `generate_reward_policies.py` joins the 31 web evidence records, active item and
@@ -8607,11 +8656,43 @@ startup profile, shadNet sign-in, signed package catalog, item index and
 cross-build incident index extraction. `ps4/scene_catalog.py` exports the native
 placed-sensor closure, and `ps4/roi_campaign_sources.py` joins its squad/member
 alternatives and AI routing without inferring encounter activation.
+Its optional `--spatial-output FILE --spatial-squad REGISTRY:1:INDEX` mode also
+requires `--native-image` and `--legacy-elf`; it joins the complete squad,
+point and region layouts before exporting scoped actor placement candidates.
+Those points establish neither player floor nor continuous safe paths.
+`ps4/roi_campaign_scalar_defaults.py --image EBOOT --schemas SCHEMA_FIELDS.json
+--output DEFAULTS.json` qualifies the fresh native profile's scalar initialization,
+including every typed default write. The offline `v2/cmd/d1-roi-profile-defaults`
+helper requires `-local-store-fixture -db -account -character -evidence` and
+adopts that baseline only with explicit local-fixture provenance; stop all fixture
+writers first. It preserves existing native values and rejects imported profiles.
+It grants no items or completion. Unknown profiles receive no automatic backfill.
+
+For an explicitly authorized, fully unlocked local selection fixture,
+`v2/cmd/d1-roi-campaign-fixture -local-store-fixture -supply-main-campaign -db
+STOPPED_COPY -account OWNER -character CHARACTER -evidence PROVENANCE` supplies
+the13 ordered main quest claims through ordinary Store objective and vendor
+APIs. Preserve a backup and stop every fixture writer first. The receipt lists
+each supplied step, the terminal native stage and declared SIVA Cache Key.
+This is supplied prerequisite state: it creates no campaign activity awards,
+native gameplay/film events or Young Wolf's Howl. Existing unrelated quests and
+native values remain intact; replay grants no second key.
+
+`ps4/inventory_layout.py` joins native reference ranges to public bucket hashes
+and checks the executable's 340-entry profile array. `ps4/dynamic_type.py`
+normalizes script-defined class metadata while preserving the distinction
+between storage offsets and method ordinals. Their inputs and limits are in the
+[Orbis tools guide](ps4/README.md).
 
 `ps4/roi_strike_contract.py` preserves scoped native candidate tiers, entity
 placements and firing-area routes. `ps4/roi_strike_collectible_layout.py` joins
 registered executable GUID/typed-field metadata before extracting the Wretched
-Eye Hoard's native target. Usage, private input requirements and limits are in
+Eye Hoard's native target. Its importable `native_type_index(image)` and
+`native_fields_for_schema(image, schema, index=None)` resolve all14,848 installed
+source IDs, including classes whose GUID changed. Recursive kind11 metadata
+retains fixed-array counts, strides and child fields; a complete old/new typed
+order comparison is required before using an old consumer offset. Usage,
+private input requirements and limits are in
 the [Orbis tools guide](ps4/README.md); extracted source and acceptance limits
 are in the [Wretched Eye log](../progress_logs/ps4-port/roi-strike.md).
 
@@ -8621,6 +8702,252 @@ objectives, native Shiro action and two-key declaration.
 expression operands with independent executable layout joins. Reproduction
 commands and the unqualified voltage/deposit boundary are in the
 [Wrath log](../progress_logs/ps4-port/roi-raid.md).
-`ps4/roi_raid_monitor_contract.py` adds a direct PS4 ELF relocation, method-table
-and count/identifier producer trace for the Foundry object monitor; it preserves
-the unresolved dynamic type-ID linkage and grants no voltage credit.
+`ps4/roi_raid_monitor_contract.py` joins the installed Foundry monitor class
+through the complete native type index, GUID registry, ELF relocations and
+reflected method table to its actual count/identifier producer. That report
+does not contain personal voltage, deposit or charge credit.
+Pass `--network-descriptors <schema-fields.json>` from the qualified native
+descriptor export to include the independent F27 authority/report wire closure.
+`ps4/roi_raid_foundry_attached_contract.py --native-image PRIVATE_ELF
+--tags PRIVATE_BEACON_AND_CHILD_TAGS --output OUTPUT.json.gz` preserves the
+beacon-related conditional attachment tree and two actual effect identifiers.
+The default export leaves predicates, recipient attribution, stacks and lifetime
+unqualified; no positive personal Voltage credit follows from this export.
+`--runtime` additionally retains its actual64-target native pattern updater,
+source countdown parameters and the F24 getter/authority-echo negative control.
+`--conditions` adds the native inclusive four-stack callback, real charged-effect
+creation, distinct countdown-expiry flag and attached-identifier match/cleanup
+consumers. `--station` includes those passes and the station's native eligibility
+check, positive charged-effect predicate and accepted-use cleanup/action sequence.
+Its generic criterion-bypass flag remains explicit; ordinary UI caller flags
+and personal station attribution need separate evidence. Repeated `--tags`
+directories must include the fragment/charged/flag entity closures, property
+adapter `80aacb9d` and, for `--station`, the actual station component/entity and
+accepted-use pattern. `--validate` runs the station pass against the supplied
+source plus eight independently changed source controls and writes their
+rejections. See [Foundry effect boundaries](../notes/ps4-raid-foundry-effects.md).
+`--punishment` includes those passes plus the expiry flag's lifetime and the
+real charge-detonation holder/event/damage resource with native damage dispatch.
+It additionally needs `8179ee73`, `8179ee96`, `8179eedf`, `8179eeed` and named
+metadata `80aacba2`. Combining `--punishment --validate` checks eleven source
+mutations. The original punishment filter assignment remains unrecovered.
+
+`ps4/roi_raid_contact_contract.py` follows the beacon's actual kind26 callback
+registration, contact queue update and target-payload consumer. It retains the
+empty installed payload list and the still-unqualified personal pickup boundary.
+`ps4/roi_raid_named_incident_contract.py --native-image PRIVATE_ELF
+--tags PRIVATE_ACCEPTED_USE_AND_INCIDENT_TAGS --network-fields SCHEMA_FIELDS.json
+--output OUTPUT.json.gz` joins the station, three Siege sockets and Aksis back
+accepted-use actions to the native incident registry and actual player-payload
+factory/manager. Aksis1932 uses selector3/player; its2290 companion has selector0
+and is explicitly excluded from the player decoder. The source actions precede
+the back pattern's context rebind. The native38-byte payload identifies a player
+but contains no target sensor or position, so admission/current-life and each
+encounter's physical provenance remain serving responsibilities.
+`ps4/roi_raid_siege_contract.py` retains the Siege rig/skiff, physical part
+assets, carried/released children, complete component endpoint bindings and20
+complete executable layout joins. It extracts the distinct installed ten-second
+carry countdown and release-effect lifetime, plus three part effect identifiers.
+The rig's three child interactables retain their exact accepted-use patterns
+whose distinct named-action identifiers match the individual repair parts.
+Ordinary use of the map's
+hard-named physical parts is reconstructed; the export does not establish a
+installed-socket report or native gameplay acceptance. See the
+[Siege log](../progress_logs/ps4-port/roi-raid-siege.md).
+
+`ps4/roi_raid_aksis_contract.py` retains Aksis controller/candidate/AI identities
+and native gate descriptors. `ps4/roi_raid_aksis_input_contract.py` follows the
+chest damageable, weakspot attachment/interactable, reflected native method
+tables and empty contact-payload boundary. These exporters generate no gameplay
+observations. Usage and acceptance limits are in the
+[Aksis log](../progress_logs/ps4-port/roi-raid-aksis.md).
+
+`ps4/roi_raid_aksis_projectile_contract.py --native-image PRIVATE_ELF
+--tags PRIVATE_TAGS --output OUTPUT.json.gz` joins the named weapon barrel to
+its two native typed resource fields and retains the exact native getters.
+The source variants reference distinct Arc/Solar/Void entities. This does not
+identify an observed shot, charge duration, projectile allocation or impact.
+Add `--damage-labels` for the three actual projectile impulses and their native
+225-entry classification dictionary. Add `--hit-producer` for version3, which
+also checks the independent hit+28 → context+2e4 → C12+4b copies and compact
+codec. Neither joins the script impulse's import to an observed cannon hit.
+The native 14-flag, 56-bit decoder is separate from the PS3 shotgun helper;
+two source cannon labels also occur in an actual Golden Gun-associated report.
+See [the source and seven instruction controls](../progress_logs/ps4-port/roi-raid-aksis-projectile-hit-validation.json).
+`--damage-rules` adds version4, the shared Servitor section and actual native
+include/exclude rule, overlap and first-match scale consumers. Supply metadata
+`80aac4e7` and damage component `8179e486` as additional dependencies. Its rule
+accepts types1/2/3 and label3; that rule alone does not enforce element matching
+or cannon charge time. Eight instruction/data mutations reject.
+`--package-class-report REPORT.txt` adds version5, joining the actual native
+global class selector to the installed dictionary. Generate the public metadata
+report with `tag_meta -v d1_roi PACKAGES 80aacb82 --same-reference`; exactly one
+`808006ba` entry is required. The exporter verifies its GUID/registry, cached
+lookup and native type comparison. Seven changed report/instruction controls
+reject. This option implies `--hit-producer`; it generates no gameplay fact.
+
+`ps4/roi_raid_managed_object_contract.py --native-image PRIVATE_ELF
+--output OUTPUT.json.gz` checks the F4 creation branch's authoritative Source
+reference, construction context and fresh entity allocation. This branch does
+not adopt an existing autonomous cannon/charge drop. Five actual instruction
+controls and the explicit scope limit are in
+[the source validation](../progress_logs/ps4-port/roi-raid-managed-object-validation.json).
+
+`ps4/roi_raid_aksis_impact_contract.py --native-image PRIVATE_ELF --tags TAGS
+--tags VENT_ENTITY_COMPONENTS --tags SHARED_METADATA --output OUTPUT.json.gz`
+retains all seven actual vent damage components, type4-only source rules and
+zero-vitality response entities. It also follows the charge contact-created
+entity to its numeric action18 registration/indirect dispatch. This supplies no
+attributed impact or consumed charge. See
+[the source controls](../progress_logs/ps4-port/roi-raid-aksis-impact-validation.json).
+
+`ps4/roi_raid_aksis_carry_contract.py` additionally accepts `--clock-control`
+to preserve the shared charge's accepted-use pattern and its native local
+countdown-control receiver. Supply the existing carry dependencies plus charge
+components `817ec38b`/`817ec38f`, pattern `817ec397`, and adapter `8165e3d0`.
+The state byte13 is retained numerically. This path does not produce a BAP
+possession, throw or impact receipt; the default version3 export is preserved.
+
+`ps4/roi_raid_aksis_pillar_contract.py --native-image PRIVATE_ELF
+--tags PRIVATE_COMPONENTS --source PRIVATE_SCENE.json.gz --volumes VOLUMES.json.gz
+--network-fields PRIVATE_SCHEMA_FIELDS.json --output OUTPUT.json.gz` joins the
+actual pillar/monitor references, full Aksis controller closure, volume geometry,
+native Exclude/Inside consumer and F28 count/echo producer. Repeated `--tags`
+directories merge extracted resources. The output is a query source contract;
+it does not establish safe floor, a live personal sample or earned survival.
+
+`ps4/trigger_volumes.py` ports scoped F58 geometry through complete native/legacy
+typed layout joins and validates declared identities, transforms and bounds.
+Its output is source geometry, not safe floor or a live personal monitor event.
+See the [Orbis tools guide](ps4/README.md) for required inputs and exact scope.
+
+`tools/ps4/incident_indices.py LEGACY_REPORT ORBIS_REGISTRY OUTPUT
+--native-only-output NATIVE_ONLY_OUTPUT` reproduces both the cross-build incident
+hash join and the installed native-only identities. The latter retains ordered
+compound events in a distinct internal canonical range after the legacy catalog;
+it assigns no legacy meaning to an unmatched native hash. The bounded server
+contract and source checksums are in
+`progress_logs/ps4-port/roi-native-incident-union.json`.
+
+The same `roi_campaign_sources.py` export accepts `--actor-output FILE` with
+repeated `--actor-template HEX` and both metadata images. It joins the complete
+AI-definition field order from the existing PS3 interface reference to its
+native offset, then exports the typed interface name hash and resource checksums.
+That identity is distinct from the placed entity name. A matching native combat
+report remains necessary to qualify its use as a terminal combatant binding;
+`progress_logs/ps4-port/roi-king-stealth-combatant.json` records the King example.
+
+Add repeated `--actor-squad REGISTRY:1:INDEX` to that identity export to retain
+all authored member/tier placement arguments and resolve each combatant from its
+typed initializer override, falling back to the base interface only on the
+empty-name sentinel. The exporter checks the complete old/native initializer and
+interface field order. See `notes/fixed-actor-combat-identity.md` for the recovered
+producer rule; candidate choice names and display identity remain separate.
+
+The build56578 native F1 quota consumer can be reproduced with
+`ps4/squad_feedback_contract.py --image EBOOT --wire-descriptors SCHEMA_FIELDS
+--output OUTPUT.json.gz`. It exports the getter, member-removal increment and
+generation-reset contract, preserving the distinction between a reference
+predicate, consumed quota and a kill. See the
+[PS4 tool index](ps4/README.md) for scope and source artifacts.
+
+`ps4/roi_raid_foundry_station_contract.py` joins the installed Foundry station
+F27/F58 pairs to the native filtered-volume getter and exact source-F12 player
+predicate. It checks the complete97 managed-controller closure for other
+explicit references to the borrowed filters; `--validate` rejects five source
+mutations. Inputs and reproduction are documented in
+`progress_logs/ps4-port/roi-raid-foundry-station-probe.md`. The output qualifies
+a bounded occupancy query, with no observed deposit or Voltage ownership claim.
+
+The existing `ps4/roi_raid_foundry_attached_contract.py --ui-callers` additionally
+exports the registered25c8 selected-interaction query's flags0 path through the
+2ac3 interface, distinct from helper callers passing bypass flags0x3f. It retains
+the ordinary input/owner acceptance limit explicitly. Earlier source export
+versions remain reproducible without the new option.
+Add `--guardian-components PRIVATE_CAPTURE` and the corresponding source tag
+directory to qualify the retained owner-guarded Guardian definition80b1a06f
+as the source of runtime25c8. The exporter pins that capture's checksum and
+exports only its definition/schema/view join and hashes, without private
+component addresses. The v7 artifact and mutation controls are documented in
+`notes/ps4-raid-foundry-station.md`.
+
+`ps4/damage_status_contract.py` exports the exact56578 native damage getter and
+source meter definitions. `ps4/damage_observe.py` consumes that contract for
+bounded read-only player or independently source-bound target observation. It
+pins process lifetime, fingerprints native functions and validates full entity
+and component handles, typed meter arrays and stable before/after state. It has
+no write mode. Current/secondary fractions remain separate; unmodified maxima
+do not include optional native player-section modifiers. See
+`notes/ps4-damage-observation.md` for commands and interpretation limits.
+Run its offline controls with
+`PYTHONPATH=tools/ps4 python3 -m unittest discover -s tools/ps4 -p test_damage_observe.py`.
+
+`ps4/roi_raid_siege_observation_contract.py` specializes those getter proofs for
+the exact installed Siege rig F4:0 and its five independent damage meters. It
+accepts `--native-image`, repeated `--tags`, `--player-definition`, the original
+`--reference-node-definition`, `--output` and `--validation`. Its compact output
+works with the existing read-only observer using managed config `8179f62e` and
+trial-owner-qualified full allocation/owner/component handles. It also retains
+local expression/device links as source evidence, without assigning turret/core
+roles, invoking a setter or converting meter changes into raid progress. See
+`progress_logs/ps4-port/roi-raid-siege-ingress.md` for the bounded runbook.
+
+`ps4/vitality_refresh.py` separately provides an explicit, player-only
+current-meter0 refill for the source-qualified56578 Hunter. It is read-only by
+default and requires the owned PID/start/body plus the damage contract. Add
+`--refresh --seconds 60 --output NEW.jsonl` for a bounded window, or `--once`
+to stop after the first verified refill. It preserves maxima, secondary rows,
+other current meters, death flags and every target/mission resource. Immediate
+four-byte readback is separate from later native damage/bookkeeping updates;
+uncertain writes or ownership/death changes stop without retry. It does not
+restore old damage or generate gameplay activity/credit. See
+`notes/ps4-damage-observation.md` for exact source and native proof limits.
+Safety controls: `python3 tools/ps4/test_vitality_refresh.py`.
+
+`ps4/renderer_range_controls.py` compiles the supplied original/candidate
+`ClampRangeSize` bodies in a bounded standard-library VMA fixture. Expected
+assertions throw in that isolated harness; production assertions remain intact.
+`ps4/renderer_sharp_fetch_controls.py` compiles supplied actual SharpFetch and
+constructor bodies with a controlled IR-word adapter. It reproduces the
+baseline mixed-immediate/partial-width promotion errors and checks descriptor
+word preservation. Both run offline without a GPU or guest process:
+
+```sh
+python3 tools/ps4/renderer_range_controls.py \
+  --original PRIVATE_BASE/src/core/memory.cpp \
+  --candidate PRIVATE_OBSERVER/src/core/memory.cpp --output-dir PRIVATE_RESULTS/ranges
+python3 tools/ps4/renderer_sharp_fetch_controls.py \
+  --resource-header PRIVATE_BASE/src/shader_recompiler/resource.h \
+  --original PRIVATE_BASE/src/shader_recompiler/ir/passes/resource_patching_pass.cpp \
+  --candidate PRIVATE_FIX/src/shader_recompiler/ir/passes/resource_patching_pass.cpp \
+  --output-dir PRIVATE_RESULTS/sharp
+```
+
+These controls establish source behavior, not native crash attribution. See
+`notes/ps4-renderer-ranges.md` and its separate diagnostic/fix patch provenance.
+
+`tools/ps4/roi_raid_carry_dispatch_contract.py` retains the build-56578 local
+carry-command receiver and ownership-event producer using installed source,
+class metadata, ELF relocations and bounded native instructions. It consumes
+the earlier intrinsic carry contract and an independently retained private
+owned-Guardian component inventory. Its five source controls reject changed
+bindings/handlers; C12 pickup publication and exact allocation remain separate.
+See `tools/ps4/README.md` for the reproduction arguments.
+
+The PS4 `tools/ps4/roi_iron_temple_interaction_contract.py` exporter recovers the
+three authored brazier availability flags and their character-history slots,
+with bounded native consumer proof and five source mutation controls. See
+`tools/ps4/README.md` for the private-input command and the distinction between
+source bindings, reconstructed availability policy and actual accepted use.
+
+`tools/ps4/roi_iron_temple_use_contract.py` recovers the three placed brazier
+accepted-use messages and their selector3 initiating-player payload, and rejects
+the prior F4-getter assumption because the installed getter gates are disabled.
+Its source contract and nine mutation controls are documented in the PS4 README;
+normal native interaction and persisted credit remain distinct evidence.
+
+`ps4/roi_plaguelands_scan_contract.py` joins the opening F63 controller to its
+separate unmanaged scenario placement and physical scanner. It preserves the
+inherited duration and native scan-progress contract, with eight mutation
+controls and an optional independent earned-scan receipt. Private-input usage
+and evidence boundaries are documented in `tools/ps4/README.md`.

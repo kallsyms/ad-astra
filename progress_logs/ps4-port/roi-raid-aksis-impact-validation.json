@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "native_image_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "tool_sha256": "bea740b8a3f09c7c4a5aa54520d29b72b5f9457b76a086aac97a20190b1b5cf2",
+  "source_sha256": "d5be8c4183dc5ef8aae0633f0b8c64354259b3843f00b11738b1ef41cf674047",
+  "controls": [
+    {
+      "name": "vent-type-mask",
+      "tag": "8179e44c",
+      "offset": 6448,
+      "old": "10000000",
+      "new": "08000000",
+      "rejected": "vent no longer has the qualified type4-only rule"
+    },
+    {
+      "name": "vent-vitality",
+      "tag": "8179e44c",
+      "offset": 2688,
+      "old": "00c07346",
+      "new": "00c47346",
+      "rejected": "vent vitality/dead-object incident data changed"
+    },
+    {
+      "name": "vent-dead-object-data",
+      "tag": "8179e44c",
+      "offset": 3492,
+      "old": "00",
+      "new": "01",
+      "rejected": "vent vitality/dead-object incident data changed"
+    },
+    {
+      "name": "contact-action-kind",
+      "tag": "817ec3a1",
+      "offset": 2332,
+      "old": "12",
+      "new": "1a",
+      "rejected": "contact-created entity action type changed"
+    },
+    {
+      "name": "indirect-dispatch-call",
+      "rva": "004cba9b",
+      "old": "a1",
+      "new": "a0",
+      "rejected": "native action18 consumer changed at 004cba9a"
+    }
+  ],
+  "limit": "Source read overlays only; no changed assets or executable are loaded into a guest."
+}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "scope": "Observed bounded menu prefix in the isolated native Wretched Eye trial; not a world route or a launch bypass",
+  "build": "Orbis56578",
+  "display": [1280, 720],
+  "input": "Own Wayland compositor only, wtype with a leading 700ms delay per invocation",
+  "key_map": {
+    "cross": "n",
+    "circle": "b",
+    "triangle": "c",
+    "options": "Return",
+    "l1": "q",
+    "left_stick": "wasd"
+  },
+  "press_duration_ms": 170,
+  "guards": [
+    "Exactly one controller owns the selected trial",
+    "Do not apply this prefix to another emulator or profile",
+    "Await each input process before issuing another action",
+    "Verify each listed phase and visible result; stop on a mismatch",
+    "No Purchase button or automatic activity Launch is part of this prefix"
+  ],
+  "steps": [
+    {
+      "phase": "bootflow:start",
+      "visible": "Destiny title / Press X to Play",
+      "actions": [
+        {"key": "n", "duration_ms": 170},
+        {"wait_ms": 2200},
+        {"key": "b", "duration_ms": 170, "purpose": "Decline the displayed email invitation"}
+      ],
+      "next_guard": "character:signin and rendered character selection"
+    },
+    {
+      "phase": "character:signin",
+      "cursor_start": [640, 360],
+      "actions": [
+        {"key": "d", "duration_ms": 350},
+        {"key": "w", "duration_ms": 65},
+        {"wait_ms": 300},
+        {"key": "n", "duration_ms": 170}
+      ],
+      "next_guard": "setup:orbit with the level40 Hunter / Light300"
+    },
+    {
+      "phase": "setup:orbit",
+      "actions": [
+        {"key": "n", "duration_ms": 170, "repeat": 4, "between_ms": 650},
+        {"wait_ms": 500},
+        {"key": "a", "duration_ms": 850},
+        {"key": "s", "duration_ms": 425},
+        {"wait_ms": 300},
+        {"key": "n", "duration_ms": 170},
+        {"wait_ms": 1200}
+      ],
+      "next_guard": "Solar System Director with a centered cursor"
+    },
+    {
+      "visible": "Solar System Director",
+      "actions": [
+        {"key": "s", "duration_ms": 425},
+        {"wait_ms": 300},
+        {"key": "n", "duration_ms": 170},
+        {"wait_ms": 1500}
+      ],
+      "next_guard": "Earth book; Wretched visible only after its source-qualified prerequisite"
+    },
+    {
+      "visible": "Earth book in its initial viewport, cursor around640/620",
+      "actions": [
+        {"key": "d", "duration_ms": 200},
+        {"key": "w", "duration_ms": 700},
+        {"wait_ms": 700}
+      ],
+      "next_guard": "Wretched Eye / Level38 Strike / Easy tooltip; verify before any Select",
+      "observed_limit": "Selecting this card currently opens the Plus upgrade dialog despite positive SDK authorization; Circle cancels it"
+    }
+  ]
+}

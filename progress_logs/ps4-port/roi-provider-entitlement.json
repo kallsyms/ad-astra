@@ -1,0 +1,102 @@
+{
+  "format_version": 1,
+  "provider_source_revision": "a53dad52ae04aba321e62bcff8dc3743ba3e4814",
+  "product_id": "UP0002-CUSA00219_00-DESTINYRISEIRON1",
+  "product_source": "https://store.playstation.com/en-us/product/UP0002-CUSA00219_00-DESTINYRISEIRON1",
+  "grant": {
+    "action": "grant",
+    "fixture_user_id": 1,
+    "before_count": 0,
+    "after_count": 1,
+    "entitlements": [
+      {
+        "label": "DESTINYRISEIRON1",
+        "title_id": "CUSA00219",
+        "service_label": 0,
+        "entitlement_type": "unified",
+        "active": true,
+        "consumable": false,
+        "active_date": "2026-12-01T16:36:19Z",
+        "inactive_date": null
+      }
+    ],
+    "operator_authentication": "normal login and configured API key"
+  },
+  "post_signin_provider_probe": {
+    "fixture_user_id": 1,
+    "fixture_admin": false,
+    "service": [],
+    "unified": [
+      {
+        "id": "DESTINYRISEIRON1",
+        "entitlement_type": "unified",
+        "active_flag": true
+      }
+    ]
+  },
+  "native_queries_before_manual_probe": 0,
+  "unauthenticated_admin_read_http_status": 401,
+  "original_provider_mutated": false,
+  "game_fixture_admin": false,
+  "native_comparison": {
+    "provider_entitlement_queries_total": 2,
+    "explicit_manual_queries": 2,
+    "observed_native_entitlement_queries": 0,
+    "provider_commerce_queries": 0,
+    "native": {
+      "before": {
+        "app_content_list_calls": 3,
+        "locally_determined_offer_keys": [
+          "0xE0000001",
+          "0xE0000002"
+        ],
+        "actor_fixture": "same retained level40 Hunter / Light0 / equipment",
+        "king_tooltip": "Requires Rise of Iron"
+      },
+      "after": {
+        "app_content_list_calls": 3,
+        "locally_determined_offer_keys": [
+          "0xE0000001",
+          "0xE0000002"
+        ],
+        "actor_fixture": "same retained level40 Hunter / Light0 / equipment",
+        "king_tooltip": "Requires Rise of Iron",
+        "ordinary_cross": "opened Destiny: The Collection purchase / enter-code UI; no activity launch"
+      }
+    },
+    "normal_entitlement_grant_audit_entries": 1,
+    "gameplay_fixture_admin": false,
+    "retained_entitlement_count": 1,
+    "evidence": [
+      "progress_logs/ps4-port/roi-owned-playthrough-after.json",
+      "progress_logs/ps4-port/roi-owned-king-after.png",
+      "progress_logs/ps4-port/roi-owned-king-cross.png"
+    ]
+  },
+  "restoration": {
+    "original_fixture_account_unchanged": true,
+    "original_config_unchanged": true,
+    "original_entitlement_count": 0,
+    "retained_entitlement_count": 1,
+    "retained_fixture_admin": false,
+    "admin_api_enabled": false,
+    "admin_listener_verified_absent": true,
+    "active_admins_list_and_api_key_restored_to_empty": true,
+    "stopped_containers": [
+      "d1ps4-platform",
+      "d1ps4-localcatalog",
+      "d1ps4-roi-provider",
+      "d1ps4-roi-localcatalog"
+    ],
+    "rollback": {
+      "method": "DELETE",
+      "route": "/admin/v1/users/1/entitlements",
+      "query": {
+        "title_id": "CUSA00219",
+        "service_label": 0,
+        "label": "DESTINYRISEIRON1"
+      },
+      "authentication": "normal disposable operator login and API key; enable management only inside private namespace, disable afterward"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "wrapper": "private roi-raid/foundry-native/servestart",
+  "before_sha256": "088624319ef3d5dde58ef483eae31e63f6203830ba02684d990faa103519a1f6",
+  "after_sha256": "6723d59a3f168071635959f9548aadc28533a47ee31c56a2e7dd63b57165acb2",
+  "delta": "--tmpfs /tmp:size=32m,mode=1777",
+  "container_user": "1000:1000",
+  "image_sha256": "sha256:88231404a2b59a4885ac25eda814ac8c59b8c14e3513bdc158f5ecc1a12b6434",
+  "network": "none",
+  "read_only": true,
+  "preflight": "mktemp +remove +writable check",
+  "effective_uid": "1000",
+  "exit_code": 0,
+  "services_changed": false,
+  "provider_changes": false
+}

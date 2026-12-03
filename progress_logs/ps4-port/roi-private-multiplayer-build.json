@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "date": "2026-12-01",
+  "base_binary_sha256": "875fde73920dfc973fd97f711ce9ba2bda2da6d07429ed0697f0e990d825e3a2",
+  "binary_sha256": "a34b01aea5460de3f24a9703a32b8cf68bae20049ed048ede71156103d1b00ae",
+  "files": [
+    {
+      "path": "v2/internal/app/purchased_offers.go",
+      "sha256": "bc8e1425b41ba9a0eea252931a2e3149c776e58b77fc8af8759e3e9c7071ef02",
+      "base_sha256": "1262f08f8e990a8389cb6dcfe84556cf690947f17a939c6c2acb3bd7d4058ed6"
+    },
+    {
+      "path": "v2/internal/app/purchased_offers_test.go",
+      "sha256": "9892ee6645584577ade927ea74f09975b5781d2eaefb193e171dd0fcbf5b8599",
+      "base_sha256": "ecb361fcd4133d6a23128e8e8f39edaa55976cd6e26308a4b6b68da093f5ff79"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "sha256": "52dc3404dc8ca80e9bad3504981ae72e2f8c33e4152a02fe58fcd59ae0daa264",
+      "base_sha256": "d79f8ac4ae96bb35db3b25484be8f504fb7faa66e1156e481ccf59bc0eb8e6f4"
+    },
+    {
+      "path": "v2/internal/bap/orbis_investment.go",
+      "sha256": "3b5645a4a03f608669bddbfe611e19520b2d46fdd7ef4cd9af7c4f191d8547fa",
+      "base_sha256": "ddb0ff7610bebefd4ec6184210a17cfe023f39dc6f51f90123ce1edb19bac693"
+    },
+    {
+      "path": "v2/internal/bap/private_multiplayer.go",
+      "sha256": "54810d06a84f851831a64f6b1d33e574f8a7cae10794c5d52b148a3041aa83cc",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/private_multiplayer_test.go",
+      "sha256": "6cc3b631e97404e8d16cf56248d298eeea682c73f7c5dc3f46a5b5dca743ece4",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/purchased_offers.go",
+      "sha256": "51069737cff707a1bf5ac1eb537acf0e2e01e349ddde0300e8cb828b60d6a5f7",
+      "base_sha256": "378250693f20ff98c367efe0eec2327df6c8a8297138104fc31ea2382b91f4f6"
+    },
+    {
+      "path": "v2/internal/bap/purchased_offers_test.go",
+      "sha256": "3c75bd5039feda7285c687dacb93cfbd18e23472803109028c9a5fe23c7f6ba0",
+      "base_sha256": "9fb3f78b700f0c6a95af48cca3cbda493e262be9ef16470b5b224776a85f3d09"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "1592e33a7c6e778e58894502a963c6abe0318c05f914ea2bccc4ffbdefbb8d4c",
+      "base_sha256": "446b7fdbc170c45dd501fa6844542153a6675510b26db65b05e76e902d6e272a"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "e6c833db2c9b3945267050ba4082d2e9b0898339ee1fa0e85a4b6b24eb195985",
+      "base_sha256": "ebb6ed7e1457e723a746c8af3efec65ccb3730885d58796fcecaae04765ffbf5"
+    },
+    {
+      "path": "v2/internal/db/platform_offers.go",
+      "sha256": "3b8df5704066907be78c37b146a0c0120b3dc85dd005cdc3d6a65ac41089f8e0",
+      "base_sha256": "53349b902fc3476435a8f4bce19648f7195a270687d338c13b83bf32c2916aa9"
+    },
+    {
+      "path": "v2/internal/db/platform_offers_test.go",
+      "sha256": "1c5fdd2869e5db640fd1c27e5712a82b9f168783ec4bef98c01f3f8fa4e5ca92",
+      "base_sha256": "dd13e5e960e452c297ac5c8b4004c104861146183f435e64f8368a767bbc8767"
+    },
+    {
+      "path": "v2/internal/investment/platform_offers.go",
+      "sha256": "0858df0d74f07e79b492c54d623035cc72a68969d2f6d8d80c90ec1c9706c5a4",
+      "base_sha256": "9c30ef9bc96592d10d4f4f5db1ad4f2d4073fdd79d6dbe30a8ae57eb4ceaa54c"
+    },
+    {
+      "path": "v2/internal/shadnet/entitlements.go",
+      "sha256": "d100b928214eb3aa9dd02b1dc07f2e01df75107d7ab4028250111f4f84d53b9a",
+      "base_sha256": "39cb219de75e8d4c14aa166c275691af90648c6ba048f2fe0a1001e30ed492ba"
+    }
+  ],
+  "tests": {
+    "focused": "bap1.449s/db0.367s/app0.288s/investment0.066s",
+    "race": "bap22.251s/app3.498s",
+    "wretched_and_quests": "bap1.257s/game0.312s"
+  },
+  "native_acceptance": "Verified same-fixture native account12 raw3/decoded2; Wretched426 ordinary Select opens green Launch pane without Plus dialog. In-world admission remains separate.",
+  "scope": "Current verified private feature only; default denied, reported-key intersection, session expiry/revocation, no durable/commercial/legacy ownership grant.",
+  "native_evidence": "progress_logs/ps4-port/roi-strike-native-private-feature-ab.json",
+  "staticcheck": {
+    "version": "v0.8.1",
+    "result": "Only two prior-base ST1005 findings in roi_raid_siege_carry.go; shared owner already fixed these outside the frozen A/B. No feature-file findings."
+  },
+  "full_selection_followup": {
+    "binary_sha256": "5a76066bde1d657cfac9b6accda5f2274a76972a74f9f48084e861329ac9c7fd",
+    "changes": "Forward current session feature through orbisSelectedInvestment and actual full-character publisher. Current creation wrapper forwards too; frozen875f predates that wrapper.",
+    "tests": "TestPrivateMultiplayerSurvivesNormalFullCharacterPublication plus feature/purchased-offer/Wretched cohort PASS bap2.108s.",
+    "base_binary_sha256": "a34b01aea5460de3f24a9703a32b8cf68bae20049ed048ede71156103d1b00ae",
+    "files": [
+      {
+        "path": "v2/internal/bap/orbis_investment.go",
+        "sha256": "9de02322de449ced188380f524ce659e7512a030ff8fe46552559dc083df0b36"
+      },
+      {
+        "path": "v2/internal/bap/server.go",
+        "sha256": "88128d05279fe4c8cf27257d11035193febcca2e4dea49972b7a5ee2b4c75251"
+      },
+      {
+        "path": "v2/internal/bap/private_multiplayer_test.go",
+        "sha256": "7436f5a9bf819ec1f58ec5f517fc097ba04186cbe76c62775029b86144bdc0ef"
+      }
+    ],
+    "native": "Native C15fo15 and full-characterfo26 both source12wire3; World entry independent."
+  },
+  "current_shared_checks": "Feature/private-offer/native-fresh-defaults/creation focused cohort PASS bap1.604s/app0.315s/db0.376s.",
+  "current_shared_staticcheck": {
+    "version": "v0.8.1",
+    "packages": [
+      "bap",
+      "db",
+      "app",
+      "shadnet",
+      "investment"
+    ],
+    "result": "PASS"
+  },
+  "current_shared_lockorder": "go test -tags=lockorder ./v2/internal/bap -run TestPrivateMultiplayer|TestPurchasedOffers PASS1.628s"
+}

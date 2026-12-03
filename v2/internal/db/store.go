@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"github.com/kallsyms/ad-astra/v2/internal/persistence"
 )
@@ -21,8 +22,10 @@ const MaxCharactersPerAccount = 3
 var ErrCharacterLimit = errors.New("account already has three characters; delete a character before creating or importing another")
 
 type Store struct {
-	db        *database
-	accountID string // connection-local view; shares the underlying DB
+	db               *database
+	accountID        string // connection-local view; shares the underlying DB
+	clientBuild      bapwire.ClientBuild
+	clientBuildBound bool
 }
 
 type Account struct {
@@ -186,6 +189,10 @@ type CreateCharacterInput struct {
 	Race           string `json:"race"`
 	Gender         string `json:"gender"`
 	AppearanceJSON string `json:"appearance_json"`
+	// Only an ordinary native creation selects the qualified fresh native
+	// scalar baseline. API/default/PS3 and imported characters retain their
+	// existing behavior.
+	OrbisNativeDefaults bool `json:"-"`
 }
 
 type CreatedCharacter struct {
@@ -952,14 +959,19 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 	}
 	runtimeKeyHex := fmt.Sprintf("%016x", runtimeKey)
 	characterID := fmt.Sprintf("character-%s", runtimeKeyHex)
-	progression, err := json.Marshal(map[string]any{
+	progressionFields := map[string]any{
 		"created_by": "bap-0x01f5", "default_subclass": defaultSubclass(input.Class),
 		"guardian_intro": true, "starter_inventory_version": 1, "first_run_cinematics_played": false,
 		"native_history": investment.NewCharacterHistory(),
 		// Pristine c5a064 clears the selected character's 1024 scalar entries.
 		// Existing and imported characters are deliberately not backfilled.
 		investment.NativeValuesProgressionKey: make([]int32, investment.NativeValueEntryCount),
-	})
+	}
+	if input.OrbisNativeDefaults {
+		progressionFields["orbis_native_values"] = investment.NewOrbisCharacterNativeValues()
+		progressionFields["orbis_native_values_origin"] = investment.OrbisNativeScalarDefaultsVersion
+	}
+	progression, err := json.Marshal(progressionFields)
 	if err != nil {
 		return "", err
 	}
@@ -1126,7 +1138,7 @@ func (s *Store) grantItemAttempt(ctx context.Context, item GrantItemInput) (Item
 		if err := rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now); err != nil {
 			return Item{}, err
 		}
-		if err := updateCharacterLightTx(ctx, tx, item.CharacterID, now); err != nil {
+		if err := s.updateCharacterLightTx(ctx, tx, item.CharacterID, now); err != nil {
 			return Item{}, err
 		}
 	}
@@ -1547,7 +1559,7 @@ WHERE runtime_key_hex = ? AND (?='' OR owner_account_id=?)`, runtimeKeyHex, s.ac
 				return false, err
 			}
 			if container == "equipped" {
-				if err := updateCharacterLightTx(ctx, tx, characterID, now); err != nil {
+				if err := s.updateCharacterLightTx(ctx, tx, characterID, now); err != nil {
 					return false, err
 				}
 			}

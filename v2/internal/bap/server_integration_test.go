@@ -155,10 +155,10 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		t.Fatalf("identity response = id %#x payload %x", identity.ID, identity.Payload)
 	}
 
-	writeEncrypted(t, clientConn, &clientCrypto, MsgIdentityCapabilityReq, 8, bytes.Repeat([]byte{0x22}, 842))
+	writeEncrypted(t, clientConn, &clientCrypto, MsgPurchasedOffersRequest, 8, bytes.Repeat([]byte{0x22}, 842))
 	capability := readEncrypted(t, clientConn, &clientCrypto)
-	if capability.ID != MsgIdentityCapability || !bytes.Equal(capability.Payload, []byte{0x00, 0xc8}) {
-		t.Fatalf("identity capability response = id %#x payload %x", capability.ID, capability.Payload)
+	if capability.ID != MsgPurchasedOffersResponse || !bytes.Equal(capability.Payload, []byte{0x00, 0xc8}) {
+		t.Fatalf("purchased offers legacy response = id %#x payload %x", capability.ID, capability.Payload)
 	}
 
 	selectCharacter := []byte{0x01, 0xf8, 0x20, 0x00, 0x00, 0x00, 0x0e, 0xf3, 0x5e, 0xc8, 0x00}

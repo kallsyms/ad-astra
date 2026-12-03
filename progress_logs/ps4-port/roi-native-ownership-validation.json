@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "name": "authentic_source_native_and_libc_contract",
+      "result": "pass"
+    },
+    {
+      "name": "purchase_upsell_substitution",
+      "result": "pass",
+      "reason": "installed Rise of Iron purchase/upsell identity differs"
+    },
+    {
+      "name": "wrong_root_reference",
+      "result": "pass",
+      "reason": "native purchase table root differs"
+    },
+    {
+      "name": "wrong_account_source_flag",
+      "result": "pass",
+      "reason": "Rise of Iron account offer source join differs"
+    },
+    {
+      "name": "wrong_king_roi_requirement",
+      "result": "pass",
+      "reason": "King lacks the installed Rise of Iron requirement"
+    },
+    {
+      "name": "installed_status_cannot_substitute_for_noextra",
+      "result": "pass",
+      "reason": "native ownership consumer changed at 000bc17a"
+    },
+    {
+      "name": "unqualified_image",
+      "result": "pass",
+      "reason": "unsupported 56578 executable"
+    }
+  ],
+  "source_contract_sha256": "5a0bbf2c8a8ce252de9a04e320fa2ff5cd9e40e034e22fb14797197851030803"
+}

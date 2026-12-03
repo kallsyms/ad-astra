@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "build": 56578,
+  "native_source": "orbis-damage-status-contract.json.gz",
+  "scope": "private authorized owned-player current-meter0 refill qualification; no gameplay credit",
+  "read_only_damage_sequence": [
+    {
+      "at_unix": 1796194700.0636306,
+      "fractions": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "native_dead_bit": false
+    },
+    {
+      "at_unix": 1796194700.5660634,
+      "fractions": [
+        0.6405460834503174,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "native_dead_bit": false
+    },
+    {
+      "at_unix": 1796194702.3259158,
+      "fractions": [
+        0.2810921370983124,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "native_dead_bit": false
+    },
+    {
+      "at_unix": 1796194709.8670008,
+      "fractions": [
+        0.0,
+        0.9520609974861145,
+        1.0,
+        1.0
+      ],
+      "native_dead_bit": false
+    }
+  ],
+  "single_write_positive": [
+    {
+      "time_unix": 1796194847.3834074,
+      "kind": "started",
+      "player": {
+        "pid": 1162325,
+        "start_ticks": 42632413,
+        "body": 737856677,
+        "owner": 1811644439,
+        "position": [
+          359.2968444824219,
+          -448.478515625,
+          6.5545573234558105
+        ]
+      },
+      "component": {
+        "component": 15030147984,
+        "handle": 737853709,
+        "definition": 2158403880,
+        "view": 2600,
+        "schema": 2158675175
+      },
+      "seconds": 30.0,
+      "operation": "owned current-meter0 only"
+    },
+    {
+      "time_unix": 1796194861.4035058,
+      "kind": "planned",
+      "meter": 0,
+      "before": 0.6405460834503174,
+      "requested": 1.0,
+      "current_array_address": 15030149632
+    },
+    {
+      "time_unix": 1796194861.405178,
+      "kind": "verified",
+      "meter": 0,
+      "after": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "native_dead_bit": false
+    },
+    {
+      "time_unix": 1796194861.405246,
+      "kind": "stopped",
+      "restoration": "current resource retains the heal; no old damage is reapplied"
+    }
+  ],
+  "continuous_attempt": {
+    "verified_refresh_count": 6,
+    "last_record": {
+      "time_unix": 1796194965.3629584,
+      "kind": "planned",
+      "meter": 0,
+      "before": 0.6405460834503174,
+      "requested": 1.0,
+      "current_array_address": 15030149632
+    },
+    "outcome": "strict post-write verification mismatch; stopped without retry; exact differing field not captured in this version",
+    "protection_accepted": false
+  },
+  "write_scope": {
+    "bytes": 4,
+    "target": "first float of exact typed current array at runtime+0x2f0",
+    "maximums": false,
+    "secondary": false,
+    "other_current_meters": false,
+    "native_dead_flags": false,
+    "enemy_state": false,
+    "mission_state": false
+  },
+  "guards": [
+    "exact PID/start/body/owner/component/native getter fingerprints",
+    "four current entries schema808028df and four secondary rows schema80802c31",
+    "native-dead bit clear and current meter1 positive",
+    "fresh compare before a single4-byte write; stop on uncertain verification, no retry"
+  ],
+  "limits": [
+    "Meter names are intentionally raw indices; native observation establishes meter0 can be0 while the player remains alive and meter1>0.",
+    "A resource heal is retained; stopping does not reapply old damage.",
+    "A single write verified; continuous gameplay protection remains unverified.",
+    "Follow-up diagnostic version adds immediate readback and post-write metadata while preserving strict failure behavior."
+  ],
+  "private_artifact_hashes": {
+    "access-health-damage-observe01.jsonl": {
+      "sha256": "3401893afa3ae748d7ed889d8c8b76ef2915ec6eac4753c10aadedddf2491a85",
+      "bytes": 54762
+    },
+    "access-health-proof02.jsonl": {
+      "sha256": "cc59fe62cafd58036969aec9097d96b59fcb48fef643c59e292acfcc675d4313",
+      "bytes": 4084
+    },
+    "access-health-proof03.jsonl": {
+      "sha256": "4d9c39df36ab63894fd79634e945d2c386e7aa5f1f8e63c50af9721864ca6d46",
+      "bytes": 398
+    },
+    "access-health-proof05.jsonl": {
+      "sha256": "08c3c376a26989382a86fa2de4d91231a33b586d982d9ad62f2939129580e17c",
+      "bytes": 2536
+    },
+    "access-health-run01.jsonl": {
+      "sha256": "10533e8519fea7d21fb9f85cba28105d7c71dfdd3d7aacc5a21bb6e9fc394bdc",
+      "bytes": 8031
+    },
+    "walls_health_refresh.py": {
+      "sha256": "3d1dfd1bc0a4ad5c73adcec65e5c0edc3ead76519a68d8385919ea31353f3758",
+      "bytes": 5343
+    }
+  },
+  "accepted_bounded_window": {
+    "journal": "access-health-run03.jsonl",
+    "sha256": "d800ddab74b58a97423a3d61b9900dbe5e3cc5ffd0b7aabd4b2788635cac03c9",
+    "bytes": 400107,
+    "started_at_unix": 1796197074.124845,
+    "stopped_at_unix": 1796197374.1263,
+    "clean_stop": true,
+    "body": "20fac05c",
+    "pid": 1374312,
+    "start_ticks": 43218316,
+    "seconds": 300,
+    "verified_refills": 338,
+    "immediate_readbacks_all_one": true,
+    "native_changed_after_verified_write": 9,
+    "guard_failures": 0,
+    "later_actual_death": true,
+    "scope": "bounded owned-current-meter0 protection accepted for this episode, not invulnerability or mission completion"
+  },
+  "reusable_tool": {
+    "path": "tools/ps4/vitality_refresh.py",
+    "sha256": "ddefa4f4b7c0050e30a9b838702578eb4010a4d0550adf75d0a03ba9e346cb68",
+    "safety_controls": "tools/ps4/test_vitality_refresh.py",
+    "control_results": "6testsPASS; existing13assist+3damageobserver controlsPASS",
+    "max_seconds_per_life_window": 600,
+    "no_automatic_rebind": true
+  }
+}

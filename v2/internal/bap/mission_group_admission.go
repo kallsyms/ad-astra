@@ -10,11 +10,18 @@ import (
 
 func (a *activityInstance) playerLimit() int {
 	definition, ok := a.activityDefinition()
-	if ok && definition.StoryProtocol {
-		switch a.selection.ActivityType {
-		case directorActivityTypeStory, directorActivityTypePatrol:
-			return 3
+	if !ok || !definition.StoryProtocol || definition.isSharedSocialDestination() {
+		return 1
+	}
+	if capacity := int(definition.MissionGroupCapacity); capacity != 0 {
+		if capacity <= maxWorldPlayers {
+			return capacity
 		}
+		return 1
+	}
+	switch a.selection.ActivityType {
+	case directorActivityTypeStory, directorActivityTypePatrol:
+		return 3
 	}
 	return 1
 }
@@ -72,6 +79,7 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		if err := s.server.Store.AdmitGameParticipant(ctx, a.instanceID(), ownerAccount, ownerCharacter); err != nil {
 			return nil, err
 		}
+		core.MissionParticipantRecorded = true
 	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -170,6 +178,7 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		room.cores = make(map[*Session]*selectedAccountCore)
 	}
 	room.cores[s] = registration
+	room.currentStreams[slot] = s
 	if room.host == s {
 		room.admissionToken = core.Join.ServiceToken
 	}

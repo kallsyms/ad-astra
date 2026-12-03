@@ -1,0 +1,196 @@
+{
+  "scope": "Native Tomb completion, automatic Peace reward and settled Orbit; internal earned-state continuation, not retail checkpoint parity",
+  "instance": "the-iron-tomb-eaf2902281c05328948be731a24f1d8b",
+  "server_binary_sha256": "759319e5c563292cb1b07d36bf5b7fda8c7e501f49da07583e584bf928755f77",
+  "script_sha256": "99fb38a552189933197e9f5d1eeb45910e4455695a78e32e66b87cccd119c2ef",
+  "capability_sha256": "fe18139dac379685ee75fce94f29368718b965c108be550a3786b828d98513f1",
+  "original_cutoff": {
+    "revision": 3688,
+    "db_sha256": "60de08ca6de5657f070011a178115def733a1a49168267bbeea9ffcb10f4de2d",
+    "receipt_sha256": "aa23f9da44cf095ec0631ab18737110170fc63b52079bfdc2af687f8c4c6ee6c",
+    "earned": 15,
+    "kills": 8,
+    "deaths": 10
+  },
+  "admission": {
+    "pid": 1651433,
+    "start_ticks": 778330787,
+    "body": "0afac019",
+    "slice": 152,
+    "current_hash": "3e774ad3",
+    "position": [
+      24.5884780884,
+      1054.6348876953,
+      -297.1690063477
+    ],
+    "fresh_ready_started": true
+  },
+  "tomb": {
+    "revision": 4111,
+    "phase": "postgame",
+    "completed": true,
+    "earned": [
+      "access-replicator",
+      "defeat-felwinter",
+      "defeat-remaining-iron-lords",
+      "descend-iron-tomb",
+      "enter-giants-husk",
+      "enter-siva-chamber",
+      "escape-explosion",
+      "go-to-archons-keep",
+      "open-chamber-door",
+      "open-inner-vault",
+      "open-outer-vault",
+      "reach-siva-complex",
+      "replicator-destroyed",
+      "reset-reactor",
+      "resume-self-destruct",
+      "start-self-destruct",
+      "take-iron-axe",
+      "unlock-elevator"
+    ],
+    "stats": {
+      "deaths": 10,
+      "kills": 8,
+      "precision": 0,
+      "primary": 0
+    },
+    "pending": 0,
+    "events": [
+      {
+        "revision": 4102,
+        "type": "strike.monitor",
+        "data": {
+          "all": false,
+          "atUnixMilli": 1796250910764,
+          "count": 0,
+          "epoch": 16,
+          "name": "escaped-tomb",
+          "observationEpoch": 7,
+          "scene": "slice-152",
+          "sequence": 1
+        }
+      },
+      {
+        "revision": 4103,
+        "type": "strike.monitor",
+        "data": {
+          "all": true,
+          "atUnixMilli": 1796250962806,
+          "count": 1,
+          "epoch": 16,
+          "name": "escaped-tomb",
+          "observationEpoch": 7,
+          "scene": "slice-152",
+          "sequence": 2
+        }
+      },
+      {
+        "revision": 4104,
+        "type": "roi.monitor",
+        "data": {
+          "atUnixMilli": 1796250962808,
+          "count": 1,
+          "epoch": 16,
+          "name": "escaped-tomb",
+          "observationEpoch": 7,
+          "revision": 48,
+          "scene": "slice-152",
+          "sequence": 2,
+          "trusted": true
+        }
+      },
+      {
+        "revision": 4107,
+        "type": "roi.cinematic.retired",
+        "data": {
+          "id": "ending-fade",
+          "serial": 51368458
+        }
+      }
+    ],
+    "escape_deadline_unix_milli": 1796250970340,
+    "award_count": 1,
+    "quest_outcome": "credited",
+    "quest_claims": 1,
+    "pending_rewards": 0
+  },
+  "peace": [
+    {
+      "activity": "orbis56578_roi_cinematic_peace",
+      "revision": 6,
+      "phase": "postgame",
+      "events": [
+        {
+          "revision": 1,
+          "type": "activity.created",
+          "data": {}
+        },
+        {
+          "revision": 2,
+          "type": "activity.ready",
+          "data": {}
+        },
+        {
+          "revision": 3,
+          "type": "strike.scene.ready",
+          "data": {
+            "atUnixMilli": 1796251290203,
+            "epoch": 0,
+            "id": "peace",
+            "index": 1,
+            "observationEpoch": 0,
+            "scene": "peace"
+          }
+        },
+        {
+          "revision": 4,
+          "type": "command.delivered",
+          "data": {}
+        },
+        {
+          "revision": 5,
+          "type": "roi-peace.movie.retired",
+          "data": {
+            "id": "peace",
+            "serial": 520457055
+          }
+        },
+        {
+          "revision": 6,
+          "type": "command.delivered",
+          "data": {}
+        }
+      ],
+      "result_count": 1,
+      "granted_count": 1,
+      "outcomes": [
+        "credited"
+      ]
+    }
+  ],
+  "sword": [
+    {
+      "public_hash": 1623420384,
+      "name": "The Young Wolf's Howl",
+      "raw_power_level": 52,
+      "count": 1
+    }
+  ],
+  "assists": [
+    "Bounded same-body player vitality refresh only in the corrected scan/escape trial; terminated on the ending transition before further writes",
+    "No enemy health, position, progress, clock, or completion writes; ordinary controller movement and interactions"
+  ],
+  "orbit": {
+    "observed": true,
+    "screenshot_sha256": "3689e535ff523526ab00c23204392b56e8187e6d663240448a92a75d9e5f754c",
+    "private_screenshot": "trial/clock-after-peace.png"
+  },
+  "final_backup_sha256": "7c148800cc95599e87c75007bf966176a782e582a701508f16aa4f15e2065b5c",
+  "limits": [
+    "The earlier first timely exit was rejected by the old binary because its trusted monitor omitted atUnixMilli; it is not used to manufacture this completed state",
+    "World geometry remained mostly black with the accepted ce-de-v5 renderer; source geometry and read-only owned native poses guided ordinary input",
+    "Sword power is the existing policy raw database value52; no native power-stat interpretation is claimed",
+    "The later physical Shiro Dreams of Victory and A New Flame vendor hand-ins are outside this Tomb/Peace/Orbit scope"
+  ]
+}

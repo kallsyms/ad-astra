@@ -1,0 +1,24 @@
+{
+  "build": "Orbis56578",
+  "activity": {"name": "The Walls Come Down", "index": 389, "public_hash": 3220294246, "scenario": "mission_beagle", "scene": 88},
+  "server_sha256": "ddac49d3e356633e022703dff8eb0642f652bb22d8755c85c3e7836335a6ebce",
+  "trial": "roi-walls-native",
+  "method": "Ordinary controller movement and read-only owned player positions; no position writes or supplied Walls progress.",
+  "state_at_first_stair_landing": {"stage": "cross-breach", "earned_stages": ["pursue-sepiks"], "deaths": 2, "kills": 0, "walls_awards": 0, "native_main_quest_scalar_159": 200},
+  "observed_route": [
+    {"position": [327.484619, -846.011719, 2.225437], "landmark": "Close rounded/rebar buttress; yellow personnel doorway and loose green panel visible immediately around its right tip."},
+    {"position": [328.904358, -841.561768, 2.134026], "landmark": "Orange-banded close wall on player left, broad grated span on right, green panel ahead."},
+    {"position": [328.830841, -834.636353, 2.079715], "landmark": "Approaching the green panel along the narrow path."},
+    {"position": [328.757324, -827.697266, 1.980261], "landmark": "Immediately before the sloped green panel."},
+    {"position": [328.704590, -823.122864, 3.717345], "landmark": "Climbed the panel by ordinary forward movement."},
+    {"position": [328.772583, -819.639221, 3.785965], "landmark": "Through the personnel entrance; turned left."},
+    {"position": [320.208496, -821.302673, 5.522025], "landmark": "First interior stair flight, ordinary forward movement."},
+    {"position": [317.026337, -820.810547, 6.009221], "landmark": "First stair landing."}
+  ],
+  "source_comparison": {"video": "https://www.youtube.com/watch?v=AV5CJit9kFk", "timestamps_seconds": [78.25, 80.5, 81.25, 82.5], "private_comparison": "roi-route-tools/walls-visual/doorway-approach-contact.jpg"},
+  "important_negative": "The separately lit broad orange wall across the grated span is not the entrance. Earlier movement across/below that span reached the hidden Collect Fragment area and earned no further mission stage.",
+  "assist_boundary": "Bounded scale100 maximum-vitality assists were used before the approach. The last assist restored 65/65/85/85 at1796179001.433; the personnel-entry and first-stairs route above used no active assist.",
+  "visual_limit": "The interior first-person view is almost completely black, including the weapon. Ordinary navigation-mode HUD and Ghost still render; movement and read-only pose continue. No graphics or brightness setting was changed.",
+  "scope_limit": "This is entrance reachability and the first stair flight, not completion of the Breach transition or the mission. Samples do not establish straight-line safe hop corridors.",
+  "private_images": "runs/roi-walls-native/walls-navfix-{near-wall-left,yellow-door-approach,green-panel,personnel-entry,inside-left,through-door-left,first-stairs,stairs-upper,ghost-light-check}.png"
+}

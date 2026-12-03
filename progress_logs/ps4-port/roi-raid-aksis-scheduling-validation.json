@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "date": "2026-12-02",
+  "scope": "Offline Aksis server-owned target/teleport/density reconstruction; no native gameplay pass.",
+  "files_sha256": {
+    "v2/internal/bap/roi_raid_aksis_schedule.go": "8f0c8f90748abca8552361833aab023c9ece7078884eb9585fd456b6863ccc79",
+    "v2/internal/bap/roi_raid_aksis_schedule_test.go": "41a4d84c1a15306e67b1ca97a4b5684b6328aa56210e22b2cb554b6d7b2bad03",
+    "v2/internal/bap/roi_raid_aksis_schedule_pipeline_test.go": "c0597acea81b9691951afad481f5a721575b8188770252b2b2b9d98ef5278c9a",
+    "v2/internal/bap/roi_raid_aksis_targets.go": "c5dda58a67ecea5c695e986235e102fda03c2b71ecc2a6c228d2600b6658def3",
+    "v2/internal/bap/roi_raid_aksis_targets_test.go": "e7fda3b40c7da1c9f7d2e67f16dfe4ef794d41908e8abaa6f3dbcf7119e64da6",
+    "v2/internal/game/roi_raid_aksis_schedule.go": "eeb928d3dd4e2159ddf3408cec8becc255add5366b2392109e6313552cb46e4a",
+    "v2/internal/game/roi_raid_aksis_schedule_test.go": "c2abbb65c06f274082579268625b610240c33274f33ecf116ad98891206fe3a5",
+    "v2/internal/game/scripts/roi_raid_aksis_schedule.js": "c8535316dbf533093e03e7c88e39a5ebbbe200661a2ef2443e8cbf95e02c484f",
+    "progress_logs/ps4-port/roi-raid-aksis-vent-device-source.json.gz": "efe495b46febcf049d6f04c8d3f5018222610c35b1e7eba636447490eda54f5b"
+  },
+  "validation": [
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run 'Test(ROIRaid|Orbis|Weekly)' -count=1 -timeout=180s",
+      "result": "pass",
+      "package_seconds": {
+        "bap": 14.282,
+        "game": 10.27
+      }
+    },
+    {
+      "command": "go test -race ./v2/internal/bap ./v2/internal/game -run 'TestROIRaidAksis(Schedule|Vent|Missed|LateMissed|Empowerment)' -count=1 -timeout=180s",
+      "result": "pass",
+      "package_seconds": {
+        "bap": 10.398,
+        "game": 5.469
+      }
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "pass"
+    },
+    {
+      "command": "go build ./v2/cmd/d1-v2-server",
+      "result": "pass"
+    }
+  ],
+  "source": {
+    "artifact": "progress_logs/ps4-port/roi-raid-aksis-vent-device-source.json.gz",
+    "exporter": "tools/ps4/device_controllers.py:export",
+    "require_targets": true,
+    "source_rows": {
+      "registry": "c51f1499",
+      "families": [
+        4,
+        22
+      ],
+      "indices": [
+        41,
+        54
+      ]
+    },
+    "normalized_native56578_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+    "vent_f4_root": 1048,
+    "all_seven_immutable_root_plus_a4": 1
+  },
+  "policy_millis": {
+    "back": 5000,
+    "short_damage": 10000,
+    "third_damage": 20000,
+    "density": 10000
+  },
+  "limits": [
+    "Original authoritative script, exact timer values and random selection algorithm are unrecovered.",
+    "F22 motion channel and physical target bindings are source-qualified; endpoint1 polarity remains native-unvalidated reconstruction.",
+    "Cannon/charge possession and authenticated impact emission are separate projectile-lane dependencies.",
+    "Encoded1932 pipeline test uses disclosed semantic prior charge prerequisites.",
+    "Native visible teleport, density effect and real pillar survival are unvalidated."
+  ],
+  "notes": "progress_logs/ps4-port/roi-raid-aksis-scheduling.md"
+}

@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-01",
+  "target": {
+    "title": "CUSA00219",
+    "application_version": "01.33",
+    "build": "56578.17.04.12.1251.evil",
+    "observed_signed_sku_base_content_version": "52553-6-2940354"
+  },
+  "scope": "Public descriptive registration metadata only; no game archive payload, ownership cache, protected proof or license material was synthesized",
+  "local_catalogs": [
+    {
+      "name": "install.pb",
+      "size": 77375,
+      "sha256": "93760f348823e490fba7c55aa798f4ec41680d2801c4fe6a389496f9287f3655",
+      "payload_sha256": "a19f491db0c14685ce83a0bbbf9c5c125499811692bb82c6fb2dee0283ae81a0",
+      "packages": 1307,
+      "entitlements": 0,
+      "guid": "e73ee786-8d5a-5b4f-b6f8-05ee21a05929",
+      "role": "generated local registration view"
+    },
+    {
+      "name": "orbis.pb",
+      "size": 77375,
+      "sha256": "11daa0ae45e1ea7feb1acf508da8e635e737f8e06a7b3b38c924f630fcbf1d0c",
+      "payload_sha256": "25c01d46d582c5b982c24c524b2fc9cd0fc6222787fa7a0879b2dc69864fa4a2",
+      "packages": 1307,
+      "entitlements": 0,
+      "guid": "02d60127-64c7-4bdb-92fd-f1178b961bfa",
+      "role": "generated local registration view; payload equals local ps4.body"
+    }
+  ],
+  "supplied_archive_audit": "roi-zip-entitlement-inventory.json",
+  "public_sources": [
+    {
+      "url": "https://store.playstation.com/en-us/product/UP0002-CUSA00219_00-DESTINYRISEIRON1",
+      "result": "Official product identity and Taken King prerequisite; no native offer ID or package association supplied"
+    },
+    {
+      "url": "https://destiny-packages.cohae.dev/",
+      "manifest_url": "https://crypt.cohae.dev/destiny/ps4/packages/latest/packages.txt",
+      "result": "Public mirror lists 2105 package filenames; its View Manifest is a filename list, not the publisher registration protobuf. No package archive payload was downloaded"
+    },
+    {
+      "url": "https://www.bungie.net/en/Forums/Post/66447054",
+      "result": "Original 2014 first-person proxy observation supplies a PS4 beta registration locator; wrong build for the target"
+    },
+    {
+      "url": "http://cdn.deadorbit.net/retail/content_manifest/Playstation4/English/Digital/41345-3-1211949/NorthAmerica/41345.14.06.30.2046-3_7c9dc803585d40ff.pb",
+      "http_status": 200,
+      "size": 6475,
+      "sha256": "c337fe4c45e69b321afec013b1ed5167bb1bbde258e156eb6f200a4741183e71",
+      "last_modified": "Tue, 03 Feb 2015 00:15:35 GMT",
+      "role": "Reachability/path-format control only; not a matching 1.33 registration"
+    },
+    {
+      "url": "http://cdn.deadorbit.net/retail/content_manifest/Playstation3/English/Digital/51273-14-2743670/NorthAmerica/51273.16.07.06.1706-14_02d6012764c74bdb.pb",
+      "http_status": 200,
+      "size": 52344,
+      "sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+      "last_modified": "Wed, 27 Jul 2016 09:57:29 GMT",
+      "role": "Existing authentic PS3 control; not used as a PS4 entitlement mapping"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/p3n1cillin/d1reimagined-source/2942b70dc8a0a5a2a2095c659ec735f38cf32e35/ps4/design/content-and-packages.md",
+      "result": "Original preservation research states no original CDN registration was preserved there; the public Bungie API manifest is a separate investment-definition dataset"
+    }
+  ],
+  "archive_queries": [
+    {
+      "provider": "Internet Archive CDX",
+      "url_prefix": "cdn.deadorbit.net/retail/content_manifest/Playstation4/",
+      "result": "First request timed out; retry returned HTTP200 with an empty JSON list"
+    },
+    {
+      "provider": "Common Crawl",
+      "collections": ["CC-MAIN-2017-51", "CC-MAIN-2018-51", "CC-MAIN-2026-47"],
+      "url_prefix": "cdn.deadorbit.net/retail/content_manifest/Playstation4/",
+      "result": "No matching record recovered; requests returned404 or transient503/504; broader2017/2018 domain retries returned404"
+    }
+  ],
+  "outcome": {
+    "matching_registration_recovered": false,
+    "authentic_roi_product_to_package_mapping_recovered": false,
+    "catalog_generation_changed": false,
+    "ownership_projection_changed": false,
+    "client_purchase_or_signature_checks_changed": false,
+    "remaining_input": "A genuine matching registration record, or independently source-qualified native entitlement ID/product/license/package association"
+  }
+}

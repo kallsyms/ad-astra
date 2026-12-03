@@ -23,6 +23,9 @@ type activityDefinition struct {
 	RespawnRestriction         *missionRespawnRestrictionPolicy
 	MissionLevel               uint8
 	StoryProtocol              bool
+	// MissionGroupCapacity overrides the Story/Patrol default for an explicitly
+	// qualified activity. Shared social rooms use their own admission path.
+	MissionGroupCapacity       uint8
 	PrimaryHostsPrivateAreas   bool
 	PrimaryHostsPrivateGlobals bool
 	Completes                  bool

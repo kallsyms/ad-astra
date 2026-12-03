@@ -32,8 +32,13 @@ func TestOrbisWorldPublishesOnlyQualifiedOwnedSubclassAbilities(t *testing.T) {
 			}
 			fields := orbisInvestmentSpans(t, child.Body, SchemaWorldCharacter)
 			build := fields[3].Children
-			if !build[4].Present || !build[6].Present || build[5].Present || build[13].Present {
+			if !build[4].Present || !build[6].Present || build[5].Present {
 				t.Fatal("native ability update changed unqualified world fields")
+			}
+			for field := 13; field <= 15; field++ {
+				if len(orbisWeaponVector(t, build, field)) != 0 {
+					t.Fatal("subclass-only state invented a weapon cache")
+				}
 			}
 			var result [5]int8
 			for slot, ability := range build[4].Children {

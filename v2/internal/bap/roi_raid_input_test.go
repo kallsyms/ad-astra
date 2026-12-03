@@ -52,6 +52,7 @@ func TestROIRaidPhaseProjectionUsesIndependentInstalledBindings(t *testing.T) {
 			if err != nil || !handled || len(commands) == 0 && !(phase.Objective < 0 && kind == "objective.complete") {
 				t.Fatalf("%s/%s: handled=%v error=%v", kind, phase.Name, handled, err)
 			}
+			foundryDoor := false
 			for _, command := range commands {
 				definition, err := scene.sensorNamed(fmt.Sprintf("%08x", command.Registry), command.Name, command.Family)
 				if err != nil {
@@ -60,9 +61,21 @@ func TestROIRaidPhaseProjectionUsesIndependentInstalledBindings(t *testing.T) {
 				if !sensorResourceScopeAllows(definition, SelectedAccountPrimaryStream) {
 					t.Fatalf("phase projection imports a foreign resource group: %s", command.Name)
 				}
+				if command.Name == "d_door" {
+					target := DeviceChannelTarget{Channel: deviceControllerMotionChannel, Target: 1}
+					if foundryDoor || definition.Index != 72 || command.Registry != roiRaidFoundryRegistry ||
+						command.Role != 1 || len(command.DeviceTargets) != 1 || command.DeviceTargets[0] != target {
+						t.Fatalf("invalid Foundry retreat door authority: %+v", command)
+					}
+					foundryDoor = true
+					continue
+				}
 				if _, err := command.State.record(false); err != nil {
 					t.Fatalf("%s cannot serialize: %v", command.Name, err)
 				}
+			}
+			if foundryDoor != (phase.Name == "foundry" && kind == "objective.complete") {
+				t.Fatalf("%s/%s: Foundry retreat door authority present=%v", kind, phase.Name, foundryDoor)
 			}
 		}
 	}
@@ -70,8 +83,13 @@ func TestROIRaidPhaseProjectionUsesIndependentInstalledBindings(t *testing.T) {
 
 func roiRaidInputFixture(t *testing.T, phase string) (*activityInstance, *Session) {
 	t.Helper()
+	return roiRaidInputFixtureWithID(t, phase, t.Name())
+}
+
+func roiRaidInputFixtureWithID(t *testing.T, phase, instanceID string) (*activityInstance, *Session) {
+	t.Helper()
 	definition := roiRaidCandidateDefinition()
-	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "raid-owner", game.ROIRaidDefinition(), nil)
+	runtime, err := game.OpenDefinition(t.Context(), instanceID, "raid-owner", game.ROIRaidDefinition(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +149,13 @@ func roiRaidInputFixture(t *testing.T, phase string) (*activityInstance, *Sessio
 			}
 		}
 	}()
-	t.Cleanup(func() { cancel(); <-finished })
+	t.Cleanup(func() {
+		activity.mu.Lock()
+		activity.cancelMissionDeadline()
+		activity.mu.Unlock()
+		cancel()
+		<-finished
+	})
 	return activity, session
 }
 
@@ -246,20 +270,24 @@ func TestROIRaidActualBossGetterDrivesServerRetreatWithoutInventedCallback(t *te
 	} {
 		t.Run(trial.name, func(t *testing.T) {
 			activity, session := roiRaidInputFixture(t, "foundry")
+			roiRaidAdmitPlayerFixture(activity, session)
+			session.resourceJoinGeneration = 1
 			key := StorySensorKey{roiRaidFoundryRegistry, 2, 50}
 			session.selectedCore.MissionAuthority[key] = ActorSensorState{Generation: resourcePointer(uint32(1)), Enabled: true}
-			input := func(sequence uint32, body, shield, retired, generation uint64) {
+			input := func(sequence uint32, body *uint64, shield, retired, generation uint64) {
 				t.Helper()
 				record := StorySenseRecord{Sensor: key, Sequence: sequence, NativeFields: map[int]uint64{
-					0: generation, 6: 0, 8: body, 9: shield, 10: retired, 11: 0,
+					0: generation, 6: 0, 9: shield, 10: retired, 11: 0,
 				}}
+				if body != nil {
+					record.NativeFields[8] = *body
+				}
 				batch := aKellRisingNativeActorBatch(t, record)
 				writeMSBUintBits(batch, 0, 10, 6) // This fixture's native load epoch3.
 				request := NewSelectedAccountRequest(session.serviceToken, SAKind06, batch, 0)
 				commitActorInputForTest(t, session.selectedCore, request)
 				roiRaidDispatchInput(t, activity, session, request)
 			}
-			input(10, 15, 15, 0, 1)
 			// Trusted adapter-policy prerequisites are a disclosed offline
 			// fixture. The discriminator below is the real encoded native F2
 			// path, including its normal committed generation/sparse fences.
@@ -284,18 +312,24 @@ func TestROIRaidActualBossGetterDrivesServerRetreatWithoutInventedCallback(t *te
 					send("foundry.deposit", map[string]any{"player": player, "playerLife": 1, "station": station})
 				}
 			}
-			pickup := map[string]any{"pickup": "charge", "pickupGeneration": 1, "kind": "charge"}
-			send("pickup.created", pickup)
-			pickup["player"], pickup["playerLife"] = player, 1
-			send("pickup.taken", pickup)
-			pickup["actor"], pickup["actorGeneration"], pickup["nativeImpact"] = fmt.Sprintf("%08x:2:50", roiRaidFoundryRegistry), 1, true
-			send("charge.impact", pickup)
-			input(11, 15, 0, 0, 1)
-			foundry := activity.game.Snapshot().State["foundry"].(map[string]any)
-			if foundry["stage"] != "damage" {
-				t.Fatal("actual owned shield getter did not admit damage after the qualified charge prerequisite")
+			// The independent holder test exercises its real failing and
+			// successful writes. Seed only the already-published gate here.
+			if err := activity.game.Drain(t.Context(), func(game.Command) error { return nil }); err != nil {
+				t.Fatal(err)
 			}
-			input(12, trial.body, 0, trial.retired, trial.generation)
+			setFoundryShieldPublication(session.selectedCore)
+			input(10, nil, 15, 0, 1)
+			input(11, nil, 0, 0, 1)
+			if stage := activity.game.Snapshot().State["foundry"].(map[string]any)["stage"]; stage != "charges" {
+				t.Fatal("full fallback and unpaired zero opened the damage gate", stage)
+			}
+			input(12, nil, 7, 0, 1)
+			input(13, nil, 0, 0, 1)
+			foundry := activity.game.Snapshot().State["foundry"].(map[string]any)
+			if foundry["stage"] != "damage" || foundry["impacts"] != float64(0) {
+				t.Fatal("owned sparse shield transition did not open the gate independently of per-charge credit", foundry)
+			}
+			input(14, resourcePointer(trial.body), 0, trial.retired, trial.generation)
 			if cleared := activity.game.Snapshot().State["phaseCleared"] == true; cleared != trial.allow {
 				t.Fatalf("actual positive native vitality drove retreat=%v, want%v", cleared, trial.allow)
 			}

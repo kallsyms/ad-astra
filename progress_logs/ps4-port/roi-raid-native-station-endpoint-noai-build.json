@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "scope": "No-encounter-AI physical station endpoint diagnostic only",
+  "baseline_binary_sha256": "632727503306563982d3496475b10d62094c8bb9265ad0e403bcf6a097ea5273",
+  "ai_on_control_binary_sha256": "247fba21b7a538a6f01b5f628a5b64f90010b7f0bedc408ee33a75955d40800f",
+  "ai_on_source_sha256": "4970cdd10f64face20cbb25e3c3297e6af2c0451cb95539f5e57b1dfe95931cd",
+  "noai_source_sha256": "14cc1dc18fbbf5c5e62e4d1c06d400f1fe89d515822478fd355357d510c11b4b",
+  "delta": "Opening only: all16 Foundry F1 member demands0 and4 F2 fixed actorsdisabled. Retain real station1 target1 endpoint fixture and allother source outputs. No policy counter/award/checkpoint credit.",
+  "profile": "roi-raid-foundry-endpoint-noai-diagnostic",
+  "database": "authenticated-state/roi-raid-foundry-endpoint-noai-diagnostic/game.sqlite",
+  "basis": "Read-only SQLite backup and profile copy of stopped quarter-tested source; original AI-on endpoint control also preserved",
+  "upstream_prerequisite": "No-AI variation must be checked against actual charge creation; it is not assumed independent before observation",
+  "binary_sha256": "16dc8d6769bb90d3441301a302ae942dea86dc38859b58cd2938af8d953e50b7",
+  "baseline_preserved": true,
+  "ai_on_control_preserved": true,
+  "private_fixture_check": "PASS target-only +16emptyF1/4disabledF2/4enabledbeacons0.398s"
+}

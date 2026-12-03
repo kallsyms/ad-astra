@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "build": 56578,
+  "source_contract": "roi-raid-vosik-dispenser-source.json.gz",
+  "contract_sha256": "d96df3c59dec17860588aa0b451640d8aa986829b6ef46c1929d685804c19409",
+  "exporter_sha256": "1f3406931e0d8c5cb45900f595b4427028ab939d4c0d836d17e5979b8bbccfc5",
+  "positive_export": true,
+  "controls": [
+    {
+      "control": "spawn_entity",
+      "rejected": true,
+      "reason": "dispenser source spawn event changed"
+    },
+    {
+      "control": "spawn_branch",
+      "rejected": true,
+      "reason": "dispenser no longer selects its qualified entity-creation branch"
+    },
+    {
+      "control": "carried_child",
+      "rejected": true,
+      "reason": "charge carry/release child changed"
+    },
+    {
+      "control": "carried_effect_identifier",
+      "rejected": true,
+      "reason": "source carried effect identifiers changed"
+    },
+    {
+      "control": "duplicate_dispenser",
+      "rejected": true,
+      "reason": "source does not contain all nine dispenser controllers"
+    }
+  ]
+}

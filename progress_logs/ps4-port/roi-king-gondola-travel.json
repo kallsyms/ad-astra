@@ -1,0 +1,175 @@
+{
+  "trial": "roi-king-copy64",
+  "provenance": {
+    "prepared_utc": "2026-12-01T19:33:20.030294+00:00",
+    "profile": "runs/roi-king-copy64",
+    "game_db": "authenticated-state/roi-king-copy64/game.sqlite",
+    "source_profile": "runs/roi-appcontent-prerequisites",
+    "source_game_db": "authenticated-state/roi-appcontent-prerequisites/game.sqlite",
+    "profile_config_only_change": {
+      "GPU.copy_gpu_buffers": {
+        "before": false,
+        "after": true
+      }
+    },
+    "local_opt_in_sha256": "a0dcad445ae88ab7827da08ee725d7a489c4a0bb4f75ec456dd2e0c94c109497",
+    "no_client_game_or_check_patch": true,
+    "graphics_option_scope": "existing emulator command-buffer lifetime copy option; no API return changes",
+    "server_handoff_pending": false,
+    "server_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-station-gate/d1-v2-server-king-station-gondola",
+    "server_sha256": "58e075df5c087551e4f86bb8843dc62430e0b60d6cec64e60b59e030c34d52a9",
+    "normal_source_snapshot_sha256": "6847530411240914158888fe0c25c988cd293eeabc4ddbe4e44278b33f6ecb49",
+    "disclosed_spawn_override": "authored c42d3345 for reachability; production9f973f52 preserved",
+    "station_gate": "native F29:92 approach enables separate F63:8 power; no scan credit from approach",
+    "emulator_binary_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+    "emulator_change": "isolated64MiB DCB/CCB fixed copy arenas; default source/binary untouched",
+    "observer_logging_overlay": false,
+    "source_scope": "same local-entitlement integration; no game/check/API-result changes"
+  },
+  "last_earned_state": {
+    "utc": "2026-12-01T20:26:31.072665+00:00",
+    "activity": "king-of-the-mountain",
+    "revision": 1473,
+    "state": {
+      "phase": "ascend-mountain",
+      "stageIndex": 4,
+      "earnedStages": {
+        "capture-observatory": true,
+        "escape-gondola": true,
+        "restart-gondola": true,
+        "ride-gondola": true
+      },
+      "stats": {
+        "deaths": 3,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      },
+      "completed": false
+    }
+  },
+  "same_lifetime_passenger_motion": {
+    "body_hex": "09facad7",
+    "positions": [
+      [
+        -16.2368,
+        559.2244,
+        -99.0317
+      ],
+      [
+        20.6923275,
+        473.9649963,
+        -90.980484
+      ],
+      [
+        84.70681,
+        322.8085,
+        -54.89952
+      ]
+    ],
+    "position_writes": false
+  },
+  "traversal": {
+    "ordinary_opposite_side_exit": true,
+    "real_escape_trigger_advanced": true,
+    "skiff_attack_or_destruction_observed": false,
+    "stable_landing_later_lifetime": [
+      48.5880775,
+      309.4804688,
+      -89.6324005
+    ],
+    "stable_landing_repeated_readback": true,
+    "unsafe_forward_slope_sample": [
+      52.08194,
+      286.60617,
+      -93.8867
+    ],
+    "safe_hop_helper_qualified": false,
+    "later_walking_samples": [
+      [
+        58.92105,
+        293.18713,
+        -88.5305
+      ],
+      [
+        70.68378,
+        284.84775,
+        -88.59225
+      ],
+      [
+        81.36346,
+        291.70831,
+        -87.86742
+      ],
+      [
+        91.51385,
+        294.38712,
+        -83.20522
+      ]
+    ],
+    "last_canyon_attempt_ended_in_death": true
+  },
+  "assists": [
+    {
+      "journal": "roi-assists/king-copy64/vitality-live-01.jsonl",
+      "sha256": "4b3e9c89705369fdc44f948b9fbbfaeb1a0f22bcb2cdf5ecda892b9a0ae9527d",
+      "seconds": 180,
+      "scale": 100,
+      "restored_baseline": [
+        65,
+        65,
+        85,
+        85
+      ]
+    },
+    {
+      "journal": "roi-assists/king-copy64/vitality-live-02.jsonl",
+      "sha256": "dbcfb914eeae5806ba76f2c978dcaedfeb09397f3384724461ebc821de02b317",
+      "seconds_limit": 300,
+      "scale": 100,
+      "last_status": "restore_refused: the local player has no live body",
+      "replacement_baseline_read_only": [
+        65,
+        65,
+        85,
+        85
+      ],
+      "replacement_written": false
+    }
+  ],
+  "images": [
+    {
+      "source": "runs/roi-king-copy64/car-start-use4.png",
+      "sha256": "a90c36c8ad7838efe91aacfceb845f833d2cf34f5f3bd4e77424422e2b768521"
+    },
+    {
+      "source": "runs/roi-king-copy64/escape-down.png",
+      "sha256": "fca3f924f56db2c6c5797385239e9d77778624cb0a63d431dd9a6f3bf8f530c1"
+    },
+    {
+      "source": "runs/roi-king-copy64/ascent-respawn.png",
+      "sha256": "f3f8693384598d150d4f6ffc5b8984e90516b8a409bca8ed35740b77b6b727b6"
+    }
+  ],
+  "derived_images": {
+    "roi-king-gondola-travel.jpg": "paired top594px crops, resized480x223 each, factual labels",
+    "roi-king-ascent-objective.png": "unmodified source crop35,170,555,255"
+  },
+  "earned_snapshot": {
+    "private_path": "roi-assists/king-copy64/earned-ascend-final.sqlite",
+    "sha256": "62e5bba7a3770e6dd94b311a7211cb06b710c3e6afffd895975ea4db921b8aa5"
+  },
+  "teardown": {
+    "owned_client_exit": 0,
+    "owned_game_server_exit": 0,
+    "owned_support_kept_for_next_authorized_run": true,
+    "original_support_remains_stopped": true
+  },
+  "not_established": [
+    "outgoing enemy damage or kill",
+    "King completion or rewards",
+    "GPU combat stability",
+    "retail checkpoint parity",
+    "skiff attack and gondola destruction"
+  ]
+}

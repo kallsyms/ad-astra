@@ -17,11 +17,19 @@ func roiStrikeAdapter(spec authoredStrikeSpec) *activityAdapter {
 	adapter := spec.adapter()
 	ordinaryInput, ordinaryProject := adapter.Input, adapter.Project
 	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
+		nodes := activity.captureROIStrikeNodes(session, request)
 		handled, err := activity.roiStrikeHoardInput(ctx, session, request)
 		if handled || err != nil {
 			return err
 		}
-		return ordinaryInput(ctx, activity, session, request)
+		ordinaryErr := ordinaryInput(ctx, activity, session, request)
+		if err := activity.observeROIStrikeNodes(ctx, nodes); err != nil {
+			return err
+		}
+		if ordinaryErr != nil {
+			return ordinaryErr
+		}
+		return activity.drain(ctx)
 	}
 	adapter.Project = func(ctx context.Context, activity *activityInstance, command game.Command, state map[string]any) error {
 		if command.Type == "encounter.activate" && command.Objective == "hoard-publish" {

@@ -1,6 +1,10 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
 
 type strikeVariableInitializer uint32
 
@@ -87,9 +91,16 @@ type installedStrikeActivity struct {
 // requires a premade fireteam (or solo player). Nightfalls do as well. Exact
 // installed identities and quest metadata are documented in strike-reconstruction.md.
 func strikeMatchmakingAllowed(selection DirectorSelection) bool {
-	definition, registered := activityDefinitions[selection]
-	if !registered || definition.Catalog == "" || definition.Adapter == nil {
+	return strikeMatchmakingAllowedForBuild(selection, bapwire.ClientBuildPS3)
+}
+
+func strikeMatchmakingAllowedForBuild(selection DirectorSelection, build bapwire.ClientBuild) bool {
+	definition, err := activityDefinitionForBuild(selection, build)
+	if err != nil || definition.Catalog == "" || definition.Adapter == nil {
 		return false
+	}
+	if build == bapwire.ClientBuildOrbis56578 {
+		return roiStrikeMatchmakingAllowed(selection, definition)
 	}
 	installed, found := installedStrikeActivities[definition.Global.ActivityIndex]
 	if !found || installed.Selection != selection {

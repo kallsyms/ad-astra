@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "native_image_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "tool_sha256": "0504ee02ed24732f259450d95b6f616ab79b5be4af0ce4826300a2d5a77e9f23",
+  "valid_contract_sha256": "949e0ec226bd65a177ab8a7e5822706d6f9a71c52a985a63a23383b3a40c32f5",
+  "actual_instruction_mutation_controls": [
+    {
+      "name": "hit-labels-field",
+      "rva": "0051130c",
+      "old": "28",
+      "new": "20",
+      "rejected": "native applied-hit producer changed at 00511309"
+    },
+    {
+      "name": "hit-copy-branch",
+      "rva": "005353ea",
+      "old": "01",
+      "new": "02",
+      "rejected": "native applied-hit producer changed at 005353e4"
+    },
+    {
+      "name": "incident-context-labels",
+      "rva": "00535443",
+      "old": "74",
+      "new": "54",
+      "rejected": "native applied-hit producer changed at 00535440"
+    },
+    {
+      "name": "incident-labels-field",
+      "rva": "01045c8c",
+      "old": "4b",
+      "new": "44",
+      "rejected": "native applied-hit producer changed at 01045c89"
+    },
+    {
+      "name": "compact-buffer-size",
+      "rva": "00317e8a",
+      "old": "07",
+      "new": "06",
+      "rejected": "native applied-hit producer changed at 00317e89"
+    },
+    {
+      "name": "compact-inverse-target",
+      "rva": "00316965",
+      "old": "e7",
+      "new": "e6",
+      "rejected": "native applied-hit producer changed at 00316964"
+    },
+    {
+      "name": "hit-type-field",
+      "rva": "005112f2",
+      "old": "26",
+      "new": "25",
+      "rejected": "native applied-hit producer changed at 005112f0"
+    }
+  ],
+  "limit": "Static source control only. Virtual read overlays are never loaded or executed by a guest."
+}

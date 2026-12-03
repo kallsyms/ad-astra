@@ -1,0 +1,29 @@
+{
+  "fixture": "arrival-armed-no-encounter-ai-endpoint-asset-only",
+  "binary_sha256": "472acc828d0476a7b1f1e67e59fc8e586d72dc91055859467614d96f9078a9ee",
+  "parent_noai_binary_sha256": "16dc8d6769bb90d3441301a302ae942dea86dc38859b58cd2938af8d953e50b7",
+  "baseline_quarter_binary_sha256": "632727503306563982d3496475b10d62094c8bb9265ad0e403bcf6a097ea5273",
+  "delta_files": [
+    "roi_raid_foundry_station.go",
+    "roi_raid_input.go",
+    "roi_raid_endpoint_fixture.go",
+    "roi_raid_endpoint_fixture_test.go",
+    "roi_raid_endpoint_diagnostic_test.go"
+  ],
+  "patch_sha256": "8edce2615a87709df1e8ce38bce7ccbd5f62a78e2a5bd5db41dacde3b6fb22cb",
+  "starts_at_target": 0,
+  "operator_request": "state/foundry-endpoint-request.json: revision1..20,target0or1",
+  "output": "actual F22d_station1/channel0 whole-write with immutable revision; no game.Dispatch",
+  "tests": "go test ./v2/internal/bap -run Test(PrivateEndpoint|ROIRaidEndpoint) -count=1 PASS0.348s",
+  "limitations": [
+    "AI-off asset test only",
+    "no generator credit/checkpoint/reward",
+    "not a raid pass",
+    "same identity only sequential in isolated own namespace"
+  ],
+  "tmpfs": "/tmp32MiB1777 write preflight passed",
+  "startup_patch": "progress_logs/patch_manifests/ps4-133/startup.json",
+  "startup_xml_sha256": "d75cf54f1990bd6efc25decec94b81eaea2710f58095d62c7e6d88fdeda466ee",
+  "startup_negative": "First new client omitted accepted -p /trial/startup.xml and failed configuration download (Turtle), before gameplay. Stopped/preserved separately and restarted with exact accepted startup patch.",
+  "patch_record": "progress_logs/ps4-port/roi-raid-native-endpoint-armed-noai.patch"
+}

@@ -1,0 +1,14 @@
+--- a/src/video_core/renderer_vulkan/vk_runtime.cpp
++++ b/src/video_core/renderer_vulkan/vk_runtime.cpp
+@@ -264,7 +264,10 @@
+         const u32 mip_h = std::max(base_height >> mip, 1u);
+         const u32 mip_d = std::max(base_depth >> mip, 1u);
+ 
+-        const auto [src_layers, dst_layers] = SanitizeCopyLayers(src->info, dst->info, mip_d);
++        // A 2D array can supply only its allocated layers when growing into a 3D volume.
++        const auto [src_layers, dst_layers] =
++            is_2d_to_3d ? std::pair{std::min<u32>(src->info.resources.layers, mip_d), 1u}
++                        : SanitizeCopyLayers(src->info, dst->info, mip_d);
+ 
+         vk::ImageCopy region{};
+         region.srcSubresource.aspectMask = src_aspect;

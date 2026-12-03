@@ -1,6 +1,7 @@
 package bapwire
 
 import (
+	"fmt"
 	"math"
 
 	"github.com/kallsyms/ad-astra/internal/wire"
@@ -102,14 +103,32 @@ func (s DirectorSelectionState) Marshal() []byte {
 // a captured measurement of a different host.
 type DirectorPeer struct {
 	Record        worldwire.PeerRecord
+	Descriptor    *worldwire.JoinDescriptor // Exact native client envelope; never fill its opaque tail on the server.
 	Name          string
 	UnknownField3 float32
 	UnknownField5 float32
 }
 
 func (p DirectorPeer) Marshal() []byte {
+	return p.marshalRecord(p.Record.Marshal())
+}
+
+func (p DirectorPeer) MarshalForBuild(build ClientBuild) ([]byte, error) {
+	if build == ClientBuildPS3 {
+		return p.Marshal(), nil
+	}
+	if build != ClientBuildOrbis56578 {
+		return nil, fmt.Errorf("unsupported Director peer client build %q", build)
+	}
+	if p.Descriptor == nil || p.Descriptor.Peer != p.Record {
+		return nil, fmt.Errorf("native Director peer lacks its matching client join descriptor")
+	}
+	return p.marshalRecord(p.Descriptor.Marshal()), nil
+}
+
+func (p DirectorPeer) marshalRecord(body []byte) []byte {
 	record := wire.NewEncoder()
-	record.Bytes(1, p.Record.Marshal())
+	record.Bytes(1, body)
 	e := wire.NewEncoder()
 	e.Bytes(1, record.BytesValue())
 	e.Bytes(2, []byte(p.Name))
@@ -130,4 +149,23 @@ func (s DirectorReservation) Marshal() []byte {
 	}
 	e.Varint(2, uint64(s.UnknownField2))
 	return e.BytesValue()
+}
+
+func (s DirectorReservation) MarshalForBuild(build ClientBuild) ([]byte, error) {
+	if build == ClientBuildPS3 {
+		return s.Marshal(), nil
+	}
+	if build != ClientBuildOrbis56578 {
+		return nil, fmt.Errorf("unsupported Director reservation client build %q", build)
+	}
+	e := wire.NewEncoder()
+	for _, peer := range s.Peers {
+		body, err := peer.MarshalForBuild(build)
+		if err != nil {
+			return nil, err
+		}
+		e.Bytes(1, body)
+	}
+	e.Varint(2, uint64(s.UnknownField2))
+	return e.BytesValue(), nil
 }

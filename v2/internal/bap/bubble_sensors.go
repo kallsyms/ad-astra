@@ -1,6 +1,9 @@
 package bap
 
-import "time"
+import (
+	"maps"
+	"time"
+)
 
 // Sensor updates and activity timers use the same native 10 Hz clock.
 const sensorClockTick = 100 * time.Millisecond
@@ -51,7 +54,9 @@ func (b *towerBubbleState) sensorResponseAtCurrentSequence(token [8]byte, body [
 			body = encoded
 		}
 	}
-	return b.response(token, SASensorAuthUpdate, body)
+	row := b.response(token, SASensorAuthUpdate, body)
+	row.orbisPlayerAssignments = maps.Clone(b.orbisPlayerAssignments)
+	return row
 }
 
 // Native Dark Within S05 frame429 ->1796 spans136.409seconds: the

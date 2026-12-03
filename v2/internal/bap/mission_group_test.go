@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -70,6 +71,7 @@ func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, 
 	}
 	t.Cleanup(func() { _ = root.Close() })
 	registry := NewRegistry()
+	build := activityDefinitions[selection].Build
 	var mains []*Session
 	names := append([]string{"leader", "follower"}, additionalNames...)
 	for index, name := range names {
@@ -81,11 +83,17 @@ func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, 
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := store.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan"}); err != nil {
+		created, err := store.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan", OrbisNativeDefaults: build == bapwire.ClientBuildOrbis56578})
+		if err != nil {
 			t.Fatal(err)
 		}
+		if build == bapwire.ClientBuildOrbis56578 {
+			if _, err := store.UpdateCharacterProgression(ctx, created.Character.ID, map[string]any{"guardian_intro": false}); err != nil {
+				t.Fatal(err)
+			}
+		}
 		main := &Session{id: name, role: "main", authenticatedAccountID: account.ID,
-			server: &Server{Store: store, Registry: registry, RequireAuthentication: true}}
+			server: &Server{Store: store, Registry: registry, RequireAuthentication: true, clientBuild: build}}
 		registry.register(main)
 		if _, err := main.resourceActivity.selectActivity(selection); err != nil {
 			t.Fatal(err)

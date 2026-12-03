@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "base_binary_sha256": "d09da20cafbc889258d00f86baf77315d6e4bb1466a3653f2fc70276316b2007",
+  "base_source": "Exact frozen roi-campaign/walls-breach-recovery/src",
+  "source": "roi-campaign/walls-exit-recovery/src",
+  "binary": "roi-campaign/walls-exit-recovery/d1-v2-walls-exit-earned",
+  "binary_sha256": "df1a367bdf46178f7d56ba635f485f2940bd1e82284e48259ef901e7f8cbce6d",
+  "compiler": "go version go1.26.3 linux/amd64; go build -trimpath",
+  "source_files_sha256": {
+    "v2/internal/bap/activity.go": "c2c61dca12cdcbbfa6b307171ee1b50e96394e28be65959a21bc3879bb71a919",
+    "v2/internal/bap/roi_campaign_king.go": "d2f87363d03fa5fa0a8f45854bd9d1403da24f12f25a7990a28a9fbd3f0cda3a",
+    "v2/internal/bap/roi_campaign_walls.go": "db3f5a2da65bf0be4356f0519761b07928be39fd2c4747dad185b6cac01f1456",
+    "v2/internal/bap/roi_campaign_walls_population_test.go": "d9ec00aac26020c8e2d94d7e01ae977e95c7bb427808b5d99b14586f8e600d40",
+    "v2/internal/bap/roi_campaign_walls_exit_recovery.go": "9a9deecabbdc9aedd12c77e0b3094176b1bac57d14a680d3fc57d337828fc944",
+    "v2/internal/bap/roi_campaign_walls_exit_recovery_test.go": "5d62e56b470ee9f7c84e174c1065e96c4a888a9b41c482711b4d203f140de8d9",
+    "progress_logs/ps4-port/roi-walls-exit-player-group.json": "7da3607b6e5461e5c2b790a6c5ad9c2b8d54a2ef388fc118e646fe12304c0ab2"
+  },
+  "private_changes": "Existing private admission hook retained. New helper/test replace the prior blue-catwalk-only helper/test, pin the genuinely earned four-death cutoff and installed Map2 player group10ff7418. One private Walls registration call selects this chapter. No shared production chapter, combat, progression, reward, platform authorization or renderer behavior changed. Original source, binary and trial preserved.",
+  "cutoff": {
+    "snapshot_sha256": "9736d932b059a1c0fa8c179390d6575ba39675cfd932d62b12056d87908b754b",
+    "database_sha256": "222e7091e68b2757961cdf52ec1ec3c0f84be4ca872d8a551ed0f68d18511fcd",
+    "revision": 19,
+    "stage": "follow-signs",
+    "scene": 16,
+    "earned_stages": [
+      "pursue-sepiks",
+      "cross-breach"
+    ],
+    "deaths": 4,
+    "kills": 0,
+    "pending_commands": 0,
+    "completed": false
+  },
+  "spawn": {
+    "source_artifact": "progress_logs/ps4-port/roi-walls-exit-player-group.json",
+    "group": "10ff7418",
+    "map": 2,
+    "slice": 16,
+    "position": [
+      411.8431091308594,
+      -684.5826416015625,
+      9.370781898498535
+    ],
+    "scope": "Explicitly skip the unverified yard-to-exit travel segment by ordinary authored same-map insertion. No downstream arrival, combat, completion or quest event supplied. Exact settlement remains a native acceptance check."
+  },
+  "validation": {
+    "focused": "PASS BAP0.579s; actual native Current/Ready/Started preserves both genuine earnings and4deaths/0kills without item/offer/award/claim mutation; exact source and changed-cutoff negative controls pass",
+    "native_union_weapon_legacy_cohort": "PASS BAP0.751s/investment0.068s",
+    "race_count5": "PASS BAP11.133s/investment1.342s",
+    "lockorder": "PASS BAP0.756s",
+    "staticcheck": "PASS pinned0.8.1 ./... exit0; toolchain go1.26.11"
+  },
+  "normal_source_validation": "Coordinator retained production-shaped campaign BAP2.023s/game0.250s before the private overlay; no full-repository gameplay claim.",
+  "wrapper_requirements": [
+    "New disposable DB/profile from stopped original; no simultaneous old subject",
+    "Immutable Walls snapshot mounted read-only at its exact absolute path",
+    "Writable scoped /tmp tmpfs; verify actual UID1000 create/read/delete before client",
+    "Accepted9a5b1f07 copybuf64m emulator and existing configuration unchanged"
+  ],
+  "native_status": "Isolated copied trial started after all checks and actual UID1000 temporary-file/root-readonly verification; initial scene admission not yet claimed."
+}

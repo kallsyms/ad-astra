@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "base_binary_sha256": "3ad34edd01d8b080c95015cb8403a0206fcd608fdeb4e151b1c747e2e3d50948",
+  "delta": "Two production files add actual F24:77 charge_detonation and reconstructed F33:88 IncludeEffect(charge_buff_flag e2fbb5ec) during Foundry opening, withdraw at retreat/wipe. No server-timer death, personal query, generator or reward credit.",
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_raid_foundry_expiry.go",
+      "before_sha256": null,
+      "after_sha256": "8add49d636d419049b71fc179887754d01e52417d11d368bb2519732cd5f858d"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_foundry.go",
+      "before_sha256": "9699fbf1792de4a2c3b4f6fba8e8daaaeeebfb37ed4fbff20ebf68d7a3df4eca",
+      "after_sha256": "b1381e92eef0421fdc934a184b999f03714d8dc3d82e5dda31bf0615ecc88cb9"
+    }
+  ],
+  "patch_sha256": "fd6082d01682b42fe48b5f769138d9cdec369f97fe6d3a0ea28a407cf30a6a4a",
+  "source_contract": "progress_logs/ps4-port/roi-raid-foundry-attached-source-v5.json.gz",
+  "policy_limit": "Original F33 assignment is unavailable; matching the actual expiry flag is disclosed reconstruction. Native damage/timing remains the next A/B boundary.",
+  "binary": "/home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/d1-foundry-native-expiry",
+  "binary_sha256": "4fb07078f9ddb9cc08804061b94bb07aedf8ea4e868ec5ed7845d789bc8c843a",
+  "binary_bytes": 75779463,
+  "focused_source_test": "TestPrivateFoundryAuthoredDraw|TestROIRaidFoundryExpiry PASS0.421s",
+  "shared_raid_cohort": "BAP13.376s/game7.805s",
+  "previous_episode_archive": [
+    "authenticated-state/roi-raid-foundry-native/traces-001-native-voltage-maxed-use-004",
+    "runs/roi-raid-foundry-native/console-native-voltage-maxed-use-004.log",
+    "runs/roi-raid-foundry-native/xdg-native-voltage-maxed-use-004"
+  ],
+  "shared_checks": {
+    "raid": "BAP13.376s/game7.805s",
+    "foundry_race_count5": "BAP19.045s",
+    "staticcheck": "v0.8.1 BAP/game exit0"
+  }
+}

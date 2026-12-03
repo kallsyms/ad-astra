@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "purpose": "Correct private earned stage4 continuation admission: explicitly reset transport observations before fresh current-scene publication; bypassed ascent travel remains separate",
+  "baseline": "roi-king-profile-build.json normal294821708d1a9b815796bebb88f42f83752f9d64310d2da3a8d07ecaef706741",
+  "binary": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-upper-continuation/d1-v2-server-king-upper-restore",
+    "sha256": "0ca17fffbd2daadd1b5054fc00494d0666ab69a4467957d078956db7d26ac038",
+    "compiler": "go1.26.3"
+  },
+  "source_snapshot": {
+    "private_path": "roi-assists/king-ridge/earned-instance-private.json",
+    "sha256": "690493594873566fcb5ed95fe7a598b1bf8c33be4a3b545d3ae0a1b0963100fb",
+    "revision": 1041,
+    "phase": "ascend-mountain",
+    "stage_index": 4,
+    "earned": [
+      "capture-observatory",
+      "restart-gondola",
+      "ride-gondola",
+      "escape-gondola"
+    ],
+    "deaths": 4,
+    "kills": 0,
+    "completed": false
+  },
+  "starting_db": {
+    "private_path": "roi-assists/king-ridge/earned-ascend-final.sqlite",
+    "sha256": "a0cea0fd74f74ab5c13c9f8d2dd79db7f56980b719ac1d8088f0a3305bd90b30",
+    "offline_mutation_by_campaign": false
+  },
+  "new_server_flags": [],
+  "required_readonly_mount": {
+    "source": "/home/nickgregory/d1-ps4-lab/roi-assists/king-ridge/earned-instance-private.json",
+    "target": "/home/nickgregory/d1-ps4-lab/roi-assists/king-ridge/earned-instance-private.json",
+    "readonly": true
+  },
+  "spawn": {
+    "initial_group": "8c8553cc",
+    "current_stage4_group": "8c8553cc",
+    "installed_name": "pug_mountaintop",
+    "preserved_slices": [
+      9,
+      8
+    ],
+    "normal_production_initial": "9f973f52",
+    "normal_production_stage4": "367749bf"
+  },
+  "scope": "Exact immutable genuinely earned state is copied into a fresh same-owner/version/capability King instance. Private setup then dispatches existing strike.observation.restarted, clearing old transport observations and demanding actual new scene readiness. No current trigger/kill/quest/completion/cinematic credit is supplied.",
+  "files": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "6974f9d35c95d2386544c86d9a34de2cee60c537f345d316aad8d7fd714b470a"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_definition.go",
+      "sha256": "7f89c89c15f7e97726d40e134f32e21e27c7aa5383c3b3ad306b1699b58a66a6"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign.go",
+      "sha256": "21c7ac11ee937153e669c1ebfda3f9941a2f1310235ee332d12072c28fa3a258"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king.go",
+      "sha256": "a2cfa543d2aef1e7a1e7df2fe6d3d77ce340e8b3dd3b55c915ca7d57c7ba5bdb"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture.go",
+      "sha256": "c38b8273c6e9a2cc6838ba59be80fd0f93a576e8bb48068673d4d0ebe2267444"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture_test.go",
+      "sha256": "3253ba4ec74688539680ecc3c35c06a99205de40f6328b158573ced8f703173c"
+    },
+    {
+      "path": "v2/internal/db/roi_campaign_native_defaults.go",
+      "sha256": "740a18d24b801ca3b727f5b73ac50e4d96aa32f7ac4fc820a8593effb0d30cac"
+    }
+  ],
+  "patch_sha256": "f4310f8c83188dff10132f3d6e048779f4b668c28ae79aa9dd7292e1f27ae86a",
+  "tests": {
+    "actual_selection_no_manual_reset_and_lockorder_native_input_constructors": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.033s",
+    "invariants": [
+      "new identity and original exact source4earnings/stage4/deaths4/kills0",
+      "selected fixture itself resets observation epoch and needsRestore before admission",
+      "Ready/scene input alone cannot advance stage4",
+      "current projection then yields phase3/hash79ca3cce and F29:101 enabled",
+      "source upper player group only; claims/awards/results unchanged",
+      "unrelated owner rejected"
+    ],
+    "pinned_staticcheck_frozen_tree_limit": {
+      "version": "0.8.1",
+      "status": "reports only frozen unrelated unregistered raid error strings",
+      "findings": [
+        "roi_raid_siege_carry.go:66 ST1005",
+        "roi_raid_siege_carry.go:69 ST1005"
+      ],
+      "owned_fixture_findings": []
+    }
+  },
+  "native_validation": "pending fresh upper2 run; initial upper ordinary floor exit/reentry negative preserved; no ordinary full ascent route claim",
+  "supersedes_private_fixture": "roi-king-upper-fixture.json",
+  "negative_source_receipt": "roi-king-native-upper-initial-negative.json"
+}

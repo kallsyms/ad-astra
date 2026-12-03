@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-01",
+  "scope": "Bounded Wretched native node retirement experiment; generic F4 removal remains nonterminal.",
+  "source": "progress_logs/ps4-port/roi-wretched-node-source.json.gz",
+  "source_validation": "progress_logs/ps4-port/roi-wretched-node-source-validation.json",
+  "base_binary": "5fc7fbdc52d296707fee3dc9456674362ddee0edee37a2bedafcbcefb0515a81",
+  "normal_source_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-node-normal-src",
+  "trial_source_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-node-retirement-src",
+  "binary_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-wretched-node-retirement",
+  "binary_sha256": "e06be56dd47adc0c1f413430891f101e3201329ea079a9197eb0f0e94ba3870b",
+  "files": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "d8b9f8d59c25cc5e5b936bd183784b8dc3f2c7a4f6fc6bc06fe019ebfa985ba3",
+      "base_sha256": "3579a024b836dcfb426738bbf0c0d0863d761651b8e2f9753c30bf40f4c62345"
+    },
+    {
+      "path": "v2/internal/bap/roi_strike.go",
+      "sha256": "20677d4b0811db4300114254822e6756cf12b22277c2fa8d92ee7b6d39ae4ef3",
+      "base_sha256": "3b671a70db64b7ca5d623854485745cbf994f1c4a57898306b478561ffd3d111"
+    },
+    {
+      "path": "v2/internal/bap/roi_strike_hoard.go",
+      "sha256": "68808731a25f91cb80d64e0a056b9e5cbeabbcfb111c24d057c10ce7dbbd3424",
+      "base_sha256": "fd0d4f185682da6c04dc0a58e0d8feb58e2a4dcd55cd2694952032752436a93e"
+    },
+    {
+      "path": "v2/internal/bap/roi_strike_node_input_test.go",
+      "sha256": "ddc7dbf124e0af28e32c07b9969bb222941cfee2519bd1e208ac2e35abb525e4",
+      "base_sha256": "26c9e33db94c2ed53b7b0758d8d5796faa80cba0b5f10aa13c7467343e784d10"
+    },
+    {
+      "path": "v2/internal/bap/roi_strike_node_retirement.go",
+      "sha256": "c05cfd2a9847b8a02a871b941c744811ef14958d1786b392db04939f3386f253",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_strike_node_retirement_test.go",
+      "sha256": "960498f2abacd1fed0526e08df18747a4cb1cbd34b51b48bf2e9ae16c673679c",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_wretched_node_fixture.go",
+      "sha256": "8095790877e6a5312f12d394046d98d837d19cfb0ce0c1e71198d6cfcea71a45",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_wretched_node_fixture_test.go",
+      "sha256": "bda1a49dacfc43239cb37ea620b607fe0e326bf3797afe107c04ebcccff1cdd6",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/game/scripts/roi_wretched_eye.js",
+      "sha256": "ed35f8d93573632f19abb9350282183ee3bce404c27f82d5a908c58d2b24ceaa",
+      "base_sha256": "d450feb87206ace345c3bfbf8d72ac988a3b8b109b51e2cf7d6ac34b0dc6ce3e"
+    },
+    {
+      "path": "v2/internal/bap/testdata/roi-wretched-node-retirement.json",
+      "sha256": "a8a6c31fcd00de9dc7154daf0012a7bbda8be2816e63dd118a42e2d3275d9fe4",
+      "base_sha256": null
+    }
+  ],
+  "earned_continuation": {
+    "revision": 1876,
+    "source_sha256": "da0572052cb2ad47d382165a512c86931d1465d00f18de4910a0b5ba15fb09f5",
+    "backup_sha256": "80f6294c21d6a8a4313a08f8bcdcb3bf53cf56f5bce762f777f3ad67667f693b",
+    "kills": 3,
+    "deaths": 3,
+    "nodes": {},
+    "cleared": [
+      "sq_oath_bridgeatk[0]",
+      "sq_oath_outside_2"
+    ],
+    "initial_scene": 32,
+    "spawn_hash": "811c9dc5",
+    "limits": "Private immutable owner/activity/old script/definition/cutoff guard. Retains actual progress, starts fresh transport observations and requires new native readiness/allocation/attacks. No old terminal replay or node credit supplied. Initial map32 default is the ordinary Bunker checkpoint spawn; physical initial landing remains to be checked."
+  },
+  "native_source_episode": {
+    "connection": 4,
+    "positive_frame": 7218,
+    "removed_frame": 8024,
+    "registry": "f71dac2a",
+    "family": 4,
+    "index": 107,
+    "record_fixture": "v2/internal/bap/testdata/roi-wretched-node-retirement.json",
+    "observation": "Shown918 damage followed by disappearance; F4 positive sequence1 then removed sequence2, same generation1, no bound-entity value after removal. Not credited by old server."
+  },
+  "checks": {
+    "normal_focused": "PASS TestROIStrike|TestWretched BAP1.580s/game0.268s",
+    "private_focused": "PASS exact earned continuation/native readiness + weapon/incident BAP0.622s",
+    "normal_staticcheck": "PASS pinned0.8.1 ./...",
+    "private_staticcheck": "PASS pinned0.8.1 ./...",
+    "race": "PASS -race -count=5 BAP60.721s/game4.951s, including generic removal controls and real Kovik receipt",
+    "lockorder": "PASS BAP2.004s"
+  },
+  "native_validation": "Fresh owned client620538 started on e06 after immutable source/tempfs checks; controlled node A/B pending.",
+  "falsifiers": [
+    "An untouched active sibling retires during the same continuous encounter without destruction.",
+    "Idle/nonterminal activity retires an active node.",
+    "Admission/player-life/epoch/owner or published generation changes still produce credit.",
+    "A cold/unbound positive, stale/duplicate record or disabled node produces credit."
+  ],
+  "wrapper": {
+    "tempfs": "/tmp size32m mode1777",
+    "uid1000_sqlite_temp_check": "PASS actual create/temp_store=FILE/query/remove before client startup",
+    "snapshot_mount": "Exact immutable source file bound read-only at same absolute path",
+    "old_wrapper": "Wretched old rootfs and /tmp were already writable; explicit tmpfs added to match production temporary directory contract."
+  }
+}

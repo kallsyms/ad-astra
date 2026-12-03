@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "recorded_at_utc": "2026-12-02T02:33:22.203347+00:00",
+  "host": "epyc2",
+  "remote_check_copy": "~/d1-ps4-lab/roi-access-source/aksis-check",
+  "files": {
+    "v2/internal/bap/orbis_combat_attack.go": "4d0157efe7ef2eb2d52eb96449aa2d073886e84f8e67ef75f70de2711c0f91d9",
+    "v2/internal/bap/orbis_combat_attack_test.go": "7b75e24e21ee54fe03e13fc008b1417f83062f991cddf1d190f8b5b127017b71",
+    "tools/ps4/roi_raid_aksis_projectile_contract.py": "0504ee02ed24732f259450d95b6f616ab79b5be4af0ce4826300a2d5a77e9f23",
+    "progress_logs/ps4-port/roi-raid-aksis-projectile-source-v3.json.gz": "949e0ec226bd65a177ab8a7e5822706d6f9a71c52a985a63a23383b3a40c32f5",
+    "progress_logs/ps4-port/roi-raid-aksis-projectile-source-v4.json.gz": "f94392a2bb31a1837215aa8ee0e1133e04a66dfb8db98494c767287beeb24d51",
+    "progress_logs/ps4-port/roi-raid-aksis-projectile-hit-validation.json": "fcf258ebfeefac44bc38c45ab2a47493ec6960e86b2655acfce2e21477341e5e",
+    "progress_logs/ps4-port/roi-raid-aksis-projectile-rule-validation.json": "e23135769993e672dc33390610cd754218447139bd2367813daeca91a8ed7fff",
+    "tools/ps4/roi_raid_managed_object_contract.py": "e1cd10ad4bacff809a2840b7d9a941847398f65d163618e4f76f441e2170a159",
+    "progress_logs/ps4-port/roi-raid-managed-object-source.json.gz": "d69370b1b8b441b16e53849b412d012ee148c80ac1bc64a6364ef689f7760fb4",
+    "progress_logs/ps4-port/roi-raid-managed-object-validation.json": "d95d0c28086250bfcad8c0edb714cc7c3d4de3a97c12fee73991def05329264b",
+    "tools/ps4/roi_raid_aksis_impact_contract.py": "bea740b8a3f09c7c4a5aa54520d29b72b5f9457b76a086aac97a20190b1b5cf2",
+    "progress_logs/ps4-port/roi-raid-aksis-impact-source.json.gz": "d5be8c4183dc5ef8aae0633f0b8c64354259b3843f00b11738b1ef41cf674047",
+    "progress_logs/ps4-port/roi-raid-aksis-impact-validation.json": "b60f88db05ccb6774c5dc8854264927f050331b55780002f5e29865a50ebf3ac",
+    "v2/internal/bap/roi_raid_aksis_attack.go": "91d5982763f08ba1a11b4d1304f7f3cf3c71a08d330e6088da98be38ba4477e4",
+    "v2/internal/bap/roi_raid_aksis_attack_test.go": "5bd22addb493102bba375f56394d67b396782a2f2613607cec984a7051a3ba76",
+    "v2/internal/bap/roi_raid_aksis_input.go": "48b324159e0360e4a2731a107e9519161862916332176f7fdba339e4d9e87b34",
+    "progress_logs/ps4-port/roi-raid-aksis-projectile-source-v5.json.gz": "b6ac2961de4dbc87616f366483aa2a544a2cf125b484f95e5a01e21ce680b53e",
+    "progress_logs/ps4-port/roi-raid-aksis-projectile-dictionary-validation.json": "4e909446576e2f296d5a8d1dfd935436efc845be9c2e966a9318798e16158e99"
+  },
+  "checks": [
+    {
+      "command": "GOTOOLCHAIN=go1.26.11 go test ./v2/internal/bap -run \"TestOrbisCombatAttackTags|TestOrbisNativeCombatReports|TestMissionShotgun\" -count=1",
+      "result": "PASS",
+      "seconds": 0.307
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.26.11 go test -race ./v2/internal/bap -run \"TestOrbisCombatAttackTags|TestOrbisNativeCombatReports|TestMissionShotgun\" -count=5",
+      "result": "PASS",
+      "seconds": 5.337
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.26.11 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "result": "PASS"
+    },
+    {
+      "command": "native actual instruction read overlays; source Servitor rule byte mutations",
+      "result": "PASS",
+      "hit_controls_rejected": 7,
+      "rule_controls_rejected": 8
+    },
+    {
+      "command": "re-export default and optional source versions1,2,3; compare complete decoded JSON with retained artifacts",
+      "result": "PASS"
+    },
+    {
+      "command": "native managed-object Source creation and five actual instruction read-overlay controls",
+      "result": "PASS",
+      "controls_rejected": 5
+    },
+    {
+      "command": "seven installed vent/charge dependencies and five actual data/instruction read-overlay controls",
+      "result": "PASS",
+      "controls_rejected": 5
+    },
+    {
+      "command": "go1.26.11 go test ./v2/internal/bap ./v2/internal/game -run \"TestROIRaidAksis|TestROIRaidTerminalKeepsScopedRawAttack|TestOrbisCombatAttackTags|TestOrbisNativeCombatReports|TestMissionShotgun\" -count=1",
+      "result": "PASS",
+      "bap_seconds": 9.248,
+      "game_seconds": 3.895
+    },
+    {
+      "command": "go1.26.11 go test -race ./v2/internal/bap ./v2/internal/game -run \"TestROIRaidAksisNativeAttack|TestROIRaidAksisActualFixedActorInput|TestROIRaidAksisServingTerminal|TestROIRaidTerminalKeepsScopedRawAttack|TestOrbisCombatAttackTags|TestOrbisNativeCombatReports|TestMissionShotgun\" -count=5",
+      "result": "PASS",
+      "bap_seconds": 14.056,
+      "game_seconds": 7.438,
+      "subsequent_change": "Remove one unused initial test variable; production unchanged."
+    },
+    {
+      "command": "go1.26.11 go test ./v2/internal/bap -run \"TestROIRaidAksisNativeAttack|TestROIRaidAksisServingTerminal\" -count=1",
+      "result": "PASS",
+      "seconds": 0.332
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.26.11 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "PASS"
+    },
+    {
+      "command": "installed dictionary same-class query + seven source/native mutation controls; source modes1-4 equality",
+      "result": "PASS",
+      "controls_rejected": 7
+    }
+  ],
+  "limits": [
+    "No new native Aksis cannon/charge gameplay acceptance.",
+    "The new decoder is used only for optional diagnostic terminal attack retention, never for gameplay permission.",
+    "Script impulse-to-hit import, allocation, ownership, charge duration, throw/in-flight and impact/consumption remain unqualified.",
+    "PS3 decoder and default source export unchanged."
+  ],
+  "tested_shared_files": {
+    "v2/internal/game/scripts/roi_raid.js": "3f35a1a730991f928008ecaa9f43435636800f4f08a6f13ae188ec50f3bc3729",
+    "v2/internal/game/roi_raid_terminal_attack_test.go": "cb5ce1c3b97bce6e0df3ddebcbfae3e3eb31a9547286bfde9ab9b8d1eab6a6ae"
+  }
+}

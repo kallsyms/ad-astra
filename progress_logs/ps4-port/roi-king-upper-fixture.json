@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "purpose": "Separate private exact-earned-stage4 King mountaintop combat continuation; source-qualified authored group bypasses unresolved ascent travel",
+  "baseline": "roi-king-profile-build.json normal294821708d1a9b815796bebb88f42f83752f9d64310d2da3a8d07ecaef706741",
+  "binary": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-upper-continuation/d1-v2-server-king-upper",
+    "sha256": "aecc6ea5a774e9fbca61f36540c22bbdea678a44f4fabb8520bfa4d14575f6d4",
+    "compiler": "go1.26.3"
+  },
+  "source_snapshot": {
+    "private_path": "roi-assists/king-ridge/earned-instance-private.json",
+    "sha256": "690493594873566fcb5ed95fe7a598b1bf8c33be4a3b545d3ae0a1b0963100fb",
+    "revision": 1041,
+    "phase": "ascend-mountain",
+    "stage_index": 4,
+    "earned": [
+      "capture-observatory",
+      "restart-gondola",
+      "ride-gondola",
+      "escape-gondola"
+    ],
+    "deaths": 4,
+    "kills": 0,
+    "completed": false
+  },
+  "starting_db": {
+    "private_path": "roi-assists/king-ridge/earned-ascend-final.sqlite",
+    "sha256": "a0cea0fd74f74ab5c13c9f8d2dd79db7f56980b719ac1d8088f0a3305bd90b30",
+    "offline_mutation_by_campaign": false
+  },
+  "new_server_flags": [],
+  "required_readonly_mount": {
+    "source": "/home/nickgregory/d1-ps4-lab/roi-assists/king-ridge/earned-instance-private.json",
+    "target": "/home/nickgregory/d1-ps4-lab/roi-assists/king-ridge/earned-instance-private.json",
+    "readonly": true
+  },
+  "spawn": {
+    "initial_group": "8c8553cc",
+    "current_stage4_group": "8c8553cc",
+    "installed_name": "pug_mountaintop",
+    "preserved_slices": [
+      9,
+      8
+    ],
+    "normal_production_initial": "9f973f52",
+    "normal_production_stage4": "367749bf"
+  },
+  "scope": "Private selection overlay copies only exact actual earned mission state into a fresh same-owner/version/capability King instance. Normal adapter resets transport observations. Ready/scene admission cannot earn ascent; no trigger, kill, quest claim, completion award or movie event is supplied.",
+  "files": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "6974f9d35c95d2386544c86d9a34de2cee60c537f345d316aad8d7fd714b470a"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_definition.go",
+      "sha256": "7f89c89c15f7e97726d40e134f32e21e27c7aa5383c3b3ad306b1699b58a66a6"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign.go",
+      "sha256": "21c7ac11ee937153e669c1ebfda3f9941a2f1310235ee332d12072c28fa3a258"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king.go",
+      "sha256": "a2cfa543d2aef1e7a1e7df2fe6d3d77ce340e8b3dd3b55c915ca7d57c7ba5bdb"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture.go",
+      "sha256": "1c6966db823d5f793a0f9ab514352457fb5772764c5e2ca09f2cb3ac7b626ac3"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture_test.go",
+      "sha256": "b1e1eb00063db4f851cb649cab7d66605ee134746508b81f882a35ce666e34ed"
+    },
+    {
+      "path": "v2/internal/db/roi_campaign_native_defaults.go",
+      "sha256": "740a18d24b801ca3b727f5b73ac50e4d96aa32f7ac4fc820a8593effb0d30cac"
+    }
+  ],
+  "patch_sha256": "4ddeca5178dfb5bf1490a9fa6309fa9cf12aa3dc7bd3218c3cf4e26bb93582db",
+  "tests": {
+    "focused_source_bound_selection_and_cold_constructors": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.467s",
+    "final_with_lockorder_native_entry_inputs_and_owner_negative": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.988s",
+    "lockorder_source_bound_selection": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.263s",
+    "generic_outer_entry_synthetic_owner": "Expected immutable-source owner guard rejection for King; ordinary synthetic account cannot borrow actual earned cutoff. Not applicable as a positive fixture admission test.",
+    "pinned_staticcheck": {
+      "version": "0.8.1",
+      "status": "reports only frozen unrelated unregistered raid error strings",
+      "findings": [
+        "roi_raid_siege_carry.go:66 ST1005",
+        "roi_raid_siege_carry.go:69 ST1005"
+      ],
+      "owned_fixture_findings": []
+    }
+  },
+  "native_validation": "Observed by assists on same mounted source: actual body1ffacad7 settled(-36.1969,119.5540,-23.5556), corresponding to pug_mountaintop. New instance revision3 retainsstage4/four earned/deaths4/kills0/completedfalse before movement. No auto-advance. Actual ascent trigger/combat pending; ordinary bypassed route remains unqualified."
+}

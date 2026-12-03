@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "build": 56578,
+  "contract": "roi-raid-vosik-device-targets.json.gz",
+  "contract_sha256": "b2a8f332849934e262d689b0d3e1a8469f90cb6bd78a3cac48822c8b58c7be71",
+  "exporter_sha256": "553e3ddbbcad44e56b511ab51d1889f3fbb28e52543c0aabce83a3d8d968aa03",
+  "controllers": 54,
+  "unique_source_targets": 54,
+  "controls": [
+    {
+      "control": "controller_identity",
+      "rejected": true,
+      "reason": "device promise_safe_house[0].d_force_field has no matching authored target placement"
+    },
+    {
+      "control": "source_placement_identity",
+      "rejected": true,
+      "reason": "device promise_safe_house[0].d_force_field has no matching authored target placement"
+    },
+    {
+      "control": "duplicate_target_placement",
+      "rejected": true,
+      "reason": "device target identity has ambiguous source placements"
+    }
+  ],
+  "previous_channel_controls": "roi-raid-vosik-device-validation.json"
+}

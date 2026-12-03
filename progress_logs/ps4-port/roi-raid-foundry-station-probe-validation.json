@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "date_local": "2026-12-01",
+  "scope": "private Orbis normal Wrath one-shot station attribution query",
+  "files": {
+    "v2/internal/bap/roi_raid_foundry_station_probe.go": "3eace6a51bef7acef7a8fd5a6d869cb9f5899e1d2b9c77fb03c928fad4e07444",
+    "v2/internal/bap/roi_raid_foundry_station_probe_scope.go": "1d7a514d84f6674652c2310c2dfd542195e1867c16d871ac4688e25522d3f64b",
+    "v2/internal/bap/roi_raid_foundry_station_probe_test.go": "2cc04d404aaa85eb3f23bffd1b5280801bd94bfcd4980d4b5c58db51fd975cd8",
+    "tools/ps4/roi_raid_foundry_station_contract.py": "e871dd55a6decb6fb36ac825c49c42aa38e6d8c23e7ffba724ffbf2df5f94a72",
+    "progress_logs/ps4-port/roi-raid-foundry-station-query-source-v1.json.gz": "3b570b651eccd9a4e76780af0df3da9a35d38029bd4b4dc8da50dc57d93b60fc",
+    "progress_logs/ps4-port/roi-raid-foundry-station-query-validation-v1.json.gz": "d0aab905c3b98f6f124423fce95608db73a90abd06c86940b425dc1674013d35"
+  },
+  "tested_shared_context": {
+    "v2/internal/bap/roi_raid_contract.go": "60924a326f928eea91c1187acf886bdd2bb237b7727df578f6c5f566710cbce0",
+    "v2/internal/bap/roi_raid_input.go": "c93b3e3e29a1934d70dc5ee032f81e6870101469eb423357a491386af013d330",
+    "v2/internal/bap/roi_raid_deadline.go": "5c52d6e676d329915ab68b2e434deb22f78107e60b88297cf4251fa85533c7d8",
+    "v2/internal/bap/roi_raid_foundry_station_use.go": "66a5ff0206b0ad9bd4e8c2b938367753ff3413e0f076d317d98a5576cab12e34",
+    "v2/internal/bap/roi_raid_foundry_station_use_test.go": "6178d591d498924766a4213bc4629a4bc05c48d70f0a2af0b06c444bf5c04f5f",
+    "v2/internal/bap/roi_raid_player_probe.go": "26d43ffde163735707833e0893e3754207ed615dc8c29784d7dfbdfb42776685",
+    "v2/internal/game/scripts/roi_raid.js": "d0fe2ea71dc3e0b280de554cb17b41bd574f767ae6a1334fa7ef7b5ea899f553"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "host": "epyc2 private aksis-check exact source snapshot",
+      "result": "pass",
+      "bap_seconds": 12.797,
+      "game_seconds": 7.135
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestROIRaidFoundryStation -count=5",
+      "result": "pass",
+      "seconds": 9.351
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "pass",
+      "go_toolchain": "go1.26.11"
+    },
+    {
+      "command": "roi_raid_foundry_station_contract.py --validate",
+      "result": "pass",
+      "rejected_actual_source_mutations": 5
+    },
+    {
+      "command": "memory-only Python ast.parse; JSON parse; gofmt; git diff --check on scoped files",
+      "result": "pass"
+    }
+  ],
+  "accepted_offline": [
+    "Actual frozen native query and restore writes, including partial failures and exact retries.",
+    "Original accepted-use target uses exact simulator-owned F12; guest and emitter/query-source distinction retained.",
+    "One simulator owns all six global/map domains; split owners refuse.",
+    "Three newest committed same-challenge count0/1 replies; exactly one positive; sparse, forged, stale and overlapping results refuse.",
+    "Early partial-write responses cannot pass post-whole-write sequence floors.",
+    "Fresh outside during failed restoration revokes the prepared candidate; no new positive is accepted during restoration.",
+    "Expiry settles use while cleanup retries independently; no expired busy-loop deadline.",
+    "Cold F12 retirement preserves actual written-prefix provenance.",
+    "Newer gameplay authority is preserved before or during restoration.",
+    "No nested runtime Snapshot during command projection.",
+    "Attribution retains ledger evidence only; generator values remain unchanged."
+  ],
+  "native_acceptance": {
+    "station_query_observed": false,
+    "native_four_stack_accepted_use_and_attribution": false,
+    "deposit_credit_granted": false
+  },
+  "remaining": [
+    "Ordinary native station UI caller flags and intrinsic four-stack eligibility remain unqualified.",
+    "A direct eligibility caller at003bea12 passes flags0x3f, including bypass0x10; that caller has not been joined to ordinary UI.",
+    "Native station attribution, generator deposit, Voltage ownership/expiry punishment and end-to-end Wrath remain separate acceptance boundaries."
+  ],
+  "operational": {
+    "controller_actions": false,
+    "service_changes": false,
+    "account_or_entitlement_changes": false,
+    "game_memory_or_check_changes": false,
+    "pushed": false
+  }
+}

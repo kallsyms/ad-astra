@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "scope": "SOURCE ONLY fixed3leg smooth-envelope clearance screen; no native Lift/velocity/timing guarantee",
+  "chain": [
+    [
+      505.5,
+      -251.25,
+      14.21358
+    ],
+    [
+      510,
+      -256,
+      18.24448585510254
+    ],
+    [
+      518,
+      -264,
+      24.129823684692383
+    ],
+    [
+      529,
+      -269,
+      29.948638916015625
+    ]
+  ],
+  "selected_clear_recipes": [
+    {
+      "leg": 1,
+      "kind": "parabolic",
+      "parameters": {
+        "h": 1.2,
+        "analytic_peak_rise": 4.061713449046058,
+        "endpoint_vertical_derivative": -0.7690941448974611
+      },
+      "horizontal": 6.5431261641512,
+      "max_sampled_foot_rise": 4.061694460172653,
+      "clear": true,
+      "blocked": null
+    },
+    {
+      "leg": 2,
+      "kind": "delayed_horizontal_smooth_ballistic_height",
+      "parameters": {
+        "peak_rise": 6.4,
+        "horizontal_delay_fraction": 0.2,
+        "horizontal_normalized_endpoint_velocities": [
+          0,
+          1.5
+        ],
+        "height_formula_A": 16.42978671033162,
+        "height_formula_B": 10.544448880741774,
+        "peak_time_fraction": 0.7790728039062687,
+        "horizontal_formula": "u=clamp((t-delay)/(1-delay),0,1);s=-2u^3+3u^2+(u^3-u^2)*v1",
+        "height_formula": "a.z+A*t-B*t*t",
+        "foot_rise_when_forward_starts": 2.864179386836653
+      },
+      "maximum_ray_segment_m": 0.10853652601373674,
+      "clear": true,
+      "blocked": null
+    },
+    {
+      "leg": 3,
+      "kind": "delayed_horizontal_smooth_ballistic_height",
+      "parameters": {
+        "peak_rise": 6.4,
+        "horizontal_delay_fraction": 0.2,
+        "horizontal_normalized_endpoint_velocities": [
+          0,
+          1.5
+        ],
+        "height_formula_A": 16.657243844784123,
+        "height_formula_B": 10.83842861346088,
+        "peak_time_fraction": 0.7684344492566254,
+        "horizontal_formula": "u=clamp((t-delay)/(1-delay),0,1);s=-2u^3+3u^2+(u^3-u^2)*v1",
+        "height_formula": "a.z+A*t-B*t*t",
+        "foot_rise_when_forward_starts": 2.8979116244183896
+      },
+      "maximum_ray_segment_m": 0.11596586690370729,
+      "clear": true,
+      "blocked": null
+    }
+  ],
+  "first_leg_delayed6_result": {
+    "leg": 1,
+    "kind": "first_delayed6",
+    "parameters": {
+      "peak_rise": 6.0,
+      "waypoints": [
+        [
+          505.5,
+          -251.25,
+          14.21358
+        ],
+        [
+          505.5,
+          -251.25,
+          20.21358
+        ],
+        [
+          510.0,
+          -256.0,
+          18.394485855102538
+        ],
+        [
+          510.0,
+          -256.0,
+          18.24448585510254
+        ]
+      ],
+      "position_profile": "smoothstep per segment,zero endpoint velocity; geometry only"
+    },
+    "horizontal": 6.5431261641512,
+    "max_sampled_foot_rise": 6.0,
+    "clear": true,
+    "blocked": null
+  },
+  "method": {
+    "body_side_rays_m": 0.45,
+    "body_height_rays_m": [
+      0.15,
+      0.5,
+      1,
+      1.6,
+      1.8
+    ],
+    "parabolic_h_screen": [
+      0.5,
+      4,
+      0.1
+    ],
+    "peak_foot_limit_m": 7,
+    "smooth_vertical_formula": "z=a.z+A*t-B*t*t, normalizedt0..1; coefficientsselectedforgivenpeakandlandingheight",
+    "smooth_horizontal_formula": "u=clamp((t-delay)/(1-delay),0,1);s=-2u^3+3u^2+(u^3-u^2)*1.5;xy=a.xy+(b.xy-a.xy)*s",
+    "selected_last_two_delay_fraction": 0.2,
+    "selected_last_two_peak_rise_m": 6.4
+  },
+  "screen_counts": {
+    "base_jobs": 165,
+    "base_clear_by_leg": {
+      "1": 33,
+      "2": 0,
+      "3": 2
+    },
+    "delayed_smooth_jobs": 60,
+    "delayed_smooth_clear_by_leg": {
+      "2": 14,
+      "3": 23
+    }
+  },
+  "pure_leg2_parabola_obstacle_example": {
+    "leg": 2,
+    "kind": "parabolic",
+    "parameters": {
+      "h": 2.0,
+      "analytic_peak_rise": 6.025081457557462,
+      "endpoint_vertical_derivative": -2.1146621704101562
+    },
+    "horizontal": 11.313708498984761,
+    "max_sampled_foot_rise": 6.025020754065068,
+    "clear": false,
+    "blocked": {
+      "id": [
+        400,
+        -2133969950
+      ],
+      "triangle": 48687,
+      "position": [
+        510.0240881794988,
+        -256.6604842825667,
+        18.97367976852293
+      ],
+      "height": 0.15,
+      "side_offset": [
+        -0.31819805153394637,
+        -0.31819805153394637,
+        -0.0
+      ],
+      "segment": 3
+    }
+  },
+  "interpretation": "All3selectedfixedlegs have source-clear smoothcontinuouscandidatecurves. Leg2 requires delayinghorizontalmotioninthisscreen; plainparabolas andun-delayedhorizontalrecipes testedwereblocked. Forwardstartafter~2.864/2.898m footrise allowscontinuedascentandtraversal, ratherthana completeverticalrise followedby aninstantaneoushorizontalmove.",
+  "artifacts": {
+    "temple-use-exit-independent-nw-pipe-smooth-check.json": "5ec5d2fae585ccdcaf80e76f7cfd4c46426746c68eb079d0c343b5862961a54d",
+    "temple-use-exit-independent-nw-pipe-delayed-smooth-check.json": "24f6e3477a4e2b4de36ef38129421f9231912b0bc4a8da8d4fc2cfee9c7c0e1d",
+    "temple-use-exit-independent-nw-pipe-smooth-check.py": "f8f730d64740fa4ca08f79b7e8bbec7f89d597e033907255cb2e421f85ea6895",
+    "temple-use-exit-independent-nw-pipe-delayed-smooth-check.py": "70dd241969ab7c04e646b683607810b24fcd915cd7e7aa2a924a18d208c4d797"
+  },
+  "limits": [
+    "Normalizedtimefractions are curveparameters, notmilliseconds, a nativeinputscript or recovered acceleration.",
+    "SmoothXY acceleration/endpointvelocity andballistic-heightshape are clearance candidates; ordinaryLift muststillqualify them.",
+    "No source route, assets, runtime, DB, servicesor sharedfiles changed.",
+    "Dynamicdoorpose/activecollision, landingmomentum, naturalrequests andNesttransition remainunqualified."
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "build": "56578.17.04.12.1251.evil",
+  "map_index": 1,
+  "slice": 8,
+  "source_chain": {
+    "destination_root": {
+      "tag": "81822018",
+      "reference": "81064e90",
+      "sha256": "71c4d7d3eb143240855bbdf3404017ffa7378416683789ac0560a093639944e2",
+      "bytes": 72
+    },
+    "map_index": 1,
+    "map": {
+      "tag": "818220fe",
+      "reference": "81064e96",
+      "sha256": "cd05c8a56cfcdd74d1045be352f43c0a6b1c40398b791b4704a63fc40bc7474e",
+      "bytes": 68
+    },
+    "placement": {
+      "tag": "81822107",
+      "reference": "808009a2",
+      "sha256": "9caca28da632f946b40a475d83890d888f3b40dd106697f34884d1f86c10ebcb",
+      "bytes": 216
+    },
+    "spawn": {
+      "tag": "8182213d",
+      "reference": "80800701",
+      "sha256": "8440091447eaba0ecf1a805c9fd0b77e578943afa7bc96fe59e3a61bb30955d7",
+      "bytes": 1344
+    }
+  },
+  "parent_receipt": "roi-king-spawn-contract.json",
+  "parent_sha256": "5ee2e64f22b6bdc8af33b8bbc1b281d1092654b0993677f0e696c7064abdbb38",
+  "groups": [
+    {
+      "name": "pug",
+      "hash": 913787327,
+      "points": [
+        {
+          "group": "367749bf",
+          "position": [
+            50.2506103515625,
+            309.64453125,
+            -88.36043548583984
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.5372995734214783,
+            -0.8433912992477417
+          ]
+        },
+        {
+          "group": "367749bf",
+          "position": [
+            48.31732940673828,
+            307.392578125,
+            -88.58739471435547
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.5372995734214783,
+            -0.8433912992477417
+          ]
+        },
+        {
+          "group": "367749bf",
+          "position": [
+            51.84577178955078,
+            312.626953125,
+            -88.19114685058594
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -0.5372995734214783,
+            0.8433912992477417
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "stage": "ascend-mountain",
+          "earned": "escape-gondola"
+        }
+      ],
+      "adjacent_source_navigation": [
+        48.938999,
+        310.872986,
+        -87.015999
+      ]
+    },
+    {
+      "name": "pug_mountaintop",
+      "hash": 2357547980,
+      "points": [
+        {
+          "group": "8c8553cc",
+          "position": [
+            -36.20660400390625,
+            119.54239654541016,
+            -23.255613327026367
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -0.9659258127212524,
+            0.25881901383399963
+          ]
+        },
+        {
+          "group": "8c8553cc",
+          "position": [
+            -32.8319206237793,
+            118.890380859375,
+            -23.34587860107422
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.9659258127212524,
+            -0.25881901383399963
+          ]
+        },
+        {
+          "group": "8c8553cc",
+          "position": [
+            -39.51172637939453,
+            118.10773468017578,
+            -22.783597946166992
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -0.9659258127212524,
+            0.25881901383399963
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "stage": "defend-mountaintop",
+          "earned": "ascend-mountain"
+        },
+        {
+          "stage": "reach-temple",
+          "earned": "defend-mountaintop"
+        }
+      ],
+      "adjacent_source_navigation": [
+        -20.387,
+        121.311,
+        -22.156
+      ]
+    },
+    {
+      "name": "pug_end",
+      "hash": 891177313,
+      "points": [
+        {
+          "group": "351e4961",
+          "position": [
+            -73.71839141845703,
+            -22.77586555480957,
+            -7.3035807609558105
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.8213772177696228,
+            -0.5703852772712708
+          ]
+        },
+        {
+          "group": "351e4961",
+          "position": [
+            -70.949951171875,
+            -24.373777389526367,
+            -7.173824787139893
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.9704717397689819,
+            -0.2412143051624298
+          ]
+        },
+        {
+          "group": "351e4961",
+          "position": [
+            -70.26602172851562,
+            -21.12162208557129,
+            -7.1516194343566895
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -0.9242296814918518,
+            0.38183674216270447
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "stage": "eliminate-worshippers",
+          "earned": "reach-temple"
+        },
+        {
+          "stage": "defeat-sepiks",
+          "earned": "eliminate-worshippers"
+        }
+      ],
+      "adjacent_source_navigation": [
+        -65.108,
+        -17.975,
+        -5.265
+      ]
+    }
+  ],
+  "qualification": "The exact FNV1 preimages name authored player groups. Group locations are adjacent to the source escape, ascent and Temple-door navigation points. Choosing each after its earned preceding route is reconstructed checkpoint policy.",
+  "native_gap": "Actual ordinary revive must still confirm each native group settles and preserves the objective; no safe floor or completed route is asserted from coordinates alone.",
+  "native_lifetime_wire": {
+    "schema": "808008a3",
+    "field_count": 16,
+    "decoded_size": 1284,
+    "fields": [
+      {
+        "index": 8,
+        "marker": 20714256,
+        "present": true,
+        "offset": 1224,
+        "kind": 5,
+        "child_tag": 4294967295,
+        "raw_bits_or_count_offset": 10,
+        "serialized_start": 0,
+        "raw_parameter0": 1,
+        "raw_parameter2": 0
+      },
+      {
+        "index": 9,
+        "marker": 20714296,
+        "present": true,
+        "offset": 1228,
+        "kind": 9,
+        "child_tag": 4294967295,
+        "raw_bits_or_count_offset": 32,
+        "serialized_start": 0,
+        "raw_parameter0": 0,
+        "raw_parameter2": 0
+      }
+    ],
+    "metadata_sha256": "50c1bc63f03c627e555c54d88559fe3e5bf644f5ad0eabe7b62949ee3c53372d"
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "format_version": 1,
+  "build": "Destiny Orbis 01.33 build 56578",
+  "scope": "Installed Iron Tomb Site 6 source geometry and component bindings.",
+  "map": {
+    "name": "Site 6",
+    "map_bubble": 19,
+    "state_index": 0,
+    "slice": 152,
+    "bubble_hash": "c245ac97",
+    "mission_state_hash": "74540dc3",
+    "mission_entry_tag": "8179e09d",
+    "mission_resource_list": "817a8d42",
+    "world_map_tag": "817e49a2",
+    "core_container": "817e49b7",
+    "placement_table": "817e49a8",
+    "map_to_container_ref_offset": "30",
+    "container_to_table_ref_offset": "54"
+  },
+  "scanners": [
+    {
+      "name": "elevator",
+      "registry": "de5cc722",
+      "family": 63,
+      "slot": 10,
+      "config": "817a8de5",
+      "config_definition_root": 648,
+      "target_operand_offset": "2f0",
+      "runtime": "808030de",
+      "authority": "808030cc",
+      "sense": "8080315e",
+      "physical": {
+        "identity": "2bb4cc1329862fac",
+        "table": "817e49a8",
+        "row_offset": "1860",
+        "template": "80ceb635",
+        "position": [
+          402.2521667480469,
+          710.2162475585938,
+          -65.00398254394531
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          -0.5563101768493652,
+          -0.8309746980667114
+        ],
+        "scanner_component": "80ceb8f7",
+        "component_index": 2,
+        "scanner_initial_runtime_definition_roots": [
+          104,
+          144,
+          824
+        ],
+        "scanner_initial_runtime_definition_classes": [
+          "808031cb",
+          "8080318f",
+          "80803139"
+        ],
+        "template_duration_override": -1.0,
+        "placement_override": {
+          "component_index": 10,
+          "schema": "80802b15",
+          "offset": "1d98",
+          "scanner_duration_override": null
+        }
+      }
+    },
+    {
+      "name": "replicator",
+      "registry": "de5cc722",
+      "family": 63,
+      "slot": 26,
+      "config": "817a8de6",
+      "config_definition_root": 648,
+      "target_operand_offset": "2f0",
+      "runtime": "808030de",
+      "authority": "808030cc",
+      "sense": "8080315e",
+      "physical": {
+        "identity": "2fcb93df9d1141e8",
+        "table": "817e49a8",
+        "row_offset": "18f0",
+        "template": "817e49c0",
+        "position": [
+          18.07207489013672,
+          1061.0697021484375,
+          -297.3560791015625
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.3826833963394165,
+          -0.9238795042037964
+        ],
+        "scanner_component": "817e4bf8",
+        "component_index": 4,
+        "scanner_initial_runtime_definition_roots": [
+          104,
+          144,
+          824
+        ],
+        "scanner_initial_runtime_definition_classes": [
+          "808031cb",
+          "8080318f",
+          "80803139"
+        ],
+        "template_duration_override": -1.0,
+        "placement_override": {
+          "component_index": 4,
+          "schema": "808031cb",
+          "offset": "1df8",
+          "scanner_duration_override": 40.0
+        }
+      }
+    }
+  ],
+  "elevator_room": {
+    "hud_marker": {
+      "family": 44,
+      "slot": 65,
+      "config": "817a95bb",
+      "position": [
+        402.28814697265625,
+        710.2366333007812,
+        -65.13124084472656
+      ]
+    },
+    "separate_lower_object": {
+      "registry": "eff29b22",
+      "family": 4,
+      "slot": 119,
+      "config": "817a8ee8",
+      "origin_offset": "510",
+      "position": [
+        403.08428955078125,
+        709.8855590820312,
+        -72.4820327758789
+      ]
+    },
+    "room_link": "The elevator F63 target aligns with the upper duct/control room near z -66.9. Its physical origin lies 7.48 m above the ordinary F4 object origin.",
+    "retail_recording": "https://www.youtube.com/watch?v=TdEyKIsOaJw&t=758s"
+  },
+  "paired_elevator_doors": {
+    "registry": "eff29b22",
+    "family": 22,
+    "slot": 89,
+    "config": "817a8e1c",
+    "controller": {
+      "identity": "a7a096e5c9918c65",
+      "resource_group": 2,
+      "group_descriptor": "817a8d44",
+      "group_row_offset": "16a0",
+      "table": "817a8e37",
+      "row_offset": "30",
+      "template": "817a8e38",
+      "position": [
+        423.4677734375,
+        694.4360961914062,
+        -67.88443756103516
+      ]
+    },
+    "resolved_device_group": "tomb_elevator_contol_doors_devicegroup",
+    "leaf_template": "80ceb633",
+    "leaf_motion_component": "80ceb8ef",
+    "leaf_motion_index": 3,
+    "leaf_motion_runtime": "808028ef",
+    "leaf_motion_definition": "808025e3",
+    "leaves": [
+      {
+        "identity": "c080901cafd26534",
+        "table": "817e49a8",
+        "row_offset": "1980",
+        "position": [
+          422.5414733886719,
+          695.4024047851562,
+          -67.89875793457031
+        ]
+      },
+      {
+        "identity": "4825cf2b0dcc9ad3",
+        "table": "817e49a8",
+        "row_offset": "1a10",
+        "position": [
+          424.5740661621094,
+          693.369140625,
+          -67.89875793457031
+        ]
+      }
+    ]
+  },
+  "native_duration_consumer_reference": "roi-plaguelands-first-scan-source.json",
+  "limits": "Runtime reach checks, current scan progress/revision, physical door polarity and actual traversal are established by separate native observations.",
+  "sources": {
+    "817e49a2": {
+      "schema": "81065611",
+      "bytes": 92,
+      "sha256": "29ccb95e7f715d771cb28718e38b1a7be3acf3286367553319b658bbbf78f4ed"
+    },
+    "817e49b7": {
+      "schema": "80800343",
+      "bytes": 152,
+      "sha256": "fb9bc54300b73bb697fd04184bbfd1f669ca858e4aadda9577a49754ca7d6ac0"
+    },
+    "817e49a8": {
+      "schema": "808009a2",
+      "bytes": 7903,
+      "sha256": "cd581bbf842818a54568451355deed43686ae000568a7e60ef94de83d41470ed"
+    },
+    "817a8de5": {
+      "schema": "80800861",
+      "bytes": 969,
+      "sha256": "88a32a7f858763b99a6e61f8e24f769656efa8b275b735121205e68c1758f350"
+    },
+    "80ceb635": {
+      "schema": "80800734",
+      "bytes": 8724,
+      "sha256": "975d51d004627eba0630a54addc7751311eccd9acb27621f164cf7b191c63e73"
+    },
+    "80ceb8f7": {
+      "schema": "80800861",
+      "bytes": 1888,
+      "sha256": "0011663d270613546e5a5ee0c6c0463a349d999882698c84c23be94f8bfc7c5c"
+    },
+    "817a8de6": {
+      "schema": "80800861",
+      "bytes": 963,
+      "sha256": "cd982fb00447af942e25eb0cc5acfdff75146f2657d2e25dd8cc8d9f6309402d"
+    },
+    "817e49c0": {
+      "schema": "80800734",
+      "bytes": 7140,
+      "sha256": "82dafc6136321690903d3c9f000c46d50f691506e5bd9deb2cce63c32152f21f"
+    },
+    "817e4bf8": {
+      "schema": "80800861",
+      "bytes": 1888,
+      "sha256": "cf2ddd5d4e3d20f7d5cfa7ad19e9c746414b6ada413fb2954e07ad85dba27bdc"
+    },
+    "817a95bb": {
+      "schema": "80800861",
+      "bytes": 2871,
+      "sha256": "975f5f39fb596c5623ab6b9d27a77be79b5038f400c9716faa2631c1686e7f35"
+    },
+    "817a8ee8": {
+      "schema": "80800861",
+      "bytes": 1631,
+      "sha256": "f4d4feb24f140e2921ca1e335f63bc3370cb6e8eb95b6f57ff75e16b04506292"
+    },
+    "817a8d44": {
+      "schema": "8080076e",
+      "bytes": 16094,
+      "sha256": "e1212add0fa9fff3aa02e77f50230ababd283558b1e14acc0eac557337b5046d"
+    },
+    "817a8e37": {
+      "schema": "808009a2",
+      "bytes": 4146,
+      "sha256": "1cbde2fda08eddf63ee19ffdc5a5f590b70b4b9cabe352008ac8111a2113ea56"
+    },
+    "817a8e1c": {
+      "schema": "80800861",
+      "bytes": 974,
+      "sha256": "9953f2941fb7914579be52a830678d4d42214ee554d0e25bbe8fc03864ace981"
+    },
+    "80ceb633": {
+      "schema": "80800734",
+      "bytes": 12468,
+      "sha256": "a711afe3fe76fd2bd419e0bf7cf810ce511f47016db981bb03df78e6eeec6ee0"
+    },
+    "80ceb8ef": {
+      "schema": "80800861",
+      "bytes": 3792,
+      "sha256": "18da6759e69647e0a27663c6459fe4f02d61acc0d3f55dda229c2d98fdee9746"
+    }
+  }
+}

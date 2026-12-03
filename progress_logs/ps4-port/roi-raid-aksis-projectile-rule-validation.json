@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "native_image_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "tool_sha256": "0504ee02ed24732f259450d95b6f616ab79b5be4af0ce4826300a2d5a77e9f23",
+  "contract_sha256": "f94392a2bb31a1837215aa8ee0e1133e04a66dfb8db98494c767287beeb24d51",
+  "controls": [
+    {
+      "name": "include-type-gate",
+      "rva": "004f4cff",
+      "old": "48",
+      "new": "49",
+      "rejected": "native damage-rule consumer changed at 004f4cfd"
+    },
+    {
+      "name": "first-match-branch",
+      "rva": "0051582f",
+      "old": "74",
+      "new": "75",
+      "rejected": "native damage-rule consumer changed at 0051582f"
+    },
+    {
+      "name": "rule-stride",
+      "rva": "00515820",
+      "old": "54",
+      "new": "50",
+      "rejected": "native damage-rule consumer changed at 0051581c"
+    },
+    {
+      "name": "overlap-polarity",
+      "rva": "0031681d",
+      "old": "01",
+      "new": "00",
+      "rejected": "native damage-rule consumer changed at 0031681c"
+    },
+    {
+      "name": "included-types",
+      "component": "8179e486",
+      "offset": 8224,
+      "old": "0e000000",
+      "new": "0f000000",
+      "rejected": "source Servitor damage rule changed"
+    },
+    {
+      "name": "included-label",
+      "component": "8179e486",
+      "offset": 8232,
+      "old": "08000000",
+      "new": "00000000",
+      "rejected": "source Servitor damage rule changed"
+    },
+    {
+      "name": "include-skip",
+      "component": "8179e486",
+      "offset": 8296,
+      "old": "00",
+      "new": "01",
+      "rejected": "source Servitor damage rule changed"
+    },
+    {
+      "name": "rule-scale",
+      "component": "8179e486",
+      "offset": 8304,
+      "old": "0000803f",
+      "new": "00000000",
+      "rejected": "source Servitor damage rule changed"
+    }
+  ],
+  "limit": "Source read overlays only; no changed bytes are loaded or executed by a guest."
+}

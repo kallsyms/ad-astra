@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-01",
+  "source": "progress_logs/ps4-port/roi-raid-vosik-room-query.json",
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_raid_vosik_room.go",
+      "sha256": "835a1775f6dff2bd608bf42cdc9064d0889469365bebf308cd6301a9717bc599"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_vosik_room_test.go",
+      "sha256": "cb15f3849469ddce24d33029a5bc973f1bcb52d7640d8966457eb9be4c127b8f"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_vosik_input.go",
+      "sha256": "237adea601dfd46a9e8862b0d27ad311b70367f880132c691d320b1e8927dd97"
+    },
+    {
+      "path": "v2/internal/game/scripts/roi_raid_vosik.js",
+      "sha256": "feb610592ecac558d56f6dd6b1dd1d760f925431594c654d2cacfb47c1da9202"
+    },
+    {
+      "path": "v2/internal/game/roi_raid_test.go",
+      "sha256": "e966e80c1cafa4883ee9b300103136d617c6b991b5e0d82329178f01f972b456"
+    }
+  ],
+  "checks": {
+    "race": "-race -count=5 BAP9.414s/game4.787s",
+    "lockorder": "BAP0.602s",
+    "staticcheck": "v0.8.1 PASS BAP/game"
+  },
+  "integration": {
+    "post_delivery": "roiRaidVosikRoomPostDelivery after existingAksis; earlyreturn underprojectingCommands beforeSnapshot",
+    "deadline": "consider vosik.nativeRoomQueryDeadline onlyinside stage==density",
+    "input": "roiRaidVosikInput nowcalls scoped roomobserver beforemonitorbranch; shared drainonce unchanged"
+  },
+  "limits": "No native room query/doorclosure/density or charge-impact pass. Single actual simulator must own globalF33 and mapF28 domains; splitowner refuses. Raid remains unregistered.",
+  "negative_followup": {
+    "scope": "Fresh partial outside report immediately revokes matching prior protection; no partial positive grant.",
+    "checks": {
+      "race": "-race -count=5 BAP8.008s/game4.176s",
+      "lockorder": "BAP0.629s",
+      "staticcheck": "v0.8.1 PASS BAP/game"
+    },
+    "files": [
+      {
+        "path": "v2/internal/bap/roi_raid_vosik_room.go",
+        "sha256": "82f969e9ed4bac6008e700bfd542b2e852586ede15ffaf3d1a46ca60f97a4ad9"
+      },
+      {
+        "path": "v2/internal/bap/roi_raid_vosik_room_test.go",
+        "sha256": "f42d41137e4577ca45319b1afb51f9224f85a754a923d1f73745428c03030839"
+      },
+      {
+        "path": "v2/internal/game/scripts/roi_raid_vosik.js",
+        "sha256": "2251a8051665934fac6355a97904b49acd213e6c7a552a90a1fdeca87e2cd3fe"
+      }
+    ]
+  },
+  "initial_combined_shared_checks": "Full raid BAP6.659s/game4.917s; subsequent negativefollowup tightcohort above"
+}

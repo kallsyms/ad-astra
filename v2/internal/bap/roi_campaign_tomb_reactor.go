@@ -58,7 +58,7 @@ func roiTombReactorCommands(stage *roiCampaignStage, state map[string]any, index
 	if index != 136 {
 		return nil, nil
 	}
-	scene, err := destinationPackageScene("orbis56578_roi_the_iron_tomb", index)
+	scene, err := destinationPackageScene(roiTombCatalog, index)
 	if err != nil {
 		return nil, err
 	}

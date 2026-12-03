@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "build": 56578,
+  "activity": {
+    "kind": "the-walls-come-down",
+    "public_hash": 3220294246,
+    "node": 389,
+    "scenario": "mission_beagle",
+    "map_bubble": 14,
+    "slice": 112,
+    "state_hash": "f252d7fd"
+  },
+  "trial": {
+    "source": "roi-campaign/walls-divide-recovery/src",
+    "server_binary_sha256": "d8f621e20fced4837ac524faa93d5f6b64e5aab349d7c88117377c46028f5910"
+  },
+  "files": {
+    "source_export": {
+      "path": "roi-campaign/the_walls_come_down-source.json.gz",
+      "sha256": "ea09b861916f78d916a0a5fe21c37498fb50d3bf1a667def975e72a3fc38a85f"
+    },
+    "routing_export": {
+      "path": "roi-campaign/the_walls_come_down-routing.json.gz",
+      "sha256": "78f7fd3555074fcf3959bd1fa76caeecae324ae28c56751c99a66d592e18ff88"
+    },
+    "served_candidates": {
+      "path": "roi-campaign/walls-divide-recovery/src/v2/internal/bap/content/orbis56578_roi_the_walls_come_down_mission_candidates.json.gz",
+      "sha256": "5dc766463439f15796ffd9158abc16fcd72b128a617a7edd920efa1a8efb970c"
+    },
+    "served_definition": {
+      "path": "roi-campaign/walls-divide-recovery/src/v2/internal/bap/roi_campaign_walls.go",
+      "sha256": "db3f5a2da65bf0be4356f0519761b07928be39fd2c4747dad185b6cac01f1456"
+    },
+    "shared_projection": {
+      "path": "roi-campaign/walls-divide-recovery/src/v2/internal/bap/roi_campaign.go",
+      "sha256": "6da31f7eb621965269b69b0ce42421d75c006b0a0a11cc1cf628bb258e7d57bd"
+    },
+    "policy": {
+      "path": "roi-campaign/walls-divide-recovery/src/v2/internal/game/scripts/roi_campaign.js",
+      "sha256": "e4623ebc6013ba7d7452aa3cb174b04090d12e5633fea0c164589000287f9a57"
+    }
+  },
+  "quotas": [
+    {
+      "stage": "clear-hive",
+      "registry": "9cf102d4",
+      "objective": "obj_hive",
+      "objective_index": 3,
+      "selector": 1,
+      "attachment": 0,
+      "source_policy": {
+        "row": 0,
+        "selector": 1,
+        "name_hash": "2b7c8519"
+      },
+      "groups": [
+        {
+          "name": "sq_initial_hive[0]",
+          "index": 7,
+          "members": [
+            {
+              "name_hash": "19c57e65",
+              "primary_candidates": [
+                "817aa738"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_initial_hive[1]",
+          "index": 8,
+          "members": [
+            {
+              "name_hash": "19c57e65",
+              "primary_candidates": [
+                "817aa738"
+              ],
+              "requested": 1
+            },
+            {
+              "name_hash": "92137622",
+              "primary_candidates": [
+                "817bd638"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_hive[0]",
+          "index": 5,
+          "members": [
+            {
+              "name_hash": "19c57e65",
+              "primary_candidates": [
+                "817aa738"
+              ],
+              "requested": 1
+            },
+            {
+              "name_hash": "92137622",
+              "primary_candidates": [
+                "817bd62c"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_hive[1]",
+          "index": 6,
+          "members": [
+            {
+              "name_hash": "19c57e65",
+              "primary_candidates": [
+                "817bdb94"
+              ],
+              "requested": 1
+            },
+            {
+              "name_hash": "92137622",
+              "primary_candidates": [
+                "817bd62c"
+              ],
+              "requested": 1
+            }
+          ]
+        }
+      ],
+      "total_requested": 7
+    },
+    {
+      "stage": "eliminate-fallen",
+      "registry": "9cf102d4",
+      "objective": "obj_fallen",
+      "objective_index": 4,
+      "selector": 1,
+      "attachment": 0,
+      "source_policy": {
+        "row": 0,
+        "selector": 1,
+        "name_hash": "a422eb12"
+      },
+      "groups": [
+        {
+          "name": "sq_fallen_ambush_vandal_1",
+          "index": 19,
+          "members": [
+            {
+              "name_hash": "0a3f22db",
+              "primary_candidates": [
+                "817a9f81"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_fallen_ambush_vandal_2",
+          "index": 21,
+          "members": [
+            {
+              "name_hash": "0a3f22d8",
+              "primary_candidates": [
+                "817a9f81"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_fallen_ambush_vandal_3",
+          "index": 22,
+          "members": [
+            {
+              "name_hash": "0a3f22d8",
+              "primary_candidates": [
+                "817a9f81"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_fallen_ambush_vandal_4",
+          "index": 23,
+          "members": [
+            {
+              "name_hash": "0a3f22d8",
+              "primary_candidates": [
+                "817a9f81"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_fallen_ambush_vandal_5",
+          "index": 24,
+          "members": [
+            {
+              "name_hash": "0a3f22d8",
+              "primary_candidates": [
+                "817a9f81"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_fallen[0]",
+          "index": 10,
+          "members": [
+            {
+              "name_hash": "19c57e65",
+              "primary_candidates": [
+                "817bdb9f"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_fallen[1]",
+          "index": 11,
+          "members": [
+            {
+              "name_hash": "19c57e65",
+              "primary_candidates": [
+                "817c311b"
+              ],
+              "requested": 1
+            }
+          ]
+        },
+        {
+          "name": "sq_fallen[2]",
+          "index": 12,
+          "members": [
+            {
+              "name_hash": "19c57e65",
+              "primary_candidates": [
+                "817c3458"
+              ],
+              "requested": 1
+            }
+          ]
+        }
+      ],
+      "total_requested": 8
+    }
+  ],
+  "scan": {
+    "key": "9cf102d4",
+    "variant": 63,
+    "index": 25,
+    "config_tag": "817a9eb9",
+    "descriptor_offset": 648,
+    "component_class": "808030de",
+    "map_bubble": 14,
+    "sense_schema": "8080315e",
+    "auth_schema": "808030cc"
+  },
+  "objectives": {
+    "clear_hive": 15,
+    "activate_sensors": 18,
+    "eliminate_fallen": 21
+  },
+  "gates": {
+    "lasers": [
+      "o_laser_wall",
+      "o_laser_blocker"
+    ],
+    "blocked_until": "clear-hive",
+    "sensor_grid_enabled_only": "activate-sensors",
+    "screens": "d_screens F22:26 target1 only after activate-sensors"
+  },
+  "ending": {
+    "native_final_scene_F6": [],
+    "required_cinematic": false,
+    "completion": "All eight current-generation final squad proofs; no award from scan or partial/stale quota.",
+    "award": "Existing normal activity3220294246 award and owned Walls step581887669 claim once; successor2555403513; native Results and ordinary return."
+  },
+  "omitted_authored_squads": [
+    {
+      "name": "sq_fallen_vandals_1",
+      "index": 9
+    },
+    {
+      "name": "sq_fallen_vandals_reinforce_1",
+      "index": 13
+    },
+    {
+      "name": "sq_fallen_reinforce[0]",
+      "index": 14
+    },
+    {
+      "name": "sq_fallen_reinforce[1]",
+      "index": 15
+    },
+    {
+      "name": "sq_fallen_reinforce[2]",
+      "index": 16
+    },
+    {
+      "name": "sq_fallen_reinforce[3]",
+      "index": 17
+    },
+    {
+      "name": "sq_fallen_reinforce[4]",
+      "index": 18
+    }
+  ],
+  "limits": [
+    "One per authored category and selected policy0 are reconstructed finite normal policy, not extracted retail quantities/timing.",
+    "Additional authored Fallen reinforcement scheduling is unverified; omitted groups are not completion witnesses in currentpolicy.",
+    "Cold projection and outer final-terminal tests do not certify actual native final-room spawning/combat/scan/Results.",
+    "No controller, process/service change or speculative production edit."
+  ],
+  "test": {
+    "command": "GOTOOLCHAIN=go1.26.11 go test ./v2/internal/bap -run TestROICampaign(WallsTerminalCommitsOwnedQuestOnce|InstalledSceneClosures|ChapterAdaptersResolveAndConstructEveryScene)$ -count=1",
+    "result": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.740s"
+  }
+}

@@ -84,6 +84,7 @@ type missionReplicationRoom struct {
 	state                 towerMembership
 	host                  *Session
 	streams               map[*Session]int
+	currentStreams        [20]*Session // Latest bound admission per slot; old transport cleanup can arrive later.
 	allocated             [entityMaskBytes]byte
 	entityOwners          entitySlotOwners
 	reservationRevision   [20]uint32

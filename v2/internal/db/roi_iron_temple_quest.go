@@ -20,19 +20,72 @@ type ROITempleQuestState struct {
 	Lit     [3]bool
 }
 
-// This request is produced only by the admitted Temple F4 consumer. Sequence,
-// generation and interaction revision acknowledge authority actually delivered
-// to that native manager; incident IDs do not substitute for this witness.
+// ROITempleBrazierNativeUse records the ordinary interaction's installed named
+// incident and its admitted connection. Serial is the native producer's value;
+// zero is valid. This record carries no device position or F4 acknowledgement.
+type ROITempleBrazierNativeUse struct {
+	NativeEvent     uint16 `json:"native_event"`
+	PublicHash      uint32 `json:"public_hash"`
+	Serial          uint32 `json:"serial"`
+	SourceAdmission string `json:"source_admission"`
+	SourceJoin      uint64 `json:"source_join"`
+}
+
+// NativeUse is produced by the admitted Temple ordinary-use consumer.
+// Generation and Revision identify published interaction authority. Sequence is
+// retained only for historical offline F4 scaffolding and must be zero when
+// NativeUse is supplied; the authored Temple F4 producers are disabled.
 type ROITempleBrazierRequest struct {
-	AccountID     string `json:"account_id"`
-	CharacterID   string `json:"character_id"`
-	InstanceID    string `json:"instance_id"`
-	StepKey       string `json:"step_key"`
-	Slot          int    `json:"slot"`
-	Generation    int32  `json:"generation"`
-	Revision      int32  `json:"revision"`
-	Sequence      uint32 `json:"sequence"`
-	PayloadSHA256 string `json:"payload_sha256"`
+	AccountID     string                     `json:"account_id"`
+	CharacterID   string                     `json:"character_id"`
+	InstanceID    string                     `json:"instance_id"`
+	StepKey       string                     `json:"step_key"`
+	Slot          int                        `json:"slot"`
+	Generation    int32                      `json:"generation"`
+	Revision      int32                      `json:"revision"`
+	Sequence      uint32                     `json:"sequence"`
+	NativeUse     *ROITempleBrazierNativeUse `json:"native_use,omitempty"`
+	PayloadSHA256 string                     `json:"payload_sha256"`
+}
+
+func validateROITempleBrazierUse(request ROITempleBrazierRequest) error {
+	use := request.NativeUse
+	if use == nil {
+		if request.Sequence == 0 {
+			return fmt.Errorf("historical Temple F4 fixture requires a sequence")
+		}
+		return nil
+	}
+	if request.Sequence != 0 || use.SourceJoin == 0 {
+		return fmt.Errorf("invalid native Temple use source")
+	}
+	admission, err := hex.DecodeString(use.SourceAdmission)
+	if err != nil || len(admission) != 32 || hex.EncodeToString(admission) != use.SourceAdmission {
+		return fmt.Errorf("invalid native Temple use admission")
+	}
+	nonzero := false
+	for _, value := range admission {
+		nonzero = nonzero || value != 0
+	}
+	if !nonzero {
+		return fmt.Errorf("invalid native Temple use admission")
+	}
+	var event uint16
+	var identifier uint32
+	switch request.Slot {
+	case 9:
+		event, identifier = 2884, 0xBC3294BF
+	case 10:
+		event, identifier = 2882, 0xBC3294BC
+	case 11:
+		event, identifier = 2883, 0xBC3294BD
+	default:
+		return fmt.Errorf("invalid native Temple use slot")
+	}
+	if use.NativeEvent != event || use.PublicHash != identifier {
+		return fmt.Errorf("native Temple use incident does not match its brazier")
+	}
+	return nil
 }
 
 func roiBrazierEvent(key string, slot int) string {
@@ -89,8 +142,11 @@ func (s *Store) RecordROITempleBrazier(ctx context.Context, request ROITempleBra
 	return retryReceipt(ctx, func(ctx context.Context) (QuestVendorActionResult, bool, error) {
 		fail := func(err error) (QuestVendorActionResult, bool, error) { return QuestVendorActionResult{}, false, err }
 		key, err := hex.DecodeString(request.StepKey)
-		if err != nil || len(key) != 8 || request.Slot < 9 || request.Slot > 11 || request.Generation <= 0 || request.Revision <= 0 || request.Sequence == 0 || s.accountID != "" && s.accountID != request.AccountID {
+		if err != nil || len(key) != 8 || request.Slot < 9 || request.Slot > 11 || request.Generation <= 0 || request.Revision <= 0 || s.accountID != "" && s.accountID != request.AccountID {
 			return fail(fmt.Errorf("invalid native Temple brazier witness"))
+		}
+		if err := validateROITempleBrazierUse(request); err != nil {
+			return fail(err)
 		}
 		tx, err := s.db.BeginTx(ctx, nil)
 		if err != nil {

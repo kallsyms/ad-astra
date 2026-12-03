@@ -1,0 +1,54 @@
+{
+  "source_revision": "a53dad52ae04aba321e62bcff8dc3743ba3e4814",
+  "provider_binary_before_sha256": "c71a48a8e12a432ee48c83069bdad525c2295c90b766897dc270004e593ef714",
+  "provider_binary_sha256": "6e7afb1a84e6a967823ff7ea69827f84fa488d248e10a05e276d393e0a184fd6",
+  "provider_source_sha256": "f7b907c773687bf3d148e98067bb70baddaff19b8952b104daedfce8b2bb6dcd",
+  "test_source_sha256": "627eafac2673436ee52ba1d3d0b05e8f8836e3f0abca2b8500bb28817365ac9f",
+  "isolated_provider_container": "d1ps4-roi-prerequisite-provider",
+  "existing_single_grant_provider_unchanged": true,
+  "original_source_unchanged": true,
+  "management_enabled": false,
+  "build": "Release shadnet and oauth_entitlements_test passed",
+  "tests": "CTest real HTTP route authorization/isolation test passed (0.25s)",
+  "endpoint": "GET /2.0/oauth/token/<access>/entitlements?title_id=CUSA00219&service_label=0",
+  "authentication": "same OAuth memory access grant and HTTP Basic client ID as token introspection",
+  "response_fields": [
+    "user_id",
+    "client_id",
+    "title_id",
+    "service_label",
+    "expiration",
+    "entitlements"
+  ],
+  "entitlement_fields": [
+    "id",
+    "entitlement_type",
+    "active_flag",
+    "active_date",
+    "inactive_date optional",
+    "is_consumable"
+  ],
+  "timestamp_units": {
+    "expiration": "RFC3339 UTC with milliseconds",
+    "active_date": "Unix seconds",
+    "inactive_date": "Unix seconds"
+  },
+  "grants_changed_by_extension": false,
+  "entitlement_keys_returned": false,
+  "management_api_used_for_lookup": false,
+  "patch": "patches/shadnet/0001-oauth-entitlement-lookup.patch",
+  "patch_sha256": "04caf21acecf0aa74a621ad3e4489299f13c347ada77a752dd67392018a38f3e",
+  "before": {
+    "CMakeLists.txt": "acf6292c32653b742e93ceeddf6f70bf343776fc7758629068ea8ce8fb77d939",
+    "src/webapi/webapi_routes_authcode.cpp": "a338ba8cc223bed57d89117de0e360d69577be0a72505a073bcf3aa963daca98",
+    "src/webapi/webapi_routes_authcode.h": "f481e0e56ec50539b8d3177cf7db978334cd680aebff51fe16939e3847c2ea9f"
+  },
+  "after": {
+    "CMakeLists.txt": "a8bf6e765dd1565643c76f4fdf1610048d8b12e6c5f3a48ef322785bcb8b9c7a",
+    "src/webapi/webapi_routes_authcode.cpp": "f7b907c773687bf3d148e98067bb70baddaff19b8952b104daedfce8b2bb6dcd",
+    "src/webapi/webapi_routes_authcode.h": "54ac266fc2d020fdebac9433cf822211797698690f175b3dd4bf894de2a8fe0d",
+    "tests/oauth_entitlements_test.cpp": "627eafac2673436ee52ba1d3d0b05e8f8836e3f0abca2b8500bb28817365ac9f"
+  },
+  "patch_reverse_check": "passed",
+  "tracked_binary": false
+}

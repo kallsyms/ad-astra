@@ -42,6 +42,13 @@ selectors are 1474 through 1486. A qualified full Orbis vector is stored as
 `orbis_native_values`; absent imported vectors remain unknown. Transactions
 change only the appropriate Orbis slot and preserve the legacy PS3 vector.
 
+After the native King ending retired, the test character received one claim
+for King and one Walls quest item (581887669). The server published slot 159
+changing from 100 to 200. The same character left Results, selected the normal
+Walls card on Earth and entered the authored highway insertion. The ending was
+replayed from the earned post-Sepiks state after a trial-container SQLite
+failure. [King completion receipt](../progress_logs/ps4-port/roi-king-native-completion.json)
+
 The Young Wolf's Howl is public `1623420384`, native index 6361. It belongs to
 the ending cinematic after The Iron Tomb, before Shiro's follow-up. The original
 Tyra final step's `80801908` child instead declares one actual SIVA Cache Key,
@@ -94,7 +101,9 @@ The source has two states and five object tables, with 137 declared slots and
 scoreboard 0, timer 1, lifetime 2, new-user experience 3, thirty players starting
 at 4. The registered Orbis social definition uses this native catalog and normal
 selected-account admission; it has no gameplay completion/reward policy. Entry
-slice 8/default spawn is a disclosed preservation choice pending live entry.
+slice 8/default spawn remains a disclosed preservation choice. Native entry,
+ordinary movement and resident allocation are now accepted; see
+`progress_logs/ps4-port/roi-iron-temple-native-startup-after.json`.
 
 Lighting Our Way requires three distinct torches in map bubble 1/state 0:
 registry `2d745a7a`, family 4, slots **9, 10, 11**. The fire pit and bell devices
@@ -104,24 +113,88 @@ player filter is slot 70. The source export validates 88-byte `8080054e` rows
 with two 40-byte native interface endpoints, avoiding the PS3's 44-byte layout.
 
 Each placed template independently joins interaction class `8080298a`, runtime
-`808028db`, to its typed input/output interfaces. The production bridge uses the
-existing native interaction authority/getter: an owned quest enables intrinsic
-distance/view checks, publishes inactive `80802140` with a revision, and accepts
-only a newly committed `80802021` active report for that exact generation and
-revision on the admitted live primary. Distinct slots 9/10/11 each retain one
-receipt for the owned step. Repeated use, fire-pit/bell slots, stale revisions,
-inactive acknowledgements and prepared counters cannot complete the objective.
-The DB also retains each lit state for a replacement admission; restoration uses
-the same explicit interaction state, without guessed device channel targets.
+`808028db`, to its typed input/output interfaces. Its F4 definition deliberately
+disables native GetSense (`definition+a4=0`), so the previous active-getter credit
+assumption was incorrect. Genuine accepted use emits one distinct selector-3
+incident: slot9→native2884/BC3294BF, slot10→2882/BC3294BC,
+slot11→2883/BC3294BD. The 303-bit `80800854` payload carries the saved Use
+initiator's player identity. It does not carry an F4 generation/revision echo.
+The source closure and nine mutation controls are recorded in
+`progress_logs/ps4-port/roi-iron-temple-use-source.json`.
 
-The exact native incident use-target and composed use-point remain unqualified;
-the bridge does not require or invent them. Local coordinates remain local.
-Offline tests cover normal C03/scene construction and producer negative controls;
-they do not establish held interaction, fire visuals or restoration on the real
-client. NPC controller pairs are Saladin F1/F2 22/23, iron vendor1 24/25 and iron
-vendor2 26/27 in the same registry. Their population/AI activation and native
-vendor UI still require qualification before claiming a playable main chain.
+The production consumer binds that native message to its selected live character,
+normal Temple admission, owned quest and delivered inactive intrinsic authority.
+Distinct slots each retain one durable receipt for the step. Repeated use, foreign
+players, other incident shapes, stale admissions and prepared counters cannot
+complete the objective. The DB retains lit state for replacement admissions;
+restoration uses explicit interaction state without guessed channel targets.
 
-Expansion access and the native-trial limitations are recorded in
-`progress_logs/ps4-port/roi-launch.md`. No licensed Rise of Iron Director
-playthrough has been established on the retained account.
+The native interaction also requires one distinct intrinsic availability flag
+before its distance/view checks: publicCCED544A/3DFAE873/3EB92400 map to native
+runtime6241/6242/6243 and character sources1499/1500/1501. These are separate from
+the external F33 filter and inactive interaction revision. A native-only profile
+overlay derives known true from persisted Lighting ownership and an unlit
+receipt; otherwise it publishes known false. This assignment is reconstructed
+quest policy, never an accepted-use or completion witness. The legacy history
+remains unchanged. Source proof and five mutation controls are in
+`progress_logs/ps4-port/roi-iron-temple-interaction-contract.json`.
+
+The message identifies each placed torch; no guessed composed use-point or
+location substitutes for accepted use. Local coordinates remain local. Native
+availability flags now produce the actual Light Brazier prompt, and ordinary
+Square emitted native2884 for the selected character. That first use received
+no quest credit because the old F4 consumer was still active. A fresh native run then committed all three distinct ordinary Square uses,
+claimed Lighting once and created She Who Watches3345400587. Original profile
+field11 publications independently show1499..1501 changing
+[3,3,3]→[1,3,3]→[1,1,3]→[1,1,1]. No getter gate, position, enemy or quest memory
+was written, and the earlier lost-use packet was not replayed. See
+`progress_logs/ps4-port/roi-iron-temple-native-lighting.json`. NPC controller pairs are Saladin F1/F2 22/23, iron vendor1 24/25 and iron
+vendor2 26/27 in the same registry. Native allocation is now observed for all
+three. Ordinary Square at Saladin and Continue in his actual Rise of Iron
+dialog claimed step2555403513 once, created Lighting Our Way1484598280 and
+advanced native source159300→400 on a copy of the completed Walls state.
+See `progress_logs/ps4-port/roi-iron-temple-native-saladin.json`. The three native brazier uses and the following Tyra hand-in are now accepted
+as described below. The following Shiro hand-in is also accepted; later mission completion remains separate.
+
+Expansion access and its initial limitations are recorded in
+`progress_logs/ps4-port/roi-launch.md`. Subsequent isolated test-provider grants
+for RoI and Taken King, opt-in AppContent projection and authenticated server
+intersection enabled ordinary King Director launch and playable entry. This is
+local sandbox authorization, not a retail Store purchase or a completed campaign
+playthrough. See `progress_logs/ps4-port/roi-provider-oauth-entitlements.md` and
+`progress_logs/ps4-port/roi-king-first-admission.md` for those later boundaries.
+
+Fresh characters created through the native UI receive the source-qualified
+1,024 zero scalar defaults; the native constructor and complete creation-write
+audit do not initialize field 12 differently. Exact installed quest transitions
+then update their own source slots. Unknown or imported profiles without a
+qualified vector retain its absence. The explicit local operator helper
+`v2/cmd/d1-roi-profile-defaults` can adopt these attested defaults while preserving
+existing values. `v2/cmd/d1-roi-campaign-fixture` prepares the ordered 13-step
+prerequisite through ordinary campaign policy; its disclosed fixture receipts
+establish no earned gameplay, film retirement or sword. Both independent strike
+and raid trials used that path to expose their Director nodes. The separate
+matchmaking launch gate was subsequently resolved by the scoped private-provider
+feature projection described in [ps4-port.md](ps4-port.md). Source proof is
+`progress_logs/ps4-port/roi-native-scalar-defaults.json`.
+
+The normal Temple's paired tomb doors F22:58/59 now receive reconstructed
+social-entry motion defaults through their actual controllers. Exact installed
+world identities and clip bindings are retained in
+`progress_logs/ps4-port/roi-iron-temple-door-source.json`. Native comparison
+independently observed both applied revision 1/current 1 and ordinary passage
+through the former barrier to Tyra's Approach prompt. Endpoint 1 is open for
+this exact pair; no general device polarity or original script rule is inferred.
+The separate Isenfyre gate F22:60 is unchanged.
+
+Fresh source-bound NPC positions must be resolved before close facing: Tyra's
+pose differed about 2.3 m from the prior admission observation. Correct current
+facing opened her real Rise of Iron dialog. Continue then claimed step3345400587
+once through vendor121/event9 and owned Eyes Up3021092578, with native source159
+advancing 500→600. See `progress_logs/ps4-port/roi-iron-temple-native-tyra.json`.
+
+Shiro's following native Rise of Iron dialog and Continue claimed Eyes Up3021092578
+once through vendor120/event11, owned The Plaguelands991959023 and advanced
+source159 600→700. The six main-story claims through Shiro are earned; no
+Plaguelands mission completion follows from the conversation. See
+`progress_logs/ps4-port/roi-iron-temple-native-shiro.json`.

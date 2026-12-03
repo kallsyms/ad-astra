@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-01",
+  "base": "progress_logs/ps4-port/roi-king-upper4-weapon-build.json",
+  "base_sha256": "26700bf74cbdcee0a8b162c1da3c6180bd27b8a2a208eb04521eb37d735067c6",
+  "binary_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-king-upper5-native-incidents",
+  "binary_sha256": "1116bd6e55fa8e07991add117aee96204aecf19e4e9c4cb397bd3c103a134baa",
+  "source": "roi-campaign/king-top-recovery/src",
+  "files": [
+    {
+      "path": "v2/internal/bap/orbis_incident.go",
+      "sha256": "2f7726ebc6afb6eb484b73d6b4db82c9c845b0369b9ee522b52650c6c3eb68cb"
+    },
+    {
+      "path": "v2/internal/bap/orbis56578_native_only_incidents.txt",
+      "sha256": "3ca530894e88abd8b8605760062b6cbb101783f1f2c635efaf5817a62a52928e"
+    },
+    {
+      "path": "v2/internal/bap/orbis_incident_test.go",
+      "sha256": "01959204872e6b7d08fafe33a02ab3f5da511ec5d2a57695a0e1d4dbf4214bf5"
+    },
+    {
+      "path": "v2/internal/bap/testdata/roi-native-combat-incidents.json",
+      "sha256": "686f9955c03353932d2a9052e77359ce112fe8fea73ea46613d6d478b4862a92"
+    }
+  ],
+  "scope": "Exactly4 campaign-owned incident files atop upper4; native-only companions retained by exact installed identity, legacy IDs unchanged. No replay, semantic terminal injection or counter/history credit.",
+  "checks": {
+    "focused": "BAP0.748s/investment0.032s",
+    "race": "-race -count=5 BAP9.888s",
+    "actual_normal_ingress": "Owned/tested by campaign on normal shared source; private coldKing fixture intentionally excludes it."
+  },
+  "fixture": "Unchanged from upper4; c09b72 source readonly mount/c53759 DB, weapon/gear/source guard unchanged.",
+  "native": "Handed to assists for ordinary new attacks; no native counter acceptance claimed yet."
+}

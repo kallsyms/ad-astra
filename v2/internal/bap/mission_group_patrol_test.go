@@ -334,8 +334,10 @@ func testPatrolGuestTerminalWithoutAttributedReward(t *testing.T, leader, follow
 		t.Fatal("fixture changed native reset revision")
 	}
 	filter := site.Filter.key()
+	guestWorld.mu.Lock()
 	core.MissionAuthority[site.Spawner.key()] = ObjectInitialState{Generation: object.Generation, Enabled: true,
 		Arguments: []ObjectInitialArgument{{Capture: &ObjectCaptureArgument{Revision: 1, ResetRevision: 3, Filter: &filter}}}}
+	guestWorld.mu.Unlock()
 	epoch, _, _ := activity.publicEventParticipationContext()
 	event := &patrolPublicEvent{SiteID: site.id(), Occurrence: 1, Phase: publicEventDefend, Wave: 7,
 		Deadline: time.Now().Add(time.Minute).UnixMilli(), Participated: true, ParticipationEpoch: epoch,

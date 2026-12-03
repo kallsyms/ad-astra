@@ -111,26 +111,15 @@ func (trial *chamberNightAVTrial) enter(t *testing.T, name string, index int32) 
 	t.Helper()
 	trial.serial++
 	session := trial.sessions[1]
+	join := NewSelectedAccountRequest(session.serviceToken, SAKind06, nil, 0)
+	// The completed gate movie leaves a receipt-qualified player sequence
+	// domain. Onward travel must pass through the ordinary C15 handler that
+	// observes its Current, scene constructor and readiness floor together.
+	trial.native(t, movieCurrentRequest(join, index, EmptyDefinitionHash))
 	session.mu.Lock()
-	core := session.selectedCore
-	session.restorationWire().current = &bubbleReference{Index: index, Ordinal: index, Kind: 1}
-	core.PhaseScenes.observeCurrent(*session.restorationWire().current)
-	_, err := core.buildDestinationSensorSnapshot(index, true, true)
-	playerKey := core.primaryPlayerSensorKey()
+	playerKey := session.selectedCore.primaryPlayerSensorKey()
 	session.mu.Unlock()
-	if err != nil {
-		t.Fatal(err)
-	}
-	request := startupPlayerSensorRequest(t, NewSelectedAccountRequest(session.serviceToken, SAKind06, nil, 0), playerKey, index>>3, uint32(10001+trial.serial), true, true)
-	if _, err := session.destinationCoreSensorFeedback(request); err != nil {
-		t.Fatal(err)
-	}
-	trial.activity.mu.Lock()
-	err = trial.activity.input(trial.ctx, session, request)
-	trial.activity.mu.Unlock()
-	if err != nil {
-		t.Fatal(err)
-	}
+	trial.native(t, startupPlayerSensorRequest(t, join, playerKey, index>>3, uint32(10001+trial.serial), true, true))
 	if trial.activity.game.Snapshot().State["scene"] != name && trial.activity.game.Snapshot().State["completed"] != true {
 		t.Fatal("fresh Started did not admit source scene", name, trial.activity.game.Snapshot().State)
 	}

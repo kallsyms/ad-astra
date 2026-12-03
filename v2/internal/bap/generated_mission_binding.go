@@ -78,6 +78,7 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 	// it before resetting readmission readiness; a guest is never player zero.
 	core.MissionGroupSlot, core.MissionRoomKey = old.MissionGroupSlot, old.MissionRoomKey
 	core.MissionGroup, core.MissionProjection = old.MissionGroup, old.MissionProjection
+	core.MissionParticipantRecorded = old.MissionParticipantRecorded
 	core.Definition = old.Definition
 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
 	core.Membership.Load = core.Load.Marshal()

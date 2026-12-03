@@ -54,6 +54,43 @@ func TestROIStrikeInstalledControllersAndProjection(t *testing.T) {
 	}
 }
 
+func TestROIStrikeRestoresInnerDoorBeforeCaptain(t *testing.T) {
+	cases := []struct {
+		name           string
+		nodes          map[string]any
+		bunkerComplete bool
+		want           float32
+	}{
+		{name: "A outstanding", nodes: map[string]any{"b": true, "c": true}},
+		{name: "B outstanding", nodes: map[string]any{"a": true, "c": true}},
+		{name: "C outstanding", nodes: map[string]any{"a": true, "b": true}},
+		{name: "Captain pending", nodes: map[string]any{"a": true, "b": true, "c": true}, want: 1},
+		{name: "older completed checkpoint", bunkerComplete: true, want: 1},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			commands, err := roiStrikeRestoreBunker(map[string]any{
+				"nodes":          tc.nodes,
+				"outerOpen":      true,
+				"bunkerComplete": tc.bunkerComplete,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, command := range commands {
+				if command.Name != "d_bunker_door_inner" {
+					continue
+				}
+				if len(command.DeviceTargets) != 1 || command.DeviceTargets[0].Target != tc.want {
+					t.Fatalf("inner door targets = %+v, want one target at %v", command.DeviceTargets, tc.want)
+				}
+				return
+			}
+			t.Fatal("inner door command missing")
+		})
+	}
+}
+
 func TestROIStrikeNodesKeepOneLocationPerGroupAndEarnedBarrier(t *testing.T) {
 	state := map[string]any{"nodes": map[string]any{}, "cleared": map[string]any{}}
 	for _, command := range roiStrikeNodeCommands("bunker", state) {

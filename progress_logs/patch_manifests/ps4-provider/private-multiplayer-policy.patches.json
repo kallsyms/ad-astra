@@ -1,0 +1,47 @@
+{
+  "source_revision": "a53dad52ae04aba321e62bcff8dc3743ba3e4814",
+  "requires_patch": "patches/shadnet/0001-oauth-entitlement-lookup.patch",
+  "patch": "patches/shadnet/0002-private-multiplayer-policy.patch",
+  "patch_sha256": "daae5a9a1fcea3c5b660018314388eb08d9cb77b4d923cc94775ea78532788be",
+  "provider_binary_before_sha256": "6e7afb1a84e6a967823ff7ea69827f84fa488d248e10a05e276d393e0a184fd6",
+  "provider_binary_sha256": "052670dd388fd45f65896db5014728139e183ff8b1ed3914532b10db0b08c31c",
+  "before": {
+    "CMakeLists.txt": "a8bf6e765dd1565643c76f4fdf1610048d8b12e6c5f3a48ef322785bcb8b9c7a",
+    "src/config.cpp": "8717ea92e9e01d7960beea3a32f6a1aabdfba403e755c59081e1a7bc130cf541",
+    "src/config.h": "133fb1fd55b1c3d4505d089d51f798a6303fd083956dc01a39169cca4e8b34b3",
+    "src/webapi/webapi_routes_authcode.cpp": "f7b907c773687bf3d148e98067bb70baddaff19b8952b104daedfce8b2bb6dcd",
+    "tests/oauth_entitlements_test.cpp": "627eafac2673436ee52ba1d3d0b05e8f8836e3f0abca2b8500bb28817365ac9f"
+  },
+  "after": {
+    "CMakeLists.txt": "b23e5667893e23993deb4aa4c5f48523115140deb44e2b8761e442f7251ec40a",
+    "src/config.cpp": "15f70e3edecc576178ba2acdff2f5c748118166e7897302d669cb6f64b84acf5",
+    "src/config.h": "191b1361f862301845c98b9e0a1ecb1ff6280b95875d13bf494696fea603a6ad",
+    "src/webapi/webapi_routes_authcode.cpp": "4226589c4dcec0f4effe8d7eff22e8abb2a8ca65919b235669eab8db05714060",
+    "tests/oauth_entitlements_test.cpp": "3da6e515eb58e5d041e70854e2167edfe2aaf28a98f544c44eb2db61b53e9858"
+  },
+  "configuration": {
+    "PrivateMultiplayerScopes": "CUSA00219:0",
+    "default": "empty/deny",
+    "semantics": "exact requested title/service AND current unbanned OAuth subject; no wildcard and no license/subscription/entitlement mutation"
+  },
+  "response": {
+    "private_features": {
+      "multiplayer_allowed": "boolean",
+      "policy": "authenticated-private-network",
+      "expires_at": "same RFC3339 millisecond OAuth expiration"
+    }
+  },
+  "tests": "real HTTP route CTest oauth_entitlements_test PASS 0.49s; defaultdeny, explicitscope, wrongservice, bans, revocation, existing auth/query/DLC/read-only controls",
+  "build": "Release shadnet and oauth_entitlements_test built in isolated network-none d1-ps4-lab:net container",
+  "tracked_binary": false,
+  "live_provider_or_configuration_changed": false,
+  "patch_forward_check": "passed against saved0001source",
+  "patch_reverse_check": "passed against currentisolatedsource",
+  "build_environment": {
+    "image_id": "sha256:1d8cc44066a1bc888f34f3839a3c8f229f7faa7d7fb52d8cb74f13ac720a1c9c",
+    "compiler": "Debian GCC14.2.0-19",
+    "qt": "6.8.2",
+    "network": "none",
+    "cmake_build_type": "Release"
+  }
+}

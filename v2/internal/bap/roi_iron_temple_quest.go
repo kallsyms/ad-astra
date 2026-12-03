@@ -12,10 +12,8 @@ import (
 
 const roiTempleTorchRegistry uint32 = 0x2d745a7a
 
-// The placed templates each contain native interaction8080298a/runtime808028db.
-// Their input8080073d and output80800988 are independently joined by the source
-// 88-byte interface table. No C12 target is inferred from those operands.
-// See progress_logs/ps4-port/iron-temple-contract.json.
+// Persisted ownership supplies availability at admission. Distinct native
+// accepted-use messages are qualified separately in roi_iron_temple_use.go.
 type roiTempleQuestAdmission struct {
 	State db.ROITempleQuestState
 }
@@ -70,33 +68,29 @@ func initializeROIIronTempleScene(core *selectedAccountCore, scene packageSceneD
 		object := roiTempleTorchState(state.Active && !state.Lit[index], state.Lit[index], 1)
 		annotations = append(annotations, namedSensorInitialState{Registry: "2d745a7a", Name: fmt.Sprintf("torch_%d_interactable", index+1), Family: 4, State: SensorInitialState{Object: &object}})
 	}
-	return core.initializeMissionScene(scene, annotations, nil)
+	annotations = append(annotations, roiTempleNPCInitialAnnotations()...)
+	return core.initializeMissionScene(scene, annotations, roiTempleDoorInitialCommands())
 }
 
-func roiTempleInteractionWitness(record StorySenseRecord, demand ObjectInitialState) bool {
-	key := record.Sensor
-	if key.Key != roiTempleTorchRegistry || key.Variant != 4 || key.Index < 9 || key.Index > 11 || record.Sequence == 0 {
-		return false
-	}
-	observed, object := record.ObjectState()
-	interaction, present := observed.Interaction()
-	if !object || !present || !demand.Enabled || demand.Generation <= 0 || observed.Generation != demand.Generation || !observed.HasLiveEntity || !interaction.Active || len(demand.Arguments) != 1 {
-		return false
-	}
-	filter := demand.Arguments[0].Filter
-	return filter != nil && filter.Reference == nil && filter.Field0 == ObjectFilterIntrinsicOnly && !filter.Field3 && filter.Field2 > 0 && interaction.Revision == filter.Field2
-}
-
-// Only newly committed C06 records can prove an authored torch interaction.
-// Native80802021 must report active under the exact delivered inactive request,
-// controller generation and revision. A reset, live object, or generic incident
-// cannot consume the quest, and one controller has only one durable credit.
+// An actual accepted-use C12 identifies both the distinct placed torch and its
+// initiating player. Native F4 sensing is disabled in these installed objects.
+// C06 still reconciles persisted state after normal admission/publication.
 func (activity *activityInstance) roiIronTempleQuestInput(ctx context.Context, session *Session, request SelectedAccountRequest) error {
-	if request.Kind != SAKind06 || session == nil || session.server == nil || session.server.Store == nil ||
+	if session == nil || session.server == nil || session.server.Store == nil ||
 		session.closed.Load() || activity.selection != roiIronTempleSelection || activity.sockets[0] != session {
 		return nil
 	}
-	update, err := DecodeStorySense(request.Body)
+	if request.Kind == SAKind06 {
+		return activity.reconcileROIIronTempleQuest(ctx, session)
+	}
+	if request.Kind != SAIncident {
+		return nil
+	}
+	incident, err := DecodeStoryIncident(request.Body)
+	if err != nil {
+		return nil
+	}
+	use, err := decodeROITempleUse(incident)
 	if err != nil {
 		return nil
 	}
@@ -106,45 +100,38 @@ func (activity *activityInstance) roiIronTempleQuestInput(ctx context.Context, s
 	}
 	session.mu.Lock()
 	core, wire := session.selectedCore, session.restorationWire()
-	admitted := core != nil && session.selectedCoreOwned && session.restorationSocket == 1 && core.Catalog == roiIronTempleCatalog &&
-		core.Selection == roiIronTempleSelection && missionInteractionPlayerReady(core, wire) && wire.current.Index == 8 && core.Load.Epoch == wire.sensorEpoch
-	var witnesses []db.ROITempleBrazierRequest
+	admitted := core != nil && session.selectedCoreOwned && session.restorationSocket == 1 && request.ServiceToken == session.serviceToken &&
+		core.Globals.Descriptor.Build == bapwire.ClientBuildOrbis56578 && core.Catalog == roiIronTempleCatalog &&
+		core.Selection == roiIronTempleSelection && missionInteractionPlayerReady(core, wire) && wire.current.Index == 8 &&
+		core.Load.Epoch == wire.sensorEpoch && core.combatAdmissionIdentity != ([32]byte{}) && session.resourceJoinGeneration != 0 &&
+		use.ownedBy(core.Join.Identity.CharacterKey)
+	var witness *db.ROITempleBrazierRequest
 	if admitted {
 		state := getActivityExtension[roiTempleQuestAdmission](&core.extensions)
-		fresh := core.committedStrikeObjectSenses(update)
-		if state != nil && state.State.Active {
-			for position, record := range update.Records {
-				key := record.Sensor
-				if key.Key != roiTempleTorchRegistry || key.Variant != 4 || key.Index < 9 || key.Index > 11 || record.LoadEpoch != wire.sensorEpoch {
-					continue
-				}
-				if _, committed := fresh[committedObjectSenseKey{key, record.Sequence, position}]; !committed {
-					continue
-				}
-				demand, published := activity.publishedObjectState(session, core, key)
-				if !published || !roiTempleInteractionWitness(record, demand) {
-					continue
-				}
-				filter := demand.Arguments[0].Filter
-				witnesses = append(witnesses, db.ROITempleBrazierRequest{AccountID: account, CharacterID: character, InstanceID: activity.id,
-					StepKey: state.State.StepKey, Slot: key.Index, Generation: demand.Generation, Revision: filter.Field2, Sequence: record.Sequence,
-					PayloadSHA256: fmt.Sprintf("%x", sha256.Sum256(request.Body))})
-			}
+		demand, published := activity.publishedObjectState(session, core, StorySensorKey{roiTempleTorchRegistry, 4, use.Slot})
+		if state != nil && state.State.Active && published && roiTempleUseAuthority(demand) {
+			witness = &db.ROITempleBrazierRequest{AccountID: account, CharacterID: character, InstanceID: activity.id,
+				StepKey: state.State.StepKey, Slot: use.Slot, Generation: demand.Generation, Revision: demand.Arguments[0].Filter.Field2,
+				PayloadSHA256: fmt.Sprintf("%x", sha256.Sum256(request.Body)), NativeUse: &db.ROITempleBrazierNativeUse{
+					NativeEvent: use.NativeEvent, PublicHash: use.PublicHash, Serial: use.Header.Serial,
+					SourceAdmission: fmt.Sprintf("%x", core.combatAdmissionIdentity), SourceJoin: session.resourceJoinGeneration,
+				}}
 		}
 	}
 	session.mu.Unlock()
-	for _, witness := range witnesses {
-		changes, _, err := session.server.Store.RecordROITempleBrazier(ctx, witness)
-		if err != nil {
-			return err
-		}
-		main := session.associatedMain()
-		if main == nil || main.missionInstance() != activity {
-			return errStoryStreamPending
-		}
-		if err := main.pushPersistedQuestMutation(ctx, character, changes); err != nil {
-			return err
-		}
+	if witness == nil {
+		return nil
+	}
+	changes, _, err := session.server.Store.RecordROITempleBrazier(ctx, *witness)
+	if err != nil {
+		return err
+	}
+	main := session.associatedMain()
+	if main == nil || main.missionInstance() != activity {
+		return errStoryStreamPending
+	}
+	if err := main.pushPersistedQuestMutation(ctx, character, changes); err != nil {
+		return err
 	}
 	return activity.reconcileROIIronTempleQuest(ctx, session)
 }

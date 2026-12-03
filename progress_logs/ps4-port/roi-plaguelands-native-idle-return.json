@@ -1,0 +1,87 @@
+{
+  "date_utc": "2026-12-02",
+  "scope": "Same-Hunter genuine Plaguelands movement and native idle return; no retail checkpoint claim",
+  "native_idle_observed_utc": "2026-12-02T18:27:56Z",
+  "native_screen": "STILL THERE? You have been returned to Orbit because you were inactive.",
+  "last_confirmed_post_input_position": [
+    574.2277221679688,
+    -187.01007080078125,
+    5.47935676574707
+  ],
+  "last_input_attempt": {
+    "label": "lords-watch-lower-road-pivot-near",
+    "events": [
+      {
+        "event": "before",
+        "time_unix": 1796236054.7486722,
+        "actions": [
+          [
+            "w",
+            400
+          ]
+        ],
+        "position": [
+          574.2277221679688,
+          -187.01007080078125,
+          5.47935676574707
+        ]
+      },
+      {
+        "event": "input-process-exit",
+        "time_unix": 1796236056.4660435
+      }
+    ],
+    "outcome": "Input process exited, then strict after-input observation refused: expected one local player. No replay."
+  },
+  "preserved_state": {
+    "stage": 5,
+    "phase": "capture-bunker",
+    "scene": "slice-8",
+    "scene_epoch": 16,
+    "earned_stages": {
+      "clear-foundry": true,
+      "enter-foundry": true,
+      "leave-foundry": true,
+      "push-into-plaguelands": true,
+      "scan-dead-vandal": true
+    },
+    "stats": {
+      "deaths": 13,
+      "kills": 30,
+      "precision": 0,
+      "primary": 0
+    },
+    "pending": []
+  },
+  "accepted_native_boundaries": [
+    "Fourteen current Foundry F1 groups / sixteen required members cleared by actual combat",
+    "Real leave-foundry F29 earned",
+    "Actual Current8 / Lords Watch on same living Hunter",
+    "Ordinary road descent from8.0609 to5.28125, with natural air momentum and no active assistance"
+  ],
+  "inputs_after_foundry": "Genuine walking, camera turns, jumps, Nav Mode and Square attempts. Later ADS/R2 readiness/wall inputs are attempts; no later combat or proven successful interaction is claimed.",
+  "watchdog": "Unmodified native behavior. No server timeout, watchdog setting or activity state was altered. Variable emulation rate prevents inferring an exact native timeout from wall time.",
+  "assistance": "Player maxima had been verified restored to65/65/85/85 at1796232601.149528; supervisor stopped on actual clear-foundry. No assistance active during the later road and idle departure.",
+  "private_backups": {
+    "pre_idle_sqlite": {
+      "path": "roi-campaign/plaguelands-native/earned-before-idle-return-20261202.sqlite",
+      "sha256": "1ad7325bacd23d685822353b1d373aa5647caf3a3fdd70a1e4fb52c8248134bf"
+    },
+    "lords_watch_arrival_sqlite": {
+      "path": "roi-campaign/plaguelands-native/earned-lords-watch-arrival.sqlite",
+      "sha256": "843255da47fc7317b0e2f7340b08d3f0226ce9f5d26105cb57d7eead5da5c4ae"
+    },
+    "immutable_earned_snapshot": {
+      "sha256": "ff1946c80c3aff68b48765bc05924582f98bbc938cb5e79859d55d811afc2b81",
+      "revision": 11757
+    }
+  },
+  "evidence": {
+    "private_input_journal": "runs/roi-temple-return/plague-combat-inputs.jsonl",
+    "journal_sha256": "122ac6f8af86bf5d6d65056036b0f14bdfc29d41d98c3d904357fb4ecdf6caf6",
+    "private_original_screenshot": "runs/roi-temple-return/lords-watch-post-control-guard.png",
+    "original_screenshot_sha256": "a8c60779e99c3ff13f6879f655ba4fd62e55fe224a587e04eccd1b79786c6a12",
+    "compact_screenshot": "roi-plaguelands-native-idle-return.jpg"
+  },
+  "owned_teardown": "Client and game server stopped/exitedPID0; borrowed provider and catalog left running. Earned-copy continuation is separately authorized; hand-ins, later combat and awards remain required."
+}

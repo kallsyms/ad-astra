@@ -173,8 +173,13 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 	s.mu.Lock()
 	old, previousContext := s.activity, s.activityLaunchContext
 	s.mu.Unlock()
-	if selected && old != nil && old.selection == selection && previousContext == launchContext {
-		return nil
+	if selected && old != nil && old.selection == selection {
+		if previousContext == launchContext {
+			return nil
+		}
+		if kept, err := s.retainReservedMissionSelection(ctx, old, launchContext); kept || err != nil {
+			return err
+		}
 	}
 	var next *activityInstance
 	if selected {

@@ -3,6 +3,8 @@ package bap
 import (
 	"encoding/binary"
 	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // Native Results exit sends C0e then C24 (Cayde frames3900..3903). A public
@@ -48,6 +50,9 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 		terminal := receipt.core != nil && receipt.core.Role == SelectedAccountCurrentWorldStream && terminalDepartedWorldWithdrawal(req.Body)
 		if receipt.core != nil && receipt.core.Role == SelectedAccountPrimaryStream {
 			terminal = terminalDepartedPrimaryWithdrawal(req.Body)
+			if !terminal && s.activityBuild() == bapwire.ClientBuildOrbis56578 && receipt.core.MissionParticipantRecorded {
+				terminal = terminalDepartedOrbisMissionGuestWithdrawal(req.Body)
+			}
 			terminalTowerWithdrawal = terminal && isSharedSocialDestination(receipt.selection)
 		}
 		if !terminal {
@@ -259,6 +264,18 @@ func terminalDepartedPrimaryWithdrawal(body []byte) bool {
 	return (authority.Requested == nil || terminalDepartedWorldReference(authority.Requested)) &&
 		(authority.OtherFlags == nil || *authority.OtherFlags == 0) &&
 		(authority.State == nil || *authority.State == 0)
+}
+
+// Either Iron Temple guest emits the same sparse C15 after its completed C0e.
+// The bare profile discriminator accompanies a cleared Current and is never
+// applied. No other identity, scene, flags or reset data belongs to this tail.
+func terminalDepartedOrbisMissionGuestWithdrawal(body []byte) bool {
+	authority, ok := decodeWorldAuthority(body)
+	return ok && authority.WorldPresent && len(authority.Identity) == 1 && authority.Identity[0] == 4 &&
+		len(authority.IdentityArrays) == 0 && authority.Current != nil && authority.Current.Peer == nil &&
+		terminalDepartedWorldReference(authority.Current) && authority.Requested == nil &&
+		authority.Flags != nil && *authority.Flags == 0 && authority.OtherFlags == nil && authority.State == nil &&
+		authority.ResetState == nil && authority.SliceTransitionState == nil
 }
 
 func terminalDepartedWorldReference(reference *worldReference) bool {

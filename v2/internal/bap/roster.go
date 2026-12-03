@@ -148,10 +148,10 @@ func buildRosterCardForBuild(c db.Character, key uint64, build bapwire.ClientBui
 
 // 80801855 is shared by the character selector and the world character.
 func writeVisibleBuild(w *SchemaBitWriter, c db.Character, build bapwire.ClientBuild, items []db.Item) error {
-	return writeVisibleBuildWithPatterns(w, c, build, items, nil)
+	return writeVisibleBuildWithWeaponStats(w, c, build, items, nil, nil)
 }
 
-func writeVisibleBuildWithPatterns(w *SchemaBitWriter, c db.Character, build bapwire.ClientBuild, items []db.Item, patterns *[5]int8) error {
+func writeVisibleBuildWithWeaponStats(w *SchemaBitWriter, c db.Character, build bapwire.ClientBuild, items []db.Item, abilities *worldAbilitySlots, weaponStats map[int][]investment.NativeStat) error {
 	w.WriteBit(true) // .4 -> 80801855: visible progression/loadout.
 	w.WriteBit(true)
 	w.WriteUint(0x80000000+uint64(c.Level), 32)
@@ -160,9 +160,16 @@ func writeVisibleBuildWithPatterns(w *SchemaBitWriter, c db.Character, build bap
 		w.WriteUint(uint64(math.Float32bits(value)), 32)
 	}
 	for i := 4; i < 16; i++ {
-		if i == 4 && patterns != nil {
+		if i >= 13 && weaponStats != nil {
 			w.WriteBit(true)
-			writeAbilityPatternSlots(w, *patterns)
+			if err := writeWeaponStatVector(w, weaponStats[i]); err != nil {
+				return err
+			}
+			continue
+		}
+		if i == 4 && abilities != nil {
+			w.WriteBit(true)
+			writeAbilityPatternSlots(w, *abilities)
 			continue
 		}
 		if i == 6 {

@@ -9,6 +9,10 @@ import (
 // Apply build-specific authority layouts before framing the records. The sensor
 // manager counts exact bits and can discard a whole scene on one malformed row.
 func orbisSensorAuthority(body []byte) ([]byte, error) {
+	return orbisSensorAuthorityWithPlayerWords(body, nil)
+}
+
+func orbisSensorAuthorityWithPlayerWords(body []byte, words map[uint64]int32) ([]byte, error) {
 	r := newBubbleReader(body)
 	header := readSensorHeader(r)
 	if r.err != nil {
@@ -47,14 +51,24 @@ func orbisSensorAuthority(body []byte) ([]byte, error) {
 			if err != nil {
 				return nil, err
 			}
-			// The retail client compares this signed value with its own
-			// player +0x738 before publishing Started. An unassigned
-			// player holds -1. Zero selects a different assignment.
+			// Native004098e0 compares this word with the admitted player's
+			// signed +0x738 assignment before it can publish Started. Keep
+			// the unassigned baseline until that player has actually reported
+			// its value; reply plans retain their own immutable snapshot.
+			word := int32(-1)
 			if player.Authority != nil {
-				player.Authority.OrbisUnknown28 = -1
+				if observed, ok := words[player.Authority.CharacterKey]; ok {
+					if observed < -128 || observed > 127 {
+						return nil, fmt.Errorf("native player assignment exceeds its signed-byte producer")
+					}
+					word = observed
+				}
+			}
+			if player.Authority != nil {
+				player.Authority.OrbisUnknown28 = word
 			}
 			if player.Sense != nil && player.Sense.State != nil {
-				player.Sense.State.OrbisUnknown28 = -1
+				player.Sense.State.OrbisUnknown28 = word
 			}
 			record.initialSensorRecord, err = player.marshalForBuild(bapwire.ClientBuildOrbis56578)
 			if err != nil {
@@ -93,9 +107,14 @@ func orbisSensorAuthority(body []byte) ([]byte, error) {
 // Mission state uses the shared player layout. Remove the build-specific word
 // only at positions established by a complete native decode of the input batch.
 func orbisSenseForMission(body []byte) ([]byte, error) {
+	normalized, _, err := orbisSenseForMissionWithSource(body)
+	return normalized, err
+}
+
+func orbisSenseForMissionWithSource(body []byte) ([]byte, StorySenseUpdate, error) {
 	update, err := decodeStorySenseForBuild(body, bapwire.ClientBuildOrbis56578)
 	if err != nil {
-		return nil, err
+		return nil, StorySenseUpdate{}, err
 	}
 	cursor := 0
 	var w SchemaBitWriter
@@ -107,8 +126,8 @@ func orbisSenseForMission(body []byte) ([]byte, error) {
 		cursor = record.orbisPlayerWordBit + 32
 	}
 	if cursor == 0 {
-		return body, nil
+		return body, update, nil
 	}
 	copySchemaBits(&w, body, cursor, len(body)*8)
-	return w.Bytes(), nil
+	return w.Bytes(), update, nil
 }

@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "purpose": "King earned named respawns and native fresh-profile defaults, with native quest reference/reserve and installed equipment visual fixes",
+  "normal": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-profile-respawn/d1-v2-server-king-profile-normal",
+    "sha256": "294821708d1a9b815796bebb88f42f83752f9d64310d2da3a8d07ecaef706741",
+    "source_reproduction_identical": true,
+    "source": {
+      "sha256": "98f10d5d8b62b4572c663a0e050aeae76b1fcb86bf27b60df323c0e590ba0060",
+      "files": 19204,
+      "scope": "all .go/.json/.gz/.js plus go.mod/go.sum; relative path NUL raw sha256"
+    },
+    "spawn_group": "9f973f52"
+  },
+  "reachability_fixture": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-profile-respawn/d1-v2-server-king-profile-gondola",
+    "sha256": "2b4a04e550cc93fe1aa40884c276f6762671834bec2b110bf572a442dbb4ca08",
+    "source_reproduction_identical": true,
+    "source": {
+      "sha256": "068c7a3548ab445996f7112b2811465fd3994b6d9ba7ad9964a848ae5c1a24a2",
+      "files": 19202,
+      "scope": "all .go/.json/.gz/.js plus go.mod/go.sum; relative path NUL raw sha256"
+    },
+    "spawn_group": "c42d3345",
+    "scope": "one initial/post-F6 spawn constant only; earned respawn groups are the same"
+  },
+  "native_defaults_helper": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-profile-respawn/d1-roi-profile-defaults",
+    "sha256": "4ecdcb8e5c370d5ce0352cf580527cdc7e63d5b2e2a0d0f3f4f632035a903744",
+    "source_reproduction_identical": true
+  },
+  "main_quest_fixture_helper": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-profile-respawn/d1-roi-campaign-fixture",
+    "sha256": "aff06cf287eac8f6d26743587e3d0fc5f11cb30b7551e25dfc58ef8729e6f9e9",
+    "source_reproduction_identical": true
+  },
+  "source_overlay": {
+    "file": "v2/internal/bap/roi_campaign_king.go",
+    "normal_sha256": "93aa1250a083503b9283fc1390f7239b13e908cb85539f75c5e93f831f3c1083",
+    "fixture_sha256": "041c9c538510cc02079c08a992d8cc1bf111de7b41e0115c2deea53cc2372772",
+    "patch_sha256": "e59c3e6be3094917f8460718b123418b689198625c49e47bc9243cc55244308c"
+  },
+  "shared_scenes": [
+    9,
+    8
+  ],
+  "new_server_flags": "none",
+  "tests": {
+    "local-native-adoption-tests.log": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/db\t0.512s",
+    "focused-tests.log": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.882s\nok  \tgithub.com/kallsyms/ad-astra/v2/internal/db\t1.035s\nok  \tgithub.com/kallsyms/ad-astra/v2/internal/investment\t0.109s",
+    "fixture-tests.log": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.750s",
+    "mainquest-fixture-tests.log": "ok  \tgithub.com/kallsyms/ad-astra/v2/cmd/d1-roi-campaign-fixture\t0.449s"
+  },
+  "compiler": "go1.26.3",
+  "qualified_source": [
+    "roi-king-respawn-groups.json",
+    "roi-native-scalar-defaults.json",
+    "roi-campaign-downstream-spawns.json"
+  ],
+  "catalog_overlay": {
+    "last_overlay": "roi-catalog/quest-ui-reward-src",
+    "files": [
+      {
+        "path": "v2/internal/bap/orbis_investment.go",
+        "sha256": "ddb0ff7610bebefd4ec6184210a17cfe023f39dc6f51f90123ce1edb19bac693"
+      },
+      {
+        "path": "v2/internal/bap/orbis_inventory_references.go",
+        "sha256": "968659cfa1ff3318112f307dafa04db71ff37d2454a83e01a9da53969bdc5b61"
+      },
+      {
+        "path": "v2/internal/bap/orbis_inventory_references_test.go",
+        "sha256": "e7a016f7759f8c65b31ab90a107e24f01304e529db0fe9cf05cfd39eb3feab64"
+      }
+    ],
+    "reason": "retain source-qualified pending activity award reserve163/164; supersedes earlier six-file quest reference overlay"
+  },
+  "native_validation": "assists observed ordinary station approach, two separate real Ghost scans, gondola travel, escape F29 and earned pug ridge revive on the gondola fixture; full combat/clear, hard wipe and Director checkpoint entry remain unqualified",
+  "limits": [
+    "c42d3345 fixture bypasses lower landing-to-station travel; normal source retains9f973f52",
+    "latest negative-only local adoption guards and hard-wipe lifetime restoration are later source changes, absent from these frozen binaries",
+    "main quest helper supplies prerequisite claims, not earned campaign gameplay, film retirement or Sword"
+  ]
+}

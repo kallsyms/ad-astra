@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "build": "56578.17.04.12.1251.evil",
+  "activity": {
+    "index": 387,
+    "hash": 103493304,
+    "symbol": "mission_pug",
+    "playable_slice": 8
+  },
+  "approach_trigger": {
+    "object": "8180a038",
+    "name": "phase_intro_to_gondola.pt_gondola",
+    "phase_hash": "a4843254",
+    "placed_tag": "8180a043",
+    "index": 92,
+    "config_tag": "8180a0d9",
+    "descriptor_offset": 552,
+    "component_class": "808007e8",
+    "map_bubble": 1,
+    "sense_schema": null,
+    "auth_schema": "80800463",
+    "source_sha256": "0291d65451e539c455cebaed6d27a5068e9cbc3d5702b8644fcf081742fb82e2",
+    "registry": "898e3eb8",
+    "family": 29,
+    "volume_reference_field": 656,
+    "volume_reference_array_type": "808004b1",
+    "volumes": [
+      "898e3eb8:58:228"
+    ]
+  },
+  "approach_volume": {
+    "key": "898e3eb8",
+    "variant": 58,
+    "index": 228,
+    "name": "phase_intro_to_gondola.tv_gondola",
+    "name_fnv1": "a3ea096b",
+    "object": "8180a038",
+    "source_sha256": "023d25a25e0bbebb3f17afb8ecedff7ed93a90a0618243ded7df482a329e406d"
+  },
+  "power_interaction": {
+    "object": "8180a038",
+    "name": "phase_intro_to_gondola.gl_gondola_power_box",
+    "phase_hash": "a4843254",
+    "placed_tag": "8180a042",
+    "index": 8,
+    "config_tag": "8180a0d8",
+    "descriptor_offset": 648,
+    "component_class": "808030de",
+    "map_bubble": 1,
+    "sense_schema": "8080315e",
+    "auth_schema": "808030cc",
+    "source_sha256": "1a89efd4ad46cddeb5c58ae26fc1c3583b026d0184fca651b7054de72f820497",
+    "registry": "898e3eb8",
+    "family": 63
+  },
+  "goto_objective": {
+    "object": "8180a038",
+    "name": "phase_intro_to_gondola.obj_goto_gondola._player_objective",
+    "phase_hash": "a4843254",
+    "placed_tag": "8180aeb4",
+    "index": 9,
+    "config_tag": "8180af29",
+    "descriptor_offset": 1336,
+    "component_class": "80802590",
+    "map_bubble": -1,
+    "sense_schema": null,
+    "auth_schema": "80802a1b",
+    "source_sha256": "24f6198750623a418fbab4aa7633ff3d0601123ceee7760eeeca55fd3f6c2529",
+    "registry": "898e3eb8",
+    "family": 32
+  },
+  "navigation": {
+    "module": "8180af3c",
+    "root": 504,
+    "sha256": "efa89b135616acf70d01d945c8371fb1bfed49ad5019cd4c12e6c2c936b9ffdb",
+    "points": [
+      {
+        "name": "phase_intro_to_gondola.nav_power",
+        "reference": "898e3eb8:44:248",
+        "map": 1,
+        "point_offset": 1168,
+        "position": [
+          -23.427169799804688,
+          556.5375366210938,
+          -97.17415618896484
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.9690752029418945,
+          -0.246765598654747
+        ]
+      },
+      {
+        "name": "phase_intro_to_gondola.nav_gondola",
+        "reference": "898e3eb8:44:246",
+        "map": 1,
+        "point_offset": 1120,
+        "position": [
+          -21.147403717041016,
+          562.40966796875,
+          -94.96774291992188
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "name": "phase_gondola.nav_power",
+        "reference": "898e3eb8:44:225",
+        "map": 1,
+        "point_offset": 976,
+        "position": [
+          -15.962686538696289,
+          558.6627197265625,
+          -97.60625457763672
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          -0.9690752029418945,
+          0.246765598654747
+        ]
+      }
+    ],
+    "limits": "Installed navigation points are route guidance, not supported player floors or reportable wire controllers."
+  },
+  "policy": {
+    "approach": "The owned current F29 incident advances reaching the station; the separate current F63 scan must still finish to power the gondola.",
+    "guards": "Keep the six existing nearby combat populations. Neither this bounded installed source nor the retail transcript establishes all six as mandatory depletion conditions.",
+    "source_boundary": "The trigger-to-volume identity and separate Ghost-link are installed facts. Selecting approach rather than six squad quotas as the objective boundary is reconstructed policy corroborated by the retail sequence; the retail server graph is unavailable.",
+    "native_gap": "Ordinary controller approach/re-entry must still produce the enabled F29 incident, then actual interaction must progress the power F63. No synthetic event counts as native validation."
+  },
+  "independent_reference": {
+    "url": "https://www.destinypedia.com/King_of_the_Mountain",
+    "section": "Transcript",
+    "claim": "The Guardian reaches the guarded gondola station before Ghost activates its power; no mandatory list of all six source squads is stated."
+  },
+  "sources": {
+    "8180a0d9": {
+      "class_id": "80800861",
+      "sha256": "0291d65451e539c455cebaed6d27a5068e9cbc3d5702b8644fcf081742fb82e2"
+    },
+    "8180a0d8": {
+      "class_id": "80800861",
+      "sha256": "1a89efd4ad46cddeb5c58ae26fc1c3583b026d0184fca651b7054de72f820497"
+    },
+    "8180af29": {
+      "class_id": "80800861",
+      "sha256": "24f6198750623a418fbab4aa7633ff3d0601123ceee7760eeeca55fd3f6c2529"
+    },
+    "8180af3c": {
+      "class_id": "80800861",
+      "sha256": "efa89b135616acf70d01d945c8371fb1bfed49ad5019cd4c12e6c2c936b9ffdb"
+    }
+  }
+}

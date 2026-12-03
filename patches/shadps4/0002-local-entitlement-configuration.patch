@@ -1,0 +1,325 @@
+diff --git a/src/core/libraries/app_content/app_content.cpp b/src/core/libraries/app_content/app_content.cpp
+--- a/src/core/libraries/app_content/app_content.cpp
++++ b/src/core/libraries/app_content/app_content.cpp
+@@ -2,9 +2,11 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ 
+ #include <algorithm>
++#include <chrono>
+ #include <cmath>
+ #include <cstring>
+ #include <filesystem>
++#include <fstream>
+ #include <ranges>
+ #include <span>
+ #include <string>
+@@ -12,6 +14,7 @@
+ #include <fmt/format.h>
+ 
+ #include "app_content.h"
++#include "local_entitlements.h"
+ #include "common/assert.h"
+ #include "common/elf_info.h"
+ #include "common/logging/log.h"
+@@ -37,6 +40,7 @@
+     char entitlement_label[ORBIS_NP_UNIFIED_ENTITLEMENT_LABEL_SIZE]{};
+     OrbisAppContentAddcontDownloadStatus status{};
+     OrbisAppContentGetEntitlementKey key{};
++    bool local_configuration{};
+ };
+ 
+ static std::array<AddContInfo, ORBIS_APP_CONTENT_INFO_LIST_MAX_SIZE> addcont_info{};
+@@ -90,6 +94,10 @@
+         if (addcont_info[i].service_label == service_label &&
+             strncmp(entitlement_label->data, addcont_info[i].entitlement_label,
+                     ORBIS_NP_UNIFIED_ENTITLEMENT_LABEL_SIZE - 1) == 0) {
++            // A configured no-extra-data grant has no installed payload to mount.
++            if (addcont_info[i].local_configuration) {
++                return ORBIS_APP_CONTENT_ERROR_NOT_FOUND;
++            }
+             snprintf(mount_point->data, ORBIS_APP_CONTENT_MOUNTPOINT_DATA_MAXSIZE, "/addcont%d", i);
+             break;
+         }
+@@ -498,6 +506,47 @@
+     }
+ }
+ 
++static void LoadLocalEntitlements(const std::vector<u32>& service_labels) {
++    const auto path = Common::FS::GetUserPath(Common::FS::PathType::UserDir) /
++                      LocalEntitlements::Filename;
++    if (!std::filesystem::exists(path)) {
++        return; // Default behavior: only the normal installed add-on/license loaders.
++    }
++    try {
++        if (std::filesystem::file_size(path) > 1024 * 1024) {
++            LOG_ERROR(Lib_AppContent, "Local entitlement configuration is too large; ignored");
++            return;
++        }
++        std::ifstream input(path, std::ios::binary);
++        if (!input) {
++            LOG_ERROR(Lib_AppContent, "Local entitlement configuration cannot be read; ignored");
++            return;
++        }
++        const std::string text{std::istreambuf_iterator<char>{input}, {}};
++        const auto now = std::chrono::duration_cast<std::chrono::seconds>(
++                             std::chrono::system_clock::now().time_since_epoch())
++                             .count();
++        const auto entries = LocalEntitlements::Parse(text, title_id, now);
++        for (const auto& entry : entries) {
++            if (std::ranges::find(service_labels, entry.service_label) == service_labels.end() ||
++                !CanAddEntitlement(entry.service_label, entry.label)) {
++                continue; // Never shadow an existing installed or licensed entitlement.
++            }
++            auto& info = addcont_info[addcont_count++];
++            info.service_label = entry.service_label;
++            entry.label.copy(info.entitlement_label, entry.label.size());
++            info.status = OrbisAppContentAddcontDownloadStatus::NoExtraData;
++            std::memcpy(info.key.data, entry.key.data(), entry.key.size());
++            info.local_configuration = true;
++            LOG_INFO(Lib_AppContent, "Local entitlement {} service_label {} status {}", entry.label,
++                     entry.service_label, static_cast<u32>(info.status));
++        }
++    } catch (const std::exception&) {
++        // JSON diagnostics can contain key input; do not put them in logs.
++        LOG_ERROR(Lib_AppContent, "Invalid local entitlement configuration; ignored");
++    }
++}
++
+ int PS4_SYSV_ABI sceAppContentInitialize(const OrbisAppContentInitParam* initParam,
+                                          OrbisAppContentBootParam* bootParam) {
+     if (sdk_ver >= Common::ElfInfo::FW_150 && is_initialized) {
+@@ -540,8 +589,11 @@
+     // Additional content folders: the game's own title ID first, then the title ID of each
+     // linked service (service IDs look like UPXXXX-CUSAXXXXX_XX).
+     addon_paths.clear();
++    addcont_info.fill({});
+     addcont_count = 0;
++    std::vector<u32> service_labels;
+     for (const auto& srv : services) {
++        service_labels.push_back(srv.service_label);
+         std::filesystem::path path;
+         if (srv.service_label == 0) {
+             path = addons_dir / title_id;
+@@ -556,6 +608,7 @@
+         }
+         LoadLicenses(srv.service_id, srv.service_label);
+     }
++    LoadLocalEntitlements(service_labels);
+ 
+     if (addcont_count > 0) {
+         SystemService::OrbisSystemServiceEvent event{};
+diff --git a/src/core/libraries/app_content/local_entitlements.h b/src/core/libraries/app_content/local_entitlements.h
+new file mode 100644
+--- /dev/null
++++ b/src/core/libraries/app_content/local_entitlements.h
+@@ -0,0 +1,124 @@
++// SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++
++#include <array>
++#include <cstdint>
++#include <limits>
++#include <set>
++#include <stdexcept>
++#include <string>
++#include <string_view>
++#include <utility>
++#include <vector>
++#include <nlohmann/json.hpp>
++
++namespace Libraries::AppContent::LocalEntitlements {
++
++// An explicit operator-controlled, per-profile sandbox snapshot. This is not a
++// Sony license/RIF parser or a game-specific ownership override. Ordinary
++// profiles do not contain this file and retain the existing add-on loaders.
++constexpr std::string_view Filename = "local_entitlements.json";
++
++struct Entry {
++    std::uint32_t service_label{};
++    std::string label;
++    std::array<char, 16> key{};
++};
++
++inline int HexDigit(char value) {
++    if (value >= '0' && value <= '9') {
++        return value - '0';
++    }
++    if (value >= 'a' && value <= 'f') {
++        return value - 'a' + 10;
++    }
++    if (value >= 'A' && value <= 'F') {
++        return value - 'A' + 10;
++    }
++    return -1;
++}
++
++inline std::array<char, 16> DecodeKey(const std::string& hex) {
++    if (hex.size() != 32) {
++        throw std::invalid_argument("entitlement key must contain exactly 32 hex digits");
++    }
++    std::array<char, 16> result{};
++    for (std::size_t index = 0; index < result.size(); ++index) {
++        const int high = HexDigit(hex[index * 2]);
++        const int low = HexDigit(hex[index * 2 + 1]);
++        if (high < 0 || low < 0) {
++            throw std::invalid_argument("entitlement key has a non-hex digit");
++        }
++        result[index] = static_cast<char>((high << 4) | low);
++    }
++    return result;
++}
++
++inline std::int64_t NonnegativeInteger(const nlohmann::json& value) {
++    if (value.is_number_unsigned()) {
++        const auto number = value.get<std::uint64_t>();
++        if (number > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
++            throw std::invalid_argument("integer is out of range");
++        }
++        return static_cast<std::int64_t>(number);
++    }
++    if (!value.is_number_integer() || value.get<std::int64_t>() < 0) {
++        throw std::invalid_argument("non-negative integer required");
++    }
++    return value.get<std::int64_t>();
++}
++
++inline std::vector<Entry> Parse(std::string_view text, std::string_view title_id,
++                                std::int64_t now) {
++    const auto document = nlohmann::json::parse(text.begin(), text.end());
++    if (!document.is_object() || NonnegativeInteger(document.at("version")) != 1 ||
++        !document.at("title_id").is_string()) {
++        throw std::invalid_argument("invalid local entitlement configuration");
++    }
++    if (document.at("title_id").get<std::string>() != title_id) {
++        return {};
++    }
++    const auto& rows = document.at("entitlements");
++    if (!rows.is_array() || rows.size() > 2500) {
++        throw std::invalid_argument("invalid local entitlement list");
++    }
++    std::vector<Entry> result;
++    std::set<std::pair<std::uint32_t, std::string>> seen;
++    for (const auto& row : rows) {
++        if (!row.is_object() || NonnegativeInteger(row.at("status")) != 0) {
++            throw std::invalid_argument("only no-extra-data local entries are supported");
++        }
++        const auto service = NonnegativeInteger(row.at("service_label"));
++        if (service > 7) {
++            throw std::invalid_argument("local entitlement service label is out of range");
++        }
++        Entry entry;
++        entry.service_label = static_cast<std::uint32_t>(service);
++        entry.label = row.at("label").get<std::string>();
++        if (entry.label.empty() || entry.label.size() > 16) {
++            throw std::invalid_argument("local entitlement label is out of range");
++        }
++        for (const char ch : entry.label) {
++            if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
++                  (ch >= '0' && ch <= '9') || ch == '_' || ch == '-')) {
++                throw std::invalid_argument("invalid local entitlement label");
++            }
++        }
++        entry.key = DecodeKey(row.at("entitlement_key_hex").get<std::string>());
++        const auto active = NonnegativeInteger(row.at("active_date"));
++        const auto& inactive = row.at("inactive_date");
++        if (!inactive.is_null() && NonnegativeInteger(inactive) <= active) {
++            throw std::invalid_argument("invalid local entitlement lifetime");
++        }
++        if (!seen.emplace(entry.service_label, entry.label).second) {
++            throw std::invalid_argument("duplicate local entitlement");
++        }
++        if (active <= now && (inactive.is_null() || now < NonnegativeInteger(inactive))) {
++            result.push_back(std::move(entry));
++        }
++    }
++    return result;
++}
++
++} // namespace Libraries::AppContent::LocalEntitlements
+diff --git a/tests/test_app_content_local_entitlements.cpp b/tests/test_app_content_local_entitlements.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/test_app_content_local_entitlements.cpp
+@@ -0,0 +1,81 @@
++// SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
++// SPDX-License-Identifier: GPL-2.0-or-later
++// Standalone: requires only the production decoder header and nlohmann_json.
++#include <cassert>
++#include <iostream>
++#include "core/libraries/app_content/local_entitlements.h"
++
++using Libraries::AppContent::LocalEntitlements::Parse;
++using Json = nlohmann::json;
++
++static Json Fixture() {
++    return {{"version", 1}, {"title_id", "TEST12345"},
++            {"entitlements", Json::array({{{"service_label", 0}, {"label", "LOCAL_LABEL"},
++                                          {"status", 0}, {"active_date", 100},
++                                          {"inactive_date", nullptr},
++                                          {"entitlement_key_hex",
++                                           "000000000000000000000000e010002e"}}})}};
++}
++
++static void Reject(const Json& document) {
++    bool rejected = false;
++    try {
++        (void)Parse(document.dump(), "TEST12345", 200);
++    } catch (const std::exception&) {
++        rejected = true;
++    }
++    assert(rejected);
++}
++
++int main() {
++    const auto document = Fixture();
++    const auto entries = Parse(document.dump(), "TEST12345", 200);
++    assert(entries.size() == 1 && entries[0].label == "LOCAL_LABEL" &&
++           entries[0].service_label == 0);
++    for (std::size_t index = 0; index < 12; ++index) {
++        assert(entries[0].key[index] == 0);
++    }
++    assert(static_cast<unsigned char>(entries[0].key[12]) == 0xe0);
++    assert(static_cast<unsigned char>(entries[0].key[13]) == 0x10);
++    assert(static_cast<unsigned char>(entries[0].key[14]) == 0x00);
++    assert(static_cast<unsigned char>(entries[0].key[15]) == 0x2e);
++    assert(Parse(document.dump(), "OTHER1234", 200).empty());
++    assert(Parse(document.dump(), "TEST12345", 99).empty());
++    auto changed = document;
++    changed["entitlements"][0]["inactive_date"] = 200;
++    assert(Parse(changed.dump(), "TEST12345", 200).empty());
++    assert(Parse(changed.dump(), "TEST12345", 199).size() == 1);
++    for (const auto& field : {"service_label", "active_date"}) {
++        changed = document;
++        changed["entitlements"][0][field] = -1;
++        Reject(changed);
++        changed["entitlements"][0][field] = 1.5;
++        Reject(changed);
++        changed["entitlements"][0][field] = UINT64_MAX;
++        Reject(changed);
++    }
++    changed = document;
++    changed["entitlements"][0]["service_label"] = 8;
++    Reject(changed);
++    changed = document;
++    changed["entitlements"][0]["status"] = 4;
++    Reject(changed);
++    changed = document;
++    changed["entitlements"][0]["entitlement_key_hex"] = "E010002E";
++    Reject(changed); // A textual identifier is not a 16-byte hex-encoded buffer.
++    changed["entitlements"][0]["entitlement_key_hex"] = "000000000000000000000000e010002g";
++    Reject(changed);
++    changed["entitlements"][0]["entitlement_key_hex"] = "000000000000000000000000e010002";
++    Reject(changed);
++    for (const auto& label : {"", "LABEL/ESCAPE", "TOO_LONG_LABEL_123"}) {
++        changed = document;
++        changed["entitlements"][0]["label"] = label;
++        Reject(changed);
++    }
++    changed = document;
++    changed["entitlements"].push_back(changed["entitlements"][0]);
++    Reject(changed);
++    changed["entitlements"][1]["service_label"] = 1;
++    assert(Parse(changed.dump(), "TEST12345", 200).size() == 2);
++    std::cout << "Local entitlement decoder: authorization-scope, lifetime, shape and binary-key checks passed\n";
++}

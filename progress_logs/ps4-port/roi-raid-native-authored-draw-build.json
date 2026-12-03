@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "base_binary_sha256": "35e336a6ba32c015e13faccee2b3f1f0cdaa44af35dcf295967279f8caf019ce",
+  "files": {
+    "d1-foundry-native-authored-draw": "a91d9cdc5c8d87de52b077132c1a3e3f5f4889b3e28f98a3787efaaf30d4f876",
+    "repo/v2/internal/bap/roi_raid_foundry_beacons.go": "a4beca1747ee377d55ab77a4f7fcdbfa6131885b66df90b4a78315cbb0a78576"
+  },
+  "native_pool_member_offsets": [
+    2,
+    4,
+    9,
+    1
+  ],
+  "native_F4_indices": [
+    5,
+    17,
+    31,
+    34
+  ],
+  "purpose": "Diagnostic alternate deterministic draw of four actual installed pool members. Four genuine contacts and ordinary station use remain mandatory. No counter/ownership/health/sensor completion writes.",
+  "validation": "TestPrivateFoundryAuthoredDraw PASS0.275s resolves all four actual names/indices from installed scene; production shared draw unchanged.",
+  "fixture_database_changes": false
+}

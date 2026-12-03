@@ -1,0 +1,45 @@
+{
+  "scope": "private exact earned stage5 clear-Hive continuation after native inactivity",
+  "source_cutoff": {
+    "revision": 3770,
+    "stageIndex": 5,
+    "phase": "clear-hive",
+    "scene": "slice-112",
+    "sceneEpoch": 28,
+    "observationEpoch": 3,
+    "kills": 5,
+    "deaths": 25,
+    "completed": false,
+    "awards": 0
+  },
+  "emulator_change": false,
+  "shared_mission_change": false,
+  "registration": "same prior private Walls definition; installed Map14 groupf2131e8b; current clear-Hive stage explicitly uses same source group after earned find-sensor-grid",
+  "validation": {
+    "focused": "go test ./v2/internal/bap -run ^TestPrivateROIWallsRocketyard -count=1: PASS0.614s",
+    "race5": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t8.129s",
+    "native_admission": "pending"
+  },
+  "files": {
+    "roi-campaign/walls-access-recovery/d1-v2-walls-access-earned": {
+      "sha256": "c38163f620a99cbb22d5f3b497a387faa3c09efa27d8a1fd8cbedabcd9ffee80",
+      "bytes": 75346768
+    },
+    "roi-campaign/walls-access-recovery/src/v2/internal/bap/roi_campaign_walls_rocketyard_recovery.go": {
+      "sha256": "a6015771069d74a7aa066d56fd40680c81c4d9e54ea2404045e52eceec3b02c1",
+      "bytes": 5881
+    },
+    "roi-campaign/walls-access-recovery/src/v2/internal/bap/roi_campaign_walls_rocketyard_recovery_test.go": {
+      "sha256": "c997ad548a61f1fcd0dc232b9748f06f7a3a11f709965e728ab3384c8b917cef",
+      "bytes": 10389
+    },
+    "roi-campaign/walls-access-recovery/earned-after-hive-idle-private.json": {
+      "sha256": "bde16e3cb71325c94b2ca0702588d6a20fefe7083628508567a9a749616e1f62",
+      "bytes": 7988
+    },
+    "roi-campaign/walls-access-recovery/earned-after-hive-idle.sqlite": {
+      "sha256": "3b2ab630d84deb5461acea80a1b1621171b4cb0724294460351715cdc68cf887",
+      "bytes": 14352384
+    }
+  }
+}

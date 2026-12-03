@@ -51,11 +51,14 @@ func TestROIStrikeEachSiloNodeRequiresDeliveredNativeObjectLife(t *testing.T) {
 		}
 		send(authority.Generation, false, bound)
 		assertUnearned()
-		send(authority.Generation, true, bound)
+		// A positive without the requested bound value cannot arm either the
+		// generic bound-dead path or the source-qualified native retirement.
+		send(authority.Generation, true, nil)
 		send(authority.Generation, false, nil)
 		assertUnearned()
 		send(authority.Generation+1, false, bound)
 		assertUnearned()
+		send(authority.Generation, true, bound)
 		send(authority.Generation, false, bound)
 		state := activity.game.Snapshot().State
 		if state["nodes"].(map[string]any)[node.Letter] != true {

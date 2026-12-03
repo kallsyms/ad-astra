@@ -1,0 +1,38 @@
+{
+  "scope": "Existing supported SDK logging only; native Director still raises Plus upgrade prompt",
+  "emulator_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "server_sha256": "875fde73920dfc973fd97f711ce9ba2bda2da6d07429ed0697f0e990d825e3a2",
+  "log_filter": "Lib.NpManager:debug",
+  "semantic_source_or_permission_changes": false,
+  "sdk_records": [
+    {
+      "source_line": 1236,
+      "text": "[Lib.NpManager] <Debug> (job #0/4) np_manager.cpp:675 sceNpGetState: user_id=1000 state=SignedIn"
+    },
+    {
+      "source_line": 2739,
+      "text": "[Lib.NpManager] <Warning> (TIME_CONTROL) np_manager.cpp:449 sceNpPollAsync: called req_id = 0x20000001, returning result = 0x0"
+    },
+    {
+      "source_line": 2754,
+      "text": "[Lib.NpManager] <Debug> (job #0/4) np_manager.cpp:675 sceNpGetState: user_id=1000 state=SignedIn"
+    },
+    {
+      "source_line": 2770,
+      "text": "[Lib.NpManager] <Debug> (TIME_CONTROL) np_manager.cpp:277 sceNpCheckPlus: req_id = 0x20000002, features = 0x1"
+    },
+    {
+      "source_line": 2775,
+      "text": "[Lib.NpManager] <Warning> (TIME_CONTROL) np_manager.cpp:449 sceNpPollAsync: called req_id = 0x20000001, returning result = 0x0"
+    },
+    {
+      "source_line": 2777,
+      "text": "[Lib.NpManager] <Warning> (TIME_CONTROL) np_manager.cpp:449 sceNpPollAsync: called req_id = 0x20000002, returning result = 0x0"
+    }
+  ],
+  "private_full_log": "runs/roi-wretched-eye-native/console.log",
+  "native_plus_dialog_sha256": "19a64f30c9c213179ccd4680718e3368f12eec7f0940c3b036c87278a589ea86",
+  "purchase_action_taken": false,
+  "dialog_cancelled": true,
+  "world_admitted": false
+}

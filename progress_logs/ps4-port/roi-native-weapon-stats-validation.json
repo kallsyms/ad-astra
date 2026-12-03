@@ -1,0 +1,48 @@
+{
+  "build": 56578,
+  "baseline_sha256": "2eec4d5fc7aef3be096d38da93acf30280c78bb6a3d085569cf93d8061af1025",
+  "controls": [
+    {
+      "control": "item-public-identity",
+      "mutation_offset": 120,
+      "rejected": true,
+      "reason": "native item identity/extent differs"
+    },
+    {
+      "control": "duplicate-stat-index",
+      "mutation_offset": 472,
+      "rejected": true,
+      "reason": "native weapon vector exceeds wire capacity or duplicates a stat"
+    },
+    {
+      "control": "native-stat-order",
+      "mutation_offset": 48,
+      "rejected": true,
+      "reason": "native stat identities/order differ from the independent legacy source"
+    },
+    {
+      "control": "wire-value-bias",
+      "mutation_offset": "808017e3.fields[1].raw_parameter0",
+      "rejected": true,
+      "reason": "native weapon stat wire bias differs"
+    },
+    {
+      "control": "config-attack-selector",
+      "mutation_offset": 340,
+      "rejected": true,
+      "reason": "native weapon materializer selects a different stat"
+    },
+    {
+      "control": "client-root-stat-registry",
+      "mutation_offset": 1096,
+      "rejected": true,
+      "reason": "native client root stat registry/config references differ"
+    },
+    {
+      "control": "wrong-image",
+      "mutation_offset": "truncated-image",
+      "rejected": true,
+      "reason": "unsupported 56578 executable"
+    }
+  ]
+}

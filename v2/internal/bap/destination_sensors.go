@@ -360,6 +360,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		core.freshSquadSenseGenerations = nil
 		core.freshActorSenseGenerations = nil
 		core.freshObjectSenses = nil
+		core.freshRaidDispenserSenses = nil
 		unlock()
 		return nil, nil
 	}
@@ -429,6 +430,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	core.freshSquadSenseGenerations = nil
 	core.freshActorSenseGenerations = nil
 	core.freshObjectSenses = nil
+	core.freshRaidDispenserSenses = nil
 	changedAuthority := map[StorySensorKey]int32{}
 	for recordIndex, record := range update.Records {
 		if record.Sensor.Variant != 12 && !simulated[record.Sensor] {
@@ -441,6 +443,9 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		}
 		core.noteRespawnRestrictionPlayer(s, record)
 		core.Senses[record.Sensor] = record
+		if core.observeOrbisPlayerWord(s.restorationWire(), record) {
+			changedAuthority[record.Sensor] = s.restorationWire().current.Index
+		}
 		core.noteCommittedSquadSense(record, recordIndex)
 		core.noteCommittedActorSense(record, recordIndex)
 		if record.Sensor.Variant == 4 {
@@ -448,6 +453,13 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 				core.freshObjectSenses = map[committedObjectSenseKey]time.Time{}
 			}
 			core.freshObjectSenses[committedObjectSenseKey{record.Sensor, record.Sequence, recordIndex}] = receivedAt
+		}
+		if core.Catalog == roiRaidCatalog && core.Selection == roiRaidNormalSelection &&
+			(isROIRaidVosikDispenser(record.Sensor) || isROIRaidFoundryChargeSpinner(record.Sensor)) {
+			if core.freshRaidDispenserSenses == nil {
+				core.freshRaidDispenserSenses = make(map[int]StorySenseRecord)
+			}
+			core.freshRaidDispenserSenses[recordIndex] = record
 		}
 		if record.Sensor.Variant == 37 {
 			if core.passengerSenseRetired == nil {

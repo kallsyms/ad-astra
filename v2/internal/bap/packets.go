@@ -17,33 +17,33 @@ const (
 	FrameKindEncrypted = 0x01
 	FrameKindClear     = 0x02
 
-	MsgServiceSelectRequest  uint16 = 0x06
-	MsgServiceSelectStatus   uint16 = 0x07
-	MsgSelectedAccountReq    uint16 = 0x08
-	MsgSelectedAccountResp   uint16 = 0x09
-	MsgGeneratedRequest      uint16 = 0x0a
-	MsgGeneratedResponse     uint16 = 0x0b
-	MsgActivityHandoffReq    uint16 = 0x10
-	MsgActivityHandoffStatus uint16 = 0x11
-	MsgIdentityCapabilityReq uint16 = 0x15
-	MsgIdentityCapability    uint16 = 0x16
-	MsgIdentityLookupReq     uint16 = 0x17
-	MsgIdentityLookupStatus  uint16 = 0x18
-	MsgSessionLoginReq       uint16 = 0x19
-	MsgSessionLoginResp      uint16 = 0x1a
-	MsgApplicationChallenge  uint16 = 0x1c
-	MsgApplicationResponse   uint16 = 0x1d
-	MsgRetailPrefaceReq      uint16 = 0x1e
-	MsgRetailPrefaceResp     uint16 = 0x1f
-	MsgDirectorActivityReq   uint16 = 0x2a
-	MsgDirectorActivityResp  uint16 = 0x2b
-	MsgResourceList          uint16 = 0x7b
-	MsgKeepaliveReq          uint16 = 0xfa
-	MsgKeepaliveStatus       uint16 = 0xfb
-	MsgActivityStateReport   uint16 = 0x12c
-	MsgActivityState         uint16 = 0x12d
-	MsgNATReport             uint16 = 0x12e
-	MsgNATReportStatus       uint16 = 0x12f
+	MsgServiceSelectRequest    uint16 = 0x06
+	MsgServiceSelectStatus     uint16 = 0x07
+	MsgSelectedAccountReq      uint16 = 0x08
+	MsgSelectedAccountResp     uint16 = 0x09
+	MsgGeneratedRequest        uint16 = 0x0a
+	MsgGeneratedResponse       uint16 = 0x0b
+	MsgActivityHandoffReq      uint16 = 0x10
+	MsgActivityHandoffStatus   uint16 = 0x11
+	MsgPurchasedOffersRequest  uint16 = 0x15
+	MsgPurchasedOffersResponse uint16 = 0x16
+	MsgIdentityLookupReq       uint16 = 0x17
+	MsgIdentityLookupStatus    uint16 = 0x18
+	MsgSessionLoginReq         uint16 = 0x19
+	MsgSessionLoginResp        uint16 = 0x1a
+	MsgApplicationChallenge    uint16 = 0x1c
+	MsgApplicationResponse     uint16 = 0x1d
+	MsgRetailPrefaceReq        uint16 = 0x1e
+	MsgRetailPrefaceResp       uint16 = 0x1f
+	MsgDirectorActivityReq     uint16 = 0x2a
+	MsgDirectorActivityResp    uint16 = 0x2b
+	MsgResourceList            uint16 = 0x7b
+	MsgKeepaliveReq            uint16 = 0xfa
+	MsgKeepaliveStatus         uint16 = 0xfb
+	MsgActivityStateReport     uint16 = 0x12c
+	MsgActivityState           uint16 = 0x12d
+	MsgNATReport               uint16 = 0x12e
+	MsgNATReportStatus         uint16 = 0x12f
 )
 
 const (
@@ -250,6 +250,7 @@ const (
 )
 
 type SelectedAccountResponse struct {
+	orbisPlayerAssignments     map[uint64]int32 // Immutable when the reply is constructed; never serialized.
 	missionMembershipForwarded bool
 	missionMembershipOrigin    missionMembershipOrigin
 	missionPublication         *missionPublicationReceipt
@@ -586,11 +587,19 @@ type DirectorActivityRequest struct {
 	PeerSetupUnknownField5        uint64 `json:"PeerSetupPhase"`
 	PeerSetupUnknownField5Present bool   `json:"PeerSetupPhasePresent"`
 	PeerRecord                    []byte
+	PeerJoinDescriptor            *worldwire.JoinDescriptor
 	PeerName                      string
 	Fields                        []wire.Field
 }
 
 func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, error) {
+	return ParseDirectorActivityRequestForBuild(payload, bapwire.ClientBuildPS3)
+}
+
+func ParseDirectorActivityRequestForBuild(payload []byte, build bapwire.ClientBuild) (DirectorActivityRequest, error) {
+	if build != bapwire.ClientBuildPS3 && build != bapwire.ClientBuildOrbis56578 {
+		return DirectorActivityRequest{}, fmt.Errorf("unsupported Director client build %q", build)
+	}
 	fields, err := wire.Parse(payload)
 	if err != nil {
 		return DirectorActivityRequest{}, err
@@ -619,7 +628,22 @@ func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, erro
 	if out.Subtype == DirectorActivitySubtypePeerSetup {
 		out.PeerSetupHandle, out.PeerSetupHandlePresent = directorActivityPeerSetupHandle(fields)
 		out.PeerSetupUnknownField4, out.PeerSetupUnknownField5, out.PeerSetupUnknownField5Present = directorActivityPeerSetupState(fields)
-		out.PeerRecord, out.PeerName = directorActivityPeerIdentity(fields)
+		recordSize := selectedAccountPeerRecordLen
+		if build == bapwire.ClientBuildOrbis56578 {
+			recordSize = 78
+		}
+		record, name := directorActivityPeerIdentity(fields, recordSize)
+		out.PeerName = name
+		if build == bapwire.ClientBuildOrbis56578 && len(record) != 0 {
+			descriptor, err := worldwire.ParseJoinDescriptor(record)
+			if err != nil {
+				return DirectorActivityRequest{}, err
+			}
+			out.PeerJoinDescriptor = &descriptor
+			out.PeerRecord = descriptor.Peer.Marshal()
+		} else {
+			out.PeerRecord = record
+		}
 	}
 	return out, nil
 }
@@ -686,7 +710,7 @@ func directorActivityPeerSetupHandle(fields []wire.Field) (uint64, bool) {
 	return 0, false
 }
 
-func directorActivityPeerIdentity(fields []wire.Field) ([]byte, string) {
+func directorActivityPeerIdentity(fields []wire.Field, recordSize int) ([]byte, string) {
 	for _, field := range fields {
 		if field.Number != 8 || field.Type != wire.TypeBytes {
 			continue
@@ -713,7 +737,7 @@ func directorActivityPeerIdentity(fields []wire.Field) ([]byte, string) {
 						continue
 					}
 					for _, recordField := range recordEnvelope {
-						if recordField.Number == 1 && recordField.Type == wire.TypeBytes && len(recordField.Bytes) == selectedAccountPeerRecordLen {
+						if recordField.Number == 1 && recordField.Type == wire.TypeBytes && len(recordField.Bytes) == recordSize {
 							record = append([]byte(nil), recordField.Bytes...)
 							break
 						}
@@ -722,7 +746,7 @@ func directorActivityPeerIdentity(fields []wire.Field) ([]byte, string) {
 					name = string(peerField.Bytes)
 				}
 			}
-			if len(record) == selectedAccountPeerRecordLen && name != "" {
+			if len(record) == recordSize && name != "" {
 				return record, name
 			}
 		}

@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"context"
 	"fmt"
 	"slices"
 	"strconv"
@@ -30,19 +31,23 @@ type roiCampaignStage struct {
 	ID, Objective  string
 	Map            int32
 	Phase          int32
+	Navigation     *ObjectiveWaypoint
 	Witnesses      []roiCampaignWitness
 	Population     []roiCampaignPopulation
 	Cinematic      string
 	CinematicSlice int32
+	TimeLimit      time.Duration
 }
 
 type roiCampaignChapter struct {
 	Kind, Symbol, Catalog, Destination string
+	WorldCatalog                       string
 	Selection                          DirectorSelection
 	Index                              int16
 	Primary, Public                    uint32
 	Bubbles                            int32
 	Initial, Playable                  int32
+	InitialSpawn                       uint32
 	Opening                            string
 	Registry                           uint32
 	Phases                             []uint32
@@ -51,12 +56,31 @@ type roiCampaignChapter struct {
 	Carries                            []authoredStrikeCarryBinding
 	InitialObjects                     func(packageSceneDefinition) ([]storySensorCommand, error)
 	Mechanics                          func(*roiCampaignStage, map[string]any, int32) ([]storySensorCommand, error)
+	TransitPopulation                  func(*roiCampaignStage, int32) []roiCampaignPopulation
+	RespawnGroups                      map[string]roiCampaignRespawnGroup
+	Schedule                           func(context.Context, *activityInstance)
+}
+
+type roiCampaignRespawnGroup struct {
+	Name         uint32
+	Prerequisite string
+	// A transit map can precede the current stage's objective map. A nil
+	// override keeps the stage's own map, as used by earned King groups.
+	MapBubble *int32
+}
+
+func (group roiCampaignRespawnGroup) mapBubble(stage *roiCampaignStage) int32 {
+	if group.MapBubble != nil {
+		return *group.MapBubble
+	}
+	return stage.Map
 }
 
 func (chapter roiCampaignChapter) gameDefinition() game.Definition {
 	stages := make([]game.ROICampaignStage, 0, len(chapter.Stages))
 	for _, stage := range chapter.Stages {
-		definition := game.ROICampaignStage{ID: stage.ID, Scene: roiCampaignSceneID(stage.Map * 8), Cinematic: stage.Cinematic}
+		definition := game.ROICampaignStage{ID: stage.ID, Scene: roiCampaignSceneID(stage.Map * 8), Cinematic: stage.Cinematic,
+			TimeLimitMillis: stage.TimeLimit.Milliseconds()}
 		for _, witness := range stage.Witnesses {
 			if witness.Type != "" && witness.Type != "carry" && !witness.Optional {
 				definition.Conditions = append(definition.Conditions, game.ROICampaignCondition{Type: witness.Type, Name: witness.ID})
@@ -64,7 +88,7 @@ func (chapter roiCampaignChapter) gameDefinition() game.Definition {
 			if witness.Family == 2 {
 				definition.Actors = append(definition.Actors, witness.ID)
 			}
-			if witness.Type == "carry" {
+			if witness.Type == "carry" || witness.Type == "carried" {
 				definition.Carries = append(definition.Carries, witness.ID)
 			}
 		}
@@ -99,12 +123,19 @@ func (chapter roiCampaignChapter) stage(state map[string]any) (*roiCampaignStage
 }
 
 func (chapter roiCampaignChapter) definition() activityDefinition {
+	initialSpawn := chapter.InitialSpawn
+	if initialSpawn == 0 {
+		initialSpawn = EmptyDefinitionHash
+	}
 	spec := chapter.spec()
 	adapter := spec.adapter()
 	adapter.Input = chapter.monitorInput(adapter.Input)
+	if chapter.Kind == "the-plaguelands" {
+		adapter.Input = roiPlagueDestructibleInput(adapter.Input)
+	}
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: chapter.Registry, ObjectiveName: chapter.Stages[0].Objective,
-		Playable:         WorldLoadReference{Unknown00: 1, Index: chapter.Playable, Hash: EmptyDefinitionHash},
+		Playable:         WorldLoadReference{Unknown00: 1, Index: chapter.Playable, Hash: initialSpawn},
 		InitialPhaseHash: chapter.Phases[0], PlayablePhaseIndex: chapter.Stages[0].Phase,
 		PlayablePhaseHash: chapter.Phases[chapter.Stages[0].Phase],
 	}
@@ -123,12 +154,12 @@ func (chapter roiCampaignChapter) definition() activityDefinition {
 	}
 	definition := activityDefinition{
 		Build: bapwire.ClientBuildOrbis56578, Scenario: chapter.Symbol,
-		Kind: chapter.Kind, Catalog: chapter.Catalog, Destination: chapter.Destination,
+		Kind: chapter.Kind, Catalog: chapter.Catalog, WorldCatalog: chapter.WorldCatalog, Destination: chapter.Destination,
 		MissionLevel: 42, StoryProtocol: true, Completes: true, Adapter: adapter, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: chapter.Index, ActivityIdentifier: chapter.Symbol, BubbleCount: chapter.Bubbles,
-			InitialInsertion: chapter.Initial, InitialSpawnHash: EmptyDefinitionHash,
+			InitialInsertion: chapter.Initial, InitialSpawnHash: initialSpawn,
 			PrimaryChecksum: chapter.Primary, WorldChecksum: chapter.Public,
 			InitialVariables: missionObjectiveVariables(),
 		},
@@ -158,8 +189,21 @@ func (chapter roiCampaignChapter) definition() activityDefinition {
 				break
 			}
 		}
+		lifetimes := map[string]checkpointLifetimeRestore{}
+		for _, stage := range chapter.Stages {
+			if stage.Cinematic != "" {
+				continue
+			}
+			restored := checkpointLifetimeRestore{PhaseIndex: stage.Phase, PhaseHash: chapter.Phases[stage.Phase]}
+			if respawn, declared := chapter.RespawnGroups[stage.ID]; declared && respawn.mapBubble(&stage)*8 == source.Index {
+				// The retained stage owns this group's map. An opening transit
+				// group is already admitted; later groups require the prior stage.
+				restored.SpawnGroupName = respawn.Name
+			}
+			lifetimes[stage.ID] = restored
+		}
 		checkpoints[source.ID] = checkpointEncounter{Scene: checkpointScenePolicy{Index: source.Index,
-			Registry: storyCommonRegistry, EntryPhaseIndex: phase}, Phases: slices.Clone(playablePhases)}
+			Registry: storyCommonRegistry, EntryPhaseIndex: phase}, Phases: slices.Clone(playablePhases), Lifetimes: lifetimes}
 	}
 	definition.Checkpoints = spec.checkpointPolicy(chapter.Selection, checkpoints, 4*time.Second,
 		func(phase int32) ActivityLifetimeState {
@@ -170,17 +214,18 @@ func (chapter roiCampaignChapter) definition() activityDefinition {
 			}
 			return chapter.lifetime(phase, chapter.Playable>>3)
 		})
-	// No DirectorScenes are advertised: earned Director checkpoint ordinals and
-	// named stage-specific player spawn groups have not been reconstructed.
-	// A controlled same-scene retry constructs that scene's first source phase;
-	// the retained script then restores its exact current stage and objectives.
+	// No DirectorScenes are advertised: earned Director checkpoint ordinals
+	// have not been reconstructed. Qualified named respawn groups are published
+	// separately through the current stage's lifetime controller.
+	// A controlled same-scene retry validates that scene's first source phase,
+	// then restores its retained phase/group before publishing the lifecycle.
 	return definition
 }
 
 func (chapter roiCampaignChapter) spec() authoredStrikeSpec {
 	spec := authoredStrikeSpec{Catalog: chapter.Catalog, Definition: chapter.gameDefinition,
 		ResultsPhaseIndex: int32(len(chapter.Phases) - 1), Initialize: chapter.initial, Effects: chapter.effects,
-		ActorCohorts: chapter.Cohorts, Carries: chapter.Carries}
+		ActorCohorts: chapter.Cohorts, Carries: chapter.Carries, Schedule: chapter.Schedule}
 	scenes, err := loadPackageSceneCatalog(chapter.Catalog)
 	if err != nil {
 		panic(err)
@@ -201,7 +246,8 @@ func (chapter roiCampaignChapter) spec() authoredStrikeSpec {
 				seen[witness.ID] = true
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: witness.ID, Registry: witness.Registry,
 					Name: witness.Name, Family: witness.Family, CombatantHash: witness.Combatant,
-					ObjectDestructionReport: witness.Type == "object-destroyed", ObjectSourceIdentity: witness.Type == "bound-object-dead"})
+					ObjectDestructionReport: witness.Type == "object-destroyed",
+					ObjectSourceIdentity:    witness.Type == "bound-object-dead" || witness.Type == "carried"})
 			}
 		}
 		spec.Scenes = append(spec.Scenes, scene)
@@ -264,6 +310,9 @@ func roiCampaignOwnsSceneResource(scene packageSceneDefinition, sensor SensorIni
 
 func (chapter roiCampaignChapter) effects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	if command.Type == "encounter.activate" && command.Objective == "finished" {
+		if chapter.Kind == "the-iron-tomb" {
+			return roiTombEscapeFinishCommands(state), nil
+		}
 		return nil, nil
 	}
 	stage, err := chapter.stage(state)
@@ -279,24 +328,13 @@ func (chapter roiCampaignChapter) effects(command game.Command, state map[string
 		if admitted {
 			mapBubble = index >> 3
 		}
-		commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
-			State: chapter.lifetime(stage.Phase, mapBubble)}}
-		var target *SensorReference
-		for _, witness := range stage.Witnesses {
-			if witness.Family == 0 {
-				continue
-			}
-			source, err := destinationPackageScene(chapter.Catalog, stage.Map*8)
-			if err != nil {
-				return nil, err
-			}
-			definition, err := source.sensorNamed(fmt.Sprintf("%08x", witness.Registry), witness.Name, witness.Family)
-			if err != nil {
-				return nil, err
-			}
-			target = &SensorReference{Registry: witness.Registry, Family: int8(witness.Family), Index: int16(definition.Index)}
-			break
+		life := chapter.lifetime(stage.Phase, mapBubble)
+		earned, _ := state["earnedStages"].(map[string]any)
+		if respawn, declared := chapter.RespawnGroups[stage.ID]; declared && mapBubble == respawn.mapBubble(stage) &&
+			(respawn.Prerequisite == "" || earned[respawn.Prerequisite] == true) {
+			life.SpawnOverrideSlice, life.SpawnGroupName = mapBubble*8, respawn.Name
 		}
+		commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}}
 		seen := map[string]bool{}
 		for _, other := range chapter.Stages {
 			if other.Cinematic != "" || seen[other.Objective] {
@@ -304,18 +342,37 @@ func (chapter roiCampaignChapter) effects(command game.Command, state map[string
 			}
 			seen[other.Objective] = true
 			objective := initialPlayerObjectiveState()
+			var deadline int64
 			if other.Objective == stage.Objective {
 				objective.Phase = 3
-				if target != nil {
-					objective.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 8, Source: nullSensorReference(), MapBubble: stage.Map, Target: *target})
+				if stage.Navigation != nil {
+					objective.Waypoints = objectiveWaypoints(*stage.Navigation)
+				}
+				if stage.TimeLimit > 0 && admitted && stage.Map*8 == index && state["escapeExpired"] != true {
+					if deadline = roiCampaignEscapeDeadline(state); deadline > 0 {
+						ticks := int32(stage.TimeLimit / sensorClockTick)
+						objective.ShowTimer = resourcePointer(true)
+						objective.Timer = &ActivityTimerState{Running: true, MaxElapsedTicks: ticks, RemainingTicks: ticks, Rate: 1}
+					}
 				}
 			}
-			commands = append(commands, storySensorCommand{Role: 1, Registry: chapter.Registry, Name: other.Objective, Family: 32, State: objective})
+			commands = append(commands, storySensorCommand{Role: 1, Registry: chapter.Registry, Name: other.Objective, Family: 32,
+				State: objective, ObjectiveTimerDeadlineUnixMilli: deadline})
 		}
 		return commands, nil
 	}
-	if command.Type != "encounter.activate" || command.Objective != "current" && command.Objective != "retry" || !admitted {
+	if command.Type != "encounter.activate" || command.Objective != "current" && command.Objective != "retry" {
 		return nil, fmt.Errorf("unsupported %s effect %s/%s", chapter.Kind, command.Type, command.Objective)
+	}
+	if !admitted {
+		// A failed encounter publication can remain in the outbox while a
+		// reconnect clears its admitted scene. The fresh scene-ready event
+		// reprojects this retained stage; the old command must not publish into
+		// an unadmitted map or prevent that ordinary readiness from arriving.
+		if command.Objective == "current" && state["needsRestore"] == true {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("%s encounter has no admitted scene", chapter.Kind)
 	}
 	return chapter.current(stage, state, index, command.Objective == "retry")
 }
@@ -369,6 +426,13 @@ func (chapter roiCampaignChapter) current(stage *roiCampaignStage, state map[str
 			if owned == nil {
 				continue
 			}
+			restart := retry
+			if proof, destructible := roiPlagueRetiringDestructibles[key]; chapter.Kind == "the-plaguelands" && key.Key == roiPlagueTrenches && destructible {
+				// The artillery's F4 damage object has its own lifetime. Stopping
+				// the gun's F22 motion does not prevent a new F4 allocation.
+				active = active && !roiPlagueArtilleryDisabled(stage.ID, state, proof)
+				restart = retry && active
+			}
 			if owned.Type == "carried" {
 				earned, _ := state["earnedStages"].(map[string]any)
 				for _, declaredStage := range chapter.Stages {
@@ -401,7 +465,7 @@ func (chapter roiCampaignChapter) current(stage *roiCampaignStage, state map[str
 				object.Arguments = []ObjectInitialArgument{{ReportBoundEntity: true}}
 			}
 			commands = append(commands, storySensorCommand{Role: 1, Registry: key.Key, Name: sensor.Name, Family: 4,
-				State: object, Restart: retry, ResumeAllocation: !retry && active})
+				State: object, Restart: restart})
 		}
 	}
 	commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
@@ -412,10 +476,14 @@ func (chapter roiCampaignChapter) current(stage *roiCampaignStage, state map[str
 		}
 		commands = append(commands, mechanics...)
 	}
+	populations := stage.Population
 	if stage.Map*8 != index {
-		return commands, nil
+		populations = nil
+		if chapter.TransitPopulation != nil {
+			populations = chapter.TransitPopulation(stage, index)
+		}
 	}
-	for _, population := range stage.Population {
+	for _, population := range populations {
 		members, err := missionSquadMembers(chapter.Catalog, scene, population.Registry, population.Squad)
 		if err != nil {
 			return nil, err
@@ -453,7 +521,12 @@ func (chapter roiCampaignChapter) current(stage *roiCampaignStage, state map[str
 			return nil, err
 		}
 		for i := range batch {
-			batch[i].ResumeAllocation = !retry
+			switch authority := batch[i].State.(type) {
+			case SquadSensorState:
+				batch[i].ResumeAllocation = !retry
+			case ActorSensorState:
+				batch[i].ResumeAllocation = !retry && authority.Enabled
+			}
 		}
 		commands = append(commands, batch...)
 	}

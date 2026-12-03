@@ -177,3 +177,63 @@ SHA256 `9b94b1484ca62002b2ce09ff7944581c919436f5cb813d6c9f1b409fc555eb7b`.
 This build handoff is not a claimed native ability activation or successor-film
 playback pass. The mission completion's receipt-bound Activated edge is tested;
 the client's exact automatic successor choice remains a separate observation.
+
+
+## 2026-12-01 equipped weapon and armor projection addendum
+
+After the independently authenticated RoI/TTK purchased-offer path cleared the
+King ownership gate, the ordinary grant/equip fixture reached Light 300 and
+launched. The native character menu recognized all three equipped weapons, but
+ordinary Triangle/R2 produced neither a weapon nor ammo HUD. Golden Gun still
+activated normally. This isolated a further equipment publication boundary.
+
+The native `80801806` descriptor's relative pointer at offset `0x60` resolves
+`80801020` (104 bytes). Its final signed short at `+0x60` is the weapon pattern;
+its first typed array has four-byte `8080101a` class/arrangement rows. Installed
+Hung Jury, 1000-Yard Stare and Ruin Wake independently match the public catalog's
+pattern/model pairs `84/3497`, `13/3740`, `14/3745`. The five equipped Darkhollow
+armor definitions and Vanguard Shell also match their own public records. The
+executable's native `8080183c` field rows qualify fields 2/3 as optional biased
+16-bit values (bias 32768), independently of the different inventory ordinals.
+
+`tools/ps4/item_visuals.py` exports those nine source-qualified definitions with
+input hashes, source offsets and native wire rows into
+`v2/internal/investment/orbis_equipment_visuals.json`. Normal Orbis roster/world
+projection now emits only each joined owned item's pattern/arrangement. Empty
+slots explicitly clear both selectors; unknown items preserve their unqualified
+status. The native eight-short subobject, metadata, dyes, gear talents and weapon
+stats remain absent. This change supplies the exact native selectors, not a
+claim of yet-observed weapon allocation or shooting.
+
+`orbis-equipment-visuals-validation.json` records nine exact source joins and six
+rejected mutations (identity, pointer, class, pattern, arrangement and padding).
+The actual world serializer regression checks all three weapon pairs, armor,
+foreign and unequipped ownership, unknown native items and empty refresh. Native
+ability, quest item and legacy equipment focused checks pass. The broader roster
+run initially lacked its hardware JSONL fixture in the private checkout; that
+fixture was copied unchanged before rerunning. Campaign's independent King
+landing fix is combined in the handed-off binary for a single ordinary-input
+trial, with spawn and weapon outcomes reported separately.
+
+
+The assists owner's subsequent ordinary-input trial is positive for this narrow
+boundary: combined server
+`/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-native-equipment-spawn`,
+SHA256 `bdc4fda5214e12782c2f03eea479504ed0754106ad799fb8b3fd0e1e1467a926`,
+showed Hung Jury and an ammo HUD of 7/96. An ordinary R2 press consumed one round
+(7 to 6). The same trial used campaign's independently source-qualified landing
+hash `9f973f52` and landed on the lower gondola. Private trial evidence remains
+under `runs/roi-king-combined/{landing-next,first-shot}.png`; no large screenshots
+or game binary are tracked. Enemy hit/damage and other weapons are separate
+acceptance boundaries; this result qualifies normal weapon draw/fire only.
+
+
+A subsequent direct installed/public join adds the genuine ceremony reward,
+The Young Wolf's Howl (public1623420384/native6361/tag80a65599), with its own
+pattern93 and arrangement4272. The exporter can now read the independent public
+world SQLite as an alternative to the original server API subset, allowing this
+native-only item without borrowing a PS3 ordinal. Ten exact source joins and the
+six mutation controls pass. Actual world serialization checks the sword's three
+distinct native inventory/pattern/arrangement identities; no native sword equip,
+swing or damage test is claimed. The original bdc4 comparison binary is retained
+unchanged; future builds acquire the tenth qualified row normally.

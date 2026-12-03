@@ -1,0 +1,148 @@
+package bap
+
+import (
+	"bufio"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"math"
+	"os"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
+
+// Offline extraction only. Original request bodies omit the selected-account
+// envelope and service token. No client input, replay or database write occurs.
+func TestPrivateROIRaidNativeAssetExtract(t *testing.T) {
+	input := os.Getenv("ROI_RAID_ASSET_TRACE")
+	output := os.Getenv("ROI_RAID_ASSET_OUTPUT")
+	if input == "" || output == "" {
+		t.Fatal("explicit owned trace and new output paths are required")
+	}
+	file, err := os.Open(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	var incidents, devices, players []map[string]any
+	var firstPositive, firstFull map[string]any
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 64<<10), 4<<20)
+	for scanner.Scan() {
+		var frame struct {
+			Kind      string  `json:"kind"`
+			Direction string  `json:"direction"`
+			ID        int     `json:"id"`
+			Order     int     `json:"frame_order"`
+			At        float64 `json:"frame_ts"`
+			Payload   string  `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &frame); err != nil {
+			t.Fatal(err)
+		}
+		if frame.Kind != "bap_frame" || frame.Direction != "client_to_server" || frame.ID != 8 {
+			continue
+		}
+		payload, err := hex.DecodeString(frame.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request, err := ParseSelectedAccountRequest(payload)
+		if err != nil {
+			continue
+		}
+		window := frame.At >= 1796194520 && frame.At <= 1796194680 ||
+			frame.At >= 1796195480 && frame.At <= 1796195560
+		if request.Kind == SAIncident && window {
+			row := map[string]any{"frame_order": frame.Order, "frame_ts": frame.At,
+				"incident_body_hex": hex.EncodeToString(request.Body)}
+			incident, err := DecodeStoryIncident(request.Body)
+			if err != nil {
+				row["decode_error"] = err.Error()
+			} else {
+				row["native_events"] = incident.Events
+				row["payload_sha256"] = hex.EncodeToString(sumBytes(incident.Payload))
+				canonical, err := fromOrbisIncident.translate(request.Body)
+				if err != nil {
+					row["translation_error"] = err.Error()
+				} else if translated, err := DecodeStoryIncident(canonical); err == nil {
+					row["canonical_events"] = translated.Events
+					if combat, err := DecodeCombatIncident(translated); err == nil {
+						row["combat"] = combat
+					}
+				}
+			}
+			incidents = append(incidents, row)
+		}
+		if request.Kind != SAKind06 {
+			continue
+		}
+		update, err := DecodeStorySenseForBuild(request.Body, bapwire.ClientBuildOrbis56578)
+		if err != nil {
+			continue
+		}
+		for occurrence, record := range update.Records {
+			player := record.Sensor == (StorySensorKey{roiRaidCommonRegistry, 12, 4})
+			device := record.Sensor == (StorySensorKey{roiRaidFoundryRegistry, 22, 70})
+			if !player && !device || device && !window {
+				continue
+			}
+			row := map[string]any{"frame_order": frame.Order, "frame_ts": frame.At,
+				"sense_body_hex": hex.EncodeToString(request.Body), "record_index": occurrence,
+				"sequence": record.Sequence, "native_fields": record.NativeFields}
+			if player {
+				row["player_state"] = record.PlayerState
+				players = append(players, row)
+			} else {
+				devices = append(devices, row)
+				if code, present := record.NativeFields[0]; present && frame.At < 1796194680 {
+					value := math.Float32frombits(uint32(code))
+					if value > 0 && firstPositive == nil {
+						firstPositive = row
+					}
+					if value == 1 && firstFull == nil {
+						firstFull = row
+					}
+				}
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if len(incidents) == 0 || len(players) == 0 || firstPositive == nil || firstFull == nil {
+		t.Fatal("owned native fixture is incomplete", len(incidents), len(players), len(devices))
+	}
+	result := map[string]any{"version": 1, "build": 56578,
+		"binary_sha256":          "2a6723a5c3a2094bb0d2da348c633b7d734f45687313a9d48aded48e7677f284",
+		"scope":                  "Isolated no-encounter-AI arrival-armed asset fixture. No generator credit, checkpoint, award or boss-impact claim.",
+		"selected_character_key": "200000000ef38648", "native_player_prefix": players,
+		"incidents": incidents, "device_motion": devices,
+		"first_positive": firstPositive, "first_full": firstFull}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := os.OpenFile(output, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writer := gzip.NewWriter(destination)
+	if _, err := writer.Write(encoded); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Close(); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("retained %d original native incidents, %d player prefixes, %d source device observations", len(incidents), len(players), len(devices))
+}
+
+func sumBytes(body []byte) []byte {
+	value := sha256.Sum256(body)
+	return value[:]
+}

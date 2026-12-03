@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "scope": "SOURCE ONLY screened Map4 Bunker low-road connector. Native start is reported by sole controller; no native controls or runtime changes by geometry worker.",
+  "source_mesh": "coordinator-plague-bunker.npz",
+  "source_mesh_sha256": "720451336c22f840eae653426ef1a7b5518e8eb53bca74254ba6afb59520106d",
+  "triangles": 2004733,
+  "qualifications": {
+    "body_heights": [
+      0.4,
+      0.8,
+      1.2,
+      1.58,
+      1.7,
+      1.8
+    ],
+    "lateral_offsets": [
+      -0.3,
+      0,
+      0.3
+    ],
+    "floor_sample_spacing_max": 0.2,
+    "overhead_exclusion_above_floor": [
+      0.23,
+      1.85
+    ],
+    "minimum_absolute_normal_z": 0.4,
+    "maximum_compressed_floor_linear_error": 0.5,
+    "limitation": "Ray/sample approximation; no swept capsule, dynamic actors, runtime collision-filter/instance proof or native acceptance."
+  },
+  "reported_native_start": [
+    273.1324,
+    182.6448,
+    2.7426
+  ],
+  "points": [
+    [
+      273.1324,
+      182.6448,
+      2.7426
+    ],
+    [
+      274.5,
+      182.25,
+      2.7960898876190186
+    ],
+    [
+      276,
+      185.25,
+      3.06354022026062
+    ],
+    [
+      280,
+      189.75,
+      3.9268171787261963
+    ],
+    [
+      282,
+      189.75,
+      3.7076241970062256
+    ],
+    [
+      288.75,
+      193.5,
+      4.602512359619141
+    ],
+    [
+      294.75,
+      198.75,
+      4.219314098358154
+    ],
+    [
+      302.25,
+      199.5,
+      4.639305114746094
+    ],
+    [
+      309.75,
+      197.25,
+      5.292986869812012
+    ],
+    [
+      311.25,
+      198.0,
+      5.983007431030273
+    ],
+    [
+      312.75,
+      198.0,
+      6.646695137023926
+    ],
+    [
+      312.75,
+      203.25,
+      6.991145133972168
+    ]
+  ],
+  "checks": [
+    {
+      "start": [
+        273.1324,
+        182.6448,
+        2.7426
+      ],
+      "goal": [
+        274.5,
+        182.25,
+        2.7960898876190186
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.06
+    },
+    {
+      "start": [
+        274.5,
+        182.25,
+        2.7960898876190186
+      ],
+      "goal": [
+        276,
+        185.25,
+        3.06354022026062
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.109
+    },
+    {
+      "start": [
+        276,
+        185.25,
+        3.06354022026062
+      ],
+      "goal": [
+        280,
+        189.75,
+        3.9268171787261963
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.123
+    },
+    {
+      "start": [
+        280,
+        189.75,
+        3.9268171787261963
+      ],
+      "goal": [
+        282,
+        189.75,
+        3.7076241970062256
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.096
+    },
+    {
+      "start": [
+        282,
+        189.75,
+        3.7076241970062256
+      ],
+      "goal": [
+        288.75,
+        193.5,
+        4.602512359619141
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.335
+    },
+    {
+      "start": [
+        288.75,
+        193.5,
+        4.602512359619141
+      ],
+      "goal": [
+        294.75,
+        198.75,
+        4.219314098358154
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.221
+    },
+    {
+      "start": [
+        294.75,
+        198.75,
+        4.219314098358154
+      ],
+      "goal": [
+        302.25,
+        199.5,
+        4.639305114746094
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.026
+    },
+    {
+      "start": [
+        302.25,
+        199.5,
+        4.639305114746094
+      ],
+      "goal": [
+        309.75,
+        197.25,
+        5.292986869812012
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.051
+    },
+    {
+      "start": [
+        309.75,
+        197.25,
+        5.292986869812012
+      ],
+      "goal": [
+        311.25,
+        198.0,
+        5.983007431030273
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.056
+    },
+    {
+      "start": [
+        311.25,
+        198.0,
+        5.983007431030273
+      ],
+      "goal": [
+        312.75,
+        198.0,
+        6.646695137023926
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.0
+    },
+    {
+      "start": [
+        312.75,
+        198.0,
+        6.646695137023926
+      ],
+      "goal": [
+        312.75,
+        203.25,
+        6.991145133972168
+      ],
+      "clear": true,
+      "maximum_floor_linear_error": 0.282
+    }
+  ],
+  "driver_supplied_entry_bbox": {
+    "minimum": [
+      300.794,
+      185.896,
+      1.675
+    ],
+    "maximum": [
+      327.165,
+      225.172,
+      16.675
+    ],
+    "first_inside_waypoint": 7
+  },
+  "rejected_shortcuts": [
+    {
+      "start": [
+        273.1324,
+        182.6448,
+        2.7426
+      ],
+      "goal": [
+        276,
+        185.25,
+        3.06354
+      ],
+      "blocked_instance": [
+        3333,
+        -2122415489
+      ]
+    },
+    {
+      "start": [
+        285.75,
+        192.75,
+        3.959671
+      ],
+      "goal": [
+        291,
+        195,
+        4.187975
+      ],
+      "blocked_instance": [
+        4339,
+        -2134005626
+      ]
+    }
+  ]
+}

@@ -68,6 +68,8 @@ func (s *Session) handlePrivateBubbleLocked(ctx context.Context, req SelectedAcc
 	s.mu.Lock()
 	b := s.restorationWire()
 	var responses []SelectedAccountResponse
+	var purgeCore *selectedAccountCore
+	var purgeTravel *authoredTravelReadmission
 	switch req.Kind {
 	case SAClientAuthoritativeDataUpdate:
 		d, ok := parseBubbleDelta(schema)
@@ -139,7 +141,19 @@ func (s *Session) handlePrivateBubbleLocked(ctx context.Context, req SelectedAcc
 		responses = append(responses, b.response(req.ServiceToken, 0x18, purge.acknowledgement(b.epoch)))
 		b.acknowledgeEntityPurge(purge)
 		responses = append(responses, b.readySceneResponses(req.ServiceToken)...)
+		purgeCore = s.selectedCore
+		if purgeCore != nil {
+			purgeTravel = purgeCore.authoredTravelReadmission
+		}
 	}
 	s.mu.Unlock()
-	return true, s.sendSelectedAccountResponsesAndWait(ctx, responses)
+	err := s.sendSelectedAccountResponsesAndWait(ctx, responses)
+	if err == nil && purgeTravel != nil {
+		s.mu.Lock()
+		if s.selectedCore == purgeCore && purgeCore.authoredTravelReadmission == purgeTravel {
+			s.noteAuthoredTravelPurge()
+		}
+		s.mu.Unlock()
+	}
+	return true, err
 }

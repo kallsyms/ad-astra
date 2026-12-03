@@ -17,7 +17,7 @@ func roiRaidCheckpointPolicy() *missionCheckpointPolicy {
 	}
 	spec := authoredStrikeSpec{Catalog: roiRaidCatalog,
 		InitializeCore: func(core *selectedAccountCore, scene packageSceneDefinition) error {
-			return core.initializeMissionScene(scene, nil, nil)
+			return roiRaidInitializeScene(core, scene)
 		}}
 	// Four seconds is explicit recovery policy, not a recovered retail timer.
 	policy := spec.checkpointPolicy(roiRaidNormalSelection, encounters, 4*time.Second, roiRaidPhaseLifetime)

@@ -1,0 +1,322 @@
+{
+  "date": "2026-12-02",
+  "build": 56578,
+  "base_binary_sha256": "ed77c2b9a06fbab07e01b16025d65aa4ca8f543d87faf0ce724744ff7a46eea4",
+  "binary_sha256": "8dd3516c5e5ff3ac38eb49839e3fc936c70b9a3963c22a7fad7f65fc82f5d2ec",
+  "binary_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261202-wretched-node-respawn",
+  "private_source": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-node-respawn-src",
+  "normal_source": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-node-respawn-normal-src",
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_strike.go",
+      "sha256": "0116b04c0dff26c5471da5986d7a4e0511c3ac293f20fc371d3184ca0ab752fd",
+      "base_sha256": "20677d4b0811db4300114254822e6756cf12b22277c2fa8d92ee7b6d39ae4ef3"
+    },
+    {
+      "path": "v2/internal/bap/roi_strike_nodes.go",
+      "sha256": "da3222aa495f4febf467647568206794e6125ffc42d5445e315abab0d7d7728b",
+      "base_sha256": "c496a11bd43456d6c8a8e7d82139f7a9caf589a178b9fbfc857c56cc2a603da2"
+    },
+    {
+      "path": "v2/internal/bap/roi_strike_node_retirement_test.go",
+      "sha256": "cd0d087643dfa21009ed0da5220b58a9febeabceb3c903ffa976382409ea4f85",
+      "base_sha256": "bc57e75e85daaba5ecee0e9acf432e446abced5d99edd89ab70ae344980fb3a1"
+    },
+    {
+      "path": "v2/internal/bap/roi_strike_node_respawn_test.go",
+      "sha256": "617fc17c2cdc2866c2bd59932a088910e26a279e0dbc4f8081f56dfb253298eb",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_wretched_node_fixture.go",
+      "sha256": "a2b878d1c410cc288cffae4e89ed9625d7045485fd31d990753cbd634de4d5ce",
+      "base_sha256": "8095790877e6a5312f12d394046d98d837d19cfb0ce0c1e71198d6cfcea71a45"
+    },
+    {
+      "path": "v2/internal/bap/roi_wretched_node_fixture_test.go",
+      "sha256": "caf9f51500b297867354c558b7035e93a634bce9eba561d1b8b1a892f2a8b554",
+      "base_sha256": "bda1a49dacfc43239cb37ea620b607fe0e326bf3797afe107c04ebcccff1cdd6"
+    },
+    {
+      "path": "v2/internal/bap/catalog_private_wretched_hash_test.go",
+      "sha256": "66c7cf02cf8c3e128915093fa354226bd13c8ca0918058e55dd97556fb047246",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/game/roi_strike_definition.go",
+      "sha256": "5d9cadfa882b0bb1c9ff2d85f19c5ffb9e235d3ca8aaf5486145c14cbd1e6d5c",
+      "base_sha256": "9e964e18cbb8dc5962b9f2a0f49d9afcd27601bd571e984c167eaaaf681aff4f"
+    },
+    {
+      "path": "v2/internal/game/scripts/roi_wretched_eye.js",
+      "sha256": "dace04062bac0218707d98afbc1b132936369eb72c7dd6f77f778d245154b649",
+      "base_sha256": "ed35f8d93573632f19abb9350282183ee3bce404c27f82d5a908c58d2b24ceaa"
+    }
+  ],
+  "native_before_fix": {
+    "same_admission_and_map": true,
+    "old_player_body": "59fac00d",
+    "new_player_body": "15facf11",
+    "qualified_respawn_event_revision": 785,
+    "native_live_node_generation": 1,
+    "native_live_node_sequence": 1,
+    "new_life_positive_received": false,
+    "earned_node_a_retained": true,
+    "earned_outside_kills_retained": 5,
+    "retained_total_kills": 8,
+    "retained_total_deaths": 4,
+    "scope_revision_before_death": 1,
+    "scope_revision_dead": 2,
+    "scope_revision_respawn": 3,
+    "old_life_witnesses_reused": false
+  },
+  "policy": "After the existing qualified player.respawned event, restart only currently active uncredited nodes in the current Bunker/Silo encounter. Existing managed-object Restart creates a new generation; a fresh bound live report and later removal are still required. Earned nodes, outside squad consumption, stats, quests and awards are retained.",
+  "earned_continuation": {
+    "revision": 859,
+    "source_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-node-recovery/earned-outer-open.json",
+    "source_sha256": "25a6552faeeef8db056fbd1948da5bd0760ec06e46a1dea5e6937e98f2925090",
+    "backup_sha256": "06a8757c3cdd8a1ae4bc2b45abf54722d9606b63ffb06125e744c1f2ed9a1564",
+    "source_definition_hash": "fa5f480ddefaa42c72cafbf813245bba14eeae3fc822a2e72cde6668ae527730",
+    "source_script_hash": "2eb603578a3bc8a43cbbb467506e5376e058f011b9dd2c414fa0c3f03c811bc7",
+    "target_definition_hash": "fbec0c0e2ba65c33a04b11c4115a2bd793994ade330563bd683af00b8f32075b",
+    "target_script_hash": "f8edb77493901bfbf17f4355ec84c3944b74447d9dc378b50be935e11dc789f5",
+    "nodes": {
+      "a": true
+    },
+    "kills": 8,
+    "deaths": 4,
+    "outer_open": true,
+    "bunker_complete": false,
+    "completed": false,
+    "pending": 0,
+    "limits": "Private exact-owner/source/definition/revision guard. Explicit two-capability target-definition migration; no source progress invented, no old terminal replay. Fresh ordinary Current/Ready/Started and new native node observations remain required."
+  },
+  "checks": {
+    "normal_focused": "PASS BAP2.018s/game0.298s/investment0.139s",
+    "private_focused": "PASS BAP0.438s",
+    "node_recovery_cohort": "PASS BAP1.431s/game0.300s",
+    "lockorder": "PASS BAP2.397s",
+    "normal_staticcheck": "PASS pinned0.8.1 ./...",
+    "private_staticcheck": "PASS pinned0.8.1 ./...",
+    "race5": "PASS BAP72.844s/game4.592s"
+  },
+  "limits": [
+    "Native ordinary respawn/reallocation comparison passed; subsequent node destruction after respawn remains pending.",
+    "First-person interior view is largely black; the death camera showed gray environment detail. Cause not established.",
+    "Nodes B/C, Captain, Silos, Kovik, Hoard, native Results and return remain unverified.",
+    "No generic F4 missing/death semantics, licensing policy or commercial ownership changed."
+  ],
+  "native_after_fix": {
+    "observed_at_unix": 1796179889.2393844,
+    "snapshot_revision": 509,
+    "player_before": "58fac010",
+    "player_after": "3bfacd9a",
+    "death_cause": "Splicer Vandal / Wire Rifle",
+    "ordinary_respawn": "held Square",
+    "stats_before": {
+      "kills": 8,
+      "deaths": 4
+    },
+    "stats_after": {
+      "kills": 8,
+      "deaths": 5
+    },
+    "node_b": {
+      "generation": 2,
+      "sequence": 3,
+      "has_live_entity": true
+    },
+    "node_c": {
+      "generation": 2,
+      "sequence": 3,
+      "has_live_entity": true
+    },
+    "earned_node_a_retained": true,
+    "earned_outside_squad_clears_retained": 4,
+    "outer_open_retained": true,
+    "pending": 0,
+    "private_observation": "runs/roi-wretched-eye-native/catalog-respawn-generation-native.json",
+    "assist": "Maximum-vitality scale100 requested for600s; native recalculation restored baseline after14s, helper stopped and journal verified restoration. No active helper during death.",
+    "wire": {
+      "b": [
+        {
+          "frame": 293,
+          "at": 1796179476.90951,
+          "record_index": 4,
+          "generation": 1,
+          "sequence": 1,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "ca7d8e40bddf184811446a661a389b7a96647b79298583bb72068c751e79c029"
+        },
+        {
+          "frame": 1284,
+          "at": 1796179888.3187582,
+          "record_index": 0,
+          "generation": 1,
+          "sequence": 2,
+          "live": false,
+          "bound_value_present": false,
+          "frame_payload_sha256": "1f7b75293fddae37d2e5f328aa569dbcdf94f13b75b58bf2e056732f66538f9d"
+        },
+        {
+          "frame": 1285,
+          "at": 1796179888.3275263,
+          "record_index": 1,
+          "generation": 2,
+          "sequence": 3,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "6e51a00d5392eaaf49ba941a330f0cb6112974344b587727951b8afa03a0924a"
+        },
+        {
+          "frame": 1548,
+          "at": 1796179996.2548623,
+          "record_index": 0,
+          "generation": 3,
+          "sequence": 5,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "60c27e05315de3200eef4b32cba8dfa6752bc4cef0c083b3923c90dc3bb0d4fe"
+        },
+        {
+          "frame": 2576,
+          "at": 1796180552.846026,
+          "record_index": 0,
+          "generation": 4,
+          "sequence": 6,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "ebde2afa039b93b621794f9b58e4a6c6dfafbeab1a502dec4233ad9112704324"
+        },
+        {
+          "frame": 3048,
+          "at": 1796180784.9099462,
+          "record_index": 0,
+          "generation": 4,
+          "sequence": 7,
+          "live": false,
+          "bound_value_present": false,
+          "frame_payload_sha256": "669cf5c410edbadb3ee12b4dd9e909a4fc276651137f539837eec6e6a434a59c"
+        },
+        {
+          "frame": 3049,
+          "at": 1796180784.9167218,
+          "record_index": 1,
+          "generation": 5,
+          "sequence": 8,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "e9f7daa9dfecd946fbed99db011ccfcd9ab5d47f7b1bc37f6d94649264b553a1"
+        }
+      ],
+      "c": [
+        {
+          "frame": 293,
+          "at": 1796179476.90951,
+          "record_index": 5,
+          "generation": 1,
+          "sequence": 1,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "ca7d8e40bddf184811446a661a389b7a96647b79298583bb72068c751e79c029"
+        },
+        {
+          "frame": 1284,
+          "at": 1796179888.3187582,
+          "record_index": 1,
+          "generation": 1,
+          "sequence": 2,
+          "live": false,
+          "bound_value_present": false,
+          "frame_payload_sha256": "1f7b75293fddae37d2e5f328aa569dbcdf94f13b75b58bf2e056732f66538f9d"
+        },
+        {
+          "frame": 1285,
+          "at": 1796179888.3275263,
+          "record_index": 2,
+          "generation": 2,
+          "sequence": 3,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "6e51a00d5392eaaf49ba941a330f0cb6112974344b587727951b8afa03a0924a"
+        },
+        {
+          "frame": 1548,
+          "at": 1796179996.2548623,
+          "record_index": 1,
+          "generation": 3,
+          "sequence": 5,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "60c27e05315de3200eef4b32cba8dfa6752bc4cef0c083b3923c90dc3bb0d4fe"
+        },
+        {
+          "frame": 2576,
+          "at": 1796180552.846026,
+          "record_index": 1,
+          "generation": 4,
+          "sequence": 6,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "ebde2afa039b93b621794f9b58e4a6c6dfafbeab1a502dec4233ad9112704324"
+        },
+        {
+          "frame": 3048,
+          "at": 1796180784.9099462,
+          "record_index": 1,
+          "generation": 4,
+          "sequence": 7,
+          "live": false,
+          "bound_value_present": false,
+          "frame_payload_sha256": "669cf5c410edbadb3ee12b4dd9e909a4fc276651137f539837eec6e6a434a59c"
+        },
+        {
+          "frame": 3049,
+          "at": 1796180784.9167218,
+          "record_index": 2,
+          "generation": 5,
+          "sequence": 8,
+          "live": true,
+          "bound_value_present": true,
+          "frame_payload_sha256": "e9f7daa9dfecd946fbed99db011ccfcd9ab5d47f7b1bc37f6d94649264b553a1"
+        }
+      ]
+    },
+    "repeated_respawns": {
+      "generations": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "final_snapshot_revision": 1223,
+      "final_stats": {
+        "kills": 8,
+        "deaths": 8
+      },
+      "earned_a_and_squad_clears_unchanged": true,
+      "new_credit": false
+    },
+    "decoder_limit": "Historical private native inspector parsed1351/1365 sense batches. The retained selected F4 rows decode;14 unrelated mixed batches were unsupported by that inspector. No whole-trace success is claimed."
+  },
+  "renderer_handoff": {
+    "private_directory": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-renderer-handoff-20261202",
+    "snapshot_revision": 1223,
+    "state_sha256": "6114ed321d1c442fcecb7273498463e5739a4b775e2161a0c0c1235dbfd97de5",
+    "sqlite_sha256": "523771e7c859c1e12a698603afa8c607498f6c13af3a1a6f6c675fec33cb8c53",
+    "stats": {
+      "kills": 8,
+      "deaths": 8
+    },
+    "nodes": {
+      "a": true
+    },
+    "outer_open": true,
+    "pending": 0,
+    "owned_client_and_server_exit": 0,
+    "brightness_diagnostic": "Ordinary UI4\u21927 did not recover the dark interior; separate live/third-person emote and deathcam screenshots retained. No renderer causality established.",
+    "private_continuation_binary_sha256": "c9a22880a47008eff65a0e58da7f406ac9c117f3e92384ae49b803235c1a8d6b",
+    "private_continuation_changes": "Only two private exact-source importer/test files updated to this earned cutoff. Production code, definition and script unchanged."
+  }
+}

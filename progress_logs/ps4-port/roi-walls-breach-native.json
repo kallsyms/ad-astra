@@ -1,0 +1,129 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-12-02T04:24:35Z",
+  "activity": "The Walls Come Down",
+  "native_node": 389,
+  "trial": "roi-walls-breach",
+  "server_sha256": "d09da20cafbc889258d00f86baf77315d6e4bb1466a3653f2fc70276316b2007",
+  "emulator_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "build_receipt": "progress_logs/ps4-port/roi-walls-breach-replay-build.json",
+  "spawn_receipt": "progress_logs/ps4-port/roi-walls-breach-player-groups.json",
+  "scope": {
+    "kind": "segmented continuation of genuinely earned Breach arrival",
+    "source_database_sha256": "814562e34e7e8deed993f524b6a8d54c14cc77089a8ebe9be3271d0e97b28203",
+    "source_snapshot_sha256": "615c9da116f292c351cb399cb6dcbe18c88daa944dfcc23cf8f00ce7e9616adc",
+    "source_revision": 27,
+    "preserved_earned_stages": ["pursue-sepiks", "cross-breach"],
+    "initial_deaths": 2,
+    "initial_kills": 0,
+    "native_quest_scalar_159": 200,
+    "positioning": "Ordinary native insertion at installed player group68935472 before the short stairs; no position memory write.",
+    "supplied_objective_combat_quest_reward_credit": false
+  },
+  "actual_initial_admission": {
+    "scene": "slice-16",
+    "map": 2,
+    "stage": "follow-signs",
+    "needs_restore": false,
+    "interrupted": false,
+    "scene_epoch": 4,
+    "observation_epoch": 1,
+    "player_group": "68935472",
+    "authored_position": [324.5000915527344, -795.7122192382812, 13.052112579345703],
+    "observed_position": [324.5000915527344, -795.7122192382812, 13.062112808227539],
+    "yaw_degrees": -22.318679033093787,
+    "eye_height": 1.587397575378418,
+    "private_camera_receipt_sha256": "e4e6a710c00597f6995103a95dc23b402daab5442c6aab04f75c5f78ddbb54a1"
+  },
+  "ordinary_short_stairs": {
+    "body": "01fac05c",
+    "source_camera_qualified": true,
+    "poses": [
+      [376.8294678, -796.6154785, 13.0373955],
+      [384.8410339, -797.9515991, 13.9404297],
+      [388.6708069, -798.5888672, 15.5931158],
+      [392.0603333, -799.2223511, 15.5971193],
+      [391.9576111, -796.8983154, 15.6713724],
+      [392.0499573, -793.7239380, 17.3259945],
+      [391.7701721, -789.6693726, 17.4229908],
+      [391.6966858, -785.3068848, 17.3718491]
+    ],
+    "method": "Slight ordinary right look before the catwalk corner, W up the first flight, A north across the landing and up the second flight, then ordinary northward movement.",
+    "repeat": "After actual death3, body3ffacb79 repeated both flights through ordinary controls.",
+    "upper_spawn_group_used": false,
+    "limit": "These measured controller-driven samples do not authorize interpolated memory hops."
+  },
+  "population": {
+    "actual_outbound_trace": "authenticated-state/roi-walls-breach-srv/connection-001.bap.jsonl",
+    "actual_outbound_frame": 282,
+    "epoch": 0,
+    "object_registry": "e5211e7b",
+    "family": 1,
+    "indices": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18],
+    "generation": 1,
+    "default_quota": [1],
+    "quota_overrides": {"11": [1, 1], "13": [1, 1]},
+    "requested_member_slots": 16,
+    "wire_review": "Coordinator independently decoded the actual packet; this establishes authority publication, not a complete native census.",
+    "observed_position": [462.3393859863281, -768.5564575195312, 7.3466105461120605],
+    "visible_attacking_types": ["Dreg", "Vandal", "Shank"],
+    "retail_landmarks": ["two snow-capped vents", "red diagonal duct", "orange grated ramp"],
+    "image": "progress_logs/ps4-port/roi-walls-breach-native-population.jpg",
+    "image_sha256": "ecb9f40fa9897489e99f145e3cb8307f076245db0706b71d8ce5b17d79a4cab8",
+    "original_png_sha256": "28f6244d946183e5fc19529131ef631fb537f33e1b04fbb217ae5343640222af",
+    "image_derivation": "Full-frame JPEG encoding, ffmpeg q:v3; no resize or crop.",
+    "limits": "No per-cohort native identity/census or new kill is claimed. The orange ramp remains untraversed."
+  },
+  "genuine_same_scene_respawn": {
+    "source_body": "01fac05c",
+    "replacement_body": "3ffacb79",
+    "deaths_after": 3,
+    "kills_after": 0,
+    "scene_after": "slice-16",
+    "stage_after": "follow-signs",
+    "scene_epoch_after": 5,
+    "earned_stage_count_after": 2,
+    "respawn_group": "68935472",
+    "limit": "Death followed vitality02 restoration during incoming combat; precise death cause was not independently classified."
+  },
+  "bounded_player_assists": [
+    {"journal": "vitality01.jsonl", "sha256": "ee3744f7eccf28804af42ef09524e6b6895769a8b903496a47058e4492116660", "scale": 100, "started_unix": 1796183491.6807485, "restored_unix": 1796184091.6894908},
+    {"journal": "vitality02.jsonl", "sha256": "595e3ffcdfad7f0a391ce79735f8f5da5609885f6b17c397b02f1f34937b48f7", "scale": 100, "started_unix": 1796184130.1794527, "restored_unix": 1796184730.1884744},
+    {"journal": "vitality03.jsonl", "sha256": "0b238413012f2f8ac075cb1b46e45cca6f3fbaa44ff618f9f2e80b1c4879ced5", "scale": 100, "started_unix": 1796184935.0948932, "restored_unix": 1796185421.213469}
+  ],
+  "assist_policy": {
+    "original_and_verified_restored_limits": [65, 65, 85, 85],
+    "scaled_limits": [6500, 6500, 8500, 8500],
+    "super_refill_memory_writes": 0,
+    "enemy_or_mission_memory_writes": 0
+  },
+  "observation_guard_boundary": {
+    "last_owned_body": "3ffacb79",
+    "last_owned_body_position": [499.68017578125, -769.8004150390625, 3.597752094268799],
+    "failure": "view origin is outside the supported near-body pose",
+    "action": "Movement stopped; vitality03 was interrupted and restored. Independent read-only review requested without weakening the guard.",
+    "pad_witness_sha256": "cb7d957dcb4e71b0c35a580896de7985f6dd480ff7e3dde40473146b343c05cd",
+    "pad_witness": "J500 produced only right-stick left then neutral, left stick neutral, triggers zero, interception false. Camera yaw endpoints did not establish a stable turn rate or unsolicited-key fault.",
+    "further_objective_or_reward_credit": false
+  },
+  "final_preserved_cutoff": {
+    "revision": 19,
+    "deaths": 4,
+    "kills": 0,
+    "earned_stage_count": 2,
+    "stage": "follow-signs",
+    "scene": "slice-16",
+    "scene_epoch": 6,
+    "pending_commands": 0,
+    "completed": false,
+    "database_sha256": "222e7091e68b2757961cdf52ec1ec3c0f84be4ca872d8a551ed0f68d18511fcd",
+    "snapshot_sha256": "9736d932b059a1c0fa8c179390d6575ba39675cfd932d62b12056d87908b754b",
+    "teardown": "After all helpers restored, actual death4 returned a fresh body to the blue player group. Both owned containers then stopped exit0; no helper remains active."
+  },
+  "remaining_native_coverage": [
+    "Orange ramp and upper red-pipe corridor",
+    "Graveyard arrival and SIVA scan",
+    "Rocketyard transfer, sensor-grid scan and required combat",
+    "Walls ending, Results, once-only quest claim and actual Iron Temple NPC handoff"
+  ]
+}

@@ -142,7 +142,7 @@ func TestROICampaignOuterNativeWriterPublishesOneOwnedEntry(t *testing.T) {
 			binding.WriteBit(true)
 			writeWorldDelta(&binding, worldAuthority{Identity: map[int]uint64{0: 3, 3: core.Join.ServiceToken}})
 			advance(NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, binding.Bytes(), 0))
-			advance(movieCurrentRequest(join, definition.Global.InitialInsertion, EmptyDefinitionHash))
+			advance(movieCurrentRequest(join, definition.Global.InitialInsertion, definition.Global.InitialSpawnHash))
 			advance(roiCampaignNativePlayerFeedback(t, primary, definition.Global.InitialInsertion>>3, 1, false))
 			advance(roiCampaignNativePlayerFeedback(t, primary, definition.Global.InitialInsertion>>3, 2, true))
 			if len(entries) != 1 || core.PlayerEntry == nil || !core.PlayerEntry.published {

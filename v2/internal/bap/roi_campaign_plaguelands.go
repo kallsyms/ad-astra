@@ -1,6 +1,7 @@
 package bap
 
 const (
+	roiPlagueCatalog         = "orbis56578_roi_the_plaguelands"
 	roiPlagueMission  uint32 = 0xcb140fae
 	roiPlagueBunker   uint32 = 0x7aae6008
 	roiPlagueTrenches uint32 = 0x56182075
@@ -8,7 +9,7 @@ const (
 
 func roiPlaguelandsChapter() roiCampaignChapter {
 	chapter := roiCampaignChapter{
-		Kind: "the-plaguelands", Symbol: "mission_hound", Catalog: "orbis56578_roi_the_plaguelands", Destination: "cosmo_plaguelands",
+		Kind: "the-plaguelands", Symbol: "mission_hound", Catalog: roiPlagueCatalog, Destination: "cosmo_plaguelands",
 		Selection: DirectorSelection{ActivityHash: 2446491566, ActivityType: 1686739444}, Index: 391,
 		Primary: 0x03ab28c1, Public: 0x6f6109d6, Bubbles: 25, Initial: 112, Playable: 112, Registry: roiPlagueMission,
 		Phases:         []uint32{0x72934776, 0x471a595e, 0xb8d53a79, 0x98b39480, 0xb7a70326, 0xea3d19cc},
@@ -88,7 +89,7 @@ func roiPlaguelandsChapter() roiCampaignChapter {
 		roiCampaignStage{ID: "destroy-walker", Map: 20, Phase: 5,
 			Objective: "phase_trenches_destroy.trenches_kill_tank_generic_obj._player_objective",
 			Witnesses: []roiCampaignWitness{{ID: "perfected-walker", Type: "actor", Registry: roiPlagueTrenches,
-				Name: "hound_trenches_siva_tank_squad__tank", Family: 2, Combatant: 0x03b6df51}},
+				Name: "hound_trenches_siva_tank_squad__tank", Family: 2, Combatant: 0x95e05fbd}},
 			Population: []roiCampaignPopulation{{roiPlagueTrenches, "hound_trenches_siva_tank_squad", "hound_bunker_sivatank_enemy_obj", 1, 0,
 				[]missionFixedActorDefinition{{Name: "hound_trenches_siva_tank_squad__tank", SquadIndex: 36, MemberNameHash: 0xbf231591, State: ActorSensorState{Enabled: true}}}}}})
 	return chapter
@@ -103,26 +104,28 @@ func roiPlaguelandsInitialObjects(scene packageSceneDefinition) ([]storySensorCo
 }
 
 func roiPlaguelandsMechanics(stage *roiCampaignStage, state map[string]any, index int32) ([]storySensorCommand, error) {
-	earned, _ := state["earnedStages"].(map[string]any)
 	if index == 32 {
-		blocked := earned["destroy-shield-generators"] != true
-		return []storySensorCommand{{Role: 1, Registry: roiPlagueBunker, Name: "bunker_int_shield_barrier", Family: 4,
-			State: ObjectInitialState{Enabled: blocked}}}, nil
+		earned, _ := state["earnedStages"].(map[string]any)
+		// F22:37 binds the F4:1 placement. Its render and collision components
+		// require position_off, which the device deselects at motion 1.
+		return []storySensorCommand{deviceControllerMotion(roiPlagueBunker, "bunker_int_shield_barrier_device",
+			earned["destroy-shield-generators"] == true)}, nil
 	}
 	if index != 160 {
 		return nil, nil
 	}
-	proofs, _ := state["stageProofs"].(map[string]any)
 	var commands []storySensorCommand
 	for _, gun := range []struct{ name, proof string }{
 		{"hound_turret_aa_gun_1", "gun-one"}, {"hound_turret_aa_gun_2", "gun-two"}, {"hound_turret_aa_gun_3", "gun-three"},
 	} {
-		target := float32(1)
-		if earned["disable-guns"] == true || stage.ID == "disable-guns" && proofs["bound-object-dead/"+gun.proof] == true {
-			target = 0
-		}
-		commands = append(commands, storySensorCommand{Role: 1, Registry: roiPlagueTrenches, Name: gun.name, Family: 22,
-			DeviceTargets: []DeviceChannelTarget{{Channel: deviceControllerMotionChannel, Target: target}}})
+		commands = append(commands, deviceControllerMotion(roiPlagueTrenches, gun.name,
+			!roiPlagueArtilleryDisabled(stage.ID, state, gun.proof)))
 	}
 	return commands, nil
+}
+
+func roiPlagueArtilleryDisabled(stage string, state map[string]any, name string) bool {
+	earned, _ := state["earnedStages"].(map[string]any)
+	proofs, _ := state["stageProofs"].(map[string]any)
+	return earned["disable-guns"] == true || stage == "disable-guns" && proofs["bound-object-dead/"+name] == true
 }

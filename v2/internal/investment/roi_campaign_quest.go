@@ -249,7 +249,8 @@ func roiCampaignEventBindings() []QuestObjectiveEventBinding {
 
 // OrbisCharacterNativeValues accepts a separately qualified native vector.
 // A legacy PS3 vector and an absent imported baseline do not establish all
-// 1,024 Orbis values. The optional state must be explicitly imported/earned.
+// 1,024 Orbis values. Fresh native creation uses its qualified zero constructor;
+// existing unknown profiles are never implicitly backfilled by this reader.
 func OrbisCharacterNativeValues(profile string) ([]int32, error) {
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(profile), &fields); err != nil {

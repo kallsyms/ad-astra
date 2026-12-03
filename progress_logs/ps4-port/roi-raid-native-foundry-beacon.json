@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-01",
+  "build": "roi-raid-native-startup-build.json",
+  "selection": "normal Wrath via ordinary Director",
+  "private_registration_only": true,
+  "world": {
+    "rendered_first_person": true,
+    "normal_player_movement": true,
+    "native_scorch_cannon_death": true,
+    "ordinary_square_respawn": true,
+    "bap_connection_stable_after_startup_fix": true
+  },
+  "beacon_contact": {
+    "registry": "9248431d",
+    "family": 4,
+    "index": 33,
+    "source_template": "8179eea1",
+    "source_position": [
+      490.509765625,
+      -211.6173095703125,
+      6.903140068054199
+    ],
+    "observed_player_position": [
+      490.26885986328125,
+      -213.8237762451172,
+      8.306406021118164
+    ],
+    "actual_actions": "ordinary walking, strafing and double-jump; no position write",
+    "native_ui": "Voltage Rising 0:14",
+    "screenshot": "roi-raid-native-voltage-rising.png",
+    "sensor_before": {
+      "frame": 169,
+      "time_unix": 1796165041.4209192,
+      "sequence": 1,
+      "has_live_object": true,
+      "requested_bound_entity_response": true,
+      "parent_present": false
+    },
+    "sensor_after": {
+      "frame": 1455,
+      "time_unix": 1796165517.111,
+      "sequence": 2,
+      "has_live_object": false,
+      "values_present": false
+    },
+    "personal_server_receipt_qualified": false
+  },
+  "traffic": {
+    "trace_prefix_bytes": 665191,
+    "trace_prefix_sha256": "01ffa0bdc7437d83996a0d6102b0298712fb7d48269e7872d9dba85b3a379b21",
+    "incidents": [
+      {
+        "frame_order": 168,
+        "frame_ts": 1796165040.4495773,
+        "native_events": [
+          566,
+          3615,
+          2014
+        ],
+        "argument_count": null,
+        "payload_bytes": 76,
+        "payload_sha256": "1a6b91d9976b22769edfb519a2f7d7639b2a28c29c1db0704231a7237ca2af8e"
+      },
+      {
+        "frame_order": 358,
+        "frame_ts": 1796165101.7255425,
+        "native_events": [
+          734,
+          1825,
+          2079,
+          2767
+        ],
+        "argument_count": null,
+        "payload_bytes": 196,
+        "payload_sha256": "d2d817138134c56e4d0a3753efb35bc6779204b14718b7f7869c39e7555c227d"
+      },
+      {
+        "frame_order": 453,
+        "frame_ts": 1796165135.8374178,
+        "native_events": [
+          566,
+          3749,
+          222
+        ],
+        "argument_count": null,
+        "payload_bytes": 76,
+        "payload_sha256": "9ccb4ac2bf6ecd87af7e2de4bee8cc8d34f5a8b2c75d702bdefa102faad0f1c1"
+      }
+    ]
+  },
+  "limits": [
+    "No C12 incident is emitted at beacon contact in this captured prefix; the only three incidents predate contact.",
+    "Global source-bound F4 retirement does not identify the collecting player.",
+    "Native voltage effect remains visible at 0:00; no server expiry/completion callback may be assumed.",
+    "Source effect stack identity and a current personal report are still required before server voltage/deposit credit."
+  ],
+  "assistance": {
+    "initial_trial_unassisted_death": true,
+    "navigation_first_interval": {
+      "maximum_stat_scale": 100,
+      "bound_seconds": 300,
+      "restored_before_contact": true
+    },
+    "station_return_interval": {
+      "maximum_stat_scale": 100,
+      "bound_seconds": 180,
+      "stopped_with_sigint": true,
+      "same_life_restoration_verified": true
+    },
+    "enemy_or_sensor_writes": false,
+    "position_writes": false
+  },
+  "server_result": {
+    "started": true,
+    "phase": "foundry",
+    "stations": [
+      0,
+      0,
+      0
+    ],
+    "impacts": 0,
+    "completed": false,
+    "activity_awards": 0
+  },
+  "screenshot_sha256": {
+    "roi-raid-native-foundry-world.png": "fb963e531644866b39db8495e98c8d8a4cfddb410e1071521cbc2e294c095d46",
+    "roi-raid-native-voltage-rising.png": "3b6b39ad7e3746298e671b6ab062ac9f89f6fead3fe43f4472fbfdca87735746"
+  },
+  "player_token_observation": {
+    "trace_prefix_bytes": 891957,
+    "trace_prefix_sha256": "89659e5b050481f48fa1b80ed9be4723754d31ff045bf5cb9302147e416af1d1",
+    "decoded_batches": 1325,
+    "decode_failures": 0,
+    "samples": [
+      {
+        "frame": 151,
+        "time_unix": 1796165032.7358904,
+        "sequence": 1,
+        "object_token_count": 0,
+        "tracked_tokens_present": false
+      },
+      {
+        "frame": 164,
+        "time_unix": 1796165040.3472302,
+        "sequence": 2,
+        "object_token_count": 0,
+        "tracked_tokens_present": false
+      },
+      {
+        "frame": 361,
+        "time_unix": 1796165101.9393501,
+        "sequence": 3,
+        "object_token_count": 0,
+        "tracked_tokens_present": false
+      },
+      {
+        "frame": 445,
+        "time_unix": 1796165132.1853502,
+        "sequence": 4,
+        "object_token_count": 0,
+        "tracked_tokens_present": false
+      },
+      {
+        "frame": 454,
+        "time_unix": 1796165135.8470435,
+        "sequence": 5,
+        "object_token_count": 0,
+        "tracked_tokens_present": false
+      }
+    ],
+    "limit": "No F12 update or tracked token is observed at native beacon contact. This is a capture negative, not a proof that every possible effect report is absent."
+  }
+}

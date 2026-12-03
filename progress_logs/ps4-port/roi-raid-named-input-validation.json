@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "scope": "Source-qualified named player decoder and bounded Siege socket production input; no native socket gameplay acceptance or full raid registration.",
+  "files": {
+    "v2/internal/bap/roi_raid_named_incident.go": "c6e7e9d2e97ba8f8ca4940eb35142cfbf075398a3b0637a524e9b28831de5689",
+    "v2/internal/bap/roi_raid_named_incident_test.go": "d28ffa152eb7e89687c3c550a1d87a39c903a9c55eb669662e926adb862e4159",
+    "v2/internal/bap/roi_raid_siege_socket.go": "a4dd0ceb4940b97570098fbd5d3be058161091d76bd1b6c4f8f5e08e21a4762c",
+    "v2/internal/bap/roi_raid_siege_socket_test.go": "cb0c791d616922c1e7bf7d85ed9be294841ebddeed23c36e5af6adb7c8ca0813",
+    "v2/internal/bap/roi_raid_input.go": "130c68078c6da30795fab5f0a11acd667346d64c02baaa557498bbd5f28b9e35",
+    "tools/ps4/roi_raid_named_incident_contract.py": "cf1a0b82f7b39acc74bed3467a732651228585968c7b7652952187ac3190bed2",
+    "progress_logs/ps4-port/roi-raid-named-incident-source.json.gz": "e8a5509c7324dacb83c660cb560a191d0cee06d861d6c373237745ba3419206e"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "result": "PASS",
+      "bap_seconds": 8.35,
+      "game_seconds": 7.631
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run 'TestROIRaid(Siege|NamedPlayer)' -count=5",
+      "result": "PASS",
+      "bap_seconds": 9.987
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "result": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "limits": [
+    "Earlier encounter projections in socket fixtures are explicitly trusted setup.",
+    "Native accepted-use versus F4 retirement ordering is not captured; death-first remains conservative failure.",
+    "No current Foundry station attribution or voltage ownership credit from these changes."
+  ],
+  "postcheck_comment_only": "Shared input comment updated to describe the now-qualified socket path; no behavior change after recorded cohort."
+}

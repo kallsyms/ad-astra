@@ -107,6 +107,16 @@ func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
 	return decodeStorySenseForBuild(data, bapwire.ClientBuildPS3)
 }
 
+// DecodeStorySenseForBuild preserves the selected client's native schema and
+// identities. Offline inspection must choose the captured build explicitly;
+// this does not normalize Orbis records into the legacy mission dialect.
+func DecodeStorySenseForBuild(data []byte, build bapwire.ClientBuild) (StorySenseUpdate, error) {
+	if build != bapwire.ClientBuildPS3 && build != bapwire.ClientBuildOrbis56578 {
+		return StorySenseUpdate{}, fmt.Errorf("unsupported story sense client build %q", build)
+	}
+	return decodeStorySenseForBuild(data, build)
+}
+
 func decodeStorySenseForBuild(data []byte, build bapwire.ClientBuild) (StorySenseUpdate, error) {
 	r := newBubbleReader(data)
 	r.build = build

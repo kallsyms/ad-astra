@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-02",
+  "build": 56578,
+  "scope": "Actual Wretched node A hit/removal and normalized-player observer regression",
+  "source_contract": "progress_logs/ps4-port/roi-wretched-node-source.json.gz",
+  "negative_binary_sha256": "e06be56dd47adc0c1f413430891f101e3201329ea079a9197eb0f0e94ba3870b",
+  "successor_binary_sha256": "ed77c2b9a06fbab07e01b16025d65aa4ca8f543d87faf0ce724744ff7a46eea4",
+  "successor_private_source": "/home/nickgregory/d1-ps4-lab/roi-catalog/wretched-node-normalized-src",
+  "successor_private_binary": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261202-wretched-node-normalized",
+  "native_episode": {
+    "private_archive": "runs/roi-wretched-eye-native/before-node-normalized-20261202",
+    "connection": 2,
+    "map_index": 32,
+    "scene_epoch": 3,
+    "observation_epoch": 1,
+    "player_body": "06fac00d",
+    "position": [
+      257.39361572265625,
+      164.46267700195312,
+      -0.8012403249740601
+    ],
+    "node": {
+      "registry": "f71dac2a",
+      "family": 4,
+      "index": 107,
+      "generation": 1
+    },
+    "positive": {
+      "frame": 2276,
+      "timestamp": 1796175621.0639153,
+      "sequence": 1,
+      "live": true,
+      "bound_value_count": 1,
+      "body_sha256": "b8d0830dfa45bcf777126e77ace9a0c6eeb1958019d0b8b7db0b1d4d665b1981"
+    },
+    "removal": {
+      "frame": 2662,
+      "timestamp": 1796175832.4452338,
+      "sequence": 2,
+      "live": false,
+      "bound_value_count": 0,
+      "body_sha256": "c2cdc0aa86ee770e8f44425bcd54a45484dc511902840b53b6579750afbfaa24"
+    },
+    "player_updates": [
+      {
+        "frame": 2617,
+        "sequence": 3
+      },
+      {
+        "frame": 2657,
+        "sequence": 4
+      },
+      {
+        "frame": 2659,
+        "sequence": 5
+      }
+    ],
+    "player_update_invariants": {
+      "ready": true,
+      "started": true,
+      "dead": false,
+      "content_ordinal": 4,
+      "shared_decode_succeeds": true,
+      "erroneous_second_native_decode_fails": true
+    },
+    "controls": [
+      "Same admitted map, scene/observation epochs, player body and death count3 throughout the shot/removal episode.",
+      "Idle, movement and missed shots left the active node live.",
+      "Three visible918 primary hits left the node live before the final five-shot burst removed it.",
+      "Prior real player death invalidated the live witness and awarded no node progress."
+    ],
+    "assistance": "Owned player maximum-vitality100x only, bounded600s; stopped after309s and exact65/65/85/85 restoration verified. No enemy, object, sensor or progression memory writes.",
+    "screenshots_private": [
+      "catalog-node-low-shot.png",
+      "catalog-node-second-damage.png",
+      "catalog-node-burst-damage.png"
+    ],
+    "result": "Physical node destruction and native live-to-removed proven; e06 HUD remained0/3 because its observer lost the prior live witness. No node credit retroactively supplied."
+  },
+  "serving_bug": {
+    "outer_handler": "server.handleSelectedAccount normalizes Orbis C06 before the adapter.",
+    "old_observer": "Decoding normalized F12 again as Orbis fails and clears the mission-local node witness.",
+    "fix": "Use the shared mission decoder at this adapter boundary; malformed uncommitted input is not a negative life observation.",
+    "files": [
+      "v2/internal/bap/roi_strike_node_retirement.go",
+      "v2/internal/bap/roi_strike_node_retirement_test.go"
+    ],
+    "regression": "TestROIStrikeNativeNodeRetirementSurvivesOuterPlayerUpdates fails the old observer (scope revision2), passes the corrected actual outer native live/F12/removal path."
+  },
+  "checks": {
+    "focused": "PASS BAP1.546s/game0.323s/investment0.120s",
+    "lockorder": "PASS BAP1.918s",
+    "staticcheck": "PASS pinned0.8.1 ./...",
+    "race5": "PASS BAP56.917s/game4.453s"
+  },
+  "limits": [
+    "Generic F4 absence still does not mean boundDead.",
+    "No active untouched sibling was available before the outside encounter gate; that comparison is unmeasured.",
+    "Fresh player-life and ordinary map-unload behavior still require their own current observation; old-life evidence must not be reused."
+  ],
+  "deployment": {
+    "private_server": "d1ps4-roi-wretched-eye-native-srv",
+    "private_client": "d1ps4-roi-wretched-eye-native",
+    "client_pid": 716580,
+    "client_start_ticks": 41207321,
+    "binary_only_successor": true,
+    "tmpfs_uid1000_sqlite_verified": true,
+    "same_database_and_immutable_cutoff": true,
+    "previous_instance_and_trace_preserved": true
+  },
+  "successor_native_positive": {
+    "binary_sha256": "ed77c2b9a06fbab07e01b16025d65aa4ca8f543d87faf0ce724744ff7a46eea4",
+    "player_body": "59fac00d",
+    "same_living_player": true,
+    "visible_damage": 918,
+    "hud": "1 of 3",
+    "nodes": {
+      "a": true
+    },
+    "retirement": {
+      "generation": 1,
+      "liveSequence": 1,
+      "retiredSequence": 2
+    },
+    "scope_revision": 1,
+    "generic_boundDead": false,
+    "screenshot": "progress_logs/ps4-port/roi-wretched-native-node-a.jpg",
+    "screenshot_sha256": "647d6b5369f00574c167cb76482cc664e73ea8bd1b6424c0952dcd543d97a2f0",
+    "outside_new_real_kills": 5,
+    "outside_consumed": [
+      2,
+      3
+    ],
+    "physical_outer_door_crossing": true
+  }
+}

@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "image_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "sources": {
+    "80a5ffcd": {
+      "size": 61896,
+      "sha256": "1bbaca1d43a948b3c001bacf9f2b0f93d541e1e2fae611bd37367bb9a1e94a54"
+    },
+    "80a5ffcc": {
+      "size": 44648,
+      "sha256": "5e7ce8d69cf984c8a5a7e3db6ae158b2a88ffa7ac33c0f915cdec120e147956e"
+    },
+    "81813548": {
+      "size": 1760,
+      "sha256": "be77a598778797415da3560c53cdeef013d25c9834fe14702940baadd79b9ada"
+    },
+    "8181354a": {
+      "size": 1760,
+      "sha256": "00c312b3868ddb2904b82824de2da99d5d2bee371f95ae58c370b56f097a6b19"
+    },
+    "8181354c": {
+      "size": 1760,
+      "sha256": "f9b0e4e0ef82ac7e8e849d24b101e5a276551f82907334525a1ee53210e7d380"
+    }
+  },
+  "torches": [
+    {
+      "slot": 9,
+      "interaction_tag": "81813548",
+      "root": 920,
+      "availability_offset": 1256,
+      "public_flag": "cced544a",
+      "runtime_flag": 6241,
+      "scope": 3,
+      "character_source_slot": 1499,
+      "flag_metadata_offset": 49976,
+      "source_mapping_offset": 39128,
+      "activation_mode": 0,
+      "intrinsic_criteria_count": 0
+    },
+    {
+      "slot": 10,
+      "interaction_tag": "8181354a",
+      "root": 920,
+      "availability_offset": 1256,
+      "public_flag": "3dfae873",
+      "runtime_flag": 6242,
+      "scope": 3,
+      "character_source_slot": 1500,
+      "flag_metadata_offset": 49984,
+      "source_mapping_offset": 39136,
+      "activation_mode": 0,
+      "intrinsic_criteria_count": 0
+    },
+    {
+      "slot": 11,
+      "interaction_tag": "8181354c",
+      "root": 920,
+      "availability_offset": 1256,
+      "public_flag": "3eb92400",
+      "runtime_flag": 6243,
+      "scope": 3,
+      "character_source_slot": 1501,
+      "flag_metadata_offset": 49992,
+      "source_mapping_offset": 39144,
+      "activation_mode": 0,
+      "intrinsic_criteria_count": 0
+    }
+  ],
+  "native_consumers": {
+    "003c5b00": {
+      "start": "003c5b00",
+      "end": "003c5be0",
+      "sha256": "2857fc6a1b444e103066c459e51fc556b20d9abe151931acc256e989d9c434dd",
+      "instructions": [
+        {
+          "rva": "003c5b6e",
+          "operation": "mov",
+          "operands": "eax, dword ptr [r12 + rbx + 0x150]"
+        },
+        {
+          "rva": "003c5b76",
+          "operation": "cmp",
+          "operands": "eax, 0x811c9dc5"
+        },
+        {
+          "rva": "003c5b7b",
+          "operation": "je",
+          "operands": "0x3c5bbb"
+        },
+        {
+          "rva": "003c5b7d",
+          "operation": "mov",
+          "operands": "edi, 4"
+        },
+        {
+          "rva": "003c5b82",
+          "operation": "call",
+          "operands": "0x5753c0"
+        },
+        {
+          "rva": "003c5b87",
+          "operation": "mov",
+          "operands": "rdi, rax"
+        },
+        {
+          "rva": "003c5b8a",
+          "operation": "test",
+          "operands": "rdi, rdi"
+        },
+        {
+          "rva": "003c5b8d",
+          "operation": "je",
+          "operands": "0x3c5bbb"
+        },
+        {
+          "rva": "003c5b8f",
+          "operation": "mov",
+          "operands": "si, word ptr [r14 + 0x2f4]"
+        },
+        {
+          "rva": "003c5b97",
+          "operation": "cmp",
+          "operands": "si, -1"
+        },
+        {
+          "rva": "003c5b9b",
+          "operation": "jne",
+          "operands": "0x3c5bb3"
+        },
+        {
+          "rva": "003c5b9d",
+          "operation": "mov",
+          "operands": "eax, dword ptr [rbx + r12 + 0x150]"
+        },
+        {
+          "rva": "003c5ba5",
+          "operation": "mov",
+          "operands": "dword ptr [rbp - 0x38], eax"
+        },
+        {
+          "rva": "003c5ba8",
+          "operation": "lea",
+          "operands": "rsi, [rbp - 0x38]"
+        },
+        {
+          "rva": "003c5bac",
+          "operation": "call",
+          "operands": "0x28eae0"
+        },
+        {
+          "rva": "003c5bb1",
+          "operation": "jmp",
+          "operands": "0x3c5bb8"
+        },
+        {
+          "rva": "003c5bb3",
+          "operation": "call",
+          "operands": "0x28cfb0"
+        },
+        {
+          "rva": "003c5bb8",
+          "operation": "mov",
+          "operands": "r13b, al"
+        },
+        {
+          "rva": "003c5bbb",
+          "operation": "test",
+          "operands": "r13b, r13b"
+        }
+      ]
+    },
+    "003c5550": {
+      "start": "003c5550",
+      "end": "003c5b00",
+      "sha256": "8a528ced8deb4652fe7a894c601e8419d8fa33470a4d75aee6c8dcf8894df9f6",
+      "instructions": [
+        {
+          "rva": "003c56ee",
+          "operation": "mov",
+          "operands": "eax, dword ptr [rbp - 0x94]"
+        },
+        {
+          "rva": "003c56f4",
+          "operation": "test",
+          "operands": "al, 0x20"
+        },
+        {
+          "rva": "003c56f6",
+          "operation": "jne",
+          "operands": "0x3c5708"
+        },
+        {
+          "rva": "003c56f8",
+          "operation": "mov",
+          "operands": "rdi, r15"
+        },
+        {
+          "rva": "003c56fb",
+          "operation": "call",
+          "operands": "0x3c5b00"
+        },
+        {
+          "rva": "003c5700",
+          "operation": "test",
+          "operands": "al, al"
+        },
+        {
+          "rva": "003c5702",
+          "operation": "je",
+          "operands": "0x3c57e6"
+        },
+        {
+          "rva": "003c5708",
+          "operation": "mov",
+          "operands": "eax, dword ptr [rbp - 0x94]"
+        },
+        {
+          "rva": "003c570e",
+          "operation": "test",
+          "operands": "al, 0x10"
+        },
+        {
+          "rva": "003c5710",
+          "operation": "jne",
+          "operands": "0x3c572e"
+        },
+        {
+          "rva": "003c5712",
+          "operation": "lea",
+          "operands": "rdi, [r13 + r14 + 0x130]"
+        },
+        {
+          "rva": "003c571a",
+          "operation": "mov",
+          "operands": "edx, dword ptr [r15 + 0x2c]"
+        },
+        {
+          "rva": "003c571e",
+          "operation": "mov",
+          "operands": "esi, r12d"
+        },
+        {
+          "rva": "003c5721",
+          "operation": "call",
+          "operands": "0x117770"
+        },
+        {
+          "rva": "003c5726",
+          "operation": "test",
+          "operands": "al, al"
+        },
+        {
+          "rva": "003c5728",
+          "operation": "je",
+          "operands": "0x3c57e6"
+        },
+        {
+          "rva": "003c572e",
+          "operation": "mov",
+          "operands": "r12b, byte ptr [r15 + 0x2e8]"
+        },
+        {
+          "rva": "003c5735",
+          "operation": "xor",
+          "operands": "r12b, 1"
+        },
+        {
+          "rva": "003c5739",
+          "operation": "lea",
+          "operands": "rbx, [r15 + 0x2ec]"
+        },
+        {
+          "rva": "003c5740",
+          "operation": "mov",
+          "operands": "rdi, rbx"
+        },
+        {
+          "rva": "003c5743",
+          "operation": "call",
+          "operands": "0x1076c0"
+        },
+        {
+          "rva": "003c5748",
+          "operation": "test",
+          "operands": "al, al"
+        }
+      ]
+    },
+    "003c67b0": {
+      "start": "003c67b0",
+      "end": "003c6820",
+      "sha256": "a2b353627a5dc5cb0bb7a4cd42653149208fe13dc69d69801d9bdd6a8bc794c9",
+      "instructions": [
+        {
+          "rva": "003c67e2",
+          "operation": "mov",
+          "operands": "eax, dword ptr [rsi + 8]"
+        },
+        {
+          "rva": "003c67e5",
+          "operation": "mov",
+          "operands": "ecx, dword ptr [rsi + 4]"
+        },
+        {
+          "rva": "003c67e8",
+          "operation": "mov",
+          "operands": "dl, byte ptr [rsi]"
+        },
+        {
+          "rva": "003c67ea",
+          "operation": "test",
+          "operands": "dl, dl"
+        },
+        {
+          "rva": "003c67ec",
+          "operation": "je",
+          "operands": "0x3c67f8"
+        },
+        {
+          "rva": "003c67ee",
+          "operation": "cmp",
+          "operands": "dl, 1"
+        },
+        {
+          "rva": "003c67f1",
+          "operation": "sete",
+          "operands": "byte ptr [rdi + 0x2e8]"
+        },
+        {
+          "rva": "003c67f8",
+          "operation": "mov",
+          "operands": "dword ptr [rdi + 0x2ec], ecx"
+        },
+        {
+          "rva": "003c67fe",
+          "operation": "mov",
+          "operands": "dword ptr [rdi + 0x2f0], eax"
+        },
+        {
+          "rva": "003c6804",
+          "operation": "mov",
+          "operands": "byte ptr [rdi + 0x2b0], 1"
+        }
+      ]
+    },
+    "003c6e70": {
+      "start": "003c6e70",
+      "end": "003c6f50",
+      "sha256": "177268c313ef3e9670b8131f1ee4ba827f007dc3762ec38882e52c22a351762c",
+      "instructions": [
+        {
+          "rva": "003c6ed7",
+          "operation": "mov",
+          "operands": "r8b, byte ptr [rsi + 4]"
+        },
+        {
+          "rva": "003c6edb",
+          "operation": "mov",
+          "operands": "r10d, dword ptr [rsi]"
+        },
+        {
+          "rva": "003c6ede",
+          "operation": "mov",
+          "operands": "esi, 0xffffffff"
+        },
+        {
+          "rva": "003c6ee3",
+          "operation": "nop",
+          "operands": "word ptr cs:[rax + rax]"
+        },
+        {
+          "rva": "003c6ef0",
+          "operation": "inc",
+          "operands": "esi"
+        },
+        {
+          "rva": "003c6ef2",
+          "operation": "cmp",
+          "operands": "esi, ecx"
+        },
+        {
+          "rva": "003c6ef4",
+          "operation": "jge",
+          "operands": "0x3c6f2b"
+        },
+        {
+          "rva": "003c6ef6",
+          "operation": "mov",
+          "operands": "eax, dword ptr [rdx]"
+        },
+        {
+          "rva": "003c6ef8",
+          "operation": "add",
+          "operands": "rdx, 0x40"
+        },
+        {
+          "rva": "003c6efc",
+          "operation": "cmp",
+          "operands": "eax, dword ptr [r11]"
+        },
+        {
+          "rva": "003c6eff",
+          "operation": "jne",
+          "operands": "0x3c6ef0"
+        },
+        {
+          "rva": "003c6f01",
+          "operation": "lea",
+          "operands": "rax, [rdi + 0x2f8]"
+        },
+        {
+          "rva": "003c6f08",
+          "operation": "mov",
+          "operands": "rcx, qword ptr [rdx - 0x30]"
+        },
+        {
+          "rva": "003c6f0c",
+          "operation": "mov",
+          "operands": "rdx, rcx"
+        },
+        {
+          "rva": "003c6f0f",
+          "operation": "shr",
+          "operands": "rdx, 0x20"
+        },
+        {
+          "rva": "003c6f13",
+          "operation": "mov",
+          "operands": "esi, dword ptr [rdi + 0x2f8]"
+        },
+        {
+          "rva": "003c6f19",
+          "operation": "cmp",
+          "operands": "esi, edx"
+        },
+        {
+          "rva": "003c6f1b",
+          "operation": "jge",
+          "operands": "0x3c6f32"
+        },
+        {
+          "rva": "003c6f1d",
+          "operation": "mov",
+          "operands": "dword ptr [rdi + 0x2f8], edx"
+        },
+        {
+          "rva": "003c6f23",
+          "operation": "mov",
+          "operands": "byte ptr [rdi + 0x2f6], cl"
+        },
+        {
+          "rva": "003c6f29",
+          "operation": "jmp",
+          "operands": "0x3c6f32"
+        },
+        {
+          "rva": "003c6f2b",
+          "operation": "lea",
+          "operands": "rax, [rdi + 0x2f8]"
+        },
+        {
+          "rva": "003c6f32",
+          "operation": "cmp",
+          "operands": "r10d, dword ptr [rax]"
+        },
+        {
+          "rva": "003c6f35",
+          "operation": "jle",
+          "operands": "0x3c6f41"
+        },
+        {
+          "rva": "003c6f37",
+          "operation": "mov",
+          "operands": "byte ptr [rdi + 0x2f6], r8b"
+        },
+        {
+          "rva": "003c6f3e",
+          "operation": "mov",
+          "operands": "dword ptr [rax], r10d"
+        }
+      ]
+    },
+    "003c6f50": {
+      "start": "003c6f50",
+      "end": "003c7080",
+      "sha256": "9d2e73d5f654acda45815d71912a401062146e2d9f3171a0340cca0fcaa52db2",
+      "instructions": [
+        {
+          "rva": "003c6f95",
+          "operation": "mov",
+          "operands": "al, byte ptr [rdi + 0x2f6]"
+        },
+        {
+          "rva": "003c6f9b",
+          "operation": "mov",
+          "operands": "byte ptr [rbp - 0x20], al"
+        },
+        {
+          "rva": "003c6f9e",
+          "operation": "mov",
+          "operands": "eax, dword ptr [rdi + 0x2f8]"
+        },
+        {
+          "rva": "003c6fa4",
+          "operation": "mov",
+          "operands": "dword ptr [rbp - 0x1c], eax"
+        },
+        {
+          "rva": "003c6fa7",
+          "operation": "lea",
+          "operands": "rdi, [rdx + 0x10]"
+        },
+        {
+          "rva": "003c6fab",
+          "operation": "mov",
+          "operands": "ecx, dword ptr [rdx]"
+        },
+        {
+          "rva": "003c6fad",
+          "operation": "lea",
+          "operands": "rax, [rip + 0x15ebacc]"
+        },
+        {
+          "rva": "003c6fb4",
+          "operation": "mov",
+          "operands": "rax, qword ptr [rax]"
+        },
+        {
+          "rva": "003c6fb7",
+          "operation": "mov",
+          "operands": "r9d, dword ptr [rax]"
+        }
+      ]
+    }
+  },
+  "method_tables": {
+    "interaction": "019a3120",
+    "parent": "0199bee0"
+  },
+  "extracted_contract": "Availability flag is checked before intrinsic criteria, external filter, distance and view; actual use remains separate.",
+  "reconstructed_policy": "Publish known true only while this character owns Lighting Our Way and this distinct brazier lacks its native-use receipt; otherwise known false.",
+  "boundary": "This source contract is not evidence of a native prompt, accepted use or completed quest.",
+  "rejected_mutations": [
+    "availability-81813548",
+    "availability-8181354a",
+    "availability-8181354c",
+    "wrong-scope",
+    "wrong-runtime"
+  ]
+}

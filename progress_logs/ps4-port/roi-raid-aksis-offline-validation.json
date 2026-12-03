@@ -1,0 +1,69 @@
+{
+  "go_version": "go version go1.26.3 linux/amd64",
+  "files": {
+    "v2/internal/bap/roi_raid_aksis_actor_input_test.go": "24b4ee9d0a0433a90ccb27ebe70b9b2eaab76070b7429e6e3d2bee49b7c95597",
+    "v2/internal/bap/roi_raid_aksis_effect_probe.go": "aebf9c6133dff1c26045defe534883721cfcceccdcef128e11b6dbee24e8b612",
+    "v2/internal/bap/roi_raid_aksis_effect_probe_test.go": "1361fc9a9ecea802a0f784414a1943f2e2d0c2e6ba004794043674048f670857",
+    "v2/internal/bap/roi_raid_aksis_effect_test.go": "525a2311000a7ac63ed6d14971b77822a83170d0c1f2907e9f38b8b27e0b7b42",
+    "v2/internal/bap/roi_raid_aksis_empowerment.go": "9d901f76867e61d680749ea2e11a6749305888e4761db9f9ef124377fe1d2440",
+    "v2/internal/bap/roi_raid_aksis_empowerment_test.go": "7799355b8b2e24d2a55883f6ccc22838cae894e91431230f6f4299533db225f8",
+    "v2/internal/bap/roi_raid_aksis_gates.go": "3b5ca53ec8c378a671d804c8b62fda7b1c473497d463c49f3d0164f4625a575d",
+    "v2/internal/bap/roi_raid_aksis_input.go": "716c83d0bab97d0e459c2d9e51215f3e166b51bec6d4d7025c6ee1651b6c78fa",
+    "v2/internal/bap/roi_raid_aksis_population.go": "bf003a448cf289054aa7e1bfa66c26411a45552fd45e35c32385bc5f7e39a162",
+    "v2/internal/bap/roi_raid_aksis_start.go": "5352bb36c85942a50cc695c8ef7b699a1c0ec0385a9e823aad2824c7a0d4b071",
+    "v2/internal/bap/roi_raid_aksis_start_test.go": "b0f098b78e06b8acdb2282577d1abcbf1d93abaa18a5ae56192cd4caab0f768f",
+    "v2/internal/bap/roi_raid_aksis_terminal_test.go": "19d308034d08611927c977c7016f9d9142cc52e8bb1d5573f4eba57766ce6eec",
+    "v2/internal/bap/roi_raid_aksis_test.go": "81cd3155e43d73b1ccc69557b8b0dc47b2da952ba36c29739c15a4c86fe18dd4",
+    "v2/internal/game/roi_raid_aksis_policy_test.go": "842569c48ab929eb969c3a842bd7d69946e383b7d1220bd21bc4809051230223",
+    "v2/internal/bap/roi_raid_player_probe.go": "26d43ffde163735707833e0893e3754207ed615dc8c29784d7dfbdfb42776685"
+  },
+  "recorded_at": "2026-12-01T22:18:10.639060+00:00",
+  "scope": "Private isolated epyc2 Aksis snapshot; offline tests only; no native completion claim.",
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "result": "passed",
+      "package_seconds": {
+        "bap": 7.81,
+        "game": 6.427
+      }
+    },
+    {
+      "command": "go vet ./v2/internal/bap",
+      "result": "passed"
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestROIRaidAksisEffectProbe -count=5",
+      "result": "passed",
+      "package_seconds": {
+        "bap": 6.638
+      },
+      "scope": "Production helper unchanged; later contact-ID exclusion was checked by focused and full cohorts."
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestROIRaidAksis(StunWithdraws|Empowerment|Gates|Damage) -count=5",
+      "result": "passed",
+      "package_seconds": {
+        "bap": 8.278
+      }
+    },
+    {
+      "command": "Installed-source regeneration of carry-v3, input-v4 and projectile-v1; Python compilation; git diff --check",
+      "result": "passed"
+    }
+  ],
+  "source_artifacts": {
+    "progress_logs/ps4-port/roi-raid-aksis-carry-source-v3.json.gz": {
+      "size": 11582,
+      "sha256": "27933c4991d50b488e89a6cf6b460a7a4ed8c4659ca8dc093d88145a92e5fd87"
+    },
+    "progress_logs/ps4-port/roi-raid-aksis-input-v4.json.gz": {
+      "size": 17369,
+      "sha256": "7949588a3d5e08b6d85982207588ffef2a441b5d9396a270547c77e306e31d5b"
+    },
+    "progress_logs/ps4-port/roi-raid-aksis-projectile-source.json.gz": {
+      "size": 4772,
+      "sha256": "bca69b4f4fafecc67ac00703412c0ea81d20c19ceffa3cbd1595e03d612602dd"
+    }
+  }
+}

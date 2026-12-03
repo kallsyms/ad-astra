@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -60,6 +61,7 @@ func (chapter roiCampaignChapter) monitorSense(ctx context.Context, activity *ac
 	}
 	var events []game.Event
 	if valid {
+		at := time.Now().UnixMilli()
 		for _, witness := range stage.Witnesses {
 			if witness.Type != "monitor" || witness.Family != 28 {
 				continue
@@ -80,11 +82,18 @@ func (chapter roiCampaignChapter) monitorSense(ctx context.Context, activity *ac
 					observed.Unknown08 != int32(revision) || observed.MatchedCount <= 0 || !observed.AnyMatched {
 					continue
 				}
+				sequence, current := core.authoredTravelSenseSequence(record)
+				if !current {
+					continue
+				}
+				if sequence == 0 {
+					sequence = uint64(record.Sequence)
+				}
 				events = append(events, game.Event{ID: fmt.Sprintf("roi/monitor/%v/%v/%d/%d/%s/%d", state["sceneEpoch"],
-					state["observationEpoch"], session.resourceJoinGeneration, int32(revision), witness.ID, record.Sequence),
+					state["observationEpoch"], session.resourceJoinGeneration, int32(revision), witness.ID, sequence),
 					Type: "roi.monitor", Data: map[string]any{"trusted": true, "name": witness.ID, "scene": state["scene"],
-						"epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"], "sequence": record.Sequence,
-						"revision": int32(revision), "count": observed.MatchedCount}})
+						"epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"], "sequence": sequence,
+						"revision": int32(revision), "count": observed.MatchedCount, "atUnixMilli": at}})
 			}
 		}
 	}

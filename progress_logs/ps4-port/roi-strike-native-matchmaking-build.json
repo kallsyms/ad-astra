@@ -1,0 +1,61 @@
+{
+  "base_binary_sha256": "5a76066bde1d657cfac9b6accda5f2274a76972a74f9f48084e861329ac9c7fd",
+  "server_sha256": "6c58db86241d74ab88573986e2a26fe5701010a013ce506929f07d1677f5eed5",
+  "source": "roi-strike/matchmaking-src",
+  "base_source": "roi-catalog/plus-feature-src",
+  "changes": {
+    "progress_logs/ps4-port/roi-strike-node-inventory.json": {
+      "before_sha256": null,
+      "after_sha256": "b24a4818b07bc76edc6f5be94124f760827e9d2d3349c298dad156d7b5d09cbd"
+    },
+    "v2/internal/bap/director_policy.go": {
+      "before_sha256": "57334b18b6f17dff8da3eead5aeaa0154417aacf1aef4204b96f0eb1d7feb6b4",
+      "after_sha256": "64e91363a4fc19eca37a9eda6322dfc4389e4a7ad55c54316ebdcc98e5fb54bd"
+    },
+    "v2/internal/bap/installed_strikes.go": {
+      "before_sha256": "dd822f4fff0dce534790cf9029a36f9c6454d1ef46728769d3ef2a9dd8a0f0d3",
+      "after_sha256": "4899693156bc3d6f4ab3ff7c9c2d4353f5b69b98f234e434c5b74f0a9b552188"
+    },
+    "v2/internal/bap/matchmaking.go": {
+      "before_sha256": "7266c84033a0a8f44bee8611c875f513ff66327be4819aad31357dd055b18a7d",
+      "after_sha256": "e4742b0826bfe2cde8c153c3032de9b9e5c769ac2a5d52c131c62cb67807f601"
+    },
+    "v2/internal/bap/roi_raid_siege_carry.go": {
+      "before_sha256": "58ccfeef4d50c8d0e8f820f637b9368f9402f00d34d85fc88320c4f10e328d22",
+      "after_sha256": "47d9b8c8dd8167e18740aeaf067654c6af044a10a65a724258bcce641b43aa51"
+    },
+    "v2/internal/bap/roi_strike.go": {
+      "before_sha256": "06a375953cca5e4b06c5cc53c0be5286d1656f01e2a18cf17bc3c98296c38cf7",
+      "after_sha256": "3b671a70db64b7ca5d623854485745cbf994f1c4a57898306b478561ffd3d111"
+    },
+    "v2/internal/bap/roi_strike_matchmaking_test.go": {
+      "before_sha256": null,
+      "after_sha256": "149bb59f429126f35431e1f05b25690f0909fee34e794db10c35ee7ebcc0e84f"
+    },
+    "v2/internal/bap/server.go": {
+      "before_sha256": "88128d05279fe4c8cf27257d11035193febcca2e4dea49972b7a5ee2b4c75251",
+      "after_sha256": "727c8f6a5e567c097fd4df95f8bc1ef5ef7157a156d37a66e7f103e704a47528"
+    }
+  },
+  "server_go_scope": "Only build-aware strike admission lookup and Director selection response caller",
+  "siege_scope": "Only two existing owned error-string prefixes lowercased for pinned staticcheck",
+  "behavior": "Installed native ordinary node426 uses existing solo strike search policy and only its own actually published peer; no synthetic teammates",
+  "checks": {
+    "focused": "BAP1.479s/game0.287s, Wretched/Orbis/new outer matchmaking plus legacy launch controls",
+    "race": "BAP -race count5,11.853s, new/legacy matchmaking and Director controls",
+    "staticcheck": "Pinned honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./... PASS",
+    "diff_check": "PASS for changed local sources and progress log"
+  },
+  "policy_limit": "The existing60-second strike search policy is reconstructed; exact56578 retail server-supplied timeout bytes are not captured.",
+  "retail_sources": [
+    {
+      "url": "https://www.reddit.com/r/destinylegacy/comments/1tyhjlx/solo_strikes/",
+      "supports": "Multiple firsthand Destiny1 reports describe ordinary strikes starting alone after an unfilled search of about1\u20132minutes; no network manipulation is used here."
+    },
+    {
+      "url": "https://gamescrye.com/wp-content/uploads/2023/02/Destiny-GDD.pdf",
+      "supports": "Historical DavidCandland matchmaking UI specification describes activity-dependent timeout outcomes; not proof of56578 numeric values."
+    }
+  ],
+  "native_acceptance": "Pending rerun after fixed server installation; no world or completion claimed."
+}

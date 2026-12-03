@@ -30,6 +30,15 @@ func roiStrikeActivityDefinitions() map[DirectorSelection]activityDefinition {
 	return map[DirectorSelection]activityDefinition{roiWretchedEyeSelection: roiWretchedEyeDefinition()}
 }
 
+func roiStrikeMatchmakingAllowed(selection DirectorSelection, definition activityDefinition) bool {
+	// Installed80a63a73 ordinary node426, descriptor0x260b0, is the
+	// source-qualified strike_oath entry. Other difficulty/quest rows retain
+	// their own launch policies and are not admitted by the shared PS3 table.
+	return selection == roiWretchedEyeSelection && definition.Build == bapwire.ClientBuildOrbis56578 &&
+		definition.Global.ActivityIndex == 426 && definition.Scenario == "strike_oath" &&
+		definition.EntryUnknown48 == 0xb9d966e7
+}
+
 func roiWretchedEyeDefinition() activityDefinition {
 	spec := roiStrikeSpec()
 	return activityDefinition{
@@ -174,6 +183,10 @@ func roiStrikeEffects(command game.Command, state map[string]any) ([]storySensor
 		return roiStrikeEncounterCommands(encounter, state, false)
 	}
 	switch command.Objective {
+	case "rearm-bunker-nodes":
+		return roiStrikeRearmNodes("bunker", state), nil
+	case "rearm-silo-nodes":
+		return roiStrikeRearmNodes("silos", state), nil
 	case "restore-bunker":
 		return roiStrikeRestoreBunker(state)
 	case "bunker-inside":

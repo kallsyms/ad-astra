@@ -1,0 +1,54 @@
+{
+  "prepared_utc": "2026-12-01T19:45:28.669647+00:00",
+  "isolation": "private complete source/build copies; original emulator source/build unchanged",
+  "base_revision": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "only_new_source_change": "graphics DCB/CCB copy arenas each2MiB\u219264MiB; fixed stable capacity; original bounds checks retained",
+  "aggregate_copy_capacity_bytes": 134217728,
+  "original_liverpool_header_sha256": "3aea24471c3091e4c2526b2936ffc4405a9a7139f450a3e16c13ad59f47d6f37",
+  "changed_liverpool_header_sha256": "de03733b90e851caabf338373f3ba7f2e13880b1abfe3746ea5a67b8efd834b7",
+  "original_appcontent_source_sha256": "af33ed5cb955a14cf3f744ca53ae7044eb2a63bf55bf25670f166e8072293f5e",
+  "original_default_binary_sha256": "365926bfe79c67262df864bf654fae975c0e85059fb9c93e3e6ed12557a191b1",
+  "sdk_api_output_changes": false,
+  "game_binary_changes": false,
+  "ownership_check_changes": false,
+  "observer_logging_overlay": false,
+  "built_utc": "2026-12-01T19:47:04.287710+00:00",
+  "binary_sha256": "9a5b1f07f2e96e0749fc095ee83ac96106692b9746b6070b0f0130722edb7b79",
+  "capacity_test": "PASS:16 maximum API-legal3ffffc-byte DCB-sized packets per arena, stable pending spans, aggregate128MiB; nextmaxpacketexceedsbound",
+  "build_exit_code": 0,
+  "build_units": 9,
+  "source_dependencies": {
+    "src/core/libraries/app_content/app_content.cpp": "af33ed5cb955a14cf3f744ca53ae7044eb2a63bf55bf25670f166e8072293f5e",
+    "src/core/libraries/app_content/local_entitlements.h": "434252aec73e40842f85ccd6245e7078edb6e04e096fa22d9af75f67d66c72dc",
+    "src/shader_recompiler/frontend/translate/vector_alu.cpp": "eb95c55fc4f7627ec2ec1809eb5711057d56ae6e0823c989075fa0efeb0378d0",
+    "src/video_core/texture_cache/texture_cache.cpp": "5a15845919cb5b9df37f751e90de37a1b5f6015ad8406178ccf5070719a82454"
+  },
+  "measured_pre_repair_trial": {
+    "profile": "runs/roi-king-station",
+    "copy_gpu_buffers": true,
+    "setting_logged_true": true,
+    "client_exit": {
+      "ExitCode": 133,
+      "OOMKilled": false,
+      "FinishedAt": "2026-12-01T19:42:42.382211423Z"
+    },
+    "public_error_lines": [
+      "[Debug] <Critical> (job #1/4) liverpool.cpp:1262 CopyCmdBuffers: Assertion Failed!",
+      "dcb copy buffer out of reserved space"
+    ],
+    "console_sha256": "4edbf316320a968e078216ce1342ca913964275eb09daa55b6dbed9e1eda5485",
+    "actual_requested_or_accumulated_copy_words": "not printed by original assertion; not inferred",
+    "last_native_state": "activity:in_world opening cinematic; no live body qualified",
+    "assists_written": false
+  },
+  "source_contract": {
+    "previous_arena_bytes": 2097152,
+    "new_arena_bytes": 67108864,
+    "two_graphics_arena_total_bytes": 134217728,
+    "api_accepted_single_dcb_max_bytes": 4194300,
+    "source_api": "gnmdriver.cpp sceGnmSubmitCommandBuffersForWorkload size validation",
+    "bounds_checks_retained": true,
+    "runtime_reallocation_added": false,
+    "offset_reset_semantics_changed": false
+  }
+}

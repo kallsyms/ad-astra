@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "build": 56578,
+  "read_only": true,
+  "tool_sha256": "8b2f37a2d70e8cfb69c181cfb057258cca82abdb014d2a12e0a3ac64d95d90d3",
+  "contract_sha256": "eb090eac44880b7ff91c00a96001d2be2e4ccab7601d1d6bef657609124c02f8",
+  "observations": {
+    "player": {
+      "at_unix": 1796184781.5305734,
+      "pid": 986516,
+      "start_ticks": 41993786,
+      "owner": "73fb8008",
+      "component": "00facc87",
+      "definition": "80a6a128",
+      "view": 2600,
+      "native_dead_bit": false,
+      "base_vitality": 100.0,
+      "meters": [
+        {
+          "index": 0,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 65.0,
+          "current_unmodified_value": 65.0,
+          "secondary_unmodified_value": 65.0
+        },
+        {
+          "index": 1,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 85.0,
+          "current_unmodified_value": 85.0,
+          "secondary_unmodified_value": 85.0
+        },
+        {
+          "index": 2,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 85.0,
+          "current_unmodified_value": 85.0,
+          "secondary_unmodified_value": 85.0
+        },
+        {
+          "index": 3,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 1.0,
+          "current_unmodified_value": 1.0,
+          "secondary_unmodified_value": 1.0
+        }
+      ],
+      "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+      "read_only": true
+    },
+    "node_b": {
+      "at_unix": 1796184838.171146,
+      "pid": 986516,
+      "start_ticks": 41993786,
+      "owner": "61fb8002",
+      "component": "6bface0a",
+      "definition": "817c2440",
+      "view": 2072,
+      "native_dead_bit": false,
+      "base_vitality": 100.0,
+      "meters": [
+        {
+          "index": 0,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 99.0,
+          "current_unmodified_value": 99.0,
+          "secondary_unmodified_value": 99.0
+        },
+        {
+          "index": 1,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 1.0,
+          "current_unmodified_value": 1.0,
+          "secondary_unmodified_value": 1.0
+        }
+      ],
+      "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+      "read_only": true,
+      "managed_config": "817a4ffe",
+      "managed_handle": "2cfa40b2"
+    },
+    "node_c": {
+      "at_unix": 1796184838.171849,
+      "pid": 986516,
+      "start_ticks": 41993786,
+      "owner": "01fb8000",
+      "component": "11face21",
+      "definition": "817c2440",
+      "view": 2072,
+      "native_dead_bit": false,
+      "base_vitality": 100.0,
+      "meters": [
+        {
+          "index": 0,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 99.0,
+          "current_unmodified_value": 99.0,
+          "secondary_unmodified_value": 99.0
+        },
+        {
+          "index": 1,
+          "current_fraction": 1.0,
+          "secondary_fraction": 1.0,
+          "unmodified_maximum": 1.0,
+          "current_unmodified_value": 1.0,
+          "secondary_unmodified_value": 1.0
+        }
+      ],
+      "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+      "read_only": true,
+      "managed_config": "817a5001",
+      "managed_handle": "4dfa40b5"
+    }
+  },
+  "limits": "Independent bounded read-only baseline samples. No controller, health writes or attack attribution; values establish observation and owned identity, not gameplay completion or invincibility."
+}

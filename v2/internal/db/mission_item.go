@@ -101,7 +101,7 @@ func (s *Store) grantMissionWeaponOnceAttempt(ctx context.Context, item GrantIte
 	if err := rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now); err != nil {
 		return false, err
 	}
-	if err := updateCharacterLightTx(ctx, tx, item.CharacterID, now); err != nil {
+	if err := s.updateCharacterLightTx(ctx, tx, item.CharacterID, now); err != nil {
 		return false, err
 	}
 	if err := record(); err != nil {

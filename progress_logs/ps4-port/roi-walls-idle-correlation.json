@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "build": 56578,
+  "classification": "Client-native inactivity prerequisite triggered cleanup; no observed preceding transport failure or server inactivity kick.",
+  "native_console": {
+    "path": "runs/roi-walls-exit/console.log",
+    "prefix_size": 399385840,
+    "prefix_sha256": "3a115a0766ac19c1257510a92538ed008acd46fcf23c8437d8ae3bd61ef232b9",
+    "selected_lines": [
+      {
+        "line": 35406,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Entering state 'setup:orbit_loading' for reason 'normal_flow'."
+      },
+      {
+        "line": 36377,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Entering state 'setup:orbit' for reason 'normal_flow'."
+      },
+      {
+        "line": 168267,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Entering state 'setup:orbit_outro' for reason 'normal_flow'."
+      },
+      {
+        "line": 2713988,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Prerequisite 'ENUM(1)' failed for reason 'error.inactivity_timed_out', proceeding to cleanup state."
+      },
+      {
+        "line": 2713989,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: KTOBUCKET: STATE_CHANGE_REASON [error.inactivity_timed_out], Current State [activity:in_world], Next State [cleanup], Context []"
+      },
+      {
+        "line": 2714035,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Leaving state 'activity:in_world' for reason 'error.inactivity_timed_out'."
+      },
+      {
+        "line": 2714041,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Entering state 'cleanup' for reason 'error.inactivity_timed_out'."
+      },
+      {
+        "line": 2714936,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Entering state 'setup:orbit_loading' for reason 'normal_flow'."
+      },
+      {
+        "line": 2715837,
+        "text": "[Tty] <Info> (job #0/4) logger.cpp:62 log_flush: [stdout] world_controller:state_manager: Entering state 'setup:orbit' for reason 'normal_flow'."
+      }
+    ]
+  },
+  "scan": {
+    "at_unix": 1796187012.112,
+    "frame": 1338,
+    "sequence": 34,
+    "scanning": false,
+    "progress": 1.011111,
+    "source": "Campaign owner decoded original run frame; screenshot capture times separately recorded.",
+    "screenshots": [
+      {
+        "path": "runs/roi-walls-exit/siva-ordinary-use.png",
+        "capture_mtime_unix": 1796187008.0357447
+      },
+      {
+        "path": "runs/roi-walls-exit/siva-completed-current.png",
+        "capture_mtime_unix": 1796187134.5362854
+      },
+      {
+        "path": "runs/roi-walls-exit/route-departure.png",
+        "capture_mtime_unix": 1796188255.678067
+      }
+    ]
+  },
+  "network": {
+    "activity_path": "authenticated-state/roi-walls-exit-srv/connection-001.bap.jsonl",
+    "main_path": "authenticated-state/roi-walls-exit-srv/connection-000.bap.jsonl",
+    "last_activity_frames": [
+      {
+        "direction": "client_to_server",
+        "id": 8,
+        "context": 1274,
+        "frame_ts": 1796188218.8323398,
+        "frame_order": 2873
+      },
+      {
+        "direction": "client_to_server",
+        "id": 8,
+        "context": 1275,
+        "frame_ts": 1796188219.767161,
+        "frame_order": 2879
+      },
+      {
+        "direction": "server_to_client",
+        "id": 9,
+        "context": 695,
+        "frame_ts": 1796188219.7685413,
+        "frame_order": 2880
+      },
+      {
+        "direction": "server_to_client",
+        "id": 9,
+        "context": 696,
+        "frame_ts": 1796188219.7685814,
+        "frame_order": 2881
+      },
+      {
+        "direction": "server_to_client",
+        "id": 9,
+        "context": 697,
+        "frame_ts": 1796188219.768619,
+        "frame_order": 2882
+      },
+      {
+        "direction": "client_to_server",
+        "id": 8,
+        "context": 1276,
+        "frame_ts": 1796188219.7687442,
+        "frame_order": 2883
+      },
+      {
+        "direction": "client_to_server",
+        "id": 8,
+        "context": 1277,
+        "frame_ts": 1796188219.799488,
+        "frame_order": 2884
+      },
+      {
+        "direction": "client_to_server",
+        "id": 8,
+        "context": 1278,
+        "frame_ts": 1796188219.8328137,
+        "frame_order": 2885
+      }
+    ],
+    "last_minute_activity_counts": {
+      "('client_to_server', 8)": 35,
+      "('server_to_client', 9)": 23
+    },
+    "activity_session_close_unix": 1796188219.9019988,
+    "close_log": "2026-12-02T05:10:19.901998792Z v2 bap session closed, role activity (opaque summary omitted).",
+    "first_main_keepalive_pairs_after_close": [
+      {
+        "direction": "client_to_server",
+        "id": 250,
+        "context": 451,
+        "frame_ts": 1796188228.1649246,
+        "frame_order": 2898
+      },
+      {
+        "direction": "server_to_client",
+        "id": 251,
+        "context": 451,
+        "frame_ts": 1796188228.1650937,
+        "frame_order": 2899
+      },
+      {
+        "direction": "client_to_server",
+        "id": 250,
+        "context": 452,
+        "frame_ts": 1796188233.2020357,
+        "frame_order": 2900
+      },
+      {
+        "direction": "server_to_client",
+        "id": 251,
+        "context": 452,
+        "frame_ts": 1796188233.202212,
+        "frame_order": 2901
+      }
+    ]
+  },
+  "scan_to_close_seconds": 1207.7899987697601,
+  "poses": [
+    {
+      "path": "runs/roi-walls-exit/camera-siva-retreat.json",
+      "capture_mtime_unix": 1796187174.5983636,
+      "body": "2efac05c",
+      "position": [
+        319.95416259765625,
+        -617.5385131835938,
+        7.345022678375244
+      ]
+    },
+    {
+      "path": "runs/roi-walls-exit/camera-siva-railing-clear.json",
+      "capture_mtime_unix": 1796187322.4320562,
+      "body": "2efac05c",
+      "position": [
+        305.07379150390625,
+        -611.1232299804688,
+        7.681687831878662
+      ]
+    },
+    {
+      "path": "runs/roi-walls-exit/camera-birch-channel-pass.json",
+      "capture_mtime_unix": 1796188170.0375528,
+      "body": "2efac05c",
+      "position": [
+        354.0555419921875,
+        -537.8682861328125,
+        8.810399055480957
+      ]
+    },
+    {
+      "path": "runs/roi-walls-exit/camera-birch-south-offset.json",
+      "capture_mtime_unix": 1796188195.923917,
+      "body": "2efac05c",
+      "position": [
+        354.7083435058594,
+        -540.505126953125,
+        8.272497177124023
+      ]
+    },
+    {
+      "path": "runs/roi-walls-exit/camera-birch-east-clear.json",
+      "capture_mtime_unix": 1796188198.4170485,
+      "body": "2efac05c",
+      "position": [
+        360.71563720703125,
+        -538.8870239257812,
+        8.302743911743164
+      ]
+    },
+    {
+      "path": "runs/roi-walls-exit/camera-dark-channel-align.json",
+      "capture_mtime_unix": 1796188218.3440988,
+      "body": "2efac05c",
+      "position": [
+        360.71563720703125,
+        -538.8870239257812,
+        8.302743911743164
+      ]
+    }
+  ],
+  "controller_owner_observation": {
+    "assists": "none",
+    "postscan": "Ordinary movement/look and actual jumps, no combat/fire/ability/use after the scan.",
+    "jump": "Owner confirmed doublejump and visible travel from309.2039,-611.2029,9.2893 to305.0738,-611.1232,7.6817.",
+    "journal_limit": "No consolidated input journal; source run artifact capture times and owner action report. Camera capture times are not exact button-edge timestamps."
+  },
+  "comparison": {
+    "ps3_note": "notes/client-errors-controller.md",
+    "ps3_native_contract": "captures/rpcs3/analysis/20261009-client-inactivity/native-input-watchdog-contract.json",
+    "ps3_genuine_input_receipt": "captures/rpcs3/analysis/20261009-client-inactivity/dread-input-feedback-qualified.json",
+    "ps3_observation": "Stage36 uses monotonically retained min(digital,analog) input clocks; genuine reload, stick and attack changed all three clocks in the bounded Dread control.",
+    "orbis_limit": "No native56578 input-clock read or numeric threshold qualification. Actual postscan jumps prohibit calling the Walls interval button-free. Do not transplant PS3 offsets/thresholds or claim any button resets Orbis."
+  },
+  "practical_control": "Use purposeful real objective interactions/combat/reloads plus actual controller aim/reposition through route milestones; verify visible response. No periodic fake action, protocol event, watchdog write or override was added.",
+  "remaining": "Logs identify native inactivity as the trigger but do not exclude an upstream Orbis SDK/input-clock discrepancy. No fresh matched normal-combat versus navigation A/B has been run."
+}

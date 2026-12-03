@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "scope": "SOURCE ONLY upper-floor/iris-plane followthrough support after suppliednativeposes; no activecollisionornativeacceptanceclaim",
+  "plane_crossing_candidate": {
+    "start": [
+      529,
+      -269,
+      29.948638916015625
+    ],
+    "landing": [
+      532,
+      -270,
+      32.22904968261719
+    ],
+    "signed_plane_start": -1.9814947523986817,
+    "signed_plane_end": 1.9084882968566905,
+    "body": "perps\u00b1.65,heights.2,.5,1,1.5,1.9",
+    "arc_h": 0.8,
+    "peak_foot_rise": 2.346463685777451
+  },
+  "actual_farside_ramp": {
+    "a": [
+      532.544,
+      -270.167,
+      32.681
+    ],
+    "b": [
+      534.0,
+      -270.0,
+      33.58760452270508
+    ],
+    "floor_problem": null,
+    "low_foot_hit": {
+      "instance": 1445,
+      "resource": "817e8a9d",
+      "normal_z": -0.8124668598175049,
+      "position": [
+        533.0339298615519,
+        -270.76506771689407,
+        33.13963082641163
+      ],
+      "height": 0.2
+    },
+    "torso_head_hit": null
+  },
+  "next_small_goals": [
+    [
+      534,
+      -270,
+      33.58760452270508
+    ],
+    [
+      536,
+      -271,
+      35.40652847290039
+    ],
+    [
+      538,
+      -272,
+      35.460323333740234
+    ],
+    [
+      542,
+      -273,
+      35.97441864013672
+    ]
+  ],
+  "ramp_source_findings": [
+    {
+      "a": [
+        532,
+        -270,
+        32.22904968261719
+      ],
+      "b": [
+        534,
+        -270,
+        33.58760452270508
+      ],
+      "floor_reason": null,
+      "max_floor_deviation": 2.0408630369672665e-05,
+      "ray_hits": {
+        "full_sample": {
+          "instance": 1445,
+          "resource": "817e8a9d",
+          "normal_z": 0.8331005573272705,
+          "position": [
+            532.1262690137103,
+            -270.65,
+            32.514810036096016
+          ],
+          "height": 0.2
+        },
+        "torso_head": null
+      },
+      "walking_candidate": false
+    },
+    {
+      "a": [
+        534,
+        -270,
+        33.58760452270508
+      ],
+      "b": [
+        536,
+        -271,
+        35.40652847290039
+      ],
+      "floor_reason": {
+        "kind": "floor_step",
+        "a": [
+          534.7272727272727,
+          -270.3636363636364,
+          34.14259338378906
+        ],
+        "b": [
+          534.8181818181819,
+          -270.40909090909093,
+          35.00278854370117
+        ]
+      },
+      "max_floor_deviation": 0.6710787686434685,
+      "ray_hits": {},
+      "walking_candidate": false
+    },
+    {
+      "a": [
+        536,
+        -271,
+        35.40652847290039
+      ],
+      "b": [
+        538,
+        -272,
+        35.460323333740234
+      ],
+      "floor_reason": null,
+      "max_floor_deviation": 0.02484893798828125,
+      "ray_hits": {
+        "full_sample": null,
+        "torso_head": null
+      },
+      "walking_candidate": true
+    },
+    {
+      "a": [
+        538,
+        -272,
+        35.460323333740234
+      ],
+      "b": [
+        542,
+        -273,
+        35.97441864013672
+      ],
+      "floor_reason": null,
+      "max_floor_deviation": 0.2997589111328125,
+      "ray_hits": {
+        "full_sample": {
+          "instance": 1974,
+          "resource": "80ce955e",
+          "normal_z": 0.9173353910446167,
+          "position": [
+            540.6593446121151,
+            -271.9948314888659,
+            35.73984999682002
+          ],
+          "height": 0.2
+        },
+        "torso_head": null
+      },
+      "walking_candidate": false
+    }
+  ],
+  "artifacts": {
+    "temple-use-exit-independent-iris-midledge-takeoff.json": "86481eb8995cc796435de844f9a55610eff44874c5dfba46481ef1b2bb799422",
+    "temple-use-exit-independent-iris-upper-exit-links.json": "2f8d179f98146401d09b069c2f3f99694c7b03d97cdf5e9df8c087d6cb902666",
+    "temple-use-exit-independent-iris-actual-lip-hop.json": "04e616c1ba71c94f46d661eb14ad5c88c17a8e26b18bd4325cb6375ceff0a3cd",
+    "temple-use-exit-independent-iris-inside-first-goals.json": "d34f4a8c39cab53bf09f1a8f02dc894f1870065281fd3039f1c2fe72a442c42c",
+    "temple-use-exit-independent-iris-inside-ramp-links.json": "49126eca8b4557efed43ba7a29ae7edcfa96e245082e97570c5f7c605051cd46",
+    "temple-use-exit-independent-iris-farside-actual-ramp.json": "3272988b0828bb0b106810f98222ebff6b4d2cf25937d69002111e2c7dc6664d"
+  },
+  "limits": [
+    "The nativecontrollerowner independentlyreportsfarsidepassage; thisfileisnotthatnativeevidence.",
+    "Actualfloors can differfromstaticNPZ by\u22651m inthisarea; allfutureconnectors mustusefreshactualposes.",
+    "First532\u2192534centerflooriscontinuousandtorso/headraysclear, butlowfootbarintersectsframe1445. Itisordinaryapproachcandidate,notafullcapsuleclearpass.",
+    "534\u2192536hasan~.86m sourcediscontinuitynear534.8,-270.41; no ordinarywalkorCrosspassclaimedthere.",
+    "536\u2192538iscontinuouscenterfloor/fullsamplebodyclear source walkingcandidate.",
+    "Sourcegeometryandfinitebodyraysdonotproveactiveleafpose,fullcapsulecontact,nativetiming,Nestloadorprogression.",
+    "No toolscontrolledruntime,guestmemory,services,DBor sharedsource. Allnewartifactsremainremoteprivate."
+  ]
+}

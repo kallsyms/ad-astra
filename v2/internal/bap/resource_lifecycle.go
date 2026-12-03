@@ -100,6 +100,15 @@ func (s *Session) sessionResourceMessages(ctx context.Context, characterID strin
 	if s.server == nil || s.server.Store == nil {
 		return nil, nil
 	}
+	activity, _ := s.currentResourceActivity()
+	list, err := s.characterSessionResourceList(ctx, characterID, activity.ActivityIndex)
+	if err != nil {
+		return nil, err
+	}
+	return s.ownedResourceMessages(ctx, list)
+}
+
+func (s *Session) characterSessionResourceList(ctx context.Context, characterID string, activityIndex int16) (ResourceList, error) {
 	s.mu.Lock()
 	publicState := append([]byte(nil), s.publicJoinState...)
 	s.mu.Unlock()
@@ -108,15 +117,11 @@ func (s *Session) sessionResourceMessages(ctx context.Context, characterID strin
 		var err error
 		join, err = bapwire.ParsePublicJoinState(publicState)
 		if err != nil {
-			return nil, err
+			return ResourceList{}, err
 		}
 	}
-	activity, _ := s.currentResourceActivity()
-	list, err := BuildCharacterSessionResources(ctx, s.server.Store, characterID, CharacterSessionState{Build: s.server.clientBuild, ActivityIndex: activity.ActivityIndex, Join: join})
-	if err != nil {
-		return nil, err
-	}
-	return s.ownedResourceMessages(ctx, list)
+	return BuildCharacterSessionResources(ctx, s.server.Store, characterID,
+		CharacterSessionState{Build: s.server.clientBuild, ActivityIndex: activityIndex, Join: join})
 }
 
 func (s *Session) ownedResourceMessages(ctx context.Context, list ResourceList) ([]outboundMessage, error) {

@@ -1,0 +1,54 @@
+{
+  "base": "foundry-native/repo",
+  "candidate": "foundry-native/beacon-refill-src",
+  "base_binary_sha256": "a91d9cdc5c8d87de52b077132c1a3e3f5f4889b3e28f98a3787efaaf30d4f876",
+  "delta": "Qualified global beacon live-to-retired observation; reconstructed next authored member in same pool; immutable successor commands; ordinary Foundry player-lost marker acknowledgment. Original private opening draw5/17/31/34 retained. No personal voltage/deposit/query or expiry-holder projection.",
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_raid_foundry_beacons.go",
+      "before_sha256": "a4beca1747ee377d55ab77a4f7fcdbfa6131885b66df90b4a78315cbb0a78576",
+      "after_sha256": "6650d7982d5332039b8c116e128066bb5a8509be0b6c4874c651a35bbe4ee8a9"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_foundry_beacon_input.go",
+      "before_sha256": null,
+      "after_sha256": "1e722f7b25127e01730554f57a9faff741c650ffcc9638d5bb06e5b6c3a605c1"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_contract.go",
+      "before_sha256": "6cea68e27f3887b66d4011e6a774d5ff31c2e01d0a26dd49195bc17076729582",
+      "after_sha256": "9f1c9152a73f87f9b50cb4a7637a85bd19cdaa4d88bbbd7dee48773648bdfb2e"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_input.go",
+      "before_sha256": "7f377751cc6d87c0dec9a3bbc8df9fbaa5ebb93584ceb7bf96d26f64cb5e7518",
+      "after_sha256": "969b669675691d7af742a3c82f424718e8063e49a6a8d8116be05d9d67991d9c"
+    },
+    {
+      "path": "v2/internal/game/roi_raid_definition.go",
+      "before_sha256": "f629101e9c17e50338b892f87ac3b3514e9afa556557ce8ab0ff91baa702e579",
+      "after_sha256": "b3870ff676c897b7c904915f8b099564c74c00c19c42f6e4cfc5d58079556ae9"
+    },
+    {
+      "path": "v2/internal/game/scripts/roi_raid.js",
+      "before_sha256": "b366bc8e5b75aec93994ac4f744667403261f55ea29e8419900cfc7b3d06eb21",
+      "after_sha256": "2f95626febae4f6e63e72115392bed4a3c50c78db76f0fd3698a67c623728b3a"
+    }
+  ],
+  "patch_sha256": "45f36f39fca0fe4aec2ae62fd219551887000a45b7a25248a5eb8c7de7acd876",
+  "shared_registration_unchanged": true,
+  "binary": "/home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/d1-foundry-native-beacon-refill",
+  "binary_bytes": 75774877,
+  "binary_sha256": "3ad34edd01d8b080c95015cb8403a0206fcd608fdeb4e151b1c747e2e3d50948",
+  "private_source_test": {
+    "command": "go test -p 8 ./v2/internal/bap -run TestPrivateFoundryAuthoredDraw -count=1",
+    "result": "PASS 0.271s"
+  },
+  "shared_checks": {
+    "raid": "BAP13.662s/game7.641s",
+    "foundry_race_count5": "BAP18.561s/game8.738s",
+    "staticcheck": "v0.8.1 BAP/game exit0"
+  },
+  "tmpdir_preflight": "progress_logs/ps4-port/roi-raid-native-tempdir-preflight.json",
+  "phase": "Foundry native four-contact/use producer trial; full raid remains unregistered"
+}

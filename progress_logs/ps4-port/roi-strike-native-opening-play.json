@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-01",
+  "server_sha256": "28a21c71c4c197b150c9b0be42d332a9ac6347cd901a66dae30f1b731d2d456a",
+  "activity": {"public_hash": 3101766066, "director_node": 426, "level": 38, "difficulty": "Easy", "scenario": "strike_oath"},
+  "fixture_changes_during_trial": false,
+  "startup": {
+    "current_frame": 193,
+    "current_index": 24,
+    "ready_frame": 199,
+    "ready_word28": 0,
+    "ack_frame": 200,
+    "ack_word28": 0,
+    "started_frame": 229,
+    "started_word28": 0,
+    "playing_ack_frame": 230,
+    "playing_phase": 3,
+    "initial_unobserved_authority_remained_minus_one": true
+  },
+  "physical": {
+    "owned_live_type9_body": true,
+    "rendered_world_and_primary_hud": true,
+    "ordinary_movement_positions": [
+      [94.14827728271484, 440.73980712890625, -0.5057554841041565],
+      [88.81892395019531, 445.3080139160156, -0.9844202399253845],
+      [67.06547546386719, 459.87042236328125, 0.6135562658309937],
+      [42.67650604248047, 465.86590576171875, 0.630534291267395],
+      [9.199812889099121, 437.9306945800781, -1.987302541732788]
+    ],
+    "bridge_enemies_visible_and_returning_fire": true,
+    "primary_damage": 1042,
+    "primary_critical_damage": 3126,
+    "normal_reload": {"magazine": 16, "reserve_before": 114, "reserve_after": 100},
+    "death": "Genuine Splicer Vandal Shock Rifle attack; normal Square Respawn offered",
+    "normal_respawn_fresh_owned_body": true,
+    "respawn_position": [60.3367805480957, 461.52557373046875, 0.7237470149993896],
+    "reached_bunker": false
+  },
+  "assistance": {
+    "kind": "Owned-player maximum-vitality scaling; no current-health or enemy writes",
+    "journals": [
+      {"private_file": "vitality-bridge-1.json", "scale": 50, "seconds": 120, "verified_restore": true, "ended_before_death": true},
+      {"private_file": "vitality-bridge-2.jsonl", "scale": 50, "seconds": 300, "fresh_respawn_body_derived": true, "verified_restore": true}
+    ],
+    "baseline_limits": [65, 65, 85, 85],
+    "scaled_limits": [3250, 3250, 4250, 4250],
+    "super": "Naturally charged Golden Gun cast; no refill and no super kill claimed",
+    "limits": "Maximum scaling does not establish invincibility. No stale body or component handle was reused."
+  },
+  "server_state": {
+    "phase": "approach",
+    "scene": "bridge",
+    "cleared_cohorts": ["sq_oath_bridgeatk[0]", "sq_oath_h_bridgeatk[0]"],
+    "deaths": 2,
+    "recorded_player_kills": 0,
+    "activity_awards": 0,
+    "skeleton_key_stack": 1,
+    "completed": false
+  },
+  "kill_report_boundary": {
+    "actual_frames": [1202, 1712, 1972],
+    "native_only_companions": [2920, 1864, 3336, 970],
+    "legacy_only_translator": "Rejects the entire compound, including its known kill",
+    "qualified_native_union": "All companions map distinctly and the unchanged payload decodes as a kill",
+    "old_report_replay": false,
+    "next_trial": "Normal fresh selection on the same unchanged DB after the bounded native incident-union overlay"
+  },
+  "private_evidence": "runs/roi-wretched-eye-native/trace-before-native-union and game-before-native-union.sqlite",
+  "completion_claim": false
+}

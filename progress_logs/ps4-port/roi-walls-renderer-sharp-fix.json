@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "built_utc": "2026-12-02T06:04:12.963252+00:00",
+  "base_revision": "11557f2eb60b3b00712c8887c30852de7615d6df",
+  "baseline_binary": "roi-renderer-clamp/shadps4.range-observer-v2",
+  "baseline_sha256": "6a952039b3ac86bafee173319e317b2115d7ecdc20abed76074ff188df152bfa",
+  "binary_path": "roi-renderer-clamp/shadps4.sharp-load-mask",
+  "binary_sha256": "0a801cb8f20d326b16581647b928511c78ee4bac00d1d2d1a280a89974b2b511",
+  "patch_path": "roi-renderer-clamp/sharp-full-load-mask.patch",
+  "patch_sha256": "7bf9cf4a4f7baf84ae305f1ccb3594764304d816795a3773a136768c629f41af",
+  "diagnostic_overlay_path": "roi-renderer-clamp/renderer-range-observer-v2.patch",
+  "diagnostic_overlay_sha256": "47b3729666606cb7aeb7a3eaac571bf3b52983bf91f2c3d2269584e6f8c01292",
+  "changed_fix_files": [
+    {
+      "path": "src/shader_recompiler/ir/passes/resource_patching_pass.cpp",
+      "original_sha256": "306fca5af107db43170ac410145c2e90636bfdd42152bf42a1bbc877b3f51c27",
+      "candidate_sha256": "08812bd1ccf7412f54fdc94b7189e2876ebab0189d01a43ad3a6808d7488bb95"
+    },
+    {
+      "path": "src/video_core/renderer_vulkan/vk_pipeline_serialization.cpp",
+      "original_sha256": "c24b6652393fc3622a18a2b1d9a7dae672313a52981ec3c0b999e6c82c604a16",
+      "candidate_sha256": "5a8930bc645aa5f8c33d6d166d44d61c7b0c3372b0de59a2444cb13fbb4a0feb"
+    }
+  ],
+  "build_exit_code": 0,
+  "source_bug": "The contiguous-offset optimization ignored load_mask. An immediate first word could be replaced by flat-buffer word0, and a partial-width input could copy unprovided words.",
+  "fix": "Require all N descriptor words to be loads before SingleLoad promotion. Preserve the existing MultiLoad composition otherwise. Increment ShaderMetaVersion6 to7 to reject previously serialized descriptor metadata.",
+  "source_controls": {
+    "version": 1,
+    "controls": 8,
+    "result": "baseline: immediate-first and partial-width promotion errors reproduced\ncandidate: 8 descriptor word-preservation/invalid-source controls passed",
+    "fetch_source_sha256": "67dff39f21b29756742b15bfcc8c4332482410fa37c6363adb33c5199a8b9b3c",
+    "original_constructor_sha256": "bf0027ab7e423b76cede95379c133a817d94e0992440f1ed48fafc7771391105",
+    "candidate_constructor_sha256": "8a0558684ec06878317bd292d78ca2234583cb0cf379e44b38b02c5c8e8fa6e8",
+    "harness_sha256": "5b6c49454af3ae32591f336c7a91535b0d900f8a6af02accf93a000bb45ed133",
+    "limits": "Actual fetch/constructor bodies with a controlled IR-value adapter. Synthetic descriptor can turn intended null base0 into flatword0=0x92 on the baseline. Native Walls crash attribution remains separate."
+  },
+  "native_crash_attribution": "Pending original-mask and request-category observation. The generic descriptor word-preservation bug is independently reproduced.",
+  "current_trial_cache": "Walls pipeline_cache_enabled=false. No profile or cache files were changed.",
+  "retained": "ClampRangeSize assertion, returns and buffer binding remain unchanged. No invalid-range fallback, null substitution, title/shader special case or guest patch.",
+  "rollback": "Mount the accepted9a5b binary again, or the v2 observer for a diagnostic comparison. Profile, game, provider and server state are unchanged."
+}

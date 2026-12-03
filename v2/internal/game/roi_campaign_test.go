@@ -44,6 +44,29 @@ func TestROICampaignRejectsFutureScansStaleEpochsAndZeroQuota(t *testing.T) {
 	}
 }
 
+func TestROICampaignRepeatedTransportResetsRetainRestoreScene(t *testing.T) {
+	run, send := roiCampaignTrial(t)
+	chamberNightQuota(send, "defenders", 1, 1, []int{1})
+	before := run.Snapshot().State
+	if before["phase"] != "power" {
+		t.Fatal("fixture did not earn its prior defense")
+	}
+	for range 4 {
+		send("strike.observation.restarted", nil)
+	}
+	state := run.Snapshot().State
+	if state["scene"] != "" || state["sceneToRestore"] != "mountain" || state["needsRestore"] != true ||
+		state["phase"] != "power" || state["stageIndex"] != before["stageIndex"] || state["sceneEpoch"] != before["sceneEpoch"] {
+		t.Fatal("repeated transport reset lost its retained scene or earned objective", state)
+	}
+	send("strike.scene.ready", map[string]any{"id": "mountain"})
+	state = run.Snapshot().State
+	if state["scene"] != "mountain" || state["needsRestore"] != false || state["sceneEpoch"] != before["sceneEpoch"] ||
+		state["phase"] != "power" || state["stageIndex"] != before["stageIndex"] || state["completed"] == true {
+		t.Fatal("restored scene replayed earlier progress or advanced without its new witness", state)
+	}
+}
+
 func TestROICampaignCompletionWaitsForCurrentBossAndNativeMovieRetirement(t *testing.T) {
 	run, send := roiCampaignTrial(t)
 	chamberNightQuota(send, "defenders", 1, 1, []int{1})

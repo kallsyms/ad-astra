@@ -1,13 +1,22 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
 
 // mergeSparseSchema applies native presence semantics recursively. Absent fields
 // retain their previous values, present zeroes overwrite, counted arrays shrink
 // to the new count, and changing a dynamic schema replaces that subobject.
 func mergeSparseSchema(previous, update []byte, handle uint32) ([]byte, error) {
+	return mergeSparseSchemaForBuild(previous, update, handle, bapwire.ClientBuildPS3)
+}
+
+func mergeSparseSchemaForBuild(previous, update []byte, handle uint32, build bapwire.ClientBuild) ([]byte, error) {
 	read := func(data []byte) ([]selectedFieldSpan, error) {
 		r := newBubbleReader(data)
+		r.build = build
 		spans, err := scanSelectedSchemaState(r, handle, -1, 0, true)
 		if err != nil {
 			return nil, err
@@ -25,7 +34,7 @@ func mergeSparseSchema(previous, update []byte, handle uint32) ([]byte, error) {
 	var w SchemaBitWriter
 	var merge func(uint32, []selectedFieldSpan, []selectedFieldSpan) error
 	merge = func(schema uint32, before, after []selectedFieldSpan) error {
-		definition, ok := selectedSchemas[schema]
+		definition, ok := selectedSchemaDefinition(schema, build)
 		if !ok || len(definition.Fields) == 0 {
 			return fmt.Errorf("unknown merge schema %08x", schema)
 		}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -95,6 +96,21 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 		if bucket != "subclass" && bucket != "class_ability" || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
 			return fail(fmt.Errorf("owned subclass talent source identity mismatch"))
 		}
+		orbisSunbreaker := s.clientBuild == bapwire.ClientBuildOrbis56578 && definition.TalentGridHash == investment.OrbisSunbreakerGridHash
+		if orbisSunbreaker && investment.OrbisSunbreakerRequiresTakenKing(request.NodeIndex) {
+			keys, err := readPlatformOfferKeys(tx.QueryRowContext(ctx, selectPlatformOfferKeys, request.AccountID, string(s.clientBuild)))
+			if err != nil {
+				return fail(err)
+			}
+			slots, err := investment.OrbisPlatformOfferSlots(keys)
+			if err != nil {
+				return fail(err)
+			}
+			if slots[investment.OrbisTakenKingOfferSlot] != investment.OrbisAccountOfferOwnedWire {
+				decision := talentUpgradeDecision{Rejection: "the owned Taken King offer is required"}
+				return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, false)
+			}
+		}
 		if request.SwitchOnly {
 			decision, changed, err := s.switchSubclassTalentTx(ctx, tx, request, itemID, state, definition.TalentGridHash)
 			if err != nil {
@@ -103,6 +119,9 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 			return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
 		}
 		policy, supported := investment.TalentNodeUpgradePolicyByGridNode(definition.TalentGridHash, request.NodeIndex)
+		if orbisSunbreaker {
+			policy, supported = investment.OrbisSunbreakerUpgradePolicy(request.NodeIndex)
+		}
 		grid, gridKnown := investment.TalentGridByHash(definition.TalentGridHash)
 		if !supported || !gridKnown || policy.GridHash != grid.Hash || policy.NodeIndex != request.NodeIndex || policy.XPIndex < 0 || policy.XPIndex >= 3 || policy.MinimumXP < 0 || request.NodeIndex >= len(grid.Nodes) {
 			return fail(fmt.Errorf("unsupported talent node operation"))
@@ -125,8 +144,23 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 		} else if state.Nodes[request.NodeIndex] == 0 && !talentPrerequisitesAcquired(state, policy) {
 			decision.Rejection = "required owned item talent nodes are not acquired"
 		} else if state.Nodes[request.NodeIndex] == 0 {
+			abilities := step.Abilities
+			if orbisSunbreaker {
+				if selection, sameSet := investment.OrbisSunbreakerSwitchPolicy(request.NodeIndex); sameSet {
+					for _, index := range selection.SameSetNodes {
+						if state.Nodes[index] != 0 {
+							decision.Rejection = "use the subclass switch for an active alternative"
+							return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, false)
+						}
+					}
+				}
+				abilities, err = selectedTalentStepAbilities(step)
+				if err != nil {
+					return fail(err)
+				}
+			}
 			state.Nodes[request.NodeIndex] = byte(policy.NativeStep + 1)
-			for _, ability := range step.Abilities {
+			for _, ability := range abilities {
 				if ability[0] < 0 || ability[0] >= len(state.Abilities) || ability[1] < -1 || ability[1] > 127 {
 					return fail(fmt.Errorf("talent ability source lies outside native state"))
 				}
@@ -148,7 +182,13 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 }
 
 func (s *Store) switchSubclassTalentTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, itemID string, state investment.TalentState, gridHash uint32) (talentUpgradeDecision, bool, error) {
-	policy, supported := investment.TalentNodeSwitchPolicyByGridNode(gridHash, request.NodeIndex)
+	policyForNode := func(node int) (investment.TalentNodeSwitchPolicy, bool) {
+		if s.clientBuild == bapwire.ClientBuildOrbis56578 && gridHash == investment.OrbisSunbreakerGridHash {
+			return investment.OrbisSunbreakerSwitchPolicy(node)
+		}
+		return investment.TalentNodeSwitchPolicyByGridNode(gridHash, node)
+	}
+	policy, supported := policyForNode(request.NodeIndex)
 	grid, known := investment.TalentGridByHash(gridHash)
 	decision := talentUpgradeDecision{DefinitionVersion: policy.DefinitionVersion,
 		Result: QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "talent-node-selected"}}
@@ -170,7 +210,7 @@ func (s *Store) switchSubclassTalentTx(ctx context.Context, tx *transaction, req
 			active = index
 		}
 	}
-	previous, supported := investment.TalentNodeSwitchPolicyByGridNode(gridHash, active)
+	previous, supported := policyForNode(active)
 	if active == -1 || !supported || previous.NodeSetHash != policy.NodeSetHash {
 		return deny("subclass switch requires a qualified active alternative")
 	}

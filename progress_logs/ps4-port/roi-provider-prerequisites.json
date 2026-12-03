@@ -1,0 +1,108 @@
+{
+  "format_version": 1,
+  "fixture": "provider-backed local AppContent configuration",
+  "grant": {
+    "user_id": 1,
+    "title_id": "CUSA00219",
+    "service_label": 0,
+    "label": "DESTINYRISEIRON1",
+    "entitlement_type": "unified",
+    "active_date": 1796142979,
+    "inactive_date": null,
+    "consumable": false,
+    "operator_grant_audit_id": 2
+  },
+  "native_contract_sha256": "5a0bbf2c8a8ce252de9a04e320fa2ff5cd9e40e034e22fb14797197851030803",
+  "native_purchase": {
+    "index": 242,
+    "offset": "00002600",
+    "public_hash": "1b927010",
+    "symbol": "purchase.entitlement_rise_of_iron",
+    "offer_key": "e010002e",
+    "packed_flags": [
+      "0002178d"
+    ]
+  },
+  "sdk_status": 0,
+  "buffer_representation": "16 bytes, zero-padded big-endian uint32 purchase identifier",
+  "retail_protected_key_recovered": false,
+  "license_or_rif_created": false,
+  "game_server_cache_written": false,
+  "payload_created": false,
+  "config_size": 2873,
+  "config_sha256": "a0dcad445ae88ab7827da08ee725d7a489c4a0bb4f75ec456dd2e0c94c109497",
+  "profile_opt_in": "UserDir/local_entitlements.json in the copied test profile only",
+  "prerequisite": {
+    "grant": {
+      "user_id": 1,
+      "title_id": "CUSA00219",
+      "service_label": 0,
+      "label": "DESTINYTAKENKING",
+      "entitlement_type": "unified",
+      "active_date": 1796148509,
+      "inactive_date": null,
+      "consumable": false,
+      "operator_grant_audit_id": 3
+    },
+    "product_id": "UP0002-CUSA00219_00-DESTINYTAKENKING",
+    "product_source": "https://store.playstation.com/en-us/product/UP0002-CUSA00219_00-DESTINYTAKENKING/",
+    "native_purchase": {
+      "definition_index": 30,
+      "definition_offset": "000004e0",
+      "public_hash": "78e1f4b5",
+      "symbol": "purchase.entitlement_r1_s4",
+      "offer_key": "e010000c",
+      "account_offer_targets": [
+        {
+          "public_hash": "78e1f4b5",
+          "source_slot": 249,
+          "runtime_flag": 5021,
+          "packed_operand": "0002139d",
+          "packed_operand_offset": "00002da0",
+          "flag_metadata_offset": "00009d18",
+          "source_mapping_offset": "00006918"
+        },
+        {
+          "public_hash": "78e1f4b3",
+          "source_slot": 219,
+          "runtime_flag": 2669,
+          "packed_operand": "00020a6d",
+          "packed_operand_offset": "00002da4",
+          "flag_metadata_offset": "00005398",
+          "source_mapping_offset": "00006828"
+        },
+        {
+          "public_hash": "78e1f4b2",
+          "source_slot": 220,
+          "runtime_flag": 2670,
+          "packed_operand": "00020a6e",
+          "packed_operand_offset": "00002da8",
+          "flag_metadata_offset": "000053a0",
+          "source_mapping_offset": "00006830"
+        }
+      ],
+      "other_flags": []
+    },
+    "source_contract_sha256": "5ee332fa18bb46dec1d126ddafea79396f4b57831e0eb6deb052d7ca985f3b5d"
+  },
+  "entitlement_count": 2,
+  "profile": {
+    "source": "roi-appcontent-observe",
+    "trial": "roi-appcontent-prerequisites",
+    "config_json_changed": false,
+    "addon_install_dir": "",
+    "source_unchanged": true,
+    "only_added_file": "home/.local/share/shadPS4/local_entitlements.json"
+  },
+  "provider": {
+    "container": "d1ps4-roi-prerequisite-provider",
+    "catalog_container": "d1ps4-roi-prerequisite-localcatalog",
+    "copy": "roi-access-source/provider-prerequisites-20261201",
+    "original_single_grant_copy_preserved": true,
+    "management_enabled": false,
+    "gameplay_user_admin": false,
+    "binary_sha256": "6e7afb1a84e6a967823ff7ea69827f84fa488d248e10a05e276d393e0a184fd6",
+    "oauth_read_only_lookup": "GET /2.0/oauth/token/<access>/entitlements?title_id=CUSA00219&service_label=0"
+  },
+  "binary_sha256": "365926bfe79c67262df864bf654fae975c0e85059fb9c93e3e6ed12557a191b1"
+}

@@ -1,0 +1,253 @@
+{
+  "assists": [
+    "sourcec42 gondola reachability spawn; lower landing-to-station route bypassed",
+    "isolated64MiB emulator copy arena",
+    "bounded vitalityscale100; actual controller interactions, no mission/coordinate writes"
+  ],
+  "boundary": "Approach, two distinct scans, passenger motion and escape trigger observed. Skiff attack unobserved. First escape position was not stable floor; subsequent Misadventure/ordinary revive occurred. No whole mission or kill acceptance claimed.",
+  "build": "56578.17.04.12.1251.evil",
+  "private_source": "authenticated-state/roi-king-copy64-srv/connection-001.bap.jsonl",
+  "private_source_sha256": "f44103cebe2482d9087c4c8d1b650963509b550b0bbaae60317b9ed72847cc3d",
+  "retained_script": {
+    "completed": false,
+    "earnedStages": {
+      "capture-observatory": true,
+      "escape-gondola": true,
+      "restart-gondola": true,
+      "ride-gondola": true
+    },
+    "observationEpoch": 0,
+    "phase": "ascend-mountain",
+    "scene": "slice-8",
+    "sceneEpoch": 3,
+    "stageIndex": 4
+  },
+  "scan_authority": {
+    "gondola-power": [
+      {
+        "enabled": false,
+        "frame": 249,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 275,
+        "revision": 2
+      },
+      {
+        "enabled": true,
+        "frame": 282,
+        "revision": 3
+      },
+      {
+        "enabled": false,
+        "frame": 631,
+        "revision": 4
+      },
+      {
+        "enabled": false,
+        "frame": 1523,
+        "revision": 5
+      },
+      {
+        "enabled": false,
+        "frame": 3351,
+        "revision": 6
+      },
+      {
+        "enabled": false,
+        "frame": 3551,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 3569,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 3582,
+        "revision": 7
+      },
+      {
+        "enabled": false,
+        "frame": 5016,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 5034,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 5045,
+        "revision": 8
+      }
+    ],
+    "gondola-start": [
+      {
+        "enabled": false,
+        "frame": 249,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 275,
+        "revision": 2
+      },
+      {
+        "enabled": false,
+        "frame": 282,
+        "revision": 3
+      },
+      {
+        "enabled": true,
+        "frame": 631,
+        "revision": 4
+      },
+      {
+        "enabled": false,
+        "frame": 1523,
+        "revision": 5
+      },
+      {
+        "enabled": false,
+        "frame": 3351,
+        "revision": 6
+      },
+      {
+        "enabled": false,
+        "frame": 3551,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 3569,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 3582,
+        "revision": 7
+      },
+      {
+        "enabled": false,
+        "frame": 5016,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 5034,
+        "revision": 0
+      },
+      {
+        "enabled": false,
+        "frame": 5045,
+        "revision": 8
+      }
+    ]
+  },
+  "scans": {
+    "gondola-power": {
+      "completion_reported": true,
+      "count": 48,
+      "milestones": [
+        {
+          "epoch": 0,
+          "frame": 283,
+          "progress": 0,
+          "revision": 2,
+          "scanning": false,
+          "sequence": 1
+        },
+        {
+          "epoch": 0,
+          "frame": 584,
+          "progress": 0.008333334,
+          "revision": 3,
+          "scanning": true,
+          "sequence": 3
+        },
+        {
+          "epoch": 0,
+          "frame": 629,
+          "progress": 1.0083327,
+          "revision": 3,
+          "scanning": false,
+          "sequence": 43
+        },
+        {
+          "epoch": 2,
+          "frame": 5047,
+          "progress": 0,
+          "revision": 8,
+          "scanning": false,
+          "sequence": 1
+        }
+      ],
+      "physical_scan_started": true
+    },
+    "gondola-start": {
+      "completion_reported": true,
+      "count": 118,
+      "milestones": [
+        {
+          "epoch": 0,
+          "frame": 283,
+          "progress": 0,
+          "revision": 2,
+          "scanning": false,
+          "sequence": 1
+        },
+        {
+          "epoch": 0,
+          "frame": 1404,
+          "progress": 0.0060606063,
+          "revision": 4,
+          "scanning": true,
+          "sequence": 4
+        },
+        {
+          "epoch": 0,
+          "frame": 1521,
+          "progress": 1.000003,
+          "revision": 4,
+          "scanning": false,
+          "sequence": 114
+        },
+        {
+          "epoch": 2,
+          "frame": 5047,
+          "progress": 0,
+          "revision": 8,
+          "scanning": false,
+          "sequence": 1
+        }
+      ],
+      "physical_scan_started": true
+    }
+  },
+  "server_sha256": "58e075df5c087551e4f86bb8843dc62430e0b60d6cec64e60b59e030c34d52a9",
+  "trigger_incidents": [
+    {
+      "frame": 280,
+      "name": "gondola-approach",
+      "owned": true,
+      "serial": 1393461336
+    },
+    {
+      "frame": 284,
+      "name": "gondola-approach",
+      "owned": true,
+      "serial": 1393461337
+    },
+    {
+      "frame": 3349,
+      "name": "escape-gondola",
+      "owned": true,
+      "serial": 1393461340
+    }
+  ],
+  "version": 1
+}

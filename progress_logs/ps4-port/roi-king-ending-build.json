@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-01",
+  "source_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/king-ending-recovery-src",
+  "base": "progress_logs/ps4-port/roi-king-stage7-build.json",
+  "binary_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-king-ending-earned",
+  "binary_sha256": "d9b81f595431d75645ab5f7057cd030d1f5c641e4b81d0c78a3bc94649d8e78d",
+  "source_prefix_private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-ending/earned-ending-prefix177-private.json",
+  "source_prefix_sha256": "ce210c69a28e8fbfdf8a5f17bc948594d1daacecd18b9c4adecf58b4793830bb",
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_campaign_top_life.go",
+      "base_sha256": "6866638fe2f18cf207a5f2456fdca294a5ea330bcd88ea421f8c254a93106b0e",
+      "sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture.go",
+      "base_sha256": "5ca220ccb6ddbe537b995d700c97b267855b58ffa7962361ee786bdcc0331bd5",
+      "sha256": "10d2cbb0c032544eb1040080edf98269c327b87a47d9d0eb9f11be30ca42e319"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture_test.go",
+      "base_sha256": "0fbc822406ca2619f84aa15af628c98b3b791e1d98ce4aa078b387a24770d2c3",
+      "sha256": "8a9a86ed366b56138b7b24d9cd942a34e4233ab1916788e26ba854ed789683a7"
+    },
+    {
+      "path": "v2/internal/bap/zz_private_ending_replay_test.go",
+      "base_sha256": null,
+      "sha256": "10af015e0118954f3145b2ca8e313fcd763adc12f0eb1f6ef61af2dcc42568ed"
+    }
+  ],
+  "scope": "Private campaign-owned exact earned ending replay; no production core edits. Original e3d preserved. Actual journal reconstructed through177, retained38kills/11deaths/nine earned stages; subsequent native F6 playback/retirement and ordinary DB reward path must run again. No direct award. Offline journal reconstruction is distinct from sending an old native terminal to the running trial; only fresh native ending playback/retirement may cross the award boundary.",
+  "checks": {
+    "focused": "PASS BAP1.196s/investment0.065s",
+    "race_count5": "PASS BAP29.991s/investment1.326s",
+    "lockorder": "PASS BAP1.282s",
+    "staticcheck": "PASS pinned0.8.1 ./..."
+  },
+  "wrapper_requirement": "Read-only immutable prefix at same absolute path; writable /tmp tmpfs and UID1000 create/SQLite temp-store check. Earlier native award failed because the private wrapper lacked /tmp; production compose already supplies it.",
+  "native_operator": "/root/campaign",
+  "native_status": "Released; actual ending/reward continuation pending operator evidence."
+}

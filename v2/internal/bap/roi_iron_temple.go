@@ -19,6 +19,7 @@ func roiIronTempleActivityDefinition() activityDefinition {
 		Build: bapwire.ClientBuildOrbis56578, Scenario: "social_observatory",
 		Kind: "iron-temple", Catalog: roiIronTempleCatalog, WorldCatalog: roiIronTempleCatalog,
 		Destination: "observatory_iron", StoryProtocol: true,
+		MissionGroupCapacity:     6, // Installed DestinyActivityDefinition.maxParty.
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Adapter: &activityAdapter{
 			Social:          &socialDestinationPolicy{PrepareAdmission: prepareROIIronTempleQuestAdmission},

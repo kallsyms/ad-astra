@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "scope": "Native first earned quarter; source exporter filename repair; no full raid or charge-impact acceptance",
+  "files": {
+    "v2/internal/bap/roi_raid_foundry_native_station_test.go": "ceb0f990a60c08ae66ec774183d2e0c719a969a7451721826fef556691996e2d",
+    "v2/internal/bap/testdata/roi-foundry-native-station-quarter.json": "296bd0452328d23c48e16f56bf0dfa5bd75f84d2a666970eb72a5f57e2457de6",
+    "progress_logs/ps4-port/roi-raid-native-station-quarter-observation.json": "9665bc5245bce5e80df4ff8daa85861febd55f483abce7f0e886d6f0ad8f6e6b",
+    "progress_logs/ps4-port/roi-raid-native-station-quarter-build.json": "15c62c71b84102f2988500176ead843cdfa26f51e876a1479c4b7f4e6e7e45e9",
+    "tools/ps4/roi_raid_foundry_station_contract.py": "44d41109366ad1a13b290d6be64751e7355748e0aa1aa9c4304608cd2defe655",
+    "tools/ps4/roi_raid_foundry_station_query_contract.py": "e871dd55a6decb6fb36ac825c49c42aa38e6d8c23e7ffba724ffbf2df5f94a72"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap -run TestROIRaidFoundryNative -count=1",
+      "result": "PASS 0.329s"
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestROIRaidFoundryNative -count=5",
+      "result": "PASS 3.955s"
+    },
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run TestROIRaidFoundry|TestROIRaidNativeFoundry -count=1",
+      "result": "PASS BAP0.757s/game0.494s"
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "PASS exit0; Go1.26.11"
+    },
+    {
+      "command": "physical source exporter --source encounter.json.gz --tags tags --tags station-tags --native-image EBOOT",
+      "result": "PASS 4entities/25components; normalized equality with retained v2"
+    },
+    {
+      "command": "query source exporter --encounter-source encounter-source --monitor-proof monitor-consumer --player-proof aksis-input-v5",
+      "result": "PASS 3stations; normalized equality with retained v1"
+    },
+    {
+      "command": "query source exporter --validate",
+      "result": "PASS all5 actual-source mutations rejected"
+    },
+    {
+      "command": "gofmt and git diff --check scoped files",
+      "result": "PASS"
+    }
+  ],
+  "native": {
+    "episode": 18,
+    "binary_sha256": "632727503306563982d3496475b10d62094c8bb9265ad0e403bcf6a097ea5273",
+    "stations": [
+      0,
+      1,
+      0
+    ],
+    "native_position": 0.25,
+    "native_applied_revision": 2,
+    "motion_samples": 38,
+    "awards": 0,
+    "teardown": "owned client/server stopped; provider/catalog unchanged; assistance restored on same body",
+    "orbit": "requested, not observed; no orbit acceptance claim"
+  }
+}

@@ -14,6 +14,10 @@ ACCESSORS = 0x2A897F0
 OBJECTS = 0x2A92220
 
 
+class NoLiveBody(ValueError):
+    """No body is published for the current local player."""
+
+
 def solo_player(fd):
     def read(address, fmt):
         layout = struct.Struct("<" + fmt)
@@ -37,7 +41,7 @@ def solo_player(fd):
     player = pointer(table + 8)
     live = u32(player + 0x644)
     if live == 0xFFFFFFFF:
-        raise ValueError("the local player has no live body")
+        raise NoLiveBody("the local player has no live body")
     accessor = pointer(ACCESSORS + 8) + (live & 0x1FFF) * u32(ACCESSORS + 0x10)
     mask, = read(ACCESSORS + 0x28, "i")
     component = (accessor - (pointer(accessor + 8) & mask)) % (1 << 64)

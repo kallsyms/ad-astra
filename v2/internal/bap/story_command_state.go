@@ -34,12 +34,32 @@ type storySensorCommand struct {
 	ObjectiveTimerDeadlineUnixMilli int64 // Bind a family32 timer to the final publication clock.
 	SampleObjectTimer               bool  // Bind the explicit object timer to its final publication tick.
 	PublicationGuard                storyPublicationGuard
+	// PreservePlayerReference publishes a specifically named roster member
+	// instead of translating players[0] to this facade's local player slot.
+	// Only a guarded ordinary typed F12 write may opt in.
+	PreservePlayerReference bool
+}
+
+func (command storySensorCommand) validatePlayerReferencePreservation() error {
+	if !command.PreservePlayerReference {
+		return nil
+	}
+	player, typed := command.State.(missionPlayerState)
+	if command.Role != 1 || command.Family != 12 || !typed || player.CharacterKey == 0 ||
+		command.PublicationGuard == nil || command.Restart || command.ResumeAllocation || command.RetainWorld ||
+		command.PlayerTokens != nil || command.ActorArguments != nil || command.DeviceTargets != nil ||
+		command.Cinematic != cinematicUnchanged || command.SampleObjectTimer ||
+		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 {
+		return fmt.Errorf("explicit player reference requires an exclusive guarded primary F12 state")
+	}
+	return nil
 }
 
 func (command storySensorCommand) resumeAllocationRestart(published missionSensorState) (bool, error) {
 	if command.Role != 1 || command.Restart || command.RetainWorld || command.PlayerTokens != nil ||
 		command.ActorArguments != nil || command.DeviceTargets != nil || command.SampleObjectTimer ||
-		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 || command.Cinematic != cinematicUnchanged {
+		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 ||
+		command.Cinematic != cinematicUnchanged || command.PreservePlayerReference {
 		return false, fmt.Errorf("allocation resume requires exclusive primary F1/F2 state")
 	}
 	switch next := command.State.(type) {
@@ -96,6 +116,9 @@ func (command storySensorCommand) retainResumedActorCommands(published missionSe
 }
 
 func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {
+	if err := command.validatePlayerReferencePreservation(); err != nil {
+		return StorySensorKey{}, err
+	}
 	if command.Cinematic != cinematicUnchanged && command.Family != 6 {
 		return StorySensorKey{}, fmt.Errorf("cinematic intent requires family6")
 	}

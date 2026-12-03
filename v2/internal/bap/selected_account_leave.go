@@ -109,7 +109,11 @@ func (s *Session) leaveSelectedAccount(ctx context.Context, core *selectedAccoun
 	if err := s.leaveSharedTowerAfterPublication(core, generation); err != nil {
 		return err
 	}
-	if !s.retireSelectedAccountAfterLeave(core, generation) {
+	guest, err := s.retireMissionGuestAfterLeave(ctx, main, core, generation)
+	if err != nil {
+		return err
+	}
+	if !guest && !s.retireSelectedAccountAfterLeave(core, generation) {
 		return fmt.Errorf("leave retirement lost its selected-account owner")
 	}
 	s.mu.Lock()

@@ -1,0 +1,39 @@
+{
+  "action": "read",
+  "fixture_user_id": 1,
+  "before_count": 2,
+  "after_count": 2,
+  "entitlements": [
+    {
+      "label": "DESTINYRISEIRON1",
+      "title_id": "CUSA00219",
+      "service_label": 0,
+      "entitlement_type": "unified",
+      "active": true,
+      "consumable": false,
+      "active_date": "2026-12-01T16:36:19Z",
+      "inactive_date": null
+    },
+    {
+      "label": "DESTINYTAKENKING",
+      "title_id": "CUSA00219",
+      "service_label": 0,
+      "entitlement_type": "unified",
+      "active": true,
+      "consumable": false,
+      "active_date": "2026-12-01T18:08:29Z",
+      "inactive_date": null
+    }
+  ],
+  "operator_authentication": "normal login and configured API key",
+  "authorized_new_label": "DESTINYTAKENKING",
+  "original_single_grant_copy_unchanged": true,
+  "grant_operation": {
+    "method": "PUT",
+    "route": "/admin/v1/users/1/entitlements",
+    "label": "DESTINYTAKENKING",
+    "before_count": 1,
+    "after_count": 2,
+    "operator_audit_id": 3
+  }
+}

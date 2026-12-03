@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source_files": {
+    "v2/internal/bap/roi_raid_foundry_expiry.go": "857e6b1044a2aed8424f8ed6231b6dd9245d672584020e24aa68fff3e5bc4bd1",
+    "v2/internal/bap/roi_raid_foundry_station_probe.go": "f15eb9a398d6b97e5e6d636df90e465ebe46b6db7a420fa2fd14c91d0cea482c",
+    "v2/internal/bap/roi_raid_foundry_station_probe_scope.go": "1d7a514d84f6674652c2310c2dfd542195e1867c16d871ac4688e25522d3f64b",
+    "v2/internal/bap/roi_raid_foundry_station_probe_test.go": "8d4663ce57673fec5d5182279a2b4237c310ccb85d5e2dcd71c1e70e852e09c8",
+    "v2/internal/bap/roi_raid_aksis_attack.go": "91d5982763f08ba1a11b4d1304f7f3cf3c71a08d330e6088da98be38ba4477e4",
+    "v2/internal/bap/roi_raid_aksis_attack_test.go": "5bd22addb493102bba375f56394d67b396782a2f2613607cec984a7051a3ba76",
+    "v2/internal/bap/roi_raid_aksis_input.go": "48b324159e0360e4a2731a107e9519161862916332176f7fdba339e4d9e87b34",
+    "v2/internal/bap/orbis_combat_attack.go": "4d0157efe7ef2eb2d52eb96449aa2d073886e84f8e67ef75f70de2711c0f91d9",
+    "v2/internal/bap/orbis_combat_attack_test.go": "7b75e24e21ee54fe03e13fc008b1417f83062f991cddf1d190f8b5b127017b71",
+    "v2/internal/game/scripts/roi_raid.js": "3f35a1a730991f928008ecaa9f43435636800f4f08a6f13ae188ec50f3bc3729",
+    "v2/internal/game/roi_raid_foundry_station_test.go": "16f80a6cf012caddf297a19d81a6e49c7936b3ab14218442486a8efce0d1f9ee",
+    "v2/internal/game/roi_raid_terminal_attack_test.go": "cb5ce1c3b97bce6e0df3ddebcbfae3e3eb31a9547286bfde9ab9b8d1eab6a6ae"
+  },
+  "station_policy": {
+    "program": [
+      "Include exact frozen source F12",
+      "Exclude PlayerEffect e2fbb5ec charge_buff_flag"
+    ],
+    "positive": "Fresh count1 in exactly one station proves the personal target matched volume and did not match the expiry attachment at sample time.",
+    "zero": "Outside or ineligible ambiguity; never an effect-absence proof.",
+    "window_ms": 1200,
+    "credit": "Ledger only; generator projection/native query still unvalidated.",
+    "source_contracts": [
+      "progress_logs/ps4-port/roi-raid-foundry-attached-source-v5.json.gz",
+      "progress_logs/ps4-port/roi-raid-aksis-carry-source-v2.json.gz",
+      "progress_logs/ps4-port/roi-raid-native-expiry-observation.json"
+    ]
+  },
+  "attack_policy": {
+    "dictionary": "80aacb82",
+    "purpose": "Bounded original C12 evidence frozen with actor/source/round/time and independently resolved current attacker tuple.",
+    "permission": "No cannon, charge or element inference; invalid compact selectors retained as raw diagnostic only."
+  },
+  "checks": [
+    {
+      "command": "go test -p 8 ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "result": "BAP13.147s/game7.951s"
+    },
+    {
+      "command": "go test -p 8 -race ./v2/internal/bap ./v2/internal/game -run 'TestROIRaid(Foundry|Terminal|AksisNativeAttack|AksisServingTerminal)|TestOrbisCombatAttack' -count=5",
+      "result": "BAP22.014s/game12.975s"
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "PASS after test-only SA4006 correction"
+    },
+    {
+      "command": "go test -p 8 ./v2/internal/bap -run TestROIRaidAksisNativeAttack -count=1",
+      "result": "PASS0.324s after test-only correction"
+    }
+  ],
+  "shared_normal_registration": false,
+  "native_limit": "No personal station query or later Aksis native gameplay accepted by these checks."
+}

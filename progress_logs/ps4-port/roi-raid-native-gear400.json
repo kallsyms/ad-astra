@@ -1,0 +1,52 @@
+{
+  "fixture": true,
+  "earned_raid_play": false,
+  "mutation_apis": [
+    "Store.GrantItem",
+    "Store.APIMutate(EquipItems)"
+  ],
+  "new_items": 10,
+  "level_before": 40,
+  "level_after": 40,
+  "light_before": 300,
+  "light_after": 400,
+  "native_creation": {
+    "item_level": 50,
+    "required_level": 40,
+    "quality_level": 100
+  },
+  "curve": "orbis-item-power-source.json.gz; OrbisItemPrimaryStat accepted each exact definition",
+  "protected_tables_unchanged": 52,
+  "activity_awards_unchanged": true,
+  "game_instances_unchanged": true,
+  "character_identity_and_progression_unchanged": true,
+  "changed_tables": [
+    "characters",
+    "items",
+    "selected_item_references",
+    "character_equipment",
+    "item_talent_state",
+    "runtime_key_high_water",
+    "character_inventory_state"
+  ],
+  "native_stats_verified": true,
+  "fixture_helper_sha256": "c2e722bcce7079aac0ecfaa40b78937ef85e492834424b11c5172d06d830637b",
+  "fixture_source_sha256": "efe1d86493947111acfb10d5df07a5f8842c7448017070a4ec69ab216e36b058",
+  "native_stat_samples": [
+    {
+      "public_hash": 1475134443,
+      "primary_stat": "Attack",
+      "value": 400,
+      "screenshot": "roi-raid-native-weapon400.png"
+    },
+    {
+      "public_hash": 3471865172,
+      "primary_stat": "Defense",
+      "value": 400,
+      "screenshot": "roi-raid-native-armor400.png"
+    }
+  ],
+  "native_character_display_light": 400,
+  "native_combat_verified": false,
+  "native_limit": "Two actual item tooltips validate both primary stat types; remaining items are source-joined computation, not individually inspected native tooltips."
+}

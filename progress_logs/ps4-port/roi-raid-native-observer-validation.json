@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-01",
+  "scope": "Scoped raid source snapshot on approved epyc2 host; not a full repository CI claim.",
+  "files": {
+    "v2/internal/bap/roi_raid_contract.go": "d97df7e8772f8278b801f2996fd948d202db5157601c3a4ead56d17c962917fc",
+    "v2/internal/bap/roi_raid_checkpoint.go": "591e09dcb0f1abc37191a44c353b84005d0ebb083f9da91d5bae1e3693a56e3c",
+    "v2/internal/bap/roi_raid_startup_test.go": "d36e1d274daf26446900d3ec17e61ae2a258ea4b99f48c555ca54e6179ba77e7",
+    "v2/internal/bap/roi_raid_deadline.go": "a851cad3d0079858aa131449215f073d71753ad59ffedc31f25b802988bbfcce",
+    "v2/internal/bap/roi_raid_deadline_test.go": "66c88e4c01dcec76d93530bd5bb1c93ea179e2ce53db3f4614379f6458441559",
+    "v2/internal/bap/roi_raid_input.go": "969b669675691d7af742a3c82f424718e8063e49a6a8d8116be05d9d67991d9c",
+    "v2/internal/bap/roi_raid_foundry_beacon_input.go": "1e722f7b25127e01730554f57a9faff741c650ffcc9638d5bb06e5b6c3a605c1",
+    "v2/internal/bap/roi_raid_foundry_beacon_input_test.go": "17eada13d8e5b264858533c7b1d8430a409df2560d98de6c3ef25a0564e430b0",
+    "v2/internal/bap/roi_raid_aksis_pillar.go": "a0933e2e9631a6362da65f71c6135ff26b2aa0439a49d24ac1e88c3e324b4fc9",
+    "v2/internal/bap/roi_raid_aksis_pillar_test.go": "793cef8009c86ff301a6ef92f6f10cdbf942729281d44053ad3ecac3ee5e4aff",
+    "v2/internal/bap/roi_raid_aksis_empowerment.go": "ef9bd8d05f846c0976bdc2e35f1f0cffbb0c3b8dfff5e35f555e38c7dc3ebafd",
+    "v2/internal/bap/roi_raid_aksis_empowerment_test.go": "c4c6267ff75a0cb0e7a702d1d0d341c59c739c5ff24a83152d21667cb46bba31",
+    "v2/internal/bap/roi_raid_aksis_input.go": "912ddbe42999c0fdd67f0960d38c49b6095f349ca2bbf456813a24f4f2252d6b",
+    "v2/internal/bap/roi_raid_vosik_room.go": "82f969e9ed4bac6008e700bfd542b2e852586ede15ffaf3d1a46ca60f97a4ad9",
+    "v2/internal/bap/roi_raid_vosik_room_test.go": "f42d41137e4577ca45319b1afb51f9224f85a754a923d1f73745428c03030839",
+    "v2/internal/game/scripts/roi_raid.js": "aa18168e54bd148579bf9e8daebde484d530b081f7d3c2735e3a5c1fed93569e",
+    "v2/internal/game/scripts/roi_raid_vosik.js": "2251a8051665934fac6355a97904b49acd213e6c7a552a90a1fdeca87e2cd3fe",
+    "v2/internal/game/roi_raid_pillar_test.go": "a77b4da9a92234e5f711645d1cc4dd7cbc4946b0106f2d1513dbb03cc05355cc",
+    "v2/internal/game/roi_raid_empowerment_test.go": "edb821619ea0e2f8515ea079b81bd16e00bc294856a421d0fe71fdca8f11c850"
+  },
+  "checks": {
+    "full_TestROIRaid": {
+      "bap_seconds": 8.665,
+      "game_seconds": 6.947
+    },
+    "native_observer_race": {
+      "count": 5,
+      "bap_seconds": 17.538,
+      "game_seconds": 67.501,
+      "pattern": "TestROIRaid(FoundryActualBeacon|Pillar|RoomQuery|AksisPillar|VosikRoom|FourEarnedRefuges)"
+    },
+    "startup_race": {
+      "count": 5,
+      "bap_seconds": 14.994
+    },
+    "staticcheck": {
+      "version": "v0.8.1",
+      "packages": [
+        "v2/internal/bap",
+        "v2/internal/game"
+      ],
+      "exit_code": 0
+    }
+  },
+  "native_episode": "roi-raid-native-foundry-beacon.json",
+  "normal_shared_registration": false,
+  "native_full_raid_pass": false
+}

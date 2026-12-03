@@ -1,0 +1,503 @@
+{
+  "format_version": 1,
+  "build": "Destiny Orbis 01.33 build 56578",
+  "scope": "The Iron Tomb Site 6 player respawn source and current policy.",
+  "map_bubble": 19,
+  "slice": 152,
+  "spawn_source": {
+    "map": "817e49a2",
+    "core_container": "817e49b7",
+    "placement_table": "817e49ad",
+    "placement_row_offset": "30",
+    "placement_argument_type": "808003de",
+    "spawn_table": "817e49c1"
+  },
+  "selected_groups": [
+    {
+      "group": "52e15803",
+      "phase": "6e109129",
+      "stage": "descend-iron-tomb",
+      "earned_prerequisite": "unlock-elevator",
+      "points": [
+        {
+          "row_offset": "c0",
+          "position": [
+            405.0285339355469,
+            709.3914794921875,
+            -66.90483093261719
+          ],
+          "sampled_floor": {
+            "z": -66.91078186035156,
+            "instance": 2164
+          }
+        },
+        {
+          "row_offset": "180",
+          "position": [
+            405.1524963378906,
+            707.0026245117188,
+            -66.90483093261719
+          ],
+          "sampled_floor": {
+            "z": -66.91078186035156,
+            "instance": 2164
+          }
+        },
+        {
+          "row_offset": "2d0",
+          "position": [
+            405.09051513671875,
+            708.1970825195312,
+            -66.90483093261719
+          ],
+          "sampled_floor": {
+            "z": -66.91078186035156,
+            "instance": 2164
+          }
+        }
+      ],
+      "distance_to_elevator_scanner": [
+        3.4643443419941136,
+        4.727844055576055,
+        3.968182660509085
+      ],
+      "policy_basis": "All three installed points are in the upper control room by the actual F63 scanner. Selecting this group after the earned scan is reconstructed from its location. An explicit phase-to-group binding was not found in the retained source closure."
+    },
+    {
+      "group": "23b316d7",
+      "phase": "cd69a187",
+      "stage": "open-outer-vault",
+      "earned_prerequisite": "descend-iron-tomb",
+      "points": [
+        {
+          "row_offset": "300",
+          "position": [
+            291.1668395996094,
+            786.6519775390625,
+            -321.0344543457031
+          ],
+          "sampled_floor": {
+            "z": -321.3314208984375,
+            "instance": 13917
+          }
+        },
+        {
+          "row_offset": "420",
+          "position": [
+            290.3236389160156,
+            785.8037109375,
+            -321.0344543457031
+          ],
+          "sampled_floor": {
+            "z": -321.3291320800781,
+            "instance": 13917
+          }
+        },
+        {
+          "row_offset": "480",
+          "position": [
+            292.0100402832031,
+            787.5001831054688,
+            -321.0344543457031
+          ],
+          "sampled_floor": {
+            "z": -321.3337707519531,
+            "instance": 13917
+          }
+        }
+      ],
+      "policy_basis": "The phase-5 chamber-base volume directly names this group. All three spawn points are inside that volume and the preceding descent witness volume, before the outer vault monitor. The lifetime group is scoped to the outer vault approach after the descent is earned."
+    }
+  ],
+  "other_authored_groups": [
+    {
+      "group": "1ddfac3a",
+      "sample_position": [
+        544.736328125,
+        711.1595458984375,
+        -56.429176330566406
+      ],
+      "reason": "Native Site 6 default at the Warrens entrance."
+    },
+    {
+      "group": "cf6e9041",
+      "points": [
+        {
+          "row_offset": "240",
+          "position": [
+            197.76095581054688,
+            880.0769653320312,
+            -297.64508056640625
+          ]
+        },
+        {
+          "row_offset": "2a0",
+          "position": [
+            198.60467529296875,
+            880.9254760742188,
+            -297.64508056640625
+          ]
+        },
+        {
+          "row_offset": "390",
+          "position": [
+            199.443359375,
+            881.7697143554688,
+            -297.64508056640625
+          ]
+        }
+      ],
+      "reason": "The escape spawn-override volume names this group. All points intersect the serving escape-completion volume, so a global checkpoint override risks completing the escape on respawn."
+    },
+    {
+      "groups": [
+        "3e774ad3",
+        "a271a6a1"
+      ],
+      "sample_positions": [
+        [
+          24.588478088378906,
+          1054.6348876953125,
+          -297.17901611328125
+        ],
+        [
+          24.16147232055664,
+          1053.785400390625,
+          -297.18310546875
+        ]
+      ],
+      "reason": "Two chamber groups share this area. Their original serving condition in mission_mutt is unresolved."
+    },
+    {
+      "groups": [
+        "0da41d53",
+        "2c72727a",
+        "c8583566"
+      ],
+      "reason": "Additional authored sites. References outside mission_mutt do not qualify this campaign\u2019s checkpoint selection."
+    }
+  ],
+  "volume_bindings": {
+    "chamber_spawn_override": {
+      "registry": "de5cc722",
+      "family": 58,
+      "slot": 96,
+      "name": "mission_mutt_tomb_enter_chamber_phase.chamber_base_spawn_override",
+      "config": "817a95bc",
+      "row_offset": "15c0",
+      "minimum": [
+        216.8675079345703,
+        733.3297119140625,
+        -326.8182067871094
+      ],
+      "maximum": [
+        343.6231384277344,
+        833.4804077148438,
+        -286.8182067871094
+      ],
+      "vertices": [
+        [
+          216.8675079345703,
+          794.4942016601562,
+          -326.8182067871094
+        ],
+        [
+          290.5057373046875,
+          733.3297119140625,
+          -326.8182067871094
+        ],
+        [
+          343.6231384277344,
+          800.941650390625,
+          -326.8182067871094
+        ],
+        [
+          239.05996704101562,
+          833.4804077148438,
+          -326.8182067871094
+        ]
+      ],
+      "group": "23b316d7",
+      "spawn_group_offset": "1f64",
+      "component": "80800618",
+      "named_toggle": {
+        "registry": "de5cc722",
+        "family": 30,
+        "slot": 49,
+        "name": "mission_mutt_tomb_enter_chamber_phase.chamber_base_spawn_override_toggle",
+        "config": "817a8dea"
+      }
+    },
+    "escape_spawn_override": {
+      "registry": "eff29b22",
+      "family": 58,
+      "slot": 283,
+      "name": "escape_spawn_override_volume",
+      "config": "817a8e0d",
+      "row_offset": "2a60",
+      "minimum": [
+        -153.48306274414062,
+        566.6797485351562,
+        -494.9153747558594
+      ],
+      "maximum": [
+        395.7528991699219,
+        1276.4442138671875,
+        -94.91537475585938
+      ],
+      "vertices": [
+        [
+          350.99755859375,
+          993.5121459960938,
+          -494.9153747558594
+        ],
+        [
+          103.1688003540039,
+          1276.4442138671875,
+          -494.9153747558594
+        ],
+        [
+          -130.37353515625,
+          1210.780517578125,
+          -494.9153747558594
+        ],
+        [
+          -153.48306274414062,
+          970.9378662109375,
+          -494.9153747558594
+        ],
+        [
+          215.9869384765625,
+          566.6797485351562,
+          -494.9153747558594
+        ],
+        [
+          395.7528991699219,
+          813.24560546875,
+          -494.9153747558594
+        ]
+      ],
+      "group": "cf6e9041",
+      "spawn_group_offset": "3fb4",
+      "component": "80800618",
+      "named_toggle": {
+        "registry": "eff29b22",
+        "family": 30,
+        "slot": 139,
+        "name": "escape_spawn_override_toggle",
+        "config": "817a8e30"
+      }
+    },
+    "descent_witness": {
+      "registry": "de5cc722",
+      "family": 58,
+      "slot": 74,
+      "name": "mission_mutt_tomb_enter_elevator_phase.mutt_tomb_enter_elevator_trigger_objective._trigger_volume",
+      "config": "817a95bc",
+      "row_offset": "de0",
+      "minimum": [
+        179.1656494140625,
+        686.2763671875,
+        -322.8451232910156
+      ],
+      "maximum": [
+        342.46368408203125,
+        887.1104125976562,
+        -256.8451232910156
+      ],
+      "vertices": [
+        [
+          290.7557067871094,
+          870.9521484375,
+          -322.8451232910156
+        ],
+        [
+          233.42327880859375,
+          887.1104125976562,
+          -322.8451232910156
+        ],
+        [
+          179.82962036132812,
+          827.11328125,
+          -322.8451232910156
+        ],
+        [
+          179.1656494140625,
+          755.1701049804688,
+          -322.8451232910156
+        ],
+        [
+          207.31434631347656,
+          708.2665405273438,
+          -322.8451232910156
+        ],
+        [
+          266.1017150878906,
+          686.2763671875,
+          -322.8451232910156
+        ],
+        [
+          285.5274963378906,
+          735.85791015625,
+          -322.8451232910156
+        ],
+        [
+          308.1571350097656,
+          759.1768188476562,
+          -322.8451232910156
+        ],
+        [
+          326.9548645019531,
+          783.5657958984375,
+          -322.8451232910156
+        ],
+        [
+          342.46368408203125,
+          839.0169067382812,
+          -322.8451232910156
+        ]
+      ]
+    },
+    "outer_vault_witness": {
+      "registry": "eff29b22",
+      "family": 58,
+      "slot": 244,
+      "name": "seraph_giant_door1_volume",
+      "config": "817a8e0d",
+      "row_offset": "1620",
+      "minimum": [
+        171.96530151367188,
+        861.8302612304688,
+        -302.6470947265625
+      ],
+      "maximum": [
+        217.28749084472656,
+        906.7939453125,
+        -272.6470947265625
+      ],
+      "vertices": [
+        [
+          171.96530151367188,
+          870.4437866210938,
+          -302.6470947265625
+        ],
+        [
+          199.15658569335938,
+          861.8302612304688,
+          -302.6470947265625
+        ],
+        [
+          213.00494384765625,
+          866.6162719726562,
+          -302.6470947265625
+        ],
+        [
+          217.28749084472656,
+          880.0020141601562,
+          -302.6470947265625
+        ],
+        [
+          210.37014770507812,
+          906.7939453125,
+          -302.6470947265625
+        ]
+      ]
+    },
+    "escape_completion": {
+      "registry": "de5cc722",
+      "family": 58,
+      "slot": 77,
+      "name": "mission_mutt_tomb_escape_phase.tomb_escape_volume",
+      "config": "817a95bc",
+      "row_offset": "1020",
+      "minimum": [
+        44.617767333984375,
+        581.6702270507812,
+        -389.8905334472656
+      ],
+      "maximum": [
+        383.1781921386719,
+        946.1956787109375,
+        -189.89053344726562
+      ],
+      "vertices": [
+        [
+          221.4290313720703,
+          945.9418334960938,
+          -389.8905334472656
+        ],
+        [
+          219.6058807373047,
+          907.564453125,
+          -389.8905334472656
+        ],
+        [
+          44.617767333984375,
+          734.2391967773438,
+          -389.8905334472656
+        ],
+        [
+          194.42930603027344,
+          581.6702270507812,
+          -389.8905334472656
+        ],
+        [
+          383.1781921386719,
+          767.2655029296875,
+          -389.8905334472656
+        ],
+        [
+          277.1394958496094,
+          946.1956787109375,
+          -389.8905334472656
+        ]
+      ]
+    }
+  },
+  "projection": "Uses the existing activity F16 spawn override on the admitted slice and standard same-scene Initial/Playing checkpoint restore. The lifecycle generator preserves the retained objective and stage. No Director checkpoint is advertised.",
+  "limits": "Installed volume and group joins are independent of the current spawn policy. Original activation of the named F30 toggles and native settlement under the new lifetime policy remain unverified.",
+  "scanner_source": "roi-tomb-site6-scanner-source.json",
+  "sources": {
+    "817e49a2": {
+      "schema": "81065611",
+      "bytes": 92,
+      "sha256": "29ccb95e7f715d771cb28718e38b1a7be3acf3286367553319b658bbbf78f4ed"
+    },
+    "817e49b7": {
+      "schema": "80800343",
+      "bytes": 152,
+      "sha256": "fb9bc54300b73bb697fd04184bbfd1f669ca858e4aadda9577a49754ca7d6ac0"
+    },
+    "817e49ad": {
+      "schema": "808009a2",
+      "bytes": 216,
+      "sha256": "3417873a601c6b5d94dbad83ba148e0af1fee81423843b98614fd203df99f4c7"
+    },
+    "817e49c1": {
+      "schema": "80800701",
+      "bytes": 1344,
+      "sha256": "a0b8efd2e88bc914f5439ec4af3e667dfd62f87a19c1a20911b456d9f483e85f"
+    },
+    "817a95bc": {
+      "schema": "80800861",
+      "bytes": 9307,
+      "sha256": "7742aac24fbb98d445cd1d2e8e1906c39ca49820c9033e5e8800b2038989b1f0"
+    },
+    "817a8dea": {
+      "schema": "80800861",
+      "bytes": 873,
+      "sha256": "09f388cb1d6f25cc455a0768db4c2c1de3632bc985d10db074c83a1f9083ec81"
+    },
+    "817a8e0d": {
+      "schema": "80800861",
+      "bytes": 17282,
+      "sha256": "dedfa2a327634ccacbb662682f1c29770f186c8f9ddc4564d680116ca2356db1"
+    },
+    "817a8e30": {
+      "schema": "80800861",
+      "bytes": 829,
+      "sha256": "0fb3e50d9fee893ba7aa19be23f130f94e89ab26825d9ec47e636c4ede59bc74"
+    }
+  },
+  "collision_mesh_sha256": "97eeeb3dc7c95933ee1533c0d45cbd6a2208a61013dd15ff11e31497615ea068"
+}

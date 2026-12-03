@@ -10,6 +10,7 @@ import (
 // unresolved. All lengths refer to Body alone. C09 has a different 17-byte
 // response header and does not contain this word.
 type SelectedAccountEnvelope struct {
+	nativeSense   *orbisSenseMetadata // Decoder-only source fields; never serialized.
 	ServiceToken  [8]byte
 	Variant       byte
 	Kind          SelectedAccountKind

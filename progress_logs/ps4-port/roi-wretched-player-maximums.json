@@ -1,0 +1,455 @@
+{
+  "date": "2026-12-02",
+  "build": 56578,
+  "scope": "authorized player-only maximum scaling; no target, current-fraction, secondary-fraction, or flag writes",
+  "source_contract": "progress_logs/ps4-port/orbis-damage-status-contract.json.gz",
+  "write_offsets": [
+    "0x30",
+    "0x34",
+    "0xc0",
+    "0xc4",
+    "0x310"
+  ],
+  "duration_limit_seconds": 60,
+  "native_scaled_seconds": 15.35,
+  "baseline_maxima": [
+    65,
+    85,
+    85,
+    1
+  ],
+  "scaled_maxima": [
+    6500,
+    8500,
+    8500,
+    100
+  ],
+  "restored_maxima": [
+    65,
+    85,
+    85,
+    1
+  ],
+  "result": "all four native unmodified maxima scaled; native recomputation reset four stat fields, helper stopped and restored the fifth on the same full player/component lifetime",
+  "limits": [
+    "No demonstrated survival improvement or invulnerability.",
+    "Native getter player-section modifiers are not evaluated.",
+    "The route stopped at its measured waypoint guard; no additional node or kill credit was supplied."
+  ],
+  "offline_controls": {
+    "tests": 5,
+    "result": "PASS",
+    "checks": [
+      "exact five-field restoration",
+      "dead player refusal",
+      "lifetime mismatch refusal",
+      "unrelated value refusal",
+      "unknown meter shape refusal"
+    ]
+  },
+  "observations": [
+    {
+      "event": "fresh-body",
+      "at": 1796185841.8369937,
+      "damage": {
+        "exit": 0,
+        "observation": {
+          "at_unix": 1796185841.8315082,
+          "definition": "80a6a128",
+          "view": 2600,
+          "native_dead_bit": false,
+          "base_vitality": 100.0,
+          "meters": [
+            {
+              "index": 0,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 65.0,
+              "current_unmodified_value": 65.0,
+              "secondary_unmodified_value": 65.0
+            },
+            {
+              "index": 1,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 2,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 3,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 1.0,
+              "current_unmodified_value": 1.0,
+              "secondary_unmodified_value": 1.0
+            }
+          ],
+          "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+          "read_only": true
+        }
+      }
+    },
+    {
+      "event": "max-helper-started",
+      "at": 1796185842.4053714,
+      "damage": {
+        "exit": 0,
+        "observation": {
+          "at_unix": 1796185842.4001155,
+          "definition": "80a6a128",
+          "view": 2600,
+          "native_dead_bit": false,
+          "base_vitality": 10000.0,
+          "meters": [
+            {
+              "index": 0,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 6500.0,
+              "current_unmodified_value": 6500.0,
+              "secondary_unmodified_value": 6500.0
+            },
+            {
+              "index": 1,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 8500.0,
+              "current_unmodified_value": 8500.0,
+              "secondary_unmodified_value": 8500.0
+            },
+            {
+              "index": 2,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 8500.0,
+              "current_unmodified_value": 8500.0,
+              "secondary_unmodified_value": 8500.0
+            },
+            {
+              "index": 3,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 100.0,
+              "current_unmodified_value": 100.0,
+              "secondary_unmodified_value": 100.0
+            }
+          ],
+          "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+          "read_only": true
+        }
+      }
+    },
+    {
+      "event": "approach-one",
+      "at": 1796185849.2517018,
+      "damage": {
+        "exit": 0,
+        "observation": {
+          "at_unix": 1796185849.2463133,
+          "definition": "80a6a128",
+          "view": 2600,
+          "native_dead_bit": false,
+          "base_vitality": 10000.0,
+          "meters": [
+            {
+              "index": 0,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 6500.0,
+              "current_unmodified_value": 6500.0,
+              "secondary_unmodified_value": 6500.0
+            },
+            {
+              "index": 1,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 8500.0,
+              "current_unmodified_value": 8500.0,
+              "secondary_unmodified_value": 8500.0
+            },
+            {
+              "index": 2,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 8500.0,
+              "current_unmodified_value": 8500.0,
+              "secondary_unmodified_value": 8500.0
+            },
+            {
+              "index": 3,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 100.0,
+              "current_unmodified_value": 100.0,
+              "secondary_unmodified_value": 100.0
+            }
+          ],
+          "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+          "read_only": true
+        }
+      }
+    },
+    {
+      "event": "approach-two",
+      "at": 1796185857.6969345,
+      "damage": {
+        "exit": 0,
+        "observation": {
+          "at_unix": 1796185857.6918213,
+          "definition": "80a6a128",
+          "view": 2600,
+          "native_dead_bit": false,
+          "base_vitality": 100.0,
+          "meters": [
+            {
+              "index": 0,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 65.0,
+              "current_unmodified_value": 65.0,
+              "secondary_unmodified_value": 65.0
+            },
+            {
+              "index": 1,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 2,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 3,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 1.0,
+              "current_unmodified_value": 1.0,
+              "secondary_unmodified_value": 1.0
+            }
+          ],
+          "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+          "read_only": true
+        }
+      }
+    },
+    {
+      "event": "approach-three",
+      "at": 1796185865.5950136,
+      "damage": {
+        "exit": 0,
+        "observation": {
+          "at_unix": 1796185865.589733,
+          "definition": "80a6a128",
+          "view": 2600,
+          "native_dead_bit": false,
+          "base_vitality": 100.0,
+          "meters": [
+            {
+              "index": 0,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 65.0,
+              "current_unmodified_value": 65.0,
+              "secondary_unmodified_value": 65.0
+            },
+            {
+              "index": 1,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 2,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 3,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 1.0,
+              "current_unmodified_value": 1.0,
+              "secondary_unmodified_value": 1.0
+            }
+          ],
+          "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+          "read_only": true
+        }
+      }
+    },
+    {
+      "event": "stairs-base",
+      "at": 1796185878.6067433,
+      "damage": {
+        "exit": 0,
+        "observation": {
+          "at_unix": 1796185878.6011486,
+          "definition": "80a6a128",
+          "view": 2600,
+          "native_dead_bit": false,
+          "base_vitality": 100.0,
+          "meters": [
+            {
+              "index": 0,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 65.0,
+              "current_unmodified_value": 65.0,
+              "secondary_unmodified_value": 65.0
+            },
+            {
+              "index": 1,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 2,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 85.0,
+              "current_unmodified_value": 85.0,
+              "secondary_unmodified_value": 85.0
+            },
+            {
+              "index": 3,
+              "current_fraction": 1.0,
+              "secondary_fraction": 1.0,
+              "unmodified_maximum": 1.0,
+              "current_unmodified_value": 1.0,
+              "secondary_unmodified_value": 1.0
+            }
+          ],
+          "limits": "Read-only scalar/getter evidence. Base vitality is not current HP. Player section modifiers are not evaluated. Secondary meter fraction is retained separately; it is not substituted for the current scalar.",
+          "read_only": true
+        }
+      }
+    }
+  ],
+  "journal": [
+    {
+      "time_unix": 1796185841.9028401,
+      "status": "started",
+      "build": "56578.17.04.12.1251.evil",
+      "seconds": 60.0,
+      "scale": 100.0
+    },
+    {
+      "time_unix": 1796185841.9038143,
+      "status": "planned",
+      "operation": "scale",
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0,
+          100.0
+        ]
+      },
+      "requested": [
+        6500.0,
+        6500.0,
+        8500.0,
+        8500.0,
+        10000.0
+      ],
+      "offsets": [
+        48,
+        52,
+        192,
+        196,
+        784
+      ]
+    },
+    {
+      "time_unix": 1796185841.9050784,
+      "status": "verified",
+      "operation": "scale",
+      "after": {
+        "limits": [
+          6500.0,
+          6500.0,
+          8500.0,
+          8500.0,
+          10000.0
+        ]
+      }
+    },
+    {
+      "time_unix": 1796185857.252303,
+      "status": "planned",
+      "operation": "restore",
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0,
+          10000.0
+        ]
+      },
+      "requested": [
+        65.0,
+        65.0,
+        85.0,
+        85.0,
+        100.0
+      ],
+      "offsets": [
+        48,
+        52,
+        192,
+        196,
+        784
+      ]
+    },
+    {
+      "time_unix": 1796185857.2553856,
+      "status": "verified",
+      "operation": "restore",
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0,
+          100.0
+        ]
+      }
+    },
+    {
+      "time_unix": 1796185857.2556374,
+      "status": "restored"
+    }
+  ],
+  "hashes": {
+    "runs/roi-wretched-eye-native/catalog-max-five-01.jsonl": "068da537d04efa716a1ed9a5eb0bc17914cc02e36a3b9221bf35599120f4f4e3",
+    "runs/roi-wretched-eye-native/catalog-max-five-01-max-vitality.jsonl": "b08312b8f85a37d87c7072646e557d9551bfb71092d6323cd0617d2d2c7be4f9",
+    "roi-catalog/vitality_maximums_assist.py": "2e76257756ea68de43d11a1d562701c43d519879b58e870f7e052a4353597c5b",
+    "roi-catalog/test_vitality_maximums_assist.py": "85f79d2c370a9d77d3825ba23d62a4da834a63e2b550315e9b401b9a3fe4a7a6"
+  }
+}

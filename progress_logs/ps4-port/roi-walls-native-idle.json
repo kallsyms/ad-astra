@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "trial": "roi-walls-exit",
+  "observed_date_utc": "2026-12-02",
+  "result": "Native inactivity departure after the genuine Divide arrival and SIVA scan; no Rocketyard arrival or reward claimed.",
+  "source_binary_sha256": "df1a367bdf46178f7d56ba635f485f2940bd1e82284e48259ef901e7f8cbce6d",
+  "native_scan_completed_unix_ms": 1796187012112,
+  "activity_socket_closed_utc": "2026-12-02T05:10:19.902Z",
+  "scan_to_close_seconds": 1207.790,
+  "independent_review": "Access correlated native error.inactivity_timed_out followed by cleanup/disband/orbit while main BAP keepalives remained healthy.",
+  "latest_confirmed_movement": {
+    "from_utc": "2026-12-02T05:09:55.924Z",
+    "through_utc": "2026-12-02T05:09:58.417Z",
+    "distance": "More than six world units on the same owned body, roughly 21.5 seconds before departure.",
+    "last_position": [360.7156, -538.8870, 8.3027]
+  },
+  "post_scan_controls": "Actual ordinary WASD/look movement and a visually confirmed double jump over the railing. No postscan weapon, ability or use action was performed. This was not a button-free interval.",
+  "assists": "None. No memory writes in this trial.",
+  "earned_cutoff": {
+    "revision": 48,
+    "phase": "find-sensor-grid",
+    "stage_index": 4,
+    "earned_stages": ["pursue-sepiks", "cross-breach", "follow-signs", "investigate-pattern"],
+    "deaths": 4,
+    "kills": 0,
+    "completed": false,
+    "pending_commands": 0,
+    "snapshot_sha256": "dbbc98d8fb6ca1e93b2dfce8f09edfcc1bed722944ec488a6bea7bb80c2cc391",
+    "sqlite_sha256": "8bb98bad64fe75186ba838b9d715a9524ba3276ab2e8c7277ccd59f0ccb0bb72"
+  },
+  "preservation": "Owner-only remote exact snapshot and consistent quick_check-passing SQLite backup retained in roi-campaign/walls-exit-recovery. Both owned containers stopped normally with exit0. Original profile and traces retained.",
+  "boundary": "The exact Orbis idle input criteria and clock remain unmeasured. No server timeout or client watchdog was changed. Subsequent re-entry retains genuine progress and tests downstream gates; it does not close continuous travel or ordinary checkpoint parity."
+}

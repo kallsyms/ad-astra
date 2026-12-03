@@ -1,0 +1,134 @@
+--- /home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/station-endpoint-noai-diagnostic-src/v2/internal/bap/roi_raid_foundry_station.go	2026-12-02 05:37:54.968397131 +0000
++++ /home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/station-endpoint-armed-noai-src/v2/internal/bap/roi_raid_foundry_station.go	2026-12-02 06:29:02.922976847 +0000
+@@ -27,10 +27,7 @@
+ func roiRaidFoundryStationResetCommands() []storySensorCommand {
+ 	commands := make([]storySensorCommand, 0, len(roiRaidFoundryStationDevices))
+ 	for station := range roiRaidFoundryStationDevices {
+-		quarter := 0
+-		if station == 1 {
+-			quarter = 4 // PRIVATE endpoint diagnostic; no policy/counter credit.
+-		}
++		quarter := 0 // PRIVATE arrival-armed asset fixture starts at zero.
+ 		commands = append(commands, roiRaidFoundryStationPosition(station, quarter))
+ 	}
+ 	return commands
+--- /dev/null	2026-11-27 07:23:55.142315911 +0000
++++ /home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/station-endpoint-armed-noai-src/v2/internal/bap/roi_raid_endpoint_fixture.go	2026-12-02 06:29:02.932076048 +0000
+@@ -0,0 +1,47 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++)
++
++// PRIVATE asset observation only. This file and its caller are absent from the
++// shared server. The operator arms the native device after physical arrival;
++// no game event, generator counter, checkpoint, or reward is manufactured.
++func (activity *activityInstance) roiRaidPrivateEndpointFile(ctx context.Context, session *Session, path string) error {
++	body, err := os.ReadFile(path)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		return err
++	}
++	var request struct {
++		Revision uint16 `json:"revision"`
++		Target   uint8  `json:"target"`
++	}
++	decoder := json.NewDecoder(bytes.NewReader(body))
++	decoder.DisallowUnknownFields()
++	if err := decoder.Decode(&request); err != nil {
++		return err
++	}
++	var trailing any
++	if err := decoder.Decode(&trailing); err != io.EOF {
++		return fmt.Errorf("private endpoint trailing data")
++	}
++	if request.Revision == 0 || request.Revision > 20 || request.Target > 1 {
++		return fmt.Errorf("private endpoint request outside bounded asset fixture")
++	}
++	// A revision is immutable even if its file is edited during a failed write.
++	id := fmt.Sprintf("private-foundry-endpoint/%d", request.Revision)
++	command := roiRaidFoundryStationPosition(1, int(request.Target)*4)
++	if err := activity.projectStoryCommands(ctx, id, []storySensorCommand{command}); err != nil {
++		return err
++	}
++	return os.Rename(path, path+".applied")
++}
+--- /dev/null	2026-11-27 07:23:55.142315911 +0000
++++ /home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/station-endpoint-armed-noai-src/v2/internal/bap/roi_raid_endpoint_fixture_test.go	2026-12-02 06:29:02.932076048 +0000
+@@ -0,0 +1,56 @@
++package bap
++
++import (
++	"errors"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++	"io"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func TestPrivateEndpointArmedWholeWriteHasNoPolicyCredit(t *testing.T) {
++	activity, session, connection, written := resumeAllocationFixture(t)
++	definition := roiRaidCandidateDefinition()
++	activity.kind, activity.policy, activity.selection = definition.Kind, &definition, roiRaidNormalSelection
++	policy, _ := roiRaidInputFixture(t, "foundry")
++	activity.game = policy.game
++	session.selectedCore.Catalog = roiRaidCatalog
++	session.selectedCore.Admission = &ActivityAdmissionLayout{Registry: roiRaidCommonRegistry, FirstPlayer: 4, PlayerSlots: 16}
++	connection.fail = false
++	if err := activity.projectROIRaid(t.Context(), game.Command{ID: "armed-opening", Type: "encounter.activate", Objective: "foundry-opening"}, activity.game.Snapshot().State); err != nil {
++		t.Fatal(err)
++	}
++	<-written
++	before := activity.game.Snapshot()
++	path := filepath.Join(t.TempDir(), "foundry-endpoint-request.json")
++	if err := os.WriteFile(path, []byte(`{"revision":1,"target":1}`), 0600); err != nil {
++		t.Fatal(err)
++	}
++	connection.fail = true
++	if err := activity.roiRaidPrivateEndpointFile(t.Context(), session, path); !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal("fixture bypassed real writer", err)
++	}
++	failed := <-written
++	if _, err := os.Stat(path); err != nil {
++		t.Fatal("failed request was retired", err)
++	}
++	connection.fail = false
++	if err := activity.roiRaidPrivateEndpointFile(t.Context(), session, path); err != nil {
++		t.Fatal(err)
++	}
++	if retry := <-written; !reflect.DeepEqual(failed, retry) {
++		t.Fatal("fixture retry changed the frozen packet")
++	}
++	key := StorySensorKey{roiRaidFoundryRegistry, 22, 70}
++	if session.selectedCore.MissionAuthority[key].(DeviceControllerState).Channels[0].Target != 1 {
++		t.Fatal("fixture did not publish the real endpoint")
++	}
++	if _, err := os.Stat(path + ".applied"); err != nil {
++		t.Fatal(err)
++	}
++	if !reflect.DeepEqual(before, activity.game.Snapshot()) {
++		t.Fatal("asset fixture mutated encounter policy")
++	}
++}
+--- /home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/station-endpoint-noai-diagnostic-src/v2/internal/bap/roi_raid_endpoint_diagnostic_test.go	2026-12-02 06:06:49.802604387 +0000
++++ /home/nickgregory/d1-ps4-lab/roi-raid/foundry-native/station-endpoint-armed-noai-src/v2/internal/bap/roi_raid_endpoint_diagnostic_test.go	2026-12-02 06:29:02.923443382 +0000
+@@ -35,7 +35,7 @@
+ 		target := bits.u(32)
+ 		expected := float32(0)
+ 		if station == 1 {
+-			expected = 1
++			expected = 0
+ 		}
+ 		if !reset || !present || target != uint64(math.Float32bits(expected)) {
+ 			t.Fatal("private physical target differs", station, target)

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "source": "progress_logs/ps4-port/roi-native-director-gates.json.gz",
+  "mutation_checks": [
+    {
+      "mutation": "member_group_identity",
+      "rejected": true
+    },
+    {
+      "mutation": "unknown_member_node",
+      "rejected": true
+    },
+    {
+      "mutation": "member_padding",
+      "rejected": true
+    },
+    {
+      "mutation": "state_padding",
+      "rejected": true
+    },
+    {
+      "mutation": "unsupported_state",
+      "rejected": true
+    },
+    {
+      "mutation": "expression_reserved",
+      "rejected": true
+    },
+    {
+      "mutation": "expression_stack_underflow",
+      "rejected": true
+    }
+  ],
+  "offline_selector_controls": [
+    {
+      "name": "wretched_owned_step_main_incomplete",
+      "selected_state": 0,
+      "main_scalar1473": 0,
+      "kovik_scalar1448": 200,
+      "explicit_computed_flag_overrides": {}
+    },
+    {
+      "name": "wretched_main_complete_current_step",
+      "selected_state": 3,
+      "main_scalar1473": -1,
+      "kovik_scalar1448": 200,
+      "explicit_computed_flag_overrides": {}
+    },
+    {
+      "name": "wretched_bad_blood_not_completed",
+      "selected_state": 0,
+      "main_scalar1473": -1,
+      "kovik_scalar1448": 100,
+      "explicit_computed_flag_overrides": {}
+    },
+    {
+      "name": "wretched_computed_disable",
+      "selected_state": 0,
+      "main_scalar1473": -1,
+      "kovik_scalar1448": 200,
+      "explicit_computed_flag_overrides": {
+        "6037": true
+      }
+    },
+    {
+      "name": "wretched_computed_override",
+      "selected_state": 3,
+      "main_scalar1473": 0,
+      "kovik_scalar1448": 100,
+      "explicit_computed_flag_overrides": {
+        "6038": true
+      }
+    },
+    {
+      "name": "wrath_main_incomplete",
+      "selected_state": 0,
+      "main_scalar1473": 0,
+      "kovik_scalar1448": 200,
+      "explicit_computed_flag_overrides": {}
+    },
+    {
+      "name": "wrath_main_complete_qualified_level_flag",
+      "selected_state": 3,
+      "main_scalar1473": -1,
+      "kovik_scalar1448": 200,
+      "explicit_computed_flag_overrides": {}
+    },
+    {
+      "name": "wrath_computed_disable",
+      "selected_state": 0,
+      "main_scalar1473": -1,
+      "kovik_scalar1448": 200,
+      "explicit_computed_flag_overrides": {
+        "6036": true
+      }
+    }
+  ],
+  "limits": "Offline model controls; computed flags are explicit test inputs, never account grants. Native UI still requires ordinary progression and observed selection."
+}

@@ -1,0 +1,74 @@
+{
+  "format_version": 1,
+  "fixture": "provider-backed local AppContent configuration",
+  "grant": {
+    "user_id": 1,
+    "title_id": "CUSA00219",
+    "service_label": 0,
+    "label": "DESTINYRISEIRON1",
+    "entitlement_type": "unified",
+    "active_date": 1796142979,
+    "inactive_date": null,
+    "consumable": false,
+    "operator_grant_audit_id": 2
+  },
+  "native_contract_sha256": "5a0bbf2c8a8ce252de9a04e320fa2ff5cd9e40e034e22fb14797197851030803",
+  "native_purchase": {
+    "index": 242,
+    "offset": "00002600",
+    "public_hash": "1b927010",
+    "symbol": "purchase.entitlement_rise_of_iron",
+    "offer_key": "e010002e",
+    "packed_flags": [
+      "0002178d"
+    ]
+  },
+  "sdk_status": 0,
+  "buffer_representation": "16 bytes, zero-padded big-endian uint32 purchase identifier",
+  "retail_protected_key_recovered": false,
+  "license_or_rif_created": false,
+  "game_server_cache_written": false,
+  "payload_created": false,
+  "config_size": 793,
+  "config_sha256": "ce34cccd71fb2fff4b73cd7aa34ab7b9405be96a6f77bb727acd5133ec98a3bd",
+  "profile_opt_in": "UserDir/local_entitlements.json in the copied test profile only",
+  "profile": {
+    "source": "roi-appcontent-observe",
+    "trial": "roi-appcontent-provider",
+    "config_json_changed": false,
+    "addon_install_dir": "",
+    "only_added_file": "home/.local/share/shadPS4/local_entitlements.json",
+    "source_unchanged": true,
+    "provider_db_unchanged": true,
+    "config_json_sha256": "e9ff5a10d40ec4a6f04d3eba58a8fc214fdc3bd552edcc374492a76a3b5fefd5"
+  },
+  "binary_sha256": "365926bfe79c67262df864bf654fae975c0e85059fb9c93e3e6ed12557a191b1",
+  "source_sha256": {
+    "src/core/libraries/app_content/app_content.cpp": "af33ed5cb955a14cf3f744ca53ae7044eb2a63bf55bf25670f166e8072293f5e",
+    "src/core/libraries/app_content/local_entitlements.h": "434252aec73e40842f85ccd6245e7078edb6e04e096fa22d9af75f67d66c72dc",
+    "tests/test_app_content_local_entitlements.cpp": "45fd84a02b1d6365c14d75773086e2c17182f1bc7d4c6a598ae9c96e5550ddfc"
+  },
+  "native_observation": {
+    "time_utc": "2026-12-01T17:57:47Z",
+    "status": "SDK ownership producer accepted; Director launch still gated",
+    "observer_binary_sha256": "c5b1a43c8189f451c68cd357b72359604854577c31ef5953cda4f5837cea6af5",
+    "game_server_sha256": "9b94b1484ca62002b2ce09ff7944581c919436f5cb813d6c9f1b409fc555eb7b",
+    "public_label": "DESTINYRISEIRON1",
+    "enumerated_status": 0,
+    "normal_get_entitlement_key_result": 0,
+    "native_recorded_public_purchase_key": "E010002E",
+    "raw_sdk_buffer_logged": false,
+    "post_signon_refresh": {
+      "ownership_authority": 2,
+      "native_recorded_purchase_again": true,
+      "purchased_offers_request_sent": true,
+      "purchased_offers_response_received": true,
+      "settled_ownership_state": "idle"
+    },
+    "king_tooltip": "Requires Rise of Iron; More Info",
+    "king_launched": false,
+    "private_console": "runs/roi-appcontent-provider/console.log",
+    "private_bap_trace": "authenticated-state/roi-appcontent-provider-srv/connection-000.bap.jsonl",
+    "live_profile_opt_in_retained_until_controller_teardown": true
+  }
+}

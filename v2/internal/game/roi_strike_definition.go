@@ -14,7 +14,7 @@ func WretchedEyeDefinition() Definition {
 		Source:   AuthoredStrikeScript(MustLoadScript("roi_wretched_eye.js", roiWretchedEyeSource)),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "bunker-nodes", "midboss", "silos", "silo-nodes", "boss-room", "scan", "kovik"}},
-			{Type: "encounter.activate", Names: []string{"bridge", "bunker-outside", "silo-main", "silo-side", "boss-guards", "restore-bunker", "restore-silos", "bunker-inside", "midboss", "arm-scan", "boss", "boss-wave-1", "boss-wave-2", "boss-wave-3", "boss-route-2", "boss-route-3", "boss-route-4", "ogre-enrage", "finished", "hoard", "hoard-publish"}},
+			{Type: "encounter.activate", Names: []string{"bridge", "bunker-outside", "silo-main", "silo-side", "boss-guards", "restore-bunker", "restore-silos", "rearm-bunker-nodes", "rearm-silo-nodes", "bunker-inside", "midboss", "arm-scan", "boss", "boss-wave-1", "boss-wave-2", "boss-wave-3", "boss-route-2", "boss-route-3", "boss-route-4", "ogre-enrage", "finished", "hoard", "hoard-publish"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"wretched-eye"}},
 			{Type: "activity.results", Names: []string{"wretched-eye"}},

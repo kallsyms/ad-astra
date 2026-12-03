@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-01",
+  "source_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/king-stage7-src",
+  "base": "progress_logs/ps4-port/roi-king-upper6-build.json",
+  "earned_source_receipt": "progress_logs/ps4-port/roi-king-native-upper6-stage7-receipt.json",
+  "binary_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/bin/d1-v2-server-20261201-king-stage7-recovery",
+  "binary_sha256": "e3d99219dac76e6bc5095715638313a4b07e139cc32da80d573dd2d2781d8368",
+  "binary_size": 75326500,
+  "files": [
+    {
+      "path": "v2/internal/bap/roi_campaign.go",
+      "sha256": "00f1a1b0c05130d70b1a99e019ad6267386ccca9c84e26a29a200b3bae90f540",
+      "base_sha256": "21c7ac11ee937153e669c1ebfda3f9941a2f1310235ee332d12072c28fa3a258"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_download.go",
+      "sha256": "c7e19f0b608249b3c5c0bbafabd326862114ffc7c50cf91158ee6a34ce5aa126",
+      "base_sha256": "3b6ee523db8ee8db6ef8e9ca5d81a68ae5d93f0df13422b497e03b746c860f0d"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_download_start_test.go",
+      "sha256": "b545e3b3ce38a2fd9f93bf33aaa9ee32c4b21457eac28db1c72e00f667ed5df2",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king.go",
+      "sha256": "6df1593f2024f028c478f1efb6bed6bcca9e69a68b1befe5d6812aab1630e1bd",
+      "base_sha256": "9802bf2af4f086ddf4aefaeb49c33326898dc3fbd0217b2065a0c7a3746ca15f"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king_worshippers_test.go",
+      "sha256": "4d43f3507162fa7111c941ad3135c32ca50733531afaf465285908a870d0b9d7",
+      "base_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture.go",
+      "sha256": "5ca220ccb6ddbe537b995d700c97b267855b58ffa7962361ee786bdcc0331bd5",
+      "base_sha256": "af7a4fa7f5b68864de42a8c68783202fd0e945f94054617042dbf5766d5bfb1f"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture_test.go",
+      "sha256": "0fbc822406ca2619f84aa15af628c98b3b791e1d98ce4aa078b387a24770d2c3",
+      "base_sha256": "911556185112ca3c71d61eadf6c8dace37ccdccd74e77fbc12fda9ad45e77d46"
+    },
+    {
+      "path": "v2/internal/bap/roi_raid_siege_carry.go",
+      "sha256": "47d9b8c8dd8167e18740aeaf067654c6af044a10a65a724258bcce641b43aa51",
+      "base_sha256": "58ccfeef4d50c8d0e8f820f637b9368f9402f00d34d85fc88320c4f10e328d22"
+    },
+    {
+      "path": "v2/internal/bap/testdata/roi-king-worshipper-retirement.json",
+      "sha256": "dc2bc41e0f93f871f5228b097569a0806a5a85f9ad3c9aafcd68f89bef143f39",
+      "base_sha256": null
+    }
+  ],
+  "earned_cutoff": {
+    "revision": 7167,
+    "stage_index": 7,
+    "phase": "eliminate-worshippers",
+    "kills": 34,
+    "deaths": 9,
+    "earned_stages": 7,
+    "proof": "actor/worshipper-3",
+    "completed": false,
+    "needs_restore": true,
+    "scene": "",
+    "scene_to_restore": "slice-8",
+    "scene_epoch": 10,
+    "observation_epoch": 46,
+    "state_private_path": "/home/nickgregory/d1-ps4-lab/runs/roi-king-upper6/handoff-play/earned-stage7-state.json",
+    "state_sha256": "0ec21e3125d1a3a6566fc45a83c6c4e504aa12a854a5436355d6376fdcc926e2",
+    "sqlite_sha256": "4abc75327c3bb69bc24422a3e5b227110bc13284da494b6a4431a0178a70ef57",
+    "read_only_mount": "The state file must remain mounted read-only at the same absolute path.",
+    "pending_command": "Original encounter.activate/current retained by the importer; no progress or command deletion."
+  },
+  "changes": [
+    "Resume fixed family2 allocations only when enabled; disabled earned actors keep their existing generation.",
+    "An unprojected current effect with needsRestore and no admitted scene can wait for ordinary native readiness; readiness regenerates the current stage.",
+    "Download Cortex opening, Overwatch transit, and removal of invalid family4 resume flag included.",
+    "Private continuation uses the authored pug_end group 351e4961; production entry remains separately defined.",
+    "Native incident union and weapon fields13-15 are byte-identical to the frozen base.",
+    "Two inherited Siege error strings changed to lower-case initials for ST1005."
+  ],
+  "checks": {
+    "focused_native_recovery": {
+      "status": "pass",
+      "packages": {
+        "bap": "0.957s"
+      },
+      "tests": [
+        "TestPrivateROIKingTopRecoveryPreservesExactEarnedCutoff",
+        "TestROIKingNativeWorshipperKillAndPendingReconnect",
+        "TestROIDownloadNativeCortexEntryDoesNotEarnOverwatchArrival",
+        "TestROIDownloadOpeningCortexPrecedesOverwatch"
+      ]
+    },
+    "weapon_union_legacy_grants": {
+      "status": "pass",
+      "bap": "0.739s",
+      "investment": "0.030s"
+    },
+    "race_count5": {
+      "status": "pass",
+      "bap": "34.158s",
+      "investment": "1.397s"
+    },
+    "lockorder": {
+      "status": "pass",
+      "bap": "1.559s"
+    },
+    "formatting": {
+      "status": "pass",
+      "scope": "Eight changed Go files; gofmt -l empty."
+    },
+    "staticcheck_v0_8_1": {
+      "status": "fail",
+      "findings": [
+        "roi_campaign_top_life.go:17 roiKingTopFreshLifeInput unused (U1000)",
+        "roi_campaign_top_life.go:26 roiKingTopObserveFreshLife unused (U1000)"
+      ],
+      "scope": "Historical private fresh-life helper already unhooked in frozen upper6; no runtime invocation. Source-only cleanup coordinated separately."
+    }
+  },
+  "native_fixture_validation": {
+    "captured_source": "v2/internal/bap/testdata/roi-king-worshipper-retirement.json",
+    "preserved": "Actual captured terminal and retirement bodies; only two selected C12 keys anonymized.",
+    "initial_negative": "An epoch0 test harness rejected the captured epoch1 retirement as designed. Harness SensorEpochs and independent Ready/live witnesses corrected to1; captured bodies unchanged."
+  },
+  "handoff": {
+    "operator": "/root/king_temple",
+    "status": "Released after focused checks; broader results delivered separately.",
+    "native_acceptance": "Pending controller-owned trial; this receipt claims offline validation only."
+  },
+  "scope": "No game checks, client image, provider grants, database rows, mission earnings, or native events changed by the build worker. Old413 source and binary preserved; exact new source frozen for native comparison.",
+  "source_only_cleanup": {
+    "source_private_path": "/home/nickgregory/d1-ps4-lab/roi-catalog/king-stage7-cleanup-src",
+    "change": "Removed only obsolete unhooked roi_campaign_top_life.go, with campaign owner approval.",
+    "focused_private_and_native_replay": "PASS BAP0.823s",
+    "pinned_staticcheck_v0_8_1": "PASS exit0 across ./...",
+    "binary": "None built; deployed e3d binary and source retained exactly.",
+    "policy": "Use cleaned source on the next routine private build; no current trial restart or retag."
+  }
+}

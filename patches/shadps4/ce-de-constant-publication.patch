@@ -1,0 +1,53 @@
+diff --git a/src/video_core/amdgpu/liverpool.cpp b/src/video_core/amdgpu/liverpool.cpp
+--- a/src/video_core/amdgpu/liverpool.cpp
++++ b/src/video_core/amdgpu/liverpool.cpp
+@@ -144,7 +144,6 @@
+ 
+         while ((num_submits || num_commands) && !stoken.stop_requested()) {
+             ProcessCommands();
+-            ProcessCeQueue();
+ 
+             curr_qid = (curr_qid + 1) % num_mapped_queues;
+ 
+@@ -153,14 +152,21 @@
+             Task::Handle task{};
+             {
+                 std::scoped_lock lock{queue.m_access};
+-                if (queue.submits.empty()) {
+-                    continue;
+-                }
+-                task = queue.submits.front();
+-            }
+-            task.resume();
+-
+-            if (task.done()) {
++                if (!queue.submits.empty()) {
++                    task = queue.submits.front();
++                }
++            }
++            if (task) {
++                task.resume();
++            }
++
++            // Let the draw engine consume published constants before running the CE ahead.
++            // A blocked draw can still get constants from any later submission in the CE FIFO.
++            if (curr_qid == GfxQueueId && (!task || !task.done())) {
++                ProcessCeQueue();
++            }
++
++            if (task && task.done()) {
+                 task.destroy();
+ 
+                 std::scoped_lock lock{queue.m_access};
+@@ -226,7 +232,10 @@
+         }
+         case PM4ItOpcode::IncrementCeCounter: {
+             ++cblock.ce_count;
+-            break;
++            // Give the draw engine a turn before the CE stages more constants.
++            ccb = NextPacket(ccb, packet_words);
++            YIELD_CE();
++            continue;
+         }
+         case PM4ItOpcode::WaitOnDeCounterDiff: {
+             const auto diff = it_body[0];

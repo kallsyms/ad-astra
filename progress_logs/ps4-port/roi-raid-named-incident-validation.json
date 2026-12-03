@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "source_sha256": "e8a5509c7324dacb83c660cb560a191d0cee06d861d6c373237745ba3419206e",
+  "controls": [
+    {
+      "name": "root",
+      "rejected": true,
+      "reason": "installed incident root binding changed"
+    },
+    {
+      "name": "registry-name",
+      "rejected": true,
+      "reason": "installed incident catalogue is not unique/sorted"
+    },
+    {
+      "name": "registry-selector",
+      "rejected": true,
+      "reason": "raid named action identity or payload selector changed"
+    },
+    {
+      "name": "accepted-use-action",
+      "rejected": true,
+      "reason": "accepted-use named action sequence changed"
+    },
+    {
+      "name": "wire-width",
+      "rejected": true,
+      "reason": "native named player child wire changed"
+    },
+    {
+      "name": "image",
+      "rejected": true,
+      "reason": "unsupported 56578 executable"
+    }
+  ],
+  "command": "uv run --with capstone python tools/ps4/roi_raid_named_incident_contract.py --native-image IMAGE --tags tags --tags station-tags --tags SIEGE_TAGS --network-fields schema-fields.json --output SOURCE.json.gz",
+  "native_observation": false
+}

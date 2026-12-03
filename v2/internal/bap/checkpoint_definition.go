@@ -17,12 +17,13 @@ type checkpointDefinition struct {
 	Countdown          time.Duration
 	Reset              func(*selectedAccountCore, string) error
 	ManagedRestriction bool
+	RestoreLifetime    *checkpointLifetimeRestore
 }
 
 func (d checkpointDefinition) lifecycle(body []byte, resume bool) ([]byte, error) {
 	controller := StorySensorKey{d.Admission.Registry, 16, d.Admission.Lifetime}
 	body, err := checkpointSceneLifecycleFor(body, d.Scene, controller, d.Wipe, resume)
-	if err != nil || !d.ManagedRestriction {
+	if err != nil || !d.ManagedRestriction && d.RestoreLifetime == nil {
 		return body, err
 	}
 	parsed, err := parseSensorInitializationRecords(body)
@@ -30,7 +31,23 @@ func (d checkpointDefinition) lifecycle(body []byte, resume bool) ([]byte, error
 		return nil, err
 	}
 	for index, record := range parsed.Records {
-		if record.Key != d.Wipe {
+		if record.Key == controller && d.RestoreLifetime != nil {
+			life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+			if err != nil {
+				return nil, err
+			}
+			life.PhaseIndex = d.RestoreLifetime.PhaseIndex
+			life.PhaseHash = d.RestoreLifetime.PhaseHash
+			if d.RestoreLifetime.SpawnGroupName != 0 {
+				life.SpawnOverrideSlice = d.Scene.Index
+				life.SpawnGroupName = d.RestoreLifetime.SpawnGroupName
+			}
+			parsed.Records[index].initialSensorRecord, err = life.record(true)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if record.Key != d.Wipe || !d.ManagedRestriction {
 			continue
 		}
 		state, err := readHardWipeRecord(record.initialSensorRecord)
@@ -83,8 +100,19 @@ func (p checkpointScenePolicy) applySpawnOverride(life *ActivityLifetimeState) {
 }
 
 type checkpointEncounter struct {
-	Scene  checkpointScenePolicy
-	Phases []string
+	Scene     checkpointScenePolicy
+	Phases    []string
+	Lifetimes map[string]checkpointLifetimeRestore
+}
+
+// A retained script phase can resume farther into the same reconstructed
+// scene. Validate its generated entry controller first, then restore only the
+// authored phase and optional named spawn group before publishing Initial or
+// Playing. Activities without this policy retain the existing entry lifetime.
+type checkpointLifetimeRestore struct {
+	PhaseIndex     int32
+	PhaseHash      uint32
+	SpawnGroupName uint32
 }
 
 func (a *activityInstance) checkpointPolicy() *missionCheckpointPolicy {
@@ -152,6 +180,9 @@ func checkpointDefinitionFor(activity activityDefinition, scene, phase string) (
 		Countdown: policy.Countdown, Reset: policy.Reset,
 		ManagedRestriction: activity.RespawnRestriction != nil,
 	}
+	if restored, present := encounter.Lifetimes[phase]; present {
+		definition.RestoreLifetime = &restored
+	}
 
 	authored, err := destinationPackageScene(activity.Catalog, definition.Scene.Index)
 	if err != nil {
@@ -204,6 +235,11 @@ func (core *selectedAccountCore) clearCheckpointScene(scene packageSceneDefiniti
 		for committed := range core.freshObjectSenses {
 			if committed.Sensor == key {
 				delete(core.freshObjectSenses, committed)
+			}
+		}
+		for index, committed := range core.freshRaidDispenserSenses {
+			if committed.Sensor == key {
+				delete(core.freshRaidDispenserSenses, index)
 			}
 		}
 	}

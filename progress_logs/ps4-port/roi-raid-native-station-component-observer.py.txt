@@ -1,0 +1,47 @@
+import sys
+import os
+import struct
+import json
+from pathlib import Path
+
+sys.path.insert(0, str(Path.home() / "d1-ps4-lab/roi-raid/tools/ps4"))
+from assist_memory import Memory
+from player_position import OBJECTS, ACCESSORS
+
+m = Memory(int(sys.argv[1]))
+original = m.player()
+pool = m.pointer(ACCESSORS + 8)
+mask = m.read(ACCESSORS + 0x28, "i")[0]
+if m.u32(ACCESSORS + 0x10) != 32 or m.u32(OBJECTS + 16) != 240:
+    raise ValueError("native pool layout differs")
+slots = os.pread(m.fd, 8192 * 32, pool)
+rows = []
+for index in range(8192):
+    slot = pool + index * 32
+    ptr = (slot - (struct.unpack_from("<Q", slots, index * 32 + 8)[0] & mask)) % (1 << 64)
+    if not 0x200000000 <= ptr < 0x400000000:
+        continue
+    try:
+        definitions = {0x817E83FD: 0x808025E3, 0x817EC384: 0x80802580, 0x817EC398: 0x80802698, 0x817EC399: 0x80802698}
+        if m.u32(ptr) not in definitions or m.u32(ptr + 16) != definitions[m.u32(ptr)]:
+            continue
+        handle = m.u32(ptr + 0x24)
+        if handle == 0xFFFFFFFF or handle & 8191 != index or m.resolve(handle) != ptr:
+            continue
+        owner = m.u32(ptr + 0x2C)
+        if owner == 0xFFFFFFFF:
+            continue
+        obj = m.pointer(OBJECTS + 8) + (owner & 8191) * 240
+        if m.u32(obj + 12) != owner:
+            continue
+        identity = m.pointer(obj + 0xA0)
+        values = [m.read(ptr + at, "f")[0] for at in (0x2B8, 0x98, 0x530)] if m.u32(ptr) == 0x817E83FD else None
+        rows.append(dict(definition=f"{m.u32(ptr):08x}", handle=f"{handle:08x}", owner=f"{owner:08x}",
+                         view=m.pointer(ptr + 8), schema=f"{m.u32(ptr + 16):08x}",
+                         instance=f"{identity:016x}", native_values_2b8_98_530=values,
+                         read_only=True))
+    except (OSError, ValueError):
+        pass
+m.guard_player(original)
+m.close()
+print(json.dumps(dict(player=original, candidates=rows)))

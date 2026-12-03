@@ -89,6 +89,9 @@ func APIItemByHash(hash uint32) (APIItemDefinition, bool) {
 		if definition, known := roiCampaignItemByHash(hash); known {
 			return definition, true
 		}
+		if hash == ROIRaidFragmentHash {
+			return roiRaidFragment, true
+		}
 		return roiStrikeItemByHash(hash)
 	}
 	return d, ok
@@ -146,6 +149,9 @@ func APIItemByRawKind(kind uint16) (APIItemDefinition, bool) {
 	if !ok {
 		if definition, known := roiCampaignItemByKind(kind); known {
 			return definition, true
+		}
+		if kind == roiRaidFragmentKind {
+			return roiRaidFragment, true
 		}
 		return roiStrikeItemByKind(kind)
 	}

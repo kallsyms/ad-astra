@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "build": "56578.17.04.12.1251.evil",
+  "executable_sha256": "672f03411c0503dfbcda804cbb9fb27cdd9a8d73a8bcb71bf0c4f688073b0833",
+  "sources": {
+    "80a58001": "b1fc4cc4ef0ab5c1338bd85df0a9f925c7c2e5e6eb2e24acced28b242c49cf02",
+    "80a63a73": "836a893a42b2b9f5cf10bd3678b7c12116bfe6077d70cce61a160d715a26ab29",
+    "80a5ffb0": "cc2cc3aa789a24e6cb2881bf6a29f69e220d76f44415878317ce957135c75a9b",
+    "80a5ffcd": "1bbaca1d43a948b3c001bacf9f2b0f93d541e1e2fae611bd37367bb9a1e94a54",
+    "80a5ffcc": "5e7ce8d69cf984c8a5a7e3db6ae158b2a88ffa7ac33c0f915cdec120e147956e",
+    "80a5ffce": "bd3226fa17f5ee8a4ae0dcede9a385e5b902e8b8390c304abb959eda68fda5de",
+    "80a63a79": "ed611c7fcefe6da726360013ad1754699eb83563876a38d778ab1f186cf95a70"
+  },
+  "nodes": [
+    {
+      "node": 380,
+      "descriptor_offset": 142456,
+      "public_hash": "0f8af752",
+      "global_requirements": [
+        "3063eb3c",
+        "99ca0b68",
+        "41a1af2e"
+      ]
+    },
+    {
+      "node": 426,
+      "descriptor_offset": 155824,
+      "public_hash": "b8e131b2",
+      "global_requirements": [
+        "bd57e476",
+        "99ca0b68",
+        "41a1af2e"
+      ]
+    },
+    {
+      "node": 428,
+      "descriptor_offset": 156512,
+      "public_hash": "f47550b0",
+      "global_requirements": [
+        "bd57e476",
+        "99ca0b68",
+        "41a1af2e"
+      ]
+    }
+  ],
+  "cooperative_group": {
+    "hash": "99ca0b68",
+    "offset": 960,
+    "expressions": {
+      "leader": {
+        "field_offset": 6384,
+        "steps": [
+          {
+            "offset": 6432,
+            "opcode": 1,
+            "operand": "00000342",
+            "runtime_flag": 834,
+            "source": {
+              "public_hash": "af32cee7",
+              "scope_code": 2,
+              "scope": "account_offers",
+              "slot": 12,
+              "metadata_offset": 6720,
+              "source_mapping_offset": 25008
+            }
+          },
+          {
+            "offset": 6440,
+            "opcode": 1,
+            "operand": "00000341",
+            "runtime_flag": 833,
+            "source": {
+              "public_hash": "428899ae",
+              "scope_code": 2,
+              "scope": "account_offers",
+              "slot": 11,
+              "metadata_offset": 6712,
+              "source_mapping_offset": 25000
+            }
+          },
+          {
+            "offset": 6448,
+            "opcode": 1,
+            "operand": "0000033e",
+            "runtime_flag": 830,
+            "source": {
+              "public_hash": "ed5a4f66",
+              "scope_code": 2,
+              "scope": "account_offers",
+              "slot": 9,
+              "metadata_offset": 6688,
+              "source_mapping_offset": 24984
+            }
+          },
+          {
+            "offset": 6456,
+            "opcode": 2,
+            "operand": "00000000"
+          },
+          {
+            "offset": 6464,
+            "opcode": 4,
+            "operand": "ffffffff"
+          },
+          {
+            "offset": 6472,
+            "opcode": 3,
+            "operand": "ffffffff"
+          }
+        ],
+        "tree": [
+          "or",
+          [
+            "flag",
+            834
+          ],
+          [
+            "and",
+            [
+              "flag",
+              833
+            ],
+            [
+              "not",
+              [
+                "flag",
+                830
+              ]
+            ]
+          ]
+        ]
+      },
+      "fireteam": {
+        "field_offset": 6512,
+        "steps": [
+          {
+            "offset": 6560,
+            "opcode": 1,
+            "operand": "00000342",
+            "runtime_flag": 834,
+            "source": {
+              "public_hash": "af32cee7",
+              "scope_code": 2,
+              "scope": "account_offers",
+              "slot": 12,
+              "metadata_offset": 6720,
+              "source_mapping_offset": 25008
+            }
+          },
+          {
+            "offset": 6568,
+            "opcode": 1,
+            "operand": "00000341",
+            "runtime_flag": 833,
+            "source": {
+              "public_hash": "428899ae",
+              "scope_code": 2,
+              "scope": "account_offers",
+              "slot": 11,
+              "metadata_offset": 6712,
+              "source_mapping_offset": 25000
+            }
+          },
+          {
+            "offset": 6576,
+            "opcode": 1,
+            "operand": "0000033e",
+            "runtime_flag": 830,
+            "source": {
+              "public_hash": "ed5a4f66",
+              "scope_code": 2,
+              "scope": "account_offers",
+              "slot": 9,
+              "metadata_offset": 6688,
+              "source_mapping_offset": 24984
+            }
+          },
+          {
+            "offset": 6584,
+            "opcode": 2,
+            "operand": "00000000"
+          },
+          {
+            "offset": 6592,
+            "opcode": 4,
+            "operand": "ffffffff"
+          },
+          {
+            "offset": 6600,
+            "opcode": 3,
+            "operand": "ffffffff"
+          }
+        ],
+        "tree": [
+          "or",
+          [
+            "flag",
+            834
+          ],
+          [
+            "and",
+            [
+              "flag",
+              833
+            ],
+            [
+              "not",
+              [
+                "flag",
+                830
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "feature": {
+    "key": "e0000002",
+    "symbol": "paid.tier",
+    "purchase_index": 4,
+    "purchase_offset": 208,
+    "packed_operand": "00020342",
+    "source": {
+      "public_hash": "af32cee7",
+      "scope_code": 2,
+      "scope": "account_offers",
+      "slot": 12,
+      "metadata_offset": 6720,
+      "source_mapping_offset": 25008
+    },
+    "width": 2,
+    "bias": 1,
+    "allowed_decoded": 2,
+    "allowed_wire": 3,
+    "denied_decoded": 1,
+    "denied_wire": 2
+  },
+  "wire": {
+    "schema": "80800302",
+    "field_rva": "01308050",
+    "field_span": 48,
+    "field_sha256": "bf26ea3bacf19df52437f59ee5ed6ef89d0ba6f08c17953c9a16e220ec3a12df",
+    "decoder_rva": "0102bc20",
+    "decoder_span": 48,
+    "decoder_sha256": "2fd6900fe445edf862b2ba66ebdd1d4d1c5217e64b26d26175923259cbad972c",
+    "independent_contract": "progress_logs/ps4-port/roi-bap-offer-refresh-contract.json"
+  },
+  "native": {
+    "functions": {
+      "0059f520": {
+        "start": "0059f520",
+        "end": "0059fae0",
+        "sha256": "1cdb36a4a2e48d071ff7626610751f17ced7ffafb74028f6f978edc4c698081a"
+      },
+      "002457f0": {
+        "start": "002457f0",
+        "end": "00245880",
+        "sha256": "93d0c42e8a6775dbf2ce30ea627efb6645db48953aa335981f816ea30b3de7ab"
+      },
+      "009daf40": {
+        "start": "009daf40",
+        "end": "009dc830",
+        "sha256": "083e7501ea58e9a00384e9025c8d362b628d5fa2a062e1f95de12c8884e410b9"
+      }
+    },
+    "instructions": [
+      {
+        "rva": "00245848",
+        "operation": "mov",
+        "operands": "al, byte ptr [rcx + 0x51]"
+      },
+      {
+        "rva": "0024584b",
+        "operation": "shr",
+        "operands": "al, 7"
+      },
+      {
+        "rva": "0059f943",
+        "operation": "call",
+        "operands": "0x244ee0"
+      },
+      {
+        "rva": "0059f94b",
+        "operation": "call",
+        "operands": "0x2457f0"
+      },
+      {
+        "rva": "0059f950",
+        "operation": "mov",
+        "operands": "bl, al"
+      },
+      {
+        "rva": "0059f95a",
+        "operation": "test",
+        "operands": "bl, bl"
+      },
+      {
+        "rva": "0059f95c",
+        "operation": "je",
+        "operands": "0x59f9ec"
+      },
+      {
+        "rva": "0059f96c",
+        "operation": "mov",
+        "operands": "dword ptr [rcx + rax*4], 0xe0000002"
+      },
+      {
+        "rva": "009db8f8",
+        "operation": "call",
+        "operands": "0x263a60"
+      },
+      {
+        "rva": "009db91a",
+        "operation": "call",
+        "operands": "0x28e530"
+      },
+      {
+        "rva": "009db921",
+        "operation": "jne",
+        "operands": "0x9db848"
+      }
+    ]
+  },
+  "policy": "Only an affirmative current-subject/title/service private provider feature intersected with the actual native key report may publish native12. Session-only, expiring, explicitly revocable; no commercial entitlement or legacy/seed cache inference."
+}

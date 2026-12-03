@@ -3,9 +3,10 @@ package bap
 import "fmt"
 
 const (
-	roiKingMission uint32 = 0x898e3eb8
-	roiKingWorld   uint32 = 0x85519f31
-	roiKingCatalog        = "orbis56578_roi_king_of_the_mountain"
+	roiKingMission      uint32 = 0x898e3eb8
+	roiKingWorld        uint32 = 0x85519f31
+	roiKingLandingSpawn uint32 = 0x9f973f52
+	roiKingCatalog             = "orbis56578_roi_king_of_the_mountain"
 )
 
 func roiCampaignActivityDefinitions() map[DirectorSelection]activityDefinition {
@@ -23,17 +24,37 @@ func roiKingChapter() roiCampaignChapter {
 		Primary: 0xa4029fc2, Public: 0xf656dbb7, Bubbles: 2,
 		// The source's only opening F6 is state1 on the same map as the
 		// gondola/player insertion. State2 owns the distinct ending F6.
-		// Default spawn and native physical settlement remain a trial boundary.
-		Initial: 9, Playable: 8, Registry: roiKingMission,
+		// Map1's source group9f973f52 is uniquely colocated with the placed
+		// opening landing cinematic. The empty/default group instead settles at
+		// the upper Temple, as observed in the first native run. The association
+		// is a spatial source inference, subsequently confirmed by native landing
+		// and movement. See roi-king-spawn-contract.json.
+		Initial: 9, Playable: 8, InitialSpawn: roiKingLandingSpawn, Registry: roiKingMission,
 		Opening:        "phase_landing_cinematic.bookened_cine_220_lnd._cinematic",
 		Phases:         []uint32{0xddde0f44, 0xa4843254, 0x59560c45, 0x79ca3cce, 0xddbb0394, 0x148751b9, 0x63dff801},
 		InitialObjects: roiKingInitialObjects, Mechanics: roiKingMechanics,
+		// These are the installed map1 groups pug, pug_mountaintop and pug_end.
+		// Publish them only after the preceding route is actually earned; a
+		// normal revive must not return a later objective to the lower station.
+		RespawnGroups: map[string]roiCampaignRespawnGroup{
+			"ascend-mountain":       {Name: 0x367749bf, Prerequisite: "escape-gondola"},
+			"defend-mountaintop":    {Name: 0x8c8553cc, Prerequisite: "ascend-mountain"},
+			"reach-temple":          {Name: 0x8c8553cc, Prerequisite: "defend-mountaintop"},
+			"eliminate-worshippers": {Name: 0x351e4961, Prerequisite: "reach-temple"},
+			"defeat-sepiks":         {Name: 0x351e4961, Prerequisite: "eliminate-worshippers"},
+		},
 	}
 	intro := roiCampaignStage{ID: "capture-observatory", Map: 1, Phase: 1,
-		Objective: "phase_intro_to_gondola.obj_goto_gondola._player_objective"}
+		Objective: "phase_intro_to_gondola.obj_goto_gondola._player_objective",
+		// The installed approach trigger references tv_gondola. Retail proceeds
+		// from reaching this station to a separate Ghost power-box interaction;
+		// neither source establishes depletion of every nearby squad as a gate.
+		// See roi-king-gondola-approach-contract.json for the source/inference split.
+		Witnesses: []roiCampaignWitness{{ID: "gondola-approach", Type: "trigger", Registry: roiKingMission,
+			Name: "phase_intro_to_gondola.pt_gondola", Family: 29}}}
 	for _, name := range []string{"sq_intro_shanks", "sq_study_dreg01", "sq_study_dreg02", "sq_study_dreg03", "sq_study_dreg04", "sq_gondola_defense"} {
 		full := "phase_intro_to_gondola." + name
-		intro.Witnesses = append(intro.Witnesses, roiCampaignWitness{ID: name, Type: "squad", Registry: roiKingMission, Name: full, Family: 1})
+		intro.Witnesses = append(intro.Witnesses, roiCampaignWitness{ID: name, Type: "squad", Registry: roiKingMission, Name: full, Family: 1, Optional: true})
 		intro.Population = append(intro.Population, roiCampaignPopulation{roiKingMission, full, "phase_intro_to_gondola.obj_gondola", 1, 0, nil})
 	}
 	chapter.Stages = append(chapter.Stages, intro,
@@ -64,7 +85,12 @@ func roiKingChapter() roiCampaignChapter {
 	}
 	defend := roiCampaignStage{ID: "defend-mountaintop", Map: 1, Phase: 4,
 		Objective: "phase_mountain_top.obj_mountain_clear._player_objective",
-		Witnesses: []roiCampaignWitness{{ID: "mountaintop-stealth", Type: "cohort"}}}
+		// Retail permits passing the stealth ambush. Keep those fixed actors,
+		// but require the landing-pad guards rather than an unsupported stealth
+		// kill quota. See roi-king-mountaintop-spatial.json and the retail transcript.
+		Witnesses: []roiCampaignWitness{{ID: "mountaintop-stealth", Type: "cohort", Optional: true}}}
+	// The AI interface name 3152fa45 matches the native terminal combatant;
+	// source placement name 828e782b is separate. See roi-king-stealth-combatant.json.
 	stealth := authoredStrikeActorCohort{ID: "mountaintop-stealth", Scene: roiCampaignSceneID(8), RecoverCancelledCheckpoint: true}
 	for i := 0; i < 6; i++ {
 		name := "phase_mountain_top.sq_intro_stealth"
@@ -74,13 +100,17 @@ func roiKingChapter() roiCampaignChapter {
 		id := fmt.Sprintf("stealth-%d", i)
 		actor := name + "__vandal"
 		stealth.Actors = append(stealth.Actors, id)
-		defend.Witnesses = append(defend.Witnesses, roiCampaignWitness{ID: id, Registry: roiKingMission, Name: actor, Family: 2, Combatant: 0x828e782b})
+		defend.Witnesses = append(defend.Witnesses, roiCampaignWitness{ID: id, Registry: roiKingMission, Name: actor, Family: 2, Combatant: 0x3152fa45})
 		defend.Population = append(defend.Population, roiCampaignPopulation{roiKingMission, name, "phase_mountain_top.obj_mountain_top", 1, 0,
 			[]missionFixedActorDefinition{{Name: actor, SquadIndex: 45 + i*2, MemberNameHash: 0x74bdfeeb, State: ActorSensorState{Enabled: true}}}})
 	}
 	for _, name := range []string{"sq_reinforce_intro", "sq_reinforce_intro_2", "sq_mountain_top_1", "sq_mountain_top_2", "sq_mountain_mid_1", "sq_mountain_mid_2", "sq_mountain_mid_3", "sq_mountain_mid_4"} {
 		full := "phase_mountain_top." + name
-		defend.Witnesses = append(defend.Witnesses, roiCampaignWitness{ID: name, Type: "squad", Registry: roiKingMission, Name: full, Family: 1})
+		// Phase4 also covers the later Temple approach. These four source
+		// regions lie beyond the landing-pad cluster; their phase membership
+		// alone does not make them prerequisites for opening that route.
+		optional := name == "sq_mountain_mid_1" || name == "sq_mountain_mid_2" || name == "sq_mountain_mid_3" || name == "sq_mountain_mid_4"
+		defend.Witnesses = append(defend.Witnesses, roiCampaignWitness{ID: name, Type: "squad", Registry: roiKingMission, Name: full, Family: 1, Optional: optional})
 		defend.Population = append(defend.Population, roiCampaignPopulation{roiKingMission, full, "phase_mountain_top.obj_mountain_top", 1, 0, nil})
 	}
 	chapter.Cohorts = append(chapter.Cohorts, stealth)
@@ -94,14 +124,14 @@ func roiKingChapter() roiCampaignChapter {
 	population := roiCampaignPopulation{Registry: roiKingWorld, Squad: "sq_worshippers", Objective: "obj_boss_fight", Selector: 2, Attachment: 0}
 	for i, member := range []uint32{0x19c57e65, 0x19c57e66, 0x19c57e67, 0x19c57e60} {
 		name, id := fmt.Sprintf("sq_worshippers__cell_%d", i+1), fmt.Sprintf("worshipper-%d", i+1)
-		worshippers.Witnesses = append(worshippers.Witnesses, roiCampaignWitness{ID: id, Type: "actor", Registry: roiKingWorld, Name: name, Family: 2, Combatant: 0xbe8c96a4})
+		worshippers.Witnesses = append(worshippers.Witnesses, roiCampaignWitness{ID: id, Type: "actor", Registry: roiKingWorld, Name: name, Family: 2, Combatant: 0x54cfab9c})
 		population.Actors = append(population.Actors, missionFixedActorDefinition{Name: name, SquadIndex: 31, MemberNameHash: member, State: ActorSensorState{Enabled: true}})
 	}
 	worshippers.Population = append(worshippers.Population, population)
 	chapter.Stages = append(chapter.Stages, worshippers,
 		roiCampaignStage{ID: "defeat-sepiks", Map: 1, Phase: 5,
 			Objective: "phase_boss_fight.obj_kill_sepiks._player_objective",
-			Witnesses: []roiCampaignWitness{{ID: "sepiks-final", Type: "actor", Registry: roiKingWorld, Name: "sq_sepiks_final__sepiks", Family: 2, Combatant: 0xf363739b}},
+			Witnesses: []roiCampaignWitness{{ID: "sepiks-final", Type: "actor", Registry: roiKingWorld, Name: "sq_sepiks_final__sepiks", Family: 2, Combatant: 0x274e79db}},
 			Population: []roiCampaignPopulation{{roiKingWorld, "sq_sepiks_final", "obj_boss_fight", 1, 4,
 				[]missionFixedActorDefinition{{Name: "sq_sepiks_final__sepiks", SquadIndex: 29, MemberNameHash: 0x624249b2, State: ActorSensorState{Enabled: true}}}}}},
 		roiCampaignStage{ID: "temple-cinematic", Map: 1, Phase: 6, Cinematic: "outro", CinematicSlice: 10,

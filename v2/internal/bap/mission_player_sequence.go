@@ -66,6 +66,54 @@ func (core *selectedAccountCore) prepareMissionPlayerSequenceLoad(s *Session, re
 	d.pending = &missionPlayerSequenceLoad{target: target, source: d.current, receipt: receipt}
 }
 
+// A scene-load publisher commits its goal only after the entire burst succeeds.
+// Use that exact receipt and its original Current to establish the new manager,
+// including when the client constructed the destination from an earlier prefix.
+// No pre-write target F12 is inherited into the newly qualified sequence domain.
+// Session.mu is held by the publication commit.
+func (core *selectedAccountCore) commitMissionScenePlayerSequenceLoad(s *Session, receipt *missionPublicationReceipt) {
+	if receipt == nil || receipt.sceneLoad == nil || receipt.core != core || !receipt.written.Load() ||
+		receipt.retired.Load() || s.selectedCore != core || s.closed.Load() || core.PeerWithdrawn ||
+		receipt.generation != s.resourceJoinGeneration || core.Role != SelectedAccountPrimaryStream {
+		return
+	}
+	load := receipt.sceneLoad
+	if load.sourceCurrent < 0 || load.sourceCurrent == load.target.Index ||
+		(core.Load.GoalPhase != 2 && core.Load.GoalPhase != 3) || core.Load.Goal != load.target ||
+		core.Globals.ReferenceIndex != load.target.Index || core.Globals.ReferenceHash != load.target.Hash {
+		return // Same-Current loads cannot rewind an existing sequence highwater.
+	}
+	d := core.missionPlayerSequence
+	if d.owns(core, s) && (d.active != nil && d.active.receipt == receipt || d.pending != nil && d.pending.receipt == receipt) {
+		return
+	}
+	if !d.owns(core, s) {
+		d = &missionPlayerSequenceDomain{owner: s, generation: receipt.generation,
+			identity: core.Join.Identity, service: core.Join.ServiceToken,
+			selection: core.Selection, catalog: core.Catalog}
+		core.missionPlayerSequence = d
+	}
+	d.current, d.requested = load.sourceCurrent, -1
+	d.active = nil
+	d.pending = &missionPlayerSequenceLoad{target: load.target, source: load.sourceCurrent, receipt: receipt}
+	wire := s.restorationWire()
+	if wire.requested != nil {
+		d.requested = wire.requested.Index
+	}
+	if wire.current == nil {
+		d.current = -1
+		return
+	}
+	core.observeMissionPlayerSequenceCurrent(s, wire.current.Index)
+	if d.active != nil && d.active.receipt == receipt && d.current == load.target.Index {
+		// Current was actually received before this write committed. Its old
+		// readiness floor belongs to the prior manager, whose Senses were just
+		// retired above. Require a newly received target record after the write.
+		observation := core.currentMissionSceneObservation(s, wire)
+		core.missionSceneReadiness = &missionScenePlayerReadiness{observation: observation, receivedCurrent: true}
+	}
+}
+
 func (core *selectedAccountCore) observeMissionPlayerSequenceCurrent(s *Session, index int32) {
 	d := core.missionPlayerSequence
 	if d == nil {

@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"math"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
@@ -8,33 +9,93 @@ import (
 )
 
 func TestOrbisResultsItemsUseExecutableNativeSchemaAndInstalledIndices(t *testing.T) {
-	for _, kind := range []uint16{34798, 32997} { // Independent June 16 hardware reward fixture identities.
+	// The native Wretched Eye completion stages these two award definitions.
+	var rewards []missionRewardItem
+	var indices []uint64
+	for _, kind := range []uint16{35046, 32896} {
 		definition, known := investment.APIItemByRawKind(kind)
 		index, installed := investment.OrbisItemIndex(definition.Hash)
 		if !known || !installed {
 			t.Fatal("fixture reward has no installed native definition", kind)
 		}
-		item := missionRewardItem{Kind: kind, Quantity: 1, State: RuntimeItemState{
-			Key: 0x6000000012345678, RawKind: kind, MetadataState: 1,
+		rewards = append(rewards, missionRewardItem{Kind: kind, Quantity: 1, State: RuntimeItemState{
+			Key: 0x6000000012345678 + uint64(len(rewards)), RawKind: kind, MetadataState: 1,
 			Talents: investment.InitialTalentState(kind),
-		}}
-		var writer SchemaBitWriter
-		if err := writeMissionRewardItemsForBuild(&writer, []missionRewardItem{item}, bapwire.ClientBuildOrbis56578); err != nil {
-			t.Fatal(err)
+		}})
+		indices = append(indices, uint64(uint16(index)^0x8000))
+	}
+	for _, test := range []struct {
+		name  string
+		count int
+	}{{"empty", 0}, {"one-item", 1}, {"two-items", 2}} {
+		t.Run(test.name, func(t *testing.T) {
+			testOrbisResultsScoreboard(t, rewards[:test.count], indices[:test.count])
+		})
+	}
+}
+
+func testOrbisResultsScoreboard(t *testing.T, rewards []missionRewardItem, indices []uint64) {
+	t.Helper()
+	const characterKey = 0x2000000012345678
+	clock := ActivityClockReference{Ticks: 73, WorldID: resourcePointer(uint64(99))}
+	board := ActivityScoreboard{
+		Players: resourcePointer([]ActivityScoreboardPlayer{{
+			CharacterKey: resourcePointer(uint64(characterKey)),
+			Statistics:   resourcePointer([]*float32{resourcePointer(float32(27))}),
+			Rewards:      &rewards,
+		}}),
+		ConfigurationKey: resourcePointer(uint32(EmptyDefinitionHash)),
+		ClockReference:   &clock,
+	}
+	record, err := board.marshal(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := buildMissionRecordBody(StorySensorKey{roiStrikeCommon, 15, 0}, record.Data, record.Bits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err = orbisSensorAuthority(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stream, err := parseSensorInitializationRecords(body)
+	if err != nil || len(stream.Records) != 1 {
+		t.Fatal("invalid native scoreboard batch", err)
+	}
+	native := stream.Records[0]
+	reader := newBubbleReader(native.Data)
+	reader.build = bapwire.ClientBuildOrbis56578
+	if reader.bit() || !reader.bit() {
+		t.Fatal("expected a present scoreboard delta")
+	}
+	fields, err := scanSelectedSchemaState(reader, 0x808008d0, -1, 0, true)
+	if err != nil || reader.Position != native.Bits || !reader.padding() {
+		t.Fatalf("native scoreboard did not consume the complete record at %d/%d bits: %v", reader.Position, native.Bits, err)
+	}
+	player := fields[0].Children[1].Children[0].Children
+	statistic := player[2].Children[1].Children[0]
+	if player[0].Value != characterKey || math.Float32frombits(uint32(statistic.Value)) != 27 {
+		t.Fatal("native scoreboard lost the player or statistics")
+	}
+	vector := player[3].Children
+	if vector[0].Value != uint64(len(rewards)) || len(vector[1].Children) != len(rewards) {
+		t.Fatal("native scoreboard lost an item row")
+	}
+	for index, item := range vector[1].Children {
+		if item.Value != 0x808019a8 || len(item.Children) != 4 {
+			t.Fatal("results item lost its native type-34 wrapper or mandatory fields", index)
 		}
-		reader := newBubbleReader(writer.Bytes())
-		reader.build = bapwire.ClientBuildOrbis56578
-		if reader.u(3) != 1 || !reader.bit() || reader.u(32) != 0x808019a8 {
-			t.Fatal("results item lost its native type-34 wrapper")
+		state := item.Children[0].Children
+		if state[0].Value != rewards[index].State.Key || state[3].Value != indices[index] || state[4].Present || state[5].Present ||
+			item.Children[1].Value^0x80000000 != uint64(rewards[index].Quantity) || item.Children[2].Value != indices[index] ||
+			item.Children[3].Value != EmptyDefinitionHash {
+			t.Fatal("native result item identity, quantity, kind, talent omission or default changed", index)
 		}
-		fields, err := scanSelectedSchemaState(reader, 0x80801732, -1, 0, true)
-		if err != nil || len(fields) != 8 || fields[0].Value != item.State.Key ||
-			fields[3].Value != uint64(uint16(index)^0x8000) || fields[4].Present || fields[5].Present {
-			t.Fatal("results embedded legacy item or unqualified gear talents", fields, err)
-		}
-		if uint32(reader.u(32))^0x80000000 != item.Quantity || reader.u(16) != uint64(uint16(index)^0x8000) || reader.Position != writer.BitLen() {
-			t.Fatal("native result quantity/kind or exact bit boundary changed", reader.err)
-		}
+	}
+	if fields[4].Value != EmptyDefinitionHash || fields[5].Children[0].Value^0x80000000 != uint64(clock.Ticks) ||
+		fields[5].Children[1].Value != *clock.WorldID {
+		t.Fatal("reward rows displaced the scoreboard configuration or clock")
 	}
 }
 

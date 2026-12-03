@@ -1,0 +1,215 @@
+{
+  "incidents": [
+    {
+      "applied_hit_tags": [
+        0,
+        32,
+        0,
+        28,
+        34,
+        2,
+        8
+      ],
+      "attacker_combatant": 2166136261,
+      "attacker_is_selected": true,
+      "canonical_events": [
+        606,
+        1484,
+        1893,
+        2498,
+        811,
+        3055,
+        3044,
+        585,
+        1649,
+        2409
+      ],
+      "classification": "kill",
+      "compatible_tails": [
+        "80803021"
+      ],
+      "context_unknown40": 1,
+      "context_unknown44": [
+        0,
+        0,
+        0,
+        28,
+        34,
+        0,
+        0
+      ],
+      "context_unknown52": [
+        0,
+        0,
+        0,
+        70,
+        128,
+        0,
+        0
+      ],
+      "diagnostic_projection_only": true,
+      "frame": 1649,
+      "frame_ts": 1796163492.9860582,
+      "native_events": [
+        734,
+        1825,
+        2389,
+        3179,
+        993,
+        3870,
+        3856,
+        707,
+        2058,
+        3069,
+        2920,
+        1864,
+        3336,
+        970
+      ],
+      "payload_bytes": 200,
+      "precision": false,
+      "serial": "3b22ed13",
+      "subject_is_selected": true,
+      "translation_error": "incident 2920 has no equivalent in target build",
+      "unmapped_native_events": [
+        2920,
+        1864,
+        3336,
+        970
+      ],
+      "victim_combatant": 827521605,
+      "victim_context_kind": 2,
+      "victim_is_selected": false,
+      "victim_member": 1958608619,
+      "victim_type_flags": [
+        true,
+        false,
+        false
+      ],
+      "victim_unknown0c": 2166136261
+    },
+    {
+      "frame": 1655,
+      "frame_ts": 1796163493.9289238,
+      "native_events": [
+        3689
+      ],
+      "payload_bytes": 38,
+      "translation_error": "incident 3689 has no equivalent in target build",
+      "unmapped_native_events": [
+        3689
+      ]
+    },
+    {
+      "frame": 1837,
+      "frame_ts": 1796163524.476262,
+      "native_events": [
+        937
+      ],
+      "payload_bytes": 38,
+      "translation_error": "incident 937 has no equivalent in target build",
+      "unmapped_native_events": [
+        937
+      ]
+    },
+    {
+      "applied_hit_tags": [
+        8,
+        0,
+        0,
+        28,
+        34,
+        0,
+        0
+      ],
+      "attacker_combatant": 2166136261,
+      "attacker_is_selected": true,
+      "canonical_events": [
+        606,
+        1484,
+        1893,
+        1073,
+        3055,
+        3044,
+        1649
+      ],
+      "classification": "kill",
+      "compatible_tails": [
+        "80803021"
+      ],
+      "context_unknown40": 0,
+      "context_unknown44": [
+        0,
+        0,
+        0,
+        28,
+        34,
+        0,
+        0
+      ],
+      "context_unknown52": [
+        0,
+        0,
+        0,
+        70,
+        128,
+        0,
+        0
+      ],
+      "diagnostic_projection_only": true,
+      "frame": 1838,
+      "frame_ts": 1796163524.476326,
+      "native_events": [
+        734,
+        1825,
+        2389,
+        1320,
+        3870,
+        3856,
+        2058,
+        2920,
+        1864,
+        3336,
+        970
+      ],
+      "payload_bytes": 192,
+      "precision": false,
+      "serial": "3b22ed16",
+      "subject_is_selected": true,
+      "translation_error": "incident 2920 has no equivalent in target build",
+      "unmapped_native_events": [
+        2920,
+        1864,
+        3336,
+        970
+      ],
+      "victim_combatant": 827521605,
+      "victim_context_kind": 2,
+      "victim_is_selected": false,
+      "victim_member": 1958608619,
+      "victim_type_flags": [
+        true,
+        false,
+        false
+      ],
+      "victim_unknown0c": 2166136261
+    }
+  ],
+  "limits": "Native controller input only. Damage numbers/empty bar are independent visual observations; no kill is inferred when canonical terminal/ownership does not qualify. Raw decoded context enums are not independently named elements.",
+  "private_source": "authenticated-state/roi-king-upper4-srv/connection-001.bap.jsonl",
+  "private_source_prefix_bytes": 1239754,
+  "private_source_sha256": "136f093fe3e0cd7a85a6e2e978a3c121c4fbc12ca70425b53bed86f660615bd7",
+  "retained_stats": {
+    "deaths": 5,
+    "kills": 0,
+    "precision": 0,
+    "primary": 0
+  },
+  "version": 1,
+  "attack_timing": {
+    "source": "roi-assists/king-upper4/attack-inputs.jsonl plus controller owner confirmation",
+    "frame_1649": "Only definite active Golden Gun cast/fire at1796163490.602; terminal1796163492.986. Raw element enum is not named here.",
+    "frame_1838": "Later mixed extra R2 plus three R1 after the short Golden window. Cannot assign kinetic versus melee from UI alone.",
+    "server_boundary": "Both unchanged payloads independently qualify selected-owned terminal kills, but old upper4 ingress rejected native-only companions and retained zero kill statistics. These reports are evidence, never replayed into a live activity."
+  }
+}

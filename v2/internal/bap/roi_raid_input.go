@@ -47,14 +47,37 @@ func (activity *activityInstance) roiRaidReporterCurrent(session *Session, reque
 	return session.restorationSocket == 1 && session.selectedCoreOwned && core != nil &&
 		core.Selection == roiRaidNormalSelection && core.Catalog == roiRaidCatalog &&
 		binary.BigEndian.Uint64(request.ServiceToken[:]) == core.Join.ServiceToken &&
-		core.Load.Epoch == wire.sensorEpoch && missionInteractionPlayerReady(core, wire) &&
+		core.Load.Epoch == wire.sensorEpoch && missionAdmittedPlayerReady(core, wire) &&
 		wire.current.Index == phase.MapBubble<<3
 }
 
+// Retain physical evidence before generic combat statistics can attempt a
+// whole-write publication. A failed stats write must not lose the C12 witness
+// required by a later current-generation retired actor getter.
+func (activity *activityInstance) roiRaidActivityInput(ctx context.Context, session *Session, request SelectedAccountRequest) error {
+	if activity.game == nil {
+		return nil
+	}
+	defer activity.scheduleROIRaidDeadline(ctx)
+	if err := activity.roiRaidFoundryRequestInput(ctx, session, request); err != nil {
+		return err
+	}
+	if err := activity.roiRaidInput(ctx, session, request); err != nil {
+		return err
+	}
+	if err := activity.missionCombatInput(ctx, session, request); err != nil {
+		return err
+	}
+	if activity.sockets[0] == nil || activity.sockets[0].closed.Load() {
+		return nil // Retired transport input cannot publish an absent primary.
+	}
+	return activity.drain(ctx)
+}
+
 // This is the production adapter's bounded observation bridge. It consumes
-// actual decoded C12/C06 producers; it supplies no invented boss, pickup,
-// damage, repair, empowerment or final-stand reports. Unsupported mechanisms
-// retain their durable command and keep the candidate unregistered.
+// actual decoded C12/C06 producers; it supplies no invented gameplay reports.
+// Each mechanic retains its separate source and lifetime fences. Unsupported
+// mechanisms retain their durable command and keep the candidate unregistered.
 func (activity *activityInstance) roiRaidInput(ctx context.Context, session *Session, request SelectedAccountRequest) error {
 	if activity.game == nil {
 		return nil
@@ -66,26 +89,88 @@ func (activity *activityInstance) roiRaidInput(ctx context.Context, session *Ses
 		!activity.roiRaidReporterCurrent(session, request, phase) {
 		return nil
 	}
+	if err := activity.roiRaidDepartedPlayers(ctx, state); err != nil {
+		return err
+	}
+	if err := activity.roiRaidPlayerInput(ctx, session, request, state, phase); err != nil {
+		return err
+	}
+	state = activity.game.Snapshot().State
 	switch request.Kind {
 	case SAIncident:
+		if err := activity.roiRaidAksisInput(ctx, session, request, state, phase); err != nil {
+			return err
+		}
+		state = activity.game.Snapshot().State
 		incident, err := DecodeStoryIncident(request.Body)
 		if err != nil {
 			return nil
 		}
+		if err := activity.roiRaidSiegeCaptainsInput(ctx, session, request, state, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidSiegeSocketInput(ctx, session, incident, state, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidFoundryStationUseInput(ctx, session, incident, state, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidFoundrySivaReceiptInput(ctx, session, incident, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		state = activity.game.Snapshot().State
 		trigger, err := DecodeTriggerIncident(incident)
 		if err == nil {
 			return activity.roiRaidTriggerInput(ctx, session, trigger, state, phase)
 		}
 		return activity.roiRaidTerminalInput(ctx, session, incident, state, phase)
 	case SAKind06:
-		update, err := DecodeStorySense(request.Body)
+		// Destination admission and gameplay consume the same normalized C06.
+		// A mixed Orbis batch has already moved its native F12 word to metadata.
+		update, err := decodeSelectedSense(request)
 		if err != nil {
 			return nil
 		}
+		activity.roiRaidCollectActorSenses(session, update)
+		defer clearActivityExtension[roiRaidActorInputBatch](&activity.extensions)
 		if err := activity.roiRaidBossSenseInput(ctx, session, update, state, phase); err != nil {
 			return err
 		}
-		return activity.roiRaidMonitorInput(ctx, session, update, state, phase)
+		if err := activity.roiRaidAksisInput(ctx, session, request, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		if phase.Name == "guard" {
+			if err := activity.roiRaidContainmentVentInput(ctx, session, update); err != nil {
+				return err
+			}
+		}
+		if err := activity.roiRaidFoundryMonitorInput(ctx, session, update, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidFoundryBeaconInput(ctx, session, update, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidFoundryStationInput(ctx, session, update, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		if phase.Name == "foundry" {
+			if err := activity.roiRaidFoundryChargeMotion(ctx, session, update); err != nil {
+				return err
+			}
+		}
+		if err := activity.roiRaidVosikInput(ctx, session, request, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidSiegeCaptainsInput(ctx, session, request, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidSiegeInput(ctx, session, request, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		if err := activity.roiRaidMonitorInput(ctx, session, update, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
+		return nil
 	}
 	return nil
 }
@@ -121,18 +206,16 @@ func (activity *activityInstance) roiRaidBossSenseInput(ctx context.Context, ses
 	if !supported {
 		return nil
 	}
-	session.mu.Lock()
-	core := session.selectedCore
-	demand, published := activity.publishedStrikeCaptureAuthority(session, core, key).(ActorSensorState)
-	if !published || !demand.Enabled || demand.Generation == nil || *demand.Generation == 0 {
-		session.mu.Unlock()
+	batch := activity.roiRaidActorSenses(session)
+	if batch == nil {
 		return nil
 	}
-	authority := map[StorySensorKey]missionSensorState{key: demand}
-	committed := core.committedStrikeActorSenses(update, authority)
-	generation, loadEpoch := *demand.Generation, core.Load.Epoch
-	session.mu.Unlock()
-	changed := false
+	demand, published := batch.Authority[key]
+	if !published || !demand.Enabled || demand.Generation == nil || *demand.Generation == 0 {
+		return nil
+	}
+	committed := batch.Committed
+	generation, loadEpoch := *demand.Generation, batch.LoadEpoch
 	for recordIndex, original := range update.Records {
 		if original.Sensor != key {
 			continue
@@ -158,31 +241,40 @@ func (activity *activityInstance) roiRaidBossSenseInput(ctx context.Context, ses
 				return err
 			}
 		}
-		if shield, present := record.NativeFields[9]; hasBody && present && shield <= 15 {
-			data["bodyCode"], data["shieldCode"], data["retired"] = bodyCode, shield, retired != 0
+		shield, hasShield := record.NativeFields[9]
+		nativeVosikVitals := phase.Name == "nest-boss" && batch.Admission != ([32]byte{}) && batch.JoinGeneration != 0 &&
+			(!hasShield || shield <= 15)
+		if nativeVosikVitals || (hasBody && hasShield && shield <= 15) {
+			if hasBody {
+				data["bodyCode"] = bodyCode
+			}
+			if hasShield {
+				data["shieldCode"] = shield
+			}
+			data["retired"] = retired != 0
+			if nativeVosikVitals {
+				data["nativeVosikVitals"] = true
+				data["sourceAdmission"] = fmt.Sprintf("%x", batch.Admission)
+				data["sourceJoin"] = fmt.Sprintf("%016x", batch.JoinGeneration)
+				data["loadEpoch"] = loadEpoch
+			}
 			if err := activity.game.Dispatch(ctx, game.Event{ID: id + "/vitality", Type: "roi.actor.vitality", Data: data}); err != nil {
 				return err
 			}
-			if bodyCode == 0 && retired == 1 && phase.Name != "foundry" {
+			if hasBody && bodyCode == 0 && retired == 1 && phase.Name != "foundry" {
 				data["nativeTerminal"], data["nativeCorroboration"] = true, true
 				if err := activity.game.Dispatch(ctx, game.Event{ID: id + "/terminal", Type: "roi.actor.terminal", Data: data}); err != nil {
 					return err
 				}
 			}
 		}
-		if retired != 0 {
-			changed = true
-			continue
-		}
-		if shield, present := record.NativeFields[9]; present && shield <= 15 && phase.Name != "guard-boss" {
-			data["depleted"] = shield == 0
-			shieldEvent := "roi.foundry.shield"
-			if phase.Name == "nest-boss" {
-				shieldEvent = "roi.vosik.shield"
-			}
-			if err := activity.game.Dispatch(ctx, game.Event{ID: id + "/shield", Type: shieldEvent, Data: data}); err != nil {
+		if phase.Name == "foundry" || phase.Name == "nest-boss" {
+			if err := activity.roiRaidBossShieldSenseInput(ctx, session, phase, batch, record, data); err != nil {
 				return err
 			}
+		}
+		if retired != 0 {
+			continue
 		}
 		if hasBody && bodyCode > 0 && bodyCode < 15 {
 			fraction, _ := roiRaidVitalityFraction(bodyCode) // Range checked above.
@@ -191,10 +283,6 @@ func (activity *activityInstance) roiRaidBossSenseInput(ctx context.Context, ses
 				return err
 			}
 		}
-		changed = true
-	}
-	if changed {
-		return activity.drain(ctx)
 	}
 	return nil
 }
@@ -241,10 +329,16 @@ func (activity *activityInstance) roiRaidTerminalInput(ctx context.Context, sess
 	if err := activity.game.Dispatch(ctx, game.Event{ID: id, Type: "roi.actor.terminal.reported", Data: data}); err != nil {
 		return err
 	}
-	return activity.drain(ctx)
+	return nil
 }
 
 func (activity *activityInstance) roiRaidTriggerInput(ctx context.Context, session *Session, trigger TriggerIncident, state map[string]any, phase roiRaidPhaseContract) error {
+	session.mu.Lock()
+	living := !activity.checkpointLife.dead && missionInteractionPlayerReady(session.selectedCore, session.restorationWire())
+	session.mu.Unlock()
+	if !living {
+		return nil
+	}
 	key := StorySensorKey{trigger.Sensor.Registry, int(trigger.Sensor.Family), int(trigger.Sensor.Index)}
 	expected, exists := roiRaidPhaseExitTrigger(phase.Name)
 	if !exists || expected != key || trigger.Header.Serial == 0 {
@@ -287,7 +381,7 @@ func (activity *activityInstance) roiRaidTriggerInput(ctx context.Context, sessi
 	if err := activity.game.Dispatch(ctx, game.Event{ID: id, Type: "roi.phase.exited", Data: data}); err != nil {
 		return err
 	}
-	return activity.drain(ctx)
+	return nil
 }
 
 func (activity *activityInstance) roiRaidMonitorInput(ctx context.Context, session *Session, update StorySenseUpdate, state map[string]any, phase roiRaidPhaseContract) error {
@@ -313,21 +407,25 @@ func (activity *activityInstance) roiRaidMonitorInput(ctx context.Context, sessi
 			maps.Equal(retained.NativeFields, record.NativeFields) && record.LoadEpoch == wire.sensorEpoch &&
 			published && demand.Filter == nullSensorReference() && demand.Unknown08 == int32(epoch) &&
 			observed.Unknown08 == demand.Unknown08 && observed.AnyMatched && observed.MatchedCount > 0
+		travelSequence, current := core.authoredTravelSenseSequence(record)
 		session.mu.Unlock()
-		if !valid {
+		if !valid || !current {
 			continue
 		}
-		id := fmt.Sprintf("roi/monitor/%v/%08x/%d/%d/%d", state["sceneEpoch"], key.Key, key.Index, record.LoadEpoch, record.Sequence)
+		if travelSequence == 0 {
+			travelSequence = uint64(record.Sequence)
+		}
+		id := fmt.Sprintf("roi/monitor/%v/%08x/%d/%d/%d", state["sceneEpoch"], key.Key, key.Index, record.LoadEpoch, travelSequence)
 		data := map[string]any{"epoch": state["sceneEpoch"], "phase": phase.Name,
 			"source": fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index), "generation": state["sceneEpoch"],
-			"sequence": record.Sequence, "atUnixMilli": time.Now().UnixMilli(), "nativeCrossing": true}
+			"sequence": travelSequence, "atUnixMilli": time.Now().UnixMilli(), "nativeCrossing": true}
 		if err := activity.game.Dispatch(ctx, game.Event{ID: id + "/travel", Type: "roi.travel.completed", Data: data}); err != nil {
 			return err
 		}
 		if err := activity.game.Dispatch(ctx, game.Event{ID: id, Type: "roi.phase.exited", Data: data}); err != nil {
 			return err
 		}
-		return activity.drain(ctx)
+		return nil
 	}
 	return nil
 }

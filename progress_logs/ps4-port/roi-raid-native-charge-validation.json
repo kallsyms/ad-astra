@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "scope": "source-backed full-spinner projector and independently retained native asset control",
+  "files": {
+    "v2/internal/bap/roi_raid_foundry_station.go": "edc2c150febd72d1a9b93f1bc2591eda4f6e99513d9a5e10591882a5f840d141",
+    "v2/internal/bap/roi_raid_foundry_station_test.go": "5e6bf91343c8cc69bd971bf0aad26cf2fcb0797551f23714ff51f6bb3bd42a3a",
+    "v2/internal/bap/roi_raid_foundry_native_station_test.go": "810bdd41df8f195a636a754f9141d45eb11f67c800f86318cefa56938b7e4ff0",
+    "v2/internal/bap/testdata/roi-foundry-native-station-full.json": "ac8d8316e6956275316484e5dbd1a5d42306d9000f4ae9f8ae5d7016bb817766",
+    "tools/ps4/roi_raid_carry_incident_contract.py": "52117cbaca712900d665623861aee9a62ba296cb9bfeaa934271ac3af627ace6",
+    "progress_logs/ps4-port/roi-raid-carry-incident-source.json.gz": "f2d62fb435d2fec5e884374778a1418791439891ffe1d5f91a62fbdbfa320993",
+    "progress_logs/ps4-port/roi-raid-native-charge-observation.json.gz": "c59f9a161e22f181a998da2b935c9dc219d702390b2f420e39d2ba66d22559a3",
+    "progress_logs/ps4-port/roi-raid-native-charge-wire.json.gz": "c176fcd1173fcfef1af2f56b92ccd793ec7300e63e8bd82e88d9b2da5a630779",
+    "tools/ps4/roi_raid_carry_dispatch_contract.py": "8cddc7cfe40b8e288f47afe9a4ef70edce3cd46943653d2298906d391eb3abb8",
+    "progress_logs/ps4-port/roi-raid-carry-dispatch-source.json.gz": "74f96c852d9a76d63922e97d7cea61cb7296d52a4b79f26880f890eb3dffc185",
+    "progress_logs/ps4-port/roi-raid-carry-dispatch-validation.json.gz": "ae5fba2d14eea65bcfa0c32e11bc5a90fde343bc6c0c79323ccbca94d67d5167",
+    "progress_logs/ps4-port/roi-raid-native-normal-generator-observation.json.gz": "1898cd0505f0fc521ac4eacb3bf86f03017e65d27b49830c5145a990bca5ecfa",
+    "progress_logs/ps4-port/roi-raid-carry-dispatch-source-v2.json.gz": "447d3aee9b4f46ef63f841313d94b60ef66e0123c0aac54741a4a435208e68ee",
+    "progress_logs/ps4-port/roi-raid-carry-dispatch-validation-v2.json.gz": "9e44e9ead9683d51730cb2e6e107fdec457f7a1a98f2ff6583b28a435afac941",
+    "progress_logs/ps4-port/roi-raid-native-normal-quarter037-observation.json.gz": "d546b798b177cff222ab87b1fee6e12694abcf8c5e28708a7d63d9485a739b6c",
+    "progress_logs/ps4-port/roi-raid-native-jump-comparison.json.gz": "561ee2fcca3736e2782ab588135b5ce2535b43bf6e86471c9ab42a8915f8d16c",
+    "v2/internal/bap/roi_raid_foundry.go": "fb5ea311806c5ffe124dd94742486adc1069ed57484bdd505dcd941fbb45580a",
+    "v2/internal/bap/roi_raid_foundry_damage_test.go": "81139118341eaceee5d58d890c451b2238a594e8db5b1fd95f0fad6ebd4539d8",
+    "progress_logs/ps4-port/roi-raid-native-upper-beacon35-route.json.gz": "10f74e122a58a52bda979543be9b137b282b140a4941d7ee78d3c85d62acb37a",
+    "progress_logs/ps4-port/roi-raid-native-upper-beacon35-contact.png": "12d09d40d5addd83bab278594d34597634452abee192a425866eb09ad0a22bc8"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "result": "PASS BAP12.404s/game7.053s",
+      "scope": "production full-spinner change; before latest capture assertions"
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestROIRaidFoundry(Charges|NativeFull|CapturedCarry|Station) -count=5",
+      "result": "PASS BAP10.888s"
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "PASS exit0"
+    },
+    {
+      "command": "roi_raid_carry_incident_contract.py --validation",
+      "result": "5 actual-source mutations rejected"
+    },
+    {
+      "command": "git diff --check scoped files; gofmt -l owned Go files",
+      "result": "PASS"
+    },
+    {
+      "command": "roi_raid_carry_dispatch_contract.py --validation; py_compile",
+      "result": "PASS; 5 actual-source mutations rejected"
+    },
+    {
+      "command": "roi_raid_carry_dispatch_contract.py --feedback-operands --validation",
+      "result": "PASS; 8 actual-source controls rejected"
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestROIRaidFoundryDamageEffects -count=5",
+      "result": "PASS4.165s; actual failure/frozen retry/duplicate/paired effects/boss lifetime retained"
+    },
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "result": "PASS BAP12.922s/game7.278s after earned shield/damage projector wiring"
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "PASS exit0 after earned shield/damage projector wiring"
+    }
+  ],
+  "native_acceptance": "Separate no-AI forced-endpoint fixture emitted physical charge, ordinary pickup attached exact current-player effects, fresh ordinary R2 threw/exploded with unchanged rifle magazine; counters and awards0.",
+  "limits": "No source-authorized ownership/impact event or normal four-use completion; no full raid registration, completion, reward or later encounter claim. Native717 is a pickup-associated player receipt; a source rule shares an exact operand with a generic rate-limited player-event path, distinct from the carry-command receiver. It is not accepted pickup permission.",
+  "normal_AI_increment": "Normal-AI private4a1b candidate genuinely collects5/17/34/18, ordinarySquare107, fresh restored personal query earns station1quarter1; physical device0.25, same body alive, awards0. This is separate from the no-AI asset diagnostic.",
+  "projection_increment": "Earned foundry-damage/foundry-shield commands now publish existing source-qualified paired boss effects without restarting boss/beacons. Actual charge impact and shield-depletion input producer remain separate; no native damage-window acceptance claim."
+}

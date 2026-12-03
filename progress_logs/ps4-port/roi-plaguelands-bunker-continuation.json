@@ -1,0 +1,68 @@
+{
+  "scope": "private exact six-stage Bunker continuation; no retail saved checkpoint parity",
+  "binary_sha256": "26575d5f82d0b1e93e5e4211f6722f88654acb0c80267f75af7cfedbb92bc4c1",
+  "source_sha256": "c05555b6d81ae10f6406530860ef8588aa85ac66f2c9becf36d0dab70fb60592",
+  "source_revision": 15,
+  "script_sha256": "efc569581824b5622266976706c9e26ac9a56c093257bc48906faad59349bc5b",
+  "definition_sha256": "b7d8c1b1ca0e95c5f21feaf9f1c7c1f31fec8fd89a232c5972a3edc7ca726248",
+  "stats": {
+    "kills": 31,
+    "deaths": 13
+  },
+  "earnings": 6,
+  "spawn": {
+    "index": 32,
+    "map": 4,
+    "group": "2ea8fb98",
+    "placement": "817da49e",
+    "spawn_tag": "817da4b3",
+    "point_count": 3,
+    "not_supplied": [
+      "entry trigger",
+      "generator terminal",
+      "new combat",
+      "claim",
+      "award"
+    ]
+  },
+  "patch_sha256": "86141be29516053cf35005905e6be80969103e74c6aeeac8010d6dca541fc24d",
+  "changes": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "base_sha256": "f1453103d3100d62442899f86fdbbb0ee6cc0dd6ed48b2fb0d2a563ab29ae5f7",
+      "candidate_sha256": "fe45f69891027f41dd49b5119aa378d51ebe26e1bbfd4fe1a67eb98ae50f09c7"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king.go",
+      "base_sha256": "8e6065e9a8b82dbe637f96eb4ac53df889bf554bb944fe77a7eb250fc4a76789",
+      "candidate_sha256": "7ad39e1f199bb06e613340529d2f6061bfb7b253d267c8b29f195c4df0212f49"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_plaguelands_lords_watch_recovery.go",
+      "base_sha256": "c5d0c9458325eeb1eaa486435aa02b4e55e4c525f9d6707c8524099027883d90",
+      "candidate_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_plaguelands_lords_watch_recovery_test.go",
+      "base_sha256": "928be9bebf71aab9000d9fecbd484456bef93fadf8dc89f5f5b258cc1ae76a99",
+      "candidate_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_plaguelands_bunker_recovery.go",
+      "base_sha256": null,
+      "candidate_sha256": "b15b0cf0ee52288f37eb966d623584fd7c53155ed40e4a2f813a1451c8d25ab4"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_plaguelands_bunker_recovery_test.go",
+      "base_sha256": null,
+      "candidate_sha256": "bf9a4f1563178f9d471220cf48e05dbc6bd111152ee8729a040fd7abf2a57853"
+    }
+  ],
+  "tests": {
+    "bap_focused": "PASS1.859s",
+    "game_campaign": "PASS0.259s",
+    "broad_campaign_entry_test": "generic different-owner Plaguelands outer fixture intentionally refuses exact source-owner pin; no generic fixture changes made"
+  },
+  "build": "PASS",
+  "native": "pending"
+}

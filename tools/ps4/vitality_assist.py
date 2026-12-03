@@ -17,12 +17,15 @@ from assist_memory import Memory
 
 DEFINITION, VIEW, SCHEMA = 0x80A6A128, 0xA28, 0x80AAC4E7
 LIMIT_OFFSETS = (0x30, 0x34, 0xC0, 0xC4)
-BASELINE = (65.0, 65.0, 85.0, 85.0)  # Observed level-one Hunter only.
+BASELINE = (65.0, 65.0, 85.0, 85.0)  # Observed level-one and equipped level-40 Hunters.
 
 
-def discover(memory):
-    player = memory.player()
-    candidates = [entry for entry in memory.owned_components(player)
+def discover(memory, player=None, components=None):
+    if player is None:
+        player = memory.player()
+    if components is None:
+        components = memory.owned_components(player)
+    candidates = [entry for entry in components
                   if (entry['definition'], entry['view'], entry['schema']) ==
                   (DEFINITION, VIEW, SCHEMA)]
     if len(candidates) != 1:

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "purpose": "Exact actual earned Defend cutoff recovery with strict source pin and reviewed binder; preserves native pending-life negative",
+  "baseline": "roi-king-profile-build.json normal294821708d1a\u2026",
+  "binary": {
+    "private_path": "/home/nickgregory/d1-ps4-lab/roi-campaign/king-top-recovery/d1-v2-server-king-top-recovery",
+    "sha256": "86ead47234f82d649253b90da288eb52e49f1c5a327b94e3a75464b4aeed172d",
+    "compiler": "go1.26.3"
+  },
+  "source_snapshot": {
+    "private_path": "roi-assists/king-upper2/earned-instance-private.json",
+    "sha256": "c09b72eb0f2080d1f68aad6277095d863afb6adfc57931aa54928a5755888920",
+    "revision": 1033,
+    "stage_index": 5,
+    "earned_stages": 5,
+    "deaths": 5,
+    "kills": 0,
+    "interrupted": true
+  },
+  "copied_db_sha256": "c53759bb14145707127b3495033df92ede7ec73175428fbb28b83f2365d1f659",
+  "source_rebind": {
+    "observed_old_script": "a9ebb0648a90bcc9c4e8b3b420079dec176db565651b1bc06b281f7df1f36da4",
+    "command_capabilities": "c615c120a31cf7bc338ed2a262eaa737afe504e8b58da9e3b08d91e354cb4d0a",
+    "new_script": "3a3a0925f305f1cae700d7cfab05eb5fd977857d3b1b119b6bb1562a9e1f02c8",
+    "scope": "Only unsupported Defend quotas and recovery changed; actual prior earnings retained under unchanged capabilities"
+  },
+  "required_readonly_mount": "/home/nickgregory/d1-ps4-lab/roi-assists/king-upper2/earned-instance-private.json at SAME container path",
+  "server_flags": [],
+  "spawn": {
+    "initial": "8c8553cc",
+    "normal_production_initial": "9f973f52",
+    "current_defend": "8c8553cc"
+  },
+  "files": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "6974f9d35c95d2386544c86d9a34de2cee60c537f345d316aad8d7fd714b470a"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_definition.go",
+      "sha256": "7f89c89c15f7e97726d40e134f32e21e27c7aa5383c3b3ad306b1699b58a66a6"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_session.go",
+      "sha256": "3583223a4840341cf7931f71740c8c69c85cd86a0a44238bcf41360b3912c430"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign.go",
+      "sha256": "21c7ac11ee937153e669c1ebfda3f9941a2f1310235ee332d12072c28fa3a258"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king.go",
+      "sha256": "afd758ee78cdd274ca015d1ba60eebaee51aa56e65c51c3ecd4e2c1952214974"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king_defend_test.go",
+      "sha256": "c656abcfc4cb89647136a308fa6cf35ad252af8be03acec35e28223085add3c5"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_king_respawn_test.go",
+      "sha256": "67aeac7765a7e47ea6893133b88ad35ad8643e6991db24f63a571f596d276107"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture.go",
+      "sha256": "92efeae77533669d1fe38e32bf7444a956c03d4231cd21041c1a22eaab444694"
+    },
+    {
+      "path": "v2/internal/bap/roi_campaign_upper_fixture_test.go",
+      "sha256": "702f2e3cf6b31af06399ac9cd4ddd86c743b8183a550e7f4eb75b63a9edbfb68"
+    },
+    {
+      "path": "v2/internal/db/roi_campaign_native_defaults.go",
+      "sha256": "740a18d24b801ca3b727f5b73ac50e4d96aa32f7ac4fc820a8593effb0d30cac"
+    },
+    {
+      "path": "v2/internal/game/scripts/roi_campaign.js",
+      "sha256": "e4623ebc6013ba7d7452aa3cb174b04090d12e5633fea0c164589000287f9a57"
+    },
+    {
+      "path": "v2/internal/game/roi_campaign_test.go",
+      "sha256": "784e45bfcbab834d5958e3c12bd5a54bdd1c33c3f497c4cf6aa3544cdc7565fa"
+    }
+  ],
+  "patch_sha256": "31f9afe3dae450b00841066831566edd0a97fbf68ca1b9ead09ee0dd4297bc64",
+  "tests": {
+    "focused": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.389s\nok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t0.251s",
+    "whole_checkpoint": "BAP41.367s/game1.480s in own complete QA snapshot",
+    "limit": "Private test used direct JS scene-ready after source selection and missed Go interrupted-scene admission guard. Actual outer fresh-life classifier required before this can be a positive recovery test."
+  },
+  "native_validation": "upper3 real owned body/Ready/Started/ordinary movement positive; retained interrupted=true blocks ordinary scene observation, so no combat projected. Same source earnings/deaths/kills preserved; negative retained. Superseded by upcoming actual-F12 fresh-life classifier.",
+  "no_trigger_kill_completion_credit_supplied": true
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "source_sha256": {
+    "emulator/src/src/main.cpp": "0da5073249141f423c927c61d8df826fd13fbf155ff9caa079f2e1d515b7f861",
+    "emulator/src/src/common/path_util.cpp": "a400b02a1513865b2b5d5e12fae44f7cd687909846652a5ce2e3469320cb0ae5",
+    "emulator/src/src/core/libraries/network/netctl.cpp": "e2934c7222e1505c335d6466e7546cdb442e4df21a7a868aa49e8e2aec10d4d9",
+    "roi-assists/king-gameplay/clientstart": "cd835bd5fb1f86968b90161bd7556515cdd20481b2955f4aecd9a44b88e98ef8",
+    "roi-assists/king-gameplay/servestart": "0066d5f8c1bcd90a638da73a95fc22dbd75288abc2aeedbce5c3497375456e14"
+  },
+  "existing_provider_accounts": {
+    "total": 2,
+    "non_admin": 1,
+    "new_accounts_created": false
+  },
+  "profile_isolation": {
+    "linux_user_dir": "XDG_DATA_HOME/shadPS4 or HOME/.local/share/shadPS4, unless portable cwd/user exists",
+    "override_root_is_user_profile": false,
+    "existing_wrapper_separates": [
+      "HOME",
+      "XDG_RUNTIME_DIR",
+      "Wayland socket",
+      "input config",
+      "shader and save state",
+      "private entitlement snapshot"
+    ],
+    "native_multiclient_observed": false
+  },
+  "network": {
+    "current_shared_loopback_namespace": "d1ps4-roi-prerequisite-provider",
+    "observed_native_bind_ports": [
+      3074,
+      3075,
+      2001,
+      2002
+    ],
+    "same_namespace_collision_risk": true,
+    "required_design": "Separate client network namespaces on one private bridge, shared authoritative provider and game backend, private reachable service addresses and peer advertisements; qualify real two-client membership/world UDP before raid mechanics",
+    "new_services_started": false
+  },
+  "host_read_only_resources": {
+    "logical_cpus": 64,
+    "memory": {
+      "MemTotal": "461944428 kB",
+      "MemAvailable": "405150836 kB"
+    },
+    "gpu_vram_total_bytes": 34208743424
+  },
+  "validation_boundaries": [
+    "Distinct pre-existing non-admin platform subjects and character ownership needed; copied local user IDs are not distinct platform identities",
+    "Current fixture has one gameplay subject; does not qualify genuine multiplayer",
+    "First qualify two-client native admission, peer visibility, real action and leave/rejoin",
+    "Then qualify actual concurrent authored raid mechanics with required distinct holders and unchanged guest checks",
+    "No account, grant, service, controller or game data mutation performed by this review"
+  ]
+}

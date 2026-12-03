@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scope": "up-to-three real empowerment recipients; no synthetic player or action",
+  "files": {
+    "v2/internal/game/scripts/roi_raid.js": "b69ae01503a07b4098d1ce6f54f479e5176ceb4cda7547bb8b733930b3a1f6b9",
+    "v2/internal/game/roi_raid_empowerment_test.go": "62431ab6b43f748c745bd06200766009adc67bc0c60e1fb58c4b6fd59444af0b",
+    "v2/internal/bap/roi_raid_aksis_empowerment.go": "cbe9614dfeae72e1a4e4ff7e960eb6132a2081225191053585d8f3406612af07",
+    "v2/internal/bap/roi_raid_aksis_empowerment_test.go": "888ad61a78e6e09353775bf9441e5000e109190bb9dee1f7614239bc093ce1f5"
+  },
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap ./v2/internal/game -run TestROIRaid -count=1",
+      "result": "PASS BAP13.492s/game8.134s"
+    },
+    {
+      "command": "go test -race ./v2/internal/bap ./v2/internal/game -run TestROIRaid(Empowerment|AksisEmpowerment|AksisStunWithdraws|AksisPublished|AksisPermission) -count=5",
+      "result": "PASS BAP24.380s/game29.915s"
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "PASS exit0"
+    }
+  ],
+  "native_acceptance": false,
+  "primary_retail_sources": [
+    "https://www.youtube.com/watch?v=R4GHzfjkc5w",
+    "https://www.youtube.com/watch?v=xZ1WcNwLuy0",
+    "https://www.bungie.net/7/en/News/article/45413"
+  ],
+  "limits": "Video author descriptions and Bungie first-person interview independently reviewed; video frames not inspected. No solo final encounter or full raid completion is claimed."
+}

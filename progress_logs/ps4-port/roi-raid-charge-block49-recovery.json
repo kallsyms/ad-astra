@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "date_utc": "2026-12-02",
+  "build": 56578,
+  "scope": "Offline recovery of already-installed private Orbis package tags; no runtime or service changes.",
+  "supersedes_failure_interpretation": "progress_logs/ps4-port/roi-raid-charge-lifecycle-extraction-negative.json",
+  "package_selection": [
+    {
+      "name": "ps4_cosmo_plaguelands_destina_07f6_0.pkg",
+      "generation": 0,
+      "language": 0,
+      "file_bytes": 328552448,
+      "entries": 2705,
+      "entry_table": 4096,
+      "blocks": 2068,
+      "block_table": 49152
+    },
+    {
+      "name": "ps4_cosmo_plaguelands_destina_07f6_1.pkg",
+      "generation": 1,
+      "language": 0,
+      "file_bytes": 122880,
+      "entries": 2705,
+      "entry_table": 4096,
+      "blocks": 2069,
+      "block_table": 49152
+    },
+    {
+      "name": "ps4_cosmo_plaguelands_destina_07f6_2.pkg",
+      "generation": 2,
+      "language": 0,
+      "file_bytes": 118784,
+      "entries": 2705,
+      "entry_table": 4096,
+      "blocks": 2070,
+      "block_table": 49152
+    },
+    {
+      "name": "ps4_cosmo_plaguelands_destina_07f6_3.pkg",
+      "generation": 3,
+      "language": 0,
+      "file_bytes": 118784,
+      "entries": 2705,
+      "entry_table": 4096,
+      "blocks": 2071,
+      "block_table": 49152
+    }
+  ],
+  "all_four_revisions_have_identical_target_entries_and_block49": true,
+  "selected_block": {
+    "source_patch": 0,
+    "source_file": "ps4_cosmo_plaguelands_destina_07f6_0.pkg",
+    "block_file_offset": 7694336,
+    "stored_bytes": 63765,
+    "flags": 1,
+    "expected_sha1": "ccfa374dff66e3617485dd8fa415ebeb8b7dce3e",
+    "actual_sha1": "ccfa374dff66e3617485dd8fa415ebeb8b7dce3e",
+    "hash_match": true
+  },
+  "target_extents": [
+    {
+      "tag": "817ec384",
+      "entry_info": "0015001080800861",
+      "bytes": 3328,
+      "first_block": 49,
+      "offset": 97664
+    },
+    {
+      "tag": "817ec391",
+      "entry_info": "0015001080800734",
+      "bytes": 2260,
+      "first_block": 49,
+      "offset": 129792
+    },
+    {
+      "tag": "817ec3be",
+      "entry_info": "0015001080800576",
+      "bytes": 72,
+      "first_block": 49,
+      "offset": 199920
+    }
+  ],
+  "decoder": {
+    "helper_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5",
+    "bridge_sha256": "0167cfd2b31623ce15afd129c3ad568776d63af223824ab085254b7ea0730e35",
+    "missing_cwd_dependency": "oo2core_3_win64.dll",
+    "dependency_sha256": "205e34a75c796ded46127d472a80adb0eb848ead6184e5eba71c8e37906046e5",
+    "changed_variable": "A scratch-CWD symlink to the already-present qualified decoder companion; no library/package changes.",
+    "result": "Normal tag_meta extraction succeeded for all three targets.",
+    "independence_limit": "The ctypes whole-block invocation uses the same decoder; it is not an independent decompression algorithm."
+  },
+  "whole_block": {
+    "stored_sha1": "ccfa374dff66e3617485dd8fa415ebeb8b7dce3e",
+    "uncompressed_bytes": 262144,
+    "uncompressed_sha256": "ec3add184f5237f7c4aeccc0f8175990cd71a2df312ee3f21f7933ce2322030e",
+    "tag_meta_slice_byte_equality": [
+      "817ec384",
+      "817ec391",
+      "817ec3be"
+    ],
+    "dll_sha256": "205e34a75c796ded46127d472a80adb0eb848ead6184e5eba71c8e37906046e5"
+  },
+  "recovered_tags": {
+    "817ec384_ref-80800861_type-10_subtype-00.bin": {
+      "bytes": 3328,
+      "sha256": "a897b9732408ea4001c89a64f11935d00593eee8beda0c4f205afd39fa2e460a",
+      "declared_size": 3328,
+      "matches_prior_independent_extract": true
+    },
+    "817ec391_ref-80800734_type-10_subtype-00.bin": {
+      "bytes": 2260,
+      "sha256": "13ad93c577177989577b60b93866ffe82d8e9a4c6b924337f3d6910a2bfeae48",
+      "declared_size": 2260,
+      "component_count": 3,
+      "components": [
+        "80aae3a4",
+        "817ec39d",
+        "80aade40"
+      ]
+    },
+    "817ec3be_ref-80800576_type-10_subtype-00.bin": {
+      "bytes": 72,
+      "sha256": "b11ba4289455da9789d97023c781314b17fc83d56da311639bf50ec6ea91711b",
+      "declared_size": 72,
+      "action_count": 1,
+      "actions": [
+        {
+          "offset": 68,
+          "schema": "80802761",
+          "remaining_bytes": 4,
+          "words": [
+            "316c179f"
+          ]
+        }
+      ]
+    }
+  },
+  "independent_native_shapes": {
+    "80800734": {
+      "type": {
+        "schema": "80800734",
+        "guid": "a5e5cad3",
+        "index_offset": 19754944,
+        "descriptor_offset": 21509504,
+        "span": 84,
+        "size": 16,
+        "parent": null
+      },
+      "definition": 21509504,
+      "table": 22342808,
+      "fields": [
+        {
+          "index": 0,
+          "offset": 8,
+          "kind": 3,
+          "extra": []
+        }
+      ]
+    },
+    "80800576": {
+      "type": {
+        "schema": "80800576",
+        "guid": "1b91899a",
+        "index_offset": 19624224,
+        "descriptor_offset": 21181672,
+        "span": 84,
+        "size": 24,
+        "parent": null
+      },
+      "definition": 21181672,
+      "table": 22343768,
+      "fields": [
+        {
+          "index": 0,
+          "offset": 16,
+          "kind": 3,
+          "extra": []
+        }
+      ]
+    },
+    "80802761": {
+      "type": {
+        "schema": "80802761",
+        "guid": "335567f8",
+        "index_offset": 19645984,
+        "descriptor_offset": 21237024,
+        "span": 84,
+        "size": 4,
+        "parent": "80800376"
+      },
+      "definition": 21237024,
+      "table": 22508696,
+      "fields": [
+        {
+          "index": 0,
+          "offset": 0,
+          "kind": 12,
+          "extra": [
+            2155872552,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "conclusions": [
+    "The installed target block is complete and matches its declared stored SHA1; package truncation or wrong patch selection is not supported.",
+    "The original failure was the missing scratch-CWD decoder dependency, not demonstrated damaged data or decoder incompatibility.",
+    "All recovered target slices equal normal tag_meta output; the known817ec384 slice also equals its earlier independently retained extract.",
+    "Native717 is authored by held pattern817ec3be, but allocation, invocation lifetime, throw and target impact remain separately qualified boundaries."
+  ],
+  "retention": "Only metadata, hashes and bounded source facts are tracked. Packages, raw block, extracted game tags and decoder remain private on epyc2."
+}

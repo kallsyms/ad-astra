@@ -1,0 +1,40 @@
+{
+  "at_unix": 1796212078.175265,
+  "binary_sha256": "12872cb17de186e520c0d89735e58ba6cbd897761ce17c5f8a05d1de8ff8a6ca",
+  "source_db_sha256": "ba85713065569b6946135062fce5ba9c23d706b7a19138ddcd19282ebb5851be",
+  "copied_db_sha256": "ba85713065569b6946135062fce5ba9c23d706b7a19138ddcd19282ebb5851be",
+  "logical_state_sha256": "fba23e5158c93f67a9abf155fc32ab4df8e234e79c61034f3265cc4ab0dd966d",
+  "original_preserved": true,
+  "profile_changed": false,
+  "provider_changed": false,
+  "renderer_changed": false,
+  "server": "d1ps4-roi-temple-return-srv",
+  "client": "d1ps4-roi-temple-return",
+  "new_trace": "authenticated-state/roi-temple-native-use-srv",
+  "delta": "strict source-bound accepted-use C12 producer; native player/admission and distinct persisted torch receipt; F4 feedback not inferred",
+  "source_files": {
+    "v2/internal/bap/roi_iron_temple_quest.go": "1c7033fce037cd70b7b5bed7278664e49172dbaf0abb2fa9fd568e4e3c7fc6ba",
+    "v2/internal/bap/roi_iron_temple_use.go": "8224346d09cb62baca47bada9ee86290d310f7db082754ea9079f1ce3157f094",
+    "v2/internal/bap/roi_iron_temple_flags.go": "17f69f730d4205b4a596ad27fdacbba705bc8f48e0f63ba9600567047c2f5946",
+    "v2/internal/db/roi_iron_temple_quest.go": "f28c087d23f4839418fcc99bf892e94cd52db45391085100e70708cf79355a67"
+  },
+  "checks": {
+    "race3": {
+      "bap_seconds": 87.61,
+      "db_seconds": 32.845,
+      "result": "pass"
+    },
+    "staticcheck": {
+      "version": "v0.8.1",
+      "packages": [
+        "bap",
+        "db",
+        "investment"
+      ],
+      "exit": 0
+    },
+    "actual_sanitized_payload_count3": "pass"
+  },
+  "source_contract": "progress_logs/ps4-port/roi-iron-temple-use-source.json",
+  "scope": "private normal Temple ordinary accepted-use producer; native gameplay acceptance remains pending"
+}

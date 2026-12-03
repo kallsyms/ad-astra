@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "trial": "roi-walls-rocketyard",
+  "base_trial": "roi-walls-divide",
+  "base_binary_sha256": "d8f621e20fced4837ac524faa93d5f6b64e5aab349d7c88117377c46028f5910",
+  "binary_sha256": "4f59f1a625c1331c1f090613f7860c9623f250652e5318be8a90401c9d7c872e",
+  "compiler": "go version go1.26.3 linux/amd64",
+  "source_files": {
+    "v2/internal/bap/roi_campaign_king.go": "0ba83c7ae988946c50b9b275d5eeb7e1d79fea4207311a06f2af3ce5d657ffb2",
+    "v2/internal/bap/roi_campaign_walls_rocketyard_recovery.go": "0509a4b46b0b838ff6aaac70f393ec00c715e3566675bbe75895a7507a6afc9c",
+    "v2/internal/bap/roi_campaign_walls_rocketyard_recovery_test.go": "b6faeb3561aa328ba053327e0a07f28122b2a1e658691e1556406b1607099e99",
+    "progress_logs/ps4-port/roi-walls-rocketyard-player-group.json": "b61845a1649436792b41793738d09665dc7247db905f7e51b98c53a2314c01b2"
+  },
+  "scope": "Separate private diagnostic: actual earned stage4 and stats preserved, installed Map14 groupf2131e8b. Physical Divide-to-Rocketyard transition and final corner are explicitly skipped; source transportscenehint alone relocates to112. No arrival/kill/scan/quest/reward injected. Actual native feedback is required.",
+  "source_snapshot_sha256": "dbbc98d8fb6ca1e93b2dfce8f09edfcc1bed722944ec488a6bea7bb80c2cc391",
+  "source_sqlite_sha256": "8bb98bad64fe75186ba838b9d715a9524ba3276ab2e8c7277ccd59f0ccb0bb72",
+  "checks": {
+    "focused": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.587s",
+    "race5": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t7.005s",
+    "lockorder": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.673s",
+    "staticcheck": "Pinned0.8.1 ./... PASS exit0"
+  },
+  "tmp_check": {
+    "uid": 1000,
+    "root_read_only": true,
+    "tmp_filesystem": "tmpfs",
+    "create_read_delete": true
+  },
+  "native_boundary": "Admission, actual arrival, population, scan, fights and rewards remain native acceptance requirements."
+}

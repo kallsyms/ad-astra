@@ -184,6 +184,87 @@ func TestLabAuthoredTravelReadmissionUsesCapturedWretchedReferences(t *testing.T
 	}
 }
 
+func TestLabAuthoredTravelAfterEntityAbdication(t *testing.T) {
+	// The physical reload can include C20 before the C15 withdrawal. Losing
+	// this ordering kept the old player sequence and blocked the next hop.
+	source := bubbleReference{Index: 24, Ordinal: 24, Hash: EmptyDefinitionHash}
+	target := WorldLoadReference{Unknown00: 2, Index: 24, Hash: 0xa5c3b8a2}
+	session, core, receipt := labTravelReadmissionFixture(roiStrikeCatalog, source, target)
+	wire := &session.towerBubble
+	wire.sensorOwner = 1
+	wire.sensorOwners[3] = bubbleSensorOwner{enabled: true, owner: 1, generation: 1}
+	core.prepareAuthoredTravelReadmission(session, receipt, source, target)
+	mask, err := parseEntityAuthorityMask(authorityTestBody(3, 1, false), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire.entityAuthorityResponses([8]byte{}, mask, true)
+	load := core.authoredTravelReadmission
+	if wire.current.Ordinal != -1 || !wire.matchesCurrentOrReleased(load.source, core.PhaseScenes.current) {
+		t.Fatal("whole source abdication did not preserve the reload source")
+	}
+	wire.entityReleases[3].membershipWithdrawn = false
+	if wire.matchesCurrentOrReleased(load.source, core.PhaseScenes.current) {
+		t.Fatal("unproven cleared ordinal matched the reload source")
+	}
+	wire.entityReleases[3].membershipWithdrawn = true
+	other := *wire.current
+	other.Hash = target.Hash
+	wire.current = &other
+	if wire.matchesCurrentOrReleased(load.source, core.PhaseScenes.current) {
+		t.Fatal("the prior release admitted a different spawn group")
+	}
+}
+
+func TestLabAuthoredTravelSparseTargetWithdrawal(t *testing.T) {
+	// Wretched Eye third trial, native C15 frames 274, 278 and 293.
+	decode := func(raw string) worldAuthority {
+		t.Helper()
+		data, err := hex.DecodeString(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		authority, ok := decodeWorldAuthority(data)
+		if !ok {
+			t.Fatal("bad native authority fixture")
+		}
+		return authority
+	}
+	advert := decode("a8334b87714500000030a40d6b02066970ee28a00000da80")
+	withdraw := decode("b00204727715fffffffd42046010334b877145000006d4")
+	arrival := decode("b066970ee28a00000061480102393b8afffffffea1c902066970ee28a00000da80")
+	if advert.Current != nil || advert.Requested == nil || withdraw.Requested != nil || withdraw.Current == nil {
+		t.Fatal("expected separate native Requested and Current")
+	}
+	for _, mode := range []string{"whole", "no-advertisement", "superseded", "before-write"} {
+		t.Run(mode, func(t *testing.T) {
+			source := bubbleReference{Ordinal: 24, Index: 24, Hash: EmptyDefinitionHash}
+			target := WorldLoadReference{Unknown00: 2, Index: 24, Hash: 0xa5c3b8a2}
+			s, core, receipt := labTravelReadmissionFixture(roiStrikeCatalog, source, target)
+			wire := s.restorationWire()
+			core.prepareAuthoredTravelReadmission(s, receipt, source, target)
+			if mode != "no-advertisement" {
+				receipt.written.Store(mode != "before-write")
+				core.observeAuthoredTravelRequested(s, advert.Requested)
+				receipt.written.Store(true)
+			}
+			if mode == "superseded" {
+				other := *advert.Requested
+				other.Hash++
+				core.observeAuthoredTravelRequested(s, &other)
+			}
+			core.observeAuthoredTravelCurrent(s, withdraw.Current.bubbleReference, nil)
+			wire.setCurrent(&withdraw.Current.bubbleReference)
+			wire.purgeReceived = true
+			s.noteAuthoredTravelPurge()
+			core.observeAuthoredTravelCurrent(s, arrival.Current.bubbleReference, arrival.Requested)
+			if (core.currentAuthoredTravelOccurrence() > 0) != (mode == "whole") {
+				t.Fatal("same-map readmission did not follow the target of the written load")
+			}
+		})
+	}
+}
+
 func TestLabAuthoredTravelReadmissionFencesBoundMonitorsAndScans(t *testing.T) {
 	scene, err := destinationPackageScene(roiTombCatalog, 152)
 	if err != nil {

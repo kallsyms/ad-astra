@@ -126,6 +126,9 @@ must be newly observed inside it. The report separates `context_events` from
 `observed_events`, records the S04 admission boundary, and prevents a later or
 foreign admission from supplying selector state or dwell traffic. Prefix replay
 uses the same mask/source/selector/epoch checks as observed events.
+The authority decoder retains the optional reference scalar as `extra`,
+including the native loader's observed values 1 and 0. Its meaning remains
+unknown; it does not change the reported Current index, ordinal or hash.
 
 `GhidraReadOnlyQuery.java` performs bounded `info`, `refs`, or `decompile`
 queries on an existing analyzed project. Unlike helpers that create missing
@@ -8951,3 +8954,6 @@ separate unmanaged scenario placement and physical scanner. It preserves the
 inherited duration and native scan-progress contract, with eight mutation
 controls and an optional independent earned-scan receipt. Private-input usage
 and evidence boundaries are documented in `tools/ps4/README.md`.
+
+For arbitrary-coordinate travel on the local PS4 lab client, see
+[the shadPS4 placement helper](ps4/README.md#arbitrary-coordinates-within-a-loaded-ps4-map).

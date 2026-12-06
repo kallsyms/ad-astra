@@ -724,6 +724,9 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 				withdrawalSource = resourcePointer(uint8(slot))
 			}
 		}
+		if authority.Requested != nil {
+			core.observeAuthoredTravelRequested(s, authority.Requested)
+		}
 		if authority.Current != nil {
 			v := authority.Current.bubbleReference
 			core.observeAuthoredTravelCurrent(s, v, authority.Requested)

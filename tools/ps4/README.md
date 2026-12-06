@@ -1023,3 +1023,44 @@ The normalized contract and linked native receipt distinguish installed source,
 actual held-Square completion and persisted stage advancement. Eight in-memory
 negative controls cover identity, declaration, template, schema, duration,
 progress normalization and the nearby old computer substituted for the corpse.
+
+### Arbitrary coordinates within a loaded PS4 map
+
+`coordinate_travel.py` uses the private `d1labtravel` server and an owned solo
+Linux shadPS4 trial on build 56578. The client inserts its new player body
+through the ordinary map loader. During that load the helper temporarily points
+each candidate in one eligible spawn group at the requested world XYZ. It
+identifies the resident table from the full ordered package rows, verifies
+the replacement and restores the original bytes on exit. The first native
+Wretched Eye landing took 1.46 seconds and settled 1 cm above the measured
+floor. See the [native trial](../../progress_logs/ps4-port/roi-coordinate-travel.md).
+
+Take the map JSON from `map_spawns.py`. Read the current activity with
+`curl --unix-socket "$socket" http://localhost/`. Use the actual solo instance,
+session, phase, slice and an offered group. Reusing the current group also
+works. The helper requires a fresh native map observation and a new live body.
+Take the host PID and start ticks from the owned client (the in-world
+`camera_observe.py HOST_PID` output includes both). Supply the same trial
+directory used by the controller. First run a read-only
+lookup. Then use a new journal and the coordinates of a measured landing
+with collision in **that same slice**.
+
+```sh
+python3 tools/ps4/coordinate_travel.py --pid "$pid" --start-ticks "$ticks" \
+  --trial "$trial" --socket "$socket" --placements "$placements" \
+  --session "$session" --activity "$instance" --phase "$phase" \
+  --current "$slice" --group "$group" --inspect --journal "$trial/lookup.jsonl"
+```
+
+For travel replace `--inspect` with `--xyz X Y Z` and supply a fresh journal.
+Read its landed pose, restoration and server state before issuing further input.
+Walk across the actual objective or bubble boundary. A mesh point can be on the
+wrong floor and a point in a neighboring bubble can lack collision. If the
+server returns an empty group list, wait for the owning gameplay session to
+settle and inspect its readmission before attempting another hop.
+
+Some scenes select a different physical spawn group from the group named in
+the load request. When a trial lands exactly at an independently identified
+fallback row, `--fallback-group HASH` also redirects that group's rows in the
+same verified table. The server still receives only its eligible group. Keep
+the failed landing as evidence, and verify the next pose before moving.

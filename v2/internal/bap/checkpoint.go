@@ -243,18 +243,18 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 			return checkpointPlan{}, err
 		}
 	}
-	// M's first report was Extra2+Goal2 after both actual release masks.
-	// Phase1 is transient and need not be emitted. Admit only this observed
-	// scene-bound snapshot; State may arrive later as a separate sparse field.
-	// A conflicting State still rejects startup, and acquisition below requires
-	// an explicit acquisition State/empty-Current/Goal3 tuple. Do not accept
-	// future phases as an operation's initial report.
+	// Phase1 is transient. S.A.B.E.R. first sent Extra2+Goal2 after release,
+	// without State. The Orbis Nest sent the same phases and explicit State2
+	// before release. Retain the latter so a later source release can drive
+	// withdrawal without the client repeating its requested scene.
 	// Reset and transition start ticks identify separate machines. Each remains
 	// stable within its operation, but the two clocks need not be equal.
 	phaseTwo := func() bool {
+		loading := observed.State != nil && *observed.State == 2
+		earlyRequest := !p.Next.released && !p.Next.purged && loading && observed.Flags != nil && *observed.Flags != 0
 		return extra == 2 && goal == 2 && c.step <= 3 &&
-			p.Next.released && p.Next.purged && d != nil &&
-			(observed.State == nil || *observed.State == 2) && observed.Flags != nil &&
+			(earlyRequest || p.Next.released && p.Next.purged) && d != nil &&
+			(observed.State == nil || loading) && observed.Flags != nil &&
 			checkpointReference(observed.Requested, c.current) &&
 			(observed.Current == nil || observed.Current.Index == -1 && observed.Current.Ordinal == -1)
 	}

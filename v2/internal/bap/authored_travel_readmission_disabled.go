@@ -18,3 +18,5 @@ func (*Session) noteAuthoredTravelPurge() {}
 func (*selectedAccountCore) authoredTravelSenseSequence(StorySenseRecord) (uint64, bool) {
 	return 0, true
 }
+
+func (*selectedAccountCore) observeAuthoredTravelRequested(*Session, *worldReference) {}

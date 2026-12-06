@@ -66,6 +66,15 @@ func (c *missionLoadContinuation) finish(ctx context.Context, owner *storyDelive
 		*s.restorationWire() = wire
 		c.started = true
 		c.batch = &storyDeliveryBatch{rows: rows, receipt: receipt}
+		if a := s.activity; a != nil {
+			checkpoint := &a.checkpoint
+			if checkpoint.state != nil && checkpoint.state.step == 7 &&
+				checkpoint.admissionCore == owner.core && checkpoint.admissionGeneration == owner.generation &&
+				wire.current != nil && *wire.current == checkpoint.state.current.bubbleReference &&
+				(checkpoint.nextLoad == nil || checkpoint.nextLoad.retired.Load()) {
+				checkpoint.nextLoad, checkpoint.nextLoadRevision = receipt, membership.Revision
+			}
+		}
 		owner.core.prepareMissionPlayerSequenceLoad(s, receipt, c.target)
 		if c.authoredTravelSource != nil {
 			owner.core.prepareAuthoredTravelReadmission(s, receipt, c.authoredTravelSource.current, c.target)

@@ -252,10 +252,11 @@ func TestPartyCheckpointSimulatorStillRequiresActualAbdication(t *testing.T) {
 	if host.activity.checkpoint.releaseReady() || host.activity.checkpoint.release.Seen20 {
 		t.Fatal("simulator C19 replaced mandatory authored C20")
 	}
-	if err := host.session.handleGeneratedStory(t.Context(), phase.request(t, host)); err == nil {
-		t.Fatal("phase2 without simulator abdication advanced reset")
+	if err := host.session.handleGeneratedStory(t.Context(), phase.request(t, host)); err != nil {
+		t.Fatal("valid early phase report disconnected the simulator", err)
 	}
-	if host.activity.checkpoint.state.step != 1 || len(fallbackLifecycleTrial(t, host).events(t, "strike.checkpoint.retry")) != 0 {
+	if host.activity.checkpoint.state.step != 1 || host.activity.checkpoint.releaseReady() ||
+		len(fallbackLifecycleTrial(t, host).events(t, "strike.checkpoint.retry")) != 0 {
 		t.Fatal("missing simulator release escaped its barrier")
 	}
 }

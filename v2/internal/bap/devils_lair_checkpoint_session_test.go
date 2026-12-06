@@ -597,6 +597,36 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20
 		t.Fatalf("purges=%d", purges)
 	}
 
+	if ownedC20Only && len(pendingExtra) == 0 {
+		body := checkpointWillOwnedRelease(t)
+		body[0] = byte(slot)
+		release := SelectedAccountRequest{ServiceToken: s.serviceToken, Kind: 0x20, Body: body}
+		expectFenced := func(want bool) {
+			t.Helper()
+			handled, err := c.handle(ctx, a, s, release)
+			if err != nil || handled != want {
+				t.Fatalf("completed checkpoint handled source release=%t, want %t: %v", handled, want, err)
+			}
+		}
+		expectFenced(true)
+		reference := *wire.current
+		load := &missionLoadContinuation{target: WorldLoadReference{Unknown00: 2, Index: reference.Index, Hash: reference.Hash}}
+		owner := &storyDeliveryOwner{target: s, core: s.selectedCore, generation: s.resourceJoinGeneration}
+		fail.Store(true)
+		if err := load.finish(ctx, owner); err == nil {
+			t.Fatal("expected the injected travel write failure")
+		}
+		expectFenced(true)
+		if err := load.finish(ctx, owner); err != nil {
+			t.Fatal(err)
+		}
+		expectFenced(true)
+		s.mu.Lock()
+		s.selectedCore.MembershipAcknowledged = s.selectedCore.Membership.Revision
+		s.mu.Unlock()
+		expectFenced(false)
+	}
+
 	solo = false
 	if handled, err := c.handle(ctx, a, s, SelectedAccountRequest{Kind: SAIncident}); err != nil || handled || c.state != nil {
 		t.Fatal("lost solo proof continued checkpoint", err)

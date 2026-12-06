@@ -126,6 +126,30 @@ type entityAuthorityRelease struct {
 	deliveredClaims     []deliveredEntityAuthorityClaim // Separate S17 contributions, not a larger readiness barrier.
 }
 
+// A whole-written source abdication may clear its membership ordinal before
+// the client's next Current update. The retained native observation and the
+// entity release must belong to that same source.
+func (b *towerBubbleState) matchesCurrentOrReleased(source, observed bubbleReference) bool {
+	if b.current == nil {
+		return false
+	}
+	if *b.current == source {
+		return true
+	}
+	released := source
+	released.Ordinal = -1
+	if *b.current != released || observed != source {
+		return false
+	}
+	slot, ok := sensorSlotForBubble(source.Index)
+	if !ok || !b.sensorReleased[slot] {
+		return false
+	}
+	release := b.entityReleases[byte(slot)]
+	return release != nil && release.entered && release.withdrawn && release.membershipWithdrawn &&
+		release.claimed != ([entityMaskBytes]byte{})
+}
+
 func (b *towerBubbleState) setCurrent(next *bubbleReference) {
 	oldSlot, oldValid := -1, false
 	if b.current != nil {

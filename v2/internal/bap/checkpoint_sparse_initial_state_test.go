@@ -270,3 +270,38 @@ func TestCheckpointSparseStartStillRequiresCompleteAcquireTuple(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckpointNestInitialRequestBeforeSourceRelease(t *testing.T) {
+	// Normal Orbis Nest, activity connection 001 frame 5864. This first C15
+	// followed the second fall by four seconds. No C20 had arrived yet.
+	body, err := hex.DecodeString("a98329b4a4c700000180a45176190001d84160260ca6d2931c00076100")
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, ok := decodeWorldAuthority(body)
+	if !ok || report.Requested == nil || report.Requested.Index != 192 || report.Requested.Hash != 0x94da5263 {
+		t.Fatal("could not decode native Nest reload request")
+	}
+	_, live := checkpointTestContext(t)
+	live.Membership.Members[2].Index = 192
+	armed, err := armSceneCheckpoint(checkpointScenePolicy{Index: 192}, "roi.checkpoint.reloaded",
+		"nest-boss", live.SceneEpoch, live.SensorEpoch, *report.Requested, "nest-fall")
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := armed.begin(live, checkpointTestScene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	applyCheckpointPlan(&live, plan)
+	for range 2 {
+		plan, err = plan.Next.advance(live, checkpointReport{Authority: &report}, checkpointTestScene)
+		if err != nil || len(plan.Actions) != 0 || plan.Next.step != 1 {
+			t.Fatalf("early request should wait for release: step=%d actions=%d err=%v", plan.Next.step, len(plan.Actions), err)
+		}
+	}
+	plan, err = plan.Next.advance(live, checkpointReport{Released: true, Purged: true}, checkpointTestScene)
+	if err != nil || plan.Next.step != 2 || len(plan.Actions) == 0 || plan.Actions[0].Kind != "withdraw" {
+		t.Fatalf("actual later release did not advance the retained request: step=%d err=%v", plan.Next.step, err)
+	}
+}

@@ -34,6 +34,8 @@ type checkpointSession struct {
 	timer               *time.Timer
 	serial              uint64
 	release             checkpointRelease
+	nextLoad            *missionPublicationReceipt
+	nextLoadRevision    uint32
 	generate            checkpointSceneBuilder
 	objects             *checkpointObjectLifetime
 	verifySolo          func() bool // Historical name: verifies solo ownership or the entire admitted cohort under a.mu.
@@ -109,6 +111,7 @@ func (c *checkpointSession) cancel() {
 	c.pending = nil
 	c.player = checkpointPlayerAdmission{}
 	c.release = checkpointRelease{}
+	c.nextLoad, c.nextLoadRevision = nil, 0
 	c.serial++
 }
 
@@ -561,6 +564,18 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 			return false, nil
 		}
 		if c.state.step >= 3 {
+			if c.state.step == 7 && c.nextLoad != nil && c.nextLoad.written.Load() && !c.nextLoad.retired.Load() {
+				s.mu.Lock()
+				acknowledged := s.selectedCore == c.nextLoad.core && s.resourceJoinGeneration == c.nextLoad.generation &&
+					s.selectedCore.MembershipAcknowledged >= c.nextLoadRevision
+				s.mu.Unlock()
+				if acknowledged {
+					// The client has accepted a subsequent travel request. Its
+					// source release belongs to ordinary crossing, even when
+					// the new insertion point uses this same map.
+					return false, nil
+				}
+			}
 			// Acquisition starts a new allocation lifetime in this same slot.
 			// Generationless input from the retained reset must not purge it.
 			// The owned respawn/scene retirement ends this checkpoint operation.

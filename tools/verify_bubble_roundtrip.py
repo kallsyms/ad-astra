@@ -65,7 +65,10 @@ def authority(data, *, allow_unparsed_tail=False):
         if b.u(1):
             ordinal, h, index = b.u(10) - 1, b.u(32), b.u(32) - 0x80000000
             kind, mode = b.u(2) - 1, b.u(2) - 1
-            b.absent()
+            # worldReference carries an optional scalar byte before its peer.
+            # Its meaning is unknown; native Orbis loader continuations use
+            # both 1 and 0. Retain the value without changing Current identity.
+            extra = b.u(8) if b.u(1) else None
             peer = None
             if b.u(1):
                 # 0x80800b18: flags, role, counted peer bytes, owner token.
@@ -83,6 +86,8 @@ def authority(data, *, allow_unparsed_tail=False):
                 "kind": kind,
                 "mode": mode,
             }
+            if extra is not None:
+                d[name]["extra"] = extra
             if peer is not None:
                 d[name]["peer"] = peer
     for name, n, bias in (("flags", 8, 0), ("other_flags", 8, 0), ("state", 3, 1)):

@@ -5,12 +5,13 @@ package bap
 import "reflect"
 
 type authoredTravelReadmission struct {
-	receipt  *missionPublicationReceipt
-	source   bubbleReference
-	target   WorldLoadReference
-	epoch    byte
-	withdrew bool
-	purged   bool
+	receipt   *missionPublicationReceipt
+	source    bubbleReference
+	target    WorldLoadReference
+	epoch     byte
+	requested bool
+	withdrew  bool
+	purged    bool
 }
 
 type authoredTravelObservations struct {
@@ -52,6 +53,20 @@ func (s *Session) noteAuthoredTravelPurge() {
 	}
 }
 
+func (load *authoredTravelReadmission) matchesTarget(ref *worldReference) bool {
+	return ref.Index == load.target.Index && ref.Ordinal == load.target.Index && ref.Hash == load.target.Hash
+}
+
+// Sparse C15 can announce the target separately from withdrawing Current.
+// Record only advertisements observed during this written load, at its source.
+func (core *selectedAccountCore) observeAuthoredTravelRequested(s *Session, requested *worldReference) {
+	load := core.authoredTravelReadmission
+	if !load.current(s, core) || load.withdrew || !s.restorationWire().matchesCurrentOrReleased(load.source, core.PhaseScenes.current) {
+		return
+	}
+	load.requested = load.matchesTarget(requested)
+}
+
 // Native Wretched Eye sent Current -1 with the exact Requested group, then
 // C1A/S18, then Current with that same group. The load epoch stayed unchanged
 // even though C06 counters restarted. This ordered, same-admission exchange
@@ -63,8 +78,11 @@ func (core *selectedAccountCore) observeAuthoredTravelCurrent(s *Session, next b
 	}
 	wire := s.restorationWire()
 	if next.Index < 0 {
-		if wire.current != nil && *wire.current == load.source && requested != nil &&
-			requested.Index == load.target.Index && requested.Hash == load.target.Hash {
+		targetAdvertised := load.requested
+		if requested != nil {
+			targetAdvertised = load.matchesTarget(requested)
+		}
+		if wire.matchesCurrentOrReleased(load.source, core.PhaseScenes.current) && targetAdvertised {
 			load.withdrew = true
 		}
 		return

@@ -20,7 +20,6 @@ func TestAllLazyCatalogsLoadCleanly(t *testing.T) {
 		{"cryptarch_policy", func() { _ = loadCryptarchPolicy() }},
 		{"customization", func() { _ = loadCustomization() }},
 		{"story_rewards", func() { _ = loadStoryRewardsCatalog() }},
-		{"demo_inventory", func() { _ = loadDemoInventories() }},
 		{"bounty_rewards", func() { _ = loadBountyRewardCatalog() }},
 		{"weapon_dismantle_catalog", func() { _ = loadWeaponDismantleCatalog() }},
 		{"talent_node_upgrades", func() { _ = loadTalentNodePolicies() }},
@@ -33,15 +32,12 @@ func TestAllLazyCatalogsLoadCleanly(t *testing.T) {
 		{"quest_progression_flags", func() { _ = loadQuestProgressionFlags() }},
 		{"activity_completion_flags", func() { _ = loadActivityCompletionFlags() }},
 		{"quest_objective_events", func() { _ = loadQuestObjectiveEventBindings() }},
-		{"demo_account_history", func() { _ = loadDemoAccountHistory() }},
 		{"relic_talent_policies", func() { _ = loadRelicTalentPolicies() }},
 		{"gold_chest_rewards", func() {
 			if _, err := goldChestRewardCatalog(); err != nil {
 				t.Errorf("gold_chest_rewards failed: %v", err)
 			}
 		}},
-		{"demo_native_values", func() { _ = loadDemoNativeValues() }},
-		{"demo_account_offers", func() { _ = loadDemoAccountOffers() }},
 		{"inventory_unlocks", func() { _ = loadInventoryUnlocks() }},
 		{"unlock_flag_usages", func() { _ = loadUnlockFlagUsageCatalog() }},
 		{"unlock_flags", func() { _ = loadUnlockFlagIndex() }},

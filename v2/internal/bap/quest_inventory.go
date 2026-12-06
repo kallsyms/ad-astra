@@ -75,19 +75,6 @@ func BuildQuestInventoryUpdate(ctx context.Context, store *db.Store, characterID
 	parent.Children = append(parent.Children, ResourceChild{
 		Token: accountSummaryChildToken, Key: parent.Key, Body: accountBody,
 	})
-	offers, err := accountStore.AccountOffers(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if offers != nil {
-		body, err := buildAccountOffersDelta(offers)
-		if err != nil {
-			return nil, err
-		}
-		parent.Children = append(parent.Children, ResourceChild{
-			Token: accountSummaryChildToken, Key: parent.Key, Body: body,
-		})
-	}
 	if nativeValuesUpdated {
 		values, err := investment.CharacterNativeValues(character.ProgressionJSON)
 		if err != nil {

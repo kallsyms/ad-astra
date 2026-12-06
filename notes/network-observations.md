@@ -1,5 +1,7 @@
 # Network Observations
 
+> Historical PS3 research. For the PS4 build and current service configuration, see the [PS4 port notes](ps4-port.md).
+
 ## Current SignOn ownership (2026-09-28)
 
 The shared builder owns current clock/default refresh and explicit option

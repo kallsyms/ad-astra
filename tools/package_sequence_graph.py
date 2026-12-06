@@ -16,7 +16,7 @@ from pathlib import Path
 import re
 import struct
 
-from client_error_catalog import decode_bank
+from package_strings import decode_bank
 import package_component_graph
 import package_event_graph
 import package_sensor_catalog as package

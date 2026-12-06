@@ -46,7 +46,7 @@ func TestAccountAnnouncementPersistenceAndCompareSwap(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	other, err := s.ResolveRPCNAccount(ctx, "test", "other", "other")
+	other, err := s.ResolveShadNetAccount(ctx, "test", "other", "other")
 	if err != nil {
 		t.Fatal(err)
 	}

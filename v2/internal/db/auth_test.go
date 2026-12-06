@@ -65,7 +65,7 @@ func TestLoginIdentityPersistence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	selected, err := view.EnsureDefaultAccount(ctx)
+	selected, err := view.CurrentAccount(ctx)
 	if err != nil || selected.ID != account {
 		t.Fatal("authenticated empty account fell back to default")
 	}

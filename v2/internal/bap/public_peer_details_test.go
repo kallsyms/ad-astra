@@ -766,32 +766,13 @@ func TestPeerDetailsRejectsUnboundRequester(t *testing.T) {
 	}
 }
 
-func TestPeerDetailsExplicitBindingAndLegacyMetricsIdentity(t *testing.T) {
-	for _, name := range []string{"legacy-metrics-only", "binding-mismatch", "explicit-local-binding"} {
-		t.Run(name, func(t *testing.T) {
-			trial := newPeerDetailsTrial(t)
-			main := trial.requester
-			account := main.authenticatedAccountID
-			main.server.RequireAuthentication = false
-			main.authenticatedAccountID, main.metricsAccountID = "", account
-			main.remote = "192.0.2.10:1000"
-			if name == "explicit-local-binding" {
-				main.server.LocalAccountBindings = map[string]string{"192.0.2.10": account}
-			} else if name == "binding-mismatch" {
-				main.server.LocalAccountBindings = map[string]string{"192.0.2.10": "another-account"}
-			}
-			if name != "explicit-local-binding" {
-				if handled, err := main.subscribePeerDetails(trial.ctx, detailsRequest(trial.account)); !handled || err != nil || len(main.outbound) != 0 {
-					t.Fatal("metrics identity authorized resource6", handled, err)
-				}
-				return
-			}
-			done := startDetailsSubscription(trial)
-			parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
-			if err := <-done; err != nil || detailsName(t, parent) != "details-subject" {
-				t.Fatal("explicit local binding was not admitted", err)
-			}
-		})
+func TestPeerDetailsMetricsIdentityCannotAuthorizeSubscription(t *testing.T) {
+	trial := newPeerDetailsTrial(t)
+	main := trial.requester
+	main.metricsAccountID = main.authenticatedAccountID
+	main.authenticatedAccountID = ""
+	if handled, err := main.subscribePeerDetails(trial.ctx, detailsRequest(trial.account)); !handled || err != nil || len(main.outbound) != 0 {
+		t.Fatal("metrics identity authorized resource6", handled, err)
 	}
 }
 

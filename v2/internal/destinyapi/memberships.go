@@ -23,9 +23,9 @@ type currentMembershipsResponseDTO struct {
 // GetMembershipsForCurrentUser resolves authenticated identities, never public
 // display names. Reading memberships must not provision game accounts.
 func (s *Server) currentMemberships(w http.ResponseWriter, r *http.Request, p identity.Principal) {
-	memberships := make([]membershipDTO, 0, len(p.RPCN))
-	for _, link := range p.RPCN {
-		a, err := s.Store.FindRPCNAccount(r.Context(), link.Issuer, link.UserID)
+	memberships := make([]membershipDTO, 0, len(p.ShadNet))
+	for _, link := range p.ShadNet {
+		a, err := s.Store.FindShadNetAccount(r.Context(), link.Issuer, link.UserID)
 		if errors.Is(err, sql.ErrNoRows) {
 			continue
 		}

@@ -11,13 +11,14 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 // A Sandbox caller scoped to one account plans packets with that account's
 // parent key and refuses to fall back to another account when it is missing.
 func TestSandboxMutationsUseTheScopedAccountKey(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "identity.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "identity.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +41,7 @@ func TestSandboxMutationsUseTheScopedAccountKey(t *testing.T) {
 		body string
 	}{
 		{"/Sandbox/quests", fmt.Sprintf(`{"character_id":%q,"action":"add","public_hash":"0x311c2f0e","dry_run":true}`, created.Character.ID)},
-		{"/Sandbox/item_received", fmt.Sprintf(`{"character_id":%q,"compact_item_kind":"0x954b","runtime_key_hex":"6000000000000022","dry_run":true}`, created.Character.ID)},
+		{"/Sandbox/item_received", fmt.Sprintf(`{"character_id":%q,"compact_item_kind":"0x8644","runtime_key_hex":"6000000000000022","dry_run":true}`, created.Character.ID)},
 	}
 	for _, req := range requests {
 		t.Run(req.path, func(t *testing.T) {

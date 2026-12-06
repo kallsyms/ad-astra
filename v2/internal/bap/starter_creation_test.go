@@ -2,15 +2,14 @@ package bap
 
 import (
 	"bytes"
-
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
-
 	"path/filepath"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 //go:embed testdata/starter-native-creation-retail.json
@@ -45,7 +44,7 @@ func TestCreatedStarterArmorAndGhostMatchCompleteRetailBodies(t *testing.T) {
 			if len(bodies) != 6 {
 				t.Fatal("expected five armor and one Ghost retail body")
 			}
-			store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "starter.sqlite"), "none")
+			store, err := dbfixture.Open(t.Context(), filepath.Join(t.TempDir(), "starter.sqlite"), "account")
 			if err != nil {
 				t.Fatal(err)
 			}

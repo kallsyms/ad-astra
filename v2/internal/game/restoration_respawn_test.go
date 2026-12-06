@@ -6,15 +6,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestRestorationDeathCleanupRequiresRespawnAndNewActiveWitnesses(t *testing.T) {
 	for _, phase := range []string{"dock_combat", "archon_combat"} {
 		t.Run(phase, func(t *testing.T) {
 			ctx := context.Background()
-			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "respawn.sqlite"), "tower-solo-gold")
+			store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "respawn.sqlite"), "tower-solo-gold")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -108,7 +108,7 @@ func TestRestorationRespawnRetainsOnlyProvenClearedGroups(t *testing.T) {
 		for _, reopenCleared := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/reopen=%v", phase, reopenCleared), func(t *testing.T) {
 				ctx := context.Background()
-				store, err := db.Open(ctx, filepath.Join(t.TempDir(), "partial.sqlite"), "tower-solo-gold")
+				store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "partial.sqlite"), "tower-solo-gold")
 				if err != nil {
 					t.Fatal(err)
 				}

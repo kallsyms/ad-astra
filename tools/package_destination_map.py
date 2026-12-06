@@ -10,7 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from client_error_catalog import decode_bank
+from package_strings import decode_bank
 import package_sensor_catalog as package
 from package_encounter_graph import spawn_points
 from package_placement import placements

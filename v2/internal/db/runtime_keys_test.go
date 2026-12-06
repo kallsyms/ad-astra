@@ -244,55 +244,6 @@ func TestRuntimeKeyStalePreparedMutationsAreAtomic(t *testing.T) {
 	}
 }
 
-func TestRuntimeKeyMigrationRetainsLegacyRowsAndReceipts(t *testing.T) {
-	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "legacy.sqlite")
-	s, err := openBackendStore(t, ctx, path, "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { s.Close() }()
-	input := runtimeKeyTestItem()
-	input.RuntimeKeyHex = "6b00000000000010"
-	if _, err := s.GrantItem(ctx, input); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.db.ExecContext(ctx, `UPDATE characters SET runtime_key_hex='2b00000000000010' WHERE id='titan-light8'`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.db.ExecContext(ctx, `INSERT INTO bungie_item_receipts(membership_type,membership_id,source_item_id,runtime_key_hex) VALUES(2,'old','deleted','6c00000000000010')`); err != nil {
-		t.Fatal(err)
-	}
-	makeGameStoreUnversioned(t, s)
-	// A pre-migration database has no allocation history table.
-	if _, err := s.db.ExecContext(ctx, `DROP TABLE runtime_key_high_water`); err != nil {
-		t.Fatal(err)
-	}
-	if err := s.Close(); err != nil {
-		t.Fatal(err)
-	}
-	s, err = openBackendStore(t, ctx, path, "none")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM items`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM characters`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM bungie_item_receipts`); err != nil {
-		t.Fatal(err)
-	}
-	if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != "6c00000000000011" {
-		t.Fatalf("legacy receipt identity not retained: %s %v", got, err)
-	}
-	created, err := s.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"})
-	if err != nil || created.Character.RuntimeKeyHex != "2b00000000000110" {
-		t.Fatalf("legacy character boundary not retained: %+v %v", created.Character, err)
-	}
-}
-
 func TestRuntimeKeyExhaustionDoesNotCrossNamespace(t *testing.T) {
 	ctx := context.Background()
 	s := openTestStore(t, ctx)
@@ -313,67 +264,6 @@ func TestRuntimeKeyExhaustionDoesNotCrossNamespace(t *testing.T) {
 	}
 }
 
-func TestRuntimeKeyMigrationRecoversDeletedRewardReceipts(t *testing.T) {
-	for _, tc := range []struct {
-		name      string
-		raw       string
-		insert    string
-		selectRaw string
-		want      string
-	}{
-		{"quest successor", `{"successor_key":"6e00000000000010","note":"6fffffffffffffff"}`,
-			`INSERT INTO quest_reward_claims(character_id,step_hash,runtime_key_hex,receipt_json) VALUES('titan-light8',1,'6000000000000001',?)`,
-			`SELECT receipt_json FROM quest_reward_claims WHERE step_hash=1`, "6e00000000000011"},
-		{"quest reward", `{"granted_items":["6e00000000000020"],"note":"6fffffffffffffff"}`,
-			`INSERT INTO quest_reward_claims(character_id,step_hash,runtime_key_hex,receipt_json) VALUES('titan-light8',1,'6000000000000001',?)`,
-			`SELECT receipt_json FROM quest_reward_claims WHERE step_hash=1`, "6e00000000000021"},
-		{"activity reward", `{"items":[{"runtime_key_hex":"6e00000000000030"}],"note":"6fffffffffffffff"}`,
-			`INSERT INTO activity_awards(instance_id,event_id,character_id,receipt_json) VALUES('legacy','award','titan-light8',?)`,
-			`SELECT receipt_json FROM activity_awards WHERE instance_id='legacy'`, "6e00000000000031"},
-		{"mission grant", `{"mission_item_grants":{"6e00000000000040":true,"6ffffffffffffffe":false},"note":"6fffffffffffffff"}`,
-			`UPDATE characters SET progression_json=? WHERE id='titan-light8'`,
-			`SELECT progression_json FROM characters WHERE id='titan-light8'`, "6e00000000000041"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			ctx := context.Background()
-			path := filepath.Join(t.TempDir(), "legacy-reward.sqlite")
-			s, err := openBackendStore(t, ctx, path, "tower-solo-gold")
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer func() { s.Close() }()
-			if _, err := s.db.ExecContext(ctx, `INSERT INTO game_instances(id,revision,state_json) VALUES('legacy',1,'{}')`); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := s.db.ExecContext(ctx, tc.insert, tc.raw); err != nil {
-				t.Fatal(err)
-			}
-			makeGameStoreUnversioned(t, s)
-			if _, err := s.db.ExecContext(ctx, `DROP TABLE runtime_key_high_water`); err != nil {
-				t.Fatal(err)
-			}
-			if err := s.Close(); err != nil {
-				t.Fatal(err)
-			}
-			s, err = openBackendStore(t, ctx, path, "none")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != tc.want {
-				t.Fatalf("forgot sparse retained receipt: %s %v, want %s", got, err, tc.want)
-			}
-			// Character startup repairs legitimately enrich progression. Reward
-			// receipt rows themselves must remain byte-for-byte unchanged.
-			if tc.name != "mission grant" {
-				var raw string
-				if err := s.db.QueryRowContext(ctx, tc.selectRaw).Scan(&raw); err != nil || raw != tc.raw {
-					t.Fatalf("migration changed receipt: %s %v", raw, err)
-				}
-			}
-		})
-	}
-}
-
 func TestCharacterRuntimeKeyExhaustion(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "character-exhaustion.sqlite")
@@ -382,9 +272,15 @@ func TestCharacterRuntimeKeyExhaustion(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { s.Close() }()
-	makeGameStoreUnversioned(t, s)
-	// Import a legacy character at the end of the type-2 namespace.
-	if _, err := s.db.ExecContext(ctx, `UPDATE characters SET runtime_key_hex='2fffffffffffffff' WHERE id='titan-light8'`); err != nil {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if err := observeRuntimeKeyTx(ctx, tx, characterRuntimeKeys, "2fffffffffffffff"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Commit(); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.Close(); err != nil {
@@ -432,7 +328,7 @@ func TestStarterAllocationExhaustionRollsBackCharacter(t *testing.T) {
 
 func TestRuntimeKeyHistorySurvivesOfflineCopy(t *testing.T) {
 	ctx := context.Background()
-	source, err := Open(ctx, filepath.Join(t.TempDir(), "source.sqlite"), "tower-solo-gold")
+	source, err := openFixture(ctx, filepath.Join(t.TempDir(), "source.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -461,7 +357,7 @@ func TestRuntimeKeyHistorySurvivesOfflineCopy(t *testing.T) {
 	}
 	// Round-trip back into SQLite after advancing the target (including a
 	// PostgreSQL target whose live allocations only touch native sequences).
-	roundtrip, err := Open(ctx, filepath.Join(t.TempDir(), "roundtrip.sqlite"), "none")
+	roundtrip, err := openFixture(ctx, filepath.Join(t.TempDir(), "roundtrip.sqlite"), "none")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -514,11 +410,11 @@ func TestPostgresRuntimeKeySequenceHelpers(t *testing.T) {
 func TestPostgresSequencesAndTransactionIsolation(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "pg-seq.sqlite")
-	s, err := openBackendStore(t, ctx, path, "tower-solo-gold")
+	s, err := openBackendStore(t, ctx, path, "none")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { s.Close() }()
+	defer s.Close()
 	if !s.db.postgres {
 		t.Skip("PostgreSQL-only sequence and isolation verification")
 	}
@@ -552,19 +448,17 @@ func TestPostgresSequencesAndTransactionIsolation(t *testing.T) {
 		t.Fatalf("read-write transaction_isolation = %q, want %q", writeIso, "serializable")
 	}
 
-	// Simulate upgrading an existing PostgreSQL database that only had
-	// runtime_key_high_water and had not yet applied postgres-runtime-key-sequences.
-	for _, stmt := range []string{
-		`DROP SEQUENCE runtime_key_seq_character`,
-		`DROP SEQUENCE runtime_key_seq_item`,
-		`ALTER TABLE login_sessions DROP COLUMN client_build`,
-		`DELETE FROM schema_migrations WHERE version >= (SELECT version FROM schema_migrations WHERE name='postgres-runtime-key-sequences')`,
-		`INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(2, 3170534137668829200) ON CONFLICT(resource_type) DO UPDATE SET last_key=excluded.last_key`,
-		`INSERT INTO runtime_key_high_water(resource_type,last_key) VALUES(6, 7854277723482161168) ON CONFLICT(resource_type) DO UPDATE SET last_key=excluded.last_key`,
-	} {
-		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
-			t.Fatalf("%s: %v", stmt, err)
-		}
+	account, err := s.ResolveShadNetAccount(ctx, "sequence-test", "42", "Guardian")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != fmt.Sprintf("%016x", itemRuntimeKeys.first) {
+		t.Fatalf("first item sequence = %q, %v", got, err)
+	}
+	create := CreateCharacterInput{Class: "titan", AccountID: account.ID}
+	first, err := s.CreateCharacter(ctx, create)
+	if err != nil || first.Character.RuntimeKeyHex != fmt.Sprintf("%016x", characterRuntimeKeys.first) {
+		t.Fatalf("first character sequence = %q, %v", first.Character.RuntimeKeyHex, err)
 	}
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
@@ -573,12 +467,10 @@ func TestPostgresSequencesAndTransactionIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := s.NextItemRuntimeKey(ctx); err != nil || got != fmt.Sprintf("%016x", uint64(7854277723482161169)) {
-		t.Fatalf("migrated item sequence next = %q (%v)", got, err)
-	}
-	created, err := s.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"})
-	if err != nil || created.Character.RuntimeKeyHex != fmt.Sprintf("%016x", uint64(3170534137668829200+256)) {
-		t.Fatalf("migrated character sequence next = %+v (%v)", created.Character, err)
+	defer s.Close()
+	second, err := s.CreateCharacter(ctx, create)
+	if err != nil || second.Character.RuntimeKeyHex != fmt.Sprintf("%016x", characterRuntimeKeys.first+characterRuntimeKeys.step) {
+		t.Fatalf("reopened character sequence = %q, %v", second.Character.RuntimeKeyHex, err)
 	}
 }
 

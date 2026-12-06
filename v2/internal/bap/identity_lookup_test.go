@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func identityLookupRequest(names ...string) []byte {
@@ -25,7 +25,7 @@ func TestStandaloneIdentityLookupAnswersEveryEntry(t *testing.T) {
 	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "lookup.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "lookup.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

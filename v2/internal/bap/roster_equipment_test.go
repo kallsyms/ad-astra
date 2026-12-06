@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 type previewEquipment struct {
@@ -109,7 +110,7 @@ func previewFromRoster(t *testing.T, payload []byte, key uint64) [20]previewEqui
 func TestRosterPreviewUsesPersistedEquipment(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	s, err := db.Open(ctx, filepath.Join(t.TempDir(), "roster.sqlite"), "none")
+	s, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "roster.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}

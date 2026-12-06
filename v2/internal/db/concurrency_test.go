@@ -30,7 +30,7 @@ func TestIndependentAccountsCanWriteConcurrently(t *testing.T) {
 	defer second.Close()
 	stores := []*Store{first, second}
 	for i, store := range stores {
-		account, err := store.ResolveRPCNAccount(ctx, "test", string(rune('a'+i)), "Player")
+		account, err := store.ResolveShadNetAccount(ctx, "test", string(rune('a'+i)), "Player")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -101,7 +101,7 @@ func TestConcurrentFirstRPCNLoginKeepsOneIdentity(t *testing.T) {
 		store := []*Store{first, second}[i%2]
 		go func() {
 			<-start
-			account, err := store.ResolveRPCNAccount(ctx, "test", "same-user", "Player")
+			account, err := store.ResolveShadNetAccount(ctx, "test", "same-user", "Player")
 			results <- result{account, err}
 		}()
 	}
@@ -118,7 +118,7 @@ func TestConcurrentFirstRPCNLoginKeepsOneIdentity(t *testing.T) {
 		id = result.account.ID
 	}
 	var count int
-	if err := first.db.QueryRowContext(ctx, "SELECT count(*) FROM rpcn_identities WHERE issuer=? AND user_id=?", "test", "same-user").Scan(&count); err != nil || count != 1 {
+	if err := first.db.QueryRowContext(ctx, "SELECT count(*) FROM shadnet_identities WHERE issuer=? AND user_id=?", "test", "same-user").Scan(&count); err != nil || count != 1 {
 		t.Fatal("identity count", count, err)
 	}
 }
@@ -170,40 +170,5 @@ func TestConcurrentPreferenceUpdatesKeepBothChanges(t *testing.T) {
 	}
 	if len(state) != 16 || len(seen) != 16 {
 		t.Fatalf("lost or repeated update: %v", state)
-	}
-}
-
-func TestConcurrentDemoSeedIsAtomic(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	path := filepath.Join(t.TempDir(), "seed.sqlite")
-	first, err := openBackendStore(t, ctx, path, "none")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer first.Close()
-	second, err := openBackendStore(t, ctx, path, "none")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer second.Close()
-	start := make(chan struct{})
-	errors := make(chan error, 2)
-	for _, store := range []*Store{first, second} {
-		go func() { <-start; errors <- store.SeedDefault(ctx) }()
-	}
-	close(start)
-	for range 2 {
-		if err := <-errors; err != nil {
-			t.Fatal(err)
-		}
-	}
-	characters, err := first.ListCharacters(ctx)
-	if err != nil || len(characters) != 1 || characters[0].ID != "titan-light8" {
-		t.Fatal("seed was partial or duplicated", characters, err)
-	}
-	items, err := first.ItemsForCharacter(ctx, "titan-light8")
-	if err != nil || len(items) == 0 {
-		t.Fatal("seed lost inventory", err)
 	}
 }

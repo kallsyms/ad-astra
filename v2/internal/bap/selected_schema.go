@@ -136,7 +136,11 @@ func selectedFieldSpans(body []byte) ([]selectedFieldSpan, error) {
 	return schemaFieldSpans(body, SchemaSelectedCharacter)
 }
 func schemaFieldSpans(body []byte, handle uint32) ([]selectedFieldSpan, error) {
+	return schemaFieldSpansForBuild(body, handle, bapwire.ClientBuildPS3)
+}
+func schemaFieldSpansForBuild(body []byte, handle uint32, build bapwire.ClientBuild) ([]selectedFieldSpan, error) {
 	r := newBubbleReader(body)
+	r.build = build
 	spans, err := scanSelectedSchema(r, handle, -1, 0)
 	if err != nil {
 		return nil, err

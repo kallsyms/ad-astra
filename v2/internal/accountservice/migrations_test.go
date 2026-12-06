@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func TestLegacyAuthAdoptionPreservesEncryptedSessions(t *testing.T) {
+func TestConcurrentAuthReopenPreservesEncryptedSessions(t *testing.T) {
 	path := authTestPath(t)
 	key := bytes.Repeat([]byte{7}, 32)
 	s, err := Open(path, key)
@@ -25,9 +25,6 @@ func TestLegacyAuthAdoptionPreservesEncryptedSessions(t *testing.T) {
 	var beforeData string
 	var beforeExpiry int64
 	if err := s.row(ctx, `SELECT data,expiry FROM aa_sessions WHERE token='live-session'`).Scan(&beforeData, &beforeExpiry); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.exec(ctx, `DROP TABLE aa_schema_migrations`); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.SQL.Close(); err != nil {
@@ -60,16 +57,43 @@ func TestLegacyAuthAdoptionPreservesEncryptedSessions(t *testing.T) {
 		var encrypted string
 		var expiry int64
 		if err := store.row(ctx, `SELECT data,expiry FROM aa_sessions WHERE token='live-session'`).Scan(&encrypted, &expiry); err != nil || encrypted != beforeData || expiry != beforeExpiry {
-			t.Fatalf("adoption rewrote ciphertext/expiry: %v", err)
+			t.Fatalf("reopen rewrote ciphertext/expiry: %v", err)
 		}
 		var password string
 		var created int64
 		if err := store.row(ctx, `SELECT password_hash,created_at FROM aa_users WHERE id='user'`).Scan(&password, &created); err != nil || password != "unchanged-hash" || created != 1234567890 {
-			t.Fatalf("adoption changed login identity: %v", err)
+			t.Fatalf("reopen changed login identity: %v", err)
 		}
 		var versions int
 		if err := store.row(ctx, `SELECT count(*) FROM aa_schema_migrations`).Scan(&versions); err != nil || versions != 1 {
 			t.Fatalf("bad auth history: %d %v", versions, err)
 		}
+	}
+}
+
+func TestAuthRejectsOtherSchema(t *testing.T) {
+	for name, statement := range map[string]string{
+		"previous platform": `UPDATE aa_schema_migrations SET name='account-schema' WHERE version=1`,
+		"unversioned":       `DROP TABLE aa_schema_migrations`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := authTestPath(t)
+			key := bytes.Repeat([]byte{7}, 32)
+			store, err := Open(path, key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := store.exec(t.Context(), statement); err != nil {
+				store.SQL.Close()
+				t.Fatal(err)
+			}
+			if err := store.SQL.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if reopened, err := Open(path, key); err == nil {
+				reopened.SQL.Close()
+				t.Fatal("opened account database with incompatible schema")
+			}
+		})
 	}
 }

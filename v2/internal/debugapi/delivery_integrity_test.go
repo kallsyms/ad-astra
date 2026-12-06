@@ -10,11 +10,12 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestCommittedEventReturnsItemWhenLiveDeliveryFails(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "delivery.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "delivery.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +58,7 @@ func TestCommittedEventReturnsItemWhenLiveDeliveryFails(t *testing.T) {
 
 func TestCommittedItemSurvivesEventRecordingFailureWithUsefulResponse(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "recording.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "recording.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +68,7 @@ func TestCommittedItemSurvivesEventRecordingFailureWithUsefulResponse(t *testing
 	}
 	s := sandboxServer(t, store, nil)
 	w := httptest.NewRecorder()
-	r := httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", strings.NewReader(`{"compact_item_kind":38219,"name":"YELLOW CHROMA","bucket":"materials","container":"backpack","stack_count":2,"dispatch_constructed_inventory":true}`))
+	r := httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", strings.NewReader(`{"compact_item_kind":34372,"name":"Weapon Parts","bucket":"materials","container":"backpack","stack_count":2,"dispatch_constructed_inventory":true}`))
 	serveSandbox(s, w, r)
 	var response struct {
 		Status   string         `json:"status"`

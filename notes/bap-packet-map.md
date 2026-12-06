@@ -1,5 +1,7 @@
 # BAP Packet Map
 
+> Historical PS3 research. For the PS4 build and current service configuration, see the [PS4 port notes](ps4-port.md).
+
 This is the concise current packet reference for the updated 1.24/Taken King
 client. Detailed run history lives in `progress_logs/packet-re-20260528.md`.
 

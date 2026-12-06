@@ -15,7 +15,55 @@ from pathlib import Path
 import re
 import struct
 
-from augment_content_manifest import SIGNED_ENVELOPE_SIZE, read_varint, top_level_fields
+SIGNED_ENVELOPE_SIZE = 264
+
+
+def read_varint(data: bytes, offset: int) -> tuple[int, int]:
+    value = 0
+    shift = 0
+    while offset < len(data) and shift < 70:
+        byte = data[offset]
+        offset += 1
+        value |= (byte & 0x7F) << shift
+        if byte < 0x80:
+            return value, offset
+        shift += 7
+    raise ValueError("truncated or oversized protobuf varint")
+
+
+def field_bounds(data: bytes, offset: int) -> tuple[int, int, int]:
+    """Return (field_number, value_start, field_end) for one wire field."""
+    key, value_start = read_varint(data, offset)
+    field_number = key >> 3
+    wire_type = key & 7
+    if field_number == 0:
+        raise ValueError(f"invalid protobuf field zero at offset {offset:#x}")
+    if wire_type == 0:
+        _, field_end = read_varint(data, value_start)
+    elif wire_type == 1:
+        field_end = value_start + 8
+    elif wire_type == 2:
+        size, payload_start = read_varint(data, value_start)
+        value_start = payload_start
+        field_end = payload_start + size
+    elif wire_type == 5:
+        field_end = value_start + 4
+    else:
+        raise ValueError(f"unsupported protobuf wire type {wire_type} at {offset:#x}")
+    if field_end > len(data):
+        raise ValueError(f"truncated protobuf field at offset {offset:#x}")
+    return field_number, value_start, field_end
+
+
+def top_level_fields(data: bytes) -> list[tuple[int, int, int, int]]:
+    fields = []
+    offset = 0
+    while offset < len(data):
+        field_start = offset
+        field_number, value_start, field_end = field_bounds(data, offset)
+        fields.append((field_number, field_start, value_start, field_end))
+        offset = field_end
+    return fields
 
 
 @dataclass(frozen=True)

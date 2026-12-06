@@ -12,11 +12,11 @@ import (
 func TestCreatedAppearancePersistsAcrossReopen(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "characters.sqlite")
-	s, err := Open(ctx, path, "none")
+	s, err := openFixture(ctx, path, "account")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.EnsureDefaultAccount(ctx); err != nil {
+	if _, err := s.CurrentAccount(ctx); err != nil {
 		t.Fatal(err)
 	}
 	body, _ := hex.DecodeString("c0e0701044f0501050cd10d050ce30d570d590d5afffeffff0d190caf02393b8ae96861e9d9efdbe5e1e5586ae4eaf1eac00")
@@ -28,7 +28,7 @@ func TestCreatedAppearancePersistsAcrossReopen(t *testing.T) {
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s, err = Open(ctx, path, "none")
+	s, err = openFixture(ctx, path, "none")
 	if err != nil {
 		t.Fatal(err)
 	}

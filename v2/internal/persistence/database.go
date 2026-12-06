@@ -100,11 +100,9 @@ func Bind(query string, postgres bool) string {
 }
 
 // BeginTx uses PostgreSQL predicate conflict detection (SERIALIZABLE) for
-// read-write transactions instead of a domain-wide mutex, preserving phantom
-// and write-skew invariants (such as shared character-limit enforcement across
-// character creation and Bungie import, concurrent initial seeding, and first
-// RPCN identity creation) without global locks. Callers must retry the complete
-// mutation with Retry, including reads and commit.
+// read-write transactions to enforce invariants across concurrent requests,
+// including the per-account character limit and first-time identity creation.
+// Callers must retry the complete mutation with Retry, including reads and commit.
 //
 // Read-only transactions on PostgreSQL use REPEATABLE READ snapshot isolation:
 // they observe a single consistent MVCC snapshot across all reads while

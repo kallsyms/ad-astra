@@ -187,7 +187,7 @@ func TestCrotasSoloRecoveryRequiresAdmittedMembership(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			r := NewRegistry()
-			server := &Server{Registry: r, RequireAuthentication: true}
+			server := &Server{Registry: r, authenticated: true}
 			a := &activityInstance{kind: "crotas-end"}
 			main := &Session{id: "main", role: "main", server: server, authenticatedAccountID: "owned", activity: a}
 			r.register(main)

@@ -21,9 +21,6 @@
     .secondary { background: #334758; color: #fff; }
     label { display: block; }
     .notice { padding: 18px; border-left: 3px solid #d9bd89; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .import-warnings { margin: 16px 0; padding: 18px; background: #352e18; color: #f4d77e; border: 1px solid #8d7534; border-left: 4px solid #e9bf53; border-radius: 6px; overflow-wrap: anywhere; }
-    .import-warnings h2 { margin: 0; font-size: 18px; }
-    .import-warnings ul { margin-bottom: 0; padding-left: 24px; }
     small { color: #9bb0c1; }
     summary { cursor: pointer; color: #d9bd89; }
     pre { background: #111c27; padding: 14px; overflow-x: auto; }
@@ -38,12 +35,6 @@
 {{if .SignedIn}}{{template "nav" .}}{{else}}<header><h1>Ad Astra</h1></header>{{end}}
 <main>
 {{if .Notice}}<div role="status" class="notice">{{.Notice}}</div>{{end}}
-{{if .ImportWarnings}}
-<section class="import-warnings" role="status" aria-labelledby="import-warnings-title">
-  <h2 id="import-warnings-title">Import warnings</h2>
-  <ul>{{range .ImportWarnings}}<li>{{.}}</li>{{end}}</ul>
-</section>
-{{end}}
 {{if not .SignedIn}}
   <section class="card">
     <h2>Sign in or create an account</h2>
@@ -58,77 +49,15 @@
 {{else}}
   <p>Signed in as <strong>{{.Username}}</strong></p>
   <section class="card">
-    <h2>1. Link RPCN</h2>
-    {{range .RPCN}}<p>✓ {{.Label}}</p>{{end}}
-    <p>Generate a signed ticket using the RPCN account saved in RPCS3, then paste it below.</p>
-    <details>
-      <summary>How to get an RPCN ticket</summary>
-      <ol>
-        <li>Set up and sign in to RPCN in RPCS3, then <strong>quit RPCS3</strong>. RPCN allows one connection per account.</li>
-        <li>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and save <a href="/downloads/rpcn_link_ticket.py" download="rpcn_link_ticket.py">rpcn_link_ticket.py</a> to your computer.</li>
-        <li>Find <code>rpcn.yml</code> in your RPCS3 configuration folder:
-          <dl>
-            <dt>Windows</dt><dd><code>config\rpcn.yml</code> inside your RPCS3 folder.</dd>
-            <dt>macOS</dt><dd><code>~/Library/Application Support/rpcs3/rpcn.yml</code></dd>
-            <dt>Linux</dt><dd><code>~/.config/rpcs3/rpcn.yml</code> (Flatpak: <code>~/.var/app/net.rpcs3.RPCS3/config/rpcs3/rpcn.yml</code>).</dd>
-          </dl>
-          Custom or portable installations may use a different folder.
-        </li>
-        <li>Open a terminal in the folder where you saved the script. Replace the example path with the full path to your <code>rpcn.yml</code>, then run:
-          <pre><code>uv run --with PyYAML rpcn_link_ticket.py --rpcn-config "/full/path/to/rpcn.yml" --challenge "{{.RPCNChallenge}}" --output rpcn-ticket.txt</code></pre>
-        </li>
-        <li>Open <code>rpcn-ticket.txt</code> in a text editor, paste its contents below, and click <strong>Verify and link</strong> promptly. Delete the ticket file afterwards; you can reopen RPCS3.</li>
-      </ol>
-      <p><small>The helper sends your saved credentials only to RPCN. Ad Astra receives the signed ticket. If the ticket expires or you sign in again, use the command from this page to generate another. Never upload your <code>rpcn.yml</code>.</small></p>
-    </details>
-    <form method="post" action="/links/rpcn">
+    <h2>Linked shadNet accounts</h2>
+    {{range .Links}}<p>{{.OnlineID}}</p>{{end}}
+    {{if .CanLink}}
+    <form method="post" action="/links/shadnet">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <label>RPCN ticket (base64)<textarea name="ticket" rows="3" required autocomplete="off" spellcheck="false"></textarea></label>
+      <label>shadNet game access token<input type="password" name="access_token" required autocomplete="off" maxlength="1024"></label>
       <button>Verify and link</button>
     </form>
-  </section>
-  <section class="card">
-    <h2>2. Link Bungie</h2>
-    {{if .BungieLinked}}
-      <p>✓ Bungie connected</p>
-    {{else}}
-      <p>Authorize access to your Destiny characters.</p>
-      <form method="post" action="/links/bungie">
-        <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <button>Connect Bungie.net</button>
-      </form>
-    {{end}}
-  </section>
-  <section class="card">
-    <h2>3. Bring a Guardian with you</h2>
-    <p>Select a character to import from Destiny 1 into the private server</p>
-    {{if .BungieNeedsAuthorization}}
-      <form method="post" action="/links/bungie">
-        <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <button>Authorize character import</button>
-      </form>
-    {{else if .BungieError}}
-      <p role="status">{{.BungieError}} Please try again.</p>
-      <form method="post" action="/links/bungie">
-        <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <button>Authorize character import</button>
-      </form>
-    {{else if and .Characters .RPCN}}
-      <form method="post" action="/imports" id="import-form">
-        <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <label>Character<select name="character" disabled>{{range .Characters}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
-        <label>RPCN account<select name="rpcn">{{range .RPCN}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
-        <label>Environment<select name="environment">{{range .Consumers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
-        <p id="import-availability" role="status">Checking import availability…</p>
-        <button id="import-submit" disabled>Import character</button>
-        <button type="button" id="import-refresh" class="secondary">Refresh</button>
-        <noscript><p>Enable JavaScript to check available characters and import slots.</p></noscript>
-      </form>
-    {{else if and .BungieLinked .RPCN}}
-      <p><small>No Destiny 1 characters found on your linked Bungie account.</small></p>
-    {{else}}
-      <p><small>Connect both accounts to choose a character.</small></p>
-    {{end}}
+    {{else}}<p>Account linking is unavailable.</p>{{end}}
   </section>
   <section class="card">
     <h2>API access</h2>
@@ -146,6 +75,5 @@
   </section>
 {{end}}
 </main>
-{{if .SignedIn}}<script type="module" src="/assets/import.js"></script>{{end}}
 </body>
 </html>

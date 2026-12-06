@@ -9,7 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestSettingsWritePersistsOnlyOwnedPreferences(t *testing.T) {
@@ -29,7 +30,7 @@ func TestSettingsWritePersistsOnlyOwnedPreferences(t *testing.T) {
 		t.Fatal(spans, err)
 	}
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "settings.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "settings.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +111,7 @@ func TestRetailHelmetDeltasDecodeAndPersistAppearance(t *testing.T) {
 func TestSettingsAppearanceRequiresInstalledCharacter(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "settings.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "settings.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +134,7 @@ func TestSettingsAppearanceRequiresInstalledCharacter(t *testing.T) {
 	}
 	ak, _ := parseHexUint64(a.ParentKeyHex)
 	ck, _ := parseHexUint64(c.RuntimeKeyHex)
-	s := &Session{role: "main", server: &Server{Store: view}, outbound: make(chan outboundBatch, 1)}
+	s := &Session{role: "main", server: &Server{Store: view, clientBuild: bapwire.ClientBuildOrbis56578}, outbound: make(chan outboundBatch, 1)}
 	observe := func(parent uint32, token uint32, body []byte) {
 		payload, err := (ResourceList{Parents: []ResourceParent{{Type: parent, Key: ak, Children: []ResourceChild{{Token: token, Key: ck, Body: body}}}}}).MarshalPayload()
 		if err != nil {
@@ -161,8 +162,18 @@ func TestSettingsAppearanceRequiresInstalledCharacter(t *testing.T) {
 					if child.Key != ck {
 						continue
 					}
-					world = world || child.Token == BAP7BTokenCharacterState
-					selected = selected || child.Token == selectedCharacterSummaryChildToken
+					if child.Token == orbisProfileChecksum {
+						if fields := orbisInvestmentSpans(t, child.Body, SchemaSelectedCharacter); !fields[2].Present {
+							t.Fatal("missing native profile appearance")
+						}
+					}
+					if child.Token == orbisWorldCharacterChecksum {
+						if fields := orbisInvestmentSpans(t, child.Body, SchemaWorldCharacter); !fields[2].Present {
+							t.Fatal("missing native world appearance")
+						}
+					}
+					world = world || child.Token == orbisWorldCharacterChecksum
+					selected = selected || child.Token == orbisProfileChecksum
 				}
 			}
 		}
@@ -172,15 +183,15 @@ func TestSettingsAppearanceRequiresInstalledCharacter(t *testing.T) {
 	}
 	// Stored selection from a prior login is not an installed client record.
 	check(false, false)
-	observe(ResourceParentWorld, BAP7BTokenCharacterState, []byte{0x80})
+	observe(ResourceParentWorld, orbisWorldCharacterChecksum, []byte{0x80})
 	check(true, false)
-	observe(ResourceParentInvestment, selectedCharacterSummaryChildToken, []byte{0x80})
+	observe(ResourceParentInvestment, orbisProfileChecksum, []byte{0x80})
 	check(true, true)
 	// Character-change invalidation must also prevent later sparse updates.
-	observe(ResourceParentWorld, BAP7BTokenCharacterState, nil)
-	observe(ResourceParentInvestment, selectedCharacterSummaryChildToken, nil)
+	observe(ResourceParentWorld, orbisWorldCharacterChecksum, nil)
+	observe(ResourceParentInvestment, orbisProfileChecksum, nil)
 	check(false, false)
-	observe(ResourceParentWorld, BAP7BTokenCharacterState, []byte{0x80})
+	observe(ResourceParentWorld, orbisWorldCharacterChecksum, []byte{0x80})
 	reset, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: ak, Flags: 1}}}).MarshalPayload()
 	if err != nil {
 		t.Fatal(err)

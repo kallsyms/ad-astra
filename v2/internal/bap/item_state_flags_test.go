@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -184,12 +185,12 @@ func TestNativeItemStateFlagsRefuseOtherCharacterAndAccount(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 			defer cancel()
-			root, err := db.Open(ctx, filepath.Join(t.TempDir(), "ownership.sqlite"), "none")
+			root, err := db.Open(ctx, filepath.Join(t.TempDir(), "ownership.sqlite"))
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer root.Close()
-			account, err := root.ResolveRPCNAccount(ctx, "flags", "owner", "Owner")
+			account, err := root.ResolveShadNetAccount(ctx, "flags", "owner", "Owner")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -205,7 +206,7 @@ func TestNativeItemStateFlagsRefuseOtherCharacterAndAccount(t *testing.T) {
 			source := store
 			owner := account.ID
 			if foreignAccount {
-				other, err := root.ResolveRPCNAccount(ctx, "flags", "foreign", "Foreign")
+				other, err := root.ResolveShadNetAccount(ctx, "flags", "foreign", "Foreign")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -350,5 +351,28 @@ func assertItemFlagsSuccess(t *testing.T, payload []byte) {
 	reader.u(32)
 	if !reader.padding() {
 		t.Fatal("invalid success padding")
+	}
+}
+
+func TestOrbisLockUsesPublishedItemIdentity(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	store, account, character := newQuestMutationTestStore(t, ctx)
+	const key = 0x60000019d4484597
+	// Raze-Lighter's PS4 compact index is 0x1418. Its shared definition
+	// retains the inventory-rule identity 0x9421.
+	item, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: "60000019d4484597", PublicHash: 4100639365, RawBAPKind: 0x9421, Bucket: "heavy", Container: "backpack", StackCount: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	main := &Session{id: "orbis-lock", role: "main", server: &Server{Store: store, clientBuild: bapwire.ClientBuildOrbis56578}, outbound: make(chan outboundBatch, 2)}
+	batch := runGeneratedMutationRequest(t, ctx, main, 42, testItemStateFlagsPayload(key, 0x9418, 1), nil)
+	assertItemFlagsSuccess(t, (<-main.outbound).messages[0].payload)
+	if batch.messages[0].msgID != MsgResourceList {
+		t.Fatal("missing inventory publication")
+	}
+	updated, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if err != nil || !updated.Locked {
+		t.Fatal("native item lock did not persist", err)
 	}
 }

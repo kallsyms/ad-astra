@@ -6,20 +6,22 @@ import (
 	"encoding/binary"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const maxPurchasedOffersCredential = 8192
 
 // PurchasedOffersAuthority verifies the opaque platform credential against the
-// already authenticated game account and returns only independently authorized,
-// reported offer keys. Provider implementations must not log the credential.
+// already authenticated game account and returns its complete current grants.
+// Provider implementations must not log the credential.
 // A nil authority never grants or records platform ownership.
 type PurchasedOffersAuthority interface {
-	AuthorizePurchasedOffers(context.Context, string, []byte, []uint32) ([]uint32, error)
+	AuthorizePurchasedOffers(context.Context, string, []byte) (db.PlatformOfferGrants, error)
 }
 
 type purchasedOffersRequest struct {
@@ -81,9 +83,8 @@ func parsePurchasedOffersRequest(body []byte) (purchasedOffersRequest, error) {
 }
 
 func (s *Session) handlePurchasedOffers(ctx context.Context, plain Plaintext) error {
-	// Legacy clients retain their existing opaque acknowledgement path.
 	if s.server == nil || s.server.clientBuild != bapwire.ClientBuildOrbis56578 {
-		return s.sendEncryptedStatus(ctx, MsgPurchasedOffersResponse, plain.Context, StatusOK)
+		return fmt.Errorf("unsupported purchased offer build")
 	}
 	if s.role != "main" || s.authenticatedAccountID == "" || s.server.Store == nil {
 		return fmt.Errorf("purchased offers require an authenticated primary account")
@@ -103,35 +104,10 @@ func (s *Session) handlePurchasedOffers(ctx context.Context, plain Plaintext) er
 	if s.server.PurchasedOffersAuthority == nil {
 		return s.sendEncryptedStatus(ctx, MsgPurchasedOffersResponse, plain.Context, StatusOK)
 	}
-	approved, authorizationErr := s.server.PurchasedOffersAuthority.AuthorizePurchasedOffers(ctx, account.ID,
-		bytes.Clone(request.credential), slices.Clone(request.keys))
-	// The ordinary response acknowledges the completed refresh operation. It
-	// does not itself grant ownership. Errors from provider code are private:
-	// do not log or propagate a URL/token-bearing error to generic logging.
-	if authorizationErr != nil {
-		approved = nil
-	}
-	if len(approved) > len(request.keys) {
-		return s.sendEncryptedStatus(ctx, MsgPurchasedOffersResponse, plain.Context, StatusOK)
-	}
-	seen := map[uint32]bool{}
-	commercial := make([]uint32, 0, len(approved))
-	for _, key := range approved {
-		if _, known := investment.OrbisPlatformOffer(key); !known || seen[key] || !slices.Contains(request.keys, key) {
-			return s.sendEncryptedStatus(ctx, MsgPurchasedOffersResponse, plain.Context, StatusOK)
-		}
-		seen[key] = true
-		if !investment.OrbisSessionFeatureOffer(key) {
-			commercial = append(commercial, key)
-		}
-	}
-	_, featureAuthority := s.server.PurchasedOffersAuthority.(PrivateMultiplayerAuthority)
-	s.mu.Lock()
-	featureKnown := s.privateMultiplayer.known
-	s.mu.Unlock()
-	if len(commercial) == 0 && !featureAuthority && !featureKnown {
-		return s.sendEncryptedStatus(ctx, MsgPurchasedOffersResponse, plain.Context, StatusOK)
-	}
+	// Order concurrent account refreshes by their start time. A slow earlier
+	// response must not reinstate a grant retired by a later refresh.
+	observedAt := time.Now()
+	grants, verificationErr := s.server.PurchasedOffersAuthority.AuthorizePurchasedOffers(ctx, account.ID, bytes.Clone(request.credential))
 	key, err := parseHexUint64(account.ParentKeyHex)
 	if err != nil {
 		return err
@@ -140,19 +116,25 @@ func (s *Session) handlePurchasedOffers(ctx context.Context, plain Plaintext) er
 	defer s.resourcePublishMu.Unlock()
 	var feature *bool
 	var featureGeneration uint64
-	if featureAuthority || featureKnown {
+	if _, supported := s.server.PurchasedOffersAuthority.(PrivateMultiplayerAuthority); supported || s.privateMultiplayerValue(time.Now()) != nil {
 		allowed, generation := s.preparePrivateMultiplayer(ctx, account.ID, request.credential, request.keys)
 		feature, featureGeneration = &allowed, generation
 	}
-	keys, _, err := store.RecordPlatformOffers(ctx, bapwire.ClientBuildOrbis56578, commercial)
+	// An unavailable or malformed provider cannot grant or revoke ownership.
+	// Independently verified terms already stored still expire on schedule.
+	if verificationErr == nil && grants.Valid() {
+		if err := store.ReconcilePlatformOffers(ctx, observedAt, request.keys, grants); err != nil {
+			return err
+		}
+	}
+	keys, expiry, err := store.PlatformOfferCache(ctx)
 	if err != nil {
 		return err
 	}
-	legacy, err := store.AccountOffers(ctx)
-	if err != nil {
-		return err
+	if feature == nil && keys == nil {
+		return s.sendEncryptedStatus(ctx, MsgPurchasedOffersResponse, plain.Context, StatusOK)
 	}
-	body, err := buildOrbisPurchasedOffersDelta(legacy, keys, feature)
+	body, err := buildOrbisPurchasedOffersDelta(keys, feature)
 	if err != nil {
 		return err
 	}
@@ -170,17 +152,33 @@ func (s *Session) handlePurchasedOffers(ctx context.Context, plain Plaintext) er
 	}); err != nil {
 		return err
 	}
+	s.commercialOfferClock.published(keys, expiry)
 	if feature != nil {
 		s.privateMultiplayerWritten(featureGeneration)
 	}
 	return nil
 }
 
-func buildOrbisPurchasedOffersDelta(legacy []uint8, keys []uint32, feature ...*bool) ([]byte, error) {
+// The resource clock republishes a lease when it expires. It also checks for
+// revocations made by another session for this account every 30 seconds.
+type commercialOfferClock struct {
+	keys      []uint32
+	nextCheck time.Time
+}
+
+func (clock *commercialOfferClock) published(keys []uint32, expiry time.Time) {
+	clock.keys = slices.Clone(keys)
+	clock.nextCheck = time.Now().Add(30 * time.Second)
+	if !expiry.IsZero() && expiry.Before(clock.nextCheck) {
+		clock.nextCheck = expiry
+	}
+}
+
+func buildOrbisPurchasedOffersDelta(keys []uint32, feature ...*bool) ([]byte, error) {
 	var writer SchemaBitWriter
 	for field := range orbisAccountFields {
 		if field == 14 {
-			if err := writeOrbisAccountOffers(&writer, legacy, keys, feature...); err != nil {
+			if err := writeOrbisAccountOffers(&writer, keys, feature...); err != nil {
 				return nil, err
 			}
 		} else {

@@ -19,7 +19,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/accountservice"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
-	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 )
 
 func main() {
@@ -30,12 +30,10 @@ func main() {
 func run() error {
 	metricsAddr := flag.String("metrics", "127.0.0.1:9092", "Prometheus operator listen address; empty disables")
 	addr := flag.String("listen", "127.0.0.1:8090", "HTTP listen address (deploy behind HTTPS proxy)")
-	origin := flag.String("origin", "https://ad-astra.ghost.enterprises", "public HTTPS origin")
+	origin := flag.String("origin", "http://127.0.0.1:8090", "public HTTPS origin")
 	dbpath := flag.String("db", os.Getenv("AD_ASTRA_DATABASE_URL"), "SQLite path or PostgreSQL URL; defaults to AD_ASTRA_DATABASE_URL")
 	consumers := flag.String("consumers", "", "private JSON file containing registered environment consumers")
-	keyfile := flag.String("rpcn-public-key", "", "trusted RPCN ticket-signing public key PEM")
-	service := flag.String("rpcn-service-id", "UP0002-BLUS31181_00", "expected RPCN ticket service")
-	bungieID := flag.String("bungie-client-id", "54896", "public Bungie OAuth client ID")
+	webAPI := flag.String("shadnet-webapi", "", "trusted shadNet WebAPI origin for account linking")
 	proxies := flag.String("trusted-proxies", "", "comma-separated proxy CIDRs permitted to set X-Real-IP")
 	flag.Parse()
 	var trusted []netip.Prefix
@@ -63,13 +61,9 @@ func run() error {
 	if e = json.Unmarshal(raw, &clients); e != nil {
 		return e
 	}
-	var verifier *rpcnauth.Verifier
-	if *keyfile != "" {
-		pem, e := os.ReadFile(*keyfile)
-		if e != nil {
-			return e
-		}
-		verifier, e = rpcnauth.New(pem, *service)
+	var verifier *shadnet.Client
+	if *webAPI != "" {
+		verifier, e = shadnet.New(*webAPI)
 		if e != nil {
 			return e
 		}
@@ -80,7 +74,7 @@ func run() error {
 	}
 	defer store.SQL.Close()
 	metrics := observability.New("auth", store.SQL.DB)
-	handler, e := accountservice.New(store, accountservice.Config{Metrics: metrics, TrustedProxies: trusted, Origin: *origin, BungieClientID: *bungieID, BungieAPIKey: os.Getenv("BUNGIE_API_KEY"), Consumers: clients, RPCN: verifier})
+	handler, e := accountservice.New(store, accountservice.Config{Metrics: metrics, TrustedProxies: trusted, Origin: *origin, Consumers: clients, ShadNet: verifier})
 	if e != nil {
 		return e
 	}
@@ -116,7 +110,7 @@ func run() error {
 		case <-ctx.Done():
 		}
 	}()
-	log.Printf("Ad Astra accounts listening on %s; Bungie callback %s/oauth/bungie/callback", *addr, *origin)
+	log.Printf("Ad Astra accounts listening on %s", *addr)
 	err := serveHTTP(ctx, srv, srv.ListenAndServe, 10*time.Second)
 	select {
 	case mErr := <-metricsErr:

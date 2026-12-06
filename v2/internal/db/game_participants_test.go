@@ -33,7 +33,7 @@ func newParticipantTestCharactersAtPath(t *testing.T, path string) (*Store, []pa
 	t.Cleanup(func() { root.Close() })
 	var players []participantTestCharacter
 	for _, name := range []string{"host", "guest", "stranger"} {
-		account, err := root.ResolveRPCNAccount(t.Context(), "participant-test", name, name)
+		account, err := root.ResolveShadNetAccount(t.Context(), "participant-test", name, name)
 		if err != nil {
 			t.Fatal(err)
 		}

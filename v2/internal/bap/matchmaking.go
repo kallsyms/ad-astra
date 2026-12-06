@@ -130,15 +130,15 @@ func (m *strikeMatchmaker) launching(s *Session) {
 	}
 }
 func (m *strikeMatchmaker) candidate(s *Session) ([]byte, string) {
-	peer, _, name := m.candidateWithDescriptor(s)
+	peer, _, name := m.candidateWithDescriptor(s, nil)
 	return peer, name
 }
 
-func (m *strikeMatchmaker) candidateWithDescriptor(s *Session) ([]byte, *worldwire.JoinDescriptor, string) {
+func (m *strikeMatchmaker) candidateWithDescriptor(s *Session, selection *DirectorSelection) ([]byte, *worldwire.JoinDescriptor, string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	g, p := m.findLocked(s)
-	if g == nil || p.launched {
+	if g == nil || p.launched || selection != nil && g.selection != *selection {
 		return nil, nil, ""
 	}
 	var descriptor *worldwire.JoinDescriptor
@@ -169,25 +169,31 @@ func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {
 	switch req.Subtype {
 	case DirectorActivitySubtypeDirectorSelection:
 		selection, err := ParseDirectorSelection(req.SelectionRaw)
-		if err == nil && strikeMatchmakingAllowedForBuild(selection, s.activityBuild()) {
+		if err == nil && strikeMatchmakingAllowedForBuild(selection, s.activityBuild()) && s.activityPermission(selection) {
 			m.enter(s, req.SelectionRaw, time.Now())
 		} else {
 			m.remove(s)
 		}
 	case DirectorActivitySubtypePeerSetup:
 		name := req.PeerName
-		if s.server.RequireAuthentication {
+		if s.server.authenticated {
 			name = s.localOnlineName
 		}
 		m.publishDescriptor(s, req.PeerRecord, req.PeerJoinDescriptor, name)
 	case DirectorActivitySubtypePeerReservation:
+		var requested *DirectorSelection
 		if s.activityBuild() == bapwire.ClientBuildOrbis56578 {
 			selection, err := ParseDirectorSelection(req.SelectionRaw)
 			if err != nil || !strikeMatchmakingAllowedForBuild(selection, s.activityBuild()) {
 				return nil
 			}
+			requested = &selection
+			if !s.activityPermission(selection) {
+				m.remove(s)
+				return nil
+			}
 		}
-		peer, descriptor, name := m.candidateWithDescriptor(s)
+		peer, descriptor, name := m.candidateWithDescriptor(s, requested)
 		if len(peer) == 60 {
 			return buildPeerDirectorStatusForBuild(req, peer, descriptor, name, 300, s.activityBuild())
 		}

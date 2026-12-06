@@ -34,21 +34,3 @@ func ActivityCompletionFlag(activityHash uint32) (UnlockFlagDefinition, bool) {
 	}
 	return DefinitionByPublicHash(hash)
 }
-
-const (
-	ActivityTower         uint32 = 2330516073
-	ActivityGuardianRises uint32 = 1856964953
-)
-
-// ImportedActivityAccessFlag is a deliberately narrow compatibility rule for
-// exports that omit the old intro activity. Tower canLead=true is positive
-// evidence that the intro access gate was cleared. Native history needs that
-// gate even when later campaign missions are already complete. This restores
-// access; it must never mint quest turn-ins or retroactive mission rewards.
-// See notes/bungie-import-fidelity.md for the isolated live trial.
-func ImportedActivityAccessFlag(activityHash uint32, canLead bool) (UnlockFlagDefinition, bool) {
-	if activityHash != ActivityTower || !canLead {
-		return UnlockFlagDefinition{}, false
-	}
-	return ActivityCompletionFlag(ActivityGuardianRises)
-}

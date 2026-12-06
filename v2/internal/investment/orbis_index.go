@@ -40,6 +40,26 @@ func OrbisItemIndex(publicHash uint32) (int16, bool) {
 	return index, present
 }
 
+var orbisItemHashes = sync.OnceValue(func() []uint32 {
+	indices := orbisItemIndices()
+	hashes := make([]uint32, len(indices))
+	for hash, index := range indices {
+		hashes[index] = hash
+	}
+	return hashes
+})
+
+// OrbisItemDefinition translates the native biased index back to the same
+// public item identity used for outbound projection and durable receipts.
+func OrbisItemDefinition(raw uint16) (APIItemDefinition, bool) {
+	index := int(raw ^ 0x8000)
+	hashes := orbisItemHashes()
+	if index >= len(hashes) {
+		return APIItemDefinition{}, false
+	}
+	return APIItemByHash(hashes[index])
+}
+
 // OrbisCharacterHistoryIndex resolves the installed character source by hash,
 // independently of the legacy history order and native runtime flag number.
 func OrbisCharacterHistoryIndex(publicHash uint32) (int16, bool) {

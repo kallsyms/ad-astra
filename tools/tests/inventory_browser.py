@@ -98,24 +98,8 @@ def main():
                 page.screenshot(path=str(out / 'inventory-mobile.png'), full_page=True)
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'page spills horizontally; inventory should scroll internally'
                 page.get_by_role('link', name='Account', exact=True).click()
-                expect(page.get_by_role('heading', name='1. Link RPCN')).to_be_visible()
+                expect(page.locator('form[action="/links/shadnet"]')).to_be_visible()
                 expect(page.get_by_role('navigation').get_by_role('button', name='Sign out')).to_be_visible()
-                expect(page.locator('#import-availability')).to_contain_text('already has 3 characters', timeout=15000)
-                expect(page.locator('#import-form select[name="character"] option')).to_have_count(2)
-                assert 'already-imported' not in page.locator('#import-form select[name="character"]').inner_html()
-                expect(page.locator('#import-submit')).to_be_disabled()
-                # Emulate fresh status after a slot is freed, then a different
-                # environment. The DOM must re-filter and re-enable the form.
-                eligibility = {'accounts': [{'rpcnIssuer': 'test-issuer', 'rpcnUserId': 'demo', 'characterCount': 2, 'characterLimit': 3}], 'imports': [{'membershipType': 1, 'membershipId': 'provider-account', 'characterId': 'already-imported'}]}
-                page.route(data['origin'] + '/imports/status?*', lambda route: route.fulfill(json={'ErrorCode': 1, 'Response': eligibility}))
-                page.locator('#import-refresh').click()
-                expect(page.locator('#import-submit')).to_be_enabled()
-                expect(page.locator('#import-form select[name="character"] option')).to_have_count(2)
-                eligibility['imports'] = []
-                page.locator('#import-form select[name="environment"]').evaluate("select => { select.add(new Option('Live', 'live')); }")
-                page.locator('#import-form select[name="environment"]').select_option('live')
-                expect(page.locator('#import-form select[name="character"] option')).to_have_count(3)
-                expect(page.locator('#import-availability')).to_contain_text('in Live.')
                 assert not errors, errors
                 mutations = [path for method, path in api_calls if method == 'POST']
                 assert mutations == ['/D1/Platform/Destiny/' + action + '/' for action in [
@@ -124,7 +108,7 @@ def main():
                 ]], mutations
                 assert all(path.startswith('/D1/Platform/') for _, path in api_calls), api_calls
                 browser.close()
-            (out / 'result.json').write_text(json.dumps({'passed': True, 'tested': ['first-login-account', 'return-login-inventory', 'headers', 'icons', 'search-dimming', 'drag-vault', 'drag-character', 'equip', 'lock', 'reload-persistence', 'equipped-replacement', 'mobile-layout', 'navigation', 'import-history-filter', 'import-character-limit', 'import-environment-change']}, indent=2) + '\n')
+            (out / 'result.json').write_text(json.dumps({'passed': True, 'tested': ['first-login-account', 'return-login-inventory', 'headers', 'icons', 'search-dimming', 'drag-vault', 'drag-character', 'equip', 'lock', 'reload-persistence', 'equipped-replacement', 'mobile-layout', 'navigation', 'shadnet-account-link']}, indent=2) + '\n')
             print('Inventory browser integration passed:', out)
         finally:
             (out / 'done').touch()

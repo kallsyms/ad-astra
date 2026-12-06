@@ -43,7 +43,7 @@ func TestPeerProfileHandlerPublishesOnlyPublicEquippedData(t *testing.T) {
 	// equipped key may be exported; the backpack instance is private.
 	for _, container := range []string{"inventory", "equipped"} {
 		if _, err := trial.subject.server.Store.GrantItem(trial.ctx, db.GrantItemInput{
-			CharacterID: character.ID, RawBAPKind: 0x8e0e, PublicHash: 0xdeadbeef,
+			CharacterID: character.ID, RawBAPKind: 0x8e0e, PublicHash: 0x1cba8a98,
 			Bucket: "primary", Container: container, PowerLevel: 1, StackCount: 1,
 		}); err != nil {
 			t.Fatal(err)
@@ -59,10 +59,10 @@ func TestPeerProfileHandlerPublishesOnlyPublicEquippedData(t *testing.T) {
 		t.Fatal("missing keyed public profile link", parent.Children)
 	}
 	profile := parent.Children[1]
-	if profile.Token != 0x58c09878 || profile.Key == trial.account {
+	if profile.Token != 0x91b5e5a9 || profile.Key == trial.account {
 		t.Fatal("missing distinct selected-character profile", parent.Children)
 	}
-	fields, err := schemaFieldSpans(profile.Body, 0x808017a5)
+	fields, err := schemaFieldSpansForBuild(profile.Body, 0x808017a5, bapwire.ClientBuildOrbis56578)
 	if err != nil || len(fields) != 9 {
 		t.Fatal("native profile nine-field schema", fields, err)
 	}
@@ -95,12 +95,12 @@ func TestPeerProfileHandlerPublishesOnlyPublicEquippedData(t *testing.T) {
 		t.Fatal("profile included non-equipped rows", len(parent.Children), len(want))
 	}
 	for _, child := range parent.Children[2:] {
-		if child.Token != 0x0eb6ac38 || !want[child.Key] {
+		if child.Token != 0xef38431d || !want[child.Key] {
 			t.Fatal("non-public item token/key", child)
 		}
-		item, err := DecodeRuntimeItemState(child.Body)
-		if err != nil || item.Key != child.Key {
-			t.Fatal("equipped item is not a complete native runtime row", err)
+		fields := orbisInvestmentSpans(t, child.Body, 0x80801732)
+		if !fields[0].Present || fields[0].Value != child.Key || !fields[3].Present {
+			t.Fatal("equipped item is not a complete native runtime row", child.Key)
 		}
 	}
 	r := newBubbleReader(profile.Body)
@@ -158,7 +158,7 @@ func profileItemAtIndex(parent ResourceParent, account uint64, index int) (Runti
 	if !ok || index < 0 || index >= 20 {
 		return RuntimeItemState{}, false
 	}
-	fields, err := schemaFieldSpans(profile.Body, 0x808017a5)
+	fields, err := schemaFieldSpansForBuild(profile.Body, 0x808017a5, bapwire.ClientBuildOrbis56578)
 	if err != nil || !fields[4].Present {
 		return RuntimeItemState{}, false
 	}
@@ -191,11 +191,16 @@ func profileItemAtIndex(parent ResourceParent, account uint64, index int) (Runti
 		return RuntimeItemState{}, false
 	}
 	for _, child := range parent.Children {
-		if child.Token != 0x0eb6ac38 || child.Key != key {
+		if child.Token != 0xef38431d || child.Key != key {
 			continue
 		}
-		item, err := DecodeRuntimeItemState(child.Body)
-		return item, err == nil && item.Key == key && item.RawKind == kind
+		r := newBubbleReader(child.Body)
+		r.build = bapwire.ClientBuildOrbis56578
+		fields, err := scanSelectedSchemaState(r, 0x80801732, -1, 0, true)
+		if err != nil || storyPadding(r, len(child.Body)) != nil || !fields[0].Present || fields[0].Value != key || !fields[3].Present || fields[3].Value != uint64(kind) {
+			return RuntimeItemState{}, false
+		}
+		return RuntimeItemState{Key: key, RawKind: kind}, true
 	}
 	return RuntimeItemState{}, false
 }
@@ -208,7 +213,7 @@ func TestPeerProfileSupportsIndexedEquipmentLookup(t *testing.T) {
 	}
 	for _, container := range []string{"inventory", "equipped"} {
 		if _, err := trial.subject.server.Store.GrantItem(trial.ctx, db.GrantItemInput{
-			CharacterID: character.ID, RawBAPKind: 0x8e0e, Bucket: "primary", Container: container, PowerLevel: 1, StackCount: 1,
+			CharacterID: character.ID, RawBAPKind: 0x9421, PublicHash: 4100639365, Bucket: "heavy", Container: container, PowerLevel: 1, StackCount: 1,
 		}); err != nil {
 			t.Fatal(err)
 		}
@@ -218,17 +223,17 @@ func TestPeerProfileSupportsIndexedEquipmentLookup(t *testing.T) {
 	if err := <-done; err != nil {
 		t.Fatal(err)
 	}
-	item, ok := profileItemAtIndex(parent, trial.account, 6) // installed primary slot
-	if !ok || item.RawKind != 0x8e0e {
-		t.Fatal("public profile cannot resolve its primary reference to a complete runtime item")
+	item, ok := profileItemAtIndex(parent, trial.account, 8) // installed heavy slot
+	if !ok || item.RawKind != 0x9418 {
+		t.Fatal("public profile cannot resolve its Raze-Lighter reference to a complete runtime item")
 	}
 	profile, _ := previewProfileFromParent(parent, trial.account)
-	fields, err := schemaFieldSpans(profile.Body, 0x808017a5)
+	fields, err := schemaFieldSpansForBuild(profile.Body, 0x808017a5, bapwire.ClientBuildOrbis56578)
 	if err != nil {
 		t.Fatal(err)
 	}
 	r := newBubbleReader(profile.Body)
-	r.Position = fields[5].Start + 1 + 6*64
+	r.Position = fields[5].Start + 1 + 8*64
 	if r.u(64) != item.Key || r.err != nil {
 		t.Fatal("indexed reference and authoritative equipment key disagree")
 	}
@@ -254,7 +259,7 @@ func TestPeerProfileSupportsIndexedEquipmentLookup(t *testing.T) {
 			} else {
 				for i := range changed.Children {
 					child := &changed.Children[i]
-					if child.Token != 0x0eb6ac38 || child.Key != item.Key {
+					if child.Token != 0xef38431d || child.Key != item.Key {
 						continue
 					}
 					switch mode {
@@ -263,15 +268,15 @@ func TestPeerProfileSupportsIndexedEquipmentLookup(t *testing.T) {
 					case "foreign-item-key":
 						child.Key++
 					case "foreign-item-token":
-						child.Token = 0x58c09878
+						child.Token = 0x91b5e5a9
 					case "different-item-kind":
-						other := item
-						other.RawKind++
-						child.Body = BuildRuntimeItemState(other)
+						child.Body = append([]byte(nil), child.Body...)
+						field := orbisInvestmentSpans(t, child.Body, 0x80801732)[3]
+						writeMSBUintBits(child.Body, field.Start+1, 16, uint64(item.RawKind+1))
 					}
 				}
 			}
-			if _, ok := profileItemAtIndex(changed, trial.account, 6); ok {
+			if _, ok := profileItemAtIndex(changed, trial.account, 8); ok {
 				t.Fatal("incomplete or foreign public item satisfied the indexed lookup")
 			}
 		})
@@ -306,8 +311,8 @@ func previewProfileFromParent(parent ResourceParent, key uint64) (ResourceChild,
 		}
 	}
 	for _, child := range parent.Children {
-		if target != 0 && child.Token == 0x58c09878 && child.Key == target && len(child.Body) != 0 {
-			fields, err := schemaFieldSpans(child.Body, 0x808017a5)
+		if target != 0 && child.Token == 0x91b5e5a9 && child.Key == target && len(child.Body) != 0 {
+			fields, err := schemaFieldSpansForBuild(child.Body, 0x808017a5, bapwire.ClientBuildOrbis56578)
 			if err != nil || len(fields) != 9 || !fields[0].Present {
 				return ResourceChild{}, false
 			}
@@ -389,7 +394,7 @@ func TestPeerProfileQueuedOwnerAndSourceChangesRefuseBeforeEncryption(t *testing
 					t.Fatal(err)
 				}
 				if _, err := trial.subject.server.Store.GrantItem(trial.ctx, db.GrantItemInput{
-					CharacterID: character.ID, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "equipped", PowerLevel: 1, StackCount: 1,
+					CharacterID: character.ID, RawBAPKind: 0x8e0e, PublicHash: 0x1cba8a98, Bucket: "primary", Container: "equipped", PowerLevel: 1, StackCount: 1,
 				}); err != nil {
 					t.Fatal(err)
 				}
@@ -516,7 +521,7 @@ func TestPeerProfileRefreshReplacesEquippedRowsAndDeduplicates(t *testing.T) {
 		t.Fatal(err)
 	}
 	item, err := trial.subject.server.Store.GrantItem(trial.ctx, db.GrantItemInput{
-		CharacterID: character.ID, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "equipped", PowerLevel: 1, StackCount: 1,
+		CharacterID: character.ID, RawBAPKind: 0x8e0e, PublicHash: 0x1cba8a98, Bucket: "primary", Container: "equipped", PowerLevel: 1, StackCount: 1,
 	})
 	if err != nil {
 		t.Fatal(err)

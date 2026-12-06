@@ -9,33 +9,18 @@ import (
 
 func CharacterGrimoireScore(c Character) int {
 	var p struct {
-		Score    *int `json:"grimoire_score"`
-		Imported struct {
-			Base struct {
-				Score int `json:"grimoireScore"`
-			} `json:"characterBase"`
-		} `json:"bungie_character"`
+		Score int `json:"grimoire_score"`
 	}
 	json.Unmarshal([]byte(c.ProgressionJSON), &p)
-	if p.Score != nil {
-		return max(0, *p.Score)
-	}
-	return max(0, p.Imported.Base.Score)
+	return max(0, p.Score)
 }
 
 // CharacterCustomization translates current native selections back to public
-// asset hashes. Provider JSON is only used when no native appearance is stored.
+// asset hashes.
 func CharacterCustomization(c Character) map[string]any {
 	out := map[string]any{}
-	var profile struct {
-		Customization map[string]any `json:"customization"`
-	}
-	json.Unmarshal([]byte(c.AppearanceJSON), &profile)
 	body, err := CharacterAppearance(c.AppearanceJSON)
 	if err != nil || body == nil {
-		if profile.Customization != nil {
-			return profile.Customization
-		}
 		return out
 	}
 	appearance, err := bapwire.DecodeAppearance(body)

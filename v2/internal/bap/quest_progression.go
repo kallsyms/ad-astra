@@ -10,13 +10,6 @@ import (
 const QuestProgressionInitial975BTo98B4 = "initial_975b_to_98b4"
 const QuestProgressionZavalaRestoration = "zavala_restoration"
 
-// BuildQuestProgressionResources publishes owned persisted state. Quest grants,
-// objectives and once-only reward receipts are mutated by their DB operations;
-// requesting a resource refresh never simulates a historical quest turn-in.
-func BuildQuestProgressionResources(ctx context.Context, store *db.Store, characterID string, sequence uint32, includeWorld bool) ([]byte, ResourceList, error) {
-	return BuildQuestProgressionResourcesForBuild(ctx, store, characterID, sequence, includeWorld, bapwire.ClientBuildPS3)
-}
-
 func BuildQuestProgressionResourcesForBuild(ctx context.Context, store *db.Store, characterID string, sequence uint32, includeWorld bool, build bapwire.ClientBuild) ([]byte, ResourceList, error) {
 	var payload []byte
 	var err error

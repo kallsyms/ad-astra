@@ -20,8 +20,6 @@ func newSessionCryptoFromPlaintext(plaintext []byte) sessionCrypto {
 	return sessionCrypto{key: key, rxNonce: rxNonce, txNonce: txNonce}
 }
 
-var retailBAPTokenKey, retailBAPTokenMACKey = bapwire.DefaultTokenKeys()
-
 func (c sessionCrypto) openClientFrame(tag, ciphertext []byte) ([]byte, error) {
 	return bapwire.OpenClientFrame(c.key, c.rxNonce, tag, ciphertext)
 }

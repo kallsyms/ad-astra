@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import decode_bap_schema_bits as codec
-from resolve_bap7b_descriptors import validate_inline124_schema_root
+from static_bap_schema import validate_inline124_schema_root
 
 
 class DescriptorMemory:

@@ -19,11 +19,11 @@ func TestCharacterByRuntimeKeyAndAccountByDisplayName(t *testing.T) {
 	}
 	defer s.Close()
 
-	alice, err := s.ResolveRPCNAccount(ctx, "lookup-test", "alice-sub", "Alice_One")
+	alice, err := s.ResolveShadNetAccount(ctx, "lookup-test", "alice-sub", "Alice_One")
 	if err != nil {
 		t.Fatal(err)
 	}
-	bob, err := s.ResolveRPCNAccount(ctx, "lookup-test", "bob-sub", "Bob_Two")
+	bob, err := s.ResolveShadNetAccount(ctx, "lookup-test", "bob-sub", "Bob_Two")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,7 +149,7 @@ func TestLightRecalculatedOnEquipAndDeletePaths(t *testing.T) {
 	}
 	defer s.Close()
 
-	acc, err := s.ResolveRPCNAccount(ctx, "light-test", "player-1", "Player1")
+	acc, err := s.ResolveShadNetAccount(ctx, "light-test", "player-1", "Player1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -525,28 +525,6 @@ func TestApplyActivityAwardAlreadyCompletedDiscoveryPreservesBundledRewards(t *t
 	}
 	if totalMat != 5 {
 		t.Fatalf("expected 3 (first discovery) + 2 (bundled stack) = 5 materials, got %d", totalMat)
-	}
-}
-
-func TestHasAccountImportRequiresAuthenticatedScope(t *testing.T) {
-	ctx := context.Background()
-	s := openTestStore(t, ctx)
-	defer s.Close()
-
-	if _, err := s.HasAccountImport(ctx); err == nil {
-		t.Fatal("unscoped HasAccountImport succeeded without account scope")
-	}
-	a, _, err := s.SelectedAccount(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	scoped, err := s.WithAccount(ctx, a.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	has, err := scoped.HasAccountImport(ctx)
-	if err != nil || has {
-		t.Fatalf("scoped HasAccountImport = %v, %v", has, err)
 	}
 }
 

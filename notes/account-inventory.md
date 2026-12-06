@@ -1,5 +1,7 @@
 # Website inventory manager
 
+> Historical PS3 research. For the PS4 build and current service configuration, see the [PS4 port notes](ps4-port.md).
+
 The shared account service has two signed-in pages: `/inventory` and `/account`.
 Registration opens account linking; subsequent password logins and the signed-in
 root URL open Inventory. An in-progress OAuth consent flow retains its return

@@ -20,7 +20,12 @@ func (s *Session) handleItemUse(ctx context.Context, plain Plaintext) error {
 	}
 	// Native Square dismantling uses this same0192 schema. The exact typed
 	// item definition distinguishes it from bounty/package consumption.
-	if definition, known := investment.APIItemByRawKind(r.RawKind); known && definition.ItemType == 3 {
+	definition, known := s.inventoryActionDefinition(r.RawKind)
+	if !known {
+		return s.sendItemUseRejection(ctx, plain.Context)
+	}
+	r.RawKind = definition.RawKind
+	if definition.ItemType == 3 {
 		return s.handleWeaponDismantle(ctx, plain, r)
 	}
 	s.questSyncMu.Lock()

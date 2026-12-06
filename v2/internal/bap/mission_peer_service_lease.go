@@ -89,22 +89,8 @@ func (s *Session) claimReservedMissionServiceLease(main *Session, join SelectedA
 	if s.server == nil {
 		return nil // Detached historical codecs retain their explicit role binding.
 	}
-	if s.server.RequireAuthentication {
-		if s.authenticatedAccountID == "" || s.authenticatedAccountID != main.authenticatedAccountID {
-			return fmt.Errorf("direct mission join has no authenticated investment owner")
-		}
-	} else {
-		if len(s.server.LocalAccountBindings) == 0 {
-			return nil // Legacy single-account codecs do not gain a peer lease.
-		}
-		// Explicit local IP bindings are a supported harness policy, not
-		// authentication. Both transports must retain the same resolved DB
-		// account; a metrics ID without that binding is insufficient.
-		account := s.server.LocalAccountBindings[connectionHost(s.remote)]
-		if account == "" || account != s.registryAccountID() || account != main.registryAccountID() ||
-			main.server == nil || main.server.LocalAccountBindings[connectionHost(main.remote)] != account {
-			return fmt.Errorf("direct mission join has no explicit local investment binding")
-		}
+	if s.authenticatedAccountID == "" || s.authenticatedAccountID != main.authenticatedAccountID {
+		return fmt.Errorf("direct mission join has no authenticated investment owner")
 	}
 	main.mu.Lock()
 	selection, generation := main.resourceActivity.Selection, main.resourceActivity.Generation

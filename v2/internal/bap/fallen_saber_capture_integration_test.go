@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -12,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 type saberNativeCaptureFrame struct {
@@ -85,7 +84,7 @@ func TestFallenSaberNativeOwnerFixtureServesPersistsAndPublishesShoreScan(t *tes
 		terminalCapture.FractionCode == nil || *terminalCapture.FractionCode != 0 || terminalCapture.ResetRevision != 3 {
 		t.Fatal("fixture does not preserve native nonlocal to local owner with reset fraction", baselineCapture, terminalCapture)
 	}
-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "saber-capture.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(t.Context(), filepath.Join(t.TempDir(), "saber-capture.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

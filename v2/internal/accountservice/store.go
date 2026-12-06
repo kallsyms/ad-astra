@@ -55,7 +55,7 @@ func Open(path string, key []byte) (*Store, error) {
 		return nil, e
 	}
 	if e = persistence.Migrate(context.Background(), d.DB, d.DriverName() == "pgx", authMigrationLock, "aa_schema_migrations", []persistence.Migration{
-		{Name: "account-schema", Apply: func(ctx context.Context, tx *sql.Tx) error {
+		{Name: "ps4-account-schema", Apply: func(ctx context.Context, tx *sql.Tx) error {
 			for _, statement := range schema {
 				if _, err := tx.ExecContext(ctx, statement); err != nil {
 					return err
@@ -71,13 +71,11 @@ func Open(path string, key []byte) (*Store, error) {
 }
 
 var schema = []string{
-	`CREATE TABLE IF NOT EXISTS aa_users(id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at BIGINT NOT NULL)`,
-	`CREATE TABLE IF NOT EXISTS aa_links(provider TEXT NOT NULL, issuer TEXT NOT NULL, external_id TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES aa_users(id), display_name TEXT NOT NULL, credential TEXT NOT NULL DEFAULT '', PRIMARY KEY(provider,issuer,external_id))`,
-	`CREATE UNIQUE INDEX IF NOT EXISTS aa_one_bungie_per_user ON aa_links(user_id) WHERE provider='bungie'`,
-	`CREATE TABLE IF NOT EXISTS aa_sessions(token TEXT PRIMARY KEY, data TEXT NOT NULL, expiry BIGINT NOT NULL)`,
-	`CREATE TABLE IF NOT EXISTS aa_tokens(id TEXT PRIMARY KEY, code TEXT UNIQUE, access TEXT UNIQUE, refresh TEXT UNIQUE, user_id TEXT NOT NULL, data TEXT NOT NULL, expiry BIGINT NOT NULL)`,
-	`CREATE TABLE IF NOT EXISTS aa_states(token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES aa_users(id), session_hash TEXT NOT NULL, expiry BIGINT NOT NULL)`,
-	`CREATE TABLE IF NOT EXISTS aa_attempts(key TEXT PRIMARY KEY, count BIGINT NOT NULL, expiry BIGINT NOT NULL)`,
+	`CREATE TABLE aa_users(id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at BIGINT NOT NULL)`,
+	`CREATE TABLE aa_links(issuer TEXT NOT NULL, external_id TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES aa_users(id), display_name TEXT NOT NULL, PRIMARY KEY(issuer,external_id))`,
+	`CREATE TABLE aa_sessions(token TEXT PRIMARY KEY, data TEXT NOT NULL, expiry BIGINT NOT NULL)`,
+	`CREATE TABLE aa_tokens(id TEXT PRIMARY KEY, code TEXT UNIQUE, access TEXT UNIQUE, refresh TEXT UNIQUE, user_id TEXT NOT NULL, data TEXT NOT NULL, expiry BIGINT NOT NULL)`,
+	`CREATE TABLE aa_attempts(key TEXT PRIMARY KEY, count BIGINT NOT NULL, expiry BIGINT NOT NULL)`,
 }
 
 func (s *Store) q(ctx context.Context) queryer {
@@ -202,30 +200,19 @@ func (s *Store) GetByRefresh(c context.Context, v string) (oauth.TokenInfo, erro
 func (s *Store) RemoveByCode(c context.Context, v string) error    { return s.remove(c, "code", v) }
 func (s *Store) RemoveByAccess(c context.Context, v string) error  { return s.remove(c, "access", v) }
 func (s *Store) RemoveByRefresh(c context.Context, v string) error { return s.remove(c, "refresh", v) }
-func (s *Store) link(ctx context.Context, uid, provider, issuer, id, name, credential string) error {
-	return s.atomic(ctx, func(ctx context.Context) error {
-		var owner string
-		e := s.row(ctx, `SELECT user_id FROM aa_links WHERE provider=? AND issuer=? AND external_id=?`, provider, issuer, id).Scan(&owner)
-		if e == nil && owner != uid {
-			return errors.New("this provider account is linked to another Ad Astra account")
-		}
-		if e != nil && !errors.Is(e, sql.ErrNoRows) {
-			return e
-		}
-		if provider == "bungie" && errors.Is(e, sql.ErrNoRows) {
-			// One Bungie identity per Ad Astra account (aa_one_bungie_per_user).
-			var existing string
-			e = s.row(ctx, `SELECT external_id FROM aa_links WHERE provider=? AND user_id=?`, provider, uid).Scan(&existing)
-			if e == nil {
-				return errors.New("this Ad Astra account is already linked to a different Bungie account")
-			}
-			if !errors.Is(e, sql.ErrNoRows) {
-				return e
-			}
-		}
-		_, e = s.exec(ctx, `INSERT INTO aa_links(provider,issuer,external_id,user_id,display_name,credential) VALUES(?,?,?,?,?,?) ON CONFLICT(provider,issuer,external_id) DO UPDATE SET display_name=excluded.display_name,credential=excluded.credential`, provider, issuer, id, uid, name, credential)
-		return e
-	})
+
+var errAlreadyLinked = errors.New("shadNet account already linked to another user")
+
+func (s *Store) link(ctx context.Context, uid, issuer, id, name string) error {
+	res, err := s.exec(ctx, `INSERT INTO aa_links(issuer,external_id,user_id,display_name) VALUES(?,?,?,?) ON CONFLICT(issuer,external_id) DO UPDATE SET display_name=excluded.display_name WHERE aa_links.user_id=excluded.user_id`, issuer, id, uid, name)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err == nil && n == 0 {
+		return errAlreadyLinked
+	}
+	return err
 }
 
 // Distributed, bounded fixed-window throttling for expensive password work.
@@ -240,7 +227,7 @@ func (s *Store) allow(ctx context.Context, key string) bool {
 	return count <= 20
 }
 func (s *Store) Cleanup(ctx context.Context) error {
-	for _, table := range []string{"aa_sessions", "aa_tokens", "aa_states", "aa_attempts"} {
+	for _, table := range []string{"aa_sessions", "aa_tokens", "aa_attempts"} {
 		if _, e := s.exec(ctx, `DELETE FROM `+table+` WHERE expiry<=?`, time.Now().Unix()); e != nil {
 			return e
 		}

@@ -40,7 +40,7 @@ func publicDyes(dyes []db.ItemDye) []dyeDTO {
 	return out
 }
 
-// Overlay local mutable state after retaining unmapped provider metadata.
+// Project the current item, talent grid and equip eligibility.
 func storedItemView(ctx context.Context, store *db.Store, item db.Item, def investment.APIItemDefinition, view itemViewDTO) itemViewDTO {
 	eligibility, eligibilityErr := store.ItemEquipEligibility(ctx, item)
 	view.CanEquip = eligibilityErr == nil && eligibility.Reason == 0

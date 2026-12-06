@@ -2,15 +2,18 @@ package bap
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/internal/worldwire"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func roiStrikeInstalledOrdinarySelection(t *testing.T) DirectorSelection {
@@ -90,6 +93,7 @@ func TestROIStrikeOuterMatchmakingPublishesOnlySearchingOwner(t *testing.T) {
 	registry := NewRegistry()
 	main := newPeerPublicationSession(t, registry, nil, t.Name())
 	main.server.clientBuild = bapwire.ClientBuildOrbis56578
+	allowStrikePrivateMultiplayer(t, main)
 	main.localOnlineName = "trusted-search-owner"
 	main.outbound = make(chan outboundBatch, 16)
 	request := func(subtype DirectorActivitySubtype, fields func(*wire.Encoder)) []byte {
@@ -230,9 +234,67 @@ func TestROIStrikeOuterMatchmakingPublishesOnlySearchingOwner(t *testing.T) {
 	if len(main.matchmakingDirector(unknownPoll)) != 0 {
 		t.Fatal("unknown native activity reused the ordinary reservation")
 	}
+	main.mu.Lock()
+	main.privateMultiplayer.expires = time.Now()
+	main.mu.Unlock()
+	assertOwnReservation(request(DirectorActivitySubtypePeerReservation, reservation), nil, "")
+	if players, groups := registry.matchmaker.count(time.Now()); players != 0 || groups != 0 {
+		t.Fatal("expired permission retained a queued reservation")
+	}
+	var handoff [8]byte
+	binary.BigEndian.PutUint64(handoff[:], 77)
+	if err := main.handleActivityHandoff(t.Context(), Plaintext{Payload: handoff[:]}); err != nil {
+		t.Fatal(err)
+	}
+	reply := (<-main.outbound).messages[0]
+	if reply.msgID != MsgActivityHandoffStatus || binary.BigEndian.Uint16(reply.payload) != StatusForbidden ||
+		binary.BigEndian.Uint64(reply.payload[2:10]) != 77 || !bytes.Equal(reply.payload[10:], make([]byte, 8)) {
+		t.Fatal("expired search received an activity endpoint")
+	}
 	ack := request(DirectorActivitySubtypePeerSetupRelease, nil)
 	if subtype, ok := DirectorActivityStatusSubtype(ack); !ok || subtype != DirectorActivitySubtypePeerSetupRelease {
 		t.Fatal("native client launch/release was not acknowledged")
+	}
+}
+
+func TestWretchedEyeDeniesSelectionAndWorldJoinWithoutCurrentPermission(t *testing.T) {
+	for _, state := range []string{"absent", "denied", "expired", "other account"} {
+		t.Run(state, func(t *testing.T) {
+			main := &Session{id: "owner", role: "main", authenticatedAccountID: "owner",
+				server:   &Server{Registry: NewRegistry(), authenticated: true, clientBuild: bapwire.ClientBuildOrbis56578},
+				outbound: make(chan outboundBatch, 1)}
+			main.server.Registry.register(main)
+			allowStrikePrivateMultiplayer(t, main)
+			switch state {
+			case "absent":
+				main.privateMultiplayer = privateMultiplayerState{}
+			case "denied":
+				main.privateMultiplayer.allowed = false
+			case "expired":
+				main.privateMultiplayer.expires = time.Now()
+			case "other account":
+				main.privateMultiplayer.account = "other"
+			}
+			body := wire.NewEncoder()
+			body.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+			body.Varint(3, 91)
+			body.Bytes(11, roiWretchedEyeSelection.Marshal())
+			if err := main.handleDirector(t.Context(), Plaintext{Context: 77, Payload: body.BytesValue()}); err != nil {
+				t.Fatal(err)
+			}
+			reply := (<-main.outbound).messages[0]
+			if reply.context != 77 || binary.BigEndian.Uint16(reply.payload) != StatusForbidden {
+				t.Fatal("denied selection did not return a correlated permission failure")
+			}
+			if main.missionInstance() != nil || main.resourceActivity.Selection != (DirectorSelection{}) ||
+				len(main.server.Registry.matchmaker.participants(main)) != 0 {
+				t.Fatal("denied selection allocated activity or search state")
+			}
+			world := &Session{role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
+			if _, err := world.admitSelectedAccountCore(t.Context(), SelectedAccountRequest{}, roiWretchedEyeSelection); err == nil || !strings.Contains(err.Error(), "permission") {
+				t.Fatal("world admission did not check the owning main's permission", err)
+			}
+		})
 	}
 }
 
@@ -277,4 +339,16 @@ func roiStrikeDirectorNestedFields(t *testing.T, body []byte, number int) []byte
 	}
 	t.Fatalf("Director protobuf omits byte field%d", number)
 	return nil
+}
+
+func allowStrikePrivateMultiplayer(t *testing.T, main *Session) {
+	t.Helper()
+	main.server.PurchasedOffersAuthority = privateFeatureTestAuthority{decision: allowPrivateFeature}
+	main.resourcePublishMu.Lock()
+	defer main.resourcePublishMu.Unlock()
+	allowed, _ := main.preparePrivateMultiplayer(t.Context(), main.authenticatedAccountID,
+		[]byte(syntheticOfferCredential), []uint32{investment.OrbisPrivateMultiplayerOffer})
+	if !allowed {
+		t.Fatal("fixture provider did not authorize the strike owner")
+	}
 }

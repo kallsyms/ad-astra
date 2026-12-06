@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -138,7 +137,7 @@ func testShadowCallCheckpointCapturedFirstReload(t *testing.T, competingDeath bo
 		t.Fatal(err)
 	}
 	activity := &activityInstance{id: t.Name(), kind: definition.Kind, selection: shadowCallSelection, policy: &definition, game: runtime, owner: owner}
-	server := &Server{Store: store, Registry: NewRegistry(), RequireAuthentication: true}
+	server := &Server{Store: store, Registry: NewRegistry(), authenticated: true}
 	main := &Session{id: t.Name() + "/main", role: "main", server: server, authenticatedAccountID: account.ID, activity: activity}
 	server.Registry.register(main)
 	t.Cleanup(func() { server.Registry.unregister(main.id) })

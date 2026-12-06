@@ -20,7 +20,6 @@ type filters struct {
 	NativeField                int
 	Key                        *uint32
 	History                    bool
-	Build                      bapwire.ClientBuild
 }
 type location struct {
 	Line       int      `json:"line"`
@@ -104,10 +103,7 @@ type sensorIdentity struct {
 
 func inspect(in io.Reader, f filters) (report, error) {
 	out := report{Ordering: "frame_order, frame_ts, source line, record index; missing values first; no sequence or lifetime inference", Latest: []observation{}, Failures: []failure{}}
-	out.ClientBuild = "ps3"
-	if f.Build != bapwire.ClientBuildPS3 {
-		out.ClientBuild = string(f.Build)
-	}
+	out.ClientBuild = string(bapwire.ClientBuildOrbis56578)
 	sc := bufio.NewScanner(in)
 	sc.Buffer(make([]byte, 4096), 4<<20)
 	sc.Split(traceLines)
@@ -169,7 +165,7 @@ func inspect(in io.Reader, f filters) (report, error) {
 			fail(at, "connection", fmt.Errorf("missing conn_index and preceding bap_connection"))
 			continue
 		}
-		decoded, err := bap.DecodeStorySenseForBuild(payload[21:], f.Build)
+		decoded, err := bap.DecodeStorySenseForBuild(payload[21:], bapwire.ClientBuildOrbis56578)
 		if err != nil {
 			fail(at, "sense", err)
 			continue

@@ -17,7 +17,7 @@ func cryptarchFixture(t *testing.T) (*Store, string, func() Item) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { root.Close() })
-	account, err := root.ResolveRPCNAccount(ctx, "test", "cryptarch", "Cryptarch")
+	account, err := root.ResolveShadNetAccount(ctx, "test", "cryptarch", "Cryptarch")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,32 +164,5 @@ func TestCryptarchGrantFailureRestoresCost(t *testing.T) {
 	var count int
 	if err := s.db.QueryRow(`SELECT count(*) FROM vendor_purchases`).Scan(&count); err != nil || count != 0 {
 		t.Fatal("failed grant left receipt", count, err)
-	}
-}
-
-func TestCryptarchUpgradeWithPendingInventoryRepairs(t *testing.T) {
-	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "upgrade.sqlite")
-	s, err := openBackendStore(t, ctx, path, "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Simulate a previously deployed database that has not run its legacy
-	// inventory repairs and cannot yet contain vendor purchase receipts.
-	for _, statement := range []string{`DROP TABLE vendor_purchases`, `DELETE FROM schema_migrations WHERE version>=8`} {
-		if _, err = s.db.Exec(statement); err != nil {
-			s.Close()
-			t.Fatal(err)
-		}
-	}
-	s.Close()
-	upgraded, err := openBackendStore(t, ctx, path, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer upgraded.Close()
-	var count int
-	if err = upgraded.db.QueryRow(`SELECT count(*) FROM vendor_purchases`).Scan(&count); err != nil || count != 0 {
-		t.Fatal(count, err)
 	}
 }

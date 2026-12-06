@@ -7,11 +7,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 func TestGuardianSelectionPublishesOwnedItemsOnceAndWorldBaseline(t *testing.T) {
 	s := newPeerPublicationSession(t, NewRegistry(), nil, "selection-publication")
+	s.server.clientBuild = bapwire.ClientBuildOrbis56578
 	s.outbound = make(chan outboundBatch, 16)
 	ctx := context.Background()
 	_, character, err := s.accountProjectionState(ctx)
@@ -49,17 +51,17 @@ func TestGuardianSelectionPublishesOwnedItemsOnceAndWorldBaseline(t *testing.T) 
 				}
 				for _, child := range parent.Children {
 					switch child.Token {
-					case BAP7BTokenRuntimeItem:
+					case orbisItemChecksum:
 						if items[child.Key] {
 							t.Fatalf("selection published item %x twice", child.Key)
 						}
 						items[child.Key] = true
-					case BAP7BTokenSelectedActivity:
-						fields, err := selectedFieldSpans(child.Body)
-						if err != nil || !fields[7].Present {
-							t.Fatal("selection lost initial participation", err)
+					case orbisProfileChecksum:
+						fields := orbisInvestmentSpans(t, child.Body, SchemaSelectedCharacter)
+						if child.Key != key || !fields[3].Present || !fields[5].Present {
+							t.Fatal("selection omitted native membership or equipment")
 						}
-					case BAP7BTokenCharacterState:
+					case orbisWorldCharacterChecksum:
 						if child.Key != key || parent.Type != ResourceParentWorld {
 							t.Fatal("world baseline belongs to another character")
 						}
@@ -80,7 +82,7 @@ func TestGuardianSelectionPublishesOwnedItemsOnceAndWorldBaseline(t *testing.T) 
 
 func TestGeneratedRepliesWithoutCaptureWorkingDirectory(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "state.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "state.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

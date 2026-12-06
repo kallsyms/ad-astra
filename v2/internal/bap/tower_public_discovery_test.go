@@ -3,6 +3,9 @@ package bap
 import (
 	"bytes"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 func TestTowerPublicDiscoveryWaitsForActualHostBootstrapAndCurrent(t *testing.T) {
@@ -93,5 +96,45 @@ func TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts(t *testing.T)
 				t.Fatal("ineligible public host was advertised", state)
 			}
 		})
+	}
+}
+
+func TestOrbisTowerAdvertisesOnlyCompleteCurrentHostDescriptor(t *testing.T) {
+	r := NewRegistry()
+	server := &Server{SharedTower: true, Registry: r, clientBuild: bapwire.ClientBuildOrbis56578}
+	reservation := DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation}
+	host := capacityTestPlayer(server, 0)
+	host.towerDirector(reservation)
+	loadCapacityTestHost(t, host)
+	room := host.sharedTower
+	bareGuest := capacityTestPlayer(server, 1)
+	if response := bareGuest.towerDirector(reservation); response != nil || room.members[bareGuest] {
+		t.Fatal("Orbis host with only a base record was advertised")
+	}
+	host.localOnlineName = "TowerHost"
+	server.authenticated = true
+	descriptor := worldwire.JoinDescriptor{Peer: liveTestPeer(33), Unknown3C: [18]byte{42, 63, 89}}
+	original := descriptor.Marshal()
+	host.towerDirector(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerSetup,
+		PeerRecord: descriptor.Peer.Marshal(), PeerJoinDescriptor: &descriptor, PeerName: "untrusted"})
+	descriptor.Unknown3C[0]++
+	guest := capacityTestPlayer(server, 2)
+	for range 2 {
+		response := guest.towerDirector(reservation)
+		if len(response) == 0 || !room.members[guest] {
+			t.Fatal("native guest did not join published host")
+		}
+		body := roiStrikeDirectorNestedFields(t, response[2:], 3)
+		peer := roiStrikeDirectorNestedFields(t, body, 1)
+		envelope := roiStrikeDirectorNestedFields(t, peer, 1)
+		record := roiStrikeDirectorNestedFields(t, envelope, 1)
+		name := roiStrikeDirectorNestedFields(t, peer, 2)
+		if !bytes.Equal(record, original) || string(name) != host.localOnlineName {
+			t.Fatal("reservation omitted the host's native envelope or authenticated name")
+		}
+	}
+	legacy := capacityTestPlayer(&Server{SharedTower: true, Registry: r}, 3)
+	if response := legacy.towerDirector(reservation); response != nil || room.members[legacy] {
+		t.Fatal("archival fixture cross-joined a native Tower")
 	}
 }

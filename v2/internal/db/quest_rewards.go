@@ -2,9 +2,7 @@ package db
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"time"
 
@@ -145,24 +143,6 @@ func claimQuestStepTx(ctx context.Context, tx *transaction, accountID, cid, key 
 	for i, o := range definition.Objectives {
 		if o != p.Definition.Objectives[i] {
 			return fail(fmt.Errorf("quest definition mismatch"))
-		}
-	}
-	// Imported completion history is authoritative: don't mint old campaign
-	// rewards simply because a stale imported step is still in inventory.
-	var imported string
-	e = tx.QueryRowContext(ctx, `SELECT source_json FROM imported_quest_history WHERE character_id=? AND public_hash=?`, cid, policy.QuestHash).Scan(&imported)
-	if e != nil && !errors.Is(e, sql.ErrNoRows) {
-		return fail(e)
-	}
-	if e == nil {
-		var history struct {
-			Completed bool `json:"completed"`
-		}
-		if e = json.Unmarshal([]byte(imported), &history); e != nil {
-			return fail(e)
-		}
-		if history.Completed {
-			return fail(fmt.Errorf("quest already completed before import"))
 		}
 	}
 	rewards := append([]investment.QuestRewardItem{}, policy.Items...)

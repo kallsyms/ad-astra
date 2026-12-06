@@ -4,8 +4,6 @@ import (
 	"strings"
 )
 
-const ItemReceivedSterling954B = "sterling_0x0192_954b"
-
 type ItemReceivedBundleInput struct {
 	ParentKeyHex          string
 	Sequence              uint32
@@ -30,17 +28,11 @@ func NormalizeItemReceivedSelectedReferenceMode(mode string) string {
 	return normalizeItemReceivedSelectedReferenceMode(mode)
 }
 
-func normalizeItemReceivedMarker(marker string) string {
-	switch normalizeDebugMarker(marker) {
-	case "", "default", "sterling", "yellow_chroma", "954b", ItemReceivedSterling954B:
-		return ItemReceivedSterling954B
-	default:
-		return normalizeDebugMarker(marker)
-	}
-}
-
 func NormalizeItemReceivedMarker(marker string) string {
-	return normalizeItemReceivedMarker(marker)
+	if normalized := normalizeDebugMarker(marker); normalized != "" && normalized != "default" {
+		return normalized
+	}
+	return "item_received"
 }
 
 func normalizeDebugMarker(marker string) string {

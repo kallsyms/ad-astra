@@ -9,6 +9,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 // This isolated four-key fixture uses independently captured Darkblade C06/C12
@@ -560,7 +561,7 @@ func TestAuthoredActorCohortRequiresEveryExplicitRetiredZero(t *testing.T) {
 
 func TestAuthoredActorCohortRejectedReceiptSurvivesReload(t *testing.T) {
 	t.Parallel()
-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "cohort.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(t.Context(), filepath.Join(t.TempDir(), "cohort.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

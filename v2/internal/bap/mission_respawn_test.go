@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func nativeMissionRespawnForTest(t *testing.T, frame int) SelectedAccountRequest {
@@ -61,7 +61,7 @@ func TestMissionRespawnNativeClass(t *testing.T) {
 func TestMissionRespawnRequiresOwnedPrimaryIncident(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "respawn.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "respawn.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

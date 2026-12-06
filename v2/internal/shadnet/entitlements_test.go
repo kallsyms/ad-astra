@@ -16,6 +16,8 @@ func TestActiveEntitlementsRemainBoundToVerifiedOAuthScope(t *testing.T) {
 		active int
 	}{
 		{name: "current scoped ownership", active: 1},
+		{name: "missing entitlement list", change: func(r *entitlementResponse) { r.Entitlements = nil }, bad: true},
+		{name: "verified empty list", change: func(r *entitlementResponse) { r.Entitlements = []Entitlement{} }},
 		{name: "other subject", change: func(r *entitlementResponse) { r.UserID = "102" }, bad: true},
 		{name: "other client", change: func(r *entitlementResponse) { r.ClientID = "other" }, bad: true},
 		{name: "other title", change: func(r *entitlementResponse) { r.TitleID = "CUSA05042" }, bad: true},

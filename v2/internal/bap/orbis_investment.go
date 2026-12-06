@@ -17,8 +17,6 @@ const orbisAccountFields = 25
 const orbisRosterCharacterChecksum uint32 = 0x3431f1ba
 const orbisProfileChecksum uint32 = 0x003bc6e5
 const orbisAccountOfferEntryCount = 512
-const orbisFullPurchaseOfferSlot = 13
-const ps3FullPurchaseOfferSlot = 16
 
 // A selected profile and its item rows must use the same instance keys and
 // native content indices. 56578 has 340 reference slots and 2,560 history slots.
@@ -31,6 +29,11 @@ func orbisCharacterRows(ctx context.Context, store *db.Store, key uint64) ([]Res
 	if err != nil {
 		return nil, err
 	}
+	return orbisInventoryRows(ctx, store, key, state)
+}
+
+func orbisInventoryRows(ctx context.Context, store *db.Store, key uint64, state CharacterInvestmentState) ([]ResourceChild, error) {
+	character := state.Character
 	itemStates, err := loadRuntimeItemStates(ctx, store, character.ID, state.Items)
 	if err != nil {
 		return nil, err
@@ -236,14 +239,7 @@ func orbisSelectedInvestment(ctx context.Context, store *db.Store, characterID s
 	if err != nil {
 		return nil, err
 	}
-	state, err := loadAccountInvestmentState(ctx, store, account, key)
-	if err != nil {
-		return nil, err
-	}
-	if len(feature) > 0 {
-		state.PrivateMultiplayer = feature[0]
-	}
-	return orbisAccountSubscription(ctx, store, state, sequence)
+	return accountInvestmentForBuild(ctx, store, account, key, sequence, bapwire.ClientBuildOrbis56578, feature...)
 }
 
 func orbisAccountSubscription(ctx context.Context, store *db.Store, account AccountInvestmentState, sequence uint32) ([]byte, error) {
@@ -273,11 +269,16 @@ func orbisAccountSubscription(ctx context.Context, store *db.Store, account Acco
 		copySchemaBits(&w, account.Preferences, 0, spans[len(spans)-1].End)
 	}
 	for field := 6; field < orbisAccountFields; field++ {
-		if field == 14 {
-			if err := writeOrbisAccountOffers(&w, account.Offers, account.PlatformOffers, account.PrivateMultiplayer); err != nil {
+		switch field {
+		case 6:
+			if err := writeAccountInventoryReferences(&w, account.Items, account.Currencies, bapwire.ClientBuildOrbis56578); err != nil {
 				return nil, err
 			}
-		} else {
+		case 14:
+			if err := writeOrbisAccountOffers(&w, account.PlatformOffers, account.PrivateMultiplayer); err != nil {
+				return nil, err
+			}
+		default:
 			w.WriteBit(false)
 		}
 	}
@@ -288,38 +289,75 @@ func orbisAccountSubscription(ctx context.Context, store *db.Store, account Acco
 			return nil, err
 		}
 		parent.Children = append(parent.Children, rows...)
+	} else {
+		rows, err := orbisVaultRows(ctx, store, account.Items)
+		if err != nil {
+			return nil, err
+		}
+		parent.Children = append(parent.Children, rows...)
 	}
 	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
 }
 
-// Full Purchase, public hash 276016ec, is source slot 16/runtime 838 in the
-// legacy account-offer map and slot 13/runtime 835 in installed 80a5ffcc's
-// second source array. The legacy-only wrapper preserves this exact baseline;
-// authenticated platform reports add only their independently mapped targets.
-// Native 80801807 has a 512-element cache; values are not platform licenses.
-func writeOrbisBaseGameOffer(w *SchemaBitWriter, legacy []uint8) error {
-	return writeOrbisAccountOffers(w, legacy, nil)
+// Without a selected profile the account still owns its vault item instances.
+// Selected subscriptions already include these rows in orbisCharacterRows.
+func orbisVaultRows(ctx context.Context, store *db.Store, items []db.Item) ([]ResourceChild, error) {
+	var rows []ResourceChild
+	var states map[string]investment.TalentState
+	for _, item := range items {
+		if item.Container != "vault" {
+			continue
+		}
+		if states == nil {
+			talents, err := store.ItemTalentsForAccount(ctx)
+			if err != nil {
+				return nil, err
+			}
+			states = make(map[string]investment.TalentState, len(talents))
+			for _, talent := range talents {
+				states[talent.RuntimeKeyHex] = talent.State
+			}
+		}
+		key, err := parseHexUint64(item.RuntimeKeyHex)
+		if err != nil || key == 0 {
+			return nil, fmt.Errorf("invalid vault item instance %q", item.RuntimeKeyHex)
+		}
+		index, ok := investment.OrbisItemIndex(uint32(item.PublicHash))
+		if !ok {
+			return nil, fmt.Errorf("missing native definition for vault item %d", item.PublicHash)
+		}
+		body, err := orbisRuntimeItemBody(item, vaultItemState(item, states), uint16(index)^0x8000)
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, ResourceChild{Token: orbisItemChecksum, Key: key, Body: body})
+	}
+	return rows, nil
 }
 
-func writeOrbisAccountOffers(w *SchemaBitWriter, legacy []uint8, platform []uint32, privateFeature ...*bool) error {
+func writeOrbisAccountOffers(w *SchemaBitWriter, platform []uint32, privateFeature ...*bool) error {
 	var multiplayer *bool
 	if len(privateFeature) > 0 {
 		multiplayer = privateFeature[0]
 	}
-	if legacy == nil && platform == nil && multiplayer == nil {
+	if platform == nil && multiplayer == nil {
 		w.WriteBit(false)
 		return nil
-	}
-	if legacy != nil && (len(legacy) != investment.AccountOfferEntryCount || legacy[ps3FullPurchaseOfferSlot] > 3) {
-		return fmt.Errorf("invalid trusted base-game offer baseline")
 	}
 	slots, err := investment.OrbisPlatformOfferSlots(platform)
 	if err != nil {
 		return err
 	}
-	if legacy != nil {
-		if _, positivePlatformFact := slots[orbisFullPurchaseOfferSlot]; !positivePlatformFact {
-			slots[orbisFullPurchaseOfferSlot] = legacy[ps3FullPurchaseOfferSlot]
+	if platform != nil {
+		// The array is sparse on the wire. Omitting a previously owned slot
+		// would leave the native client's cached true value in place.
+		for _, key := range []uint32{investment.OrbisRiseOfIronOffer, investment.OrbisTakenKingOffer} {
+			definition, _ := investment.OrbisPlatformOffer(key)
+			for _, target := range definition.Targets {
+				if _, owned := slots[target.SourceSlot]; !owned {
+					slots[target.SourceSlot] = 2 // enum1 (false) with schema bias1
+				}
+			}
 		}
 	}
 	if multiplayer != nil {
@@ -367,6 +405,13 @@ func compactActivityChecksum(build bapwire.ClientBuild) uint32 {
 		return orbisCompactChecksum
 	}
 	return BAP7BTokenCompactActivity
+}
+
+func profileChecksum(build bapwire.ClientBuild) uint32 {
+	if build == bapwire.ClientBuildOrbis56578 {
+		return orbisProfileChecksum
+	}
+	return selectedCharacterSummaryChildToken
 }
 
 func worldCharacterChecksum(build bapwire.ClientBuild) uint32 {

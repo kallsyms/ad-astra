@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const (
@@ -129,62 +128,6 @@ func NormalizeDestinationProjectionMode(value any) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("unsupported destination mode %q: capture inventory bisections were retired; edit owned inventory/history/native values instead", text)
-}
-
-func CharacterUnlockFlagValues(payload []byte) (map[int]uint8, error) {
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, err
-	}
-	body, anchorBit, err := selectedCharacterUnlockFlagBody(list)
-	if err != nil {
-		return nil, err
-	}
-	values := make(map[int]uint8, investment.UnlockFlagCount)
-	for sourceSlot := 0; sourceSlot < investment.UnlockFlagCount; sourceSlot++ {
-		values[sourceSlot] = uint8(readMSBUintBits(body, anchorBit+sourceSlot*3, 3))
-	}
-	return values, nil
-}
-
-func selectedCharacterUnlockFlagBody(list ResourceList) ([]byte, int, error) {
-	var candidateLengths []int
-	for parentIndex := range list.Parents {
-		parent := &list.Parents[parentIndex]
-		for childIndex := range parent.Children {
-			child := &parent.Children[childIndex]
-			if child.Token != BAP7BTokenSelectedActivity {
-				continue
-			}
-			candidateLengths = append(candidateLengths, len(child.Body))
-			spans, err := selectedFieldSpans(child.Body)
-			if err != nil {
-				return nil, 0, err
-			}
-			if spans[11].Present {
-				// Full initialization contains presence + two native value bits
-				// per entry. The legacy API exposes value<<1|presence(next).
-				if spans[11].End-spans[11].Start != 1+2048*3 {
-					return nil, 0, fmt.Errorf("sparse history requires native projection")
-				}
-				return child.Body, spans[11].Start + 2, nil
-			}
-		}
-	}
-	return nil, 0, fmt.Errorf("resource list missing full selected-character unlock-flag body (candidate lengths %v)", candidateLengths)
-}
-
-func ProjectCreatedCharacterInitialResources(ctx context.Context, store *db.Store, characterID string, sequence uint32) ([]byte, error) {
-	return BuildCharacterInvestmentResources(ctx, store, characterID, sequence, true)
-}
-
-func isWeaponDBItem(item db.Item) bool {
-	switch strings.ToLower(item.Bucket) {
-	case "primary", "special", "heavy":
-		return true
-	default:
-		return false
-	}
 }
 
 func parseHexUint64(text string) (uint64, error) {

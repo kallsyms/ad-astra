@@ -5,7 +5,7 @@ The local `ps4` branch targets North American digital CUSA00219, application 01.
 ## What the client has demonstrated
 
 * The retail executable boots under the supplied lab startup configuration on shadPS4 0.21.0. Headless Sway, RADV and an AMD GPU rendered the title and accepted controller input. The emulator shader fix implements AMD single-precision class comparison, including quiet NaNs. Stock 0.21.0 reached the title but stopped compiling a shader in the account setup UI.
-* A private shadNet instance issued an authorization code for a new test identity. The Go server redeemed the code, verified its audience, expiry and subject, and issued a BAP credential. The client completed both SignOn requests, registered its installed packages and exchanged authenticated encrypted BAP traffic. The normal PS3 path still uses RPCN and its own content catalog.
+* A private shadNet instance issued an authorization code for a new test identity. The Go server redeemed the code, verified its audience, expiry and subject, and issued a BAP credential. The client completed both SignOn requests, registered its installed packages and exchanged authenticated encrypted BAP traffic. The game server requires the configured shadNet origin and the signed Orbis catalog at startup. Use a fresh database dedicated to this build.
 * A new player reached Choose Your Class. Controller input created an Awoken male Hunter in the server database. The client and server were restarted. The same account returned to a selector showing that Hunter at level 1. A further selection reached `setup:orbit`, rendered Earth, and opened the Director. The Earth map showed the Plaguelands region.
 * The client network is private. The supplied profile’s optional catalog mode consumes a document without the game's retail envelope verification. In this trial a separate loopback adapter first verified the **entire signed catalog** against the operator’s pinned RSA key. A one-bit signature change was rejected. The startup-only profile retained the game’s retail signer and rejected this operator-signed catalog. Original signed SKU validation stayed enabled. No retail-signed 01.33 registration list was available.
 
@@ -21,6 +21,8 @@ Build, authentication, catalog commands and extractor usage are in [the lab inst
 | Character discovery | The third table in `80a5ffcc / 8080189f` associates 2,189 public flag hashes with native runtime IDs. The **table index** selects the two-bit history slot, and the runtime ID can exceed the 2,560-slot wire capacity. Project earned cross-build history by hash and slot. |
 | Participation | Generated request 702 contains `8080193c`. Sixteen descendants make up its static closure. In 1.33 the last network subobject `80801805` holds optional arrays of 11 and 340 32-bit words. A client report consumed 19,715 bits plus five zero alignment bits. Membership, joinability and peer information are decoded by the same code used for PS3. |
 | Investment resources | From the executable's registered object descriptors, the account is `6b30d2b4`, selected profile `003bc6e5`, roster card `3431f1ba`, compact orbit card `0444d2d9`, world character `67d97fc4`, and item `ef38431d`. Parent namespace and row key still matter. A correct checksum on a PS3-shaped body is insufficient. |
+
+Inspect uses the public resource 1 link `536956f0` to resolve the selected character profile `91b5e5a9`. Its two 20-slot equipment arrays refer to the equipped instances, each published as a native item row with checksum `ef38431d`. [Build 56578 registered objects](https://github.com/p3n1cillin/d1reimagined-source/blob/3bd832dbac69794b07010e702c23e43df9868736/ps4/fixtures/56578/rtti/instances.tsv) · [Field layouts](https://github.com/p3n1cillin/d1reimagined-source/blob/3bd832dbac69794b07010e702c23e43df9868736/ps4/fixtures/56578/rtti/fields.tsv)
 
 The executable's descriptor and field indexes can be extracted using the independent [d1-eboot research tools](https://github.com/p3n1cillin/d1reimagined-source/tree/main/ps4). Use the actual installed executable to resolve tags to checksums and compare field types, conditions, capacities and element layout. Treat reference captures from other application revisions as hypotheses.
 
@@ -76,8 +78,7 @@ as `8108e004`, whose raw label is `moon_hive_raid1`.
 New native definitions require an Orbis build restriction, exact public identity
 and installed Director index, matching scenario metadata, a separate native
 catalog and a complete serving adapter. Build checks precede selection and
-admission. Existing PS3 definitions retain their public identities; unsupported
-or extraction-only activities are not registered. See the [shared catalog and
+admission. Shared activities retain their public identities. Only activities with serving adapters enter the registry. See the [shared catalog and
 wire record](../progress_logs/ps4-port/roi-shared-catalog-and-wire.md) for the
 specific source layouts, registered scope and offline checks.
 
@@ -152,19 +153,16 @@ of Sol's slot. Native activation, modifier effects and Siege part transport
 still require a client trial. [Schema evidence](../progress_logs/ps4-port/orbis-ability-schema.json) ·
 [Titan preflight](../progress_logs/ps4-port/roi-raid-titan-preflight.md)
 
-The base-game Full Purchase cache flag is public `276016ec`, legacy offer slot
-16/runtime 838 and native slot 13/runtime 835. Native account field 14 uses 512
-cache slots. An existing trusted slot-16 value is projected, unchanged, to
-native slot13. This legacy baseline projection seeds no expansion ownership.
-
 Orbis outer BAP0x15 is the ordinary purchased-offers refresh. Its packed field2
 reports local offer numbers and field3 carries a private opaque credential.
-The server now independently verifies that credential's provider subject against
-the authenticated game account, reads active CUSA00219/service0 entitlement
-metadata through the scoped OAuth-bound provider endpoint, and intersects
-qualified labels with the client's report. No verifier, failed verification or
-unreported offer produces an ownership mutation. Positive observations persist
-separately from PS3 `account_offers`; missing keys do not revoke earlier facts.
+The server verifies the credential's provider subject against the authenticated
+game account and reads the complete CUSA00219/service0 entitlement list.
+Adding a purchase requires both a qualified provider grant and a native report.
+A later successful provider refresh removes revoked grants. A provider outage
+preserves each previously verified grant until the earlier of its inactive date
+and the verified response's expiration. These deadlines apply to account
+publication, shared quest prerequisites and server-side talent checks. An expired or revoked purchase sends
+explicit false values for its native cache slots.
 
 The current native account field14 delta is sent before ordinary0x16 success.
 That response itself grants nothing. Schema bias1 means wire3 decodes to owned2.
@@ -240,10 +238,8 @@ That local SDK representation later made the unchanged client report
 `E010002E`, while King's prerequisite remained false. Native source separates
 the local offer list from account field14: its slot254 is copied into flag6029.
 The ordinary purchased-offers request previously received only status200 and
-no cache update. King also requires TTK slot249/flag5021. Existing trusted PS3
-TTK state is raw2, decoded1 false; it cannot be promoted by translation. Normal
-projection requires each offer's own provider authority and actual client
-report; RoI does not imply TTK. [Source mappings and boundary](../progress_logs/ps4-port/roi-entitlement-model.md#december-1-follow-up--sdk-ownership-and-investment-prerequisites)
+no cache update. King also requires TTK slot249/flag5021. The server verifies
+the separate Taken King grant and its native report before publishing that slot. [Source mappings and boundary](../progress_logs/ps4-port/roi-entitlement-model.md#december-1-follow-up--sdk-ownership-and-investment-prerequisites)
 and [native cache codec](../progress_logs/ps4-port/roi-bap-offer-refresh-contract.json)
 retain the normal refresh contract. Campaign owns the authorized handler work.
 
@@ -332,12 +328,12 @@ unplayed bosses still require native terminal corroboration.
 
 For a Docker trial with a read-only server root, mount writable scratch space
 at `/tmp` with `--tmpfs /tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777`.
-The deployed server already provides this mount. Check that the server UID can
-create and remove a temporary file before starting the client. A writable
+The local image smoke test runs with a writable tmpfs at this path. Check that
+the server UID can create and remove a temporary file before starting the client. A writable
 database directory alone allowed King of the Mountain to play through the
 ending, but SQLite returned `SQLITE_IOERR_GETTEMPPATH` (6410) during the award
 transaction. Check the persisted award and successor quest after the film.
-[Deployment configuration](../deploy/vm/compose.yml) ·
+[Private service setup](../deploy/README.md) ·
 [King completion and award failure](../progress_logs/ps4-port/roi-king-native-sepiks-ending.json)
 
 ## Controller timing in the headless PS4 client

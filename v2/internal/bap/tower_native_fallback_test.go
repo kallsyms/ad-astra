@@ -261,7 +261,7 @@ func TestSharedTowerNativeFallbackConcurrentStreamBinding(t *testing.T) {
 	t.Parallel()
 	for iteration := range 64 {
 		registry := NewRegistry()
-		server := &Server{Registry: registry, SharedTower: true, RequireAuthentication: true}
+		server := &Server{Registry: registry, SharedTower: true, authenticated: true}
 		host := &Session{id: "host", role: "main", server: server, authenticatedAccountID: "host-account"}
 		main := &Session{id: "fallback-main", role: "main", server: server, authenticatedAccountID: "fallback-account"}
 		room := &towerInstance{host: host, members: map[*Session]bool{host: true, main: true}, directorMembers: map[*Session]bool{main: true}}

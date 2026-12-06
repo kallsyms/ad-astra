@@ -27,7 +27,6 @@ type receipt struct {
 	Evidence               string         `json:"evidence"`
 	Supplied               []suppliedStep `json:"supplied_steps"`
 	MainClaims             int            `json:"main_quest_claims"`
-	NativeBaselineAdopted  bool           `json:"native_baseline_adopted"`
 	CampaignScalar         int32          `json:"campaign_terminal_scalar"`
 	CacheKeysAdded         int            `json:"siva_cache_keys_added"`
 	SwordAdded             bool           `json:"sword_added"`
@@ -41,7 +40,7 @@ func main() {
 	account := flag.String("account", "", "owning local account ID")
 	character := flag.String("character", "", "verified locally created character ID")
 	evidence := flag.String("evidence", "", "retained local character/fixture provenance")
-	local := flag.Bool("local-store-fixture", false, "attest this copied fixture is locally created, not an imported/unknown save")
+	local := flag.Bool("local-store-fixture", false, "attest this copied fixture is locally created")
 	complete := flag.Bool("supply-main-campaign", false, "supply all13 quest objectives/dialog claims as a disclosed prerequisite fixture, not gameplay")
 	flag.Parse()
 	if !*local || !*complete || *path == "" || *account == "" || *character == "" || *evidence == "" {
@@ -65,7 +64,7 @@ func run(path, accountID, characterID, evidence string) (receipt, error) {
 		return result, err
 	}
 	ctx := context.Background()
-	root, err := db.Open(ctx, path, "none")
+	root, err := db.Open(ctx, path)
 	if err != nil {
 		return result, err
 	}
@@ -80,15 +79,6 @@ func run(path, accountID, characterID, evidence string) (receipt, error) {
 	}
 	if character.Level < 40 || strings.TrimSpace(evidence) == "" || len(evidence) > 512 {
 		return result, fmt.Errorf("require a qualified level40 local fixture and bounded provenance")
-	}
-	var profile map[string]json.RawMessage
-	if err := json.Unmarshal([]byte(character.ProgressionJSON), &profile); err != nil {
-		return result, err
-	}
-	for key := range profile {
-		if strings.HasPrefix(key, "bungie_") || string(profile["created_by"]) == `"bungie-import"` {
-			return result, fmt.Errorf("imported character is outside this local prerequisite fixture")
-		}
 	}
 	steps := investment.ROICampaignQuestSteps()
 	prior, err := store.ListQuestRewardClaims(ctx, characterID)
@@ -105,10 +95,6 @@ func run(path, accountID, characterID, evidence string) (receipt, error) {
 			return result, fmt.Errorf("existing main quest claims are not an ordered prefix")
 		}
 		missing = missing || !claimed
-	}
-	result.NativeBaselineAdopted, err = store.AdoptLocalROICampaignNativeDefaults(ctx, characterID, evidence)
-	if err != nil {
-		return result, err
 	}
 	beforeItems, err := store.ItemsForCharacter(ctx, characterID)
 	if err != nil {

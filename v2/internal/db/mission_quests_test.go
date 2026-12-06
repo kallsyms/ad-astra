@@ -204,24 +204,6 @@ func TestMissionQuestRejectsUncompletedAndForeignInstances(t *testing.T) {
 	}
 }
 
-func TestMissionQuestImportedCompletionDoesNotAward(t *testing.T) {
-	ctx := context.Background()
-	s, account, cid, _ := missionQuestStore(t)
-	_, _, key, _ := rewardQuest(t, s, 0x98b5)
-	completeQuestMission(t, s, account, cid, "imported", "restoration")
-	if _, err := s.db.ExecContext(ctx, `INSERT INTO imported_quest_history(character_id,public_hash,source_json) VALUES(?,?,?)`, cid, 447067225, `{"completed":true}`); err != nil {
-		t.Fatal(err)
-	}
-	before := missionQuestXP(t, s, cid)
-	result, _, err := s.ApplyMissionQuestProgress(ctx, account, cid, "imported")
-	if err != nil || result.Outcome != "imported-complete" || !reflect.DeepEqual(before, missionQuestXP(t, s, cid)) {
-		t.Fatal(result, err)
-	}
-	if _, err := s.ItemByRuntimeKey(ctx, key); err != nil {
-		t.Fatal("rejected claim retired imported quest", err)
-	}
-}
-
 func TestMissionQuestLateFailureRollsBackReplacementAndXP(t *testing.T) {
 	ctx := context.Background()
 	s, account, cid, _ := missionQuestStore(t)

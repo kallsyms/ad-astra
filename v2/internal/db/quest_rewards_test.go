@@ -163,6 +163,13 @@ func TestVendorQuestRequestsCompleteOnlyBoundStep(t *testing.T) {
 			if e != nil || !applied || len(c.GrantedItems) == 0 {
 				t.Fatalf("vendor %+v %v %v", c, applied, e)
 			}
+			accountStore, err := s.WithAccount(ctx, account)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if grants, err := accountStore.PlatformOffers(ctx); err != nil || grants != nil {
+				t.Fatal("vendor completion operand assigned a platform purchase", grants, err)
+			}
 			if _, applied, e = s.CompleteVendorQuestReward(ctx, account, cid, entry.vendor, entry.event, 0, entry.sale); e != nil || applied {
 				t.Fatal("vendor retry", applied, e)
 			}
@@ -197,30 +204,6 @@ func TestVendorRewardFailureRollsBackInteractionAndCosts(t *testing.T) {
 	claims, _ := s.ListQuestRewardClaims(ctx, cid)
 	if len(claims) != 0 {
 		t.Fatal("failed reward claimed")
-	}
-}
-
-func TestImportedCompletedQuestCannotMintReward(t *testing.T) {
-	ctx := context.Background()
-	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "q.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	account, cid, key, _ := rewardQuest(t, s, 39090)
-	policy, _ := investment.QuestRewardByKind(39090)
-	if _, err = s.db.ExecContext(ctx, `INSERT INTO imported_quest_history(character_id,public_hash,source_json) VALUES(?,?,?)`, cid, policy.QuestHash, `{"completed":true}`); err != nil {
-		t.Fatal(err)
-	}
-	if _, _, err = s.CompleteVendorQuestReward(ctx, account, cid, 30, 7, 0, 16); err == nil {
-		t.Fatal("imported completion granted again")
-	}
-	if _, err = s.ItemByRuntimeKey(ctx, key); err != nil {
-		t.Fatal("failed claim removed the quest", err)
-	}
-	claims, err := s.ListQuestRewardClaims(ctx, cid)
-	if err != nil || len(claims) != 0 {
-		t.Fatal(claims, err)
 	}
 }
 

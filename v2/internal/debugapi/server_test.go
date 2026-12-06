@@ -13,167 +13,8 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
-
-func TestDebugAPIUnlockFlagsListsInvestmentDefinitions(t *testing.T) {
-	server := &Server{AccountAccess: &AccountAccess{}}
-	rec := httptest.NewRecorder()
-	serveSandbox(server, rec, httptest.NewRequest(http.MethodGet, "/Sandbox/unlock_flags?source_slot=879", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	var got struct {
-		Scope          string                     `json:"scope"`
-		Count          int                        `json:"count"`
-		TotalCount     int                        `json:"total_count"`
-		NamedCount     int                        `json:"named_count"`
-		Source         map[string]any             `json:"source"`
-		ValueSemantics map[string]any             `json:"value_semantics"`
-		Flags          []unlockFlagDefinitionView `json:"flags"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got.Scope != "selected_character" || got.Count != 1 || got.TotalCount != investment.UnlockFlagCount ||
-		got.NamedCount != investment.NamedDefinitionCount() {
-		t.Fatalf("unlock-flag summary = %+v", got)
-	}
-	if got.Source["package"] != investment.UnlockFlagPackageName || got.Source["package_has_names"] != false {
-		t.Fatalf("unlock-flag source = %#v", got.Source)
-	}
-	if got.ValueSemantics["minimum"] != float64(0) || got.ValueSemantics["maximum"] != float64(7) || got.ValueSemantics["boolean_coercion"] != false {
-		t.Fatalf("unlock-flag value semantics = %#v", got.ValueSemantics)
-	}
-	flag := got.Flags[0]
-	if flag.SourceSlot != 879 || flag.PublicHash != 0x7fce2e45 || flag.PublicHashHex != "0x7fce2e45" ||
-		flag.RuntimeID != 0x0ecf || flag.RuntimeIDHex != "0x0ecf" || flag.Annotation == "" ||
-		flag.Name == nil || !strings.Contains(*flag.Name, "The Dreadnaught") ||
-		flag.UsageCount != len(flag.Usages) || flag.UsageCount == 0 {
-		t.Fatalf("unlock flag = %+v", flag)
-	}
-}
-
-func TestDebugAPIUnlockFlagsFiltersDerivedConsumers(t *testing.T) {
-	server := &Server{AccountAccess: &AccountAccess{}}
-	rec := httptest.NewRecorder()
-	serveSandbox(server, rec, httptest.NewRequest(http.MethodGet, "/Sandbox/unlock_flags?used_only=true&q=regicide", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
-	}
-	var got struct {
-		Count int                        `json:"count"`
-		Flags []unlockFlagDefinitionView `json:"flags"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got.Count != 3 || len(got.Flags) != 3 || got.Flags[0].SourceSlot != 469 ||
-		got.Flags[1].SourceSlot != 470 || got.Flags[2].SourceSlot != 935 {
-		t.Fatalf("Regicide unlock flags = %+v", got)
-	}
-}
-
-func TestDebugAPICharacterUnlockFlagsSetGetAndClear(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	server := sandboxServer(t, store, nil)
-
-	setBody := bytes.NewBufferString(`{
-		"source_slot":70,
-		"public_hash":"0xc08af40b",
-		"runtime_id":"0x00b9",
-		"value":5
-	}`)
-	setRec := httptest.NewRecorder()
-	serveSandbox(server, setRec, httptest.NewRequest(http.MethodPost, "/Sandbox/character_unlock_flags", setBody))
-	if setRec.Code != http.StatusAccepted {
-		t.Fatalf("set status = %d body = %s", setRec.Code, setRec.Body.String())
-	}
-	character, err := store.Character(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	overrides, err := investment.CharacterUnlockFlags(character.ProgressionJSON)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if overrides[70] != 5 {
-		t.Fatalf("persisted overrides = %#v", overrides)
-	}
-
-	getRec := httptest.NewRecorder()
-	serveSandbox(server, getRec, httptest.NewRequest(http.MethodGet, "/Sandbox/character_unlock_flags?public_hash=0xc08af40b", nil))
-	if getRec.Code != http.StatusOK {
-		t.Fatalf("get status = %d body = %s", getRec.Code, getRec.Body.String())
-	}
-	var got struct {
-		CharacterID           string                    `json:"character_id"`
-		ExplicitOverrideCount int                       `json:"explicit_override_count"`
-		ValueSemantics        map[string]any            `json:"value_semantics"`
-		Flags                 []characterUnlockFlagView `json:"flags"`
-	}
-	if err := json.Unmarshal(getRec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got.CharacterID != "titan-light8" || got.ExplicitOverrideCount != 1 || len(got.Flags) != 1 {
-		t.Fatalf("character unlock flags = %+v", got)
-	}
-	flag := got.Flags[0]
-	if flag.SourceSlot != 70 || flag.Effective != 5 || !flag.HasOverride || flag.Override == nil || *flag.Override != 5 ||
-		flag.Name == nil || !strings.Contains(*flag.Name, "Meridian Bay, Mars") || flag.UsageCount == 0 {
-		t.Fatalf("character unlock flag = %+v", flag)
-	}
-	if got.ValueSemantics["boolean_coercion"] != false {
-		t.Fatalf("unlock-flag value semantics = %#v", got.ValueSemantics)
-	}
-
-	clearBody := bytes.NewBufferString(`{"action":"clear","runtime_id":"0x00b9"}`)
-	clearRec := httptest.NewRecorder()
-	serveSandbox(server, clearRec, httptest.NewRequest(http.MethodPost, "/Sandbox/character_unlock_flags", clearBody))
-	if clearRec.Code != http.StatusAccepted {
-		t.Fatalf("clear status = %d body = %s", clearRec.Code, clearRec.Body.String())
-	}
-	character, err = store.Character(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	overrides, err = investment.CharacterUnlockFlags(character.ProgressionJSON)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(overrides) != 0 {
-		t.Fatalf("overrides after clear = %#v", overrides)
-	}
-}
-
-func TestDebugAPICharacterUnlockFlagsValidatesSelectorsAndRawValues(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	server := sandboxServer(t, store, nil)
-	tests := []string{
-		`{"source_slot":70,"public_hash":"0x7fce2e45","value":7}`,
-		`{"source_slot":70,"value":8}`,
-		`{"source_slot":70,"enabled":true}`,
-		`{"source_slot":70}`,
-		`{"source_slot":1628,"value":7}`,
-	}
-	for _, body := range tests {
-		rec := httptest.NewRecorder()
-		serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/character_unlock_flags", strings.NewReader(body)))
-		if rec.Code != http.StatusBadRequest {
-			t.Fatalf("body %s status = %d response = %s", body, rec.Code, rec.Body.String())
-		}
-	}
-}
 
 type fakeDispatcher struct {
 	events []bap.DebugEvent
@@ -186,7 +27,7 @@ func (f *fakeDispatcher) DispatchDebugEvent(ctx context.Context, event bap.Debug
 
 func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +42,7 @@ func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 	body := []byte(`{
 		"type":"grant_item",
 		"payload":{
-			"public_hash":287454020,
+			"public_hash":481987224,
 			"raw_bap_kind":36366,
 			"name":"Debug Autorifle",
 			"bucket":"primary",
@@ -237,7 +78,7 @@ func TestDebugAPIGrantItemPersistsAndDispatches(t *testing.T) {
 
 func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,8 +89,8 @@ func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 	body := bytes.NewBufferString(`{
 		"character_id":"titan-light8",
 		"runtime_key_hex":"60000019d5b18807",
-		"compact_item_kind":"0x954b",
-		"name":"YELLOW CHROMA",
+		"compact_item_kind":"0x8644",
+		"name":"Weapon Parts",
 		"bucket":"materials",
 		"container":"backpack",
 		"quantity":1,
@@ -291,7 +132,7 @@ func TestDebugAPIItemReceivedDryRunDoesNotPersist(t *testing.T) {
 
 func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -304,8 +145,8 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	server := sandboxServer(t, store, dispatcher)
 
 	body := bytes.NewBufferString(`{
-		"compact_item_kind":38219,
-		"name":"YELLOW CHROMA",
+		"compact_item_kind":34372,
+		"name":"Weapon Parts",
 		"bucket":"materials",
 		"container":"backpack",
 		"stack_count":2,
@@ -327,14 +168,14 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if item.Name != "YELLOW CHROMA" || item.RawBAPKind != 0x954b || item.StackCount != 2 || item.Bucket != "materials" {
+	if item.Name != "Weapon Parts" || item.RawBAPKind != 0x8644 || item.StackCount != 2 || item.Bucket != "materials" {
 		t.Fatalf("persisted item = %+v", item)
 	}
 	ref, err := store.SelectedItemReference(ctx, "titan-light8", item.RuntimeKeyHex)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 0 || ref.ItemOrder == nil || ref.NextItemOrder <= *ref.ItemOrder || ref.RawBAPKind != 0x954b || ref.Source != "stored-inventory" {
+	if ref.Slot != 0 || ref.ItemOrder == nil || ref.NextItemOrder <= *ref.ItemOrder || ref.RawBAPKind != 0x8644 || ref.Source != "stored-inventory" {
 		t.Fatalf("selected reference = %+v", ref)
 	}
 	responseRef, ok := got["selected_reference"].(map[string]any)
@@ -361,8 +202,8 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	}
 	if payload["parent_key_hex"] != "4000000007bad13f" ||
 		payload["runtime_key_hex"] != expectedKey ||
-		payload["raw_bap_kind"] != float64(0x954b) ||
-		payload["marker"] != "sterling_0x0192_954b" ||
+		payload["raw_bap_kind"] != float64(0x8644) ||
+		payload["marker"] != "item_received" ||
 		payload["sequence"] != float64(0) {
 		t.Fatalf("dispatch payload = %#v", payload)
 	}
@@ -377,7 +218,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 
 func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -445,7 +286,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 
 func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -522,7 +363,7 @@ func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 
 func TestDebugAPIQuestsDeleteRemovesPersistedQuest(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -581,7 +422,7 @@ func TestDebugAPIQuestsDeleteRemovesPersistedQuest(t *testing.T) {
 
 func TestDebugAPILastDestinationDryRunDoesNotPersist(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -620,7 +461,7 @@ func TestDebugAPILastDestinationDryRunDoesNotPersist(t *testing.T) {
 
 func TestDebugAPILastDestinationPersistsProgressionPatch(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -655,7 +496,7 @@ func TestDebugAPILastDestinationPersistsProgressionPatch(t *testing.T) {
 
 func TestDebugAPILastDestinationPersistsProjectionMode(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -694,11 +535,19 @@ func TestDebugAPILastDestinationPersistsProjectionMode(t *testing.T) {
 
 func TestDebugAPIQuestProgressionDryRunDoesNotPersist(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
+	account, err := store.ResolveShadNetAccount(ctx, "preview-test", "player", "Player")
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := store.CreateCharacter(ctx, db.CreateCharacterInput{AccountID: account.ID, Class: "hunter"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	server := sandboxServer(t, store, &fakeDispatcher{})
 
 	body := bytes.NewBufferString(`{"marker":"initial_975b_to_98b4","dry_run":true}`)
@@ -721,7 +570,7 @@ func TestDebugAPIQuestProgressionDryRunDoesNotPersist(t *testing.T) {
 	if plan["parent_count"] != float64(2) || plan["companion_state_included"] != true {
 		t.Fatal("missing persisted world refresh", plan)
 	}
-	character, err := store.Character(ctx, "titan-light8")
+	character, err := store.Character(ctx, created.Character.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -736,7 +585,7 @@ func TestDebugAPIQuestProgressionDryRunDoesNotPersist(t *testing.T) {
 
 func TestDebugAPIQuestProgressionDryRunCanPlanP4OnlyLiveSequence(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -771,7 +620,7 @@ func TestDebugAPIQuestProgressionDryRunCanPlanP4OnlyLiveSequence(t *testing.T) {
 
 func TestDebugAPIQuestProgressionPersistsMarker(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -826,7 +675,7 @@ func TestDebugAPIQuestProgressionPersistsMarker(t *testing.T) {
 
 func TestDebugAPIQuestProgressionPersistsP4OnlyLiveSequencePayload(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -867,7 +716,7 @@ func TestDebugAPIQuestProgressionPersistsP4OnlyLiveSequencePayload(t *testing.T)
 
 func TestSandboxRejectsArbitraryNewRuntimeKeyAndProtectsHighWater(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -899,9 +748,12 @@ func TestSandboxRejectsArbitraryNewRuntimeKeyAndProtectsHighWater(t *testing.T) 
 		path string
 		body string
 	}{
-		{"grant_item", "/Sandbox/events", `{"type":"grant_item","payload":{"runtime_key_hex":"6fffffffffffffff","public_hash":287454020,"raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`},
-		{"grant_item_selected_ref", "/Sandbox/events", `{"type":"grant_item","payload":{"public_hash":287454020,"raw_bap_kind":36366,"bucket":"primary","container":"backpack","selected_reference":{"runtime_key_hex":"6fffffffffffffff"}}}`},
-		{"item_received", "/Sandbox/item_received", `{"runtime_key_hex":"6fffffffffffffff","compact_item_kind":"0x954b","bucket":"materials","container":"backpack"}`},
+		{"conflicting_definition", "/Sandbox/events", `{"type":"grant_item","payload":{"public_hash":287454020,"raw_bap_kind":36366}}`},
+		{"wrong_bucket", "/Sandbox/item_received", `{"public_hash":481987224,"compact_item_kind":"0x8e0e","bucket":"helmet"}`},
+		{"foreign_slot", "/Sandbox/item_received", `{"public_hash":481987224,"compact_item_kind":"0x8e0e","selected_slot":1}`},
+		{"grant_item", "/Sandbox/events", `{"type":"grant_item","payload":{"runtime_key_hex":"6fffffffffffffff","public_hash":481987224,"raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`},
+		{"grant_item_selected_ref", "/Sandbox/events", `{"type":"grant_item","payload":{"public_hash":481987224,"raw_bap_kind":36366,"bucket":"primary","container":"backpack","selected_reference":{"runtime_key_hex":"6fffffffffffffff"}}}`},
+		{"item_received", "/Sandbox/item_received", `{"runtime_key_hex":"6fffffffffffffff","compact_item_kind":"0x8644","bucket":"materials","container":"backpack"}`},
 		{"quests_add", "/Sandbox/quests", `{"action":"add","runtime_key_hex":"6fffffffffffffff","public_hash":"0x311c2f0e"}`},
 		{"quests_next_step", "/Sandbox/quests", `{"action":"next_step","runtime_key_hex":"` + existingQuest.RuntimeKeyHex + `","new_runtime_key_hex":"6fffffffffffffff"}`},
 	} {
@@ -924,7 +776,7 @@ func TestSandboxRejectsArbitraryNewRuntimeKeyAndProtectsHighWater(t *testing.T) 
 
 	// Normal server-allocated grant still succeeds after blocked exhaustion attempts.
 	rec := httptest.NewRecorder()
-	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/events", strings.NewReader(`{"type":"grant_item","payload":{"public_hash":287454020,"raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`)))
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/events", strings.NewReader(`{"type":"grant_item","payload":{"public_hash":481987224,"raw_bap_kind":36366,"bucket":"primary","container":"backpack"}}`)))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("legitimate grant after blocked exhaustion failed: %d %s", rec.Code, rec.Body.String())
 	}
@@ -932,7 +784,7 @@ func TestSandboxRejectsArbitraryNewRuntimeKeyAndProtectsHighWater(t *testing.T) 
 
 func TestDebugAPINormalizesRuntimeKeysAndValidatesStackCountAndErrors(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -941,8 +793,8 @@ func TestDebugAPINormalizesRuntimeKeysAndValidatesStackCountAndErrors(t *testing
 
 	// Negative stack_count / quantity rejected in item_received.
 	for _, body := range []string{
-		`{"compact_item_kind":"0x954b","stack_count":-1,"dry_run":true}`,
-		`{"compact_item_kind":"0x954b","quantity":-5,"dry_run":true}`,
+		`{"compact_item_kind":"0x8644","stack_count":-1,"dry_run":true}`,
+		`{"compact_item_kind":"0x8644","quantity":-5,"dry_run":true}`,
 	} {
 		rec := httptest.NewRecorder()
 		serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", strings.NewReader(body)))

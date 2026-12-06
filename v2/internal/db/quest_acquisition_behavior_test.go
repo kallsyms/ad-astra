@@ -250,31 +250,3 @@ func TestConcurrentZeroRewardQuestRecoveryWithUnknownNativeBaseline(t *testing.T
 		t.Fatal("concurrent zero reward transition duplicated effects", applied.Load(), claims, err)
 	}
 }
-
-func TestCurrentQuestConditionsPreserveImportedCompletedParent(t *testing.T) {
-	store, account, cid, _ := freshQuestCharacterStore(t)
-	setQuestCharacterRank(t, store, cid, 40)
-	const key = "6001ff0000000500"
-	if _, err := store.GrantItem(t.Context(), GrantItemInput{OwnerAccountID: account, CharacterID: cid, RuntimeKeyHex: key, RawBAPKind: 38771, PublicHash: 0, Bucket: "quest", Container: "inventory", StackCount: 1}); err != nil {
-		t.Fatal(err)
-	}
-	initializeMissionQuest(t, store, cid, key, 38771)
-	if _, err := store.db.ExecContext(t.Context(), `INSERT INTO imported_quest_history(character_id,public_hash,source_json) VALUES(?,236529542,'{"completed":true}')`, cid); err != nil {
-		t.Fatal(err)
-	}
-	before, _ := store.ListQuestProgress(t.Context(), cid)
-	result, applied, err := store.ReconcileQuestConditions(t.Context(), account, cid)
-	if err != nil || applied || len(result.Claims) != 0 || len(result.Acquisitions) != 0 {
-		t.Fatal("login current conditions revived completed imported parent", result, applied, err)
-	}
-	after, _ := store.ListQuestProgress(t.Context(), cid)
-	if !reflect.DeepEqual(before, after) {
-		t.Fatal("completed imported parent counter changed", before, after)
-	}
-	if _, err := store.db.ExecContext(t.Context(), `UPDATE quest_progress SET policy_version='old-source-version' WHERE runtime_key_hex=?`, key); err != nil {
-		t.Fatal(err)
-	}
-	if _, _, err := store.ReconcileQuestConditions(t.Context(), account, cid); err == nil {
-		t.Fatal("completed parent hid incompatible stored definition version")
-	}
-}

@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/httpcommon"
 	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 )
@@ -54,7 +53,7 @@ func (s *Server) orbisLogin(w http.ResponseWriter, r *http.Request, raw []byte, 
 		http.Error(w, "authentication unavailable", http.StatusServiceUnavailable)
 		return nil, false
 	}
-	credential, err := s.cfg.IssueLogin(r.Context(), s.cfg.ShadNet.Issuer(), who.UserID, who.OnlineID, expires, bapwire.ClientBuildOrbis56578)
+	credential, err := s.cfg.IssueLogin(r.Context(), s.cfg.ShadNet.Issuer(), who.UserID, who.OnlineID, expires)
 	if err != nil {
 		http.Error(w, "authentication unavailable", http.StatusServiceUnavailable)
 		return nil, false

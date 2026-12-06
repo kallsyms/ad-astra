@@ -34,7 +34,7 @@ func writeCompleteQuestSnapshot(t *testing.T, store *Store, cid, key string, kin
 func freshQuestCharacterStore(t *testing.T) (*Store, string, string, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "fresh-quest-character.sqlite")
-	store, err := openBackendStore(t, t.Context(), path, "none")
+	store, err := openBackendStore(t, t.Context(), path, "account")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -190,9 +190,6 @@ func TestQuestNativeScopesAndUnknownNegation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := tx.ExecContext(t.Context(), `DELETE FROM account_offers WHERE account_id=?`, account); err != nil {
-		t.Fatal(err)
-	}
 	predicate, err := questEligibilityTx(t.Context(), tx, account, cid, character, investment.QuestEligibility{Not: &investment.QuestEligibility{NativeFlags: []investment.QuestNativeFlag{offer}}}, 0)
 	if err != nil || predicate.known || predicate.matches {
 		t.Fatal("unknown offer baseline passed false predicate", predicate, err)
@@ -215,7 +212,7 @@ func TestQuestNativeScopesAndUnknownNegation(t *testing.T) {
 }
 
 func TestNewCharacterQuestBaselineDoesNotBackfillExistingUnknown(t *testing.T) {
-	store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "new.sqlite"), "none")
+	store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "new.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -674,7 +671,7 @@ func TestClassIntroductionCacheAndOfflineEquipment(t *testing.T) {
 		{"warlock", 0x975d, 0x9760, 0x9761, 11, 22, 23, 112, 0x818f, 4068236668},
 	} {
 		t.Run(fixture.class, func(t *testing.T) {
-			store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "class-introduction.sqlite"), "none")
+			store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "class-introduction.sqlite"), "account")
 			if err != nil {
 				t.Fatal(err)
 			}

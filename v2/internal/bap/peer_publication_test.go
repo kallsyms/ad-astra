@@ -14,12 +14,12 @@ import (
 func newPeerPublicationSession(t *testing.T, registry *Registry, directory *worldhost.Directory, name string) *Session {
 	t.Helper()
 	ctx := context.Background()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"), "none")
+	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = root.Close() })
-	account, err := root.ResolveRPCNAccount(ctx, name, name, name)
+	account, err := root.ResolveShadNetAccount(ctx, name, name, name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +34,7 @@ func newPeerPublicationSession(t *testing.T, registry *Registry, directory *worl
 	if directory == nil {
 		directory = worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})
 	}
-	s := &Session{id: name, role: "main", authenticatedAccountID: account.ID, server: &Server{Store: store, Registry: registry, WorldHosts: directory, RequireAuthentication: true}}
+	s := &Session{id: name, role: "main", authenticatedAccountID: account.ID, server: &Server{Store: store, Registry: registry, WorldHosts: directory, authenticated: true}}
 	_, _ = s.resourceActivity.selectActivity(venusIshtarActivity)
 	registry.register(s)
 	t.Cleanup(func() { registry.retirePeerPublication(account.ID) })

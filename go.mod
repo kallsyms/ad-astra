@@ -2,11 +2,14 @@ module github.com/kallsyms/ad-astra
 
 go 1.26.3
 
+// Capture runs may contain extracted Go snippets. They are data for the
+// protocol tests and never part of the server's package tree.
+ignore ./captures
+
 require (
 	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376
 	github.com/alexedwards/scs/v2 v2.9.0
 	github.com/cxmcc/tiger v0.0.0-20170524142333-bde35e2713d7
-	github.com/deatil/go-cryptobin v1.1.1016
 	github.com/dop251/goja v0.0.0-20260906210903-70ad66ec7ce4
 	github.com/felixge/httpsnoop v1.0.4
 	github.com/go-git/go-billy/v5 v5.9.0

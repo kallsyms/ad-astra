@@ -11,6 +11,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestPublicPeerCacheKeepsCurrentSparseState(t *testing.T) {
@@ -54,12 +55,12 @@ func TestPublicPeerCacheKeepsCurrentSparseState(t *testing.T) {
 func TestStrikePublicPeerLookupAndResources(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"), "tower-solo-gold")
+	root, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "rpcn", "remote", "Remote")
+	account, err := root.ResolveShadNetAccount(ctx, "rpcn", "remote", "Remote")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +76,7 @@ func TestStrikePublicPeerLookupAndResources(t *testing.T) {
 		t.Fatal(err)
 	}
 	registry := NewRegistry()
-	caller := &Session{id: "caller", role: "main", localOnlineName: "Caller", server: &Server{Store: root, Registry: registry, SharedTower: true, RequireAuthentication: true}, outbound: make(chan outboundBatch, 1)}
+	caller := &Session{id: "caller", role: "main", localOnlineName: "Caller", server: &Server{Store: root, Registry: registry, SharedTower: true, authenticated: true}, outbound: make(chan outboundBatch, 1)}
 	peer := &Session{id: "peer", role: "main", localOnlineName: "Remote", server: &Server{Store: view, Registry: registry, SharedTower: true}}
 	registry.register(caller)
 	registry.register(peer)

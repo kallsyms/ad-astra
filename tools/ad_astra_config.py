@@ -13,8 +13,8 @@ import shlex
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--directory',type=Path,default=Path('.d1/ad-astra'))
-    p.add_argument('--origin',default='https://ad-astra.ghost.enterprises')
+    p.add_argument('--directory',type=Path,default=Path('.d1/ps4/accounts'))
+    p.add_argument('--origin',required=True)
     p.add_argument('--live-url',required=True)
     p.add_argument('--sandbox-url',required=True)
     a=p.parse_args()
@@ -37,7 +37,6 @@ def main():
             path.chmod(0o600)
             f.write(data)
     print('Created private config in '+str(a.directory))
-    print('Bungie callback: '+a.origin.rstrip('/')+'/oauth/bungie/callback')
 
 
 if __name__=='__main__':

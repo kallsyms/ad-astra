@@ -14,18 +14,6 @@ import (
 // retirement, native publication and ordered King-to-Walls claim are real
 // production paths; no completion fact or successor item is inserted here.
 func TestROIKingEndingRetirementCommitsOwnedWallsSuccessorOnce(t *testing.T) {
-	for _, sample := range []struct {
-		name     string
-		baseline bool
-	}{{"unknown-native-profile", false}, {"qualified-local-native-profile", true}} {
-		t.Run(sample.name, func(t *testing.T) {
-			testROIKingEndingRetirement(t, sample.baseline)
-		})
-	}
-}
-
-func testROIKingEndingRetirement(t *testing.T, baseline bool) {
-	t.Helper()
 	chapter := roiKingChapter()
 	prefix, err := game.OpenDefinition(t.Context(), t.Name()+"/cutoff", "fixture", chapter.gameDefinition(), nil)
 	if err != nil {
@@ -52,17 +40,18 @@ func testROIKingEndingRetirement(t *testing.T, baseline bool) {
 	defer activity.cancelMissionDeadline()
 	// This obtains the owned initial King step through ordinary acquisition;
 	// zero preceding claims are permitted. It supplies no activity completion.
-	earnROICampaignPrerequisitesForTest(t, trial.main, 0)
 	_, character, err := trial.main.accountProjectionState(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if baseline {
-		if applied, err := primary.server.Store.AdoptLocalROICampaignNativeDefaults(t.Context(), character.ID,
-			"explicit offline locally-created fixture with owned King step"); err != nil || !applied {
-			t.Fatal("qualified current King profile was not initialized", applied, err)
-		}
+	// The historical travel fixture predates Orbis. Start it with the same
+	// empty scalar vector as a freshly created build-56578 character.
+	if _, err := primary.server.Store.UpdateCharacterProgression(t.Context(), character.ID, map[string]any{
+		"orbis_native_values": investment.NewOrbisCharacterNativeValues(),
+	}); err != nil {
+		t.Fatal(err)
 	}
+	earnROICampaignPrerequisitesForTest(t, trial.main, 0)
 	input := func(request SelectedAccountRequest) {
 		t.Helper()
 		if err := primary.handleSelectedAccount(t.Context(), Plaintext{Payload: request.Marshal()}); err != nil {
@@ -119,7 +108,7 @@ func testROIKingEndingRetirement(t *testing.T, baseline bool) {
 		t.Fatal(err)
 	}
 	values, err := investment.OrbisCharacterNativeValues(character.ProgressionJSON)
-	if err != nil || baseline && (len(values) != 1024 || values[159] != 200) || !baseline && values != nil {
+	if err != nil || len(values) != 1024 || values[159] != 200 {
 		t.Fatal("quest handoff lost owned native stage or invented an unknown baseline", values, err)
 	}
 	payload, err := BuildQuestInventoryUpdateForBuild(t.Context(), primary.server.Store, character.ID, 70,
@@ -142,7 +131,7 @@ func testROIKingEndingRetirement(t *testing.T, baseline bool) {
 				continue
 			}
 			publishedNative = true
-			if !baseline || span.End-span.Start != 1+1024*32 {
+			if span.End-span.Start != 1+1024*32 {
 				t.Fatal("King-to-Walls native profile invented or sparsified its scalar vector", span)
 			}
 			reader := newBubbleReader(child.Body)
@@ -154,7 +143,7 @@ func testROIKingEndingRetirement(t *testing.T, baseline bool) {
 			}
 		}
 	}
-	if publishedNative != baseline {
+	if !publishedNative {
 		t.Fatal("King-to-Walls native stage publication did not follow its qualified baseline", publishedNative)
 	}
 	input(retired)

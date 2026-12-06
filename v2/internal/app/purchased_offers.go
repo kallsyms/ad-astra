@@ -14,13 +14,13 @@ import (
 
 // These two label joins are independently qualified by the audited title-local
 // provider fixtures, normal AppContent producer and installed purchase table.
-// RoI never implies TTK. Every returned key must also be in the native report.
+// RoI never implies TTK. New grants also require a separate native report.
 var qualifiedPlatformLabels = map[string]struct {
 	key    uint32
 	symbol string
 }{
-	"DESTINYRISEIRON1": {0xe010002e, "purchase.entitlement_rise_of_iron"},
-	"DESTINYTAKENKING": {0xe010000c, "purchase.entitlement_r1_s4"},
+	"DESTINYRISEIRON1": {investment.OrbisRiseOfIronOffer, "purchase.entitlement_rise_of_iron"},
+	"DESTINYTAKENKING": {investment.OrbisTakenKingOffer, "purchase.entitlement_r1_s4"},
 }
 
 type shadnetPurchasedOffersAuthority struct {
@@ -40,7 +40,7 @@ func (a *shadnetPurchasedOffersAuthority) AuthorizePrivateMultiplayer(ctx contex
 	if err != nil {
 		return bap.PrivateMultiplayerDecision{}, errors.New("private feature verification failed")
 	}
-	account, err := a.store.FindRPCNAccount(ctx, a.client.Issuer(), who.UserID)
+	account, err := a.store.FindShadNetAccount(ctx, a.client.Issuer(), who.UserID)
 	if err != nil || account.ID != accountID {
 		return bap.PrivateMultiplayerDecision{}, errors.New("private feature subject does not own game account")
 	}
@@ -53,7 +53,7 @@ func (a *shadnetPurchasedOffersAuthority) AuthorizePrivateMultiplayer(ctx contex
 		Allowed: feature.MultiplayerAllowed, ExpiresAt: feature.ExpiresAt}, nil
 }
 
-func (a *shadnetPurchasedOffersAuthority) AuthorizePurchasedOffers(ctx context.Context, accountID string, opaque []byte, reported []uint32) ([]uint32, error) {
+func (a *shadnetPurchasedOffersAuthority) AuthorizePurchasedOffers(ctx context.Context, accountID string, opaque []byte) (db.PlatformOfferGrants, error) {
 	if a == nil || a.client == nil || a.store == nil || accountID == "" {
 		return nil, errors.New("platform ownership authority unavailable")
 	}
@@ -65,7 +65,7 @@ func (a *shadnetPurchasedOffersAuthority) AuthorizePurchasedOffers(ctx context.C
 	if err != nil {
 		return nil, errors.New("platform ownership verification failed")
 	}
-	account, err := a.store.FindRPCNAccount(ctx, a.client.Issuer(), who.UserID)
+	account, err := a.store.FindShadNetAccount(ctx, a.client.Issuer(), who.UserID)
 	if err != nil || account.ID != accountID {
 		return nil, errors.New("platform credential subject does not own game account")
 	}
@@ -73,7 +73,7 @@ func (a *shadnetPurchasedOffersAuthority) AuthorizePurchasedOffers(ctx context.C
 	if err != nil {
 		return nil, errors.New("platform ownership verification failed")
 	}
-	authorized := map[uint32]bool{}
+	authorized := db.PlatformOfferGrants{}
 	for _, row := range entitlements {
 		join, known := qualifiedPlatformLabels[row.ID]
 		if !known {
@@ -83,13 +83,7 @@ func (a *shadnetPurchasedOffersAuthority) AuthorizePurchasedOffers(ctx context.C
 		if !qualified || definition.Symbol != join.symbol {
 			return nil, errors.New("platform purchase source is not qualified")
 		}
-		authorized[join.key] = true
+		authorized[join.key] = row.ExpiresAt
 	}
-	var approved []uint32
-	for _, key := range reported {
-		if authorized[key] {
-			approved = append(approved, key)
-		}
-	}
-	return approved, nil
+	return authorized, nil
 }

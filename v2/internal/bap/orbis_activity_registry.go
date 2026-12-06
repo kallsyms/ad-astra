@@ -26,6 +26,11 @@ func activityDefinitionForBuild(selection DirectorSelection, build bapwire.Clien
 	if definition.Build != bapwire.ClientBuildPS3 && definition.Build != build {
 		return activityDefinition{}, fmt.Errorf("activity %08x/%08x requires client build %q", selection.ActivityHash, selection.ActivityType, definition.Build)
 	}
+	if build == bapwire.ClientBuildOrbis56578 {
+		if _, installed := investment.OrbisActivityIndex(selection.ActivityHash); !installed {
+			return activityDefinition{}, fmt.Errorf("activity %08x is not installed on Orbis", selection.ActivityHash)
+		}
+	}
 	return definition, nil
 }
 

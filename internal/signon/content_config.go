@@ -128,35 +128,26 @@ func (c clientConfiguration) Marshal() []byte {
 
 func retailClientConfiguration() clientConfiguration {
 	return clientConfiguration{
-		UploadHost:     "dm-tiger.upload.deadorbit.net",
-		PeerEndpoints:  [8]string{"205.234.118.91:3074", "205.234.119.91:3074", "205.209.17.91:3074", "205.209.18.91:3074"},
-		Unknown0093:    0x1,
-		Unknown0092:    0x1,
-		Unknown0090:    0x3,
-		Unknown0091:    0x1,
-		Unknown008F:    0x2,
-		Unknown4E997C:  0x1,
-		Unknown0428:    0x3bc49ba6,
-		Unknown0429:    0x400,
-		Unknown0427:    0x3bc49ba6,
-		ManifestGUID:   "02d60127-64c7-4bdb-92fd-f1178b961bfa",
-		ManifestPath:   retailContentPath,
-		ContentBaseURL: retailContentBaseURL,
-		Unknown01A0:    0x7c388000000000,
+		UploadHost:    "dm-tiger.upload.deadorbit.net",
+		PeerEndpoints: [8]string{"205.234.118.91:3074", "205.234.119.91:3074", "205.209.17.91:3074", "205.209.18.91:3074"},
+		Unknown0093:   0x1,
+		Unknown0092:   0x1,
+		Unknown0090:   0x3,
+		Unknown0091:   0x1,
+		Unknown008F:   0x2,
+		Unknown4E997C: 0x1,
+		Unknown0428:   0x3bc49ba6,
+		Unknown0429:   0x400,
+		Unknown0427:   0x3bc49ba6,
+		Unknown01A0:   0x7c388000000000,
 	}
 }
 
 func retailContentConfig(opts Options) []byte {
 	config := retailClientConfiguration()
-	if opts.RetailManifestGUID != "" {
-		config.ManifestGUID = opts.RetailManifestGUID
-	}
-	if value := strings.TrimSpace(opts.RetailContentBaseURL); value != "" {
-		config.ContentBaseURL = value
-	}
-	if value := strings.TrimSpace(opts.RetailContentPath); value != "" {
-		config.ManifestPath = value
-	}
+	config.ManifestGUID = opts.RetailManifestGUID
+	config.ContentBaseURL = strings.TrimSpace(opts.RetailContentBaseURL)
+	config.ManifestPath = strings.TrimSpace(opts.RetailContentPath)
 	return configurationEnvelope{
 		RequestToken:  0x004c5486fb7e3c00,
 		UnknownField2: 0,

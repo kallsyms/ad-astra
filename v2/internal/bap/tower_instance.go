@@ -63,7 +63,7 @@ func (s *Session) associatedMain() *Session {
 	if s.role == "main" {
 		return s
 	}
-	if s.server.RequireAuthentication && s.authenticatedAccountID == "" {
+	if s.server.authenticated && s.authenticatedAccountID == "" {
 		return nil
 	}
 	r := s.server.Registry
@@ -83,7 +83,7 @@ func (s *Session) associatedMain() *Session {
 }
 
 func (s *Session) mainBindingKey() string {
-	if s.server != nil && s.server.RequireAuthentication {
+	if s.server != nil && s.server.authenticated {
 		return "account:" + s.authenticatedAccountID
 	}
 	return "host:" + connectionHost(s.remote)
@@ -133,13 +133,21 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 		return nil
 	}
 	if req.Subtype == DirectorActivitySubtypePeerSetup && len(req.PeerRecord) == 60 {
-		s.sharedTowerPeer = append([]byte(nil), req.PeerRecord...)
+		s.sharedTowerPeer = bytes.Clone(req.PeerRecord)
+		s.sharedTowerDescriptor = nil
+		if req.PeerJoinDescriptor != nil {
+			descriptor := *req.PeerJoinDescriptor
+			s.sharedTowerDescriptor = &descriptor
+		}
 		s.sharedTowerName = req.PeerName
-		if s.server.RequireAuthentication {
+		if s.server.authenticated {
 			s.sharedTowerName = s.localOnlineName
 		}
 	}
 	if req.Subtype != DirectorActivitySubtypePeerReservation || s.closed.Load() {
+		return nil
+	}
+	if len(req.SelectionRaw) != 0 && !directorSelectionMatches(req.SelectionRaw, towerActivity) {
 		return nil
 	}
 	// Discovery polls are idempotent even after this player's room fills up.
@@ -148,7 +156,7 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 		a.mu.Lock()
 		defer a.mu.Unlock()
 		if !a.retired && a.members[s] && a.host != s {
-			return BuildPeerDirectorStatus(req, a.host.sharedTowerPeer, a.host.sharedTowerName)
+			return a.host.towerReservation(req, s.activityBuild())
 		}
 		return nil
 	}
@@ -163,7 +171,12 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 		// Director admissions include players still negotiating P2P. Native
 		// reservations may also outlive a disconnect until the host sends C0d;
 		// do not advertise those occupied wire slots as available prematurely.
-		if !a.publicHostLoadedLocked() || len(a.host.sharedTowerPeer) != 60 || a.host.sharedTowerName == "" || len(a.members)+bits.OnesCount32(a.heldReservations) >= limit || reserved >= limit {
+		if !a.publicHostLoadedLocked() || len(a.members)+bits.OnesCount32(a.heldReservations) >= limit || reserved >= limit {
+			a.mu.Unlock()
+			continue
+		}
+		response := a.host.towerReservation(req, s.activityBuild())
+		if len(response) == 0 {
 			a.mu.Unlock()
 			continue
 		}
@@ -174,7 +187,6 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 		a.directorMembers[s] = true
 		s.sharedTower, s.sharedTowerMain = a, s
 		slog.Info("shared Tower peer advertised", "host", a.host.id, "joiner", s.id, "players", len(a.members), "capacity", limit)
-		response := BuildPeerDirectorStatus(req, a.host.sharedTowerPeer, a.host.sharedTowerName)
 		a.mu.Unlock()
 		return response
 	}
@@ -185,6 +197,15 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 	s.server.Metrics.WorldEvent("tower", "created")
 	slog.Info("shared Tower created", "host", s.id, "capacity", limit)
 	return nil
+}
+
+// Called under Registry.towerMu. Only admit a guest after encoding the host's
+// complete peer advertisement in the requesting client's wire format.
+func (s *Session) towerReservation(req DirectorActivityRequest, build bapwire.ClientBuild) []byte {
+	if s.activityBuild() != build || len(s.sharedTowerPeer) != 60 || s.sharedTowerName == "" {
+		return nil
+	}
+	return buildPeerDirectorStatusForBuild(req, s.sharedTowerPeer, s.sharedTowerDescriptor, s.sharedTowerName, 400, build)
 }
 
 // The Director delivers the complete bdSecurityID/address/key record unchanged
@@ -436,7 +457,7 @@ func (s *Session) bindTowerFireteamGuest(ctx context.Context, req SelectedAccoun
 	}
 	for _, a := range r.towers {
 		a.mu.Lock()
-		if a.retired || a.world == nil || a.world.closed.Load() || a.host.closed.Load() || a.state.Counters[1] == nil {
+		if a.retired || a.world == nil || a.world.closed.Load() || a.host.closed.Load() || a.host.activityBuild() != main.activityBuild() || a.state.Counters[1] == nil {
 			a.mu.Unlock()
 			continue
 		}

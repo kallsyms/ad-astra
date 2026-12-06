@@ -8,7 +8,7 @@ import (
 func TestCreateCharacterPersistsSharedStarterCreationRoles(t *testing.T) {
 	for _, class := range []string{"titan", "hunter", "warlock"} {
 		t.Run(class, func(t *testing.T) {
-			store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "starter.sqlite"), "none")
+			store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "starter.sqlite"), "account")
 			if err != nil {
 				t.Fatal(err)
 			}

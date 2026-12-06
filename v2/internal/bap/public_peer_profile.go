@@ -7,55 +7,60 @@ import (
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const (
 	ResourceParentProfile   uint32 = 1
 	BAP7BTokenProfileLink   uint32 = 0x536956f0 // native 8080191c, resource1/class0
-	BAP7BTokenPlayerProfile uint32 = 0x58c09878 // native 808017a5, resource1/class1
+	BAP7BTokenPlayerProfile uint32 = 0x91b5e5a9 // native 808017a5, resource1/class1
 )
 
-// publicPeerProfile builds the public Inspect page from the selected character,
-// never by forwarding the subject's private resource4. Native 00772a80 looks up
-// resource1/class1 with the selected character key; its build is at +0xb60.
-// Preview construction separately resolves the class0 link before class1.
-// Profile fields3/6 and the link's unrelated optional record remain absent.
+// Build 56578 registers the link and public character descriptors at
+// 0x13032a0 and 0x13187f0. The public profile reuses the world character's
+// identity, build and display fields, adding its own equipment references.
 func publicPeerProfile(ctx context.Context, subject *Session, account uint64) (ResourceParent, error) {
 	parent := ResourceParent{Type: ResourceParentProfile, Key: account, Flags: 1}
 	_, character, err := subject.accountProjectionState(ctx)
 	if err != nil {
 		return parent, err
 	}
-	world, err := BuildWorldCharacterResource(ctx, subject.server.Store, character.ID)
+	state, err := loadCharacterInvestmentState(ctx, subject.server.Store, character.ID)
 	if err != nil {
 		return parent, err
 	}
-	fields, err := schemaFieldSpans(world.Body, SchemaWorldCharacter)
+	world, err := worldCharacterFromState(ctx, subject.server.Store, state, bapwire.ClientBuildOrbis56578)
 	if err != nil {
 		return parent, err
 	}
-	items, err := subject.server.Store.ItemsForCharacter(ctx, character.ID)
+	fields, err := schemaFieldSpansForBuild(world.Body, SchemaWorldCharacter, bapwire.ClientBuildOrbis56578)
 	if err != nil {
 		return parent, err
 	}
 	var equipped [20]uint64
+	var slotted [20]db.Item
 	var references [20]SelectedReferenceEntry
 	for slot := range references {
 		kind, key := uint16(0x7fff), uint64(0)
 		references[slot] = SelectedReferenceEntry{Kind: &kind, Key: &key}
 	}
 	publicItems := make([]db.Item, 0, len(equipped))
-	for _, item := range items {
+	for _, item := range state.Items {
 		slot, ok := rosterEquipmentSlots[item.Bucket]
-		if item.Container != "equipped" || !ok {
+		if item.CharacterID != character.ID || item.Container != "equipped" || !ok {
 			continue
 		}
 		key, e := parseHexUint64(item.RuntimeKeyHex)
-		if e != nil || key == 0 || equipped[slot] != 0 || item.RawBAPKind < 0x8000 || item.RawBAPKind > 0xffff {
+		if e != nil || key == 0 || equipped[slot] != 0 {
 			return parent, fmt.Errorf("invalid or duplicate public equipment slot%d", slot)
 		}
-		kind := uint16(item.RawBAPKind)
+		index, known := investment.OrbisItemIndex(uint32(item.PublicHash))
+		if !known {
+			return parent, fmt.Errorf("public equipment has unknown Orbis definition %d", item.PublicHash)
+		}
+		kind := uint16(index) ^ 0x8000
 		equipped[slot] = key
+		slotted[slot] = item
 		references[slot] = SelectedReferenceEntry{Kind: &kind, Key: &key}
 		publicItems = append(publicItems, item)
 	}
@@ -83,17 +88,22 @@ func publicPeerProfile(ctx context.Context, subject *Session, account uint64) (R
 		return parent, err
 	}
 	// Stable slot order makes the receipt compare the complete current projection.
-	for _, key := range equipped {
-		if key != 0 {
-			parent.Children = append(parent.Children, ResourceChild{Token: BAP7BTokenRuntimeItem, Key: key, Body: BuildRuntimeItemState(states[key])})
+	for slot, key := range equipped {
+		if key == 0 {
+			continue
 		}
+		item := slotted[slot]
+		body, err := orbisRuntimeItemBody(item, states[key], *references[slot].Kind)
+		if err != nil {
+			return parent, err
+		}
+		parent.Children = append(parent.Children, ResourceChild{Token: orbisItemChecksum, Key: key, Body: body})
 	}
 	return parent, nil
 }
 
-// Native 008208b8 reads profile+0x830+index*0x20 before looking up that row's
-// key in resource1/class3. These twenty 808016e0 references use the same
-// equipment-slot order as field5's keys, rather than private inventory slots.
+// Public field4 (808047b7) contains twenty 808016e0 references, in the
+// same equipment-slot order as the keys in field5.
 func writePublicEquipmentReferences(w *SchemaBitWriter, entries [20]SelectedReferenceEntry) {
 	w.WriteBit(true)  // profile field4: 808047b7 at +828
 	w.WriteBit(false) // unknown optional word at wrapper+0

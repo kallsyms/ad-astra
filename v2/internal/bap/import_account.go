@@ -2,8 +2,10 @@ package bap
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -13,25 +15,59 @@ import (
 // 80a5f239; retail June 9 deposit places a weapon at 200, while June 8 login
 // places Glimmer at 308 with key zero and the balance in metadata field zero.
 func buildStoredAccountReferences(items []db.Item, currencies []identity.Currency) ([]byte, error) {
+	var w SchemaBitWriter
+	for range 6 {
+		w.WriteBit(false)
+	}
+	if err := writeAccountInventoryReferences(&w, items, currencies, bapwire.ClientBuildPS3); err != nil {
+		return nil, err
+	}
+	for field := 7; field < 26; field++ {
+		w.WriteBit(false)
+	}
+	return w.Bytes(), nil
+}
+
+// Both account descriptors have 326 shared references. Select the bucket ranges
+// and definition indices from the client that will consume those references.
+func writeAccountInventoryReferences(w *SchemaBitWriter, items []db.Item, currencies []identity.Currency, build bapwire.ClientBuild) error {
+	layoutFor := investment.InventoryLayout
+	if build == bapwire.ClientBuildOrbis56578 {
+		layoutFor = investment.OrbisInventoryLayout
+	}
+	wireKind := func(hash uint32, canonical uint16) (uint16, error) {
+		if build == bapwire.ClientBuildOrbis56578 {
+			index, ok := investment.OrbisItemIndex(hash)
+			if !ok {
+				return 0, fmt.Errorf("missing native definition for shared item %d", hash)
+			}
+			return uint16(index) ^ 0x8000, nil
+		}
+		return canonical, nil
+	}
 	entries := map[int]SelectedReferenceEntry{}
 	used := map[uint32]int{}
+	items = slices.Clone(items)
 	sort.Slice(items, func(i, j int) bool { return items[i].RuntimeKeyHex < items[j].RuntimeKeyHex })
 	for _, item := range items {
 		if item.Container != "vault" {
 			continue
 		}
 		hash := investment.VaultBucketHash(item.Bucket)
-		layout, ok := investment.InventoryLayout(hash)
-		if !ok || used[hash] >= layout.Capacity {
-			return nil, fmt.Errorf("vault bucket %d exceeds PS3 capacity", hash)
+		layout, ok := layoutFor(hash)
+		if !ok || !layout.Shared || used[hash] >= layout.Capacity {
+			return fmt.Errorf("vault bucket %d exceeds capacity", hash)
 		}
 		slot := layout.Start + used[hash]
 		used[hash]++
 		key, err := parseHexUint64(item.RuntimeKeyHex)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		kind := uint16(item.RawBAPKind)
+		kind, err := wireKind(uint32(item.PublicHash), uint16(item.RawBAPKind))
+		if err != nil {
+			return err
+		}
 		count, order, flags := int32(item.StackCount), int32(slot+1), inventoryReferenceFlags(0, item.Locked)
 		entries[slot] = SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key, Meta: [3]*int32{&count, &order, &flags}}
 	}
@@ -40,17 +76,17 @@ func buildStoredAccountReferences(items []db.Item, currencies []identity.Currenc
 		if !ok {
 			continue
 		}
-		layout, ok := investment.InventoryLayout(d.BucketHash)
+		layout, ok := layoutFor(d.BucketHash)
 		if !ok || !layout.Shared || layout.Capacity != 1 {
 			continue
 		}
-		kind, key := d.RawKind, uint64(0)
+		kind, err := wireKind(currency.Hash, d.RawKind)
+		if err != nil {
+			return err
+		}
+		key := uint64(0)
 		count, order, zero := int32(currency.Value), int32(layout.Start+1), int32(0)
 		entries[layout.Start] = SelectedReferenceEntry{Slot: layout.Start, Kind: &kind, Key: &key, Meta: [3]*int32{&count, &order, &zero}}
-	}
-	var w SchemaBitWriter
-	for range 6 {
-		w.WriteBit(false)
 	}
 	w.WriteBit(true)
 	w.WriteBit(true)
@@ -62,20 +98,17 @@ func buildStoredAccountReferences(items []db.Item, currencies []identity.Currenc
 			kind, key, zero := uint16(0x7fff), uint64(0), int32(0)
 			entry = SelectedReferenceEntry{Kind: &kind, Key: &key, Meta: [3]*int32{&zero, &zero, &zero}}
 		}
-		writeOptionalSelectedUint16(&w, entry.Kind)
-		writeOptionalSelectedUint64(&w, entry.Key)
-		for _, value := range entry.Meta {
-			writeOptionalSelectedBiasedInt32(&w, value)
-		}
+		entry.writeTo(w)
 	}
-	for field := 7; field < 26; field++ {
-		w.WriteBit(false)
-	}
-	return w.Bytes(), nil
+	return nil
 }
 
 // Shared item instances are projected even before a character is selected.
 func storedVaultItemBody(item db.Item, states map[string]investment.TalentState) []byte {
+	return BuildRuntimeItemState(vaultItemState(item, states))
+}
+
+func vaultItemState(item db.Item, states map[string]investment.TalentState) RuntimeItemState {
 	key, _ := parseHexUint64(item.RuntimeKeyHex) // validated by the caller
 	state := RuntimeItemState{Key: key, RawKind: uint16(item.RawBAPKind), MetadataState: 1, Talents: investment.InitialTalentState(uint16(item.RawBAPKind))}
 	state.Talents.ItemLevel = item.PowerLevel
@@ -85,7 +118,7 @@ func storedVaultItemBody(item db.Item, states map[string]investment.TalentState)
 	for n := range state.ValueSelectors {
 		state.ValueSelectors[n] = -1
 	}
-	return BuildRuntimeItemState(state)
+	return state
 }
 
 // 80801714.root.3 and 808018c7.root.6 share 32-byte inventory references.

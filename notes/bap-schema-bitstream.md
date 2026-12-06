@@ -1,5 +1,7 @@
 # BAP Schema Bitstream Notes
 
+> Historical PS3 research. For the PS4 build and current service configuration, see the [PS4 port notes](ps4-port.md).
+
 ## Stateless counted-array writer validation (September 27)
 
 All 39 counted-array wrappers exported into `internal/bapwire/schema.json`

@@ -145,9 +145,6 @@ func successPayload(opts Options) []byte {
 	return success.BytesValue()
 }
 
-const retailContentBaseURL = "http://cdn.deadorbit.net/retail"
-const retailContentPath = "/content_manifest/Playstation3/English/Digital/51273-14-2743670/NorthAmerica/51273.16.07.06.1706-14_02d6012764c74bdb.pb?d=636053246375711299"
-
 func normalizedFeatureFlags(opts Options) uint32 {
 	if opts.FeatureFlagsSet {
 		return opts.FeatureFlags
@@ -164,7 +161,7 @@ func signOnIPv4(ip net.IP) uint32 {
 		ip4 = net.IPv4(127, 0, 0, 1).To4()
 	}
 
-	// The PS3 client byte-swaps success.field6 before storing the BAP address.
+	// The client byte-swaps success.field6 before storing the BAP address.
 	// Emit the inverse value so the stored endpoint remains normal network order.
 	return bits.ReverseBytes32(binary.BigEndian.Uint32(ip4))
 }

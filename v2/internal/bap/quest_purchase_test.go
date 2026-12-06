@@ -29,12 +29,8 @@ func TestNativeQuestPurchaseDebitsOnceAndRetriesCurrentState(t *testing.T) {
 	if _, err := store.DB().ExecContext(ctx, `INSERT INTO reward_progressions(character_id,slot,value0,value1,value2) VALUES(?,?,?,?,?) ON CONFLICT(character_id,slot) DO UPDATE SET value0=excluded.value0,value1=excluded.value1,value2=excluded.value2`, character.ID, level.Slot, xp, xp, xp); err != nil {
 		t.Fatal(err)
 	}
-	baseline := map[int]uint8{}
-	for slot := range investment.AccountOfferEntryCount {
-		baseline[slot] = 1
-	}
-	baseline[248] = 3 // Explicit TTK entitlement prerequisite, not a quest award.
-	if _, err := store.UpdateAccountOffers(ctx, baseline); err != nil {
+	const ttk = investment.OrbisTakenKingOffer
+	if err := store.ReconcilePlatformOffers(ctx, time.Now(), []uint32{ttk}, testOfferGrants(ttk)); err != nil {
 		t.Fatal(err)
 	}
 	const glimmer = 3159615086

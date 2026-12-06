@@ -11,6 +11,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestSessionMemberSlotsPreserveLegacyJSON(t *testing.T) {
@@ -52,12 +53,12 @@ func TestSessionMemberSlotsPreserveLegacyJSON(t *testing.T) {
 
 func TestSessionResourcesUseOwnedCharacterAndLiveJoinability(t *testing.T) {
 	ctx := context.Background()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "session.sqlite"), "none")
+	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "session.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "session-resources", "42", "Session Test")
+	account, err := root.ResolveShadNetAccount(ctx, "session-resources", "42", "Session Test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -246,7 +247,7 @@ func ownedJoinRequestForTest(t *testing.T, store *db.Store, token, connection ui
 
 func TestActivityPreparationRetriesAndBindsLatestOwnedConnection(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "admission.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "admission.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -337,7 +338,7 @@ func TestActivityPreparationRetriesAndBindsLatestOwnedConnection(t *testing.T) {
 
 func TestAuxiliaryActivityJoinsCannotReplacePrimaryBindings(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "roles.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "roles.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

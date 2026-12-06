@@ -20,8 +20,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-
 	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"github.com/kallsyms/ad-astra/v2/internal/changelog"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
@@ -45,7 +45,7 @@ type Server struct {
 	Changelog                *changelog.History
 	Sandbox                  bool // Environment label in login notices, from -sandbox.
 	Metrics                  *observability.Metrics
-	RequireAuthentication    bool
+	authenticated            bool
 	PurchasedOffersAuthority PurchasedOffersAuthority
 	SharedTower              bool
 	Addr                     string
@@ -56,7 +56,6 @@ type Server struct {
 	WorldEndpoint            string
 	ServiceLocator           string
 	Store                    *db.Store
-	LocalAccountBindings     map[string]string // explicit local harness IP -> DB account; not authentication
 	Registry                 *Registry
 	Tracer                   *FrameTracer
 	MaxFrameBody             int
@@ -161,16 +160,17 @@ type Session struct {
 
 	// --- Destination & shared-space state ---
 	// Shared destination admission state (Tower rooms; synchronized under Registry.towerMu).
-	sharedTower         *towerInstance
-	sharedTowerMain     *Session                               // activity binding is immutable; main may leave/rejoin under Registry.towerMu
-	sharedTowerDeparted bool                                   // prevents late activity cleanup from removing a new admission; protected by Registry.towerMu
-	sharedTowerLeaving  bool                                   // native leave handshake in progress; protected by Registry.towerMu
-	sharedTowerSelected bool                                   // protected by Registry.towerMu
-	sharedTowerPeer     []byte                                 // protected by Registry.towerMu
-	sharedTowerName     string                                 // protected by Registry.towerMu
-	towerBubble         towerBubbleState                       // protected by mu (activity stream)
-	towerSelected       bool                                   // protected by mu
-	publicWorlds        map[publicWorldScope]*publicWorldState // protected by mu
+	sharedTower           *towerInstance
+	sharedTowerMain       *Session                               // activity binding is immutable; main may leave/rejoin under Registry.towerMu
+	sharedTowerDeparted   bool                                   // prevents late activity cleanup from removing a new admission; protected by Registry.towerMu
+	sharedTowerLeaving    bool                                   // native leave handshake in progress; protected by Registry.towerMu
+	sharedTowerSelected   bool                                   // protected by Registry.towerMu
+	sharedTowerDescriptor *worldwire.JoinDescriptor              // protected by Registry.towerMu
+	sharedTowerPeer       []byte                                 // protected by Registry.towerMu
+	sharedTowerName       string                                 // protected by Registry.towerMu
+	towerBubble           towerBubbleState                       // protected by mu (activity stream)
+	towerSelected         bool                                   // protected by mu
+	publicWorlds          map[publicWorldScope]*publicWorldState // protected by mu
 
 	// --- Replication & activity streams ---
 	bubbleMu               tieredMutex[rankSessionBubbleMu]          // Tier 2 (rank 210): activity-stream bubble and entity authority transitions
@@ -205,6 +205,7 @@ type Session struct {
 	publicJoinState         []byte                                 // protected by mu; live 808018db participation
 	participationRoster     bapwire.ParticipationRoster            // protected by mu; current client report
 	privateMultiplayer      privateMultiplayerState                // protected by mu; current subject/title feature lease
+	commercialOfferClock    commercialOfferClock                   // protected by resourcePublishMu
 	publicResources         map[publicResourceKey]ResourceParent   // protected by mu; public pages 0/2 only
 	publicPeerSubscriptions compactSubscriptions                   // protected by mu
 	peerDetails             map[uint64]*peerDetailsSubscription    // protected by mu; bounded, including inactive sequence owners
@@ -541,6 +542,9 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		registry = NewRegistry()
 		s.Registry = registry
 	}
+	if s.Store == nil {
+		return fmt.Errorf("BAP authentication database unavailable")
+	}
 	ln, err := net.Listen("tcp", s.Addr)
 	if err != nil {
 		return err
@@ -566,10 +570,6 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			}
 			return err
 		}
-		if !s.RequireAuthentication {
-			go s.handleConn(ctx, conn)
-			continue
-		}
 		select {
 		case pending <- struct{}{}:
 			go s.handleAdmittedConn(ctx, conn, func() { <-pending })
@@ -577,10 +577,6 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			_ = conn.Close()
 		}
 	}
-}
-
-func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
-	s.handleAdmittedConn(ctx, conn, func() {})
 }
 
 func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseAdmission func()) {
@@ -600,60 +596,26 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 	conn = s.Metrics.Conn(conn, transport)
 	stopClose := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stopClose()
-	var authenticatedLogin *Frame
-	var authenticatedAccountID string
-	if s.RequireAuthentication {
-		if len(s.LocalAccountBindings) != 0 {
-			_ = conn.Close()
-			return
-		}
-		frame, account, err := s.authenticateConnection(ctx, conn)
-		if err != nil {
-			_ = conn.Close()
-			reason = "authentication"
-			s.Metrics.Auth("bap", "rejected")
-			slog.Warn("BAP authentication rejected")
-			return
-		}
-		view, err := s.Store.WithAccount(ctx, account.AccountID)
-		if err != nil {
-			_ = conn.Close()
-			return
-		}
-		view, err = view.WithClientBuild(account.Build)
-		if err != nil {
-			_ = conn.Close()
-			return
-		}
-		bound := *s
-		bound.Store = view
-		bound.clientBuild = account.Build
-		s = &bound
-		authenticatedLogin = &frame
-		authenticatedAccountID = account.AccountID
-		s.Metrics.Auth("bap", "success")
+	frame, account, err := s.authenticateConnection(ctx, conn)
+	if err != nil {
+		_ = conn.Close()
+		reason = "authentication"
+		s.Metrics.Auth("bap", "rejected")
+		slog.Warn("BAP authentication rejected")
+		return
 	}
-
+	view, err := s.Store.WithAccount(ctx, account.AccountID)
+	if err != nil {
+		_ = conn.Close()
+		return
+	}
+	bound := *s
+	bound.Store = view
+	bound.clientBuild = account.Build
+	bound.authenticated = true
+	s.Metrics.Auth("bap", "success")
 	release()
-	if !s.RequireAuthentication {
-		s.Metrics.Auth("bap", "bypassed")
-	}
-	if len(s.LocalAccountBindings) != 0 {
-		accountID, ok := s.LocalAccountBindings[connectionHost(conn.RemoteAddr().String())]
-		if !ok || s.Store == nil {
-			_ = conn.Close()
-			return
-		}
-		store, err := s.Store.WithAccount(ctx, accountID)
-		if err != nil {
-			slog.Warn("local account binding unavailable", "account", accountID, "err", err)
-			_ = conn.Close()
-			return
-		}
-		bound := *s
-		bound.Store = store
-		s = &bound
-	}
+	s = &bound
 	registry := s.Registry
 	if registry == nil {
 		registry = NewRegistry()
@@ -661,7 +623,7 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 	}
 	id := fmt.Sprintf("%s-%s", normalizedRole(s.Role), uuid.NewString())
 	session := &Session{
-		lifetime: ctx, authenticatedAccountID: authenticatedAccountID,
+		lifetime: ctx, authenticatedAccountID: account.AccountID,
 		id:                   id,
 		role:                 normalizedRole(s.Role),
 		remote:               conn.RemoteAddr().String(),
@@ -680,55 +642,37 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 		session.connIndex = s.Tracer.RecordConnection(session.remote, session.local)
 		defer s.Tracer.RetireConnection(session.connIndex)
 	}
-	if s.Store != nil {
-		account, character, err := s.selectedAccount(ctx)
-		if errors.Is(err, sql.ErrNoRows) && account.ID != "" {
-			err = nil
-		}
-		if errors.Is(err, sql.ErrNoRows) && account.ID == "" {
-			account, err = s.Store.EnsureDefaultAccount(ctx)
-		}
-		if err != nil {
-			slog.Warn("BAP account selection failed", "session_id", session.id, "err", err)
-			_ = conn.Close()
-			return
-		}
-		view, err := s.Store.WithAccount(ctx, account.ID)
-		if err != nil {
-			_ = conn.Close()
-			return
-		}
-		bound := *s
-		bound.Store = view
-		s = &bound
-		session.server = s
-		if err == nil {
-			session.metricsAccountID = account.ID
-			if s.RequireAuthentication || len(s.LocalAccountBindings) != 0 {
-				session.localOnlineName = account.DisplayName
-			}
-			token, err := hex.DecodeString(account.ServiceTokenHex)
-			if err == nil {
-				copy(session.serviceToken[:], token)
-			}
-			if _, err := s.Store.UpsertActivitySession(ctx, db.ActivitySessionInput{
-				ID:                      session.id,
-				AccountID:               account.ID,
-				CharacterID:             character.ID,
-				Kind:                    session.role,
-				SelectedAccountTokenHex: hex.EncodeToString(session.serviceToken[:]),
-				TowerPhase:              "boot",
-				ActivityEndpoint:        s.ActivityEndpoint,
-				NextAppSequence:         session.nextAppSequence,
-			}); err != nil {
-				slog.Warn("v2 bap activity session persist failed", "session_id", session.id, "err", err)
-			}
-		}
-	} else if account, _, err := s.selectedAccount(ctx); err == nil {
-		token, err := hex.DecodeString(account.ServiceTokenHex)
-		if err == nil {
-			copy(session.serviceToken[:], token)
-		}
+	profile, character, err := s.selectedAccount(ctx)
+	if errors.Is(err, sql.ErrNoRows) && profile.ID == account.AccountID && profile.SelectedCharacterID == "" {
+		err = nil
+	}
+	if err != nil {
+		slog.Warn("BAP account selection failed", "session_id", session.id, "err", err)
+		_ = conn.Close()
+		return
+	}
+	session.metricsAccountID = profile.ID
+	session.localOnlineName = profile.DisplayName
+	token, err := hex.DecodeString(profile.ServiceTokenHex)
+	if err != nil || len(token) != len(session.serviceToken) {
+		slog.Warn("BAP account service token invalid", "session_id", session.id)
+		_ = conn.Close()
+		return
+	}
+	copy(session.serviceToken[:], token)
+	if _, err := s.Store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:                      session.id,
+		AccountID:               profile.ID,
+		CharacterID:             character.ID,
+		Kind:                    session.role,
+		SelectedAccountTokenHex: hex.EncodeToString(session.serviceToken[:]),
+		TowerPhase:              "boot",
+		ActivityEndpoint:        s.ActivityEndpoint,
+		NextAppSequence:         session.nextAppSequence,
+	}); err != nil {
+		slog.Warn("v2 bap activity session persist failed", "session_id", session.id, "err", err)
+		_ = conn.Close()
+		return
 	}
 	registry.register(session)
 	var checkpointExpiry *checkpointAuxiliaryExpiry
@@ -781,10 +725,9 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 		_ = conn.Close()
 	}()
 
-	if authenticatedLogin != nil {
-		if err := session.handleFrame(ctx, *authenticatedLogin); err != nil {
-			return
-		}
+	if err := session.handleFrame(ctx, frame); err != nil {
+		reason = "protocol_error"
+		return
 	}
 	for {
 		frame, err := ReadFrame(conn, s.MaxFrameBody)
@@ -1159,7 +1102,7 @@ func (s *Session) decryptFrame(body []byte) (Plaintext, error) {
 
 func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 	s.recordClientMessage(plain.ID)
-	if !s.server.RequireAuthentication || plain.ID != MsgSessionLoginReq {
+	if plain.ID != MsgSessionLoginReq {
 		s.traceClient(FrameKindClear, plain)
 	}
 	slog.Debug("v2 bap clear message",
@@ -1184,24 +1127,16 @@ func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 		if s.cryptoReady {
 			return fmt.Errorf("duplicate session login")
 		}
-		var keys bapwire.TokenKeys
 		token, err := loginCredential(plain.Payload)
 		if err != nil {
 			return err
 		}
-		if s.server.RequireAuthentication || len(token) == 32 {
-			if s.server.Store == nil {
-				return fmt.Errorf("login database unavailable")
-			}
-			keys, err = s.server.Store.LoginTokenKeys(ctx, token)
-			if err != nil {
-				return err
-			}
-		} else {
-			// Only the explicitly insecure/offline protocol harness can omit
-			// a SignOn credential. Live authenticated connections never use it.
-			copy(keys.Key[:], retailBAPTokenKey)
-			copy(keys.MACKey[:], retailBAPTokenMACKey)
+		if s.server.Store == nil {
+			return fmt.Errorf("login database unavailable")
+		}
+		keys, err := s.server.Store.LoginTokenKeys(ctx, token)
+		if err != nil {
+			return err
 		}
 		plaintext, record, err := bapwire.NewSessionRecord(keys)
 		if err != nil {
@@ -1291,9 +1226,6 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	case MsgDirectorActivityReq:
 		return s.handleDirector(ctx, plain)
 	case MsgActivityHandoffReq:
-		if s.server != nil && s.server.Registry != nil {
-			s.server.Registry.matchmaker.launching(s)
-		}
 		return s.handleActivityHandoff(ctx, plain)
 	case MsgActivityStateReport:
 		return s.handleActivityStateReport(ctx, plain)
@@ -1380,7 +1312,7 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, err := accountInvestmentForBuild(ctx, s.server.Store, account, 0, resourceSequence, s.server.clientBuild, s.privateMultiplayerValue(time.Now()))
+	payload, err := accountInvestmentForBuild(ctx, s.server.Store, account, 0, resourceSequence, bapwire.ClientBuildOrbis56578, s.privateMultiplayerValue(time.Now()))
 	if err != nil {
 		return err
 	}
@@ -1437,7 +1369,7 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 				if err := s.selectCharacterByRuntimeKey(ctx, req.CharacterKey); err != nil {
 					return err
 				}
-				if err := s.pushInitialCharacterInventory(ctx); err != nil {
+				if err := s.pushInvestmentSnapshot(ctx, ""); err != nil {
 					return err
 				}
 			}
@@ -1500,11 +1432,10 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 		return s.sendGeneratedCompletion(ctx, GeneratedTokenCreateCharacter, plain.Context)
 	}
 	created, err := s.server.Store.CreateCharacter(ctx, db.CreateCharacterInput{
-		Class:               req.Class,
-		Race:                req.Race,
-		Gender:              req.Gender,
-		AppearanceJSON:      db.AppearanceJSONFromRawCreatePayload(req.Class, req.Race, req.Gender, req.RawBody),
-		OrbisNativeDefaults: s.activityBuild() == bapwire.ClientBuildOrbis56578,
+		Class:          req.Class,
+		Race:           req.Race,
+		Gender:         req.Gender,
+		AppearanceJSON: db.AppearanceJSONFromRawCreatePayload(req.Class, req.Race, req.Gender, req.RawBody),
 	})
 	if err != nil {
 		return err
@@ -1515,7 +1446,7 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 	if sequenceErr != nil {
 		return sequenceErr
 	}
-	payload, err := s.projectCreatedCharacterResources(ctx, created.Character.ID, resourceSequence)
+	payload, err := orbisSelectedInvestment(ctx, s.server.Store, created.Character.ID, resourceSequence, s.privateMultiplayerValue(time.Now()))
 	if err != nil {
 		return err
 	}
@@ -1974,20 +1905,24 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	if err != nil {
 		return err
 	}
-	if req.Subtype == DirectorActivitySubtypeDirectorSelection {
-		if len(req.SelectionRaw) != 0 {
-			if _, err := ParseDirectorSelection(req.SelectionRaw); err != nil {
-				return err
-			}
+	var selection DirectorSelection
+	var definition activityDefinition
+	if req.Subtype == DirectorActivitySubtypeDirectorSelection && len(req.SelectionRaw) != 0 {
+		selection, err = ParseDirectorSelection(req.SelectionRaw)
+		if err != nil {
+			return err
 		}
-		if hash, kind, ok := directorActivityHash(req.SelectionRaw); ok && isStrikeActivityType(kind) {
-			// Matchmaking is reusable, but a strike also needs its own world
-			// admission profile. Never silently launch the Tower fallback here.
-			selection, _ := ParseDirectorSelection(req.SelectionRaw)
-			definition, definitionErr := activityDefinitionForBuild(selection, s.activityBuild())
-			if definitionErr != nil || definition.Catalog == "" || definition.Adapter == nil {
-				return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", hash)
-			}
+		definition, err = activityDefinitionForBuild(selection, s.activityBuild())
+		if err != nil {
+			return err
+		}
+		if isStrikeActivityType(selection.ActivityType) && (definition.Catalog == "" || definition.Adapter == nil) {
+			return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", selection.ActivityHash)
+		}
+		if !s.activityPermission(selection) {
+			s.server.Registry.matchmaker.remove(s)
+			status := DirectorActivityStatus{Subtype: req.Subtype, Token: req.Token}
+			return s.sendEncrypted(ctx, MsgDirectorActivityResp, plain.Context, status.marshal(StatusForbidden))
 		}
 	}
 	var payload []byte
@@ -2002,9 +1937,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			break
 		}
 
-		if len(payload) == 0 {
-			payload = BuildNoPeerDirectorStatus(req)
-		}
+		payload = BuildNoPeerDirectorStatus(req)
 	case DirectorActivitySubtypePeerSetup:
 		handle := s.directorPeerSetupStatusHandle(req)
 		s.noteDirectorPeerSetup(req)
@@ -2015,8 +1948,6 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		payload = BuildPeerSetupReleaseDirectorStatus(req)
 	case DirectorActivitySubtypeDirectorSelection:
 		launchSelection := len(req.SelectionRaw) > 0
-		selection, _ := ParseDirectorSelection(req.SelectionRaw)
-		definition := activityDefinitions[selection]
 		kind := definition.Kind
 		s.mu.Lock()
 		s.restorationSelected = definition.StoryProtocol && (selection.ActivityType == directorActivityTypeStory || isStrikeActivityType(selection.ActivityType))
@@ -2085,6 +2016,11 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 	if err != nil {
 		return err
 	}
+	if !s.activityPermission(s.ownedActivitySelection()) {
+		s.server.Registry.matchmaker.remove(s)
+		status := ActivityHandoffStatus{Status: StatusForbidden, RequestToken: req.Token}
+		return s.sendEncrypted(ctx, MsgActivityHandoffStatus, plain.Context, status.Marshal())
+	}
 	endpoint := "127.0.0.1:30001"
 	if s.server != nil && strings.TrimSpace(s.server.ActivityEndpoint) != "" {
 		endpoint = strings.TrimSpace(s.server.ActivityEndpoint)
@@ -2092,6 +2028,9 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 	status, err := NewActivityHandoffStatus(req, endpoint)
 	if err != nil {
 		return err
+	}
+	if s.server != nil && s.server.Registry != nil {
+		s.server.Registry.matchmaker.launching(s)
 	}
 	if s.server != nil && s.server.Store != nil {
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, "", "activity-handoff", endpoint)
@@ -2421,18 +2360,10 @@ func (s *Session) selectedCharacterID(ctx context.Context) (string, error) {
 }
 
 func (s *Session) pushCharacterInventory(ctx context.Context) error {
-	return s.pushConstructedCharacterInventory(ctx, "")
+	return s.pushInvestmentSnapshot(ctx, "")
 }
 
-func (s *Session) pushInitialCharacterInventory(ctx context.Context) error {
-	return s.pushInvestmentSnapshot(ctx, "", true)
-}
-
-func (s *Session) pushConstructedCharacterInventory(ctx context.Context, characterID string) error {
-	return s.pushInvestmentSnapshot(ctx, characterID, false)
-}
-
-func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string, initialize bool) error {
+func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string) error {
 	if strings.TrimSpace(characterID) == "" {
 		var err error
 		characterID, err = s.selectedCharacterID(ctx)
@@ -2447,12 +2378,7 @@ func (s *Session) pushInvestmentSnapshot(ctx context.Context, characterID string
 	if err != nil {
 		return err
 	}
-	var payload []byte
-	if s.server.clientBuild == bapwire.ClientBuildOrbis56578 {
-		payload, err = orbisSelectedInvestment(ctx, s.server.Store, characterID, sequence, s.privateMultiplayerValue(time.Now()))
-	} else {
-		payload, err = BuildCharacterInvestmentResources(ctx, s.server.Store, characterID, sequence, initialize)
-	}
+	payload, err := orbisSelectedInvestment(ctx, s.server.Store, characterID, sequence, s.privateMultiplayerValue(time.Now()))
 	if err != nil {
 		return err
 	}
@@ -2496,7 +2422,7 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 		if err := json.Unmarshal(event.Payload, &req); err != nil {
 			return err
 		}
-		return s.pushConstructedCharacterInventory(ctx, req.CharacterID)
+		return s.pushInvestmentSnapshot(ctx, req.CharacterID)
 	case "item_received_bundle", "quest_update_bundle":
 		var mutation InventoryMutation
 		if err := json.Unmarshal(event.Payload, &mutation); err != nil {

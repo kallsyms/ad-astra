@@ -22,10 +22,6 @@ type InventoryMutation struct {
 	SelectedReferenceMode string `json:"selected_reference_mode"`
 }
 
-func BuildInventoryMutationResources(ctx context.Context, store *db.Store, mutation InventoryMutation) ([]byte, ResourceList, error) {
-	return BuildInventoryMutationResourcesForBuild(ctx, store, mutation, bapwire.ClientBuildPS3)
-}
-
 func BuildInventoryMutationResourcesForBuild(ctx context.Context, store *db.Store, mutation InventoryMutation, build bapwire.ClientBuild) ([]byte, ResourceList, error) {
 	if mutation.CharacterID == "" {
 		return nil, ResourceList{}, fmt.Errorf("character_id is required")

@@ -7,7 +7,7 @@ import sys
 from activity_index import array
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from client_error_catalog import decode_text
+from package_strings import decode_text
 
 
 def english_names(container, english):

@@ -2,7 +2,6 @@ package destinyapi
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"sort"
 
@@ -52,12 +51,6 @@ type characterBaseDTO struct {
 	Customization            map[string]any     `json:"customization"`
 	GrimoireScore            int                `json:"grimoireScore"`
 	PeerView                 peerViewDTO        `json:"peerView"`
-	extra                    map[string]json.RawMessage
-}
-
-func (c characterBaseDTO) MarshalJSON() ([]byte, error) {
-	type plain characterBaseDTO
-	return marshalWithExtra(plain(c), c.extra)
 }
 
 type characterViewDTO struct {
@@ -69,12 +62,6 @@ type characterViewDTO struct {
 	EmblemPath         string           `json:"emblemPath"`
 	BackgroundPath     string           `json:"backgroundPath"`
 	EmblemHash         uint32           `json:"emblemHash"`
-	extra              map[string]json.RawMessage
-}
-
-func (c characterViewDTO) MarshalJSON() ([]byte, error) {
-	type plain characterViewDTO
-	return marshalWithExtra(plain(c), c.extra)
 }
 
 type itemViewDTO struct {
@@ -103,173 +90,6 @@ type itemViewDTO struct {
 	CanEquip           bool                `json:"canEquip"`
 	CannotEquipReason  int                 `json:"cannotEquipReason"`
 	Progression        *itemProgressionDTO `json:"progression"`
-	extra              map[string]json.RawMessage
-}
-
-func (i itemViewDTO) MarshalJSON() ([]byte, error) {
-	type plain itemViewDTO
-	return marshalWithExtra(plain(i), i.extra)
-}
-
-func marshalWithExtra(primary any, extra map[string]json.RawMessage) ([]byte, error) {
-	encoded, err := json.Marshal(primary)
-	if err != nil || len(extra) == 0 {
-		return encoded, err
-	}
-	merged := make(map[string]json.RawMessage, len(extra)+16)
-	for k, v := range extra {
-		merged[k] = v
-	}
-	var owned map[string]json.RawMessage
-	if err := json.Unmarshal(encoded, &owned); err != nil {
-		return nil, err
-	}
-	for k, v := range owned {
-		merged[k] = v
-	}
-	return json.Marshal(merged)
-}
-
-var characterViewOwnedKeys = []string{
-	"characterBase",
-	"characterLevel",
-	"baseCharacterLevel",
-	"isPrestigeLevel",
-	"percentToNextLevel",
-	"emblemPath",
-	"backgroundPath",
-	"emblemHash",
-}
-
-var characterBaseOwnedKeys = []string{
-	"membershipId",
-	"membershipType",
-	"characterId",
-	"classType",
-	"classHash",
-	"raceType",
-	"raceHash",
-	"genderType",
-	"genderHash",
-	"powerLevel",
-	"dateLastPlayed",
-	"minutesPlayedThisSession",
-	"minutesPlayedTotal",
-	"currentActivityHash",
-	"lastCompletedStoryHash",
-	"stats",
-	"customization",
-	"grimoireScore",
-	"peerView",
-}
-
-var itemViewOwnedKeys = []string{
-	"itemHash",
-	"itemInstanceId",
-	"bindStatus",
-	"isEquipped",
-	"itemLevel",
-	"stackSize",
-	"qualityLevel",
-	"stats",
-	"equipRequiredLevel",
-	"damageType",
-	"talentGridHash",
-	"nodes",
-	"useCustomDyes",
-	"dyes",
-	"locked",
-	"isLocked",
-	"state",
-	"location",
-	"bucketHash",
-	"transferStatus",
-	"primaryStat",
-	"objectives",
-	"canEquip",
-	"cannotEquipReason",
-	"progression",
-}
-
-func applyCharacterSourceJSON(view *characterViewDTO, raw []byte) {
-	var fields map[string]json.RawMessage
-	if json.Unmarshal(raw, &fields) != nil || len(fields) == 0 {
-		return
-	}
-	baseRaw, ok := fields["characterBase"]
-	if !ok {
-		return
-	}
-	var baseFields map[string]json.RawMessage
-	if json.Unmarshal(baseRaw, &baseFields) != nil || baseFields == nil {
-		return
-	}
-	if v, ok := fields["isPrestigeLevel"]; ok {
-		_ = json.Unmarshal(v, &view.IsPrestigeLevel)
-	}
-	if v, ok := fields["percentToNextLevel"]; ok {
-		_ = json.Unmarshal(v, &view.PercentToNextLevel)
-	}
-	if v, ok := fields["emblemPath"]; ok {
-		_ = json.Unmarshal(v, &view.EmblemPath)
-	}
-	if v, ok := fields["backgroundPath"]; ok {
-		_ = json.Unmarshal(v, &view.BackgroundPath)
-	}
-	if v, ok := fields["emblemHash"]; ok {
-		_ = json.Unmarshal(v, &view.EmblemHash)
-	}
-	if v, ok := baseFields["minutesPlayedThisSession"]; ok {
-		_ = json.Unmarshal(v, &view.CharacterBase.MinutesPlayedThisSession)
-	}
-	if v, ok := baseFields["minutesPlayedTotal"]; ok {
-		_ = json.Unmarshal(v, &view.CharacterBase.MinutesPlayedTotal)
-	}
-	if v, ok := baseFields["lastCompletedStoryHash"]; ok {
-		_ = json.Unmarshal(v, &view.CharacterBase.LastCompletedStoryHash)
-	}
-	for _, owned := range characterViewOwnedKeys {
-		delete(fields, owned)
-	}
-	if len(fields) > 0 {
-		view.extra = fields
-	}
-	for _, owned := range characterBaseOwnedKeys {
-		delete(baseFields, owned)
-	}
-	if len(baseFields) > 0 {
-		view.CharacterBase.extra = baseFields
-	}
-}
-
-func applyItemSourceJSON(view *itemViewDTO, raw []byte) {
-	var fields map[string]json.RawMessage
-	if json.Unmarshal(raw, &fields) != nil || len(fields) == 0 {
-		return
-	}
-	if v, ok := fields["bindStatus"]; ok {
-		_ = json.Unmarshal(v, &view.BindStatus)
-	}
-	if v, ok := fields["damageType"]; ok {
-		_ = json.Unmarshal(v, &view.DamageType)
-	}
-	if v, ok := fields["transferStatus"]; ok {
-		_ = json.Unmarshal(v, &view.TransferStatus)
-	}
-	if len(view.Objectives) == 0 {
-		if v, ok := fields["objectives"]; ok {
-			var objs []objectiveDTO
-			if json.Unmarshal(v, &objs) == nil && objs != nil {
-				view.Objectives = objs
-			}
-		}
-	}
-	for _, owned := range itemViewOwnedKeys {
-		delete(fields, owned)
-	}
-	if len(fields) > 0 {
-		view.extra = fields
-	}
 }
 
 type accountInventoryDTO struct {
@@ -384,12 +204,6 @@ func charView(a db.Account, c db.Character) characterViewDTO {
 			MinutesPlayedTotal:       "0",
 		},
 	}
-	var profile struct {
-		BungieCharacter json.RawMessage `json:"bungie_character"`
-	}
-	if json.Unmarshal([]byte(c.ProgressionJSON), &profile) == nil && len(profile.BungieCharacter) > 0 {
-		applyCharacterSourceJSON(&view, profile.BungieCharacter)
-	}
 	view.CharacterBase.MembershipID = id(a.ParentKeyHex)
 	view.CharacterBase.MembershipType = investment.MembershipPlayStation
 	view.CharacterBase.CharacterID = id(c.RuntimeKeyHex)
@@ -413,17 +227,12 @@ func charView(a db.Account, c db.Character) characterViewDTO {
 	return view
 }
 
-// Account exports preserve historical provider fields while current equipment,
-// identity and progression are always projected from the local store.
 func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Character) (characterViewDTO, error) {
 	view := charView(a, c)
 	items, err := store.ItemsForCharacter(ctx, c.ID)
 	if err != nil {
 		return characterViewDTO{}, err
 	}
-	// Imported image paths are metadata for one emblem, not future choices.
-	previousEmblem := view.EmblemHash
-	view.EmblemHash = 0
 	equipment := []peerEquipmentDTO{}
 	powers := map[string]int{}
 	for _, item := range items {
@@ -437,13 +246,7 @@ func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Cha
 			view.EmblemHash = hash
 		}
 	}
-	if previousEmblem == 0 || previousEmblem != view.EmblemHash {
-		view.EmblemPath, view.BackgroundPath = "", ""
-	}
-	light, err := store.EquippedLight(c, powers)
-	if err != nil {
-		return characterViewDTO{}, err
-	}
+	light := investment.EquippedLight(powers)
 	view.CharacterBase.PowerLevel = light
 	view.CharacterBase.PeerView = peerViewDTO{Equipment: equipment}
 	// Full attribute aggregation is not implemented; provider-time totals
@@ -502,9 +305,6 @@ func itemViewWithQuests(ctx context.Context, store *db.Store, i db.Item, quests 
 		BucketHash:     investment.BucketHash(i.Bucket),
 		PrimaryStat:    &statDTO{StatHash: primaryStat, Value: i.PowerLevel, MaximumValue: 0},
 		Objectives:     objectives,
-	}
-	if raw, err := store.APIItemSource(ctx, i.ID); err == nil && raw != "" {
-		applyItemSourceJSON(&view, []byte(raw))
 	}
 	return storedItemView(ctx, store, i, def, view)
 }
@@ -623,15 +423,6 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 }
 
 func (s *Server) progression(w http.ResponseWriter, r *http.Request, store *db.Store, c db.Character) {
-	var saved struct {
-		BungieProgression *struct {
-			IsPrestigeLevel        *bool           `json:"isPrestigeLevel"`
-			PercentToNextLevel     *float64        `json:"percentToNextLevel"`
-			FactionProgressionHash *uint32         `json:"factionProgressionHash"`
-			LevelProgression       json.RawMessage `json:"levelProgression"`
-		} `json:"bungie_progression"`
-	}
-	_ = json.Unmarshal([]byte(c.ProgressionJSON), &saved)
 	progressions, err := store.ProgressionView(r.Context(), c.ID)
 	if err != nil {
 		fail(w, http.StatusInternalServerError, "Progression unavailable")
@@ -640,20 +431,6 @@ func (s *Server) progression(w http.ResponseWriter, r *http.Request, store *db.S
 	result := progressionResponseDTO{
 		Progressions:       progressions,
 		BaseCharacterLevel: c.Level,
-	}
-	if imported := saved.BungieProgression; imported != nil {
-		if imported.IsPrestigeLevel != nil {
-			result.IsPrestigeLevel = *imported.IsPrestigeLevel
-		}
-		if imported.PercentToNextLevel != nil {
-			result.PercentToNextLevel = *imported.PercentToNextLevel
-		}
-		if imported.FactionProgressionHash != nil {
-			result.FactionProgressionHash = *imported.FactionProgressionHash
-		}
-		if len(imported.LevelProgression) > 0 {
-			result.LevelProgression = imported.LevelProgression
-		}
 	}
 	if level, percent := characterLevelProgression(progressions); level != nil {
 		result.LevelProgression = level

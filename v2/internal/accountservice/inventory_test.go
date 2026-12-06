@@ -26,15 +26,15 @@ func TestInventoryWebsiteUsesOwnedGameAPI(t *testing.T) {
 	if err := s.Store.row(ctx, `SELECT id FROM aa_users WHERE username='alice'`).Scan(&uid); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Store.link(ctx, uid, "rpcn", "issuer", "alice", "Alice", ""); err != nil {
+	if err := s.Store.link(ctx, uid, "issuer", "alice", "Alice"); err != nil {
 		t.Fatal(err)
 	}
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	a, _ := store.ResolveRPCNAccount(ctx, "issuer", "alice", "Alice")
+	a, _ := store.ResolveShadNetAccount(ctx, "issuer", "alice", "Alice")
 	scoped, _ := store.WithAccount(ctx, a.ID)
 	created, _ := scoped.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan"})
 	item, err := scoped.GrantItem(ctx, db.GrantItemInput{CharacterID: created.Character.ID, PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "backpack", PowerLevel: 123})

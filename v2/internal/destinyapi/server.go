@@ -2,7 +2,6 @@
 package destinyapi
 
 import (
-	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -115,15 +114,7 @@ func fail(w http.ResponseWriter, status int, message string) {
 }
 
 func decode(r *http.Request, v any) error {
-	return decodeReader(r.Body, v)
-}
-
-func decodeBytes(raw []byte, v any) error {
-	return decodeReader(bytes.NewReader(raw), v)
-}
-
-func decodeReader(r io.Reader, v any) error {
-	d := json.NewDecoder(r)
+	d := json.NewDecoder(r.Body)
 	d.DisallowUnknownFields()
 	if e := d.Decode(v); e != nil {
 		return e
@@ -158,8 +149,8 @@ func (s *Server) authenticate(w http.ResponseWriter, r *http.Request) (identity.
 }
 
 func (s *Server) owned(ctx context.Context, p identity.Principal, accountID string) bool {
-	for _, l := range p.RPCN {
-		a, e := s.Store.FindRPCNAccount(ctx, l.Issuer, l.UserID)
+	for _, l := range p.ShadNet {
+		a, e := s.Store.FindShadNetAccount(ctx, l.Issuer, l.UserID)
 		if e == nil && a.ID == accountID {
 			return true
 		}
@@ -199,17 +190,6 @@ func methodOnly(method string, next http.Handler) http.Handler {
 			return
 		}
 		next.ServeHTTP(w, r)
-	})
-}
-
-func methodDispatch(handlers map[string]http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h, ok := handlers[r.Method]
-		if !ok {
-			fail(w, http.StatusMethodNotAllowed, "Method not allowed")
-			return
-		}
-		h.ServeHTTP(w, r)
 	})
 }
 
@@ -344,11 +324,6 @@ func (s *Server) buildMux() *http.ServeMux {
 			})))
 	}
 
-	mux.Handle("/AdAstra/Import/{$}", methodDispatch(map[string]http.Handler{
-		http.MethodGet:  s.requireAuth(s.importStatus),
-		http.MethodPost: s.requireAuth(s.importCharacter),
-	}))
-
 	// Sandbox endpoints gate on s.Sandbox and operation allowlist before auth.
 	mux.HandleFunc("/Sandbox/", s.sandbox)
 	mux.HandleFunc("/Sandbox", s.handleNotFound)
@@ -359,11 +334,7 @@ func (s *Server) buildMux() *http.ServeMux {
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	maxBody := int64(2 << 20)
-	if r.URL.Path == "/AdAstra/Import/" {
-		maxBody = 16 << 20
-	}
-	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	s.router().ServeHTTP(w, r)
@@ -455,12 +426,7 @@ func (s *Server) handleCharacterItem(w http.ResponseWriter, r *http.Request, sco
 }
 
 func (s *Server) handleCharacterActivities(w http.ResponseWriter, r *http.Request, scoped *db.Store, _ db.Account, c db.Character) {
-	activities, err := scoped.ImportedActivityAccess(r.Context(), c.ID)
-	if err != nil {
-		fail(w, http.StatusInternalServerError, "Activities unavailable")
-		return
-	}
-	data(w, activitiesResponseDTO{Available: activities})
+	data(w, activitiesResponseDTO{Available: []json.RawMessage{}})
 }
 
 func (s *Server) chooseAccount(ctx context.Context, p identity.Principal, membership string) (db.Account, error) {
@@ -471,13 +437,13 @@ func (s *Server) chooseAccount(ctx context.Context, p identity.Principal, member
 		}
 		return a, nil
 	}
-	if len(p.RPCN) != 1 {
-		return db.Account{}, errors.New("membershipId required when multiple RPCN accounts are linked")
+	if len(p.ShadNet) != 1 {
+		return db.Account{}, errors.New("membershipId required when multiple ShadNet accounts are linked")
 	}
-	l := p.RPCN[0]
-	account, err := s.Store.FindRPCNAccount(ctx, l.Issuer, l.UserID)
+	l := p.ShadNet[0]
+	account, err := s.Store.FindShadNetAccount(ctx, l.Issuer, l.UserID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return db.Account{}, errors.New("linked RPCN account has no game account; sign in to the game or import a character first")
+		return db.Account{}, errors.New("linked ShadNet account has no game account; sign in to the game first")
 	}
 	return account, err
 }
@@ -498,7 +464,7 @@ func (s *Server) mutate(w http.ResponseWriter, r *http.Request, p identity.Princ
 		return
 	}
 	if in.MembershipType != investment.MembershipPlayStation {
-		fail(w, http.StatusBadRequest, "RPCN membershipType is 2")
+		fail(w, http.StatusBadRequest, "ShadNet membershipType is 2")
 		return
 	}
 	c, e := character(r.Context(), s.Store, in.CharacterID)

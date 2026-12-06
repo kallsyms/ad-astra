@@ -329,6 +329,11 @@ func (s *Session) reserveMissionPeersLocked(ctx context.Context, r *Registry, a 
 			lockedMains[index].resourcePublishMu.Unlock()
 		}
 	}()
+	for _, main := range lockedMains {
+		if main.activityBuild() != s.activityBuild() || !main.activityPermission(a.selection) {
+			return nil, towerMembership{}, fmt.Errorf("mission reservation requires a compatible and authorized participant")
+		}
+	}
 	for _, admission := range admissions {
 		main, view := admission.main, admission.view
 		if main.missionInstance() != view {

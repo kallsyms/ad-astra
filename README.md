@@ -1,6 +1,7 @@
-# Ad Astra
+# Ad Astra for PS4
 
-Destiny 1 preservation server: `github.com/kallsyms/ad-astra`.
+This private branch serves Destiny 1 CUSA00219, application 01.33, build `56578.17.04.12.1251.evil`. Accounts are identified through shadNet. Start with a fresh database dedicated to this build. The default SQLite path is `.d1/ps4/server.sqlite`.
 
-See [service images and CI](deploy/README.md) for builds, checks and deployment,
-and [current server status](notes/private-server.md) for implementation status.
+- [Game server, signed catalog and client setup](tools/ps4/README.md#boot-and-sign-in)
+- [Verified gameplay, build-specific findings and outstanding gaps](notes/ps4-port.md)
+- [Local service images and checks](deploy/README.md)

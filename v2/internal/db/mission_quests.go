@@ -124,18 +124,6 @@ func (s *Store) applyMissionQuestProgressAttempt(ctx context.Context, accountID,
 	if claimed != 0 {
 		return finish("already-claimed")
 	}
-	err = tx.QueryRowContext(ctx, `SELECT source_json FROM imported_quest_history WHERE character_id=? AND public_hash=?`, cid, itemDefinition.QuestlineHash).Scan(&raw)
-	if err == nil {
-		var history struct{ Completed bool }
-		if err = json.Unmarshal([]byte(raw), &history); err != nil {
-			return fail(err)
-		}
-		if history.Completed {
-			return finish("imported-complete")
-		}
-	} else if !errors.Is(err, sql.ErrNoRows) {
-		return fail(err)
-	}
 	rows, err := tx.QueryContext(ctx, `SELECT i.runtime_key_hex,i.public_hash FROM items i JOIN selected_item_references r ON r.runtime_key_hex=i.runtime_key_hex AND r.character_id=i.character_id AND r.raw_bap_kind=i.raw_bap_kind WHERE i.owner_account_id=? AND i.character_id=? AND i.bucket='quest' AND i.raw_bap_kind=?`, accountID, cid, binding.RawKind)
 	if err != nil {
 		return fail(err)

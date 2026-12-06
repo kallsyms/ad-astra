@@ -10,6 +10,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestDarkWithinOpeningAndGhost(t *testing.T) {
@@ -45,7 +46,7 @@ func TestDarkWithinOpeningAndGhost(t *testing.T) {
 
 func TestDurableMissionCorrelationAndOutbox(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +136,7 @@ func TestScriptDeadlineAndRollback(t *testing.T) {
 }
 func TestConcurrentStoreRevisionConflict(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -163,7 +164,7 @@ func TestMissionCombatPersistsWithoutDuplicateCredit(t *testing.T) {
 	for _, name := range []string{"dark-within", "guardian-intro", "restoration", "warmind"} {
 		t.Run(name, func(t *testing.T) {
 			ctx := context.Background()
-			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "combat.sqlite"), "tower-solo-gold")
+			store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "combat.sqlite"), "tower-solo-gold")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -354,7 +355,7 @@ func TestDarkWithinLaterEncounterSignals(t *testing.T) {
 
 func TestDeployPreservesMissionStateAndOutbox(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "upgrade.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "upgrade.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-test a built service image using disposable SQLite state and public keys."""
+"""Smoke-test a local service image using disposable SQLite and a signed PS4 catalog."""
 import argparse
 import base64
 import json
@@ -11,6 +11,9 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def docker(*args):
@@ -42,20 +45,30 @@ def main():
     port = 8080 if args.service == "d1-server" else 8090
     name = "ad-astra-smoke-" + uuid.uuid4().hex[:12]
     with tempfile.TemporaryDirectory() as directory:
-        config = Path(directory)
-        config.chmod(0o755)
-        public_key = Path(__file__).resolve().parents[1] / "v2/internal/http/testdata/rpcn-public.pem"
-        (config / "rpcn.pem").write_bytes(public_key.read_bytes())
-        (config / "consumers.json").write_text("[]")
-        for child in config.iterdir():
-            child.chmod(0o644)
-        options = ["-rpcn-public-key", "/config/rpcn.pem", "-metrics", "0.0.0.0:9090"]
+        config = Path(directory) / "config"
+        config.mkdir(mode=0o755)
+        options = ["-shadnet-webapi", "http://127.0.0.1:31315", "-metrics", "0.0.0.0:9090"]
         env = []
         if args.service == "d1-server":
-            options += ["-seed", "none", "-http", "0.0.0.0:8080", "-trace-dir", "/data/traces"]
+            key = Path(directory) / "signing.pem"
+            doc = Path(directory) / "catalog.json"
+            doc.write_text(json.dumps({"content": {"guid": "smoke-test", "packages": [
+                {"name": "ps4_test_0065_0.pkg", "namespace": 0xd00000bb, "id": 101, "header_id": 12345}
+            ]}}))
+            subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048",
+                            "-out", key], check=True, stderr=subprocess.DEVNULL)
+            subprocess.run(["openssl", "pkey", "-in", key, "-pubout", "-out", config / "public.pem"], check=True)
+            subprocess.run(["go", "run", "./v2/cmd/d1-orbis-catalog", "sign", "-key", key, "-document", doc,
+                            "-out", config / "orbis.pb"], cwd=ROOT, check=True)
+            options += ["-http", "0.0.0.0:8080", "-orbis-manifest", "/config/orbis.pb",
+                        "-orbis-manifest-public-key", "/config/public.pem", "-trace-dir", "/data/traces"]
         else:
-            options += ["-listen", "0.0.0.0:8090", "-consumers", "/config/consumers.json"]
+            (config / "consumers.json").write_text("[]")
+            options += ["-listen", "0.0.0.0:8090", "-origin", "http://127.0.0.1:8090",
+                        "-consumers", "/config/consumers.json"]
             env = ["-e", "AD_ASTRA_ENCRYPTION_KEY=" + base64.b64encode(os.urandom(32)).decode()]
+        for child in config.iterdir():
+            child.chmod(0o644)
         emulator_args = []
         if args.qemu_static:
             emulator = args.qemu_static.resolve(strict=True)
@@ -86,12 +99,7 @@ def main():
                     time.sleep(0.25)
             if args.service == "d1-server":
                 assert "changelog history loaded" in docker("logs", name), "image is missing readable commit history"
-                manifest_request = urllib.request.Request(
-                    address + "/content/manifest",
-                    headers={"Host": "www1.signon.deadorbit.net"})
-                with urllib.request.urlopen(manifest_request, timeout=2) as response:
-                    assert response.headers.get("X-D1-Private-Server") == "content-manifest"
-                    assert response.read(), "embedded signed content manifest is empty"
+                assert get(address + "/orbis/content_manifest/m") == (config / "orbis.pb").read_bytes()
                 result = json.loads(get(address + "/D1/Platform/Destiny/SearchDestinyPlayer/2/nobody/"))
                 assert result["ErrorCode"] == 1 and result["Response"] == [], result
                 request = urllib.request.Request(address + "/D1/Platform/Destiny/EquipItem/", data=b"{}", headers={"Content-Type": "application/json"})

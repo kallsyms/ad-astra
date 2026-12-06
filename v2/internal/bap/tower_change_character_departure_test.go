@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func capturedTowerCharacterWithdrawal(t *testing.T, s *Session) SelectedAccountRequest {
@@ -49,7 +49,7 @@ func sharedTowerCharacterDeparture(t *testing.T) (*Session, *Session, *towerInst
 	s, requests := towerClaimDepartureContext(t)
 	s.selectedCoreOwned = true
 	main := s.associatedMain()
-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(t.Context(), filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

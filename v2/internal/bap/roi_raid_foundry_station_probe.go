@@ -60,12 +60,12 @@ func (activity *activityInstance) roiRaidFoundryStationRestore(source *Session, 
 	if source == nil {
 		return nil, false
 	}
-	source.mu.Lock()
-	defer source.mu.Unlock()
+	unlock := probe.Guard.lockSource(source)
+	defer unlock()
 	core := source.selectedCore
 	guard := probe.Guard
 	guard.SourceOnly, guard.Before, guard.After = true, [6]missionSensorState{}, [6]missionSensorState{}
-	if guard.validateStoryPublication(source, core) != nil {
+	if guard.validateStoryPublicationGroupLocked(source, core) != nil {
 		return nil, false
 	}
 	var commands []storySensorCommand
@@ -164,11 +164,11 @@ func (activity *activityInstance) roiRaidFoundryStationPostDeliveryAt(ctx contex
 			oldSource := publisher.sockets[0]
 			current := false
 			if oldSource != nil {
-				oldSource.mu.Lock()
+				unlock := probe.Guard.lockSource(oldSource)
 				guard := probe.Guard
 				guard.SourceOnly, guard.Before, guard.After = true, [6]missionSensorState{}, [6]missionSensorState{}
-				current = guard.validateStoryPublication(oldSource, oldSource.selectedCore) == nil
-				oldSource.mu.Unlock()
+				current = guard.validateStoryPublicationGroupLocked(oldSource, oldSource.selectedCore) == nil
+				unlock()
 			}
 			if current {
 				return nil
@@ -237,9 +237,9 @@ func (activity *activityInstance) roiRaidFoundryStationPostDeliveryAt(ctx contex
 			if len(probe.RestoreCommands) != 0 {
 				sourceCurrent := false
 				if source != nil {
-					source.mu.Lock()
-					sourceCurrent = probe.RestoreCommands[0].PublicationGuard.validateStoryPublication(source, source.selectedCore) == nil
-					source.mu.Unlock()
+					unlock := probe.Guard.lockSource(source)
+					sourceCurrent = validateStoryPublicationGuardWithGroupLocked(probe.RestoreCommands[0].PublicationGuard, source, source.selectedCore) == nil
+					unlock()
 				}
 				if !sourceCurrent {
 					activity.retireMissionPublication(probe.RestoreID, roiRaidFoundryStationKey)
@@ -306,15 +306,14 @@ func (activity *activityInstance) roiRaidFoundryStationPostDeliveryAt(ctx contex
 	if err != nil || probe == nil {
 		return err
 	}
-	source.mu.Lock()
+	unlock := probe.Guard.lockSource(source)
 	core := source.selectedCore
 	if core == nil {
-		source.mu.Unlock()
+		unlock()
 		return nil
 	}
-	probe.Guard.Group = core.MissionGroup
-	if err := probe.Guard.validateStoryPublication(source, core); err != nil {
-		source.mu.Unlock()
+	if err := probe.Guard.validateStoryPublicationGroupLocked(source, core); err != nil {
+		unlock()
 		return nil
 	}
 	for station := range 3 {
@@ -322,7 +321,7 @@ func (activity *activityInstance) roiRaidFoundryStationPostDeliveryAt(ctx contex
 		monitor, monitorOK := core.MissionAuthority[StorySensorKey{roiRaidFoundryRegistry, 27, 89 + station}].(roiRaidObjectMonitorState)
 		if !filterOK || !monitorOK || !reflect.DeepEqual(filter, roiRaidFoundryEaterFilter(false)) ||
 			monitor != (roiRaidObjectMonitorState{Filter: SensorReference{roiRaidFoundryRegistry, 33, int16(92 + station)}, Identifier: int32(use.Epoch)}) {
-			source.mu.Unlock()
+			unlock()
 			return nil
 		}
 		probe.OriginalFilters[station], probe.OriginalMonitor[station] = filter, monitor
@@ -333,7 +332,7 @@ func (activity *activityInstance) roiRaidFoundryStationPostDeliveryAt(ctx contex
 	for _, player := range players {
 		key, err := player.sensorKey(roiRaidCatalog)
 		if err != nil {
-			source.mu.Unlock()
+			unlock()
 			return err
 		}
 		if _, retained := core.MissionAuthority[key]; !retained {
@@ -343,7 +342,7 @@ func (activity *activityInstance) roiRaidFoundryStationPostDeliveryAt(ctx contex
 			probe.ColdPlayerState[key] = player.State
 		}
 	}
-	source.mu.Unlock()
+	unlock()
 	sampler.Current, sampler.Source, sampler.Challenge = probe, activity, probe.Challenge
 	if err := activity.projectStoryCommands(ctx, id, roiRaidFoundryStationCommands(probe, players)); err != nil {
 		return err
@@ -395,6 +394,11 @@ func (activity *activityInstance) prepareROIRaidFoundryStationProbe(source *Sess
 		probe.Filter, probe.Guard.Effect, players = effect.Filter, &effect, commands
 	}
 	probe.Guard.Binding = probe.Binding
+	source.mu.Lock()
+	if core := source.selectedCore; core != nil {
+		probe.Guard.Group = core.MissionGroup
+	}
+	source.mu.Unlock()
 	return probe, players, nil
 }
 
@@ -436,12 +440,12 @@ func (activity *activityInstance) roiRaidFoundryStationOriginalPublished(source 
 		!activity.storyApplied[probe.RestoreID] {
 		return false
 	}
-	source.mu.Lock()
-	defer source.mu.Unlock()
+	unlock := probe.Guard.lockSource(source)
+	defer unlock()
 	core := source.selectedCore
 	guard := probe.Guard
 	guard.SourceOnly = true
-	if guard.validateStoryPublication(source, core) != nil {
+	if guard.validateStoryPublicationGroupLocked(source, core) != nil {
 		return false
 	}
 	for station := range 3 {

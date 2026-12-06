@@ -44,7 +44,7 @@ func runROICampaignQuestFixture(t *testing.T, fullHeavy bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	offersBefore, err := accountStore.AccountOffers(t.Context())
+	offersBefore, err := accountStore.PlatformOffers(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,7 +253,7 @@ func runROICampaignQuestFixture(t *testing.T, fullHeavy bool) {
 			t.Fatal("Postmaster retrieval replaced or duplicated the sword", retained, err)
 		}
 	}
-	offersAfter, err := accountStore.AccountOffers(t.Context())
+	offersAfter, err := accountStore.PlatformOffers(t.Context())
 	if err != nil || !reflect.DeepEqual(offersBefore, offersAfter) {
 		t.Fatal("campaign progression manufactured platform offers", err)
 	}
@@ -306,6 +306,9 @@ func TestROICampaignOldCompletionDoesNotCreditLaterOwnership(t *testing.T) {
 
 func TestROICampaignDoesNotInventUnknownOrbisScalarBaseline(t *testing.T) {
 	store, account, cid, _ := freshQuestCharacterStore(t)
+	if _, err := store.UpdateCharacterProgression(t.Context(), cid, map[string]any{"orbis_native_values": nil}); err != nil {
+		t.Fatal(err)
+	}
 	setQuestCharacterRank(t, store, cid, 40)
 	roiQuestInstance(t, store, account, cid, "roi-no-native-baseline", "king-of-the-mountain", 103493304, false)
 	result, applied, err := store.ApplyQuestActivityStart(t.Context(), account, cid, "roi-no-native-baseline")

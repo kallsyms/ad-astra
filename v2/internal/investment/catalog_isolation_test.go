@@ -24,36 +24,6 @@ func TestCatalogLookupsReturnIsolatedCopies(t *testing.T) {
 		}
 	})
 
-	t.Run("demo catalog", func(t *testing.T) {
-		for _, intro := range []bool{false, true} {
-			original := DemoInventory(intro)
-			changed := DemoInventory(intro)
-			changed.UnlockFlags[99999] = 3
-			changed.History[0] ^= 1
-			changed.Progressions[0][0]++
-			changed.Items[0].Key = "caller-owned"
-			changed.Items[0].Talents.Nodes[0]++
-			changed.Items[0].Talents.Abilities[0][0]++
-			if got := DemoInventory(intro); !reflect.DeepEqual(got, original) {
-				t.Fatal("caller mutated cached inventory or nested talents")
-			}
-			for _, load := range []func(bool) []uint8{DemoAccountHistory, DemoAccountOffers} {
-				origAcc := load(intro)
-				modAcc := load(intro)
-				modAcc[0] ^= 1
-				if got := load(intro); !reflect.DeepEqual(got, origAcc) {
-					t.Fatal("caller mutated cached account state")
-				}
-			}
-			origValues := DemoNativeValues(intro)
-			modValues := DemoNativeValues(intro)
-			modValues[0]++
-			if got := DemoNativeValues(intro); !reflect.DeepEqual(got, origValues) {
-				t.Fatal("caller mutated cached native values")
-			}
-		}
-	})
-
 	t.Run("reward policies", func(t *testing.T) {
 		p, ok := QuestRewardByKind(38705)
 		if !ok {

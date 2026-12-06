@@ -3,7 +3,6 @@ package destinyapi
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -21,19 +20,19 @@ func (testAuth) Authenticate(ctx context.Context, token string) (identity.Princi
 	if token != "alice" {
 		return identity.Principal{}, nil
 	}
-	return identity.Principal{Active: true, Subject: "aa-alice", RPCN: []identity.RPCNLink{{Issuer: "issuer", UserID: "alice", OnlineID: "Alice"}}}, nil
+	return identity.Principal{Active: true, Subject: "aa-alice", ShadNet: []identity.ShadNetLink{{Issuer: "issuer", UserID: "alice", OnlineID: "Alice"}}}, nil
 }
 func apiSetup(t *testing.T) (*Server, db.Character, db.Character) {
 	t.Helper()
 	ctx := context.Background()
-	store, e := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	store, e := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"))
 	if e != nil {
 		t.Fatal(e)
 	}
 	t.Cleanup(func() { store.Close() })
 	chars := []db.Character{}
 	for _, name := range []string{"alice", "bob"} {
-		a, e := store.ResolveRPCNAccount(ctx, "issuer", name, name)
+		a, e := store.ResolveShadNetAccount(ctx, "issuer", name, name)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -146,7 +145,7 @@ func TestAnonymousProjectionAndOwnedMutations(t *testing.T) {
 }
 func TestSandboxFlagAndNestedOwnership(t *testing.T) {
 	s, alice, bob := apiSetup(t)
-	body := `{"type":"grant_item","payload":{"character_id":"` + alice.ID + `","raw_bap_kind":36366,"public_hash":481674904,"bucket":"primary","container":"backpack"}}`
+	body := `{"type":"grant_item","payload":{"character_id":"` + alice.ID + `","raw_bap_kind":36366,"public_hash":481987224,"bucket":"primary","container":"backpack"}}`
 	s.Sandbox = false
 	w := call(s, "POST", "/Sandbox/events", "alice", body)
 	if w.Code != 404 {
@@ -329,32 +328,6 @@ func TestAccountItemsExcludesPrivateVault(t *testing.T) {
 	}
 }
 
-type failingRoundTripper struct{}
-
-func (failingRoundTripper) RoundTrip(*http.Request) (*http.Response, error) {
-	return nil, errors.New("dial tcp 10.99.0.5:8090: connect: connection refused")
-}
-
-func TestImportSanitizesIdentityTransportErrors(t *testing.T) {
-	s, _, _ := apiSetup(t)
-	s.Identity = identity.Client{
-		URL:    "http://internal-auth.local:8090",
-		ID:     "live",
-		Secret: strings.Repeat("s", 32),
-		HTTP:   &http.Client{Transport: failingRoundTripper{}},
-	}
-	body := `{"membershipType":1,"membershipId":"member","characterId":"char","rpcnIssuer":"issuer","rpcnUserId":"alice"}`
-	w := call(s, "POST", "/AdAstra/Import/", "alice", body)
-	if w.Code != http.StatusBadGateway {
-		t.Fatalf("status = %d, want 502 (body=%s)", w.Code, w.Body.String())
-	}
-	for _, secret := range []string{"internal-auth.local", "10.99.0.5", "8090", "connection refused"} {
-		if strings.Contains(w.Body.String(), secret) {
-			t.Fatalf("internal identity transport detail %q leaked in response: %s", secret, w.Body.String())
-		}
-	}
-}
-
 func TestDeclarativeRoutingPrefixesTrailingSlashesAndEnvelopes(t *testing.T) {
 	s, alice, _ := apiSetup(t)
 	ctx := context.Background()
@@ -440,7 +413,6 @@ func TestDeclarativeRoutingPrefixesTrailingSlashesAndEnvelopes(t *testing.T) {
 		{http.MethodPost, "/D1/Platform/Destiny/2/Account/" + memberID + "/"},
 		{http.MethodGet, "/D1/Platform/Destiny/EquipItem/"},
 		{http.MethodPost, "/Platform/User/GetMembershipsForCurrentUser/"},
-		{http.MethodDelete, "/AdAstra/Import/"},
 		{http.MethodPost, "/AdAstra/Authorize/"},
 	}
 	for _, tc := range methodErrors {

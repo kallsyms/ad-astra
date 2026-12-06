@@ -246,7 +246,7 @@ func TestScriptRequireModulesAndCycles(t *testing.T) {
 
 func TestReloadDefinitionLiveStateMigration(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "migrate.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "migrate.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -395,7 +395,7 @@ func (s *failingCommitStore) GameEventSeen(ctx context.Context, id, eventID stri
 
 func TestReloadDefinitionFailureLeavesLiveAndStoredStateUntouched(t *testing.T) {
 	ctx := context.Background()
-	rawStore, err := db.Open(ctx, filepath.Join(t.TempDir(), "atomic.sqlite"), "none")
+	rawStore, err := db.Open(ctx, filepath.Join(t.TempDir(), "atomic.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -589,7 +589,7 @@ func TestReloadDefinitionFailureLeavesLiveAndStoredStateUntouched(t *testing.T) 
 
 func TestOpenDefinitionAutoMigratesPersistedSnapshot(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "reopen-mig.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "reopen-mig.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

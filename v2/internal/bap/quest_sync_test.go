@@ -9,13 +9,14 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestQuestProgressAfterRewardPreservesActivityParticipation(t *testing.T) {
 	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	store, e := db.Open(ctx, filepath.Join(t.TempDir(), "q.sqlite"), "tower-solo-gold")
+	store, e := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "q.sqlite"), "tower-solo-gold")
 	if e != nil {
 		t.Fatal(e)
 	}

@@ -6,17 +6,18 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func newQuestMutationTestStore(t *testing.T, ctx context.Context) (*db.Store, db.Account, db.Character) {
 	t.Helper()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "quests.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "quests.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { store.Close() })
-	account, err := store.ResolveRPCNAccount(ctx, "quest-tests", "player", "Player")
+	account, err := store.ResolveShadNetAccount(ctx, "quest-tests", "player", "Player")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +35,7 @@ func newQuestMutationTestStore(t *testing.T, ctx context.Context) (*db.Store, db
 func TestQuestProjectionRefusesLiveOrNonItemRetirement(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "projection.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "projection.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +65,7 @@ func TestQuestProjectionRefusesLiveOrNonItemRetirement(t *testing.T) {
 func TestQuestProjectionUsesCurrentQualifiedNativeAndAccountState(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "native-state.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "native-state.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,16 +84,12 @@ func TestQuestProjectionUsesCurrentQualifiedNativeAndAccountState(t *testing.T) 
 	if _, err := BuildQuestInventoryUpdate(ctx, store, character.ID, 8, nil, true); err == nil {
 		t.Fatal("quest delta inferred an absent native-values baseline")
 	}
-	values := investment.DemoNativeValues(false)
+	values := testfixture.NativeValues(false)
 	values[32], values[999] = -1, 1234567
 	if _, err := store.UpdateCharacterProgression(ctx, character.ID, map[string]any{"native_values": values}); err != nil {
 		t.Fatal(err)
 	}
 	accountHistory, err := store.UpdateAccountHistory(ctx, map[int]uint8{860: 3})
-	if err != nil {
-		t.Fatal(err)
-	}
-	offers, err := store.UpdateAccountOffers(ctx, map[int]uint8{144: 3, 255: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +102,7 @@ func TestQuestProjectionUsesCurrentQualifiedNativeAndAccountState(t *testing.T) 
 		if err != nil {
 			t.Fatal(err)
 		}
-		nativeFound, accountFound, offersFound := false, false, false
+		nativeFound, accountFound := false, false
 		for _, parent := range list.Parents {
 			for _, child := range parent.Children {
 				switch child.Token {
@@ -136,27 +133,6 @@ func TestQuestProjectionUsesCurrentQualifiedNativeAndAccountState(t *testing.T) 
 					if err != nil {
 						t.Fatal(err)
 					}
-					if spans[14].Present {
-						offersFound = true
-						for field, span := range spans {
-							if field != 14 && span.Present {
-								t.Fatalf("account offer delta replayed field%d", field)
-							}
-						}
-						reader := newBubbleReader(child.Body)
-						reader.Position = spans[14].Start
-						if !reader.bit() || reader.bit() {
-							t.Fatal("offer delta omitted current state or invented a refresh timestamp")
-						}
-						for slot, expected := range offers {
-							if !reader.bit() || uint8(reader.u(2)) != expected {
-								t.Fatalf("account offer slot%d differs from stored truth", slot)
-							}
-						}
-						if reader.err != nil {
-							t.Fatal(reader.err)
-						}
-					}
 					if !spans[10].Present {
 						continue
 					}
@@ -182,8 +158,8 @@ func TestQuestProjectionUsesCurrentQualifiedNativeAndAccountState(t *testing.T) 
 				}
 			}
 		}
-		if nativeFound != publish || !accountFound || !offersFound {
-			t.Fatal("qualified state publication mismatch", nativeFound, accountFound, offersFound, publish)
+		if nativeFound != publish || !accountFound {
+			t.Fatal("qualified state publication mismatch", nativeFound, accountFound, publish)
 		}
 	}
 }

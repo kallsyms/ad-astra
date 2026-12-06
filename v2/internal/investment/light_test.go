@@ -10,7 +10,7 @@ func TestEquippedLightWeightsMissingSlotsAndCap(t *testing.T) {
 	if got := EquippedLight(map[string]int{"primary": 300, "chest": 200, "artifact": 100}); got != 213 {
 		t.Fatal(got)
 	}
-	if got := EquippedLight(map[string]int{"primary": 400, "ghost": 400}); got != MaxLightTakenKing {
+	if got := EquippedLight(map[string]int{"primary": 400, "ghost": 400}); got != MaxLightRiseOfIron {
 		t.Fatal(got)
 	}
 	if got := EquippedLight(nil); got != 0 {

@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-func TestNewAccountStartsEmptyAndPreservesBungieImport(t *testing.T) {
+func TestNewAccountStartsEmptyAndPreservesCreatedCharacter(t *testing.T) {
 	for _, seed := range []string{"", "none", "tower-solo-gold"} {
 		t.Run("seed="+seed, func(t *testing.T) {
 			ctx := context.Background()
@@ -46,7 +46,7 @@ func TestNewAccountStartsEmptyAndPreservesBungieImport(t *testing.T) {
 			}
 			assertEmpty := func(view *Store) {
 				t.Helper()
-				account, err := view.EnsureDefaultAccount(ctx)
+				account, err := view.CurrentAccount(ctx)
 				if err != nil || account.ID == "local-account" || account.SelectedCharacterID != "" {
 					t.Fatalf("unexpected assignment: %+v %v", account, err)
 				}
@@ -62,7 +62,7 @@ func TestNewAccountStartsEmptyAndPreservesBungieImport(t *testing.T) {
 			first := login("first")
 			assertEmpty(first)
 			assertEmpty(login("first"))
-			imported, err := first.ImportBungieCharacter(ctx, accountImportSnapshot(t))
+			created, err := first.CreateCharacter(ctx, CreateCharacterInput{Class: "hunter"})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -73,8 +73,8 @@ func TestNewAccountStartsEmptyAndPreservesBungieImport(t *testing.T) {
 			}
 			defer root.Close()
 			chars, err := login("first").ListCharacters(ctx)
-			if err != nil || len(chars) != 1 || chars[0].ID != imported.CharacterID {
-				t.Fatalf("login lost or added to import: %v %v", chars, err)
+			if err != nil || len(chars) != 1 || chars[0].ID != created.Character.ID {
+				t.Fatalf("login changed roster: %v %v", chars, err)
 			}
 			assertEmpty(login("second"))
 		})
@@ -82,7 +82,7 @@ func TestNewAccountStartsEmptyAndPreservesBungieImport(t *testing.T) {
 }
 
 func TestUnknownSeedRejected(t *testing.T) {
-	s, err := Open(context.Background(), filepath.Join(t.TempDir(), "bad-seed.sqlite"), "non")
+	s, err := openFixture(context.Background(), filepath.Join(t.TempDir(), "bad-seed.sqlite"), "non")
 	if err == nil {
 		s.Close()
 		t.Fatal("misspelled seed silently created demo data")

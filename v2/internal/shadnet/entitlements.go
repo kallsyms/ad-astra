@@ -17,12 +17,13 @@ const EntitlementServiceLabel = 0
 // endpoint returns active rows for the OAuth grant's exact title and service;
 // no admin token, account.token or protected entitlement key is involved.
 type Entitlement struct {
-	ID           string `json:"id"`
-	Type         string `json:"entitlement_type"`
-	Active       bool   `json:"active_flag"`
-	ActiveDate   int64  `json:"active_date"`
-	InactiveDate *int64 `json:"inactive_date"`
-	Consumable   bool   `json:"is_consumable"`
+	ID           string    `json:"id"`
+	Type         string    `json:"entitlement_type"`
+	Active       bool      `json:"active_flag"`
+	ActiveDate   int64     `json:"active_date"`
+	InactiveDate *int64    `json:"inactive_date"`
+	Consumable   bool      `json:"is_consumable"`
+	ExpiresAt    time.Time `json:"-"` // Effective lifetime of the verified observation.
 }
 
 type entitlementResponse struct {
@@ -58,6 +59,9 @@ func (c *Client) EntitlementsForVerifiedIdentity(ctx context.Context, access str
 	if err != nil {
 		return nil, err
 	}
+	if response.Entitlements == nil {
+		return nil, errors.New("missing commercial entitlement list")
+	}
 	now := time.Now()
 	var active []Entitlement
 	seen := map[string]bool{}
@@ -69,6 +73,10 @@ func (c *Client) EntitlementsForVerifiedIdentity(ctx context.Context, access str
 		if row.Type != "unified" || !row.Active || row.Consumable || row.ActiveDate > now.Unix() ||
 			row.InactiveDate != nil && *row.InactiveDate <= now.Unix() {
 			continue
+		}
+		row.ExpiresAt = response.Expiration
+		if row.InactiveDate != nil && time.Unix(*row.InactiveDate, 0).Before(row.ExpiresAt) {
+			row.ExpiresAt = time.Unix(*row.InactiveDate, 0).UTC()
 		}
 		active = append(active, row)
 	}

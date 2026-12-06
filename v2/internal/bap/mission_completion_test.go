@@ -14,6 +14,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
@@ -258,7 +259,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), seed)
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -861,7 +862,7 @@ func countdownTestGame(t *testing.T, store game.Store) *game.Instance {
 func TestMissionResultsCountdownRetriesDurableEvent(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "countdown.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "countdown.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"path/filepath"
-	"strings"
 	"sync"
 	"testing"
 
@@ -74,65 +73,6 @@ func TestIndependentUnlockEditsPreserveOtherSlotsAndMetadata(t *testing.T) {
 	flags, err = investment.CharacterUnlockFlags(cleared.ProgressionJSON)
 	if _, exists := flags[3]; err != nil || exists || flags[7] != 7 {
 		t.Fatal("clear changed another override", flags, err)
-	}
-}
-
-func TestImportRequiresLevelBaselineAndRewardsPreserveImportedLevel(t *testing.T) {
-	ctx := context.Background()
-	root := openTestStore(t, ctx)
-	defer root.Close()
-	scoped, _ := foreignAccountView(t, root)
-	before, err := scoped.ListCharacters(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, progression := range []string{`{}`, `{"levelProgression":{"progressionHash":1716568313}}`, `{"levelProgression":{"progressionHash":1716568313,"currentProgress":0}}`} {
-		snapshot := accountImportSnapshot(t)
-		snapshot.Progression = json.RawMessage(progression)
-		if _, err := scoped.ImportBungieCharacter(ctx, snapshot); err == nil {
-			t.Fatalf("accepted incomplete/inconsistent level baseline: %s", progression)
-		}
-		after, err := scoped.ListCharacters(ctx)
-		if err != nil || len(after) != len(before) {
-			t.Fatal("rejected import left a character", after, err)
-		}
-	}
-	imported, err := scoped.ImportBungieCharacter(ctx, accountImportSnapshot(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := scoped.Character(ctx, imported.CharacterID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, _ := json.Marshal(map[string]string{"owner": c.AccountID + "/" + c.ID})
-	if err = root.CommitGameState(ctx, "import-xp", 0, state, []byte(`{}`)); err != nil {
-		t.Fatal(err)
-	}
-	level, _ := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
-	award := ActivityAward{InstanceID: "import-xp", EventID: "xp", AccountID: c.AccountID, CharacterID: c.ID, Progressions: []ActivityProgressionAward{{Slot: level.Slot, Amount: 1000}}}
-	if _, applied, err := scoped.ApplyActivityAward(ctx, award); err != nil || !applied {
-		t.Fatal(applied, err)
-	}
-	c, err = scoped.Character(ctx, c.ID)
-	if err != nil || c.Level != 40 {
-		t.Fatal("imported level changed on XP award", c.Level, err)
-	}
-	// Existing partial imports from older versions fail atomically until their
-	// missing authoritative baseline is repaired; zero is not a safe substitute.
-	if _, err = root.db.ExecContext(ctx, `DELETE FROM reward_progressions WHERE character_id=? AND slot=?`, c.ID, level.Slot); err != nil {
-		t.Fatal(err)
-	}
-	award.EventID = "legacy-partial"
-	if _, applied, err := scoped.ApplyActivityAward(ctx, award); err == nil || applied || !strings.Contains(err.Error(), "baseline") {
-		t.Fatal(applied, err)
-	}
-	if _, found, err := scoped.ActivityAwardReceipt(ctx, award.InstanceID, award.EventID, c.ID); err != nil || found {
-		t.Fatal("failed award committed receipt", found, err)
-	}
-	c, err = scoped.Character(ctx, c.ID)
-	if err != nil || c.Level != 40 {
-		t.Fatal("failed award lowered level", c.Level, err)
 	}
 }
 

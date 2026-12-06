@@ -112,29 +112,19 @@ func TestOrbisOrdinaryOwnedWretchedQuestPublishesInNativeQuestRange(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertProfile := func(body []byte, native bool) {
+	assertProfile := func(body []byte) {
 		t.Helper()
-		reader := newBubbleReader(body)
-		if native {
-			reader.build = bapwire.ClientBuildOrbis56578
-		}
-		spans, err := scanSelectedSchemaState(reader, SchemaSelectedCharacter, -1, 0, true)
-		if err != nil {
-			t.Fatal(err)
-		}
+		spans := orbisInvestmentSpans(t, body, SchemaSelectedCharacter)
 		members := spans[3].Children[1].Children
-		target, raw := canonicalSlot, uint64(definition.RawKind)
-		if native {
-			target, raw = canonicalSlot-278+290, uint64(uint16(8445)^0x8000)
-			if len(members) != 340 || spans[12].Present {
-				t.Fatalf("native membership children=%d, scalar vector present=%v", len(members), spans[12].Present)
-			}
+		if len(members) != 340 || !spans[12].Present {
+			t.Fatalf("native membership children=%d, scalar vector present=%v", len(members), spans[12].Present)
 		}
-		if members[target].Children[0].Value != raw || members[target].Children[1].Value != 0x60000000000000ee {
-			t.Fatal("owned Wretched step is outside this build's quest range", target)
+		target := canonicalSlot - 278 + 290
+		if members[target].Children[0].Value != uint64(uint16(8445)^0x8000) || members[target].Children[1].Value != 0x60000000000000ee {
+			t.Fatal("owned Wretched step is outside its native quest range", target)
 		}
 	}
-	assertProfile(rows[0].Body, true)
+	assertProfile(rows[0].Body)
 	// The same normal mutation publication must use the same native range.
 	payload, err := BuildQuestInventoryUpdateForBuild(ctx, store, character.ID, 8, nil, false, bapwire.ClientBuildOrbis56578)
 	if err != nil {
@@ -146,7 +136,7 @@ func TestOrbisOrdinaryOwnedWretchedQuestPublishesInNativeQuestRange(t *testing.T
 	}
 	for _, child := range list.Parents[0].Children {
 		if child.Token == orbisProfileChecksum {
-			assertProfile(child.Body, true)
+			assertProfile(child.Body)
 		}
 	}
 	after, err := store.ListSelectedItemReferences(ctx, character.ID)

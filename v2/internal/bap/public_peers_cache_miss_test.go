@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 // Overlapping main sessions for one account (for example a reconnect before
@@ -17,12 +18,12 @@ import (
 func TestPublicCompactPageSkipsSameAccountCacheMisses(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"), "tower-solo-gold")
+	root, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "rpcn", "remote", "Remote")
+	account, err := root.ResolveShadNetAccount(ctx, "rpcn", "remote", "Remote")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -138,8 +138,6 @@ func (s *Server) newMux(enforceAccess bool) *http.ServeMux {
 	}, http.MethodGet, http.MethodPost)
 	register("/quests", s.handleQuests, http.MethodGet, http.MethodPost)
 	register("/quests/vendor_actions", s.handleQuestVendorActions, http.MethodGet)
-	register("/unlock_flags", s.handleUnlockFlags, http.MethodGet)
-	register("/character_unlock_flags", s.handleCharacterUnlockFlags, http.MethodGet, http.MethodPost)
 	register("/events", s.handleEvent, http.MethodPost)
 	register("/item_received", s.handleItemReceived, http.MethodPost)
 	register("/last_destination", s.handleLastDestination, http.MethodPost)
@@ -245,18 +243,6 @@ func parseFlexibleUint(value string, bitSize int) (uint64, error) {
 		base = 16
 	}
 	return strconv.ParseUint(text, base, bitSize)
-}
-
-func queryBool(r *http.Request, name string) (bool, error) {
-	text := strings.TrimSpace(r.URL.Query().Get(name))
-	if text == "" {
-		return false, nil
-	}
-	value, err := strconv.ParseBool(text)
-	if err != nil {
-		return false, fmt.Errorf("%s: %w", name, err)
-	}
-	return value, nil
 }
 
 func (s *Server) decodeJSON(r *http.Request, value any, strict bool) error {

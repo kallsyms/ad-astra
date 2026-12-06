@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-
 	"encoding/hex"
 	"encoding/json"
 	"os"
@@ -26,7 +25,6 @@ func TestMissionGroupPatrolNativeReservationThroughOwnPlayerStartup(t *testing.T
 		t.Fatal("actual Moon Patrol selector changed", selection, err)
 	}
 	leader, follower, _, _ := newMissionGroupPairForSelection(t, selection)
-	bindMissionPairLocally(t, leader, follower)
 	startPatrolPairInvestmentWriters(t, leader, follower)
 	requests := nativeBareMissionRequests(t)
 	parseJoin := func(name string) SelectedAccountJoin {
@@ -458,7 +456,6 @@ func TestMissionGroupPatrolRejectsUnqualifiedBareGuest(t *testing.T) {
 	for _, negative := range []string{"unbound-stream", "foreign-account", "foreign-character", "unreserved"} {
 		t.Run(negative, func(t *testing.T) {
 			leader, follower, template, reservation := newMissionGroupPairForSelection(t, moonPatrolActivity)
-			bindMissionPairLocally(t, leader, follower)
 			host := admitLocalMissionService(t, leader, "patrol-host", missionGroupJoinIdentity(t, leader, template, 1))
 			join := missionGroupJoinIdentity(t, follower, template, 2)
 			join.ServiceToken = host.selectedCore.Join.ServiceToken
@@ -470,9 +467,9 @@ func TestMissionGroupPatrolRejectsUnqualifiedBareGuest(t *testing.T) {
 			stream := bareMissionTransport(t, follower, "patrol-rejected-guest")
 			switch negative {
 			case "unbound-stream":
-				delete(stream.server.LocalAccountBindings, connectionHost(stream.remote))
+				stream.authenticatedAccountID = ""
 			case "foreign-account":
-				stream.server.LocalAccountBindings[connectionHost(stream.remote)] = leader.registryAccountID()
+				stream.authenticatedAccountID = leader.authenticatedAccountID
 			case "foreign-character":
 				join.Identity.CharacterKey++
 			}

@@ -45,10 +45,32 @@ func buildOrbisInventoryUpdate(ctx context.Context, store *db.Store, characterID
 	if err != nil {
 		return nil, err
 	}
-	rows, err := orbisCharacterRows(ctx, store, characterKey)
+	// The account owns vault membership and currencies independently of the
+	// selected profile. Rebuild its shared references on withdrawals as well
+	// as deposits so that emptied slots are cleared on a connected client.
+	state, err := loadCharacterInvestmentState(ctx, store, characterID)
 	if err != nil {
 		return nil, err
 	}
+	scoped, err := store.WithAccount(ctx, state.Character.AccountID)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := orbisInventoryRows(ctx, scoped, characterKey, state)
+	if err != nil {
+		return nil, err
+	}
+	currencies, err := scoped.AccountCurrencies(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var account SchemaBitWriter
+	account.WriteUint(0, 6)
+	if err := writeAccountInventoryReferences(&account, state.Items, currencies, bapwire.ClientBuildOrbis56578); err != nil {
+		return nil, err
+	}
+	account.WriteUint(0, orbisAccountFields-7)
+	rows = append(rows, ResourceChild{Token: orbisAccountChecksum, Key: accountKey, Body: account.Bytes()})
 	parent := ResourceParent{Type: ResourceParentInvestment, Key: accountKey, Sequence: sequence,
 		Children: append(retired, rows...)}
 	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()

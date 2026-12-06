@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 type strikeHarness struct {
@@ -340,7 +340,7 @@ func TestDevilsLairCheckpointAndDurableSQLiteOutbox(t *testing.T) {
 
 	t.Run("sqlite-durable-death-witnesses-and-outbox", func(t *testing.T) {
 		ctx := context.Background()
-		store, err := db.Open(ctx, filepath.Join(t.TempDir(), "strike.sqlite"), "tower-solo-gold")
+		store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "strike.sqlite"), "tower-solo-gold")
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -10,12 +10,15 @@ import (
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
+
+var retailBAPTokenKey, retailBAPTokenMACKey = bapwire.DefaultTokenKeys()
 
 func TestAuthenticatedBAPRejectsBypassAndBindsAccount(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "auth.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "auth.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,12 +34,12 @@ func TestAuthenticatedBAPRejectsBypassAndBindsAccount(t *testing.T) {
 	for _, role := range []string{"main", "activity"} {
 		for _, valid := range []bool{false, true} {
 			t.Run(role+map[bool]string{false: "-forged", true: "-valid"}[valid], func(t *testing.T) {
-				server := &Server{Store: store, Registry: NewRegistry(), Role: role, RequireAuthentication: true}
+				server := &Server{Store: store, Registry: NewRegistry(), Role: role}
 				remote, client := net.Pipe()
 				defer client.Close()
 				client.SetDeadline(time.Now().Add(3 * time.Second))
 				done := make(chan struct{})
-				go func() { server.handleConn(ctx, remote); close(done) }()
+				go func() { server.handleAdmittedConn(ctx, remote, func() {}); close(done) }()
 				credential := append([]byte(nil), token...)
 				if !valid {
 					credential[0] ^= 1
@@ -96,7 +99,7 @@ func TestAuthenticatedBAPRejectsBypassAndBindsAccount(t *testing.T) {
 
 func TestAuthenticatedTowerStreamsBehindSameNAT(t *testing.T) {
 	r := NewRegistry()
-	server := &Server{RequireAuthentication: true, Registry: r}
+	server := &Server{authenticated: true, Registry: r}
 	alice := &Session{id: "a", role: "main", remote: "192.0.2.1:1", authenticatedAccountID: "alice", server: server}
 	bob := &Session{id: "b", role: "main", remote: "192.0.2.1:2", authenticatedAccountID: "bob", server: server}
 	r.register(alice)
@@ -111,7 +114,7 @@ func TestAuthenticatedEmptyAccountCanLoadRoster(t *testing.T) {
 	for _, seed := range []string{"none", "tower-solo-gold"} {
 		t.Run(seed, func(t *testing.T) {
 			ctx := context.Background()
-			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "new.sqlite"), seed)
+			store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "new.sqlite"), seed)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -128,7 +131,7 @@ func TestAuthenticatedEmptyAccountCanLoadRoster(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			s := &Session{role: "main", server: &Server{Store: view, RequireAuthentication: true}, outbound: make(chan outboundBatch, 2)}
+			s := &Session{role: "main", server: &Server{Store: view, authenticated: true}, outbound: make(chan outboundBatch, 2)}
 			roster, err := s.characterRosterMessage(ctx, 1)
 			if err != nil {
 				t.Fatal(err)
@@ -141,7 +144,7 @@ func TestAuthenticatedEmptyAccountCanLoadRoster(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			bootstrap, err := BuildAccountInvestmentResources(ctx, view, owned, 0, 1)
+			bootstrap, err := fixtureAccountInvestmentResources(ctx, view, owned, 0, 1)
 			if err != nil {
 				t.Fatal(err)
 			}

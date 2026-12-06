@@ -113,11 +113,7 @@ func (s *Session) detailsAccountAuthorized() bool {
 	if s == nil || s.closed.Load() || s.role != "main" || s.server == nil || s.server.Registry == nil || s.server.Store == nil {
 		return false
 	}
-	if s.server.RequireAuthentication {
-		return s.authenticatedAccountID != ""
-	}
-	bound := s.server.LocalAccountBindings[connectionHost(s.remote)]
-	return bound != "" && bound == s.registryAccountID()
+	return s.authenticatedAccountID != ""
 }
 
 func (s *Session) detailsAccount(ctx context.Context) (string, string, uint64, uint64, bool) {

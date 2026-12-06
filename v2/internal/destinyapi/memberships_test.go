@@ -43,8 +43,8 @@ func TestCurrentMembershipsAreOwnedAndDoNotProvision(t *testing.T) {
 		t.Fatal("membership ownership mismatch", got.Body.String())
 	}
 	before, _ := s.Store.ListAccounts(context.Background())
-	for _, links := range [][]identity.RPCNLink{nil, {{Issuer: "issuer", UserID: "never-played", OnlineID: "alice"}}} {
-		s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "new-user", RPCN: links}}
+	for _, links := range [][]identity.ShadNetLink{nil, {{Issuer: "issuer", UserID: "never-played", OnlineID: "alice"}}} {
+		s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "new-user", ShadNet: links}}
 		got = call(s, "GET", path, "valid", "")
 		if err := json.Unmarshal(got.Body.Bytes(), &envelope); err != nil {
 			t.Fatal(err)
@@ -64,49 +64,6 @@ func TestCurrentMembershipsAreOwnedAndDoNotProvision(t *testing.T) {
 	}
 }
 
-func TestImportStatusUsesOwnedHistoryAndCurrentRoster(t *testing.T) {
-	s, alice, bob := apiSetup(t)
-	ctx := context.Background()
-	for _, c := range []db.Character{alice, bob} {
-		scoped, _ := s.Store.WithAccount(ctx, c.AccountID)
-		_, err := scoped.ImportBungieCharacter(ctx, identity.Snapshot{MembershipType: 1, MembershipID: "source-" + c.AccountID, Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source-" + c.AccountID, CharacterID: "source-" + c.ID, ClassType: 0}, Level: 1}, Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":0}}`)})
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	if got := call(s, "GET", "/AdAstra/Import/", "", ""); got.Code != 401 {
-		t.Fatal("anonymous import history accepted")
-	}
-	got := call(s, "GET", "/AdAstra/Import/", "alice", "")
-	var out struct {
-		Response struct {
-			Accounts []struct {
-				Count int `json:"characterCount"`
-				Limit int `json:"characterLimit"`
-			}
-			Imports []db.BungieImportSource
-		}
-	}
-	if err := json.Unmarshal(got.Body.Bytes(), &out); err != nil {
-		t.Fatal(err)
-	}
-	if got.Code != 200 || len(out.Response.Accounts) != 1 || out.Response.Accounts[0].Count != 2 || out.Response.Accounts[0].Limit != 3 || len(out.Response.Imports) != 1 || out.Response.Imports[0].CharacterID != "source-"+alice.ID {
-		t.Fatal("wrong import eligibility", got.Body.String())
-	}
-	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "new", RPCN: []identity.RPCNLink{{Issuer: "issuer", UserID: "new"}}}}
-	got = call(s, "GET", "/AdAstra/Import/", "valid", "")
-	if err := json.Unmarshal(got.Body.Bytes(), &out); err != nil {
-		t.Fatal(err)
-	}
-	if got.Code != 200 || len(out.Response.Accounts) != 1 || out.Response.Accounts[0].Count != 0 || len(out.Response.Imports) != 0 {
-		t.Fatal("new account not empty", got.Body.String())
-	}
-	accounts, _ := s.Store.ListAccounts(ctx)
-	if len(accounts) != 2 {
-		t.Fatal("status read provisioned an account")
-	}
-}
-
 func TestAccountRelativeReadsNeverProvisionOrRename(t *testing.T) {
 	s, alice, _ := apiSetup(t)
 	ctx := context.Background()
@@ -115,7 +72,7 @@ func TestAccountRelativeReadsNeverProvisionOrRename(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The principal's current display name differs from stored game state.
-	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "aa-alice", RPCN: []identity.RPCNLink{{Issuer: "issuer", UserID: "alice", OnlineID: "New Provider Name"}}}}
+	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "aa-alice", ShadNet: []identity.ShadNetLink{{Issuer: "issuer", UserID: "alice", OnlineID: "New Provider Name"}}}}
 	for _, path := range []string{"/D1/Platform/Destiny/2/MyAccount/Vault/", "/Sandbox/characters"} {
 		if got := call(s, "GET", path, "valid", ""); got.Code != 200 {
 			t.Fatal(path, got.Code, got.Body.String())
@@ -125,7 +82,7 @@ func TestAccountRelativeReadsNeverProvisionOrRename(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(before, after) {
 		t.Fatal("authenticated GET renamed account or touched timestamp", err)
 	}
-	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "new-user", RPCN: []identity.RPCNLink{{Issuer: "issuer", UserID: "never-played", OnlineID: "New Player"}}}}
+	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "new-user", ShadNet: []identity.ShadNetLink{{Issuer: "issuer", UserID: "never-played", OnlineID: "New Player"}}}}
 	for _, path := range []string{"/D1/Platform/Destiny/2/MyAccount/Vault/", "/Sandbox/characters"} {
 		got := call(s, "GET", path, "valid", "")
 		if got.Code < 400 || !strings.Contains(got.Body.String(), "no game account") {

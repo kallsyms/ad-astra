@@ -76,7 +76,7 @@ def inspect_profile(connection, account_id, character_id, expected_display_name,
     else:
         report["account"] = dict(account)
         if account["display_name"] != expected_display_name:
-            issue("display_identity_mismatch", "Stored display name differs from expected public RPCN identity.")
+            issue("display_identity_mismatch", "Stored display name differs from expected public shadNet identity.")
         if account["selected_character_id"] != character_id:
             issue("selected_character_mismatch", "Account selection differs from the requested trial character.")
     if character is None:
@@ -167,7 +167,7 @@ def main(argv=None):
     parser.add_argument("db", type=Path, help="existing trial SQLite DB or consistent SQLite backup")
     parser.add_argument("--account", required=True)
     parser.add_argument("--character", required=True)
-    parser.add_argument("--expected-display-name", required=True, help="public RPCN name; no credentials")
+    parser.add_argument("--expected-display-name", required=True, help="public shadNet name; no credentials")
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--require-primary", action="store_true", help="require equipped primary for combat; omit for weaponless intro")
     args = parser.parse_args(argv)

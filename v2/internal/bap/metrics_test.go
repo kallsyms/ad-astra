@@ -3,10 +3,12 @@ package bap
 import (
 	"context"
 	"net"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/prometheus/client_golang/prometheus"
 )
@@ -111,12 +113,20 @@ func TestBAPMetricsRejectedConnectionAndCancellation(t *testing.T) {
 		m := observability.New("d1", nil)
 		r := NewRegistry()
 		m.Registry.MustRegister(NewMetricsCollector(r))
-		// Missing auth store rejects immediately. A nonauthenticated idle connection
-		// exercises cancellation of a pending frame read.
-		server := &Server{RequireAuthentication: !cancelled, Registry: r, Metrics: m, Role: "main"}
+		// A missing store rejects immediately. A configured listener can be
+		// canceled while its first credential frame is still pending.
+		server := &Server{Registry: r, Metrics: m, Role: "main"}
+		if cancelled {
+			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "auth.sqlite"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			server.Store = store
+		}
 		a, b := net.Pipe()
 		done := make(chan struct{})
-		go func() { server.handleConn(ctx, a); close(done) }()
+		go func() { server.handleAdmittedConn(ctx, a, func() {}); close(done) }()
 		if cancelled {
 			cancel()
 		}

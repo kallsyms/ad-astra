@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Iterable
 
 from analyze_bap7b_capture import parse_bap7b_payload
-from resolve_bap7b_descriptors import (
+from static_bap_schema import (
     INLINE_SCHEMA_FIELD_ENTRY_OFFSET,
     INLINE_SCHEMA_FIELD_ENTRY_SIZE,
     SCHEMA_FIELD_ENTRY_OFFSET,
@@ -882,7 +882,7 @@ def iter_selected_account_payloads(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--elf-image", default=".d1/ps3-capture/EBOOT.1.24.elf")
+    parser.add_argument("--elf-image", required=True, help="descriptor source for the historical wire schema baseline")
     parser.add_argument("--elf-address-delta", type=parse_int, default=0x10000)
     schema = parser.add_mutually_exclusive_group(required=True)
     schema.add_argument("--handle", type=parse_int)

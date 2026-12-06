@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
-	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func fireteamParticipation(blob []byte, stamp uint64) []byte {
@@ -77,12 +77,12 @@ func TestFireteamParticipation(t *testing.T) {
 func TestFireteamSubscriptionUsesPeerAndRevokesOnClose(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "fireteam.sqlite"), "tower-solo-gold")
+	root, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "fireteam.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "rpcn", "guest", "Guest")
+	account, err := root.ResolveShadNetAccount(ctx, "rpcn", "guest", "Guest")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,7 +172,7 @@ func TestFireteamSubscriptionUsesPeerAndRevokesOnClose(t *testing.T) {
 func TestTowerFireteamAdmissionRequiresLiveReservationAndOwnCharacter(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "tower.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "tower.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,7 +188,7 @@ func TestTowerFireteamAdmissionRequiresLiveReservationAndOwnCharacter(t *testing
 	for _, name := range []string{"admitted", "unreserved", "other-character", "retired", "occupied", "full"} {
 		t.Run(name, func(t *testing.T) {
 			registry := NewRegistry()
-			server := &Server{Store: store, Registry: registry, SharedTower: true, RequireAuthentication: true}
+			server := &Server{Store: store, Registry: registry, SharedTower: true, authenticated: true}
 			host := &Session{id: "host", role: "main", authenticatedAccountID: "host", server: server}
 			main := &Session{id: "guest-main", role: "main", authenticatedAccountID: "guest", server: server}
 			world := &Session{id: "world", role: "activity", authenticatedAccountID: "host", server: server}

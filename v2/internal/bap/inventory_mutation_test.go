@@ -7,18 +7,20 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestCommittedInventoryMutationUsesOwnedStateAfterEnqueue(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "mutation.sqlite"), "none")
+	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "mutation.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "mutation", "1456", "Inventory")
+	account, err := root.ResolveShadNetAccount(ctx, "mutation", "1456", "Inventory")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,17 +114,17 @@ func TestCommittedInventoryMutationUsesOwnedStateAfterEnqueue(t *testing.T) {
 	}
 	// Reordered notification for an item already consumed must not resurrect it.
 	mutation.RuntimeKeyHex = consumed
-	if _, _, err = BuildInventoryMutationResources(ctx, store, mutation); err == nil {
+	if _, _, err = BuildInventoryMutationResourcesForBuild(ctx, store, mutation, bapwire.ClientBuildOrbis56578); err == nil {
 		t.Fatal("stale creation accepted")
 	}
 	mutation.RuntimeKeyHex = replacement
 	mutation.OldRuntimeKeyHex = retained
-	if _, _, err = BuildInventoryMutationResources(ctx, store, mutation); err == nil {
+	if _, _, err = BuildInventoryMutationResourcesForBuild(ctx, store, mutation, bapwire.ClientBuildOrbis56578); err == nil {
 		t.Fatal("existing item tombstoned")
 	}
 	mutation.OldRuntimeKeyHex = consumed
 	mutation.ParentKeyHex = "4000000000000001"
-	if _, _, err = BuildInventoryMutationResources(ctx, store, mutation); err == nil {
+	if _, _, err = BuildInventoryMutationResourcesForBuild(ctx, store, mutation, bapwire.ClientBuildOrbis56578); err == nil {
 		t.Fatal("foreign parent accepted")
 	}
 }
@@ -130,7 +132,7 @@ func TestCommittedInventoryMutationUsesOwnedStateAfterEnqueue(t *testing.T) {
 func TestEnqueuePreservesExplicitSiblingResourceIdentity(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "siblings.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "siblings.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,7 +149,7 @@ func TestEnqueuePreservesExplicitSiblingResourceIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 	key, _ := parseHexUint64(created.Character.RuntimeKeyHex)
-	body, err := BuildAccountInvestmentResources(ctx, store, account, key, 1)
+	body, err := fixtureAccountInvestmentResources(ctx, store, account, key, 1)
 	if err != nil {
 		t.Fatal(err)
 	}

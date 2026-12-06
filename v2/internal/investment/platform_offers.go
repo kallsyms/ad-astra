@@ -12,6 +12,8 @@ import (
 const OrbisPlatformOfferLimit = 64
 const OrbisAccountOfferCapacity = 512
 const OrbisAccountOfferOwnedWire uint8 = 3 // Native enum2 plus schema80800302 bias1.
+const OrbisRiseOfIronOffer uint32 = 0xe010002e
+const OrbisTakenKingOffer uint32 = 0xe010000c
 const OrbisPrivateMultiplayerOffer uint32 = 0xe0000002
 
 // The native CheckPlus result produces this key. It is a current session

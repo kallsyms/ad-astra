@@ -49,6 +49,7 @@ const (
 const (
 	DefaultSelectedAccountVariant = 1
 	StatusOK                      = 200
+	StatusForbidden               = 403
 )
 
 const (
@@ -763,10 +764,14 @@ type DirectorActivityStatus struct {
 }
 
 func (s DirectorActivityStatus) Marshal() []byte {
+	return s.marshal(StatusOK)
+}
+
+func (s DirectorActivityStatus) marshal(status uint16) []byte {
 	enc := wire.NewEncoder()
 	enc.Varint(1, uint64(s.Subtype))
 	enc.Varint(2, s.Token)
-	return append(statusProtobuf(StatusOK, enc.BytesValue()), s.Body...)
+	return append(statusProtobuf(status, enc.BytesValue()), s.Body...)
 }
 
 func statusProtobuf(status uint16, body []byte) []byte {

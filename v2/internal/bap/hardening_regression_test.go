@@ -15,8 +15,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestPackageSceneCatalogLoadsLazilyAndMatchesSensedSchemaIndex(t *testing.T) {
@@ -515,7 +515,7 @@ func TestPublicPeersMalformedKeyAndNilStoreSafety(t *testing.T) {
 	nilPeer := &Session{id: "main-nil-store", role: "main", localOnlineName: "ghost"}
 	reg.register(nilPeer)
 
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "peers.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -540,7 +540,7 @@ func TestPublicPeersMalformedKeyAndNilStoreSafety(t *testing.T) {
 	requester := &Session{
 		id:       "main-requester",
 		role:     "main",
-		server:   &Server{Store: store, Registry: reg, SharedTower: true, RequireAuthentication: true},
+		server:   &Server{Store: store, Registry: reg, SharedTower: true, authenticated: true},
 		outbound: make(chan outboundBatch, 4),
 	}
 	reg.register(requester)

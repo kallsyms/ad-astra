@@ -29,7 +29,7 @@ func DefaultTokenKeys() (key, macKey []byte) {
 }
 
 // ClientBuild selects the schema dialect negotiated by SignOn for this lease.
-// The empty value preserves all leases created before Orbis support.
+// The empty value identifies the shared historical capture format. Live leases use Orbis.
 type ClientBuild string
 
 const (

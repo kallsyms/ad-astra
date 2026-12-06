@@ -35,14 +35,14 @@ FROM runtime AS d1-server
 COPY --chown=65532:65532 .build-history/ /app/history.git/
 ENV D1_CHANGELOG_GIT_DIR=/app/history.git
 COPY --from=build-d1 /out/d1-server /usr/local/bin/d1-server
-ENV D1_DATABASE_URL=/data/server.sqlite
+ENV D1_DATABASE_URL=/data/ps4.sqlite
 EXPOSE 8080 8443 10000 30001 3074/udp 3478/udp
 ENTRYPOINT ["/usr/local/bin/d1-server", "serve"]
-CMD ["-http", "0.0.0.0:8080", "-https", "0.0.0.0:8443", "-bap-main", "0.0.0.0:10000", "-bap-activity", "0.0.0.0:30001", "-stun", "0.0.0.0:3478,0.0.0.0:3074", "-seed", "none"]
+CMD ["-http", "0.0.0.0:8080", "-https", "0.0.0.0:8443", "-bap-main", "0.0.0.0:10000", "-bap-activity", "0.0.0.0:30001", "-stun", "0.0.0.0:3478,0.0.0.0:3074", "-shadnet-webapi", "http://127.0.0.1:31315", "-orbis-manifest", "/config/orbis.pb"]
 
 FROM runtime AS auth
 COPY --from=build-auth /out/auth /usr/local/bin/ad-astra-auth
-ENV AD_ASTRA_DATABASE_URL=/data/auth.sqlite
+ENV AD_ASTRA_DATABASE_URL=/data/ps4-auth.sqlite
 EXPOSE 8090
 ENTRYPOINT ["/usr/local/bin/ad-astra-auth"]
-CMD ["-listen", "0.0.0.0:8090"]
+CMD ["-listen", "0.0.0.0:8090", "-consumers", "/config/consumers.json", "-shadnet-webapi", "http://127.0.0.1:31315"]

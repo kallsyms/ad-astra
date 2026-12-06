@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture"
 )
 
 func TestAccountHistoryIsOwnedDurableAndNotReseeded(t *testing.T) {
@@ -23,7 +23,7 @@ func TestAccountHistoryIsOwnedDurableAndNotReseeded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := investment.DemoAccountHistory(false)
+	want := testfixture.AccountHistory(false)
 	if got, err := own.AccountHistory(ctx); err != nil || !bytes.Equal(got, want) {
 		t.Fatal("seed", err)
 	}
@@ -36,7 +36,7 @@ func TestAccountHistoryIsOwnedDurableAndNotReseeded(t *testing.T) {
 			t.Fatal("invalid history accepted")
 		}
 	}
-	other, err := s.ResolveRPCNAccount(ctx, "account-history-test", "other", "other")
+	other, err := s.ResolveShadNetAccount(ctx, "account-history-test", "other", "other")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestAccountHistoryIsOwnedDurableAndNotReseeded(t *testing.T) {
 
 func TestAccountHistorySurvivesDatabaseCopy(t *testing.T) {
 	ctx := context.Background()
-	source, err := Open(ctx, filepath.Join(t.TempDir(), "source.sqlite"), "guardian-intro")
+	source, err := openFixture(ctx, filepath.Join(t.TempDir(), "source.sqlite"), "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func TestAccountHistorySurvivesDatabaseCopy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := view.AccountHistory(ctx); err != nil || !bytes.Equal(got, investment.DemoAccountHistory(true)) {
+	if got, err := view.AccountHistory(ctx); err != nil || !bytes.Equal(got, testfixture.AccountHistory(true)) {
 		t.Fatal("copied history", err)
 	}
 }

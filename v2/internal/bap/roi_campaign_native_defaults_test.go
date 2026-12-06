@@ -44,12 +44,12 @@ func TestROINativeFreshDefaultsMatchCompleteInstalledInitializer(t *testing.T) {
 }
 
 func TestROINativeGeneratedCreationPublishesCompleteOwnDefaults(t *testing.T) {
-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "native-create.sqlite"), "none")
+	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "native-create.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	account, err := store.ResolveRPCNAccount(t.Context(), "native-create-fixture", "native-create-owner", "native-create")
+	account, err := store.ResolveShadNetAccount(t.Context(), "native-create-fixture", "native-create-owner", "native-create")
 	if err != nil {
 		t.Fatal(err)
 	}

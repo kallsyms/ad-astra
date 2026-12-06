@@ -9,7 +9,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/changelog"
-	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestAnnouncementDeliveryAcknowledgementAndReconnect(t *testing.T) {
@@ -26,7 +26,7 @@ func TestAnnouncementDeliveryAcknowledgementAndReconnect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

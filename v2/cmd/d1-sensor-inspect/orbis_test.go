@@ -20,7 +20,7 @@ func TestCLIOrbisNativePlayerReportPreservesCapturedDialect(t *testing.T) {
 	}
 	input := row(3, 1, 1.5, requestHex(body))
 	var output bytes.Buffer
-	if err := run([]string{"-input", "-", "-client-build", "orbis-56578"}, strings.NewReader(input), &output, io.Discard); err != nil {
+	if err := run([]string{"-input", "-"}, strings.NewReader(input), &output, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	var decoded report
@@ -34,13 +34,7 @@ func TestCLIOrbisNativePlayerReportPreservesCapturedDialect(t *testing.T) {
 	if player == nil || player.OrbisUnknown28 != -1 || !player.Core.Ready() || player.Core.Started() {
 		t.Fatalf("captured native readiness was lost: %+v", player)
 	}
-	// The same bytes must not silently select a dialect from a registry key or
-	// a successful-looking prefix. The caller chooses the captured schema.
-	legacy, err := inspect(strings.NewReader(input), allFilters())
-	if err != nil || legacy.ClientBuild != "ps3" || len(legacy.Failures) == 0 || len(legacy.Latest) != 0 {
-		t.Fatalf("legacy decoder accepted the native player layout: %+v (%v)", legacy, err)
-	}
-	if err := run([]string{"-input", "-", "-client-build", "orbis"}, strings.NewReader(input), io.Discard, io.Discard); err == nil {
-		t.Fatal("accepted an unqualified client build")
+	if err := run([]string{"-input", "-", "-client-build", "ps3"}, strings.NewReader(input), io.Discard, io.Discard); err == nil {
+		t.Fatal("accepted a PS3 client build")
 	}
 }

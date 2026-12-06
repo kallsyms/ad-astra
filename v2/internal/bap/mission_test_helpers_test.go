@@ -12,6 +12,7 @@ import (
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func gateLordOptionalTriggerRequest(t *testing.T, primary *Session, key StorySensorKey, serial uint32) SelectedAccountRequest {
@@ -566,7 +567,7 @@ func sunlessAudioEnterCrypts(trial *earnedCheckpointTrial) {
 
 func willAudioDoorTrial(t *testing.T) (*earnedCheckpointTrial, *db.Store) {
 	t.Helper()
-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "will-audio.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(t.Context(), filepath.Join(t.TempDir(), "will-audio.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

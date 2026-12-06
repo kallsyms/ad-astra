@@ -8,13 +8,14 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 // This exercises normal bound272 persistence policy, not native gameplay.
 func TestTheDreadnaughtNormalSelectionCommitsOnlyOwnedQuestAndHistoryOnce(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "the-dreadnaught.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "the-dreadnaught.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

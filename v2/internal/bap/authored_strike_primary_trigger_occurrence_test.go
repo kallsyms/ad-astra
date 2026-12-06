@@ -108,7 +108,7 @@ func TestAuthoredStrikePrimaryTriggerLegacyReceiptSurvivesCacheEviction(t *testi
 	} {
 		t.Run(trial.name, func(t *testing.T) {
 			activity, primary, scenes, body := primaryTriggerOccurrenceContext(t)
-			store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "occurrence.sqlite"), "none")
+			store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "occurrence.sqlite"))
 			if err != nil {
 				t.Fatal(err)
 			}

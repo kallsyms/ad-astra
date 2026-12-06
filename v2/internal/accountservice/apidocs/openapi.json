@@ -3,13 +3,13 @@
   "info": {
     "title": "Ad Astra private server API",
     "version": "1",
-    "description": "Core Destiny-compatible reads, inventory actions and common sandbox controls. The /D1 prefix is optional for Destiny routes. Public IDs are decimal strings; RPCN membershipType is 2. This is the implemented Ad Astra API, not the entire Bungie API."
+    "description": "Core Destiny-compatible reads, inventory actions and common sandbox controls. The /D1 prefix is optional for Destiny routes. Public IDs are decimal strings; shadNet membershipType is 2. This is the implemented Ad Astra API, not the entire Bungie API."
   },
   "servers": [],
   "paths": {
     "/D1/Platform/Destiny/SearchDestinyPlayer/2/{displayName}/": {
       "get": {
-        "summary": "Find an RPCN player",
+        "summary": "Find a shadNet player",
         "description": "Case-insensitive display name search. Response is an array of membership records.",
         "tags": [
           "Destiny"
@@ -506,7 +506,7 @@
     "/D1/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Activities/": {
       "get": {
         "summary": "Character activities",
-        "description": "Imported activity access records; this is not a complete activity manifest.",
+        "description": "Returns an empty available list until activity discovery is implemented.",
         "tags": [
           "Destiny"
         ],
@@ -562,7 +562,7 @@
     "/D1/Platform/Destiny/2/MyAccount/Vault/": {
       "get": {
         "summary": "Vault",
-        "description": "Authenticated read of your vault. Choose membershipId when you have multiple linked RPCN game accounts.",
+        "description": "Authenticated read of your vault. Choose membershipId when you have multiple linked shadNet game accounts.",
         "tags": [
           "Destiny"
         ],
@@ -620,7 +620,7 @@
     "/D1/Platform/Destiny/2/MyAccount/Vault/Summary/": {
       "get": {
         "summary": "Vault summary",
-        "description": "Authenticated read of your vault. Choose membershipId when you have multiple linked RPCN game accounts.",
+        "description": "Authenticated read of your vault. Choose membershipId when you have multiple linked shadNet game accounts.",
         "tags": [
           "Destiny"
         ],
@@ -971,7 +971,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1016,7 +1016,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1061,7 +1061,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1113,7 +1113,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1194,7 +1194,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1248,7 +1248,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1300,7 +1300,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1335,7 +1335,7 @@
     "/Sandbox/events": {
       "post": {
         "summary": "Grant an item",
-        "description": "Sandbox only. This example documents the grant_item event. Choose an item hash available in the PS3 Taken King build. The owner is inferred from your linked RPCN account; arbitrary packet injection is not allowed.",
+        "description": "Sandbox only. This example documents the grant_item event. Choose an item hash available in the PS4 build 56578. The owner is inferred from your linked shadNet account; arbitrary packet injection is not allowed.",
         "tags": [
           "Sandbox"
         ],
@@ -1367,7 +1367,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1399,36 +1399,7 @@
     "/D1/Platform/User/GetMembershipsForCurrentUser/": {
       "get": {
         "summary": "Current user memberships",
-        "description": "Resolves existing game memberships from the signed-in user\u2019s linked RPCN identities. Does not create game accounts.",
-        "tags": [
-          "Inventory manager"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Snapshot under Response.data",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DestinyEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Membership is not owned by the caller"
-          }
-        }
-      }
-    },
-    "/AdAstra/Import/": {
-      "get": {
-        "summary": "Import history and character slots",
-        "description": "Lists already-imported Bungie source characters and current character counts/limits for the authenticated user\u2019s linked RPCN accounts in this environment. Does not create accounts. Import receipts remain after deletion.",
+        "description": "Resolves existing game memberships from the signed-in user’s linked shadNet identities. Does not create game accounts.",
         "tags": [
           "Inventory manager"
         ],
@@ -1489,7 +1460,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1541,7 +1512,7 @@
             "name": "membershipId",
             "in": "query",
             "required": false,
-            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "description": "Select a linked shadNet game account; required when more than one is available.",
             "schema": {
               "type": "string",
               "pattern": "^[0-9]+$",
@@ -1631,7 +1602,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Create an API token on the Ad Astra account page. Tokens expire in 15 minutes, are scoped to the selected environment and authorize only linked RPCN accounts."
+        "description": "Create an API token on the Ad Astra account page. Tokens expire in 15 minutes, are scoped to the selected environment and authorize only linked shadNet accounts."
       }
     },
     "schemas": {

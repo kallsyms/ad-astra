@@ -26,7 +26,7 @@ func TestMissionParticipantCompletionRewardsAndResultsStayPrivate(t *testing.T) 
 	t.Parallel()
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "shared-rewards.sqlite"), "none")
+	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "shared-rewards.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +34,7 @@ func TestMissionParticipantCompletionRewardsAndResultsStayPrivate(t *testing.T) 
 	registry := NewRegistry()
 	var players []*missionParticipantRewardFixture
 	for _, name := range []string{"host", "guest"} {
-		account, err := root.ResolveRPCNAccount(ctx, "mission-participant-test", name, name)
+		account, err := root.ResolveShadNetAccount(ctx, "mission-participant-test", name, name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -47,7 +47,7 @@ func TestMissionParticipantCompletionRewardsAndResultsStayPrivate(t *testing.T) 
 			t.Fatal(err)
 		}
 		character := created.Character
-		server := &Server{Store: store, Registry: registry, RequireAuthentication: true}
+		server := &Server{Store: store, Registry: registry, authenticated: true}
 		activity := &activityInstance{id: t.Name(), owner: account.ID + "/" + character.ID,
 			kind: "dark-within", selection: darkWithinActivity, startedAt: time.Now().Add(-time.Minute)}
 		main := &Session{id: name + "-main", role: "main", server: server, activity: activity,

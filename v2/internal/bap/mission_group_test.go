@@ -65,7 +65,7 @@ func newMissionGroupPair(t *testing.T, additionalNames ...string) (*Session, *Se
 func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, additionalNames ...string) (*Session, *Session, SelectedAccountJoin, SelectedAccountRequest) {
 	t.Helper()
 	ctx := t.Context()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission-pair.sqlite"), "none")
+	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission-pair.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, 
 	var mains []*Session
 	names := append([]string{"leader", "follower"}, additionalNames...)
 	for index, name := range names {
-		account, err := root.ResolveRPCNAccount(ctx, "mission-group-test", name, name)
+		account, err := root.ResolveShadNetAccount(ctx, "mission-group-test", name, name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -83,7 +83,7 @@ func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, 
 		if err != nil {
 			t.Fatal(err)
 		}
-		created, err := store.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan", OrbisNativeDefaults: build == bapwire.ClientBuildOrbis56578})
+		created, err := store.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -93,7 +93,7 @@ func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, 
 			}
 		}
 		main := &Session{id: name, role: "main", authenticatedAccountID: account.ID,
-			server: &Server{Store: store, Registry: registry, RequireAuthentication: true, clientBuild: build}}
+			server: &Server{Store: store, Registry: registry, authenticated: true, clientBuild: build}}
 		registry.register(main)
 		if _, err := main.resourceActivity.selectActivity(selection); err != nil {
 			t.Fatal(err)

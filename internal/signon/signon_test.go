@@ -68,9 +68,6 @@ func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 	}
 	assertFieldCount(t, root, 10)
 	assertBytesField(t, root[2], 4)
-	if len(root[2].Bytes) != 544 {
-		t.Fatalf("retail content length = %d, want 544", len(root[2].Bytes))
-	}
 	assertVarint(t, root[3], 5, 10441370370567307264)
 	assertBytesEqual(t, root[4], 6, []byte("test-version"))
 

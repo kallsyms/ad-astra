@@ -10,6 +10,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 type itemReceivedRequest struct {
@@ -57,19 +58,21 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	marker := strings.TrimSpace(req.Marker)
-	if marker == "" {
-		marker = bap.ItemReceivedSterling954B
-	}
-	marker = bap.NormalizeItemReceivedMarker(marker)
+	marker := bap.NormalizeItemReceivedMarker(req.Marker)
 	sequence := uint32(0)
 	if req.Sequence.Set {
 		sequence = req.Sequence.Value
 	}
 	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, sequence)
-	if req.SelectedSlot != nil && (*req.SelectedSlot < 0 || *req.SelectedSlot >= 320) {
-		s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_slot must be in 0..319"))
-		return
+	if req.SelectedSlot != nil {
+		bucketHash := investment.BucketHash(itemInput.Bucket)
+		if itemInput.Container == "postmaster" {
+			bucketHash = investment.BucketLostItems
+		}
+		if _, valid := investment.OrbisCharacterReferenceSlot(bucketHash, *req.SelectedSlot); !valid || itemInput.Container == "vault" {
+			s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_slot does not belong to this item on this character"))
+			return
+		}
 	}
 	if req.NextItemOrder.Set && req.NextItemOrder.Value > 0x7fffffff {
 		s.writeError(w, http.StatusBadRequest, fmt.Errorf("selected_reference_count exceeds the native signed counter limit"))
@@ -108,8 +111,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 			"character_id", itemInput.CharacterID,
 			"runtime_key", itemInput.RuntimeKeyHex,
 			"raw_bap_kind", fmt.Sprintf("0x%04x", itemInput.RawBAPKind),
-			"packet_id", "0x7b",
-			"child_tokens", "0xeb4b8439,0x0eb6ac38")
+			"packet_id", "0x7b")
 		s.writeJSON(w, http.StatusOK, result)
 		return
 	}
@@ -159,8 +161,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		"bucket", itemInput.Bucket,
 		"container", itemInput.Container,
 		"dispatch_constructed_inventory", req.DispatchConstructedInventory,
-		"packet_id", "0x7b",
-		"child_tokens", "0xeb4b8439,0x0eb6ac38")
+		"packet_id", "0x7b")
 	s.writeJSON(w, http.StatusAccepted, result)
 }
 
@@ -170,7 +171,7 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 		return db.GrantItemInput{}, "", err
 	}
 
-	rawKind, err := req.itemKind()
+	definition, err := debugGrantDefinition(req.PublicHash, int(req.RawBAPKind.Value), req.CompactItemKind)
 	if err != nil {
 		return db.GrantItemInput{}, "", err
 	}
@@ -196,7 +197,10 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 	}
 	bucket := strings.TrimSpace(req.Bucket)
 	if bucket == "" {
-		bucket = "primary"
+		bucket = investment.BucketName(definition.BucketHash)
+	}
+	if investment.BucketHash(bucket) != definition.BucketHash || bucket == "" {
+		return db.GrantItemInput{}, "", fmt.Errorf("item definition does not belong to bucket %q", bucket)
 	}
 	container := strings.TrimSpace(req.Container)
 	if container == "" {
@@ -214,15 +218,15 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 	}
 	name := strings.TrimSpace(req.Name)
 	if name == "" {
-		name = fmt.Sprintf("debug-item-0x%04x", rawKind)
+		name = definition.Name
 	}
 	return db.GrantItemInput{
 		RuntimeKeyIsPreview: strings.TrimSpace(req.RuntimeKeyHex) == "",
 		OwnerAccountID:      ownerAccountID,
 		CharacterID:         character.ID,
 		RuntimeKeyHex:       runtimeKeyHex,
-		PublicHash:          req.PublicHash,
-		RawBAPKind:          int(rawKind),
+		PublicHash:          int64(definition.Hash),
+		RawBAPKind:          int(definition.RawKind),
 		Name:                name,
 		Bucket:              bucket,
 		Container:           container,
@@ -233,17 +237,27 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 	}, account.ParentKeyHex, nil
 }
 
-func (r itemReceivedRequest) itemKind() (uint16, error) {
-	if r.CompactItemKind.Set && r.RawBAPKind.Set && r.CompactItemKind.Value != r.RawBAPKind.Value {
-		return 0, fmt.Errorf("compact_item_kind 0x%04x does not match raw_bap_kind 0x%04x", r.CompactItemKind.Value, r.RawBAPKind.Value)
+// Public hashes and persisted rule IDs must identify the same supported item.
+// compact_item_kind comes from the PS4 wire and has its own index order.
+func debugGrantDefinition(hash int64, ruleKind int, compact debugUint16Param) (investment.APIItemDefinition, error) {
+	if hash < 0 || hash > 0xffffffff || ruleKind < 0 || ruleKind > 0xffff {
+		return investment.APIItemDefinition{}, fmt.Errorf("item identity outside its encoded range")
 	}
-	if r.CompactItemKind.Set {
-		return r.CompactItemKind.Value, nil
+	if compact.Set {
+		def, ok := investment.OrbisItemDefinition(compact.Value)
+		if !ok || hash != 0 && hash != int64(def.Hash) {
+			return investment.APIItemDefinition{}, fmt.Errorf("compact item kind does not match an installed definition")
+		}
+		hash = int64(def.Hash)
 	}
-	if r.RawBAPKind.Set {
-		return r.RawBAPKind.Value, nil
+	_, def, ok := investment.ResolveAPIItem(uint32(hash), uint16(ruleKind))
+	if !ok || ruleKind != 0 && uint16(ruleKind) != def.RawKind {
+		return investment.APIItemDefinition{}, fmt.Errorf("unknown or conflicting item definition")
 	}
-	return 0, fmt.Errorf("compact_item_kind or raw_bap_kind is required")
+	if _, installed := investment.OrbisItemIndex(def.Hash); !installed {
+		return investment.APIItemDefinition{}, fmt.Errorf("item definition %d is absent from the installed catalog", def.Hash)
+	}
+	return def, nil
 }
 
 func itemReceivedBundleInput(parentKeyHex string, item db.GrantItemInput, marker string, sequence uint32, req itemReceivedRequest) bap.ItemReceivedBundleInput {

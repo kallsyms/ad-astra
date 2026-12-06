@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // AccountAccess supplies only the extra checks needed by account-facing
@@ -34,7 +35,7 @@ func invalidRequest(message string) error { return &requestError{http.StatusBadR
 
 func IsSandboxOperation(operation string) bool {
 	switch operation {
-	case "characters", "items", "quests", "quests/progress", "quests/vendor_actions", "bounties", "bounties/progress", "character_unlock_flags", "unlock_flags", "item_received", "quest_progression", "last_destination", "events", ReloadScriptsOperation:
+	case "characters", "items", "quests", "quests/progress", "quests/vendor_actions", "bounties", "bounties/progress", "item_received", "quest_progression", "last_destination", "events", ReloadScriptsOperation:
 		return true
 	}
 	return false
@@ -138,8 +139,6 @@ func (s *Server) validateQuery(r *http.Request) error {
 
 func (s *Server) validateRequest(ctx context.Context, value any) error {
 	switch request := value.(type) {
-	case *characterUnlockFlagRequest:
-		return s.validateIdentities(ctx, "", request.CharacterID, "")
 	case *lastDestinationRequest:
 		return s.validateIdentities(ctx, "", request.CharacterID, "")
 	case *questProgressionRequest:
@@ -203,6 +202,19 @@ func (s *Server) validateEvent(ctx context.Context, event *eventRequest) error {
 		}
 		if err == nil && request.SelectedRef != nil {
 			err = s.validateOwnedRuntimeKey(ctx, request.SelectedRef.RuntimeKeyHex, true)
+		}
+		if err == nil {
+			definition, e := debugGrantDefinition(request.PublicHash, request.RawBAPKind, debugUint16Param{})
+			if e != nil {
+				return invalidRequest(e.Error())
+			}
+			if request.Bucket == "" {
+				request.Bucket = investment.BucketName(definition.BucketHash)
+			}
+			if request.Bucket == "" || investment.BucketHash(request.Bucket) != definition.BucketHash {
+				return invalidRequest("item definition does not belong to the requested bucket")
+			}
+			request.PublicHash, request.RawBAPKind = int64(definition.Hash), int(definition.RawKind)
 		}
 	case *equipItemRequest:
 		err = s.validateIdentities(ctx, "", request.CharacterID, "", request.RuntimeKeyHex)

@@ -9,14 +9,15 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 type privateFeatureTestAuthority struct {
 	decision func(string) PrivateMultiplayerDecision
 }
 
-func (a privateFeatureTestAuthority) AuthorizePurchasedOffers(context.Context, string, []byte, []uint32) ([]uint32, error) {
-	return []uint32{0xe010002e}, nil
+func (a privateFeatureTestAuthority) AuthorizePurchasedOffers(context.Context, string, []byte) (db.PlatformOfferGrants, error) {
+	return testOfferGrants(0xe010002e), nil
 }
 
 func (a privateFeatureTestAuthority) AuthorizePrivateMultiplayer(_ context.Context, account string, _ []byte) (PrivateMultiplayerDecision, error) {
@@ -56,16 +57,14 @@ func TestPrivateMultiplayerUsesCurrentProviderAndNativeReportWithoutCommercialGr
 	cache := privateFeatureCache(t, batch)
 	for slot, entry := range cache {
 		present := slot == 12 || slot == 254
-		if entry.Present != present || present && entry.Value != 3 {
+		denied := slot == 219 || slot == 220 || slot == 249
+		if entry.Present != (present || denied) || present && entry.Value != 3 || denied && entry.Value != 2 {
 			t.Fatal("private multiplayer widened its source projection", slot, entry)
 		}
 	}
-	keys, err := session.server.Store.PlatformOffers(t.Context(), bapwire.ClientBuildOrbis56578)
+	keys, err := session.server.Store.PlatformOffers(t.Context())
 	if err != nil || !reflect.DeepEqual(keys, []uint32{0xe010002e}) {
 		t.Fatal("expiring feature became a commercial grant", keys, err)
-	}
-	if baseline, err := session.server.Store.AccountOffers(t.Context()); err != nil || baseline != nil {
-		t.Fatal("private feature fabricated a legacy baseline", err)
 	}
 	other := newPeerPublicationSession(t, NewRegistry(), nil, t.Name()+"other")
 	if other.privateMultiplayerValue(time.Now()) != nil {
@@ -95,7 +94,7 @@ func TestPrivateMultiplayerSurvivesNormalFullCharacterPublication(t *testing.T) 
 			session.privateMultiplayer.expires = time.Now().Add(-time.Second)
 			session.mu.Unlock()
 		}
-		if err := session.pushInitialCharacterInventory(t.Context()); err != nil {
+		if err := session.pushInvestmentSnapshot(t.Context(), ""); err != nil {
 			t.Fatal(err)
 		}
 		batch := <-session.outbound
@@ -184,7 +183,7 @@ func TestPrivateMultiplayerExpiryRevocationAndFailedWriteRetry(t *testing.T) {
 	session.mu.Unlock()
 	for attempt := 0; attempt < 2; attempt++ {
 		done := make(chan error, 1)
-		go func() { done <- session.publishPrivateMultiplayerExpiry(t.Context()) }()
+		go func() { done <- session.publishOfferChanges(t.Context()) }()
 		batch := <-session.outbound
 		if len(batch.messages) != 1 || privateFeatureCache(t, batch)[12].Value != 2 {
 			t.Fatal("expiry did not write explicit native false")
@@ -198,7 +197,7 @@ func TestPrivateMultiplayerExpiryRevocationAndFailedWriteRetry(t *testing.T) {
 			t.Fatal("feature write result was not retained", err)
 		}
 	}
-	if err := session.publishPrivateMultiplayerExpiry(t.Context()); err != nil || len(session.outbound) != 0 {
+	if err := session.publishOfferChanges(t.Context()); err != nil || len(session.outbound) != 0 {
 		t.Fatal("completed feature expiry wrote another change", err)
 	}
 	if value := session.privateMultiplayerValue(time.Now()); value == nil || *value {

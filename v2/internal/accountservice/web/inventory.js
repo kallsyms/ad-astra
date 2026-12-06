@@ -100,7 +100,7 @@ function render() {
   grid.replaceChildren(); $('empty').hidden = true;
   if (!snapshot.characters.length && !snapshot.items.length) {
     $('empty').hidden = false;
-    $('empty').replaceChildren(el('p', snapshot.linkRequired ? 'Link your RPCN account to see your Guardians.' : 'No Guardians in this environment yet. Create one in game or import from Bungie.'));
+    $('empty').replaceChildren(el('p', snapshot.linkRequired ? 'Link your shadNet account to see your Guardians.' : 'No Guardians in this environment yet. Create one in game or import from Bungie.'));
     const link = el('a', 'Open Account'); link.href = '/account'; $('empty').append(link); return;
   }
   grid.style.setProperty('--characters', snapshot.characters.length);

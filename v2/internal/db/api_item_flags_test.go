@@ -13,7 +13,7 @@ func TestAPIItemFlagsExpectedKindRejectsBeforeMutation(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "flags", "owner", "Owner")
+	account, err := root.ResolveShadNetAccount(ctx, "flags", "owner", "Owner")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestAPIItemTrackedUsesLegacyQuestFallbackAndExplicitPreference(t *testing.T
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "tracked", "owner", "Owner")
+	account, err := root.ResolveShadNetAccount(ctx, "tracked", "owner", "Owner")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestAPIItemTrackedUsesLegacyQuestFallbackAndExplicitPreference(t *testing.T
 			t.Fatal("preference overwrote legacy or unrelated flags", ref, err)
 		}
 	}
-	other, err := root.ResolveRPCNAccount(ctx, "tracked", "other", "Other")
+	other, err := root.ResolveShadNetAccount(ctx, "tracked", "other", "Other")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -118,7 +118,7 @@ func TestAccountPreferencesSurviveReopenAndRemainAccountScoped(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	other, err := s.ResolveRPCNAccount(ctx, "preferences-test", "second", "second")
+	other, err := s.ResolveShadNetAccount(ctx, "preferences-test", "second", "second")
 	if err != nil {
 		t.Fatal(err)
 	}

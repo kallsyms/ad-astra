@@ -10,15 +10,15 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/internal/signon"
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
 	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestActivitiesServingRouteHasBoundedMetricLabel(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "activities.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "activities.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

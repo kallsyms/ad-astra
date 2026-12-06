@@ -17,7 +17,7 @@ from analyze_collection_trial import incident
 from analyze_story_sensors import sensor_records
 from diff_bap_capture import load_frames
 from offline_schema_record import NativeSchemaReader
-from resolve_bap7b_descriptors import ElfImageClient
+from static_bap_schema import ElfImageClient
 from verify_bubble_roundtrip import Bits
 
 

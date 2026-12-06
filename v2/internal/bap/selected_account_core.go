@@ -172,6 +172,9 @@ func (s *Session) admitSelectedAccountCore(ctx context.Context, req SelectedAcco
 	if err != nil {
 		return nil, err
 	}
+	if !s.activityPermission(selection) {
+		return nil, fmt.Errorf("activity admission requires current private multiplayer permission")
+	}
 	_, join, err := ParseSelectedAccountJoinRequest(req.Marshal())
 	if err != nil {
 		return nil, err

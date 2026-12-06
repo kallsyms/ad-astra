@@ -16,21 +16,6 @@ import (
 type questPredicate struct{ matches, known bool }
 
 func questCompletedTx(ctx context.Context, tx *transaction, cid string, parent uint32) (bool, error) {
-	var raw string
-	err := tx.QueryRowContext(ctx, `SELECT source_json FROM imported_quest_history WHERE character_id=? AND public_hash=?`, cid, parent).Scan(&raw)
-	if err == nil {
-		var history struct {
-			Completed bool `json:"completed"`
-		}
-		if err := json.Unmarshal([]byte(raw), &history); err != nil {
-			return false, err
-		}
-		if history.Completed {
-			return true, nil
-		}
-	} else if !errors.Is(err, sql.ErrNoRows) {
-		return false, err
-	}
 	for _, transition := range investment.QuestStepTransitionsByQuestHash(parent) {
 		if transition.SuccessorHash != 0 {
 			continue

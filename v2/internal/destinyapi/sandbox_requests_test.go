@@ -34,7 +34,6 @@ func TestSandboxTypedIdentityBoundaryBeforeSideEffects(t *testing.T) {
 		{"quests", fmt.Sprintf(`{"character_id":%q,"dry_run":true}`, bob.ID), 403},
 		{"quest_progression", fmt.Sprintf(`{"character_id":%q,"dry_run":true}`, bob.ID), 403},
 		{"last_destination", fmt.Sprintf(`{"character_id":%q,"dry_run":true}`, bob.ID), 403},
-		{"character_unlock_flags", fmt.Sprintf(`{"character_id":%q,"dry_run":true}`, bob.ID), 403},
 	} {
 		w := call(s, "POST", "/Sandbox/"+request.route, "alice", request.body)
 		var errEnv apiError
@@ -56,7 +55,7 @@ func TestSandboxDispatchKeepsURLAndConsumesCanonicalTypedPayload(t *testing.T) {
 	s, alice, bob := apiSetup(t)
 	// The earlier duplicate retains a foreign character, but the final consumed
 	// field selects Alice. Unused metadata is not an authorization instruction.
-	body := fmt.Sprintf(`{"type":"grant_item","payload":{"character_id":%q,"CHARACTER_ID":%q,"raw_bap_kind":36366,"public_hash":481674904,"bucket":"primary","container":"backpack","metadata":{"character_id":%q}}}`, bob.ID, alice.ID, bob.ID)
+	body := fmt.Sprintf(`{"type":"grant_item","payload":{"character_id":%q,"CHARACTER_ID":%q,"raw_bap_kind":36366,"public_hash":481987224,"bucket":"primary","container":"backpack","metadata":{"character_id":%q}}}`, bob.ID, alice.ID, bob.ID)
 	r := httptest.NewRequest("POST", "/Sandbox/events?membershipId=", strings.NewReader(body))
 	r.Header.Set("Authorization", "Bearer alice")
 	before := *r.URL

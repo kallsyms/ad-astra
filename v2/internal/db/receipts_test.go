@@ -9,7 +9,7 @@ import (
 
 func TestReceiptHelpersRoundTripAndConflictDetection(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "receipts.sqlite"), "tower-solo-gold")
+	store, err := openFixture(ctx, filepath.Join(t.TempDir(), "receipts.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

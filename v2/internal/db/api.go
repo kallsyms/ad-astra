@@ -259,14 +259,7 @@ func (s *Store) updateCharacterLightTx(ctx context.Context, tx *transaction, cha
 	if err != nil {
 		return err
 	}
-	character := Character{ID: characterID}
-	if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, characterID).Scan(&character.ProgressionJSON); err != nil {
-		return err
-	}
-	light, err := s.EquippedLight(character, powers)
-	if err != nil {
-		return err
-	}
+	light := investment.EquippedLight(powers)
 	_, err = tx.ExecContext(ctx, `UPDATE characters SET light=?,power=?,updated_at=? WHERE id=?`, light, light, now, characterID)
 	return err
 }
@@ -307,13 +300,4 @@ WHERE i.character_id=? AND i.bucket='quest' AND (?='' OR i.owner_account_id=?)`,
 		states[key] = tracked
 	}
 	return states, rows.Err()
-}
-
-func (s *Store) APIItemSource(ctx context.Context, id string) (string, error) {
-	var source string
-	e := s.db.QueryRowContext(ctx, `SELECT m.source_json FROM api_imported_items m JOIN items i ON i.id=m.item_id WHERE m.item_id=? AND (?='' OR i.owner_account_id=?)`, id, s.accountID, s.accountID).Scan(&source)
-	if errors.Is(e, sql.ErrNoRows) {
-		return "", nil
-	}
-	return source, e
 }

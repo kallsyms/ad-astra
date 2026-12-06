@@ -372,7 +372,6 @@ exclusive purpose of slot `0x0b08`; see
 | 1620 | `0x27573df7` | `0x1785` | Director compound expression 134 (0x5d46da2e) | compound expression x1 |
 | 1621 | `0x66d8528a` | `0x1786` | Director compound expression 135 (0x5d46da2e) | compound expression x1 |
 
-The debug API returns the complete per-slot `usages` list, including exact expression indices/hashes, node short IDs/public hashes, manifest definition hashes, and JSON field paths. Use `GET /debug/unlock_flags?used_only=true` for only the rows in this table, or `q=<text>` to search the derived names and usage evidence.
 
 ## Runtime IDs Without A Selected-Character Slot Join
 

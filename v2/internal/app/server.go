@@ -7,7 +7,6 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"encoding/json"
 	"encoding/pem"
 	"errors"
 	"fmt"
@@ -22,7 +21,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/manifest"
 	"github.com/kallsyms/ad-astra/internal/signon"
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
@@ -33,52 +31,42 @@ import (
 	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
-	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 	"github.com/kallsyms/ad-astra/v2/internal/stun"
 	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
 
 type Config struct {
-	LabAuthoredTravelSocket  string
-	WorldPopulationBudget    int
-	ChangelogGitDir          string
-	MetricsAddr              string
-	metrics                  *observability.Metrics
-	APIOrigin                string
-	Sandbox                  bool
-	IdentityURL              string
-	IdentityClientID         string
-	IdentityClientSecret     string
-	RPCNPublicKeyFile        string
-	ShadNetWebAPI            string
-	OrbisManifest            string
-	OrbisManifestPublicKey   string
-	RPCNServiceID            string
-	InsecureLocalAuth        bool
-	STUNAlternateIP          string
-	SharedTower              bool
-	LocalAccountBindingsFile string
-	DBPath                   string
-	HTTPAddr                 string
-	HTTPSAddr                string
-	CertFile                 string
-	KeyFile                  string
-	BAPMainAddr              string
-	BAPActivityAddr          string
-	STUNAddrs                string
-	WorldUDPAddrs            string
-	TraceDir                 string
-	ScriptsDir               string
-	AllowHotReload           bool
-	Seed                     string
-	ServiceLocator           string
-	ContentManifest          string
-	ContentBaseURL           string
-	ContentPath              string
-	PackageDir               string
-	PackageNamespace         uint32
-	ContentVersion           string
+	LabAuthoredTravelSocket string
+	WorldPopulationBudget   int
+	ChangelogGitDir         string
+	MetricsAddr             string
+	metrics                 *observability.Metrics
+	APIOrigin               string
+	Sandbox                 bool
+	IdentityURL             string
+	IdentityClientID        string
+	IdentityClientSecret    string
+	ShadNetWebAPI           string
+	OrbisManifest           string
+	OrbisManifestPublicKey  string
+	STUNAlternateIP         string
+	SharedTower             bool
+	DBPath                  string
+	HTTPAddr                string
+	HTTPSAddr               string
+	CertFile                string
+	KeyFile                 string
+	BAPMainAddr             string
+	BAPActivityAddr         string
+	STUNAddrs               string
+	WorldUDPAddrs           string
+	TraceDir                string
+	ScriptsDir              string
+	AllowHotReload          bool
+	ServiceLocator          string
+	ContentBaseURL          string
+	ContentVersion          string
 }
 
 func Run(ctx context.Context, cfg Config) error {
@@ -87,13 +75,9 @@ func Run(ctx context.Context, cfg Config) error {
 	if cfg.STUNAlternateIP != "" && net.ParseIP(cfg.STUNAlternateIP).To4() == nil {
 		return fmt.Errorf("stun-alternate-ip must be an IPv4 address")
 	}
-	if !cfg.InsecureLocalAuth && cfg.RPCNPublicKeyFile == "" && cfg.ShadNetWebAPI == "" {
-		return fmt.Errorf("configure a platform verifier (-rpcn-public-key or -shadnet-webapi) or explicitly enable offline research with -insecure-local-auth")
+	if cfg.ShadNetWebAPI == "" || cfg.OrbisManifest == "" {
+		return fmt.Errorf("PS4 requires -shadnet-webapi and -orbis-manifest")
 	}
-	if (cfg.RPCNPublicKeyFile != "" || cfg.ShadNetWebAPI != "") && (cfg.InsecureLocalAuth || cfg.LocalAccountBindingsFile != "") {
-		return fmt.Errorf("verified authentication cannot be combined with insecure login or IP account bindings")
-	}
-
 	cfg = cfg.withDefaults()
 	var err error
 
@@ -118,44 +102,18 @@ func Run(ctx context.Context, cfg Config) error {
 		}
 		slog.Info("changelog history loaded", "revision", history.Revision())
 	}
-	store, err := db.Open(ctx, cfg.DBPath, cfg.Seed)
+	store, err := db.Open(ctx, cfg.DBPath)
 	if err != nil {
 		return err
 	}
 	defer store.Close()
-	var offersAuthority bap.PurchasedOffersAuthority
-	if cfg.ShadNetWebAPI != "" {
-		client, err := shadnet.New(cfg.ShadNetWebAPI)
-		if err != nil {
-			return err
-		}
-		offersAuthority = &shadnetPurchasedOffersAuthority{client: client, store: store}
+	client, err := shadnet.New(cfg.ShadNetWebAPI)
+	if err != nil {
+		return err
 	}
+	offersAuthority := &shadnetPurchasedOffersAuthority{client: client, store: store}
 	metrics := observability.New("d1", store.DB().DB)
 	cfg.metrics = metrics
-	var accountBindings map[string]string
-	if cfg.LocalAccountBindingsFile != "" {
-		raw, err := os.ReadFile(cfg.LocalAccountBindingsFile)
-		if err != nil {
-			return err
-		}
-		if err := json.Unmarshal(raw, &accountBindings); err != nil {
-			return err
-		}
-		if len(accountBindings) == 0 {
-			return fmt.Errorf("empty local account bindings")
-		}
-		accountBindings, err = normalizeLocalAccountBindings(accountBindings)
-		if err != nil {
-			return err
-		}
-		for _, id := range accountBindings {
-			if _, err := store.Account(ctx, id); err != nil {
-				return fmt.Errorf("local account %q: %w", id, err)
-			}
-		}
-	}
-
 	tracePath := ""
 	if strings.TrimSpace(cfg.TraceDir) != "" {
 		if err := os.MkdirAll(cfg.TraceDir, 0o755); err != nil {
@@ -176,7 +134,7 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	defer closeAuthoredTravel()
 	metrics.Registry.MustRegister(bap.NewMetricsCollector(registry))
-	gameHandler, err := newGameHTTPHandler(cfg, accountBindings, store)
+	gameHandler, err := newGameHTTPHandler(cfg, client, store)
 	if err != nil {
 		return err
 	}
@@ -200,7 +158,7 @@ func Run(ctx context.Context, cfg Config) error {
 		}
 	}
 	api := &destinyapi.Server{Metrics: metrics, APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox, AllowScriptReload: cfg.AllowHotReload}
-	handler, legacyHTTPSHandler := newHTTPHandlers(metrics, api, gameHandler)
+	handler, gameHTTPSHandler := newHTTPHandlers(metrics, api, gameHandler)
 	metricsFailed, stopMetrics, err := metrics.Listen(cfg.MetricsAddr)
 	if err != nil {
 		return fmt.Errorf("metrics listener: %w", err)
@@ -234,6 +192,15 @@ func Run(ctx context.Context, cfg Config) error {
 		}
 	}
 
+	var tlsConfig *tls.Config
+	if cfg.HTTPSAddr != "" {
+		cert, err := loadOrGenerateCertificate(cfg.CertFile, cfg.KeyFile)
+		if err != nil {
+			return err
+		}
+		tlsConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{cert}}
+	}
+
 	if cfg.HTTPAddr != "" {
 		srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler, ConnState: metrics.HTTPConnState("http"), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second}
 		httpServers = append(httpServers, srv)
@@ -247,13 +214,8 @@ func Run(ctx context.Context, cfg Config) error {
 		}()
 	}
 
-	if cfg.HTTPSAddr != "" {
-		cert, err := loadOrGenerateCertificate(cfg.CertFile, cfg.KeyFile)
-		if err != nil {
-			return err
-		}
-		tlsConfig := legacyTLSConfig(cert)
-		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: legacyHTTPSHandler, ConnState: metrics.HTTPConnState("https"), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second, TLSConfig: tlsConfig}
+	if tlsConfig != nil {
+		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: gameHTTPSHandler, ConnState: metrics.HTTPConnState("https"), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second, TLSConfig: tlsConfig}
 		httpServers = append(httpServers, srv)
 		wg.Add(1)
 		go func() {
@@ -316,7 +278,6 @@ func Run(ctx context.Context, cfg Config) error {
 				Changelog:                history,
 				Sandbox:                  cfg.Sandbox,
 				Metrics:                  metrics,
-				RequireAuthentication:    !cfg.InsecureLocalAuth,
 				PurchasedOffersAuthority: offersAuthority,
 				Addr:                     listener.addr,
 				Role:                     listener.role,
@@ -327,7 +288,6 @@ func Run(ctx context.Context, cfg Config) error {
 				ServiceLocator:           cfg.ServiceLocator,
 				WorldPopulationBudget:    cfg.WorldPopulationBudget,
 				Store:                    store,
-				LocalAccountBindings:     accountBindings,
 				Registry:                 registry,
 				SharedTower:              cfg.SharedTower,
 				Tracer:                   tracer,
@@ -356,10 +316,9 @@ func Run(ctx context.Context, cfg Config) error {
 	return runErr
 }
 
-// newHTTPHandlers separates the full loopback HTTP mux (modern Destiny API,
-// OAuth/Bearer, Sandbox, AdAstra, and game routes) from the legacy PS3 TLS
-// 1.0/3DES listener mux, which serves only game endpoints and /debug/ 404.
-func newHTTPHandlers(metrics *observability.Metrics, api, gameHandler http.Handler) (httpHandler, legacyHTTPSHandler http.Handler) {
+// The game TLS listener only serves native game endpoints. The companion API
+// uses the separate HTTP mux behind its own TLS terminator.
+func newHTTPHandlers(metrics *observability.Metrics, api, gameHandler http.Handler) (httpHandler, gameHTTPSHandler http.Handler) {
 	mux := http.NewServeMux()
 	for _, prefix := range []string{"/D1/Platform/Destiny/", "/Platform/Destiny/", "/D1/Platform/User/", "/Platform/User/", "/Sandbox/", "/AdAstra/"} {
 		mux.Handle(prefix, api)
@@ -374,67 +333,21 @@ func newHTTPHandlers(metrics *observability.Metrics, api, gameHandler http.Handl
 	return metrics.HTTP(mux, observability.GameRoute), metrics.HTTP(gameMux, observability.GameRoute)
 }
 
-// Normalize once before the same binding map is supplied to HTTP and BAP.
-func normalizeLocalAccountBindings(bindings map[string]string) (map[string]string, error) {
-	if bindings == nil {
-		return nil, nil
-	}
-	normalized := make(map[string]string, len(bindings))
-	for address, account := range bindings {
-		ip := net.ParseIP(address)
-		if ip == nil || account == "" {
-			return nil, fmt.Errorf("invalid local account binding %q", address)
-		}
-		canonical := ip.String()
-		if previous, ok := normalized[canonical]; ok && previous != account {
-			return nil, fmt.Errorf("conflicting local account bindings for %q", canonical)
-		}
-		normalized[canonical] = account
-	}
-	return normalized, nil
-}
-
-func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ...*db.Store) (*d1http.Server, error) {
+func newGameHTTPHandler(cfg Config, client *shadnet.Client, store *db.Store) (*d1http.Server, error) {
 	bapIP, bapPort, err := advertisedBAPEndpoint(cfg.BAPMainAddr)
 	if err != nil {
 		return nil, err
 	}
-	contentBaseURL := retailContentBaseURL(cfg)
-	var verifier *rpcnauth.Verifier
-	var issue func(context.Context, string, string, string, time.Time, bapwire.ClientBuild) ([]byte, error)
-	if cfg.RPCNPublicKeyFile != "" {
-		key, err := os.ReadFile(cfg.RPCNPublicKeyFile)
-		if err != nil {
-			return nil, err
-		}
-		verifier, err = rpcnauth.New(key, cfg.RPCNServiceID)
-		if err != nil {
-			return nil, err
-		}
-		if len(stores) == 0 {
-			return nil, fmt.Errorf("RPCN authentication requires database")
-		}
-		issue = stores[0].IssuePlatformLogin
+	catalog, err := manifest.LoadOrbisCatalog(cfg.OrbisManifest, cfg.OrbisManifestPublicKey)
+	if err != nil {
+		return nil, fmt.Errorf("read Orbis content manifest: %w", err)
 	}
-	var issueLocal func(context.Context, net.IP, time.Time) ([]byte, error)
-	if cfg.InsecureLocalAuth && len(stores) > 0 {
-		issueLocal = func(ctx context.Context, peer net.IP, expires time.Time) ([]byte, error) {
-			if accountBindings == nil {
-				return stores[0].IssueLocalLogin(ctx, expires)
-			}
-			accountID, ok := accountBindings[peer.String()]
-			if !ok {
-				return nil, fmt.Errorf("local SignOn peer has no account binding")
-			}
-			view, err := stores[0].WithAccount(ctx, accountID)
-			if err != nil {
-				return nil, err
-			}
-			return view.IssueLocalLogin(ctx, expires)
-		}
-	}
-	httpConfig := d1http.Config{Metrics: cfg.metrics,
-		RPCN: verifier, IssueLogin: issue, IssueLocalLogin: issueLocal,
+	httpConfig := d1http.Config{
+		Metrics:        cfg.metrics,
+		ShadNet:        client,
+		OrbisManifest:  catalog,
+		IssueLogin:     store.IssueLogin,
+		LoginTokenKeys: store.LoginTokenKeys,
 		SignOn: signon.Options{
 			SiloID:               1,
 			ContentVersion:       cfg.ContentVersion,
@@ -445,33 +358,8 @@ func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ..
 			BAPPort:              bapPort,
 			RetailContent:        true,
 			RetailRoot:           true,
-			RetailContentBaseURL: contentBaseURL,
-			RetailContentPath:    strings.TrimSpace(cfg.ContentPath),
+			RetailContentBaseURL: retailContentBaseURL(cfg),
 		},
-		ContentManifest: manifest.Options{
-			PackageDir:       cfg.PackageDir,
-			PackageNamespace: cfg.PackageNamespace,
-			File:             cfg.ContentManifest,
-		},
-	}
-	if cfg.ShadNetWebAPI != "" {
-		if len(stores) == 0 {
-			return nil, fmt.Errorf("shadNet requires database")
-		}
-		client, err := shadnet.New(cfg.ShadNetWebAPI)
-		if err != nil {
-			return nil, err
-		}
-		catalog, err := manifest.LoadOrbisCatalog(cfg.OrbisManifest, cfg.OrbisManifestPublicKey)
-		if err != nil {
-			return nil, fmt.Errorf("read Orbis content manifest: %w", err)
-		}
-		httpConfig.ShadNet = client
-		httpConfig.OrbisManifest = catalog
-		httpConfig.IssueLogin = stores[0].IssuePlatformLogin
-	}
-	if len(stores) > 0 {
-		httpConfig.LoginTokenKeys = stores[0].LoginTokenKeys
 	}
 	return d1http.New(httpConfig), nil
 }
@@ -500,10 +388,10 @@ func retailContentBaseURL(cfg Config) string {
 		return baseURL
 	}
 	if strings.TrimSpace(cfg.HTTPAddr) != "" {
-		return "http://127.0.0.1:" + endpointPortOrDefault(cfg.HTTPAddr, "8080") + "/retail/v1"
+		return "http://127.0.0.1:" + endpointPortOrDefault(cfg.HTTPAddr, "8080")
 	}
 	if strings.TrimSpace(cfg.HTTPSAddr) != "" {
-		return "https://127.0.0.1:" + endpointPortOrDefault(cfg.HTTPSAddr, "8443") + "/retail/v1"
+		return "https://127.0.0.1:" + endpointPortOrDefault(cfg.HTTPSAddr, "8443")
 	}
 	return ""
 }
@@ -525,19 +413,6 @@ func splitCSV(text string) []string {
 		}
 	}
 	return out
-}
-
-func legacyTLSConfig(cert tls.Certificate) *tls.Config {
-	return &tls.Config{
-		MinVersion: tls.VersionTLS10,
-		CipherSuites: []uint16{
-			tls.TLS_RSA_WITH_AES_128_CBC_SHA256,
-			tls.TLS_RSA_WITH_AES_256_CBC_SHA,
-			tls.TLS_RSA_WITH_AES_128_CBC_SHA,
-			tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA,
-		},
-		Certificates: []tls.Certificate{cert},
-	}
 }
 
 func loadOrGenerateCertificate(certFile, keyFile string) (tls.Certificate, error) {

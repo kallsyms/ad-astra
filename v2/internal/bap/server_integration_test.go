@@ -3,8 +3,6 @@ package bap
 import (
 	"bytes"
 	"context"
-	"database/sql"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -18,6 +16,7 @@ import (
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 type writeCountingConn struct {
@@ -64,10 +63,10 @@ func TestOutboundBatchUsesOneTransportWrite(t *testing.T) {
 	}
 }
 
-func TestStreamingSessionFakeClientFlow(t *testing.T) {
+func TestNativeStreamingSessionFromFreshSignOn(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,6 +74,9 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 
 	serverConn, clientConn := net.Pipe()
 	defer clientConn.Close()
+	if err := clientConn.SetDeadline(time.Now().Add(5 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
 	server := &Server{
 		Role:             "main",
 		ActivityEndpoint: "127.0.0.1:30001",
@@ -85,7 +87,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		server.handleConn(ctx, serverConn)
+		server.handleAdmittedConn(ctx, serverConn, func() {})
 	}()
 
 	writeClear(t, clientConn, MsgRetailPrefaceReq, 0, NewRetailPrefaceRequest(nil).Marshal())
@@ -98,12 +100,30 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		t.Fatalf("generated preface = %+v, %v", preface, err)
 	}
 
-	writeClear(t, clientConn, MsgSessionLoginReq, 0, nil)
+	token, err := store.IssueLogin(ctx, "fixture", t.Name(), "Player", time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	identity, err := store.AuthenticatedLogin(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.Account(ctx, identity.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, err := store.LoginTokenKeys(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loginRequest := wire.NewEncoder()
+	loginRequest.Bytes(1, token)
+	writeClear(t, clientConn, MsgSessionLoginReq, 0, loginRequest.BytesValue())
 	login := readClear(t, clientConn)
 	if login.ID != MsgSessionLoginResp {
 		t.Fatalf("login response id = %#x", login.ID)
 	}
-	plaintext, ok, err := bapwire.DecodeCapturedSessionLogin(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey)
+	plaintext, ok, err := bapwire.DecodeCapturedSessionLogin(login.Payload, keys.Key[:], keys.MACKey[:])
 	if err != nil || !ok {
 		t.Fatal("local login cannot be decrypted", err)
 	}
@@ -115,14 +135,14 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	if service.ID != MsgServiceSelectStatus || len(service.Payload) != 139 {
 		t.Fatalf("service response = id %#x len %d", service.ID, len(service.Payload))
 	}
-	if got := hex.EncodeToString(service.Payload[3:11]); got != "0000f1376a2dc728" {
+	if got := hex.EncodeToString(service.Payload[3:11]); got != account.ServiceTokenHex {
 		t.Fatalf("service token = %s", got)
 	}
 	if got := string(bytes.TrimRight(service.Payload[11:], "\x00")); !strings.HasPrefix(got, "ad-astra@main-") || !strings.HasSuffix(got, "@tiger.service") {
 		t.Fatalf("service locator = %q", got)
 	}
 
-	gate := ResourceSubscriptionRequest{ParentKind: uint8(ResourceParentInvestment), ParentKey: 0x4000000007bad13f}
+	gate := ResourceSubscriptionRequest{ParentKind: uint8(ResourceParentInvestment), ParentKey: mustHexKey(t, account.ParentKeyHex)}
 	// Malformed and unrelated account subscriptions still acknowledge, but must
 	// not publish investment state or consume the one-time owned subscription.
 	foreign := gate
@@ -143,169 +163,26 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	if bootstrap.ID != MsgResourceList || bootstrap.Context <= gateStatus.Context {
 		t.Fatalf("bootstrap resource = id %#x ctx %d", bootstrap.ID, bootstrap.Context)
 	}
-	assertAccountSnapshotRoster(t, bootstrap.Payload, []uint64{0x200000000ef35ec8})
-
-	identityReq, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
-	if err != nil {
-		t.Fatal(err)
+	list, err := ParseResourceListPayload(bootstrap.Payload)
+	if err != nil || len(list.Parents) != 1 {
+		t.Fatalf("native account subscription: %+v, %v", list, err)
 	}
-	writeEncrypted(t, clientConn, &clientCrypto, MsgIdentityLookupReq, 2, identityReq)
-	identity := readEncrypted(t, clientConn, &clientCrypto)
-	if identity.ID != MsgIdentityLookupStatus || !bytes.HasSuffix(identity.Payload, []byte{0x40, 0, 0, 0, 0x07, 0xba, 0xd1, 0x3f}) {
-		t.Fatalf("identity response = id %#x payload %x", identity.ID, identity.Payload)
+	parent := list.Parents[0]
+	if parent.Key != gate.ParentKey || len(parent.Children) != 1 || parent.Children[0].Token != orbisAccountChecksum {
+		t.Fatal("fresh subscription did not publish the authenticated account's native investment row")
 	}
-
-	writeEncrypted(t, clientConn, &clientCrypto, MsgPurchasedOffersRequest, 8, bytes.Repeat([]byte{0x22}, 842))
-	capability := readEncrypted(t, clientConn, &clientCrypto)
-	if capability.ID != MsgPurchasedOffersResponse || !bytes.Equal(capability.Payload, []byte{0x00, 0xc8}) {
-		t.Fatalf("purchased offers legacy response = id %#x payload %x", capability.ID, capability.Payload)
+	sessions := server.Registry.Sessions()
+	if len(sessions) != 1 {
+		t.Fatal("authenticated session missing from registry")
 	}
-
-	selectCharacter := []byte{0x01, 0xf8, 0x20, 0x00, 0x00, 0x00, 0x0e, 0xf3, 0x5e, 0xc8, 0x00}
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 3, selectCharacter)
-	resource := readEncrypted(t, clientConn, &clientCrypto)
-	if resource.ID != MsgResourceList {
-		t.Fatalf("first generated response id = %#x, want resource list", resource.ID)
+	persisted, err := store.ActivitySession(ctx, sessions[0].ID)
+	if err != nil || persisted.AccountID != account.ID || persisted.CharacterID != "" {
+		t.Fatalf("fresh account session persisted with wrong owner or character: %+v, %v", persisted, err)
 	}
-	list, err := ParseResourceListPayload(resource.Payload)
-	if err != nil {
-		t.Fatal(err)
+	writeEncrypted(t, clientConn, &clientCrypto, MsgKeepaliveReq, 7, nil)
+	if reply := readEncrypted(t, clientConn, &clientCrypto); reply.ID != MsgKeepaliveStatus || reply.Context != 7 {
+		t.Fatalf("native keepalive response after subscription: %+v", reply)
 	}
-	if list.ChildCount() < 22 {
-		t.Fatalf("resource child count = %d, want at least 22", list.ChildCount())
-	}
-	generated := readEncrypted(t, clientConn, &clientCrypto)
-	if generated.ID != MsgGeneratedResponse || hex.EncodeToString(generated.Payload) != "00c801f81800000370" {
-		t.Fatalf("generated response = id %#x payload %x", generated.ID, generated.Payload)
-	}
-
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 15, []byte{0x02, 0xbe, 0x00})
-	first02BEResource := readEncrypted(t, clientConn, &clientCrypto)
-	if first02BEResource.ID != MsgResourceList || first02BEResource.Context <= 15 {
-		t.Fatalf("first 0x02be resource = id %#x ctx %d", first02BEResource.ID, first02BEResource.Context)
-	}
-	first02BE := readEncrypted(t, clientConn, &clientCrypto)
-	if first02BE.ID != MsgGeneratedResponse || hex.EncodeToString(first02BE.Payload) != "00c802be1800000380" {
-		t.Fatalf("first 0x02be response = id %#x payload %x", first02BE.ID, first02BE.Payload)
-	}
-
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 19, []byte{0x02, 0xbe, 0x00})
-	second02BE := readEncrypted(t, clientConn, &clientCrypto)
-	if second02BE.ID != MsgGeneratedResponse || hex.EncodeToString(second02BE.Payload) != "00c802be1800000390" {
-		t.Fatalf("second 0x02be response = id %#x payload %x", second02BE.ID, second02BE.Payload)
-	}
-	writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 20, []byte{0x01})
-	writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 21, []byte{0x01})
-	for _, want := range []struct {
-		id      uint16
-		context uint32
-	}{
-		{0x0d, 20},
-		{0x0d, 21},
-		{MsgResourceList, 0}, // current session context
-		{MsgResourceList, 0},
-	} {
-		got := readEncrypted(t, clientConn, &clientCrypto)
-		if got.ID != want.id || (want.context != 0 && got.Context != want.context) || (want.context == 0 && got.Context <= 21) {
-			t.Fatalf("ACK-gated message = id %#x ctx %d, want id %#x ctx %d", got.ID, got.Context, want.id, want.context)
-		}
-	}
-
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 22, []byte{0x02, 0xbe, 0x00})
-	preDirectorRepeat := readEncrypted(t, clientConn, &clientCrypto)
-	if preDirectorRepeat.ID != MsgGeneratedResponse || hex.EncodeToString(preDirectorRepeat.Payload) != "00c802be18000003a0" {
-		t.Fatalf("pre-Director repeated 0x02be = id %#x payload %x", preDirectorRepeat.ID, preDirectorRepeat.Payload)
-	}
-	writeEncrypted(t, clientConn, &clientCrypto, 0x20, 23, nil)
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 24, []byte{0x00, 0x68, 0x00})
-	status12Payload := []byte{0x00, 0x4c, 0x54, 0x86, 0xfb, 0x7e, 0x3c, 0x00}
-	writeEncrypted(t, clientConn, &clientCrypto, 0x12, 25, status12Payload)
-	for _, want := range []struct {
-		id      uint16
-		context uint32
-		payload string
-	}{
-		{0x21, 23, "00c82000"},
-		{MsgResourceList, 0, ""},
-		{MsgGeneratedResponse, 24, "00c8006818000003b0"},
-		{0x13, 25, "00c80880f8f8dbef9095261000"},
-	} {
-		got := readEncrypted(t, clientConn, &clientCrypto)
-		if got.ID != want.id || (want.context != 0 && got.Context != want.context) {
-			t.Fatalf("Director batch message = id %#x ctx %d, want id %#x ctx %d", got.ID, got.Context, want.id, want.context)
-		}
-		if want.payload != "" && hex.EncodeToString(got.Payload) != want.payload {
-			t.Fatalf("Director batch payload = %x, want %s", got.Payload, want.payload)
-		}
-	}
-
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 35, []byte{0x02, 0xbe, 0x00})
-	preSelection := readEncrypted(t, clientConn, &clientCrypto)
-	if preSelection.ID != MsgGeneratedResponse || preSelection.Context != 35 || hex.EncodeToString(preSelection.Payload) != "00c802be18000003c0" {
-		t.Fatalf("pre-selection 0x02be = id %#x ctx %d payload %x", preSelection.ID, preSelection.Context, preSelection.Payload)
-	}
-
-	directorReq := wire.NewEncoder()
-	directorReq.Varint(1, 2)
-	directorReq.Varint(2, uint64(DirectorActivitySubtypePeerReservation))
-	directorReq.Varint(3, 0x1234)
-	writeEncrypted(t, clientConn, &clientCrypto, MsgDirectorActivityReq, 4, directorReq.BytesValue())
-	director := readEncrypted(t, clientConn, &clientCrypto)
-	if director.ID != MsgDirectorActivityResp || !bytes.HasPrefix(director.Payload, []byte{0x00, 0xc8}) {
-		t.Fatalf("director response = id %#x payload %x", director.ID, director.Payload)
-	}
-
-	directorSelectionReq := wire.NewEncoder()
-	directorSelectionReq.Varint(1, 2)
-	directorSelectionReq.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
-	directorSelectionReq.Varint(3, 0x1234)
-	writeEncrypted(t, clientConn, &clientCrypto, MsgDirectorActivityReq, 44, directorSelectionReq.BytesValue())
-	directorSelection := readEncrypted(t, clientConn, &clientCrypto)
-	if directorSelection.ID != MsgDirectorActivityResp || directorSelection.Context != 44 {
-		t.Fatalf("director selection response = id %#x ctx %d", directorSelection.ID, directorSelection.Context)
-	}
-	if got := hex.EncodeToString(directorSelection.Payload[:8]); got != "00c8080410b42422" {
-		t.Fatalf("director selection response head = %s", got)
-	}
-	if len(directorSelection.Payload) != 181 {
-		t.Fatalf("director selection response len = %d, want 181", len(directorSelection.Payload))
-	}
-
-	var handoffReq [8]byte
-	binary.BigEndian.PutUint64(handoffReq[:], 0xac61387500007531)
-	writeEncrypted(t, clientConn, &clientCrypto, MsgActivityHandoffReq, 5, handoffReq[:])
-	handoff := readEncrypted(t, clientConn, &clientCrypto)
-	if handoff.ID != MsgActivityHandoffStatus || len(handoff.Payload) != 18 {
-		t.Fatalf("handoff response = id %#x len %d", handoff.ID, len(handoff.Payload))
-	}
-
-	reportPayload, err := hex.DecodeString("0024c0a80066020c00ff00ff000000ff00ff0000aa505f07020c280dfcf836cd0200000000000002")
-	if err != nil {
-		t.Fatal(err)
-	}
-	writeEncrypted(t, clientConn, &clientCrypto, MsgActivityStateReport, 6, reportPayload)
-	activityState := readEncrypted(t, clientConn, &clientCrypto)
-	if activityState.ID != MsgActivityState || len(activityState.Payload) != 0x74 {
-		t.Fatalf("activity-state response = id %#x len %d", activityState.ID, len(activityState.Payload))
-	}
-	if got := hex.EncodeToString(activityState.Payload[0x1a:0x20]); got != "7f000001020c" {
-		t.Fatalf("activity-state private endpoint = %s", got)
-	}
-	if got := hex.EncodeToString(activityState.Payload[0x2c:0x32]); got != "7f000001020c" {
-		t.Fatalf("activity-state public endpoint = %s", got)
-	}
-	if got := binary.BigEndian.Uint32(activityState.Payload[0x68:0x6c]); got != bapwire.ActivityStateModeIPv4 {
-		t.Fatalf("activity-state tail marker = %#x", got)
-	}
-	for _, block := range [][]byte{activityState.Payload[:0x18], activityState.Payload[0x40:0x68], activityState.Payload[0x70:]} {
-		if !bytes.Equal(block, make([]byte, len(block))) {
-			t.Fatal("foreign activity security state survived")
-		}
-	}
-	if got := hex.EncodeToString(activityState.Payload[0x6c:0x70]); got != "7f000001" {
-		t.Fatalf("activity-state world IP = %s", got)
-	}
-
 	cancel()
 	_ = clientConn.Close()
 	select {
@@ -317,7 +194,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 
 func TestSelectCharacterRejectsStaleRuntimeKey(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -350,7 +227,7 @@ func TestSelectCharacterRejectsStaleRuntimeKey(t *testing.T) {
 
 func TestGeneratedCreateCharacterPersistsAndRespondsWithNewKey(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -403,7 +280,7 @@ func TestGeneratedCreateCharacterPersistsAndRespondsWithNewKey(t *testing.T) {
 
 func TestAdminQuestProgressionPublishesOwnedWorldAndInventory(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "quest.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "quest.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -445,7 +322,7 @@ func TestAdminQuestProgressionPublishesOwnedWorldAndInventory(t *testing.T) {
 
 func TestDebugQuestProgressionBundleCanUseP4OnlyLiveSequence(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "quest.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "quest.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -483,12 +360,12 @@ func TestDebugQuestProgressionBundleCanUseP4OnlyLiveSequence(t *testing.T) {
 
 func TestGeneratedCreateCharacterLiveTitanPayloadPersistsTitan(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	if _, err := store.EnsureDefaultAccount(ctx); err != nil {
+	if _, err := store.CurrentAccount(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
@@ -537,14 +414,14 @@ func TestGeneratedCreateCharacterLiveTitanPayloadPersistsTitan(t *testing.T) {
 
 func TestGeneratedEmptyRosterUsesDatabaseWithoutPersistingCharacter(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
 
 	// Local SignOn creates the explicitly requested empty local account.
-	if _, err := store.EnsureDefaultAccount(ctx); err != nil {
+	if _, err := store.CurrentAccount(ctx); err != nil {
 		t.Fatal(err)
 	}
 
@@ -580,7 +457,7 @@ func TestGeneratedEmptyRosterUsesDatabaseWithoutPersistingCharacter(t *testing.T
 
 func TestGeneratedRosterForPersistedCreateUsesDatabase(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -622,63 +499,9 @@ func TestGeneratedRosterForPersistedCreateUsesDatabase(t *testing.T) {
 	assertRosterKeys(t, batch.messages[0].payload, []uint64{mustHexKey(t, created.Character.RuntimeKeyHex)})
 }
 
-func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-
-	serverConn, clientConn := net.Pipe()
-	defer clientConn.Close()
-	server := &Server{
-		Role:             "main",
-		ActivityEndpoint: "127.0.0.1:30001",
-		Store:            store,
-		Registry:         NewRegistry(),
-	}
-	done := make(chan struct{})
-	go func() {
-		server.handleConn(ctx, serverConn)
-		close(done)
-	}()
-
-	var session db.ActivitySession
-	deadline := time.Now().Add(time.Second)
-	for time.Now().Before(deadline) {
-		if sessions := server.Registry.Sessions(); len(sessions) > 0 {
-			session, err = store.ActivitySession(ctx, sessions[0].ID)
-		} else {
-			err = sql.ErrNoRows
-		}
-		if err == nil {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	if err != nil {
-		t.Fatalf("activity session not persisted: %v", err)
-	}
-	if session.AccountID != "local-account" || session.CharacterID != "" {
-		t.Fatalf("activity session = %+v", session)
-	}
-	if _, err := store.NextResourceSequence(ctx, session.ID, 4, "4000000007bad13f", 0x37); err != nil {
-		t.Fatalf("resource sequence after no-seed session: %v", err)
-	}
-
-	_ = clientConn.Close()
-	select {
-	case <-done:
-	case <-time.After(time.Second):
-		t.Fatal("server connection did not close")
-	}
-}
-
 func TestGeneratedCompletionRosterIgnoresDestinationCapture(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -887,7 +710,7 @@ func TestMarsDirectorSelectionUsesMarsFixtureWithoutVenusTopology(t *testing.T) 
 
 func TestVenusInitializationCompletesDirectorResource(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1020,7 +843,7 @@ func TestActivityPrepRespectsAccountAndAmbiguousMainConnections(t *testing.T) {
 	for _, ambiguous := range []bool{false, true} {
 		t.Run(fmt.Sprint(ambiguous), func(t *testing.T) {
 			registry := NewRegistry()
-			server := &Server{Registry: registry, RequireAuthentication: true}
+			server := &Server{Registry: registry, authenticated: true}
 			own := &Session{id: "main-a", role: "main", authenticatedAccountID: "a", server: server, outbound: make(chan outboundBatch, 1)}
 			other := &Session{id: "main-b", role: "main", authenticatedAccountID: "b", server: server, outbound: make(chan outboundBatch, 1)}
 			activity := &Session{id: "activity-a", role: "activity", authenticatedAccountID: "a", server: server}

@@ -18,10 +18,7 @@ func TestOrbisSunbreakerUsesOwnedXPAndPublishesActiveAbilityModifiers(t *testing
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	store, account, char := newQuestMutationTestStore(t, ctx)
-	store, err := store.WithClientBuild(bapwire.ClientBuildOrbis56578)
-	if err != nil {
-		t.Fatal(err)
-	}
+
 	// The separately granted subclass is prepared inventory. All node
 	// operations below pass through the ordinary main-connection handler.
 	item, err := store.GrantItem(ctx, db.GrantItemInput{CharacterID: char.ID,
@@ -150,7 +147,7 @@ func TestOrbisSunbreakerUsesOwnedXPAndPublishesActiveAbilityModifiers(t *testing
 	request(7, upgrade, 6, true)     // No offer prerequisite on Increased Height.
 	award("lift-rank19", 126000)
 	request(8, switchNode, 5, false) // Increased Control requires the native offer.
-	if _, _, err := store.RecordPlatformOffers(ctx, bapwire.ClientBuildOrbis56578, []uint32{0xe010000c}); err != nil {
+	if err := store.ReconcilePlatformOffers(ctx, time.Now(), []uint32{0xe010000c}, testOfferGrants(0xe010000c)); err != nil {
 		t.Fatal(err)
 	}
 	request(9, upgrade, 11, false) // The accepted offer does not grant talent XP.

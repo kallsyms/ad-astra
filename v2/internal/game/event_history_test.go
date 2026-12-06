@@ -20,7 +20,7 @@ const countingMission = `
 
 func TestLongMissionRetainsDeduplicationAcrossRestart(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "long.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "long.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func TestLongMissionRetainsDeduplicationAcrossRestart(t *testing.T) {
 
 func TestLegacyMissionHistorySurvivesReceiptMigration(t *testing.T) {
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "legacy.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "legacy.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

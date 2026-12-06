@@ -12,7 +12,7 @@ import (
 func foreignAccountView(t *testing.T, root *Store) (*Store, Character) {
 	t.Helper()
 	ctx := context.Background()
-	account, err := root.ResolveRPCNAccount(ctx, "scope-tests", "other", "Other")
+	account, err := root.ResolveShadNetAccount(ctx, "scope-tests", "other", "Other")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,16 +222,11 @@ func TestScopedQuestProgressChecksOwnershipBeforeLiveOrRetiredState(t *testing.T
 	}
 }
 
-func TestDebugEventOwnershipAndLegacyColumnUpgrade(t *testing.T) {
+func TestDebugEventOwnershipAfterReopen(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "events.sqlite")
 	root, err := openBackendStore(t, ctx, path, "tower-solo-gold")
 	if err != nil {
-		t.Fatal(err)
-	}
-	makeGameStoreUnversioned(t, root)
-	// Recreate the previous schema while preserving an ownerless operator event.
-	if _, err = root.db.ExecContext(ctx, `ALTER TABLE debug_events DROP COLUMN owner_account_id`); err != nil {
 		t.Fatal(err)
 	}
 	var legacy int64
@@ -241,7 +236,7 @@ func TestDebugEventOwnershipAndLegacyColumnUpgrade(t *testing.T) {
 	root.Close()
 	root, err = openBackendStore(t, ctx, path, "")
 	if err != nil {
-		t.Fatal("legacy upgrade", err)
+		t.Fatal("reopen", err)
 	}
 	defer func() { root.Close() }()
 	owner, err := root.WithAccount(ctx, "local-account")

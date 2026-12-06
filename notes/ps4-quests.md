@@ -167,10 +167,8 @@ playthrough. See `progress_logs/ps4-port/roi-provider-oauth-entitlements.md` and
 Fresh characters created through the native UI receive the source-qualified
 1,024 zero scalar defaults; the native constructor and complete creation-write
 audit do not initialize field 12 differently. Exact installed quest transitions
-then update their own source slots. Unknown or imported profiles without a
-qualified vector retain its absence. The explicit local operator helper
-`v2/cmd/d1-roi-profile-defaults` can adopt these attested defaults while preserving
-existing values. `v2/cmd/d1-roi-campaign-fixture` prepares the ordered 13-step
+then update their own source slots. The local campaign helper
+`v2/cmd/d1-roi-campaign-fixture` prepares the ordered 13-step
 prerequisite through ordinary campaign policy; its disclosed fixture receipts
 establish no earned gameplay, film retirement or sword. Both independent strike
 and raid trials used that path to expose their Director nodes. The separate

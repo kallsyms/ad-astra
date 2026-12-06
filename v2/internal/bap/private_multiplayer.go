@@ -81,9 +81,9 @@ func (s *Session) privateMultiplayerWritten(generation uint64) {
 	}
 }
 
-// Normal resource clocks retire an expired feature and retry failed writes.
-// Nothing survives the authenticated Session or enters platform_offers.
-func (s *Session) publishPrivateMultiplayerExpiry(ctx context.Context) error {
+// Normal resource clocks retire expired commercial grants and private features.
+// A failed write leaves the prior publication state in place for retry.
+func (s *Session) publishOfferChanges(ctx context.Context) error {
 	if s.role != "main" || s.server == nil || s.server.Store == nil || s.server.clientBuild != bapwire.ClientBuildOrbis56578 {
 		return nil
 	}
@@ -98,12 +98,21 @@ func (s *Session) publishPrivateMultiplayerExpiry(ctx context.Context) error {
 	}
 	current := *state
 	s.mu.Unlock()
-	if !current.known || !current.dirty || current.account != s.authenticatedAccountID {
+	featureDirty := current.known && current.dirty && current.account == s.authenticatedAccountID
+	if s.authenticatedAccountID == "" || !featureDirty && time.Now().Before(s.commercialOfferClock.nextCheck) {
 		return nil
 	}
-	store, err := s.server.Store.WithAccount(ctx, current.account)
+	store, err := s.server.Store.WithAccount(ctx, s.authenticatedAccountID)
 	if err != nil {
 		return err
+	}
+	commercial, expiry, err := store.PlatformOfferCache(ctx)
+	if err != nil {
+		return err
+	}
+	if !featureDirty && slices.Equal(commercial, s.commercialOfferClock.keys) && (commercial == nil) == (s.commercialOfferClock.keys == nil) {
+		s.commercialOfferClock.published(commercial, expiry)
+		return nil
 	}
 	account, err := store.CurrentAccount(ctx)
 	if err != nil {
@@ -113,15 +122,7 @@ func (s *Session) publishPrivateMultiplayerExpiry(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	legacy, err := store.AccountOffers(ctx)
-	if err != nil {
-		return err
-	}
-	commercial, err := store.PlatformOffers(ctx, bapwire.ClientBuildOrbis56578)
-	if err != nil {
-		return err
-	}
-	body, err := buildOrbisPurchasedOffersDelta(legacy, commercial, &current.allowed)
+	body, err := buildOrbisPurchasedOffersDelta(commercial, s.privateMultiplayerValue(time.Now()))
 	if err != nil {
 		return err
 	}
@@ -134,6 +135,9 @@ func (s *Session) publishPrivateMultiplayerExpiry(ctx context.Context) error {
 	if err := s.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)}); err != nil {
 		return err
 	}
-	s.privateMultiplayerWritten(current.generation)
+	s.commercialOfferClock.published(commercial, expiry)
+	if featureDirty {
+		s.privateMultiplayerWritten(current.generation)
+	}
 	return nil
 }

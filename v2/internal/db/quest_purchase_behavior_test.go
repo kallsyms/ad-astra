@@ -3,6 +3,7 @@ package db
 import (
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -10,16 +11,13 @@ import (
 func prepareSigilPurchase(t *testing.T, store *Store, account, cid string) {
 	t.Helper()
 	setQuestCharacterRank(t, store, cid, 40)
-	baseline := map[int]uint8{}
-	for slot := range investment.AccountOfferEntryCount {
-		baseline[slot] = 1
-	}
-	baseline[248] = 3 // Qualified entitlement; not an effect of buying a Sigil.
 	own, err := store.WithAccount(t.Context(), account)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := own.UpdateAccountOffers(t.Context(), baseline); err != nil {
+	const ttk = investment.OrbisTakenKingOffer
+	now := time.Now()
+	if err := own.ReconcilePlatformOffers(t.Context(), now, []uint32{ttk}, PlatformOfferGrants{ttk: now.Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := store.db.ExecContext(t.Context(), `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,350) ON CONFLICT(account_id,public_hash) DO UPDATE SET value=350`, account, questGlimmerHash); err != nil {
@@ -145,42 +143,5 @@ func TestQuestPurchasePrerequisitesRejectionReceiptAndAtomicRollback(t *testing.
 	}
 	if balance != 350 || sigils != 0 || receipts != 0 {
 		t.Fatal("failed purchase leaked partial mutation", balance, sigils, receipts)
-	}
-}
-
-func TestQuestPurchaseSchemaUpgradesRecordedProgressionFixture(t *testing.T) {
-	store, account, cid, path := freshQuestCharacterStore(t)
-	initial, _ := store.ListQuestProgress(t.Context(), cid)
-	// Model the exact intermediate schema: the original progression migration
-	// is already recorded, while the later native-purchase table does not exist.
-	if _, err := store.db.ExecContext(t.Context(), `DROP TABLE quest_purchase_requests`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := store.db.ExecContext(t.Context(), `DELETE FROM schema_migrations WHERE version>=(SELECT version FROM schema_migrations WHERE name='quest-vendor-purchase-decisions')`); err != nil {
-		t.Fatal(err)
-	}
-	var receipt string
-	if err := store.db.QueryRowContext(t.Context(), `SELECT applied_at FROM schema_migrations WHERE name='quest-progression-receipts'`).Scan(&receipt); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.Close(); err != nil {
-		t.Fatal(err)
-	}
-	store, err := openBackendStore(t, t.Context(), path, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	var after string
-	if err := store.db.QueryRowContext(t.Context(), `SELECT applied_at FROM schema_migrations WHERE name='quest-progression-receipts'`).Scan(&after); err != nil || after != receipt {
-		t.Fatal("follow-up rewrote preceding migration receipt", after, receipt, err)
-	}
-	current, err := store.ListQuestProgress(t.Context(), cid)
-	if err != nil || !reflect.DeepEqual(initial, current) {
-		t.Fatal("schema upgrade changed owned starter state", current, err)
-	}
-	prepareSigilPurchase(t, store, account, cid)
-	if _, applied, err := store.ApplyQuestVendorPurchase(t.Context(), QuestVendorPurchaseRequest{AccountID: account, CharacterID: cid, RequestID: "post-schema-upgrade/1", Vendor: 38, Sale: 23}); err != nil || !applied {
-		t.Fatal("follow-up did not make normal purchase durable", applied, err)
 	}
 }

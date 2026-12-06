@@ -1,5 +1,7 @@
 # Content manifest generation
 
+> Historical PS3 research. For the PS4 build and current service configuration, see the [PS4 port notes](ps4-port.md).
+
 The normal server generates its PS3 manifest from
 `internal/manifest/content/ps3-51273.json`, embedded in the binary. This is typed
 content metadata: 35 platform entitlement records, 855 ordered package

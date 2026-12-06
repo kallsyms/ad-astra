@@ -8,7 +8,7 @@ import (
 func TestDevilsCheckpointRequiresKnownIsolatedSolo(t *testing.T) {
 	t.Parallel()
 	r := NewRegistry()
-	server := &Server{Registry: r, RequireAuthentication: true}
+	server := &Server{Registry: r, authenticated: true}
 	main := &Session{id: "main", role: "main", server: server, authenticatedAccountID: "owned"}
 	r.register(main)
 	a := &activityInstance{kind: "devils-lair"}

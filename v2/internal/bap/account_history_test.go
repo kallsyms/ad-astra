@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture"
 )
 
 func decodedAccountHistory(t *testing.T, body []byte) []uint8 {
@@ -47,7 +48,7 @@ func TestAccountHistorySeedMatchesCompleteNativeBootstrap(t *testing.T) {
 			for _, c := range p.Children {
 				if c.Token == accountSummaryChildToken {
 					found = true
-					if !bytes.Equal(decodedAccountHistory(t, c.Body), investment.DemoAccountHistory(tc.intro)) {
+					if !bytes.Equal(decodedAccountHistory(t, c.Body), testfixture.AccountHistory(tc.intro)) {
 						t.Fatal("seed differs from full native account history", tc.fixture)
 					}
 				}

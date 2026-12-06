@@ -6,7 +6,7 @@
 </head>
 <body>
   <h1>Authorize {{.Client}}</h1>
-  <p>This environment may manage the Destiny account associated with your linked RPCN identity.</p>
+  <p>This environment may manage the Destiny account associated with your linked shadNet identity.</p>
   <form method="post">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
     {{- range $key, $values := .Fields}}

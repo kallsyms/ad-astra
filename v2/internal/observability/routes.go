@@ -30,7 +30,7 @@ func match(path string, templates []string) string {
 	return "unmatched"
 }
 
-var authRoutes = []string{"/", "/account", "/inventory", "/inventory/api", "/assets/*", "/docs/", "/docs/openapi.json", "/downloads/rpcn_link_ticket.py", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/imports/status", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
+var authRoutes = []string{"/", "/account", "/inventory", "/inventory/api", "/assets/*", "/docs/", "/docs/openapi.json", "/register", "/login", "/logout", "/links/shadnet", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/.well-known/oauth-authorization-server"}
 
 func AuthRoute(r *http.Request) (string, string) { return "auth", match(r.URL.Path, authRoutes) }
 
@@ -38,7 +38,7 @@ var apiRoutes = []string{
 	"/SearchDestinyPlayer/*/*", "/2/Account/*", "/2/Account/*/Summary", "/2/Account/*/Items", "/2/Account/*/Character/*", "/2/Account/*/Character/*/Inventory", "/2/Account/*/Character/*/Inventory/Summary", "/2/Account/*/Character/*/Inventory/*", "/2/Account/*/Character/*/Progression", "/2/Account/*/Character/*/Activities", "/2/MyAccount/Vault", "/2/MyAccount/Vault/Summary",
 	"/EquipItem", "/EquipItems", "/TransferItem", "/PullFromPostmaster", "/SetLockState", "/SetQuestTrackedState",
 }
-var sandboxRoutes = []string{"/characters", "/items", "/quests", "/quests/progress", "/quests/vendor_actions", "/bounties", "/bounties/progress", "/unlock_flags", "/character_unlock_flags", "/item_received", "/quest_progression", "/last_destination", "/events", "/reload_scripts"}
+var sandboxRoutes = []string{"/characters", "/items", "/quests", "/quests/progress", "/quests/vendor_actions", "/bounties", "/bounties/progress", "/item_received", "/quest_progression", "/last_destination", "/events", "/reload_scripts"}
 
 func GameRoute(r *http.Request) (string, string) {
 	p := r.URL.Path
@@ -54,7 +54,7 @@ func GameRoute(r *http.Request) (string, string) {
 		return "sandbox", match(strings.TrimPrefix(p, "/Sandbox"), sandboxRoutes)
 	}
 	if strings.HasPrefix(p, "/AdAstra/") {
-		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import"})
+		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback"})
 	}
 	// These prefixes are owned by API/disabled-debug handlers in the serving mux,
 	// even when their suffix resembles a game endpoint.
@@ -70,12 +70,14 @@ func GameRoute(r *http.Request) (string, string) {
 	}
 	host := httpcommon.NormalizeHost(r.Host)
 	switch {
-	case httpcommon.IsContentManifestRequest(p):
+	case p == "/2.0/oauth/token":
+		return "game", "orbis_token"
+	case p == "/orbis/content_manifest/m":
 		return "game", "manifest"
+	case httpcommon.IsContentManifestRequest(p), httpcommon.IsDemonwareAuthRequest(host, p):
+		return "game", "unmatched"
 	case httpcommon.IsSignOnRequest(host, p):
 		return "game", "signon"
-	case httpcommon.IsDemonwareAuthRequest(host, p):
-		return "game", "demonware_auth"
 	default:
 		return "game", httpcommon.FallbackRoute(p)
 	}

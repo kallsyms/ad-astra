@@ -12,20 +12,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"github.com/kallsyms/ad-astra/v2/internal/persistence"
 )
 
 const MaxCharactersPerAccount = 3
 
-var ErrCharacterLimit = errors.New("account already has three characters; delete a character before creating or importing another")
+var ErrCharacterLimit = errors.New("account already has three characters; delete a character before creating another")
 
 type Store struct {
-	db               *database
-	accountID        string // connection-local view; shares the underlying DB
-	clientBuild      bapwire.ClientBuild
-	clientBuildBound bool
+	db        *database
+	accountID string // connection-local view; shares the underlying DB
 }
 
 type Account struct {
@@ -189,10 +186,6 @@ type CreateCharacterInput struct {
 	Race           string `json:"race"`
 	Gender         string `json:"gender"`
 	AppearanceJSON string `json:"appearance_json"`
-	// Only an ordinary native creation selects the qualified fresh native
-	// scalar baseline. API/default/PS3 and imported characters retain their
-	// existing behavior.
-	OrbisNativeDefaults bool `json:"-"`
 }
 
 type CreatedCharacter struct {
@@ -236,18 +229,10 @@ var starterLoadoutTemplates = []starterLoadoutTemplate{
 	{RawBAPKind: 0x975d, Name: "Escape the Cosmodrome", Bucket: "quest", Container: "inventory"},
 }
 
-func Open(ctx context.Context, path string, seed string) (*Store, error) {
+// Open creates or reopens an Orbis world. Fresh stores start with an empty roster.
+func Open(ctx context.Context, path string) (*Store, error) {
 	if path == "" {
 		return nil, errors.New("db path is required")
-	}
-	// Empty/default configuration must never create demo accounts or characters.
-	// Reject typos instead of silently treating them as a request for demo data.
-	switch seed {
-	case "", "none":
-		seed = "none"
-	case "tower-solo-gold", "d1-showcase", "guardian-intro":
-	default:
-		return nil, fmt.Errorf("unknown database seed %q", seed)
 	}
 	database, err := persistence.Open(ctx, path, 0755)
 	if err != nil {
@@ -257,18 +242,6 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 	if err := store.migrate(ctx); err != nil {
 		_ = database.Close()
 		return nil, err
-	}
-	if seed != "none" {
-		if err := store.seedDefault(ctx, seed == "guardian-intro"); err != nil {
-			_ = database.Close()
-			return nil, err
-		}
-		if seed == "d1-showcase" {
-			if err := store.SeedShowcase(ctx); err != nil {
-				_ = database.Close()
-				return nil, err
-			}
-		}
 	}
 	return store, nil
 }
@@ -282,273 +255,6 @@ func (s *Store) Close() error {
 
 func (s *Store) DB() *database {
 	return s.db
-}
-
-func (s *Store) SeedDefault(ctx context.Context) error {
-	return s.seedDefault(ctx, false)
-}
-
-func (s *Store) seedDefault(ctx context.Context, intro bool) error {
-	return retryWrite(ctx, func(ctx context.Context) error {
-		return s.seedDefaultAttempt(ctx, intro)
-	})
-}
-
-func (s *Store) seedDefaultAttempt(ctx context.Context, intro bool) error {
-	characterID, level, light := "titan-light8", 2, 8
-	progression := `{"first_run_cinematics_played":true}`
-	if intro {
-		characterID, level, light = "titan-intro", 1, 0
-		progression = `{"guardian_intro":true,"first_run_cinematics_played":false}`
-	}
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	var count int
-	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM accounts`).Scan(&count); err != nil {
-		return err
-	}
-	if count > 0 {
-		return nil
-	}
-
-	if _, err := tx.ExecContext(ctx, `
-INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
-		"local-account", "User_1", "4000000007bad13f", characterID, "0000f1376a2dc728", now, now); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `
-INSERT INTO characters (
-	id, account_id, runtime_key_hex, class, race, gender, level, light, power,
-	appearance_json, progression_json, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		characterID, "local-account", "200000000ef35ec8", "titan", "exo", "masculine", level, light, light,
-		`{"source":"titan-light8"}`, progression, now, now); err != nil {
-		return err
-	}
-	if err := observeRuntimeKeyTx(ctx, tx, characterRuntimeKeys, "200000000ef35ec8"); err != nil {
-		return err
-	}
-	for _, container := range []struct {
-		id   string
-		name string
-		kind string
-	}{
-		{"equipped-primary", "Equipped Primary", "equipped"},
-		{"backpack", "Backpack", "inventory"},
-		{"vault", "Vault", "vault"},
-		{"postmaster", "Postmaster", "postmaster"},
-	} {
-		if _, err := tx.ExecContext(ctx, `
-INSERT INTO containers (id, account_id, character_id, name, kind, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			container.id, "local-account", characterID, container.name, container.kind, now, now); err != nil {
-			return err
-		}
-	}
-
-	seed := investment.DemoInventory(intro)
-	if err := initializeDemoAccountBaselinesTx(ctx, tx, "local-account", intro); err != nil {
-		return err
-	}
-	for _, i := range seed.Items {
-		d, ok := investment.APIItemByRawKind(i.Kind)
-		if !ok {
-			return fmt.Errorf("missing demo item")
-		}
-		container := "backpack"
-		if i.Equipped {
-			container = "equipped"
-		}
-		zero := 0
-		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, Meta0: &i.Count, ItemOrder: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
-		if err := grantItemWithPoliciesTx(ctx, tx, item, now, false, true, grantDeliveryBaseline); err != nil {
-			return err
-		}
-		if i.Equipped {
-			if err := recordEquippedItemTx(ctx, tx, characterID, i.Bucket, i.Key, now); err != nil {
-				return err
-			}
-		}
-		state, err := json.Marshal(i.Talents)
-		if err != nil {
-			return err
-		}
-		if _, err = tx.ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(state), i.Key); err != nil {
-			return err
-		}
-	}
-	if err := rebuildCharacterReferencesTx(ctx, tx, characterID, now); err != nil {
-		return err
-	}
-	var profile map[string]any
-	if err := json.Unmarshal([]byte(progression), &profile); err != nil {
-		return err
-	}
-	profile["inventory_state_version"] = 1
-	profile["initial_progressions"] = seed.Progressions
-	profile["native_history"] = seed.History
-	profile["grimoire_score"] = seed.GrimoireScore
-	profile[investment.UnlockFlagProgressionKey] = map[int]uint8{}
-	encoded, err := json.Marshal(profile)
-	if err != nil {
-		return err
-	}
-	progression, err = initializeDemoNativeValues(string(encoded), intro)
-	if err != nil {
-		return err
-	}
-	appearance, err := json.Marshal(map[string]any{"source": "titan-light8", "schema_8080181a_hex": seed.Appearance})
-	if err != nil {
-		return err
-	}
-	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=?,appearance_json=? WHERE id=?`, progression, string(appearance), characterID); err != nil {
-		return err
-	}
-	currency := 50
-	if intro {
-		currency = 0
-	}
-	if _, err = tx.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?)`, "local-account", 3159615086, currency); err != nil {
-		return err
-	}
-	return tx.Commit()
-}
-
-type showcaseSeedItem struct {
-	runtimeKeyHex string
-	publicHash    int64
-	rawBAPKind    int
-	name          string
-	bucket        string
-	selectedSlot  int
-	itemOrder     int
-}
-
-var showcaseSeedItems = []showcaseSeedItem{
-	// The capture already occupies primary slots 93 and 94 with Khvostov and
-	// Marshal-A. Rewrite those two captured instances in place so the selected
-	// summary remains coherent, then append the remaining primaries only in the
-	// eight free captured primary slots.
-	{runtimeKeyHex: "60000019d4579372", publicHash: 0xe7fb8eef, rawBAPKind: 0x88ad, name: "Fatebringer", bucket: "primary", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d4484597", publicHash: 0x14a65049, rawBAPKind: 0x881d, name: "Vex Mythoclast", bucket: "primary", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000003", publicHash: 0xbca036d4, rawBAPKind: 0x881f, name: "Thorn", bucket: "primary", selectedSlot: 95, itemOrder: 99},
-	{runtimeKeyHex: "60000019d6000004", publicHash: 0xbca036d5, rawBAPKind: 0x881e, name: "The Last Word", bucket: "primary", selectedSlot: 96, itemOrder: 100},
-	{runtimeKeyHex: "60000019d6000005", publicHash: 0xbca036d7, rawBAPKind: 0x8820, name: "Hawkmoon", bucket: "primary", selectedSlot: 97, itemOrder: 101},
-	{runtimeKeyHex: "60000019d6000006", publicHash: 0x071f2861, rawBAPKind: 0x8819, name: "SUROS Regime", bucket: "primary", selectedSlot: 98, itemOrder: 102},
-	{runtimeKeyHex: "60000019d6000007", publicHash: 0x0819179b, rawBAPKind: 0x8824, name: "Red Death", bucket: "primary", selectedSlot: 99, itemOrder: 103},
-	{runtimeKeyHex: "60000019d6000008", publicHash: 0xdbdb7b0d, rawBAPKind: 0x93ce, name: "Touch of Malice", bucket: "primary", selectedSlot: 100, itemOrder: 104},
-	{runtimeKeyHex: "60000019d6000009", publicHash: 0xf433a99f, rawBAPKind: 0x93cc, name: "No Time to Explain", bucket: "primary", selectedSlot: 101, itemOrder: 105},
-	{runtimeKeyHex: "60000019d600000a", publicHash: 0x8017554b, rawBAPKind: 0x88b3, name: "Vision of Confluence", bucket: "primary", selectedSlot: 102, itemOrder: 106},
-	{runtimeKeyHex: "60000019d600000b", publicHash: 0xb9e3450c, rawBAPKind: 0x882b, name: "Ice Breaker", bucket: "special", selectedSlot: 103, itemOrder: 107},
-	{runtimeKeyHex: "60000019d600000c", publicHash: 0x216a1adf, rawBAPKind: 0x8b28, name: "Black Hammer", bucket: "special", selectedSlot: 104, itemOrder: 108},
-	{runtimeKeyHex: "60000019d600000d", publicHash: 0x4bf4be3f, rawBAPKind: 0x8825, name: "Gjallarhorn", bucket: "heavy", selectedSlot: 113, itemOrder: 109},
-	{runtimeKeyHex: "60000019d600000e", publicHash: 0xb38d8c45, rawBAPKind: 0x93d2, name: "Sleeper Simulant", bucket: "heavy", selectedSlot: 114, itemOrder: 110},
-
-	// This seven-row quest page mixes destination introductions with major D1
-	// campaign/expansion finales. Every identity below has rendered in prior
-	// live quest-list probes; zero tails remain explicitly unknown.
-	{runtimeKeyHex: "60000019d6000010", publicHash: 0x986ee4a3, rawBAPKind: 0x98c1, name: "Against the Hive / The Dark Beyond", bucket: "quest", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000011", publicHash: 0x077b61aa, rawBAPKind: 0x98dc, name: "Fruit of the Garden / A Stranger's Call", bucket: "quest", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000012", publicHash: 0xaaf54adb, rawBAPKind: 0x98e5, name: "Fruit of the Garden / Talk to Ikora", bucket: "quest", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000013", publicHash: 0x12d665fe, rawBAPKind: 0x98af, name: "The Dark Below / The Wakening", bucket: "quest", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000014", publicHash: 0xfc66feb3, rawBAPKind: 0x98d8, name: "House of Wolves / Queen's Ransom", bucket: "quest", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000015", publicHash: 0x46a22710, rawBAPKind: 0x98e6, name: "Fruit of the Garden / The Black Garden", bucket: "quest", selectedSlot: -1},
-	{runtimeKeyHex: "60000019d6000016", publicHash: 0x3b110443, rawBAPKind: 0x980e, name: "The Taken King / Regicide", bucket: "quest", selectedSlot: -1},
-}
-
-// SeedShowcase adds a deliberately separate, idempotent demonstration loadout
-// on top of tower-solo-gold. A persisted marker prevents reopening the DB
-// from regranting, moving or resetting a player's items.
-func (s *Store) SeedShowcase(ctx context.Context) error {
-	return retryWrite(ctx, func(ctx context.Context) error {
-		return s.seedShowcaseAttempt(ctx)
-	})
-}
-
-func (s *Store) seedShowcaseAttempt(ctx context.Context) error {
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=progression_json WHERE id='titan-light8'`); err != nil {
-		return err
-	}
-	var raw string
-	if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id='titan-light8'`).Scan(&raw); err != nil {
-		return err
-	}
-	var profile map[string]any
-	if err = json.Unmarshal([]byte(raw), &profile); err != nil {
-		return err
-	}
-	if profile["showcase_seed_version"] != nil {
-		return tx.Commit()
-	}
-	meta0 := 1
-	meta2 := 0
-	for _, spec := range showcaseSeedItems {
-		item := GrantItemInput{
-			OwnerAccountID: "local-account",
-			CharacterID:    "titan-light8",
-			RuntimeKeyHex:  spec.runtimeKeyHex,
-			PublicHash:     spec.publicHash,
-			RawBAPKind:     spec.rawBAPKind,
-			Name:           spec.name,
-			Bucket:         spec.bucket,
-			Container:      "backpack",
-			PowerLevel:     170,
-			StackCount:     1,
-		}
-		if spec.selectedSlot >= 0 {
-			item.SelectedRef = &SelectedItemReferenceInput{
-				CharacterID:   "titan-light8",
-				RuntimeKeyHex: spec.runtimeKeyHex,
-				RawBAPKind:    spec.rawBAPKind,
-				Slot:          spec.selectedSlot,
-				Meta0:         &meta0,
-				ItemOrder:     &spec.itemOrder,
-				Meta2:         &meta2,
-				Source:        "d1-showcase",
-			}
-		}
-		if err := grantItemTx(ctx, tx, item, now); err != nil {
-			return fmt.Errorf("seed showcase item %q: %w", spec.name, err)
-		}
-	}
-	profile["showcase_seed_version"] = 1
-	encoded, err := json.Marshal(profile)
-	if err != nil {
-		return err
-	}
-	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=? WHERE id='titan-light8'`, string(encoded)); err != nil {
-		return err
-	}
-	return tx.Commit()
-}
-
-func (s *Store) EnsureDefaultAccount(ctx context.Context) (Account, error) {
-	if s.accountID != "" {
-		return s.Account(ctx, s.accountID)
-	}
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	_, err := s.db.ExecContext(ctx, `
-INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)
-ON CONFLICT(id) DO NOTHING`,
-		"local-account", "User_1", "4000000007bad13f", "", "0000f1376a2dc728", now, now)
-	if err != nil {
-		return Account{}, err
-	}
-	return s.Account(ctx, "local-account")
 }
 
 func (s *Store) ListAccounts(ctx context.Context) ([]Account, error) {
@@ -920,13 +626,7 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 		var err error
 		accountID, err = singleAccountID(ctx, tx)
 		if err != nil {
-			if !errors.Is(err, sql.ErrNoRows) {
-				return "", err
-			}
-			if err := ensureDefaultAccountTx(ctx, tx, now); err != nil {
-				return "", err
-			}
-			accountID = "local-account"
+			return "", err
 		}
 	}
 	// Lock the account before characters to keep canonical accounts -> characters
@@ -962,14 +662,11 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 	progressionFields := map[string]any{
 		"created_by": "bap-0x01f5", "default_subclass": defaultSubclass(input.Class),
 		"guardian_intro": true, "starter_inventory_version": 1, "first_run_cinematics_played": false,
-		"native_history": investment.NewCharacterHistory(),
+		"native_history":             investment.NewCharacterHistory(),
+		"orbis_native_values":        investment.NewOrbisCharacterNativeValues(),
+		"orbis_native_values_origin": investment.OrbisNativeScalarDefaultsVersion,
 		// Pristine c5a064 clears the selected character's 1024 scalar entries.
-		// Existing and imported characters are deliberately not backfilled.
 		investment.NativeValuesProgressionKey: make([]int32, investment.NativeValueEntryCount),
-	}
-	if input.OrbisNativeDefaults {
-		progressionFields["orbis_native_values"] = investment.NewOrbisCharacterNativeValues()
-		progressionFields["orbis_native_values_origin"] = investment.OrbisNativeScalarDefaultsVersion
 	}
 	progression, err := json.Marshal(progressionFields)
 	if err != nil {
@@ -1053,15 +750,6 @@ UPDATE accounts SET selected_character_id = ?, updated_at = ? WHERE id = ?`,
 	}
 
 	return characterID, nil
-}
-
-func ensureDefaultAccountTx(ctx context.Context, tx *transaction, now string) error {
-	_, err := tx.ExecContext(ctx, `
-INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)
-ON CONFLICT(id) DO NOTHING`,
-		"local-account", "User_1", "4000000007bad13f", "", "0000f1376a2dc728", now, now)
-	return err
 }
 
 func (s *Store) GrantItem(ctx context.Context, item GrantItemInput) (Item, error) {

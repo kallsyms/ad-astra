@@ -27,7 +27,7 @@ func TestNativeValuesStayOwnedDurableAndAbsentAfterClear(t *testing.T) {
 	if err != nil || len(values) != 1024 || values[32] != 700 || values[36] != 100 {
 		t.Fatal("seed", err)
 	}
-	other, err := s.ResolveRPCNAccount(ctx, "native-value-test", "other", "other")
+	other, err := s.ResolveShadNetAccount(ctx, "native-value-test", "other", "other")
 	if err != nil {
 		t.Fatal(err)
 	}

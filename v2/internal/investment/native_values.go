@@ -1,11 +1,8 @@
 package investment
 
 import (
-	_ "embed"
 	"encoding/json"
 	"fmt"
-	"slices"
-	"sync"
 )
 
 // NativeValueEntryCount is selected 80801714 field12's fixed signed32 capacity.
@@ -26,28 +23,4 @@ func CharacterNativeValues(profile string) ([]int32, error) {
 		return nil, fmt.Errorf("native values require %d entries", NativeValueEntryCount)
 	}
 	return p.Values, nil
-}
-
-//go:embed demo_native_values.json.gz
-var demoNativeValuesGzip []byte
-
-var loadDemoNativeValues = sync.OnceValue(parseDemoNativeValues)
-
-func parseDemoNativeValues() map[string][]int32 {
-	seeds := decodeEmbeddedGzipJSON[map[string]struct {
-		Values []int32 `json:"values"`
-	}](demoNativeValuesGzip)
-	out := make(map[string][]int32, len(seeds))
-	for name := range seeds {
-		values := seeds[name].Values
-		if len(values) != NativeValueEntryCount {
-			panic("invalid native value demo baseline")
-		}
-		out[name] = values
-	}
-	return out
-}
-
-func DemoNativeValues(intro bool) []int32 {
-	return slices.Clone(loadDemoNativeValues()[demoProfileName(intro)])
 }

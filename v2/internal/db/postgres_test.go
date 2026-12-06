@@ -17,7 +17,7 @@ func openBackendStore(t *testing.T, ctx context.Context, path, seed string) (*St
 	t.Helper()
 	dsn := os.Getenv("D1_TEST_POSTGRES")
 	if dsn == "" {
-		return Open(ctx, path, seed)
+		return openFixture(ctx, path, seed)
 	}
 	u, err := url.Parse(dsn)
 	if err != nil {
@@ -42,12 +42,12 @@ func openBackendStore(t *testing.T, ctx context.Context, path, seed string) (*St
 	q := u.Query()
 	q.Set("search_path", name)
 	u.RawQuery = q.Encode()
-	return Open(ctx, u.String(), seed)
+	return openFixture(ctx, u.String(), seed)
 }
 
 func TestCopyDurableStateToBackend(t *testing.T) {
 	ctx := context.Background()
-	source, err := Open(ctx, filepath.Join(t.TempDir(), "source.sqlite"), "tower-solo-gold")
+	source, err := openFixture(ctx, filepath.Join(t.TempDir(), "source.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestCopyDurableStateToBackend(t *testing.T) {
 	if _, err = source.CopyTo(ctx, target); err == nil {
 		t.Fatal("overwrote populated destination")
 	}
-	back, err := Open(ctx, filepath.Join(t.TempDir(), "roundtrip.sqlite"), "none")
+	back, err := openFixture(ctx, filepath.Join(t.TempDir(), "roundtrip.sqlite"), "none")
 	if err != nil {
 		t.Fatal(err)
 	}

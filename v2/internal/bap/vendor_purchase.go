@@ -62,7 +62,7 @@ func (s *Session) handleVendorPurchase(ctx context.Context, plain Plaintext) err
 	}
 	// Always project current state, including on retry after a later transfer or
 	// dismantle. The tombstone retires the consumed engram's original identity.
-	payload, _, err := BuildInventoryMutationResources(ctx, store, InventoryMutation{CharacterID: character.ID, OldRuntimeKeyHex: receipt.ConsumedKey, Sequence: sequence})
+	payload, _, err := BuildInventoryMutationResourcesForBuild(ctx, store, InventoryMutation{CharacterID: character.ID, OldRuntimeKeyHex: receipt.ConsumedKey, Sequence: sequence}, s.activityBuild())
 	if err != nil {
 		return err
 	}

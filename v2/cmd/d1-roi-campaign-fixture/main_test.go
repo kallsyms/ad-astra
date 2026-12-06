@@ -1,19 +1,19 @@
 package main
 
 import (
-	"encoding/json"
 	"path/filepath"
 	"reflect"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestPreparedMainQuestFixturePreservesUncompletedWretchedAndNoGameplayReceipts(t *testing.T) {
 	ctx := t.Context()
 	path := filepath.Join(t.TempDir(), "local-fixture.sqlite")
-	store, err := db.Open(ctx, path, "none")
+	store, err := dbfixture.Open(ctx, path, "account")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,6 +47,20 @@ func TestPreparedMainQuestFixturePreservesUncompletedWretchedAndNoGameplayReceip
 	item, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: character.AccountID, CharacterID: character.ID,
 		PublicHash: int64(definition.Hash), RawBAPKind: int(definition.RawKind), Name: definition.Name, Bucket: "quest", Container: "backpack", StackCount: 1})
 	if err != nil {
+		t.Fatal(err)
+	}
+	// Supply the unrelated Wretched step's current native stage alongside its
+	// item. The campaign fixture must preserve both parts of this progress.
+	slot, stage, known := investment.OrbisQuestStageByPublicHash(definition.Hash)
+	if !known {
+		t.Fatal("source Wretched scalar missing")
+	}
+	values, err := investment.OrbisCharacterNativeValues(character.ProgressionJSON)
+	if err != nil || len(values) != investment.NativeValueEntryCount {
+		t.Fatal("fresh PS4 character lacks native scalars", err)
+	}
+	values[slot] = stage
+	if _, err := store.UpdateCharacterProgression(ctx, character.ID, map[string]any{"orbis_native_values": values}); err != nil {
 		t.Fatal(err)
 	}
 	quest, known := investment.QuestByRawKind(definition.RawKind)
@@ -96,7 +110,7 @@ func TestPreparedMainQuestFixturePreservesUncompletedWretchedAndNoGameplayReceip
 	if err != nil {
 		t.Fatal(err)
 	}
-	values, err := investment.OrbisCharacterNativeValues(profileAfter.ProgressionJSON)
+	values, err = investment.OrbisCharacterNativeValues(profileAfter.ProgressionJSON)
 	if err != nil || values[156] != 200 || values[159] != -1 {
 		t.Fatal("prepared fixture missed source terminal or changed Wretched stage", err)
 	}
@@ -114,8 +128,7 @@ func TestPreparedMainQuestFixturePreservesUncompletedWretchedAndNoGameplayReceip
 	if err != nil || len(replay.Supplied) != 0 || replay.CacheKeysAdded != 0 || replay.MainClaims != 13 {
 		t.Fatal("replaying fixture changed its committed result", replay, err)
 	}
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal([]byte(profileAfter.ProgressionJSON), &fields); err != nil || len(fields["orbis_native_values_evidence"]) == 0 {
-		t.Fatal("explicit baseline provenance was not retained", err)
+	if result.Evidence != "test-local-Store-created-prerequisite" {
+		t.Fatal("supplied fixture provenance omitted from receipt", result.Evidence)
 	}
 }

@@ -125,7 +125,7 @@ func RaceByHash(hash uint32) (Race, bool) {
 
 const (
 	MembershipXbox        = 1
-	MembershipPlayStation = 2 // RPCN presents the PlayStation membership API.
+	MembershipPlayStation = 2
 	TierExotic            = 6
 	ItemTypeArmor         = 2
 	ItemTypeWeapon        = 3

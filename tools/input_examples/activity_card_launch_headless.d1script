@@ -1,9 +1,0 @@
-# Launch the currently open Director activity card and leave the controller
-# neutral. This is shared by deterministic destination-specific navigation
-# scripts when a warm second launch is required without restarting RPCS3.
-
-pad clear
-pad stick left x=1.0 y=0.45 duration=1.55
-wait 0.3
-pad press cross 0.25
-pad clear

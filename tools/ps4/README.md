@@ -127,20 +127,22 @@ disassembly or decoded direct callers for further private analysis.
 
 Add `--offer-projection-output /private/offer-mappings.json` to export all
 installed purchase-key/scope2 source joins, excluding upsell/test definitions.
-Optional `--legacy-sources` accepts the qualified original PS3 `80a5f249`
-extract, and `--legacy-demo` annotates those public-identity joins with the
-existing `demo_account_offers.json.gz` wire values. This exports associations;
-it grants no offer or cache value. RoI and Taken King remain independently
+For historical comparisons, supply the PS3 `80a5f249` extract via
+`--legacy-sources` and the PS3 branch's `demo_account_offers.json.gz` via
+`--legacy-demo` to annotate matching public identities. The export records
+associations. RoI and Taken King remain independently
 authorized claims. The [mapping artifact](../../progress_logs/ps4-port/roi-native-offer-projection.json)
 retains source offsets, hashes and the decoded2/raw3 cache encoding.
 
-Add the following options to the ordinary server invocation with HTTPS, BAP
-and a persistent database. Leave insecure local authentication disabled.
+Run the game server with the private shadNet origin, signed catalog and TLS certificate.
+Use a clean database dedicated to build 56578 (default SQLite path `.d1/ps4/server.sqlite`).
 
 ```sh
--shadnet-webapi http://127.0.0.1:31315 \
--orbis-manifest /private/orbis.pb \
--orbis-manifest-public-key /private/content.pem
+go run ./v2/cmd/d1-v2-server serve \
+  -cert /private/signon.crt -key /private/signon.key \
+  -shadnet-webapi http://127.0.0.1:31315 \
+  -orbis-manifest /private/orbis.pb \
+  -orbis-manifest-public-key /private/content.pem
 ```
 
 With a genuine retail-signed PS4 catalog, omit the public-key option and point

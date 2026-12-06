@@ -30,12 +30,12 @@ func run(source, target string) error {
 		return fmt.Errorf("source database: %w", err)
 	}
 	ctx := context.Background()
-	s, err := db.Open(ctx, source, "none")
+	s, err := db.Open(ctx, source)
 	if err != nil {
 		return err
 	}
 	defer s.Close()
-	d, err := db.Open(ctx, target, "none")
+	d, err := db.Open(ctx, target)
 	if err != nil {
 		return err
 	}

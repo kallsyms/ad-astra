@@ -19,7 +19,6 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"golang.org/x/crypto/bcrypt"
-	"golang.org/x/oauth2"
 )
 
 // Opt-in fixture for tools/tests/inventory_browser.py. Both databases and all
@@ -35,7 +34,7 @@ func TestInventoryBrowserFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.SQL.Close()
-	gameStore, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	gameStore, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +48,8 @@ func TestInventoryBrowserFixture(t *testing.T) {
 	game := httptest.NewServer(&destinyapi.Server{Store: gameStore, Auth: identity.Client{URL: origin, ID: consumer.ID, Secret: consumer.Secret}})
 	defer game.Close()
 	consumer.APIURL = game.URL
-	s, err := New(store, Config{Origin: origin, Consumers: []Consumer{consumer}})
+	verifier := testShadNet(t)
+	s, err := New(store, Config{Origin: origin, ShadNet: verifier, Consumers: []Consumer{consumer}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,10 +58,10 @@ func TestInventoryBrowserFixture(t *testing.T) {
 	if _, err := store.exec(ctx, `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, "demo", "inventory-demo", string(hash), time.Now().Unix()); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.link(ctx, "demo", "rpcn", "test-issuer", "demo", "Inventory Demo", ""); err != nil {
+	if err := store.link(ctx, "demo", verifier.Issuer(), "42", "Inventory Demo"); err != nil {
 		t.Fatal(err)
 	}
-	a, err := gameStore.ResolveRPCNAccount(ctx, "test-issuer", "demo", "Inventory Demo")
+	a, err := gameStore.ResolveShadNetAccount(ctx, verifier.Issuer(), "42", "Inventory Demo")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,6 +97,9 @@ func TestInventoryBrowserFixture(t *testing.T) {
 		for _, bucket := range []string{"primary", "special", "heavy", "helmet", "gauntlets", "chest", "legs", "class_item", "ghost", "artifact"} {
 			count := 0
 			for _, def := range catalog.Items {
+				if _, present := investment.OrbisItemIndex(def.Hash); !present {
+					continue
+				}
 				if investment.BucketName(def.BucketHash) != bucket || !def.Equippable || def.NonTransferable || def.Icon == "" || def.TierType < 4 || def.TierType > 5 || (def.ClassType != 3 && def.ClassType != classIndex) {
 					continue
 				}
@@ -123,34 +126,6 @@ func TestInventoryBrowserFixture(t *testing.T) {
 				}
 			}
 		}
-	}
-	// The Account page sees three upstream characters, one already imported,
-	// and a full local roster. Use a fake provider; never call Bungie in CI.
-	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var data any
-		switch r.URL.Path {
-		case "/Platform/User/GetMembershipsForCurrentUser/":
-			data = map[string]any{"destinyMemberships": []map[string]any{{"membershipType": 1, "membershipId": "provider-account", "displayName": "Provider"}}}
-		case "/D1/Platform/Destiny/1/Account/provider-account/":
-			chars := []any{}
-			for i, id := range []string{"already-imported", "fresh-hunter", "fresh-warlock"} {
-				chars = append(chars, map[string]any{"characterBase": map[string]any{"characterId": id, "membershipId": "provider-account", "classType": i}, "characterLevel": 40})
-			}
-			data = map[string]any{"data": map[string]any{"characters": chars}}
-		default:
-			http.NotFound(w, r)
-			return
-		}
-		send(w, 200, map[string]any{"ErrorCode": 1, "Response": data})
-	}))
-	defer provider.Close()
-	s.Config.BungieBaseURL = provider.URL
-	tokenJSON, _ := json.Marshal(oauth2.Token{AccessToken: "fake-provider-token", Expiry: time.Now().Add(time.Hour)})
-	if err := store.link(ctx, "demo", "bungie", "bungie.net", "fake-bungie-user", "Provider", store.encrypt(tokenJSON)); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := gameStore.DB().ExecContext(ctx, `INSERT INTO bungie_imports(membership_type,membership_id,source_character_id,account_id,character_id,snapshot_json,result_json,created_at) VALUES(?,?,?,?,?,?,?,?)`, 1, "provider-account", "already-imported", a.ID, "fixture-import", "{}", "{}", time.Now().UTC().Format(time.RFC3339Nano)); err != nil {
-		t.Fatal(err)
 	}
 	server := &http.Server{Handler: s, ReadHeaderTimeout: 5 * time.Second}
 	go server.Serve(listener)

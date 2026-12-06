@@ -7,12 +7,13 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestChangeCharacterInvalidatesOwnedCachesWithoutDeletingInventory(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

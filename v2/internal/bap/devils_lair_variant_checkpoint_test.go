@@ -20,7 +20,7 @@ func TestDevilsNightfallRecoveryRequiresAdmittedSoloMembership(t *testing.T) {
 			selection := installedStrikeActivities[78].Selection
 			definition := activityDefinitions[selection]
 			registry := NewRegistry()
-			server := &Server{Registry: registry, RequireAuthentication: true}
+			server := &Server{Registry: registry, authenticated: true}
 			activity := &activityInstance{kind: definition.Kind, selection: selection, policy: &definition}
 			main := &Session{id: "main", role: "main", server: server, authenticatedAccountID: "owned", activity: activity}
 			registry.register(main)
@@ -48,7 +48,7 @@ func TestDevilsMatchmadeAliasesKeepSearchRosterRecovery(t *testing.T) {
 		selection := installedStrikeActivities[node].Selection
 		definition := activityDefinitions[selection]
 		registry := NewRegistry()
-		server := &Server{Registry: registry, RequireAuthentication: true}
+		server := &Server{Registry: registry, authenticated: true}
 		activity := &activityInstance{kind: definition.Kind, selection: selection, policy: &definition}
 		main := &Session{id: "main", role: "main", server: server, authenticatedAccountID: "owned", activity: activity}
 		registry.register(main)

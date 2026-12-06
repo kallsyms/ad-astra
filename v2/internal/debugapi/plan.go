@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
@@ -35,7 +36,7 @@ func questUpdatePacketPlan(input bap.QuestUpdateBundleInput) (map[string]any, er
 }
 
 func questProgressionPacketPlan(ctx context.Context, store *db.Store, characterID, marker string, sequence uint32, includeWorld bool) (map[string]any, error) {
-	payload, list, err := bap.BuildQuestProgressionResources(ctx, store, characterID, sequence, includeWorld)
+	payload, list, err := bap.BuildQuestProgressionResourcesForBuild(ctx, store, characterID, sequence, includeWorld, bapwire.ClientBuildOrbis56578)
 	if err != nil {
 		return nil, err
 	}

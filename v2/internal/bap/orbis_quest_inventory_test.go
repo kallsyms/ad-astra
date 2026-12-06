@@ -93,11 +93,18 @@ func TestOrbisQuestInventoryUsesOwnedNativeResourcesAndRetirementGuard(t *testin
 		case orbisProfileChecksum:
 			profileCount++
 			spans := orbisInvestmentSpans(t, child.Body, SchemaSelectedCharacter)
-			if spans[6].Present || spans[7].Present || spans[12].Present {
-				t.Fatal("inventory mutation changed participation or invented native scalar state")
+			if spans[6].Present || spans[7].Present || !spans[12].Present {
+				t.Fatal("inventory mutation changed participation or lost the native scalar vector")
 			}
 		case orbisItemChecksum:
 			orbisInvestmentSpans(t, child.Body, 0x80801732)
+		case orbisAccountChecksum:
+			fields := orbisInvestmentSpans(t, child.Body, SchemaAccountInvestment)
+			for n, field := range fields {
+				if field.Present != (n == 6) {
+					t.Fatalf("inventory mutation updated unexpected account fields at %d", n)
+				}
+			}
 		default:
 			t.Fatalf("native mutation contains unsupported resource %08x", child.Token)
 		}
@@ -120,7 +127,7 @@ func TestOrbisQuestScalarPublicationRequiresOwnBaseline(t *testing.T) {
 	store, _, character := newQuestMutationTestStore(t, t.Context())
 	legacy := make([]int32, 1024)
 	legacy[159] = 1400
-	if _, err := store.UpdateCharacterProgression(t.Context(), character.ID, map[string]any{"native_values": legacy}); err != nil {
+	if _, err := store.UpdateCharacterProgression(t.Context(), character.ID, map[string]any{"native_values": legacy, "orbis_native_values": nil}); err != nil {
 		t.Fatal(err)
 	}
 	payload, err := BuildQuestInventoryUpdateForBuild(t.Context(), store, character.ID, 20, []string{"6000000012345678"}, true, bapwire.ClientBuildOrbis56578)
@@ -175,40 +182,6 @@ func TestOrbisQuestScalarPublicationRequiresOwnBaseline(t *testing.T) {
 	var profile map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(stored.ProgressionJSON), &profile); err != nil || profile["native_values"] == nil {
 		t.Fatal("native publication changed canonical PS3 progression", err)
-	}
-}
-
-func TestOrbisBaseGameOfferUsesVerifiedSparseNativeSlot(t *testing.T) {
-	for _, value := range []uint8{0, 1, 2, 3} {
-		legacy := make([]uint8, investment.AccountOfferEntryCount)
-		// Paid expansion caches are deliberately set here as a negative control:
-		// this projector only knows the independently verified base-game mapping.
-		legacy[16], legacy[222], legacy[223], legacy[248] = value, 3, 3, 3
-		payload, err := orbisAccountSubscription(t.Context(), nil, AccountInvestmentState{Key: 1, Offers: legacy}, 7)
-		if err != nil {
-			t.Fatal(err)
-		}
-		list, err := ParseResourceListPayload(payload)
-		if err != nil {
-			t.Fatal(err)
-		}
-		root := orbisInvestmentSpans(t, list.Parents[0].Children[0].Body, SchemaAccountInvestment)
-		if len(root) != 25 || !root[14].Present || root[14].Children[0].Present {
-			t.Fatal("native offer cache has wrong account shape or an invented timestamp")
-		}
-		cache := root[14].Children[1].Children
-		if len(cache) != 512 {
-			t.Fatal("native offer cache used legacy capacity")
-		}
-		for slot, field := range cache {
-			if field.Present != (slot == 13) || slot == 13 && field.Value != uint64(value) {
-				t.Fatalf("native offer slot %d changed unqualified data: %+v", slot, field)
-			}
-		}
-	}
-	var writer SchemaBitWriter
-	if err := writeOrbisBaseGameOffer(&writer, nil); err != nil || writer.BitLen() != 1 || writer.Bytes()[0] != 0 {
-		t.Fatal("absent offer baseline was synthesized", err)
 	}
 }
 

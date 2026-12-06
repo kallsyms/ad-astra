@@ -9,11 +9,11 @@ import (
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
-// Identity belongs to the authenticated or explicitly bound account, never to
+// Identity belongs to the authenticated account, never to
 // the lookup request: the client may query a friend before querying itself.
 // Requests may also batch peers (retail Sept11 frame589 has two 36-byte entries).
 func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext) (bool, error) {
-	if s.server == nil || !s.server.SharedTower || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
+	if s.server == nil || !s.server.SharedTower || !s.server.authenticated {
 		return false, nil
 	}
 	p := plain.Payload

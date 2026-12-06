@@ -3,207 +3,89 @@ package http
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"net"
 	nethttp "net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/manifest"
 	"github.com/kallsyms/ad-astra/internal/signon"
 	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 )
 
-func TestSignOnHandler(t *testing.T) {
-	srv := New(Config{
-		SignOn: signon.Options{
-			SiloID:         9,
-			ContentVersion: "test-content",
-			SessionBlob:    []byte("authority"),
-			RefreshSeconds: 123,
-		},
-	})
-	req := httptest.NewRequest(nethttp.MethodPost, "https://www6.signon.deadorbit.net/SignOn?platform=ps3_ppu&build=test", nil)
-	req.Host = "www6.signon.deadorbit.net"
-	rec := httptest.NewRecorder()
+const orbisSignOnURL = "https://local/SignOn?platform=orbis&build=" + orbisBuild
 
-	srv.ServeHTTP(rec, req)
-
-	if rec.Code != nethttp.StatusOK {
-		t.Fatalf("status = %d, want %d", rec.Code, nethttp.StatusOK)
-	}
-	fields, err := wire.Parse(rec.Body.Bytes())
-	if err != nil {
-		t.Fatalf("parse response: %v", err)
-	}
-	if len(fields) != 5 {
-		t.Fatalf("fields = %s", wire.Summary(fields))
-	}
-	if fields[0].Number != 1 || fields[0].Value != 0 {
-		t.Fatalf("result field = %+v", fields[0])
-	}
-	if fields[1].Number != 2 || fields[1].Type != wire.TypeBytes {
-		t.Fatalf("success field = %+v", fields[1])
-	}
-	if fields[4].Number != 8 || fields[4].Type != wire.TypeVarint || fields[4].Value != 0x10 {
-		t.Fatalf("flags field = %+v", fields[4])
-	}
+func orbisSignOnRequest() *nethttp.Request {
+	body := wire.NewEncoder()
+	body.Bytes(2, []byte(`{"access_token":"test-token"}`))
+	return httptest.NewRequest(nethttp.MethodPost, orbisSignOnURL, bytes.NewReader(body.BytesValue()))
 }
-
-func TestSignOnHandlerOptOutSuppressesRootFlags(t *testing.T) {
-	reqBody := wire.NewEncoder()
-	reqBody.Varint(1, 2)
-	reqBody.Bytes(11, nil)
-
-	srv := New(Config{
-		SignOn: signon.Options{
-			ContentVersion: "test-content",
-			SessionBlob:    []byte("authority"),
-			RetailRoot:     true,
-		},
-	})
-	req := httptest.NewRequest(nethttp.MethodPost, "https://www6.signon.deadorbit.net/SignOn", bytes.NewReader(reqBody.BytesValue()))
-	req.Host = "www6.signon.deadorbit.net"
-	rec := httptest.NewRecorder()
-
-	srv.ServeHTTP(rec, req)
-
-	if rec.Code != nethttp.StatusOK {
-		t.Fatalf("status = %d, want %d", rec.Code, nethttp.StatusOK)
-	}
-	fields, err := wire.Parse(rec.Body.Bytes())
-	if err != nil {
-		t.Fatalf("parse response: %v", err)
-	}
-	for _, field := range fields {
-		if field.Number == 8 {
-			t.Fatalf("opt-out response still has root field 8: %s", wire.Summary(fields))
+func testOrbisConfig(t *testing.T) Config {
+	t.Helper()
+	provider := httptest.NewServer(nethttp.HandlerFunc(func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		if r.URL.Path != shadnet.TokenPath+"/test-token" {
+			nethttp.NotFound(w, r)
+			return
 		}
-	}
-}
-
-func TestContentManifestHandlerOnSignOnHost(t *testing.T) {
-	t.Chdir(t.TempDir())
-	srv := New(Config{})
-	req := httptest.NewRequest(nethttp.MethodGet, "https://www1.signon.deadorbit.net/content/manifest", nil)
-	req.Host = "www1.signon.deadorbit.net"
-	rec := httptest.NewRecorder()
-
-	srv.ServeHTTP(rec, req)
-
-	if rec.Code != nethttp.StatusOK {
-		t.Fatalf("status = %d, want %d", rec.Code, nethttp.StatusOK)
-	}
-	if got := rec.Header().Get("X-D1-Private-Server"); got != "content-manifest" {
-		t.Fatalf("route marker = %q", got)
-	}
-	document, err := manifest.Parse(rec.Body.Bytes())
+		_ = json.NewEncoder(w).Encode(shadnet.Identity{UserID: "42", OnlineID: "Guardian", Audience: shadnet.ClientID, Expiry: time.Now().Add(time.Hour)})
+	}))
+	t.Cleanup(provider.Close)
+	client, err := shadnet.New(provider.URL)
 	if err != nil {
-		t.Fatalf("parse signed manifest: %v", err)
+		t.Fatal(err)
 	}
-	if document.Signature == nil || len(document.Content.Packages) != 855 {
-		t.Fatal("default HTTP manifest lacks authenticated registered content")
-	}
-
-}
-
-func TestInvalidContentManifestReturnsFailure(t *testing.T) {
-	srv := New(Config{ContentManifest: manifest.Options{File: filepath.Join(t.TempDir(), "missing.json")}})
-	req := httptest.NewRequest(nethttp.MethodGet, "https://www1.signon.deadorbit.net/content/manifest", nil)
-	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, req)
-	if rec.Code != nethttp.StatusInternalServerError {
-		t.Fatalf("invalid configuration returned status %d", rec.Code)
+	return Config{ShadNet: client, OrbisManifest: &manifest.OrbisCatalog{Body: []byte("signed fixture"), GUID: "test"},
+		IssueLogin: func(context.Context, string, string, string, time.Time) ([]byte, error) {
+			return []byte("issued"), nil
+		},
+		LoginTokenKeys: func(context.Context, []byte) (bapwire.TokenKeys, error) { return bapwire.NewTokenKeys() },
 	}
 }
-
-func TestDemonwareAuthHandler(t *testing.T) {
-	srv := New(Config{})
-	req := httptest.NewRequest(nethttp.MethodPost, "https://panther-ps3-auth3.dev.demonware.net/auth/", nil)
-	req.Host = "panther-ps3-auth3.dev.demonware.net"
-	rec := httptest.NewRecorder()
-
-	srv.ServeHTTP(rec, req)
-
-	if rec.Code != nethttp.StatusOK {
-		t.Fatalf("status = %d, want %d", rec.Code, nethttp.StatusOK)
-	}
-	var reply struct {
-		AuthTask     int    `json:"auth_task"`
-		Code         int    `json:"code"`
-		ClientTicket string `json:"client_ticket"`
-		ServerTicket string `json:"server_ticket"`
-	}
-	if err := json.NewDecoder(rec.Body).Decode(&reply); err != nil {
-		t.Fatalf("decode json: %v", err)
-	}
-	if reply.AuthTask != 19 || reply.Code != 700 {
-		t.Fatalf("unexpected auth task/code: %+v", reply)
-	}
-	clientTicket, err := base64.StdEncoding.DecodeString(reply.ClientTicket)
-	if err != nil {
-		t.Fatalf("decode client ticket: %v", err)
-	}
-	serverTicket, err := base64.StdEncoding.DecodeString(reply.ServerTicket)
-	if err != nil {
-		t.Fatalf("decode server ticket: %v", err)
-	}
-	if len(clientTicket) != 0x91 || len(serverTicket) != 0x80 {
-		t.Fatalf("ticket lengths = %d/%d", len(clientTicket), len(serverTicket))
-	}
-	wantMagic := []byte{0xde, 0xad, 0xbd, 0xef}
-	if string(clientTicket[:4]) != string(wantMagic) {
-		t.Fatalf("client ticket magic = %x", clientTicket[:4])
-	}
-}
-
-func TestDemonwareAuthMintsIndependentSessionKeys(t *testing.T) {
-	srv := New(Config{})
-	var previous []byte
-	for range 2 {
-		r := httptest.NewRequest(nethttp.MethodPost, "https://panther-ps3-auth3.dev.demonware.net/auth/", nil)
+func TestPS4Routes(t *testing.T) {
+	cfg := testOrbisConfig(t)
+	srv := New(cfg)
+	for _, trial := range []struct {
+		method, url string
+		status      int
+	}{
+		{"POST", "https://local/SignOn?platform=ps3_ppu", nethttp.StatusForbidden},
+		{"POST", "https://local/SignOn?platform=orbis&build=other", nethttp.StatusForbidden},
+		{"GET", "https://local/content/manifest", nethttp.StatusNotFound},
+		{"POST", "https://panther-ps3-auth3.dev.demonware.net/auth/", nethttp.StatusNotFound},
+		{"GET", "https://local" + orbisManifestPath, nethttp.StatusOK},
+	} {
 		w := httptest.NewRecorder()
-		srv.ServeHTTP(w, r)
-		var reply struct {
-			Client string `json:"client_ticket"`
-			Server string `json:"server_ticket"`
+		srv.ServeHTTP(w, httptest.NewRequest(trial.method, trial.url, nil))
+		if w.Code != trial.status {
+			t.Fatalf("%s: %d", trial.url, w.Code)
 		}
-		if err := json.Unmarshal(w.Body.Bytes(), &reply); err != nil {
-			t.Fatal(err)
+		if trial.status == nethttp.StatusOK && !bytes.Equal(w.Body.Bytes(), cfg.OrbisManifest.Body) {
+			t.Fatal("signed catalog bytes changed")
 		}
-		client, e1 := base64.StdEncoding.DecodeString(reply.Client)
-		server, e2 := base64.StdEncoding.DecodeString(reply.Server)
-		if e1 != nil || e2 != nil || len(client) != 0x91 || len(server) != 0x80 {
-			t.Fatal("invalid tickets")
-		}
-		key := client[0x61:0x79]
-		if string(key) != string(server[0x20:0x38]) || string(key) == string(previous) || string(key) == string(make([]byte, 24)) {
-			t.Fatal("session key reused or tickets disagree")
-		}
-		previous = append([]byte(nil), key...)
 	}
 }
 
-// The retail branch must advertise the current server clock and the same
-// configured credential lifetime as the local branch, not captured timestamps.
 func TestSignOnHandlerLiveExpiry(t *testing.T) {
 	for _, retail := range []bool{false, true} {
 		var issuedExpiry time.Time
 		credential := []byte("test-issued-credential")
-		srv := New(Config{
-			SignOn: signon.Options{RetailRoot: retail, RefreshSeconds: 123,
-				ServerTime: time.Unix(1, 0), SessionExpires: time.Unix(2, 0)},
-			IssueLocalLogin: func(_ context.Context, _ net.IP, expires time.Time) ([]byte, error) {
-				issuedExpiry = expires
-				return credential, nil
-			},
-		})
+		cfg := testOrbisConfig(t)
+		cfg.SignOn = signon.Options{RetailRoot: retail, RefreshSeconds: 123, ServerTime: time.Unix(1, 0), SessionExpires: time.Unix(2, 0)}
+		cfg.IssueLogin = func(_ context.Context, issuer, user, name string, expires time.Time) ([]byte, error) {
+			if issuer != cfg.ShadNet.Issuer() || user != "42" || name != "Guardian" {
+				t.Fatal("invalid login identity or build")
+			}
+			issuedExpiry = expires
+			return credential, nil
+		}
+		srv := New(cfg)
 		before := time.Now().Unix()
 		rec := httptest.NewRecorder()
-		srv.ServeHTTP(rec, httptest.NewRequest(nethttp.MethodPost, "https://local/SignOn", nil))
+		srv.ServeHTTP(rec, orbisSignOnRequest())
 		after := time.Now().Unix()
 		root, err := wire.Parse(rec.Body.Bytes())
 		if err != nil {
@@ -257,11 +139,13 @@ func TestSignOnObservedAddressUsesSocketPeer(t *testing.T) {
 		{"absent", "", 0, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			srv := New(Config{SignOn: signon.Options{
+			cfg := testOrbisConfig(t)
+			cfg.SignOn = signon.Options{
 				RetailRoot: true, BAPIP: net.IPv4(192, 0, 2, 99),
 				ObservedClientIP: net.IPv4(198, 51, 100, 99),
-			}})
-			r := httptest.NewRequest(nethttp.MethodPost, "https://local/SignOn", nil)
+			}
+			srv := New(cfg)
+			r := orbisSignOnRequest()
 			r.RemoteAddr = tc.remote
 			r.Header.Set("X-Forwarded-For", "203.0.113.55")
 			w := httptest.NewRecorder()

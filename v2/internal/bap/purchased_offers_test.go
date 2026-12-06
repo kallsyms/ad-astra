@@ -16,6 +16,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -91,12 +92,12 @@ func assertPurchasedOffersPublication(t *testing.T, batch outboundBatch, account
 func TestPurchasedOffersNativeRequestPublishesCurrentOwnedCacheAndRetries(t *testing.T) {
 	session := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	session.server.clientBuild = bapwire.ClientBuildOrbis56578
-	session.server.PurchasedOffersAuthority = purchasedOffersAuthorityFunc(func(_ context.Context, account string, credential []byte, keys []uint32) ([]uint32, error) {
+	session.server.PurchasedOffersAuthority = purchasedOffersAuthorityFunc(func(_ context.Context, account string, credential []byte) (db.PlatformOfferGrants, error) {
 		if account != session.authenticatedAccountID || !bytes.Equal(credential, []byte(syntheticOfferCredential)) {
 			t.Error("authority did not receive opaque credential and authenticated subject")
 			return nil, errors.New("rejected")
 		}
-		return keys, nil
+		return testOfferGrants(0xe010002e), nil
 	})
 	session.outbound = make(chan outboundBatch, 4)
 	account, _, err := session.accountProjectionState(t.Context())
@@ -105,14 +106,6 @@ func TestPurchasedOffersNativeRequestPublishesCurrentOwnedCacheAndRetries(t *tes
 	}
 	accountKey, err := parseHexUint64(account.ParentKeyHex)
 	if err != nil {
-		t.Fatal(err)
-	}
-	baseline := investment.DemoAccountOffers(false)
-	changes := map[int]uint8{}
-	for slot, value := range baseline {
-		changes[slot] = value
-	}
-	if _, err := session.server.Store.UpdateAccountOffers(t.Context(), changes); err != nil {
 		t.Fatal(err)
 	}
 	tracePath := filepath.Join(t.TempDir(), "offers.jsonl")
@@ -130,8 +123,9 @@ func TestPurchasedOffersNativeRequestPublishesCurrentOwnedCacheAndRetries(t *tes
 	}
 	parent, cache := assertPurchasedOffersPublication(t, first, accountKey, 8)
 	for slot, value := range cache {
-		owned := slot == 13 || slot == 218 || slot == 254
-		if value.Present != owned || owned && (value.Value != 3 || int64(value.Value)-1 != 2) {
+		owned := slot == 254
+		denied := slot == 219 || slot == 220 || slot == 249
+		if value.Present != (owned || denied) || owned && value.Value != 3 || denied && value.Value != 2 {
 			t.Fatal("native cache crossed the source slot or bias contract", slot, value)
 		}
 	}
@@ -145,23 +139,15 @@ func TestPurchasedOffersNativeRequestPublishesCurrentOwnedCacheAndRetries(t *tes
 	if retryParent.Sequence <= parent.Sequence || !bytes.Equal(parent.Children[0].Body, retryParent.Children[0].Body) {
 		t.Fatal("publication retry changed earned state or reused its resource version")
 	}
-	stored, err := session.server.Store.PlatformOffers(t.Context(), bapwire.ClientBuildOrbis56578)
-	if err != nil || !reflect.DeepEqual(stored, []uint32{0xe0000001, 0xe010002e}) {
+	stored, err := session.server.Store.PlatformOffers(t.Context())
+	if err != nil || !reflect.DeepEqual(stored, []uint32{0xe010002e}) {
 		t.Fatal("live-shape offer report was not durably scoped", stored, err)
 	}
-	if after, err := session.server.Store.AccountOffers(t.Context()); err != nil || !bytes.Equal(after, baseline) {
-		t.Fatal("native report mutated the PS3 source cache", err)
-	}
 	// Absence is not qualified as revocation. Keep the prior positive cache.
-	if err := session.handleEncrypted(t.Context(), Plaintext{ID: MsgPurchasedOffersRequest, Context: 10,
-		Payload: purchasedOffersBody(nil, []byte(syntheticOfferCredential))}); err != nil {
+	if _, err := runPurchasedOffersRequest(t, session, purchasedOffersBody(nil, []byte(syntheticOfferCredential)), 10, nil); err != nil {
 		t.Fatal(err)
 	}
-	empty := <-session.outbound
-	if len(empty.messages) != 1 || empty.messages[0].msgID != MsgPurchasedOffersResponse {
-		t.Fatal("report without approved ownership mutated the account")
-	}
-	if retained, err := session.server.Store.PlatformOffers(t.Context(), bapwire.ClientBuildOrbis56578); err != nil || !reflect.DeepEqual(retained, stored) {
+	if retained, err := session.server.Store.PlatformOffers(t.Context()); err != nil || !reflect.DeepEqual(retained, stored) {
 		t.Fatal("empty report revoked a previously authorized purchase", err)
 	}
 	// A later full account publication must retain these current native facts.
@@ -239,7 +225,7 @@ func TestPurchasedOffersRejectsMalformedUnknownAndForeignAuthority(t *testing.T)
 			if err == nil || bytes.Contains([]byte(err.Error()), []byte("SYNTHETIC")) || len(session.outbound) != 0 {
 				t.Fatal("invalid report was accepted, published or leaked", err)
 			}
-			if stored, err := session.server.Store.PlatformOffers(t.Context(), bapwire.ClientBuildOrbis56578); err != nil || stored != nil {
+			if stored, err := session.server.Store.PlatformOffers(t.Context()); err != nil || stored != nil {
 				t.Fatal("invalid input persisted native ownership", stored, err)
 			}
 			if len(purchasedOffersTracePayload(test.body)) != 0 {
@@ -263,22 +249,18 @@ func TestPurchasedOffersRejectsMalformedUnknownAndForeignAuthority(t *testing.T)
 	}
 }
 
-func TestPurchasedOffersPS3RetainsOpaqueStatusBehavior(t *testing.T) {
-	session := &Session{server: &Server{clientBuild: bapwire.ClientBuildPS3}, outbound: make(chan outboundBatch, 1)}
-	if err := session.handlePurchasedOffers(t.Context(), Plaintext{ID: MsgPurchasedOffersRequest, Context: 77, Payload: []byte{0xff}}); err != nil {
-		t.Fatal(err)
-	}
-	batch := <-session.outbound
-	if len(batch.messages) != 1 || batch.messages[0].msgID != MsgPurchasedOffersResponse || batch.messages[0].context != 77 ||
-		!bytes.Equal(batch.messages[0].payload, []byte{0, 200}) {
-		t.Fatal("PS3 opaque request behavior changed")
-	}
+type purchasedOffersAuthorityFunc func(context.Context, string, []byte) (db.PlatformOfferGrants, error)
+
+func (verify purchasedOffersAuthorityFunc) AuthorizePurchasedOffers(ctx context.Context, account string, credential []byte) (db.PlatformOfferGrants, error) {
+	return verify(ctx, account, credential)
 }
 
-type purchasedOffersAuthorityFunc func(context.Context, string, []byte, []uint32) ([]uint32, error)
-
-func (verify purchasedOffersAuthorityFunc) AuthorizePurchasedOffers(ctx context.Context, account string, credential []byte, keys []uint32) ([]uint32, error) {
-	return verify(ctx, account, credential, keys)
+func testOfferGrants(keys ...uint32) db.PlatformOfferGrants {
+	grants := db.PlatformOfferGrants{}
+	for _, key := range keys {
+		grants[key] = time.Now().Add(time.Hour)
+	}
+	return grants
 }
 
 func TestPurchasedOffersAcknowledgementDoesNotImplyAuthorization(t *testing.T) {
@@ -287,20 +269,14 @@ func TestPurchasedOffersAcknowledgementDoesNotImplyAuthorization(t *testing.T) {
 		authority PurchasedOffersAuthority
 	}{
 		{name: "no verifier"},
-		{name: "rejected credential", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte, []uint32) ([]uint32, error) {
-			return nil, errors.New(syntheticOfferCredential)
-		})},
-		{name: "no authorized offers", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte, []uint32) ([]uint32, error) {
+		{name: "missing provider list", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte) (db.PlatformOfferGrants, error) {
 			return nil, nil
 		})},
-		{name: "unreported TTK", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte, []uint32) ([]uint32, error) {
-			return []uint32{0xe010000c}, nil
+		{name: "unqualified provider grant", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte) (db.PlatformOfferGrants, error) {
+			return testOfferGrants(0xffffffff), nil
 		})},
-		{name: "unknown approval", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte, []uint32) ([]uint32, error) {
-			return []uint32{0xffffffff}, nil
-		})},
-		{name: "duplicate approval", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte, []uint32) ([]uint32, error) {
-			return []uint32{0xe010002e, 0xe010002e}, nil
+		{name: "rejected credential", authority: purchasedOffersAuthorityFunc(func(context.Context, string, []byte) (db.PlatformOfferGrants, error) {
+			return nil, errors.New(syntheticOfferCredential)
 		})},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -316,7 +292,7 @@ func TestPurchasedOffersAcknowledgementDoesNotImplyAuthorization(t *testing.T) {
 			if len(batch.messages) != 1 || batch.messages[0].msgID != MsgPurchasedOffersResponse || !bytes.Equal(batch.messages[0].payload, []byte{0, 200}) {
 				t.Fatal("unverified ownership published an account update")
 			}
-			if keys, err := session.server.Store.PlatformOffers(t.Context(), bapwire.ClientBuildOrbis56578); err != nil || keys != nil {
+			if keys, err := session.server.Store.PlatformOffers(t.Context()); err != nil || keys != nil {
 				t.Fatal("unverified ownership reached durable state", keys, err)
 			}
 		})
@@ -326,8 +302,8 @@ func TestPurchasedOffersAcknowledgementDoesNotImplyAuthorization(t *testing.T) {
 func TestPurchasedOffersPublishesOnlyVerifiedReportedIntersection(t *testing.T) {
 	session := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	session.server.clientBuild = bapwire.ClientBuildOrbis56578
-	session.server.PurchasedOffersAuthority = purchasedOffersAuthorityFunc(func(context.Context, string, []byte, []uint32) ([]uint32, error) {
-		return []uint32{0xe010002e}, nil
+	session.server.PurchasedOffersAuthority = purchasedOffersAuthorityFunc(func(context.Context, string, []byte) (db.PlatformOfferGrants, error) {
+		return testOfferGrants(0xe010002e), nil
 	})
 	session.outbound = make(chan outboundBatch, 1)
 	body := purchasedOffersBody([]uint32{0xe0000001, 0xe0000002, 0xe010002e}, []byte(syntheticOfferCredential))
@@ -345,7 +321,8 @@ func TestPurchasedOffersPublishesOnlyVerifiedReportedIntersection(t *testing.T) 
 	}
 	_, cache := assertPurchasedOffersPublication(t, batch, key, 8)
 	for slot, value := range cache {
-		if value.Present != (slot == 254) || slot == 254 && value.Value != 3 {
+		denied := slot == 219 || slot == 220 || slot == 249
+		if value.Present != (slot == 254 || denied) || slot == 254 && value.Value != 3 || denied && value.Value != 2 {
 			t.Fatal("reported but unauthorized offer acquired ownership", slot, value)
 		}
 	}
@@ -354,8 +331,8 @@ func TestPurchasedOffersPublishesOnlyVerifiedReportedIntersection(t *testing.T) 
 func TestPurchasedOffersSeparatelyAuthorizedTTKProjectsAllSourceOperands(t *testing.T) {
 	session := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	session.server.clientBuild = bapwire.ClientBuildOrbis56578
-	session.server.PurchasedOffersAuthority = purchasedOffersAuthorityFunc(func(context.Context, string, []byte, []uint32) ([]uint32, error) {
-		return []uint32{0xe010000c}, nil
+	session.server.PurchasedOffersAuthority = purchasedOffersAuthorityFunc(func(context.Context, string, []byte) (db.PlatformOfferGrants, error) {
+		return testOfferGrants(0xe010000c), nil
 	})
 	session.outbound = make(chan outboundBatch, 1)
 	batch, err := runPurchasedOffersRequest(t, session, purchasedOffersBody([]uint32{0xe010000c}, []byte(syntheticOfferCredential)), 8, nil)
@@ -373,8 +350,73 @@ func TestPurchasedOffersSeparatelyAuthorizedTTKProjectsAllSourceOperands(t *test
 	_, cache := assertPurchasedOffersPublication(t, batch, key, 8)
 	for slot, field := range cache {
 		owned := slot == 219 || slot == 220 || slot == 249
-		if field.Present != owned || owned && field.Value != 3 {
+		if field.Present != (owned || slot == 254) || owned && field.Value != 3 || slot == 254 && field.Value != 2 {
 			t.Fatal("separate TTK report lost or widened its three source flags", slot, field)
 		}
+	}
+}
+
+func TestPurchasedOffersRevocationAndProviderFailure(t *testing.T) {
+	session := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	session.server.clientBuild = bapwire.ClientBuildOrbis56578
+	session.outbound = make(chan outboundBatch, 1)
+	const roi = investment.OrbisRiseOfIronOffer
+	report := purchasedOffersBody([]uint32{roi}, []byte(syntheticOfferCredential))
+	grants := testOfferGrants(roi)
+	var providerErr error
+	session.server.PurchasedOffersAuthority = purchasedOffersAuthorityFunc(func(context.Context, string, []byte) (db.PlatformOfferGrants, error) {
+		return grants, providerErr
+	})
+	refresh := func(want uint64) {
+		t.Helper()
+		batch, err := runPurchasedOffersRequest(t, session, report, 88, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		entry := privateFeatureCache(t, batch)[254]
+		if !entry.Present || entry.Value != want {
+			t.Fatalf("Rise of Iron cache entry = %+v, want wire %d", entry, want)
+		}
+	}
+	refresh(3)
+	grants = nil
+	providerErr = errors.New("provider unavailable")
+	refresh(3)
+	providerErr = nil
+	grants = db.PlatformOfferGrants{}
+	refresh(2)
+	providerErr = errors.New("provider unavailable")
+	refresh(2)
+}
+
+func TestPurchasedOffersClockRetiresExpiredGrant(t *testing.T) {
+	session := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	session.server.clientBuild = bapwire.ClientBuildOrbis56578
+	session.outbound = make(chan outboundBatch, 1)
+	const roi = investment.OrbisRiseOfIronOffer
+	expiredAt := time.Now().Add(-time.Second)
+	if err := session.server.Store.ReconcilePlatformOffers(t.Context(), expiredAt.Add(-time.Hour), []uint32{roi}, db.PlatformOfferGrants{roi: expiredAt}); err != nil {
+		t.Fatal(err)
+	}
+	session.commercialOfferClock.published([]uint32{roi}, expiredAt)
+	done := make(chan error, 1)
+	go func() { done <- session.publishOfferChanges(t.Context()) }()
+	select {
+	case batch := <-session.outbound:
+		batch.done <- nil
+		entry := privateFeatureCache(t, batch)[254]
+		if !entry.Present || entry.Value != 2 {
+			t.Fatal("idle client retained expired commercial grant", entry)
+		}
+	case err := <-done:
+		t.Fatal("resource clock skipped expired grant", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("timed out waiting for offer expiry")
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if err := session.publishOfferChanges(t.Context()); err != nil || len(session.outbound) != 0 {
+		t.Fatal("already-published expiry was replayed", err)
 	}
 }

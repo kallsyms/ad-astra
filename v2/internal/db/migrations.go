@@ -10,139 +10,28 @@ import (
 const gameMigrationLock int64 = 1144083249
 
 func (s *Store) migrate(ctx context.Context) error {
-	step := func(name string, apply func(context.Context, *transaction) error) persistence.Migration {
-		return persistence.Migration{Name: name, Apply: func(ctx context.Context, tx *sql.Tx) error {
-			wrapped := &transaction{Tx: tx, ctx: ctx, postgres: s.db.postgres}
-			return apply(ctx, wrapped)
-		}}
-	}
-	return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameMigrationLock, "schema_migrations", []persistence.Migration{
-		step("adopt-game-schema", adoptGameSchemaTx),
-		step("recover-runtime-key-watermarks", initializeRuntimeKeysTx),
-		step("unique-account-identities", repairAccountIdentitiesTx),
-		step("legacy-equipment-buckets", func(ctx context.Context, tx *transaction) error {
-			// The alternate subclass is inventory, not a second gameplay slot.
-			for _, statement := range []string{
-				`DELETE FROM character_equipment WHERE bucket='class_ability'`,
-				`UPDATE items SET container='inventory' WHERE bucket='class_ability' AND container='equipped'`,
-			} {
+	initial := persistence.Migration{
+		Name: "orbis-56578-initial",
+		Apply: func(ctx context.Context, sqlTx *sql.Tx) error {
+			tx := &transaction{Tx: sqlTx, ctx: ctx, postgres: s.db.postgres}
+			for _, statement := range gameSchema(tx.postgres) {
 				if _, err := tx.ExecContext(ctx, statement); err != nil {
 					return err
 				}
 			}
-			return repairLegacyStarterBucketsTx(ctx, tx)
-		}),
-		step("imported-character-history", repairAllImportedHistoryTx),
-		step("legacy-demo-inventory", func(ctx context.Context, tx *transaction) error {
-			// This legacy repair calls today's grant/rebuild helpers before
-			// recover-inventory-order-counter and vendor-purchase-receipts run.
-			if _, err := tx.ExecContext(ctx, vendorPurchasesSchema); err != nil {
-				return err
+			triggers := sqliteTriggers
+			if tx.postgres {
+				triggers = postgresTriggers
 			}
-			if err := initializeReferenceOrdersTx(ctx, tx); err != nil {
-				return err
-			}
-			return materializeLegacyDemoInventoriesTx(ctx, tx)
-		}),
-		step("missing-created-character-history", initializeMissingCharacterHistoryTx),
-		step("missing-legacy-demo-baselines", initializeLegacyDemoBaselinesTx),
-		step("recover-inventory-order-counter", initializeReferenceOrdersTx),
-		step("per-login-bap-keys", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS login_session_keys (
-             token_hash TEXT PRIMARY KEY REFERENCES login_sessions(token_hash) ON DELETE CASCADE,
-             key_hex TEXT NOT NULL CHECK(length(key_hex)=32),
-             mac_key_hex TEXT NOT NULL CHECK(length(mac_key_hex)=32))`)
-			return err
-		}),
-		step("explicit-account-parent-key", removeAccountParentDefaultTx),
-		step("vendor-purchase-receipts", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, vendorPurchasesSchema)
-			return err
-		}),
-		step("weekly-activity-award-claims", func(ctx context.Context, tx *transaction) error {
-			if _, err := tx.ExecContext(ctx, weeklyAwardClaimsSchema); err != nil {
-				return err
-			}
-			_, err := tx.ExecContext(ctx, pendingStackAwardsSchema)
-			return err
-		}),
-		step("durable-activity-checkpoints", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, activityCheckpointsSchema)
-			return err
-		}),
-		step("account-weekly-activity-allowances", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, accountWeeklyAwardsSchema)
-			return err
-		}),
-		step("quest-progression-receipts", func(ctx context.Context, tx *transaction) error {
-			if err := persistence.EnsureColumn(ctx, tx.Tx, "quest_progress", "policy_version", "TEXT NOT NULL DEFAULT ''"); err != nil {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, questAcquisitionsSchema); err != nil {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, questVendorRequestsSchema); err != nil {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, questFactsSchema); err != nil {
-				return err
-			}
-			if _, err := tx.ExecContext(ctx, nativeActivityResultsSchema); err != nil {
-				return err
-			}
-			return nil
-		}),
-		// An earlier local progression fixture already recorded the preceding
-		// migration before native purchase support was added. Upgrade that exact
-		// state without editing its receipt or recreating earned inventory.
-		step("quest-vendor-purchase-decisions", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, questPurchasesSchema)
-			return err
-		}),
-		step("item-talent-upgrade-decisions", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, talentUpgradesSchema)
-			return err
-		}),
-		step("quest-world-loot-decisions", func(ctx context.Context, tx *transaction) error {
-			for _, schema := range []string{questLootCountersSchema, questLootAllocationsSchema, questLootPickupsSchema} {
-				if _, err := tx.ExecContext(ctx, schema); err != nil {
+			for _, statement := range triggers {
+				if _, err := tx.ExecContext(ctx, statement); err != nil {
 					return err
 				}
 			}
-			return nil
-		}),
-		// Existing stores have already adopted their schema. Adding this table
-		// only to gameSchema initializes fresh stores but never upgrades them.
-		step("durable-game-participants", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, gameParticipantsSchema)
-			return err
-		}),
-		// Demo seeds and legacy fixtures stored equipped items only by container.
-		// Equipment readers (subclass XP, quest conditions, slot occupancy) also
-		// require the slot row. Backfill only unambiguous slots: a bucket holding
-		// several equipped items is left for an explicit repair.
-		step("equipped-container-slot-rows", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, `
-INSERT INTO character_equipment (character_id, bucket, item_id, created_at, updated_at)
-SELECT i.character_id, i.bucket, i.id, i.updated_at, i.updated_at FROM items i
-WHERE i.container = 'equipped' AND i.character_id IS NOT NULL
-	AND NOT EXISTS (SELECT 1 FROM character_equipment e
-		WHERE (e.character_id = i.character_id AND e.bucket = i.bucket) OR e.item_id = i.id)
-	AND NOT EXISTS (SELECT 1 FROM items o
-		WHERE o.character_id = i.character_id AND o.bucket = i.bucket AND o.container = 'equipped' AND o.id <> i.id)`)
-			return err
-		}),
-		step("quest-combat-occurrence-receipts", backfillQuestCombatOccurrencesTx),
-		step("secondary-lookup-indexes", createSecondaryIndexesTx),
-		step("postgres-runtime-key-sequences", initializePostgresRuntimeKeySequencesTx),
-		step("login-client-build", func(ctx context.Context, tx *transaction) error {
-			return persistence.EnsureColumn(ctx, tx.Tx, "login_sessions", "client_build", "TEXT NOT NULL DEFAULT ''")
-		}),
-		step("native-platform-offers", func(ctx context.Context, tx *transaction) error {
-			_, err := tx.ExecContext(ctx, platformOffersSchema)
-			return err
-		}),
-	})
+			return createSecondaryIndexesTx(ctx, tx)
+		},
+	}
+	return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameMigrationLock, "schema_migrations", []persistence.Migration{initial})
 }
 
 var secondaryLookupIndexes = []string{
@@ -169,39 +58,6 @@ func createSecondaryIndexesTx(ctx context.Context, tx *transaction) error {
 	return nil
 }
 
-func adoptGameSchemaTx(ctx context.Context, tx *transaction) error {
-	for _, statement := range gameSchema(tx.postgres) {
-		if _, err := tx.ExecContext(ctx, statement); err != nil {
-			return err
-		}
-	}
-	// These are the documented pre-versioning shape differences. CREATE IF NOT
-	// EXISTS alone does not upgrade an old table. Ownerless events stay NULL.
-	if err := persistence.EnsureColumn(ctx, tx.Tx, "accounts", "parent_key_hex", "TEXT NOT NULL DEFAULT ''"); err != nil {
-		return err
-	}
-	if err := persistence.EnsureColumn(ctx, tx.Tx, "debug_events", "owner_account_id", "TEXT REFERENCES accounts(id)"); err != nil {
-		return err
-	}
-	if err := persistence.EnsureColumn(ctx, tx.Tx, "quest_progress", "policy_version", "TEXT NOT NULL DEFAULT ''"); err != nil {
-		return err
-	}
-	triggers := sqliteTriggers
-	if tx.postgres {
-		triggers = postgresTriggers
-		// Preserve historical text; change only the default for future rows.
-		if _, err := tx.ExecContext(ctx, `ALTER TABLE game_instances ALTER COLUMN updated_at SET DEFAULT `+postgresTimestampDefault); err != nil {
-			return err
-		}
-	}
-	for _, statement := range triggers {
-		if _, err := tx.ExecContext(ctx, statement); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 const postgresTimestampDefault = `(to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'))`
 
 // BIGINT has integer affinity in SQLite and preserves unsigned protocol values
@@ -215,7 +71,7 @@ func gameSchema(postgres bool) []string {
 		timestampDefault = postgresTimestampDefault
 	}
 	statements := []string{
-		`CREATE TABLE IF NOT EXISTS accounts (
+		`CREATE TABLE accounts (
 		id TEXT PRIMARY KEY,
 		display_name TEXT NOT NULL,
 		parent_key_hex TEXT NOT NULL,
@@ -394,39 +250,21 @@ func gameSchema(postgres bool) []string {
         character_id TEXT NOT NULL,
         FOREIGN KEY(instance_id,event_id,character_id) REFERENCES activity_awards(instance_id,event_id,character_id) ON DELETE CASCADE
     )`,
-		`CREATE TABLE IF NOT EXISTS rpcn_identities (
+		`CREATE TABLE IF NOT EXISTS shadnet_identities (
  issuer TEXT NOT NULL, user_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id),
  PRIMARY KEY(issuer,user_id), UNIQUE(issuer,account_id))`,
 		`CREATE TABLE IF NOT EXISTS login_sessions (
  token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
- expires_ms BIGINT NOT NULL)`,
+ expires_ms BIGINT NOT NULL, client_build TEXT NOT NULL CHECK(client_build='orbis-56578'))`,
 		`CREATE INDEX IF NOT EXISTS login_sessions_expiry ON login_sessions(expires_ms)`,
 		`CREATE TABLE IF NOT EXISTS api_item_state(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, tracked BIGINT NOT NULL DEFAULT 0)`,
-		`CREATE TABLE IF NOT EXISTS bungie_imports(membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL, source_character_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id), character_id TEXT NOT NULL, snapshot_json TEXT NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(membership_type,membership_id,source_character_id))`,
 		`CREATE TABLE IF NOT EXISTS api_authorizations(state TEXT PRIMARY KEY,cookie TEXT NOT NULL,verifier TEXT NOT NULL,expiry BIGINT NOT NULL)`,
-		`CREATE TABLE IF NOT EXISTS api_imported_items(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, source_json TEXT NOT NULL, equip_required_level BIGINT NOT NULL DEFAULT 0)`,
 		`CREATE TABLE IF NOT EXISTS item_talent_state(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, state_json TEXT NOT NULL)`,
 		`CREATE TABLE IF NOT EXISTS item_visual_state(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, state_json TEXT NOT NULL)`,
-		`CREATE TABLE IF NOT EXISTS bungie_account_imports (
- membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL,
- account_id TEXT NOT NULL REFERENCES accounts(id), result_json TEXT NOT NULL DEFAULT '{}',
- snapshot_json TEXT NOT NULL DEFAULT '{}', PRIMARY KEY(membership_type,membership_id), UNIQUE(account_id))`,
 		`CREATE TABLE IF NOT EXISTS account_currencies (
  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
  public_hash BIGINT NOT NULL, value BIGINT NOT NULL CHECK(value>=0 AND value<=2147483647),
  PRIMARY KEY(account_id,public_hash))`,
-		`CREATE TABLE IF NOT EXISTS bungie_item_receipts (
- membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL, source_item_id TEXT NOT NULL,
- runtime_key_hex TEXT NOT NULL, PRIMARY KEY(membership_type,membership_id,source_item_id))`,
-		`CREATE TABLE IF NOT EXISTS imported_progressions (
- character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
- public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
-		`CREATE TABLE IF NOT EXISTS imported_quest_history (
- character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
- public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
-		`CREATE TABLE IF NOT EXISTS imported_activity_access (
- character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
- public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
 		`CREATE TABLE IF NOT EXISTS account_preferences(account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, state_hex TEXT NOT NULL, helmet_mode BIGINT CHECK(helmet_mode IN (1,2)))`,
 		vendorPurchasesSchema,
 		`CREATE TABLE IF NOT EXISTS quest_reward_claims (
@@ -444,11 +282,17 @@ func gameSchema(postgres bool) []string {
  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
  state_hex TEXT NOT NULL CHECK(length(state_hex)=5120)
  )`,
+		`CREATE UNIQUE INDEX accounts_parent_key_unique ON accounts(parent_key_hex)`,
+		`CREATE TABLE login_session_keys (
+			token_hash TEXT PRIMARY KEY REFERENCES login_sessions(token_hash) ON DELETE CASCADE,
+			key_hex TEXT NOT NULL CHECK(length(key_hex)=32),
+			mac_key_hex TEXT NOT NULL CHECK(length(mac_key_hex)=32))`,
+		referenceOrderSchema,
+		weeklyAwardClaimsSchema,
+		pendingStackAwardsSchema,
+		activityCheckpointsSchema,
+		accountWeeklyAwardsSchema,
 		platformOffersSchema,
-		`CREATE TABLE IF NOT EXISTS account_offers (
- account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
- state_hex TEXT NOT NULL CHECK(length(state_hex)=512)
- )`,
 		`CREATE TABLE IF NOT EXISTS runtime_key_high_water (
 		resource_type BIGINT PRIMARY KEY CHECK(resource_type IN (2,6)),
 		last_key BIGINT NOT NULL CHECK(

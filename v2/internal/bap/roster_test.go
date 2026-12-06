@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func mustHexKey(t *testing.T, value string) uint64 {
@@ -177,7 +178,7 @@ func TestRosterDatabaseMembershipAndIdentity(t *testing.T) {
 func TestGuardianRosterUsesOnlyStoredCharactersOnEveryRequest(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), "guardian-intro")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +223,7 @@ func TestRosterFailsClosedWithoutDatabase(t *testing.T) {
 	if _, err := s.generatedCompletionMessage(0x00ce, 5); err == nil {
 		t.Fatal("roster fell back without a DB")
 	}
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), "guardian-intro")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}

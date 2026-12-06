@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
@@ -32,12 +33,12 @@ func TestAccountUnknown60PreservesLegacyJSON(t *testing.T) {
 
 func TestOwnedResourceSnapshotsWithoutCaptures(t *testing.T) {
 	ctx := context.Background()
-	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "resources.sqlite"), "none")
+	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "resources.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	account, err := root.ResolveRPCNAccount(ctx, "snapshot-test", "1234", "New Guardian")
+	account, err := root.ResolveShadNetAccount(ctx, "snapshot-test", "1234", "New Guardian")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +51,7 @@ func TestOwnedResourceSnapshotsWithoutCaptures(t *testing.T) {
 		t.Fatal("account identity", err)
 	}
 	t.Chdir(t.TempDir())
-	payload, err := BuildAccountInvestmentResources(ctx, store, account, 0, 9)
+	payload, err := fixtureAccountInvestmentResources(ctx, store, account, 0, 9)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +160,7 @@ func TestOwnedResourceSnapshotsWithoutCaptures(t *testing.T) {
 	if !found {
 		t.Fatal("new owned item omitted")
 	}
-	world, err := BuildWorldCharacterResource(ctx, store, c.ID)
+	world, err := worldCharacterForBuild(ctx, store, c.ID, bapwire.ClientBuildPS3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -177,4 +178,8 @@ func TestRetiredInventoryCaptureDiagnosticsRejected(t *testing.T) {
 			t.Fatalf("obsolete capture bisection accepted: %s", mode)
 		}
 	}
+}
+
+func fixtureAccountInvestmentResources(ctx context.Context, store *db.Store, account db.Account, selected uint64, sequence uint32) ([]byte, error) {
+	return accountInvestmentForBuild(ctx, store, account, selected, sequence, bapwire.ClientBuildPS3)
 }

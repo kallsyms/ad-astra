@@ -11,6 +11,7 @@ from route_follow import expect_keyboard_reply
 from tomb_sprint import angle_error, leg_position, settled_speed, steering, x11_worker
 
 
+@unittest.skipUnless(sys.platform.startswith("linux"), "X11 worker checks process ownership through Linux procfs")
 class GuardedX11Tests(unittest.TestCase):
     def worker(self, root, duration=5):
         window = root / 'window'

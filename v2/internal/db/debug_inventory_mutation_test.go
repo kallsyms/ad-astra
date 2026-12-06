@@ -8,7 +8,7 @@ import (
 
 func TestDebugItemReplacementRejectsCollisionAndForeignOwnerAtomically(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "mutation.sqlite"), "tower-solo-gold")
+	store, err := openFixture(ctx, filepath.Join(t.TempDir(), "mutation.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

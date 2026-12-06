@@ -84,23 +84,6 @@ func bareMissionTransport(t *testing.T, main *Session, name string) *Session {
 	return s
 }
 
-func bindMissionPairLocally(t *testing.T, leader, follower *Session) {
-	t.Helper()
-	bindings := map[string]string{
-		"192.0.2.10": leader.registryAccountID(),
-		"192.0.2.11": follower.registryAccountID(),
-	}
-	for index, main := range []*Session{leader, follower} {
-		main.server.Registry.unregister(main.id)
-		main.metricsAccountID = main.authenticatedAccountID
-		main.authenticatedAccountID = ""
-		main.remote = []string{"192.0.2.10:10000", "192.0.2.11:10001"}[index]
-		main.server.RequireAuthentication = false
-		main.server.LocalAccountBindings = bindings
-		main.server.Registry.register(main)
-	}
-}
-
 func admitLocalMissionService(t *testing.T, main *Session, name string, join SelectedAccountJoin) *Session {
 	t.Helper()
 	stream := bareMissionTransport(t, main, name)
@@ -119,7 +102,7 @@ func admitLocalMissionService(t *testing.T, main *Session, name string, join Sel
 	return stream
 }
 
-func TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary(t *testing.T) {
+func TestMissionGroupAuthenticatedBareGuestRetainsPrimaryBeforeAuxiliary(t *testing.T) {
 	t.Parallel()
 	requests := nativeBareMissionRequests(t)
 	hostTemplate, err := ParseSelectedAccountJoin(requests["native_leader_primary_join"].Body)
@@ -131,7 +114,6 @@ func TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary(t *testing
 		t.Fatal(err)
 	}
 	leader, follower, _, _ := newMissionGroupPair(t)
-	bindMissionPairLocally(t, leader, follower)
 	host := admitLocalMissionService(t, leader, "local-host", missionGroupJoinIdentity(t, leader, hostTemplate, 1))
 	join := missionGroupJoinIdentity(t, follower, guestTemplate, 2)
 	join.ServiceToken = host.selectedCore.Join.ServiceToken
@@ -165,12 +147,11 @@ func TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary(t *testing
 	}
 }
 
-func TestMissionGroupLocalBoundBareGuestRejectsInvalidBindingAndReservation(t *testing.T) {
+func TestMissionGroupAuthenticatedBareGuestRejectsInvalidBindingAndReservation(t *testing.T) {
 	t.Parallel()
-	for _, negative := range []string{"unbound-stream", "foreign-binding", "unbound-main", "foreign-main-binding", "foreign-recorded-account", "foreign-token", "unreserved", "foreign-character"} {
+	for _, negative := range []string{"unbound-stream", "foreign-binding", "unbound-main", "foreign-main-binding", "foreign-token", "unreserved", "foreign-character"} {
 		t.Run(negative, func(t *testing.T) {
 			leader, follower, template, reservation := newMissionGroupPair(t)
-			bindMissionPairLocally(t, leader, follower)
 			host := admitLocalMissionService(t, leader, "local-host", missionGroupJoinIdentity(t, leader, template, 1))
 			join := missionGroupJoinIdentity(t, follower, template, 2)
 			join.ServiceToken = host.selectedCore.Join.ServiceToken
@@ -182,20 +163,13 @@ func TestMissionGroupLocalBoundBareGuestRejectsInvalidBindingAndReservation(t *t
 			stream := bareMissionTransport(t, follower, "local-negative")
 			switch negative {
 			case "unbound-stream":
-				delete(stream.server.LocalAccountBindings, connectionHost(stream.remote))
+				stream.authenticatedAccountID = ""
 			case "foreign-binding":
-				stream.server.LocalAccountBindings[connectionHost(stream.remote)] = leader.registryAccountID()
-			case "unbound-main", "foreign-main-binding":
-				// Keep the stream binding intact while changing only its main's
-				// address policy; associatedMain still resolves the original IP.
-				copyServer := *follower.server
-				copyServer.LocalAccountBindings = map[string]string{}
-				if negative == "foreign-main-binding" {
-					copyServer.LocalAccountBindings[connectionHost(follower.remote)] = leader.registryAccountID()
-				}
-				follower.server = &copyServer
-			case "foreign-recorded-account":
-				stream.metricsAccountID = leader.registryAccountID()
+				stream.authenticatedAccountID = leader.authenticatedAccountID
+			case "unbound-main":
+				follower.authenticatedAccountID = ""
+			case "foreign-main-binding":
+				follower.authenticatedAccountID = leader.authenticatedAccountID
 			case "foreign-token":
 				join.ServiceToken++
 			case "foreign-character":
@@ -262,7 +236,7 @@ func TestMissionGroupNativeBareGuestClaimsOwnPrimaryLeaseBeforeAuxiliary(t *test
 		binary.BigEndian.Uint64(lease.Token[:]) != host.selectedCore.Join.ServiceToken || guest.selectedCore.MissionGroup != view.group || guest.selectedCore.MissionGroupSlot != 1 || !view.group.admitted[view] {
 		t.Fatal("direct guest bypassed its own lease, shared player slot, or participation admission")
 	}
-	copyStore, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "admission-copy.sqlite"), "none")
+	copyStore, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "admission-copy.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -28,6 +29,15 @@ const (
 	// Observed for both Primary and Special weapons; no other subtype claim.
 	InventoryWithdrawWeapon InventoryAction = 0x9a98
 )
+
+// Only the wire uses compact content indices. Storage and authored gameplay
+// share definition identities across actions, retries, and reward receipts.
+func (s *Session) inventoryActionDefinition(raw uint16) (investment.APIItemDefinition, bool) {
+	if s.activityBuild() == bapwire.ClientBuildOrbis56578 {
+		return investment.OrbisItemDefinition(raw)
+	}
+	return investment.APIItemByRawKind(raw)
+}
 
 func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, token uint16) error {
 	failure := func(reason string) error {
@@ -70,7 +80,8 @@ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, to
 		if e != nil {
 			return failure("item not owned")
 		}
-		if int(binary.BigEndian.Uint16(req.Tail[:2])) != item.RawBAPKind {
+		definition, ok := s.inventoryActionDefinition(binary.BigEndian.Uint16(req.Tail[:2]))
+		if !ok || int(definition.RawKind) != item.RawBAPKind || (item.PublicHash != 0 && uint32(item.PublicHash) != definition.Hash) {
 			return failure("item kind mismatch")
 		}
 		switch InventoryAction(req.Operation) {
@@ -82,7 +93,11 @@ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, to
 			if item.Bucket != "special" {
 				return failure("item is not a Special weapon")
 			}
-		case InventoryDepositChestArmor:
+		case InventoryWithdrawWeapon:
+			if item.Bucket != "primary" && item.Bucket != "special" && item.Bucket != "heavy" {
+				return failure("item is not in the weapon vault")
+			}
+		case InventoryDepositChestArmor, InventoryWithdrawChestArmor:
 			if item.Bucket != "chest" {
 				return failure("item is not Chest armor")
 			}
@@ -91,6 +106,8 @@ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, to
 				return failure("item is not in the General Vault category")
 			}
 		}
+		mutation.ItemHash = definition.Hash
+		mutation.ExpectedRawBAPKind = definition.RawKind
 		mutation.Action = "TransferItem"
 		mutation.ItemKey = item.RuntimeKeyHex
 		mutation.Amount = int(int32(binary.BigEndian.Uint32(req.Tail[2:6]) ^ 0x80000000))

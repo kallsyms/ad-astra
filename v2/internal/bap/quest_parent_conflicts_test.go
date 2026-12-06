@@ -10,10 +10,11 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestQuestReconciliationKeepsLoginAvailableWithConflictedParent(t *testing.T) {
-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "legacy-quests.sqlite"), "none")
+	store, err := dbfixture.Open(t.Context(), filepath.Join(t.TempDir(), "legacy-quests.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}

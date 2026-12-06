@@ -30,15 +30,10 @@ func initializeMissingRewardProgressionTx(ctx context.Context, tx *transaction, 
 		return err
 	}
 	var p struct {
-		Initial   [][3]int32 `json:"initial_progressions"`
-		CreatedBy string     `json:"created_by"`
+		Initial [][3]int32 `json:"initial_progressions"`
 	}
 	if err := json.Unmarshal([]byte(raw), &p); err != nil {
 		return err
-	}
-	level, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
-	if ok && slot == level.Slot && p.CreatedBy == "bungie-import" && slot >= len(p.Initial) {
-		return fmt.Errorf("imported character level XP baseline is missing")
 	}
 	var v [3]int32
 	if slot < len(p.Initial) {

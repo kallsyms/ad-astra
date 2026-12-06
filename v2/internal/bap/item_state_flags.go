@@ -43,7 +43,8 @@ func (s *Session) handleItemStateFlags(ctx context.Context, plain Plaintext) err
 		return err
 	}
 	item, err := store.ItemByRuntimeKey(ctx, fmt.Sprintf("%016x", request.ItemKey))
-	if err != nil || item.RawBAPKind != int(request.RawKind) {
+	definition, known := s.inventoryActionDefinition(request.RawKind)
+	if err != nil || !known || item.RawBAPKind != int(definition.RawKind) || (item.PublicHash != 0 && uint32(item.PublicHash) != definition.Hash) {
 		return reject("item identity mismatch")
 	}
 	if item.CharacterID != character.ID && item.Container != "vault" {
@@ -71,7 +72,7 @@ func (s *Session) handleItemStateFlags(ctx context.Context, plain Plaintext) err
 	if (request.Flags^flags)&0xfc != 0 {
 		return reject("unrelated item flags changed")
 	}
-	mutation := db.APIMutation{CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, ExpectedRawBAPKind: request.RawKind}
+	mutation := db.APIMutation{CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, ExpectedRawBAPKind: definition.RawKind, ItemHash: definition.Hash}
 	switch (request.Flags ^ flags) & knownFlags {
 	case 0:
 		// Repeated set requests publish current authoritative state, without

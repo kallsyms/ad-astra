@@ -43,69 +43,7 @@ func TestOpenSeedsDomainState(t *testing.T) {
 	}
 }
 
-func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
-	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "server.sqlite")
-	store, err := openBackendStore(t, ctx, path, "d1-showcase")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	items, err := store.ListItems(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(items) != 39 {
-		t.Fatalf("showcase item count = %d, want 39", len(items))
-	}
-	fatebringer, err := store.ItemByRuntimeKey(ctx, "60000019d4579372")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if fatebringer.Name != "Fatebringer" || fatebringer.RawBAPKind != 0x88ad {
-		t.Fatalf("showcase captured primary rewrite = %+v", fatebringer)
-	}
-	gjallarhorn, err := store.ItemByRuntimeKey(ctx, "60000019d600000d")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if gjallarhorn.Name != "Gjallarhorn" || gjallarhorn.PublicHash != 0x4bf4be3f || gjallarhorn.RawBAPKind != 0x8825 {
-		t.Fatalf("showcase Gjallarhorn = %+v", gjallarhorn)
-	}
-	regicide, err := store.ItemByRuntimeKey(ctx, "60000019d6000016")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if regicide.Name != "The Taken King / Regicide" || regicide.PublicHash != 0x3b110443 || regicide.RawBAPKind != 0x980e {
-		t.Fatalf("showcase Regicide = %+v", regicide)
-	}
-	refs, err := store.ListSelectedItemReferences(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(refs) != 39 {
-		t.Fatalf("showcase selected-reference count = %d, want 39", len(refs))
-	}
-	if err := store.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	// Reopening a showcase database reapplies the named seed idempotently.
-	store, err = openBackendStore(t, ctx, path, "d1-showcase")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	items, err = store.ListItems(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(items) != 39 {
-		t.Fatalf("reopened showcase item count = %d, want 39", len(items))
-	}
-}
-
-func TestCreateCharacterBootstrapsAccountFromEmptyStore(t *testing.T) {
+func TestCreateCharacterRequiresAnExistingAccount(t *testing.T) {
 	ctx := context.Background()
 	store, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
 	if err != nil {
@@ -113,6 +51,17 @@ func TestCreateCharacterBootstrapsAccountFromEmptyStore(t *testing.T) {
 	}
 	defer store.Close()
 
+	if _, err := store.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"}); err == nil {
+		t.Fatal("an empty world created a character without an account")
+	}
+	accounts, err := store.ListAccounts(ctx)
+	if err != nil || len(accounts) != 0 {
+		t.Fatal("unauthenticated creation inserted an account", accounts, err)
+	}
+	account, err := store.ResolveShadNetAccount(ctx, "test", "creation", "Hunter")
+	if err != nil {
+		t.Fatal(err)
+	}
 	created, err := store.CreateCharacter(ctx, CreateCharacterInput{
 		Class:          "hunter",
 		Race:           "awoken",
@@ -122,14 +71,14 @@ func TestCreateCharacterBootstrapsAccountFromEmptyStore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if created.Character.AccountID != "local-account" || created.Character.Class != "hunter" {
+	if created.Character.AccountID != account.ID || created.Character.Class != "hunter" {
 		t.Fatalf("created character = %+v", created.Character)
 	}
-	account, selected, err := store.SelectedAccount(ctx)
+	owner, selected, err := store.SelectedAccount(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if account.ID != "local-account" || account.SelectedCharacterID != created.Character.ID {
+	if owner.ID != account.ID || owner.SelectedCharacterID != created.Character.ID {
 		t.Fatalf("selected account = %+v", account)
 	}
 	if selected.ID != created.Character.ID || selected.RuntimeKeyHex != "200000000ef38648" {
@@ -240,7 +189,7 @@ INSERT INTO characters (
 
 func TestCreateCharacterPersistsAllClassesWithStarterLoadout(t *testing.T) {
 	ctx := context.Background()
-	store, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "three-classes.sqlite"), "none")
+	store, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "three-classes.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}

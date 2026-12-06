@@ -7,12 +7,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestMissionSeedSurvivesReopenAndCannotBeOverwritten(t *testing.T) {
-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "seed.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(t.Context(), filepath.Join(t.TempDir(), "seed.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,5 +1,7 @@
 # Client error codes (PS3 1.24)
 
+> Historical PS3 research. For the PS4 build and current service configuration, see the [PS4 port notes](ps4-port.md).
+
 An animal name identifies a client failure category, not necessarily its root
 cause. A missing server update can cause the same timeout as lost traffic.
 These findings come from the binary and package definitions, rather than the

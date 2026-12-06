@@ -61,9 +61,6 @@ func sign(args []string) error {
 	if err != nil {
 		return err
 	}
-	if doc.Signature != nil {
-		return errors.New("input already has a signature")
-	}
 	payload, err := doc.Marshal()
 	if err != nil {
 		return err

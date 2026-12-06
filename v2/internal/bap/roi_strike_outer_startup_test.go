@@ -16,6 +16,7 @@ func TestROIStrikeOuterDirectorJoinCurrentAndEntryPublication(t *testing.T) {
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.server.clientBuild = bapwire.ClientBuildOrbis56578
+	allowStrikePrivateMultiplayer(t, main)
 	// Explicit non-intro admission fixture. A newly created character is
 	// otherwise routed through the introductory activity before a C03 core.
 	_, guardian, err := main.accountProjectionState(ctx)

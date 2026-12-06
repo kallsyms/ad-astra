@@ -25,7 +25,7 @@ type inventoryWithDefinitionsDTO struct {
 }
 
 // D1's definitions=true response supplies static metadata separately from item
-// instances. All API consumers can use the same PS3-compatible item definitions.
+// instances. Definitions use the same public hashes as the inventory rows.
 func inventoryData(w http.ResponseWriter, r *http.Request, value any, items []db.Item, currencies []identity.Currency) {
 	if r.URL.Query().Get("definitions") != "true" {
 		data(w, value)

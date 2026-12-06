@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 func TestGuardianGhostStateAcknowledgment(t *testing.T) {
@@ -199,7 +199,7 @@ func TestGuardianObjectReport(t *testing.T) {
 func TestGuardianStatus20DoesNotInjectOrbitPreparation(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}

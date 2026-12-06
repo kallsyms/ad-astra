@@ -51,7 +51,7 @@ func TestQuestLootAndTalentDecisionsSurviveDurableCopy(t *testing.T) {
 	}
 	// The source may be PostgreSQL; a durable offline move must preserve both
 	// consumed receipts and still-pending physical allocations across backends.
-	destination, err := Open(t.Context(), filepath.Join(t.TempDir(), "copied.sqlite"), "none")
+	destination, err := openFixture(t.Context(), filepath.Join(t.TempDir(), "copied.sqlite"), "none")
 	if err != nil {
 		t.Fatal(err)
 	}

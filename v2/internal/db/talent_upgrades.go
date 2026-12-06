@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -96,9 +95,9 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 		if bucket != "subclass" && bucket != "class_ability" || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
 			return fail(fmt.Errorf("owned subclass talent source identity mismatch"))
 		}
-		orbisSunbreaker := s.clientBuild == bapwire.ClientBuildOrbis56578 && definition.TalentGridHash == investment.OrbisSunbreakerGridHash
+		orbisSunbreaker := definition.TalentGridHash == investment.OrbisSunbreakerGridHash
 		if orbisSunbreaker && investment.OrbisSunbreakerRequiresTakenKing(request.NodeIndex) {
-			keys, err := readPlatformOfferKeys(tx.QueryRowContext(ctx, selectPlatformOfferKeys, request.AccountID, string(s.clientBuild)))
+			keys, err := readPlatformOfferKeys(tx.QueryRowContext(ctx, selectPlatformOfferKeys, request.AccountID))
 			if err != nil {
 				return fail(err)
 			}
@@ -183,7 +182,7 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 
 func (s *Store) switchSubclassTalentTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, itemID string, state investment.TalentState, gridHash uint32) (talentUpgradeDecision, bool, error) {
 	policyForNode := func(node int) (investment.TalentNodeSwitchPolicy, bool) {
-		if s.clientBuild == bapwire.ClientBuildOrbis56578 && gridHash == investment.OrbisSunbreakerGridHash {
+		if gridHash == investment.OrbisSunbreakerGridHash {
 			return investment.OrbisSunbreakerSwitchPolicy(node)
 		}
 		return investment.TalentNodeSwitchPolicyByGridNode(gridHash, node)

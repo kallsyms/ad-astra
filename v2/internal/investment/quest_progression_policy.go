@@ -313,7 +313,7 @@ func validateQuestNativeFlags(flags []QuestNativeFlag) {
 		case "account_history":
 			capacity = AccountHistoryEntryCount
 		case "account_offer":
-			capacity = AccountOfferEntryCount
+			capacity = 256 // Source-slot capacity of the shared quest rule catalog.
 		default:
 			panic("unknown quest native flag source")
 		}

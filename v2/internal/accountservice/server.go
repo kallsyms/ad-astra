@@ -9,9 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"html/template"
-	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -29,10 +27,9 @@ import (
 	osrv "github.com/go-oauth2/oauth2/v4/server"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
-	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
+	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 	"golang.org/x/crypto/bcrypt"
-	"golang.org/x/oauth2"
 )
 
 type Consumer struct {
@@ -43,17 +40,12 @@ type Consumer struct {
 	Name        string `json:"name"`
 }
 type Config struct {
-	Metrics            *observability.Metrics
-	TrustedProxies     []netip.Prefix
-	Origin             string
-	BungieClientID     string
-	BungieAPIKey       string
-	BungieBaseURL      string
-	BungieAuthorizeURL string
-	BungieTokenURL     string
-	Consumers          []Consumer
-	RPCN               *rpcnauth.Verifier
-	HTTP               *http.Client
+	Metrics        *observability.Metrics
+	TrustedProxies []netip.Prefix
+	Origin         string
+	Consumers      []Consumer
+	ShadNet        *shadnet.Client
+	HTTP           *http.Client
 }
 type Server struct {
 	Store    *Store
@@ -61,7 +53,6 @@ type Server struct {
 	Sessions *scs.SessionManager
 	Manager  *manage.Manager
 	OAuth    *osrv.Server
-	Bungie   *oauth2.Config
 	HTTP     *http.Client
 	handler  http.Handler
 
@@ -127,18 +118,6 @@ func New(store *Store, cfg Config) (*Server, error) {
 			return nil, e
 		}
 	}
-	if cfg.BungieClientID == "" {
-		cfg.BungieClientID = "54896"
-	}
-	if cfg.BungieBaseURL == "" {
-		cfg.BungieBaseURL = "https://www.bungie.net"
-	}
-	if cfg.BungieAuthorizeURL == "" {
-		cfg.BungieAuthorizeURL = "https://www.bungie.net/en/OAuth/Authorize"
-	}
-	if cfg.BungieTokenURL == "" {
-		cfg.BungieTokenURL = "https://www.bungie.net/platform/app/oauth/token/"
-	}
 	h := cfg.HTTP
 	if h == nil {
 		h = &http.Client{Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -156,7 +135,6 @@ func New(store *Store, cfg Config) (*Server, error) {
 	s.Sessions.Cookie.SameSite = http.SameSiteLaxMode
 	s.Sessions.Lifetime = 24 * time.Hour
 	s.Sessions.IdleTimeout = 2 * time.Hour
-	s.Bungie = &oauth2.Config{ClientID: cfg.BungieClientID, RedirectURL: cfg.Origin + "/oauth/bungie/callback", Endpoint: oauth2.Endpoint{AuthURL: cfg.BungieAuthorizeURL, TokenURL: cfg.BungieTokenURL, AuthStyle: oauth2.AuthStyleInParams}}
 	m := manage.NewDefaultManager()
 	m.MapClientStorage(s)
 	m.MapTokenStorage(store)
@@ -205,15 +183,10 @@ func New(store *Store, cfg Config) (*Server, error) {
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(webAssets))))
 	mux.HandleFunc("GET /docs/{$}", s.apiDocs)
 	mux.HandleFunc("GET /docs/openapi.json", s.apiDocs)
-	mux.HandleFunc("GET /downloads/rpcn_link_ticket.py", s.downloadRPCNTicketHelper)
 	mux.HandleFunc("POST /register", s.register)
 	mux.HandleFunc("POST /login", s.login)
 	mux.HandleFunc("POST /logout", s.logout)
-	mux.HandleFunc("POST /links/rpcn", s.linkRPCN)
-	mux.HandleFunc("POST /links/bungie", s.startBungie)
-	mux.HandleFunc("GET /oauth/bungie/callback", s.finishBungie)
-	mux.HandleFunc("POST /imports", s.importCharacter)
-	mux.HandleFunc("GET /imports/status", s.importStatus)
+	mux.HandleFunc("POST /links/shadnet", s.linkShadNet)
 	mux.HandleFunc("POST /tokens", s.apiToken)
 	mux.HandleFunc("POST /tokens/revoke", s.revokeUserTokens)
 	mux.HandleFunc("GET /oauth/authorize", s.authorize)
@@ -221,7 +194,6 @@ func New(store *Store, cfg Config) (*Server, error) {
 	mux.HandleFunc("POST /oauth/token", s.token)
 	mux.HandleFunc("POST /oauth/revoke", s.revoke)
 	mux.HandleFunc("POST /internal/introspect", s.introspect)
-	mux.HandleFunc("POST /internal/import", s.snapshot)
 	mux.HandleFunc("GET /.well-known/oauth-authorization-server", s.discovery)
 	browser := s.Sessions.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "POST" {
@@ -241,7 +213,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "strict-origin")
-		formTargets := "'self' " + s.Config.BungieAuthorizeURL
+		formTargets := "'self'"
 		for _, c := range s.Config.Consumers {
 			formTargets += " " + c.RedirectURI
 		}
@@ -260,7 +232,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 // discovery and static resources must not create persistent sessions.
 func browserSessionRoute(path string) bool {
 	switch path {
-	case "/", "/account", "/inventory", "/inventory/api", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/imports/status", "/tokens", "/tokens/revoke", "/oauth/authorize":
+	case "/", "/account", "/inventory", "/inventory/api", "/register", "/login", "/logout", "/links/shadnet", "/tokens", "/tokens/revoke", "/oauth/authorize":
 		return true
 	default:
 		return false
@@ -275,14 +247,6 @@ func (s *Server) ensureCSRF(ctx context.Context) string {
 	}
 	token := securetoken.New()
 	s.Sessions.Put(ctx, "csrf", token)
-	return token
-}
-func (s *Server) ensureRPCNLinkChallenge(ctx context.Context) string {
-	if token := s.Sessions.GetString(ctx, "rpcn_link_challenge"); token != "" {
-		return token
-	}
-	token := securetoken.New()
-	s.Sessions.Put(ctx, "rpcn_link_challenge", token)
 	return token
 }
 func (s *Server) require(w http.ResponseWriter, r *http.Request) string {
@@ -375,7 +339,6 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid, destination
 	}
 	s.Sessions.Put(r.Context(), "uid", uid)
 	s.Sessions.Put(r.Context(), "csrf", securetoken.New())
-	s.Sessions.Put(r.Context(), "rpcn_link_challenge", securetoken.New())
 	if target := s.Sessions.PopString(r.Context(), "return_to"); strings.HasPrefix(target, "/oauth/authorize?") {
 		http.Redirect(w, r, target, http.StatusSeeOther)
 		return
@@ -389,52 +352,44 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
-func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
+func (s *Server) linkShadNet(w http.ResponseWriter, r *http.Request) {
 	uid := s.require(w, r)
 	if uid == "" {
 		return
 	}
-	if s.Config.RPCN == nil {
-		http.Error(w, "RPCN verification is not configured", http.StatusServiceUnavailable)
+	if s.Config.ShadNet == nil {
+		http.Error(w, "shadNet verification is not configured", http.StatusServiceUnavailable)
 		return
 	}
-	ticket, e := base64.StdEncoding.DecodeString(strings.TrimSpace(r.FormValue("ticket")))
-	if e != nil {
-		http.Error(w, "ticket must be base64", http.StatusBadRequest)
-		return
-	}
-	id, e := s.Config.RPCN.Verify(ticket, time.Now())
-	linkChallenge := s.Sessions.GetString(r.Context(), "rpcn_link_challenge")
-	if e == nil {
-		if linkChallenge == "" || subtle.ConstantTimeCompare(id.Cookie, []byte("ad-astra:link:"+linkChallenge)) != 1 {
-			e = fmt.Errorf("ticket is not bound to this account-linking session")
-		}
-	}
+	id, e := s.Config.ShadNet.Verify(r.Context(), strings.TrimSpace(r.PostForm.Get("access_token")))
 	result := "success"
 	if e != nil {
 		result = "rejected"
 	}
-	s.Config.Metrics.Auth("rpcn_link", result)
+	s.Config.Metrics.Auth("shadnet_link", result)
 	if e != nil {
-		http.Error(w, "RPCN signature, service or expiry check failed", http.StatusUnauthorized)
+		http.Error(w, "Invalid or expired shadNet access token", http.StatusUnauthorized)
 		return
 	}
-	if e = s.Store.link(r.Context(), uid, "rpcn", id.Issuer, id.UserID, id.OnlineID, ""); e != nil {
-		http.Error(w, "RPCN account is already linked or could not be saved", http.StatusConflict)
+	if e = s.Store.link(r.Context(), uid, s.Config.ShadNet.Issuer(), id.UserID, id.OnlineID); e != nil {
+		if errors.Is(e, errAlreadyLinked) {
+			http.Error(w, e.Error(), http.StatusConflict)
+		} else {
+			http.Error(w, "Could not save account link", http.StatusInternalServerError)
+		}
 		return
 	}
-	s.Sessions.Put(r.Context(), "rpcn_link_challenge", securetoken.New())
-	s.notice(w, r, "RPCN account linked: "+id.OnlineID)
+	s.notice(w, r, "shadNet account linked: "+id.OnlineID)
 }
-func (s *Server) links(ctx context.Context, uid string) ([]identity.RPCNLink, error) {
-	rows, e := s.Store.SQL.QueryxContext(ctx, s.Store.SQL.Rebind(`SELECT issuer,external_id,display_name FROM aa_links WHERE user_id=? AND provider='rpcn' ORDER BY issuer,external_id`), uid)
+func (s *Server) links(ctx context.Context, uid string) ([]identity.ShadNetLink, error) {
+	rows, e := s.Store.SQL.QueryxContext(ctx, s.Store.SQL.Rebind(`SELECT issuer,external_id,display_name FROM aa_links WHERE user_id=? ORDER BY issuer,external_id`), uid)
 	if e != nil {
 		return nil, e
 	}
 	defer rows.Close()
-	out := []identity.RPCNLink{}
+	out := []identity.ShadNetLink{}
 	for rows.Next() {
-		var l identity.RPCNLink
+		var l identity.ShadNetLink
 		if e = rows.Scan(&l.Issuer, &l.UserID, &l.OnlineID); e != nil {
 			return nil, e
 		}
@@ -448,7 +403,7 @@ func (s *Server) principal(ctx context.Context, token, client string) (identity.
 		return identity.Principal{}, errors.New("invalid access token")
 	}
 	links, e := s.links(ctx, t.GetUserID())
-	return identity.Principal{Active: e == nil, Subject: t.GetUserID(), ClientID: client, Scope: t.GetScope(), Expires: t.GetAccessCreateAt().Add(t.GetAccessExpiresIn()).Unix(), RPCN: links}, e
+	return identity.Principal{Active: e == nil, Subject: t.GetUserID(), ClientID: client, Scope: t.GetScope(), Expires: t.GetAccessCreateAt().Add(t.GetAccessExpiresIn()).Unix(), ShadNet: links}, e
 }
 func (s *Server) service(w http.ResponseWriter, r *http.Request) (Consumer, bool) {
 	id, secret, ok := r.BasicAuth()
@@ -644,15 +599,6 @@ func (s *Server) issueForUI(ctx context.Context, uid string, c Consumer) (string
 var consentHTML string
 
 var consentTemplate = template.Must(template.New("consent").Parse(consentHTML))
-
-// Ensure imported payload sizes remain bounded even if upstream misbehaves.
-func decodeResponse(resp *http.Response, out any) error {
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("upstream HTTP %d", resp.StatusCode)
-	}
-	return json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(out)
-}
 
 func (s *Server) apiToken(w http.ResponseWriter, r *http.Request) {
 	uid := s.require(w, r)

@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"fmt"
 	"path/filepath"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 // Identity of the explicitly seeded local fixture account.
@@ -17,7 +19,7 @@ const defaultAccountParentKey = 0x4000000007bad13f
 func TestProjectCharacterInventoryRetainsOrderBeyondReferenceCapacity(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +69,7 @@ func TestProjectCharacterInventoryRetainsOrderBeyondReferenceCapacity(t *testing
 func TestProjectCharacterInventoryAppliesInvestmentUnlockFlagOverrides(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +129,7 @@ func TestProjectCharacterInventoryAppliesInvestmentUnlockFlagOverrides(t *testin
 func TestProjectCharacterInventoryAppliesUnlockFlagsToShortLayout(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -262,7 +264,7 @@ func TestProjectCharacterInventoryReflectsChangedItemDefinition(t *testing.T) {
 	}
 
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -328,7 +330,7 @@ func TestProjectCharacterInventoryReflectsChangedItemDefinition(t *testing.T) {
 func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -427,7 +429,7 @@ func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T
 	}
 
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -448,7 +450,7 @@ func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T
 func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -514,66 +516,10 @@ func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
 	}
 }
 
-func TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "d1-showcase")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-
-	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x92)
-	if err != nil {
-		t.Fatal(err)
-	}
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if childCount := list.ChildCount(); childCount != 41 {
-		t.Fatalf("showcase projected child count = %d, want 41", childCount)
-	}
-
-	want := map[uint64]struct {
-		kind     uint16
-		selector int16
-	}{
-		0x60000019d4579372: {kind: 0x88ad},
-		0x60000019d4484597: {kind: 0x881d},
-		0x60000019d600000d: {kind: 0x8825},
-		0x60000019d6000012: {kind: 0x98e5, selector: 922},
-		0x60000019d6000015: {kind: 0x98e6, selector: 923},
-		0x60000019d6000016: {kind: 0x980e, selector: 682},
-	}
-	for _, child := range list.Parents[0].Children {
-		expected, ok := want[child.Key]
-		if !ok || child.Token != runtimeItemChildToken {
-			continue
-		}
-		if got := uint16(readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth)); got != expected.kind {
-			t.Fatalf("showcase key %#x kind = %#x, want %#x", child.Key, got, expected.kind)
-		}
-		if expected.kind >= 0x9700 && expected.selector != 0 {
-			state, err := DecodeRuntimeItemState(child.Body)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := state.ValueSelectors[0]; got != expected.selector {
-				t.Fatalf("showcase key %#x selector = %d, want %d", child.Key, got, expected.selector)
-			}
-		}
-		delete(want, child.Key)
-	}
-	if len(want) != 0 {
-		t.Fatalf("showcase projection missing runtime keys: %#v", want)
-	}
-}
-
 func TestProjectCreatedCharacterInitialResourcesRewritesRuntimeKeys(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -596,7 +542,7 @@ func TestProjectCreatedCharacterInitialResourcesRewritesRuntimeKeys(t *testing.T
 		t.Fatal(err)
 	}
 
-	payload, err := ProjectCreatedCharacterInitialResources(ctx, store, second.Character.ID, 0x44)
+	payload, err := BuildCharacterInvestmentResources(ctx, store, second.Character.ID, 0x44, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -783,7 +729,7 @@ func TestLoadMarsExclusionZoneInventoryFixture(t *testing.T) {
 func TestProjectCharacterInventoryUsesMarsFixtureAndNodeRequirements(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -957,4 +903,47 @@ func findRuntimeKind(list ResourceList, kind uint16) (ResourceChild, bool) {
 		}
 	}
 	return ResourceChild{}, false
+}
+
+func CharacterUnlockFlagValues(payload []byte) (map[int]uint8, error) {
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return nil, err
+	}
+	body, anchorBit, err := selectedCharacterUnlockFlagBody(list)
+	if err != nil {
+		return nil, err
+	}
+	values := make(map[int]uint8, investment.UnlockFlagCount)
+	for sourceSlot := 0; sourceSlot < investment.UnlockFlagCount; sourceSlot++ {
+		values[sourceSlot] = uint8(readMSBUintBits(body, anchorBit+sourceSlot*3, 3))
+	}
+	return values, nil
+}
+
+func selectedCharacterUnlockFlagBody(list ResourceList) ([]byte, int, error) {
+	var candidateLengths []int
+	for parentIndex := range list.Parents {
+		parent := &list.Parents[parentIndex]
+		for childIndex := range parent.Children {
+			child := &parent.Children[childIndex]
+			if child.Token != BAP7BTokenSelectedActivity {
+				continue
+			}
+			candidateLengths = append(candidateLengths, len(child.Body))
+			spans, err := selectedFieldSpans(child.Body)
+			if err != nil {
+				return nil, 0, err
+			}
+			if spans[11].Present {
+				// Full initialization contains presence + two native value bits
+				// per entry. The legacy API exposes value<<1|presence(next).
+				if spans[11].End-spans[11].Start != 1+2048*3 {
+					return nil, 0, fmt.Errorf("sparse history requires native projection")
+				}
+				return child.Body, spans[11].Start + 2, nil
+			}
+		}
+	}
+	return nil, 0, fmt.Errorf("resource list missing full selected-character unlock-flag body (candidate lengths %v)", candidateLengths)
 }

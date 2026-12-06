@@ -252,6 +252,9 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 			return preparedQuestDebugMutation{}, err
 		}
 		slot := questDebugSelectedSlot(req, def, hasDef, records)
+		if _, valid := investment.OrbisCharacterReferenceSlot(investment.BucketHash("quest"), slot); !valid {
+			return preparedQuestDebugMutation{}, fmt.Errorf("selected_slot does not belong to the quest bucket")
+		}
 		existing := questDebugRecordBySlot(records, slot)
 		runtimeKeyHex, err := normalizeRuntimeKeyHex(req.RuntimeKeyHex)
 		if err != nil {
@@ -574,13 +577,24 @@ func questDebugResolveKind(req questDebugRequest) (uint16, uint32, bap.QuestKind
 	} else if hasDef {
 		publicHash = def.PublicHash
 	}
-	return rawKind, publicHash, def, hasDef, nil
+	item, err := debugGrantDefinition(int64(publicHash), int(rawKind), debugUint16Param{})
+	if err != nil || item.BucketHash != investment.BucketHash("quest") {
+		return 0, 0, bap.QuestKindDefinition{}, false, fmt.Errorf("requested quest has no matching installed quest definition")
+	}
+	return rawKind, item.Hash, def, hasDef, nil
 }
 
 func questDebugRequestedKind(req questDebugRequest) (uint16, bool, error) {
 	var rawKind uint16
 	rawSet := false
 	set := func(name string, value uint16) error {
+		if name != "raw_bap_kind" {
+			definition, ok := investment.OrbisItemDefinition(value)
+			if !ok {
+				return fmt.Errorf("unknown native %s %04x", name, value)
+			}
+			value = definition.RawKind
+		}
 		if rawSet && rawKind != value {
 			return fmt.Errorf("%s 0x%04x does not match requested wire/raw kind 0x%04x", name, value, rawKind)
 		}

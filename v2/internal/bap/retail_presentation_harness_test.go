@@ -3,7 +3,6 @@ package bap
 import (
 	"bytes"
 	"context"
-
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -263,6 +262,9 @@ func newRetailPresentationTrial(t *testing.T, options retailPresentationOptions)
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	if definition.Build != "" {
 		main.server.clientBuild = definition.Build
+	}
+	if options.Selection == roiWretchedEyeSelection {
+		allowStrikePrivateMultiplayer(t, main)
 	}
 	account, character, err := main.accountProjectionState(t.Context())
 	if err != nil {

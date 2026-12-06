@@ -2,13 +2,9 @@ package manifest
 
 import (
 	"bytes"
-	"crypto"
 	"crypto/rsa"
-	"crypto/sha256"
 	"crypto/x509"
 	_ "embed"
-	"encoding/binary"
-	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
@@ -28,20 +24,9 @@ const (
 	maxManifestSize               = 2 << 20
 )
 
-// Document contains semantic content metadata. The optional signature authenticates
-// its canonical protobuf serialization; it cannot be reused after editing metadata.
+// Document is the package catalog inside the signed Orbis envelope.
 type Document struct {
-	Signature *Signature `json:"signature,omitempty"`
-	Content   Content    `json:"content"`
-}
-
-// Signature is the wrapper consumed by native 00c05174. Unknown04 is checked
-// against zero but its intended future meaning is unestablished. The signature
-// is RSA-2048 PSS over SHA256(content), MGF1-SHA256, salt length 16.
-type Signature struct {
-	Version      uint32 `json:"version"`
-	Unknown04    uint32 `json:"unknown_04"`
-	RSAPSSSHA256 string `json:"rsa_pss_sha256"`
+	Content Content `json:"content"`
 }
 
 // Native descriptor 013c9df0: namespace 64, entitlement 64, package 1325, file 800.
@@ -52,6 +37,13 @@ type Content struct {
 	Packages     []Package     `json:"packages"`
 	Files        []ContentFile `json:"files,omitempty"`
 	GUID         string        `json:"guid"`
+}
+
+type Package struct {
+	Namespace  uint32 `json:"namespace"`
+	ID         uint32 `json:"id"`
+	Name       string `json:"name"`
+	HeaderID64 uint64 `json:"header_id"`
 }
 
 type Namespace struct {
@@ -75,7 +67,6 @@ type Entitlement struct {
 
 type LicenseRequirement struct {
 	PSN *PSNLicense `json:"psn,omitempty"`
-	// Other platform branches in 013c9c28 are not decoded by this PS3 server.
 }
 
 type PSNLicense struct {
@@ -93,18 +84,10 @@ type ContentFile struct {
 //go:embed content/manifest-signing-public.pem
 var manifestPublicKeyPEM []byte
 
-//go:embed content/ps3-51273.json
-var defaultDocumentJSON []byte
-
 var (
 	manifestPublicKeyOnce sync.Once
 	manifestPublicKey     *rsa.PublicKey
 	manifestPublicKeyErr  error
-
-	defaultResponseOnce sync.Once
-	defaultResponseBody []byte
-	defaultResponsePkgs int
-	defaultResponseErr  error
 )
 
 func loadManifestPublicKey() (*rsa.PublicKey, error) {
@@ -129,78 +112,28 @@ func loadManifestPublicKey() (*rsa.PublicKey, error) {
 	return manifestPublicKey, manifestPublicKeyErr
 }
 
-func cachedDefaultResponse() ([]byte, int, error) {
-	defaultResponseOnce.Do(func() {
-		doc, body, err := parseJSONWithBody(defaultDocumentJSON)
-		if err != nil {
-			defaultResponseErr = err
-			return
-		}
-		defaultResponseBody = body
-		defaultResponsePkgs = len(doc.Content.Packages)
-	})
-	if defaultResponseErr != nil {
-		return nil, 0, defaultResponseErr
-	}
-	return bytes.Clone(defaultResponseBody), defaultResponsePkgs, nil
-}
-
-func Default() (Document, error) { return ParseJSON(defaultDocumentJSON) }
-
 func ParseJSON(data []byte) (Document, error) {
-	d, _, err := parseJSONWithBody(data)
-	return d, err
-}
-
-func parseJSONWithBody(data []byte) (Document, []byte, error) {
 	var d Document
 	if len(data) > maxManifestSize {
-		return d, nil, fmt.Errorf("manifest exceeds size limit")
+		return d, fmt.Errorf("manifest exceeds size limit")
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&d); err != nil {
-		return d, nil, err
+		return d, err
 	}
 	var extra any
 	if err := decoder.Decode(&extra); err != io.EOF {
-		return d, nil, fmt.Errorf("trailing manifest JSON")
+		return d, fmt.Errorf("trailing manifest JSON")
 	}
-	body, err := d.Marshal()
-	if err != nil {
-		return d, nil, err
-	}
-	return d, body, nil
+	return d, d.Content.Validate()
 }
 
 func (d Document) Marshal() ([]byte, error) {
 	if err := d.Content.Validate(); err != nil {
 		return nil, err
 	}
-	body := d.Content.marshal()
-	if d.Signature == nil {
-		return body, nil
-	}
-	s := d.Signature
-	if s.Version != 1 || s.Unknown04 != 0 {
-		return nil, fmt.Errorf("unsupported manifest signature header")
-	}
-	signature, err := hex.DecodeString(s.RSAPSSSHA256)
-	if err != nil || len(signature) != 256 {
-		return nil, fmt.Errorf("manifest signature must be 256 bytes")
-	}
-	key, err := loadManifestPublicKey()
-	if err != nil {
-		return nil, err
-	}
-	digest := sha256.Sum256(body)
-	if err := rsa.VerifyPSS(key, crypto.SHA256, digest[:], signature, &rsa.PSSOptions{SaltLength: 16, Hash: crypto.SHA256}); err != nil {
-		return nil, fmt.Errorf("manifest signature does not authenticate serialized content: %w", err)
-	}
-	out := binary.LittleEndian.AppendUint32(nil, s.Version)
-	out = binary.LittleEndian.AppendUint32(out, s.Unknown04)
-	out = append(out, signature...)
-	return append(out, body...), nil
+	return d.Content.marshal(), nil
 }
 
 func validString(s string, max int) bool {
@@ -360,37 +293,24 @@ func decodeRecord(data []byte, types string) (map[int]wire.Field, error) {
 }
 
 func Parse(data []byte) (Document, error) {
-	d, _, err := parseWithBody(data)
-	return d, err
-}
-
-func parseWithBody(data []byte) (Document, []byte, error) {
 	var d Document
 	if len(data) > maxManifestSize {
-		return d, nil, fmt.Errorf("manifest exceeds size limit")
+		return d, fmt.Errorf("manifest exceeds size limit")
 	}
-	body := data
-	if len(data) > 0 && data[0] == 1 {
-		if len(data) < signedEnvelopeSize {
-			return d, nil, fmt.Errorf("truncated signed manifest")
-		}
-		d.Signature = &Signature{Version: binary.LittleEndian.Uint32(data), Unknown04: binary.LittleEndian.Uint32(data[4:]), RSAPSSSHA256: hex.EncodeToString(data[8:signedEnvelopeSize])}
-		body = data[signedEnvelopeSize:]
-	}
-	fields, err := wire.Parse(body)
+	fields, err := wire.Parse(data)
 	if err != nil {
-		return d, nil, err
+		return d, err
 	}
 	guidSeen := false
 	for _, f := range fields {
 		if f.Type != wire.TypeBytes {
-			return d, nil, fmt.Errorf("invalid manifest root field type")
+			return d, fmt.Errorf("invalid manifest root field type")
 		}
 		switch f.Number {
 		case 1:
 			r, err := decodeRecord(f.Bytes, "USUs")
 			if err != nil {
-				return d, nil, err
+				return d, err
 			}
 			n := Namespace{ID: uint32(r[1].Value), Path: string(r[2].Bytes), UnknownField3: uint32(r[3].Value)}
 			if v, ok := r[4]; ok {
@@ -401,20 +321,20 @@ func parseWithBody(data []byte) (Document, []byte, error) {
 		case 2:
 			r, err := decodeRecord(f.Bytes, "UUsUUs")
 			if err != nil {
-				return d, nil, err
+				return d, err
 			}
 			if r[5].Value > 1 {
-				return d, nil, fmt.Errorf("entitlement bool is not 0/1")
+				return d, fmt.Errorf("entitlement bool is not 0/1")
 			}
 			e := Entitlement{ID: uint32(r[1].Value), Unknown04: uint32(r[2].Value), UnknownAC: uint32(r[4].Value), UnknownB0: r[5].Value != 0}
 			if v, ok := r[3]; ok {
 				license, err := decodeRecord(v.Bytes, "S")
 				if err != nil {
-					return d, nil, err
+					return d, err
 				}
 				psn, err := decodeRecord(license[1].Bytes, "S")
 				if err != nil {
-					return d, nil, err
+					return d, err
 				}
 				e.License = &LicenseRequirement{PSN: &PSNLicense{ContentID: string(psn[1].Bytes)}}
 			}
@@ -426,13 +346,13 @@ func parseWithBody(data []byte) (Document, []byte, error) {
 		case 3:
 			r, err := decodeRecord(f.Bytes, "USUV")
 			if err != nil {
-				return d, nil, err
+				return d, err
 			}
 			d.Content.Packages = append(d.Content.Packages, Package{Namespace: uint32(r[1].Value), Name: string(r[2].Bytes), ID: uint32(r[3].Value), HeaderID64: r[4].Value})
 		case 4:
 			r, err := decodeRecord(f.Bytes, "Su")
 			if err != nil {
-				return d, nil, err
+				return d, err
 			}
 			file := ContentFile{Name: string(r[1].Bytes)}
 			if v, ok := r[2]; ok {
@@ -442,17 +362,13 @@ func parseWithBody(data []byte) (Document, []byte, error) {
 			d.Content.Files = append(d.Content.Files, file)
 		case 5:
 			if guidSeen {
-				return d, nil, fmt.Errorf("duplicate manifest GUID")
+				return d, fmt.Errorf("duplicate manifest GUID")
 			}
 			guidSeen = true
 			d.Content.GUID = string(f.Bytes)
 		default:
-			return d, nil, fmt.Errorf("unsupported manifest root field %d", f.Number)
+			return d, fmt.Errorf("unsupported manifest root field %d", f.Number)
 		}
 	}
-	marshaled, err := d.Marshal()
-	if err != nil {
-		return d, nil, err
-	}
-	return d, marshaled, nil
+	return d, d.Content.Validate()
 }

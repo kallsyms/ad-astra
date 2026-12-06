@@ -23,6 +23,7 @@ func TestROIStrikeColdGeneratedAdmissionPublishesOpening(t *testing.T) {
 			// not evidence of campaign or entitlement acquisition in a client.
 			main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 			main.server.clientBuild = bapwire.ClientBuildOrbis56578
+			allowStrikePrivateMultiplayer(t, main)
 			if _, err := main.resourceActivity.selectActivity(roiWretchedEyeSelection); err != nil {
 				t.Fatal(err)
 			}

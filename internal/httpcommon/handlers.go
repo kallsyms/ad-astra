@@ -6,37 +6,10 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"strconv"
 	"strings"
-
-	"github.com/kallsyms/ad-astra/internal/manifest"
 )
 
 const MaxRequestBody = 4096
-
-func ContentManifest(w http.ResponseWriter, options manifest.Options) {
-	response, stats, err := manifest.Response(options)
-	if err != nil {
-		slog.Warn("content manifest generation failed",
-			"package_dir", stats.PackageDir,
-			"err", err,
-		)
-		http.Error(w, "content manifest unavailable", http.StatusInternalServerError)
-		return
-	}
-	slog.Info("content manifest response",
-		"package_dir", stats.PackageDir,
-		"file", stats.File,
-		"package_count", stats.Packages,
-		"bytes", len(response),
-	)
-	w.Header().Set("Content-Type", "application/octet-stream")
-	w.Header().Set("Content-Length", strconv.Itoa(len(response)))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("X-D1-Private-Server", "content-manifest")
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(response)
-}
 
 func Fallback(w http.ResponseWriter, r *http.Request, contentVersion string) {
 	path := strings.ToLower(r.URL.EscapedPath())

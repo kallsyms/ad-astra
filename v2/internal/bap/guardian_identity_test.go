@@ -11,12 +11,12 @@ import (
 func TestAuthenticatedAccountSnapshotAdvancesResourceSequence(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "sequence.sqlite"), "none")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "sequence.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer store.Close()
-	account, err := store.ResolveRPCNAccount(ctx, "test-issuer", "test-user", "test")
+	account, err := store.ResolveShadNetAccount(ctx, "test-issuer", "test-user", "test")
 	if err != nil {
 		t.Fatal(err)
 	}

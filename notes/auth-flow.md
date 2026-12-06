@@ -1,5 +1,7 @@
 # Destiny 1 PS3 Auth Flow
 
+> Historical PS3 research. For the PS4 build and current service configuration, see the [PS4 port notes](ps4-port.md).
+
 This is the current source-of-truth note for early HTTP auth formats. It keeps
 stable SignOn/bdAuth facts only; old post-`/m` and Stage20 progress notes were
 removed from the live reference set.

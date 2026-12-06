@@ -20,7 +20,7 @@ func TestRetailContentBaseURLDefaultsToHTTPListener(t *testing.T) {
 		HTTPAddr:  "127.0.0.1:8080",
 		HTTPSAddr: "127.0.0.1:8443",
 	})
-	const want = "http://127.0.0.1:8080/retail/v1"
+	const want = "http://127.0.0.1:8080"
 	if got != want {
 		t.Fatalf("retailContentBaseURL = %q, want %q", got, want)
 	}
@@ -40,8 +40,8 @@ func TestRetailContentBaseURLOverride(t *testing.T) {
 func TestAuthenticationConfigurationFailsClosed(t *testing.T) {
 	for _, cfg := range []Config{
 		{},
-		{RPCNPublicKeyFile: "key.pem", InsecureLocalAuth: true},
-		{RPCNPublicKeyFile: "key.pem", LocalAccountBindingsFile: "bindings.json"},
+		{ShadNetWebAPI: "https://provider"},
+		{OrbisManifest: "signed.catalog", OrbisManifestPublicKey: "public.pem"},
 	} {
 		if err := Run(context.Background(), cfg); err == nil {
 			t.Fatal("unsafe authentication configuration accepted")
@@ -124,7 +124,7 @@ func TestWatchScriptsDirTriggersReloadOnJSChanges(t *testing.T) {
 	waitForSignal(t, reloader.ch, "reload on .js removal")
 }
 
-func TestLegacyHTTPSHandlerIsolatesModernAPIs(t *testing.T) {
+func TestGameHTTPSHandlerIsolatesModernAPIs(t *testing.T) {
 	metrics := observability.New("d1-test", nil)
 	apiStub := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -135,7 +135,7 @@ func TestLegacyHTTPSHandlerIsolatesModernAPIs(t *testing.T) {
 		_, _ = w.Write([]byte("game"))
 	})
 
-	httpHandler, legacyHTTPSHandler := newHTTPHandlers(metrics, apiStub, gameStub)
+	httpHandler, gameHTTPSHandler := newHTTPHandlers(metrics, apiStub, gameStub)
 
 	apiPaths := []string{
 		"/D1/Platform/Destiny/2/MyAccount/Vault/",
@@ -153,17 +153,17 @@ func TestLegacyHTTPSHandlerIsolatesModernAPIs(t *testing.T) {
 		}
 
 		httpsRec := httptest.NewRecorder()
-		legacyHTTPSHandler.ServeHTTP(httpsRec, httptest.NewRequest(http.MethodGet, path, nil))
+		gameHTTPSHandler.ServeHTTP(httpsRec, httptest.NewRequest(http.MethodGet, path, nil))
 		if httpsRec.Body.String() == "api" {
-			t.Fatalf("legacy HTTPS %s unexpectedly routed to modern API handler", path)
+			t.Fatalf("game HTTPS %s unexpectedly routed to modern API handler", path)
 		}
 		if httpsRec.Code != http.StatusOK || httpsRec.Body.String() != "game" {
-			t.Fatalf("legacy HTTPS %s: got status=%d body=%q, want 200 \"game\"", path, httpsRec.Code, httpsRec.Body.String())
+			t.Fatalf("game HTTPS %s: got status=%d body=%q, want 200 \"game\"", path, httpsRec.Code, httpsRec.Body.String())
 		}
 	}
 
 	// /debug/ returns 404 on both listeners.
-	for name, h := range map[string]http.Handler{"http": httpHandler, "https": legacyHTTPSHandler} {
+	for name, h := range map[string]http.Handler{"http": httpHandler, "https": gameHTTPSHandler} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/debug/pprof/", nil))
 		if rec.Code != http.StatusNotFound {
@@ -172,7 +172,7 @@ func TestLegacyHTTPSHandlerIsolatesModernAPIs(t *testing.T) {
 	}
 
 	// Game endpoints still work on both listeners.
-	for name, h := range map[string]http.Handler{"http": httpHandler, "https": legacyHTTPSHandler} {
+	for name, h := range map[string]http.Handler{"http": httpHandler, "https": gameHTTPSHandler} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/retail/content", nil))
 		if rec.Code != http.StatusOK || rec.Body.String() != "game" {
@@ -183,8 +183,8 @@ func TestLegacyHTTPSHandlerIsolatesModernAPIs(t *testing.T) {
 
 func TestInvalidScriptsDirFailsClosed(t *testing.T) {
 	cfg := Config{
-		InsecureLocalAuth: true,
-		ScriptsDir:        filepath.Join(t.TempDir(), "does-not-exist"),
+		ShadNetWebAPI: "https://provider", OrbisManifest: "signed.catalog", OrbisManifestPublicKey: "public.pem",
+		ScriptsDir: filepath.Join(t.TempDir(), "does-not-exist"),
 	}
 	if err := Run(context.Background(), cfg); err == nil {
 		t.Fatal("expected error for missing scripts directory")

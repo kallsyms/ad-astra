@@ -257,17 +257,22 @@ func completeVendorQuestStepTx(ctx context.Context, tx *transaction, account, ci
 	if err != nil {
 		return QuestRewardClaim{}, false, err
 	}
-	if binding.CompletionFlag != 0 {
-		definition, known := investment.QuestNativeFlagDefinitionByRuntimeID(binding.CompletionFlag)
-		// Unmapped legacy binding flags remain evidence only. The exact native
-		// tuple still authorizes the turn-in; explicit NativeFlags stay strict.
-		if known {
-			if err := applyQuestNativeFlagsTx(ctx, tx, account, cid, []investment.QuestNativeFlag{{RuntimeID: binding.CompletionFlag, Scope: definition.Scope, SourceSlot: definition.SourceSlot, Value: 3}}); err != nil {
-				return QuestRewardClaim{}, false, err
-			}
-		}
+	if err := applyVendorBindingFlagTx(ctx, tx, account, cid, binding.CompletionFlag); err != nil {
+		return QuestRewardClaim{}, false, err
 	}
 	return claim, applied, nil
+}
+
+// Some historical vendor action operands share a numeric ID with unrelated
+// platform offers (e.g. Eris's turn-in and the Vanguard preorder). An operand
+// in that namespace cannot establish ownership of a commercial grant.
+func applyVendorBindingFlagTx(ctx context.Context, tx *transaction, account, character string, operand uint16) error {
+	definition, known := investment.QuestNativeFlagDefinitionByRuntimeID(operand)
+	if operand == 0 || !known || definition.Scope == "account_offer" {
+		return nil
+	}
+	flag := investment.QuestNativeFlag{RuntimeID: operand, Scope: definition.Scope, SourceSlot: definition.SourceSlot, Value: 3}
+	return applyQuestNativeFlagsTx(ctx, tx, account, character, []investment.QuestNativeFlag{flag})
 }
 
 func (s *Store) ApplyQuestVendorAction(ctx context.Context, account, cid string, vendor, event, action, sale int) (QuestVendorActionResult, bool, error) {
@@ -440,11 +445,9 @@ func (s *Store) applyQuestVendorActionAttempt(ctx context.Context, request Quest
 				return fail(err)
 			}
 			applied = changed
-			if flag := chosen[0].binding.CompletionFlag; changed && flag != 0 {
-				if definition, known := investment.QuestNativeFlagDefinitionByRuntimeID(flag); known {
-					if err := applyQuestNativeFlagsTx(ctx, tx, request.AccountID, request.CharacterID, []investment.QuestNativeFlag{{RuntimeID: flag, Scope: definition.Scope, SourceSlot: definition.SourceSlot, Value: 3}}); err != nil {
-						return fail(err)
-					}
+			if changed {
+				if err := applyVendorBindingFlagTx(ctx, tx, request.AccountID, request.CharacterID, chosen[0].binding.CompletionFlag); err != nil {
+					return fail(err)
 				}
 			}
 			result.Outcome = "acquired"

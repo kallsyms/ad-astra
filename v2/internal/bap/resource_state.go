@@ -54,7 +54,7 @@ type AccountInvestmentState struct {
 	Preferences        []byte
 	Items              []db.Item
 	Currencies         []identity.Currency
-	History, Offers    []uint8
+	History            []uint8
 	PlatformOffers     []uint32
 	PrivateMultiplayer *bool // Current authenticated session feature; never stored.
 }
@@ -207,12 +207,6 @@ func (s AccountInvestmentState) Marshal() ([]byte, error) {
 			if err := writeStoredAccountHistory(&w, s.History); err != nil {
 				return nil, err
 			}
-		case 14:
-			if s.Offers == nil {
-				w.WriteBit(false)
-			} else if err := writeStoredAccountOffers(&w, s.Offers); err != nil {
-				return nil, err
-			}
 		default:
 			w.WriteBit(false)
 		}
@@ -286,23 +280,6 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 	s.Items, err = store.ItemsForCharacter(ctx, cid)
 	if err != nil {
 		return s, err
-	}
-	// A cached character total may have been produced by another client
-	// generation. Re-evaluate extended item powers in this connection's view;
-	// existing legacy inventories retain their established presentation.
-	powers, extended := map[string]int{}, false
-	for _, item := range s.Items {
-		if item.CharacterID == cid && item.Container == "equipped" {
-			powers[item.Bucket] = item.PowerLevel
-			extended = extended || item.PowerLevel > investment.MaxLightTakenKing
-		}
-	}
-	if extended {
-		light, err := store.EquippedLight(c, powers)
-		if err != nil {
-			return s, err
-		}
-		s.Character.Light, s.Character.Power = light, light
 	}
 	s.References, err = store.ListSelectedItemReferences(ctx, cid)
 	if err != nil {
@@ -385,11 +362,7 @@ func loadAccountInvestmentState(ctx context.Context, store *db.Store, account db
 	if err != nil {
 		return s, err
 	}
-	s.Offers, err = store.AccountOffers(ctx)
-	if err != nil {
-		return s, err
-	}
-	s.PlatformOffers, err = store.PlatformOffers(ctx, bapwire.ClientBuildOrbis56578)
+	s.PlatformOffers, err = store.PlatformOffers(ctx)
 	return s, err
 }
 
@@ -441,10 +414,6 @@ func BuildCharacterInvestmentResources(ctx context.Context, store *db.Store, cid
 		parent.Children = append(parent.Children, ResourceChild{Token: BAP7BTokenRuntimeItem, Key: k, Body: BuildRuntimeItemState(states[k])})
 	}
 	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
-}
-
-func BuildAccountInvestmentResources(ctx context.Context, store *db.Store, account db.Account, selected uint64, sequence uint32) ([]byte, error) {
-	return accountInvestmentForBuild(ctx, store, account, selected, sequence, bapwire.ClientBuildPS3)
 }
 
 func accountInvestmentForBuild(ctx context.Context, store *db.Store, account db.Account, selected uint64, sequence uint32, build bapwire.ClientBuild, feature ...*bool) ([]byte, error) {
@@ -522,10 +491,6 @@ func (s WorldCharacterState) Marshal() ([]byte, error) {
 		copySchemaBits(&w, body, span.Start, span.End)
 	}
 	return w.Bytes(), nil
-}
-
-func BuildWorldCharacterResource(ctx context.Context, store *db.Store, cid string) (ResourceChild, error) {
-	return worldCharacterForBuild(ctx, store, cid, bapwire.ClientBuildPS3)
 }
 
 func worldCharacterForBuild(ctx context.Context, store *db.Store, cid string, build bapwire.ClientBuild) (ResourceChild, error) {

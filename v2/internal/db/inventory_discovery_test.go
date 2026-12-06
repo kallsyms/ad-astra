@@ -24,7 +24,7 @@ func discoveryHistoryForTest(t *testing.T, store *Store, character string) []uin
 }
 
 func TestInventoryDiscoveryCharacterBaselineIsNotAcquisition(t *testing.T) {
-	store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "baseline.sqlite"), "none")
+	store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "baseline.sqlite"), "account")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,11 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
-	"strings"
 	"testing"
-
-	"github.com/kallsyms/ad-astra/internal/manifest"
 )
 
 func TestNormalizeHost(t *testing.T) {
@@ -136,44 +132,6 @@ func TestRequestMatchers(t *testing.T) {
 			t.Errorf("IsDemonwareAuthRequest(%q, %q) = %v, want %v", tc.host, tc.path, got, tc.want)
 		}
 	}
-}
-
-func TestContentManifest(t *testing.T) {
-	t.Run("default embedded manifest succeeds", func(t *testing.T) {
-		rec := httptest.NewRecorder()
-		ContentManifest(rec, manifest.Options{})
-
-		if rec.Code != http.StatusOK {
-			t.Fatalf("status = %d, want 200", rec.Code)
-		}
-		if got := rec.Header().Get("Content-Type"); got != "application/octet-stream" {
-			t.Fatalf("Content-Type = %q", got)
-		}
-		if got := rec.Header().Get("Cache-Control"); got != "no-store" {
-			t.Fatalf("Cache-Control = %q", got)
-		}
-		if got := rec.Header().Get("X-D1-Private-Server"); got != "content-manifest" {
-			t.Fatalf("X-D1-Private-Server = %q", got)
-		}
-		if rec.Body.Len() == 0 {
-			t.Fatal("expected non-empty manifest body")
-		}
-		if gotLen := rec.Header().Get("Content-Length"); gotLen != strconv.Itoa(rec.Body.Len()) {
-			t.Fatalf("Content-Length = %q, want %d", gotLen, rec.Body.Len())
-		}
-	})
-
-	t.Run("invalid manifest options return 500", func(t *testing.T) {
-		rec := httptest.NewRecorder()
-		ContentManifest(rec, manifest.Options{File: "/nonexistent/path/manifest.bin"})
-
-		if rec.Code != http.StatusInternalServerError {
-			t.Fatalf("status = %d, want 500", rec.Code)
-		}
-		if !strings.Contains(rec.Body.String(), "content manifest unavailable") {
-			t.Fatalf("unexpected error body: %q", rec.Body.String())
-		}
-	})
 }
 
 func TestFallback(t *testing.T) {

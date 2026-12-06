@@ -150,3 +150,27 @@ func (core *selectedAccountCore) authoredTravelSenseSequence(record StorySenseRe
 		return 0, true
 	}
 }
+
+// A whole-written source abdication may clear its membership ordinal before
+// the client's next Current update. The retained native observation and the
+// entity release must belong to that same source.
+func (b *towerBubbleState) matchesCurrentOrReleased(source, observed bubbleReference) bool {
+	if b.current == nil {
+		return false
+	}
+	if *b.current == source {
+		return true
+	}
+	released := source
+	released.Ordinal = -1
+	if *b.current != released || observed != source {
+		return false
+	}
+	slot, ok := sensorSlotForBubble(source.Index)
+	if !ok || !b.sensorReleased[slot] {
+		return false
+	}
+	release := b.entityReleases[byte(slot)]
+	return release != nil && release.entered && release.withdrawn && release.membershipWithdrawn &&
+		release.claimed != ([entityMaskBytes]byte{})
+}

@@ -30,6 +30,20 @@ func roiStrikeActivityDefinitions() map[DirectorSelection]activityDefinition {
 	return map[DirectorSelection]activityDefinition{roiWretchedEyeSelection: roiWretchedEyeDefinition()}
 }
 
+// Ordinary Wretched Eye requires the same current account permission published
+// in the native investment profile. World sockets use their owning main session.
+func (s *Session) activityPermission(selection DirectorSelection) bool {
+	if selection != roiWretchedEyeSelection {
+		return true
+	}
+	main := s.associatedMain()
+	if main == nil || main.authenticatedAccountID == "" {
+		return false
+	}
+	allowed := main.privateMultiplayerValue(time.Now())
+	return allowed != nil && *allowed
+}
+
 func roiStrikeMatchmakingAllowed(selection DirectorSelection, definition activityDefinition) bool {
 	// Installed80a63a73 ordinary node426, descriptor0x260b0, is the
 	// source-qualified strike_oath entry. Other difficulty/quest rows retain

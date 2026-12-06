@@ -5,7 +5,6 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from augment_content_manifest import encode_varint
 from prepare_manifest_package_view import PackageRegistration, prepare, registrations
 
 
@@ -36,11 +35,11 @@ class ManifestPackageViewTests(unittest.TestCase):
 
     def test_rejects_path_escape_and_duplicate_identity_fields(self):
         def record(name, duplicate=False):
-            body = b'\x08\x01\x12' + encode_varint(len(name)) + name
+            body = b'\x08\x01\x12' + bytes([len(name)]) + name
             body += b'\x18\x02\x20\x03'
             if duplicate:
                 body += b'\x18\x04'
-            return b'\x1a' + encode_varint(len(body)) + body
+            return b'\x1a' + bytes([len(body)]) + body
 
         with self.assertRaisesRegex(ValueError, 'unsafe package filename'):
             registrations(record(b'../other.pkg'))

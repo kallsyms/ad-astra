@@ -32,9 +32,9 @@ func (s *Session) observeCharacterResourcesLocked(parent ResourceParent) {
 	var token uint32
 	switch parent.Type {
 	case ResourceParentWorld:
-		token = BAP7BTokenCharacterState
+		token = worldCharacterChecksum(s.activityBuild())
 	case ResourceParentInvestment:
-		token = selectedCharacterSummaryChildToken
+		token = profileChecksum(s.activityBuild())
 	default:
 		return
 	}
@@ -133,10 +133,10 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 			// helmet mode, but only patch rows already installed on this stream:
 			// a sparse appearance cannot initialize a keyed character record.
 			if s.hasCharacterResource(ResourceParentInvestment, key, ck) {
-				children = append(children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: ck, Body: appearanceBody(18)})
+				children = append(children, ResourceChild{Token: profileChecksum(s.activityBuild()), Key: ck, Body: appearanceBody(18)})
 			}
 			if s.hasCharacterResource(ResourceParentWorld, key, ck) {
-				world, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: key, Sequence: s.nextResourceSeqForParent(ctx, ResourceParentWorld, key, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: ck, Body: appearanceBody(5)}}}}}).MarshalPayload()
+				world, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: key, Sequence: s.nextResourceSeqForParent(ctx, ResourceParentWorld, key, 1), Children: []ResourceChild{{Token: worldCharacterChecksum(s.activityBuild()), Key: ck, Body: appearanceBody(5)}}}}}).MarshalPayload()
 				if err != nil {
 					return err
 				}

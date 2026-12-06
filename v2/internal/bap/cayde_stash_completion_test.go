@@ -2,18 +2,20 @@ package bap
 
 import (
 	"fmt"
+	"path/filepath"
+	"testing"
+
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
-	"path/filepath"
-	"testing"
+	"github.com/kallsyms/ad-astra/v2/internal/testfixture/dbfixture"
 )
 
 // Policy/persistence fixture on a normally selected238 instance; no native claim.
 func TestCaydeStashNormalSelectionCommitsCompletionAndOwnedQuestWithoutInventedLoot(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "cayde-stash.sqlite"), "tower-solo-gold")
+	store, err := dbfixture.Open(ctx, filepath.Join(t.TempDir(), "cayde-stash.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

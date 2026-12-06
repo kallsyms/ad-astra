@@ -72,12 +72,12 @@ func TestOrbisOwnedPageRenewalRequiresWholeWriteAndCurrentSelection(t *testing.T
 
 func newOwnedPageRenewalTrial(t *testing.T, build bapwire.ClientBuild) (*Session, uint64, uint64) {
 	t.Helper()
-	root, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "owned-pages.sqlite"), "none")
+	root, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "owned-pages.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { root.Close() })
-	account, err := root.ResolveRPCNAccount(t.Context(), "owned-pages", "42", "Owned pages")
+	account, err := root.ResolveShadNetAccount(t.Context(), "owned-pages", "42", "Owned pages")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func newOwnedPageRenewalTrial(t *testing.T, build bapwire.ClientBuild) (*Session
 		t.Fatal(err)
 	}
 	created, err := store.CreateCharacter(t.Context(), db.CreateCharacterInput{
-		Class: "hunter", Race: "human", Gender: "masculine", OrbisNativeDefaults: build == bapwire.ClientBuildOrbis56578,
+		Class: "hunter", Race: "human", Gender: "masculine",
 	})
 	if err != nil {
 		t.Fatal(err)

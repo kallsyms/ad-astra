@@ -46,13 +46,6 @@ func roiStrikeItemByHash(hash uint32) (APIItemDefinition, bool) {
 	return APIItemDefinition{}, false
 }
 
-func roiStrikeItemByKind(kind uint16) (APIItemDefinition, bool) {
-	if kind < 0xa180 || kind > 0xa182 {
-		return APIItemDefinition{}, false
-	}
-	return loadROIStrikeItems()[kind-0xa180], true
-}
-
 // WretchedEyeHoardReward uses the documented exclusive pool. Class filtering
 // and equal choice weights are preservation policy, not recovered retail RNG.
 // The immutable claim receipt owns the decision after it has been committed.

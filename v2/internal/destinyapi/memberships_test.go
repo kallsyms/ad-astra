@@ -140,3 +140,46 @@ func TestPostmasterPullEndpointRequiresExactOwnedItem(t *testing.T) {
 		t.Fatal("Postmaster API replaced or duplicated an owned item", current, err)
 	}
 }
+
+func TestImportStatusUsesOwnedHistoryAndCurrentRoster(t *testing.T) {
+	s, alice, bob := apiSetup(t)
+	ctx := context.Background()
+	for _, c := range []db.Character{alice, bob} {
+		scoped, _ := s.Store.WithAccount(ctx, c.AccountID)
+		_, err := scoped.ImportBungieCharacter(ctx, identity.Snapshot{MembershipType: 2, MembershipID: "source-" + c.AccountID, Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source-" + c.AccountID, CharacterID: "source-" + c.ID, ClassType: 0}, Level: 1}, Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":0}}`)})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := call(s, "GET", "/AdAstra/Import/", "", ""); got.Code != 401 {
+		t.Fatal("anonymous import history accepted")
+	}
+	got := call(s, "GET", "/AdAstra/Import/", "alice", "")
+	var out struct {
+		Response struct {
+			Accounts []struct {
+				Count int `json:"characterCount"`
+				Limit int `json:"characterLimit"`
+			}
+			Imports []db.BungieImportSource
+		}
+	}
+	if err := json.Unmarshal(got.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	if got.Code != 200 || len(out.Response.Accounts) != 1 || out.Response.Accounts[0].Count != 2 || out.Response.Accounts[0].Limit != 3 || len(out.Response.Imports) != 1 || out.Response.Imports[0].CharacterID != "source-"+alice.ID {
+		t.Fatal("wrong import eligibility", got.Body.String())
+	}
+	s.Auth = membershipAuth{identity.Principal{Active: true, Subject: "new", ShadNet: []identity.ShadNetLink{{Issuer: "issuer", UserID: "new"}}}}
+	got = call(s, "GET", "/AdAstra/Import/", "valid", "")
+	if err := json.Unmarshal(got.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	if got.Code != 200 || len(out.Response.Accounts) != 1 || out.Response.Accounts[0].Count != 0 || len(out.Response.Imports) != 0 {
+		t.Fatal("new account not empty", got.Body.String())
+	}
+	accounts, _ := s.Store.ListAccounts(ctx)
+	if len(accounts) != 2 {
+		t.Fatal("status read provisioned an account")
+	}
+}

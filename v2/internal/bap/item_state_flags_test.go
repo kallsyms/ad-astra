@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -282,7 +283,7 @@ func TestTrackedProjectionPreservesAbsentAndUnrelatedFlags(t *testing.T) {
 		{map[string]bool{refs[0].RuntimeKeyHex: false}, 0x141},
 		{map[string]bool{refs[0].RuntimeKeyHex: true}, 0x143},
 	} {
-		entries, err := storedReferenceEntries(items, refs, trial.states)
+		entries, err := storedReferenceEntries(items, refs, trial.states, investment.SelectedReferenceCapacity)
 		if err != nil || entries[278].Meta[2] == nil || *entries[278].Meta[2] != trial.want || *entries[278].Meta[0] != 4 || *entries[278].Meta[1] != 27 || flags != 0x142 {
 			t.Fatal("tracking projection changed unrelated or source metadata", entries[278], err)
 		}

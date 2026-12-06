@@ -3,7 +3,7 @@
 
 Install playwright and its Chromium browser, then run:
   python3 tools/tests/inventory_browser.py --output-dir .d1/runlogs/inventory-web
-No live accounts, emulator, production environment or Bungie OAuth is used.
+The fixture uses a loopback Bungie OAuth and Destiny API provider.
 """
 import argparse
 import json
@@ -14,6 +14,44 @@ import time
 from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright, expect
+
+
+def import_guardians(page):
+    page.locator('form[action="/links/bungie"] button').click()
+    form = page.locator('#import-form')
+    choices = form.locator('select[name="character"]')
+    availability = page.locator('#import-availability')
+    submit = page.locator('#import-submit')
+    expect(availability).to_contain_text('2 of 3', timeout=15000)
+    expect(choices.locator('option')).to_have_count(3)
+    sources = {}
+    for value in choices.locator('option').evaluate_all('options => options.map(o => o.value)'):
+        source = json.loads(value)
+        sources[source['membershipType'], source['membershipId'], source['characterId']] = value
+    assert set(sources) == {(2, '777', '901'), (2, '777', '902'), (1, '888', '903')}, sources
+    choices.select_option(sources[2, '777', '901'])
+    expect(submit).to_be_enabled()
+    submit.click()
+    expect(page.locator('.notice')).to_have_text('Character imported.', timeout=30000)
+    expect(availability).to_contain_text('already has 3 characters', timeout=30000)
+    expect(submit).to_be_disabled()
+    expect(choices.locator('option')).to_have_count(2)
+    remaining = choices.locator('option').evaluate_all('options => options.map(o => JSON.parse(o.value).characterId)')
+    assert set(remaining) == {'902', '903'}, remaining
+    page.reload()
+    expect(availability).to_contain_text('already has 3 characters', timeout=15000)
+    expect(choices.locator('option')).to_have_count(2)
+    environment = form.locator('select[name="environment"]')
+    environment.select_option('live')
+    expect(availability).to_contain_text('0 of 3 character slots used in Live', timeout=15000)
+    expect(choices.locator('option')).to_have_count(3)
+    expect(submit).to_be_enabled()
+    choices.select_option(sources[1, '888', '903'])
+    submit.click()
+    expect(page.locator('.notice')).to_have_text('Character imported.', timeout=30000)
+    environment.select_option('live')
+    expect(availability).to_contain_text('1 of 3 character slots used in Live', timeout=15000)
+    expect(choices.locator('option')).to_have_count(2)
 
 
 def main():
@@ -53,12 +91,13 @@ def main():
                 page.get_by_role('button', name='Create account', exact=True).click()
                 expect(page).to_have_url(data['origin'] + '/account')
                 expect(page.get_by_role('navigation')).to_contain_text('Inventory')
+                expect(page.locator('#import-form')).to_have_count(0)
                 page.get_by_role('button', name='Sign out', exact=True).click()
                 page.get_by_label('Username', exact=True).fill(data['username'])
                 page.get_by_label('Password', exact=True).fill(data['password'])
                 page.get_by_role('button', name='Sign in', exact=True).click()
                 expect(page).to_have_url(data['origin'] + '/inventory')
-                expect(page.locator('.column-head')).to_have_count(4, timeout=30000)
+                expect(page.locator('.column-head')).to_have_count(3, timeout=30000)
                 expect(page.locator('.column-head').last).to_contain_text('Vault')
                 expect(page.locator('.column-head').first).to_contain_text('Level 40')
                 expect(page.locator('.column-head').first).to_contain_text('280')
@@ -100,6 +139,13 @@ def main():
                 page.get_by_role('link', name='Account', exact=True).click()
                 expect(page.locator('form[action="/links/shadnet"]')).to_be_visible()
                 expect(page.get_by_role('navigation').get_by_role('button', name='Sign out')).to_be_visible()
+                import_guardians(page)
+                page.get_by_role('link', name='Inventory', exact=True).click()
+                expect(page.locator('.column-head')).to_have_count(4, timeout=15000)
+                expect(page.locator('.column-head').filter(has_text='Level 23')).to_have_count(1)
+                page.locator('#environment').select_option('live')
+                expect(page.locator('.column-head')).to_have_count(2, timeout=15000)
+                expect(page.locator('.column-head').filter(has_text='Level 10')).to_have_count(1)
                 assert not errors, errors
                 mutations = [path for method, path in api_calls if method == 'POST']
                 assert mutations == ['/D1/Platform/Destiny/' + action + '/' for action in [
@@ -108,7 +154,13 @@ def main():
                 ]], mutations
                 assert all(path.startswith('/D1/Platform/') for _, path in api_calls), api_calls
                 browser.close()
-            (out / 'result.json').write_text(json.dumps({'passed': True, 'tested': ['first-login-account', 'return-login-inventory', 'headers', 'icons', 'search-dimming', 'drag-vault', 'drag-character', 'equip', 'lock', 'reload-persistence', 'equipped-replacement', 'mobile-layout', 'navigation', 'shadnet-account-link']}, indent=2) + '\n')
+            tested = [
+                'first-login-account', 'return-login-inventory', 'headers', 'icons', 'search-dimming',
+                'drag-vault', 'drag-character', 'equip', 'lock', 'reload-persistence', 'equipped-replacement',
+                'mobile-layout', 'navigation', 'shadnet-account-link', 'bungie-oauth', 'ps4-character-import',
+                'xbox-one-character-import', 'import-history-filter', 'import-character-limit', 'import-environment-change',
+            ]
+            (out / 'result.json').write_text(json.dumps({'passed': True, 'tested': tested}, indent=2) + '\n')
             print('Inventory browser integration passed:', out)
         finally:
             (out / 'done').touch()

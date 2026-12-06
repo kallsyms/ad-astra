@@ -8,7 +8,7 @@ func TestOrbisCharacterReferenceRangesUsePublicBuckets(t *testing.T) {
 		canonical, native int
 		capacity          int
 	}{
-		{1801258597, 278, 290, 32}, {434908299, 268, 280, 10}, {2197472680, 250, 262, 16},
+		{OrbisOrnamentBucket, 320, 250, 12}, {1801258597, 278, 290, 32}, {434908299, 268, 280, 10}, {2197472680, 250, 262, 16},
 		{1498876634, 93, 93, 10}, {3796357825, 240, 240, 10}, {2689798309, 266, 278, 1},
 	} {
 		legacy, known := InventoryLayout(row.hash)

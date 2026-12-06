@@ -30,3 +30,33 @@ func TestCharacterHistoryPackageJoins(t *testing.T) {
 		}
 	}
 }
+
+func TestImportedNativeActivityCompletionAndTowerAccess(t *testing.T) {
+	for _, row := range []struct{ activity, flag uint32 }{
+		{ActivityGuardianRises, 2606717522},
+		{103493304, 4132184118}, // King of the Mountain
+		{260765522, ROIRaidNormalCompletionFlag},
+		{3101766066, 2526551104}, // Wretched Eye
+	} {
+		flag, ok := OrbisActivityCompletionFlag(row.activity)
+		if !ok || flag != row.flag {
+			t.Fatalf("activity %d returned flag %d", row.activity, flag)
+		}
+	}
+	if flag, ok := ImportedActivityAccessFlag(ActivityTower, true); !ok || flag.PublicHash != 2606717522 {
+		t.Fatal("missing Tower access did not recover its supported intro prerequisite", flag)
+	}
+	for _, row := range []struct {
+		activity uint32
+		canLead  bool
+	}{
+		{ActivityTower, false}, {103493304, true}, {0, true},
+	} {
+		if _, ok := ImportedActivityAccessFlag(row.activity, row.canLead); ok {
+			t.Fatal("unsourced activity gate", row)
+		}
+	}
+	if _, ok := OrbisActivityCompletionFlag(ActivityTower); ok {
+		t.Fatal("Tower access inferred a completion flag")
+	}
+}

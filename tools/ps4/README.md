@@ -179,6 +179,12 @@ builds even where its compact network index differs.
 
 For the small embedded server lookup use `--hash-order v2/internal/investment/orbis56578_items.txt` in addition to the CSV output. The text file has one public hash per zero-based item index.
 
+Run `python3 tools/ps4/import_items.py /private/world.content` with the English
+public D1 database to regenerate the additional PS4 item metadata and the
+activity-completion map used by Bungie imports. Both tables join by public hash
+to the installed 56578 registries. Native talent ordinals require their own
+package joins.
+
 `item_visuals.py` qualifies selected equipment visuals from the installed item
 index and extracted `80801806 -> 80801020 -> 8080101a` definitions. Pass
 `--index`, `--tags`, `--public-catalog`, `--image`, `--wire-descriptors`, repeated

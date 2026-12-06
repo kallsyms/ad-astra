@@ -63,6 +63,13 @@ func Open(path string, key []byte) (*Store, error) {
 			}
 			return nil
 		}},
+		{Name: "bungie-account-import", Apply: func(ctx context.Context, tx *sql.Tx) error {
+			if _, err := tx.ExecContext(ctx, `CREATE TABLE aa_bungie_links(user_id TEXT PRIMARY KEY REFERENCES aa_users(id), external_id TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL, credential TEXT NOT NULL)`); err != nil {
+				return err
+			}
+			_, err := tx.ExecContext(ctx, `CREATE TABLE aa_bungie_states(token TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES aa_users(id),session_hash TEXT NOT NULL,expiry BIGINT NOT NULL)`)
+			return err
+		}},
 	}); e != nil {
 		d.Close()
 		return nil, e
@@ -201,6 +208,30 @@ func (s *Store) RemoveByCode(c context.Context, v string) error    { return s.re
 func (s *Store) RemoveByAccess(c context.Context, v string) error  { return s.remove(c, "access", v) }
 func (s *Store) RemoveByRefresh(c context.Context, v string) error { return s.remove(c, "refresh", v) }
 
+var errBungieLinkConflict = errors.New("an account is already linked to a different Bungie identity or user")
+
+// The user and provider account must keep the same pairing when renewing authorization.
+func (s *Store) linkBungie(ctx context.Context, uid, id, name, credential string) error {
+	return s.atomic(ctx, func(ctx context.Context) error {
+		result, err := s.exec(ctx, `INSERT INTO aa_bungie_links(user_id,external_id,display_name,credential) VALUES(?,?,?,?) ON CONFLICT DO NOTHING`, uid, id, name, credential)
+		if err != nil {
+			return err
+		}
+		if n, err := result.RowsAffected(); err != nil || n == 1 {
+			return err
+		}
+		result, err = s.exec(ctx, `UPDATE aa_bungie_links SET display_name=?,credential=? WHERE user_id=? AND external_id=?`, name, credential, uid, id)
+		if err != nil {
+			return err
+		}
+		n, err := result.RowsAffected()
+		if err == nil && n == 0 {
+			return errBungieLinkConflict
+		}
+		return err
+	})
+}
+
 var errAlreadyLinked = errors.New("shadNet account already linked to another user")
 
 func (s *Store) link(ctx context.Context, uid, issuer, id, name string) error {
@@ -227,7 +258,7 @@ func (s *Store) allow(ctx context.Context, key string) bool {
 	return count <= 20
 }
 func (s *Store) Cleanup(ctx context.Context) error {
-	for _, table := range []string{"aa_sessions", "aa_tokens", "aa_attempts"} {
+	for _, table := range []string{"aa_sessions", "aa_tokens", "aa_attempts", "aa_bungie_states"} {
 		if _, e := s.exec(ctx, `DELETE FROM `+table+` WHERE expiry<=?`, time.Now().Unix()); e != nil {
 			return e
 		}

@@ -83,18 +83,49 @@ var loadAPIItems = sync.OnceValue(func() apiItemCatalog {
 	return apiItemCatalog{byHash: byHash, byKind: byKind}
 })
 
-func APIItemByHash(hash uint32) (APIItemDefinition, bool) {
-	d, ok := loadAPIItems().byHash[hash]
-	if !ok {
-		if definition, known := roiCampaignItemByHash(hash); known {
-			return definition, true
+//go:embed orbis56578_import_items.json.gz
+var orbisImportItemsGzip []byte
+
+// Shared policy IDs and already-authored Rise of Iron IDs are durable. The
+// additional items use a disjoint range keyed by the fixed 56578 registry.
+// Their on-wire value always comes from OrbisItemIndex, never from this ID.
+var loadOrbisImportItems = sync.OnceValue(func() apiItemCatalog {
+	data := decodeEmbeddedGzipJSON[struct {
+		Items []APIItemDefinition `json:"items"`
+	}](orbisImportItemsGzip)
+	items := apiItemCatalog{byHash: make(map[uint32]APIItemDefinition, len(data.Items)),
+		byKind: make(map[uint16]APIItemDefinition, len(data.Items))}
+	for _, item := range data.Items {
+		native, installed := OrbisItemIndex(item.Hash)
+		if !installed || native < 0 || native >= 0x4000 {
+			panic("invalid imported Orbis item identity")
 		}
-		if hash == ROIRaidFragmentHash {
-			return roiRaidFragment, true
+		if _, shared := PS3ItemRawKind(item.Hash); shared {
+			panic("duplicate shared Orbis item")
 		}
-		return roiStrikeItemByHash(hash)
+		if existing, ok := roiCampaignItemByHash(item.Hash); ok {
+			item.RawKind = existing.RawKind
+		} else if existing, ok := roiStrikeItemByHash(item.Hash); ok {
+			item.RawKind = existing.RawKind
+		} else if item.Hash == ROIRaidFragmentHash {
+			item.RawKind = roiRaidFragmentKind
+		} else {
+			item.RawKind = 0xc000 | uint16(native)
+		}
+		if _, exists := items.byKind[item.RawKind]; exists {
+			panic("duplicate canonical Orbis item identity")
+		}
+		items.byHash[item.Hash], items.byKind[item.RawKind] = item, item
 	}
-	return d, ok
+	return items
+})
+
+func APIItemByHash(hash uint32) (APIItemDefinition, bool) {
+	if definition, known := loadAPIItems().byHash[hash]; known {
+		return definition, true
+	}
+	definition, known := loadOrbisImportItems().byHash[hash]
+	return definition, known
 }
 
 // PS3ItemRawKind selects only the original installed PS3 definition catalog.
@@ -112,7 +143,8 @@ var BucketHashes = map[string]uint32{
 	"emblem": 4274335291, "ship": 284967655, "vehicle": 2025709351,
 	"horn": 3796357825, "emote": 3054419239, "material": 3865314626,
 	"consumable": 1469714392, "quest": 1801258597, "bounty": 2197472680,
-	"mission": 375726501,
+	"mission": 375726501, "ornament": OrbisOrnamentBucket,
+	"record_book": OrbisRecordBookBucket, "legacy_record_book": OrbisLegacyRecordBookBucket,
 	// Installed index19/start209/capacity1. The public definition marks this
 	// disabled UI bucket as FIFO; auxiliary component notices use its slot.
 	"temporary": 2422292810,
@@ -145,17 +177,11 @@ func BucketName(hash uint32) string {
 }
 
 func APIItemByRawKind(kind uint16) (APIItemDefinition, bool) {
-	d, ok := loadAPIItems().byKind[kind]
-	if !ok {
-		if definition, known := roiCampaignItemByKind(kind); known {
-			return definition, true
-		}
-		if kind == roiRaidFragmentKind {
-			return roiRaidFragment, true
-		}
-		return roiStrikeItemByKind(kind)
+	if definition, known := loadAPIItems().byKind[kind]; known {
+		return definition, true
 	}
-	return d, ok
+	definition, known := loadOrbisImportItems().byKind[kind]
+	return definition, known
 }
 
 // ResolveAPIItem uses a stored public hash when present, even if unknown or in

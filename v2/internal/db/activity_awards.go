@@ -482,7 +482,7 @@ func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eve
 	equippedAny := false
 	for i, item := range award.Items {
 		ref := destinations[i]
-		if ref.CharacterID != characterID || ref.RuntimeKeyHex != item.RuntimeKeyHex || ref.RawBAPKind != item.RawBAPKind || ref.Slot < 0 || ref.Slot >= investment.SelectedReferenceCapacity || ref.Slot == item.SelectedRef.Slot {
+		if ref.CharacterID != characterID || ref.RuntimeKeyHex != item.RuntimeKeyHex || ref.RawBAPKind != item.RawBAPKind || ref.Slot < 0 || ref.Slot >= investment.StoredCharacterReferenceCapacity || ref.Slot == item.SelectedRef.Slot {
 			return false, fmt.Errorf("invalid activity delivery destination")
 		}
 		var occupied int

@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func TestConcurrentAuthReopenPreservesEncryptedSessions(t *testing.T) {
+func TestConcurrentPS4AuthUpgradePreservesEncryptedSessions(t *testing.T) {
 	path := authTestPath(t)
 	key := bytes.Repeat([]byte{7}, 32)
 	s, err := Open(path, key)
@@ -26,6 +26,12 @@ func TestConcurrentAuthReopenPreservesEncryptedSessions(t *testing.T) {
 	var beforeExpiry int64
 	if err := s.row(ctx, `SELECT data,expiry FROM aa_sessions WHERE token='live-session'`).Scan(&beforeData, &beforeExpiry); err != nil {
 		t.Fatal(err)
+	}
+	// Recreate the deployed PS4 account schema before Bungie links were added.
+	for _, stmt := range []string{"DROP TABLE aa_bungie_links", "DROP TABLE aa_bungie_states", "DELETE FROM aa_schema_migrations WHERE version=2"} {
+		if _, err := s.exec(ctx, stmt); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if err := s.SQL.Close(); err != nil {
 		t.Fatal(err)
@@ -65,7 +71,7 @@ func TestConcurrentAuthReopenPreservesEncryptedSessions(t *testing.T) {
 			t.Fatalf("reopen changed login identity: %v", err)
 		}
 		var versions int
-		if err := store.row(ctx, `SELECT count(*) FROM aa_schema_migrations`).Scan(&versions); err != nil || versions != 1 {
+		if err := store.row(ctx, `SELECT count(*) FROM aa_schema_migrations`).Scan(&versions); err != nil || versions != 2 {
 			t.Fatalf("bad auth history: %d %v", versions, err)
 		}
 	}

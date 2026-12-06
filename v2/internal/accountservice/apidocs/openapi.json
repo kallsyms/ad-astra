@@ -1595,6 +1595,99 @@
           }
         }
       }
+    },
+    "/AdAstra/Import/": {
+      "get": {
+        "summary": "Import history and character slots",
+        "description": "Lists already-imported Bungie source characters and current character counts/limits for the authenticated user’s linked shadNet accounts in this environment. Does not create accounts. Import receipts remain after deletion.",
+        "tags": [
+          "Inventory manager"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Import receipts, selected memberships and character slot counts under Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Membership is not owned by the caller"
+          }
+        }
+      },
+      "post": {
+        "summary": "Import a Bungie Guardian into the PS4 game server",
+        "description": "Reads the selected Guardian and account vault from the caller’s authorized PlayStation 4 or Xbox One Bungie membership and imports them into the caller’s linked shadNet game account. Repeated requests return the original import receipt.",
+        "tags": [
+          "Inventory manager"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "membershipId",
+                  "characterId",
+                  "shadnetIssuer",
+                  "shadnetUserId",
+                  "membershipType"
+                ],
+                "properties": {
+                  "membershipId": {
+                    "type": "string"
+                  },
+                  "characterId": {
+                    "type": "string"
+                  },
+                  "shadnetIssuer": {
+                    "type": "string"
+                  },
+                  "shadnetUserId": {
+                    "type": "string"
+                  },
+                  "membershipType": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Import result with warnings and idempotency status"
+          },
+          "400": {
+            "description": "Invalid source or unavailable import"
+          },
+          "403": {
+            "description": "The selected shadNet account is not linked to the caller"
+          },
+          "409": {
+            "description": "The character roster is full"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1836,7 +1929,7 @@
               },
               "public_hash": {
                 "type": "integer",
-                "description": "Taken King item hash."
+                "description": "Public Destiny item hash available in this PS4 build."
               },
               "power_level": {
                 "type": "integer"

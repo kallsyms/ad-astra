@@ -30,7 +30,7 @@ func match(path string, templates []string) string {
 	return "unmatched"
 }
 
-var authRoutes = []string{"/", "/account", "/inventory", "/inventory/api", "/assets/*", "/docs/", "/docs/openapi.json", "/register", "/login", "/logout", "/links/shadnet", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/.well-known/oauth-authorization-server"}
+var authRoutes = []string{"/", "/account", "/inventory", "/inventory/api", "/assets/*", "/docs/", "/docs/openapi.json", "/register", "/login", "/logout", "/links/shadnet", "/links/bungie", "/oauth/bungie/callback", "/imports", "/imports/status", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
 
 func AuthRoute(r *http.Request) (string, string) { return "auth", match(r.URL.Path, authRoutes) }
 
@@ -54,7 +54,7 @@ func GameRoute(r *http.Request) (string, string) {
 		return "sandbox", match(strings.TrimPrefix(p, "/Sandbox"), sandboxRoutes)
 	}
 	if strings.HasPrefix(p, "/AdAstra/") {
-		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback"})
+		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import"})
 	}
 	// These prefixes are owned by API/disabled-debug handlers in the serving mux,
 	// even when their suffix resembles a game endpoint.

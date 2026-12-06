@@ -114,7 +114,11 @@ func fail(w http.ResponseWriter, status int, message string) {
 }
 
 func decode(r *http.Request, v any) error {
-	d := json.NewDecoder(r.Body)
+	return decodeReader(r.Body, v)
+}
+
+func decodeReader(body io.Reader, v any) error {
+	d := json.NewDecoder(body)
 	d.DisallowUnknownFields()
 	if e := d.Decode(v); e != nil {
 		return e
@@ -324,6 +328,18 @@ func (s *Server) buildMux() *http.ServeMux {
 			})))
 	}
 
+	mux.HandleFunc("/AdAstra/Import/{$}", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			s.requireAuth(s.importStatus).ServeHTTP(w, r)
+		case http.MethodPost:
+			s.requireAuth(s.importCharacter).ServeHTTP(w, r)
+		default:
+			w.Header().Set("Allow", "GET, POST")
+			fail(w, http.StatusMethodNotAllowed, "Method not allowed")
+		}
+	})
+
 	// Sandbox endpoints gate on s.Sandbox and operation allowlist before auth.
 	mux.HandleFunc("/Sandbox/", s.sandbox)
 	mux.HandleFunc("/Sandbox", s.handleNotFound)
@@ -334,7 +350,11 @@ func (s *Server) buildMux() *http.ServeMux {
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
+	limit := int64(2 << 20)
+	if r.URL.Path == "/AdAstra/Import/" && r.Method == http.MethodPost {
+		limit = 16 << 20
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	s.router().ServeHTTP(w, r)
@@ -426,7 +446,12 @@ func (s *Server) handleCharacterItem(w http.ResponseWriter, r *http.Request, sco
 }
 
 func (s *Server) handleCharacterActivities(w http.ResponseWriter, r *http.Request, scoped *db.Store, _ db.Account, c db.Character) {
-	data(w, activitiesResponseDTO{Available: []json.RawMessage{}})
+	activities, err := scoped.ImportedActivityAccess(r.Context(), c.ID)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "Activities unavailable")
+		return
+	}
+	data(w, activitiesResponseDTO{Available: activities})
 }
 
 func (s *Server) chooseAccount(ctx context.Context, p identity.Principal, membership string) (db.Account, error) {
@@ -443,7 +468,7 @@ func (s *Server) chooseAccount(ctx context.Context, p identity.Principal, member
 	l := p.ShadNet[0]
 	account, err := s.Store.FindShadNetAccount(ctx, l.Issuer, l.UserID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return db.Account{}, errors.New("linked ShadNet account has no game account; sign in to the game first")
+		return db.Account{}, errors.New("linked ShadNet account has no game account; sign in to the game or import a character first")
 	}
 	return account, err
 }

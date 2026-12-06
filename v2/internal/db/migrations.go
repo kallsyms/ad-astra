@@ -31,7 +31,39 @@ func (s *Store) migrate(ctx context.Context) error {
 			return createSecondaryIndexesTx(ctx, tx)
 		},
 	}
-	return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameMigrationLock, "schema_migrations", []persistence.Migration{initial})
+	imports := persistence.Migration{
+		Name: "orbis-bungie-imports",
+		Apply: func(ctx context.Context, tx *sql.Tx) error {
+			for _, statement := range bungieImportSchema {
+				if _, err := tx.ExecContext(ctx, statement); err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	}
+	return persistence.Migrate(ctx, s.db.DB, s.db.postgres, gameMigrationLock, "schema_migrations", []persistence.Migration{initial, imports})
+}
+
+var bungieImportSchema = []string{
+	`CREATE TABLE IF NOT EXISTS bungie_imports(membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL, source_character_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id), character_id TEXT NOT NULL, snapshot_json TEXT NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(membership_type,membership_id,source_character_id))`,
+	`CREATE TABLE IF NOT EXISTS api_imported_items(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, source_json TEXT NOT NULL, equip_required_level BIGINT NOT NULL DEFAULT 0)`,
+	`CREATE TABLE IF NOT EXISTS bungie_account_imports (
+ membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL,
+ account_id TEXT NOT NULL REFERENCES accounts(id), shared_imported BIGINT NOT NULL DEFAULT 0 CHECK(shared_imported IN (0,1)), result_json TEXT NOT NULL DEFAULT '{}',
+ snapshot_json TEXT NOT NULL DEFAULT '{}', PRIMARY KEY(membership_type,membership_id), UNIQUE(account_id))`,
+	`CREATE TABLE IF NOT EXISTS bungie_item_receipts (
+ membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL, source_item_id TEXT NOT NULL,
+ runtime_key_hex TEXT NOT NULL, PRIMARY KEY(membership_type,membership_id,source_item_id))`,
+	`CREATE TABLE IF NOT EXISTS imported_progressions (
+ character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+ public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
+	`CREATE TABLE IF NOT EXISTS imported_quest_history (
+ character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+ public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
+	`CREATE TABLE IF NOT EXISTS imported_activity_access (
+ character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+ public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
 }
 
 var secondaryLookupIndexes = []string{

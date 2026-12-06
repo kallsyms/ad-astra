@@ -301,3 +301,31 @@ WHERE i.character_id=? AND i.bucket='quest' AND (?='' OR i.owner_account_id=?)`,
 	}
 	return states, rows.Err()
 }
+
+func (s *Store) APIItemSource(ctx context.Context, id string) (string, error) {
+	var source string
+	e := s.db.QueryRowContext(ctx, `SELECT m.source_json FROM api_imported_items m JOIN items i ON i.id=m.item_id WHERE m.item_id=? AND i.owner_account_id=?`, id, s.accountID).Scan(&source)
+	if errors.Is(e, sql.ErrNoRows) {
+		return "", nil
+	}
+	return source, e
+}
+
+// APIEquippedItemSources batches provider metadata by the exact equipped item
+// instance. Replacing an item with another copy of its definition changes its ID.
+func (s *Store) APIEquippedItemSources(ctx context.Context, characterID string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT i.id, m.source_json FROM items i JOIN api_imported_items m ON m.item_id=i.id WHERE i.owner_account_id=? AND i.character_id=? AND i.container='equipped'`, s.accountID, characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	sources := make(map[string]string)
+	for rows.Next() {
+		var id, source string
+		if err := rows.Scan(&id, &source); err != nil {
+			return nil, err
+		}
+		sources[id] = source
+	}
+	return sources, rows.Err()
+}

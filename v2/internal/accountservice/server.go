@@ -30,6 +30,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 	"github.com/kallsyms/ad-astra/v2/internal/shadnet"
 	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/oauth2"
 )
 
 type Consumer struct {
@@ -40,6 +41,12 @@ type Consumer struct {
 	Name        string `json:"name"`
 }
 type Config struct {
+	BungieClientID     string
+	BungieAPIKey       string
+	BungieBaseURL      string
+	BungieAuthorizeURL string
+	BungieTokenURL     string
+
 	Metrics        *observability.Metrics
 	TrustedProxies []netip.Prefix
 	Origin         string
@@ -48,6 +55,7 @@ type Config struct {
 	HTTP           *http.Client
 }
 type Server struct {
+	Bungie   *oauth2.Config
 	Store    *Store
 	Config   Config
 	Sessions *scs.SessionManager
@@ -118,6 +126,23 @@ func New(store *Store, cfg Config) (*Server, error) {
 			return nil, e
 		}
 	}
+	if cfg.BungieClientID == "" {
+		cfg.BungieClientID = "54896"
+	}
+	if cfg.BungieBaseURL == "" {
+		cfg.BungieBaseURL = "https://www.bungie.net"
+	}
+	if cfg.BungieAuthorizeURL == "" {
+		cfg.BungieAuthorizeURL = "https://www.bungie.net/en/OAuth/Authorize"
+	}
+	if cfg.BungieTokenURL == "" {
+		cfg.BungieTokenURL = "https://www.bungie.net/platform/app/oauth/token/"
+	}
+	for _, endpoint := range []string{cfg.BungieBaseURL, cfg.BungieAuthorizeURL, cfg.BungieTokenURL} {
+		if err := identity.ValidateServiceURL(endpoint); err != nil {
+			return nil, err
+		}
+	}
 	h := cfg.HTTP
 	if h == nil {
 		h = &http.Client{Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -135,6 +160,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 	s.Sessions.Cookie.SameSite = http.SameSiteLaxMode
 	s.Sessions.Lifetime = 24 * time.Hour
 	s.Sessions.IdleTimeout = 2 * time.Hour
+	s.Bungie = &oauth2.Config{ClientID: cfg.BungieClientID, RedirectURL: cfg.Origin + "/oauth/bungie/callback", Endpoint: oauth2.Endpoint{AuthURL: cfg.BungieAuthorizeURL, TokenURL: cfg.BungieTokenURL, AuthStyle: oauth2.AuthStyleInParams}}
 	m := manage.NewDefaultManager()
 	m.MapClientStorage(s)
 	m.MapTokenStorage(store)
@@ -187,12 +213,17 @@ func New(store *Store, cfg Config) (*Server, error) {
 	mux.HandleFunc("POST /login", s.login)
 	mux.HandleFunc("POST /logout", s.logout)
 	mux.HandleFunc("POST /links/shadnet", s.linkShadNet)
+	mux.HandleFunc("POST /links/bungie", s.bungieEnabled(s.startBungie))
+	mux.HandleFunc("GET /oauth/bungie/callback", s.bungieEnabled(s.finishBungie))
+	mux.HandleFunc("POST /imports", s.bungieEnabled(s.importCharacter))
+	mux.HandleFunc("GET /imports/status", s.bungieEnabled(s.importStatus))
 	mux.HandleFunc("POST /tokens", s.apiToken)
 	mux.HandleFunc("POST /tokens/revoke", s.revokeUserTokens)
 	mux.HandleFunc("GET /oauth/authorize", s.authorize)
 	mux.HandleFunc("POST /oauth/authorize", s.authorize)
 	mux.HandleFunc("POST /oauth/token", s.token)
 	mux.HandleFunc("POST /oauth/revoke", s.revoke)
+	mux.HandleFunc("POST /internal/import", s.bungieEnabled(s.snapshot))
 	mux.HandleFunc("POST /internal/introspect", s.introspect)
 	mux.HandleFunc("GET /.well-known/oauth-authorization-server", s.discovery)
 	browser := s.Sessions.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -213,7 +244,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "strict-origin")
-		formTargets := "'self'"
+		formTargets := "'self' " + s.Config.BungieAuthorizeURL
 		for _, c := range s.Config.Consumers {
 			formTargets += " " + c.RedirectURI
 		}
@@ -232,7 +263,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 // discovery and static resources must not create persistent sessions.
 func browserSessionRoute(path string) bool {
 	switch path {
-	case "/", "/account", "/inventory", "/inventory/api", "/register", "/login", "/logout", "/links/shadnet", "/tokens", "/tokens/revoke", "/oauth/authorize":
+	case "/", "/account", "/inventory", "/inventory/api", "/register", "/login", "/logout", "/links/shadnet", "/links/bungie", "/oauth/bungie/callback", "/imports", "/imports/status", "/tokens", "/tokens/revoke", "/oauth/authorize":
 		return true
 	default:
 		return false

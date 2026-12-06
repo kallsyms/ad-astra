@@ -24,6 +24,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/securetoken"
 	"golang.org/x/net/html"
+	"golang.org/x/oauth2"
 )
 
 func testService(t *testing.T) (*Server, *httptest.Server) {
@@ -496,5 +497,129 @@ func TestOAuthBasicEscapedCredentials(t *testing.T) {
 	status, body := tokenRequest(t, ts, c, url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {c.RedirectURI}, "code_verifier": {verifier}})
 	if status != 200 {
 		t.Fatal(status, body)
+	}
+}
+
+func TestBungiePublicExchangeOwnershipAndState(t *testing.T) {
+	s, ts := testService(t)
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/token":
+			r.ParseForm()
+			if r.Form.Get("client_id") != "54896" || r.Form.Get("client_secret") != "" || r.Form.Get("scope") != "" || r.Form.Get("code") != "real-code" {
+				t.Error("invalid public token exchange")
+			}
+			send(w, 200, map[string]any{"access_token": "provider-token", "token_type": "Bearer", "expires_in": 3600, "membership_id": "99"})
+		case "/Platform/User/GetMembershipsForCurrentUser/":
+			if r.Header.Get("Authorization") != "Bearer provider-token" {
+				t.Error("missing provider authorization")
+			}
+			send(w, 200, map[string]any{"ErrorCode": 1, "Response": map[string]any{"bungieNetUser": map[string]string{"membershipId": "99", "displayName": "BungieAlice"}, "destinyMemberships": []map[string]any{{"membershipType": 2, "membershipId": "real-member"}}}})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer provider.Close()
+	s.Config.BungieBaseURL = provider.URL
+	s.Config.BungieAPIKey = "fake-api-key"
+	s.Bungie.Endpoint = oauth2.Endpoint{AuthURL: provider.URL + "/authorize", TokenURL: provider.URL + "/token", AuthStyle: oauth2.AuthStyleInParams}
+	c, csrf := registerBrowser(t, ts, "alice")
+	resp, e := c.PostForm(ts.URL+"/links/bungie", url.Values{"csrf": {csrf}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp.Body.Close()
+	u, _ := url.Parse(resp.Header.Get("Location"))
+	state := u.Query().Get("state")
+	if state == "" || u.Query().Has("scope") {
+		t.Fatal("bad Bungie authorize URL")
+	}
+	callback := ts.URL + "/oauth/bungie/callback?state=" + url.QueryEscape(state) + "&code=real-code"
+	other, _ := browser(t, ts)
+	resp, e = other.Get(callback)
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 401 {
+		t.Fatal("unbound callback accepted")
+	}
+	resp, e = c.Get(callback)
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 303 {
+		t.Fatal("callback", resp.StatusCode)
+	}
+	resp, e = c.Get(callback)
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 400 {
+		t.Fatal("state replay")
+	}
+	var uid string
+	s.Store.row(context.Background(), `SELECT id FROM aa_users WHERE username='alice'`).Scan(&uid)
+	if _, e = s.fetchSnapshot(context.Background(), uid, importRequest{MembershipType: 2, MembershipID: "someone-else", CharacterID: "char"}); e == nil {
+		t.Fatal("foreign Bungie membership accepted")
+	}
+}
+
+func TestImportCharacterRemovesTokenOnCanceledRequest(t *testing.T) {
+	s, ts := testService(t)
+	c, csrf := registerBrowser(t, ts, "cancelimport")
+	linkMockBungieCharacter(t, s, "cancelimport", "member", "char")
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(entered)
+		<-release
+		send(w, 200, map[string]any{"ErrorCode": 1})
+	}))
+	defer func() {
+		close(release)
+		game.Close()
+	}()
+	s.Config.Consumers[0].APIURL = game.URL
+
+	reqCtx, cancel := context.WithCancel(context.Background())
+	form := url.Values{
+		"csrf":        {csrf},
+		"environment": {s.Config.Consumers[0].ID},
+		"character":   {`{"membershipType":2,"membershipId":"member","characterId":"char"}`},
+		"shadnet":     {`{"issuer":"issuer","userId":"42"}`},
+	}
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, ts.URL+"/imports", strings.NewReader(form.Encode()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	done := make(chan error, 1)
+	go func() {
+		resp, err := c.Do(req)
+		if resp != nil {
+			resp.Body.Close()
+		}
+		done <- err
+	}()
+	<-entered
+	cancel()
+	<-done
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		var count int
+		if err := s.Store.row(context.Background(), `SELECT count(*) FROM aa_tokens`).Scan(&count); err != nil {
+			t.Fatal(err)
+		}
+		if count == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("temporary import token leaked after request cancellation: %d rows", count)
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }

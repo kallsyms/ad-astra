@@ -23,7 +23,7 @@ func TestOrbisReferenceProjectionRetainsBucketPositionAndMetadata(t *testing.T) 
 		{RuntimeKeyHex: items[2].RuntimeKeyHex, RawBAPKind: 0x9000, Slot: 265},
 		{RuntimeKeyHex: items[3].RuntimeKeyHex, RawBAPKind: 0x93f1, Slot: 190},
 	}
-	canonical, err := storedReferenceEntries(items, refs, map[string]bool{items[0].RuntimeKeyHex: true})
+	canonical, err := storedReferenceEntries(items, refs, map[string]bool{items[0].RuntimeKeyHex: true}, investment.SelectedReferenceCapacity)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,5 +142,28 @@ func TestOrbisOrdinaryOwnedWretchedQuestPublishesInNativeQuestRange(t *testing.T
 	after, err := store.ListSelectedItemReferences(ctx, character.ID)
 	if err != nil || !reflect.DeepEqual(before, after) {
 		t.Fatal("Orbis projection changed persisted canonical references", err)
+	}
+}
+
+func TestOrbisImportedOrnamentKeepsItsCharacterBucket(t *testing.T) {
+	dust, known := investment.APIItemByHash(110672197)
+	if !known || dust.BucketHash != investment.OrbisOrnamentBucket {
+		t.Fatal("Silver Dust has no installed ornament definition")
+	}
+	item := db.Item{RuntimeKeyHex: "6000000000000042", RawBAPKind: int(dust.RawKind),
+		PublicHash: int64(dust.Hash), Bucket: investment.BucketName(dust.BucketHash), Container: "backpack"}
+	count := 125
+	ref := db.SelectedItemReference{RuntimeKeyHex: item.RuntimeKeyHex, RawBAPKind: item.RawBAPKind,
+		Slot: 331, Meta0: &count}
+	entries, err := orbisStoredReferenceEntries([]db.Item{item}, []db.SelectedItemReference{ref}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry := entries[261]
+	if entry.Key == nil || *entry.Key != 0x6000000000000042 || entry.Meta[0] == nil || *entry.Meta[0] != 125 {
+		t.Fatal("last ornament slot lost imported stack or instance identity", entry)
+	}
+	if entries[262].Key == nil || *entries[262].Key != 0 {
+		t.Fatal("ornament entered adjacent bounty range")
 	}
 }

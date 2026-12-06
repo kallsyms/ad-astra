@@ -595,7 +595,14 @@ func (s *Store) createCharacterAttempt(ctx context.Context, input CreateCharacte
 	}
 	defer tx.Rollback()
 
-	characterID, err := s.createCharacterTx(ctx, tx, input, now)
+	profile := nativeCharacterProfile()
+	profile["created_by"] = "bap-0x01f5"
+	profile["default_subclass"] = defaultSubclass(input.Class)
+	profile["guardian_intro"] = true
+	profile["starter_inventory_version"] = 1
+	profile["first_run_cinematics_played"] = false
+	profile["native_history"] = investment.NewCharacterHistory()
+	characterID, err := s.createCharacterTx(ctx, tx, input, now, profile, starterLoadoutForClass(input.Class))
 	if err != nil {
 		return CreatedCharacter{}, err
 	}
@@ -614,7 +621,15 @@ func (s *Store) createCharacterAttempt(ctx context.Context, input CreateCharacte
 	return CreatedCharacter{Character: character, Items: items}, nil
 }
 
-func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input CreateCharacterInput, now string) (string, error) {
+func nativeCharacterProfile() map[string]any {
+	return map[string]any{
+		"orbis_native_values":                 investment.NewOrbisCharacterNativeValues(),
+		"orbis_native_values_origin":          investment.OrbisNativeScalarDefaultsVersion,
+		investment.NativeValuesProgressionKey: make([]int32, investment.NativeValueEntryCount),
+	}
+}
+
+func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input CreateCharacterInput, now string, progressionFields map[string]any, loadout []starterLoadoutTemplate) (string, error) {
 	accountID := input.AccountID
 	if s.accountID != "" {
 		if accountID != "" && accountID != s.accountID {
@@ -659,15 +674,6 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 	}
 	runtimeKeyHex := fmt.Sprintf("%016x", runtimeKey)
 	characterID := fmt.Sprintf("character-%s", runtimeKeyHex)
-	progressionFields := map[string]any{
-		"created_by": "bap-0x01f5", "default_subclass": defaultSubclass(input.Class),
-		"guardian_intro": true, "starter_inventory_version": 1, "first_run_cinematics_played": false,
-		"native_history":             investment.NewCharacterHistory(),
-		"orbis_native_values":        investment.NewOrbisCharacterNativeValues(),
-		"orbis_native_values_origin": investment.OrbisNativeScalarDefaultsVersion,
-		// Pristine c5a064 clears the selected character's 1024 scalar entries.
-		investment.NativeValuesProgressionKey: make([]int32, investment.NativeValueEntryCount),
-	}
 	progression, err := json.Marshal(progressionFields)
 	if err != nil {
 		return "", err
@@ -702,7 +708,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		}
 	}
 
-	for _, template := range starterLoadoutForClass(input.Class) {
+	for _, template := range loadout {
 		// Preserve the established local starter allocation range.
 		itemKey, err := allocateRuntimeKeyTx(ctx, tx, itemRuntimeKeys, 0x6001000000000000)
 		if err != nil {
@@ -1054,7 +1060,7 @@ func upsertSelectedItemReferenceTx(ctx context.Context, tx *transaction, ref Sel
 	if ref.RawBAPKind == 0 {
 		return errors.New("selected reference raw BAP kind is required")
 	}
-	if ref.Slot < 0 || ref.Slot >= investment.SelectedReferenceCapacity {
+	if ref.Slot < 0 || ref.Slot >= investment.StoredCharacterReferenceCapacity {
 		return errors.New("selected reference slot out of range")
 	}
 	next := ref.NextItemOrder

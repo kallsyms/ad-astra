@@ -67,7 +67,7 @@ func (s CharacterInvestmentState) Marshal() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	refs, err := storedReferenceEntries(s.Items, s.References, s.TrackedItems)
+	refs, err := storedReferenceEntries(s.Items, s.References, s.TrackedItems, investment.SelectedReferenceCapacity)
 	if err != nil {
 		return nil, err
 	}
@@ -233,12 +233,12 @@ func validatePS3InventoryItems(items []db.Item) error {
 	return nil
 }
 
-func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference, tracked map[string]bool) ([]SelectedReferenceEntry, error) {
+func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference, tracked map[string]bool, capacity int) ([]SelectedReferenceEntry, error) {
 	locked := map[string]bool{}
 	for _, i := range items {
 		locked[i.RuntimeKeyHex] = i.Locked
 	}
-	entries := make([]SelectedReferenceEntry, investment.SelectedReferenceCapacity)
+	entries := make([]SelectedReferenceEntry, capacity)
 	for slot := range entries {
 		kind, key, zero := uint16(0x7fff), uint64(0), int32(0)
 		entries[slot] = SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key, Meta: [3]*int32{&zero, &zero, &zero}}

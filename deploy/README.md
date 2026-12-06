@@ -20,6 +20,8 @@ The game image expects a read-only catalog at `/config/orbis.pb` and uses `/data
 
 The account target reads `/config/consumers.json` and uses `/data/ps4-auth.sqlite`. Set its `-origin`, private shadNet WebAPI and `AD_ASTRA_ENCRYPTION_KEY` (base64 of 32 random bytes). Bind published ports to the intended private interface. Operator metrics listen on separate endpoints. [Prometheus configuration](monitoring/prometheus.yml)
 
+To enable optional Destiny 1 guardian import, set `BUNGIE_API_KEY` in the account service’s runtime environment and pass the matching registered public OAuth client ID with `-bungie-client-id`. Register the HTTPS callback `<account-origin>/oauth/bungie/callback` with Bungie. The account service reads the source guardian from Bungie and sends the verified snapshot to the selected game service. The destination is the user’s linked shadNet account. The game container needs only its existing account-service consumer credentials.
+
 ## Validation
 
 [CI](../.github/workflows/ci.yml) defines formatting, vet, pinned staticcheck, Go tests with SQLite and PostgreSQL, race and lock-order checks, Python and inventory browser tests, and local AMD64/ARM64 image smoke tests. The game image test signs a disposable Orbis catalog and compares the served bytes.

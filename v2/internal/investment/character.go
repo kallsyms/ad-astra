@@ -133,6 +133,12 @@ const (
 	ItemStateTracked      = 1 << 1
 )
 
+// IsBungieImportMembershipType identifies the console families exposed by the
+// current-generation Destiny 1 API. Both import into the local PS4 environment.
+func IsBungieImportMembershipType(membershipType int) bool {
+	return membershipType == MembershipPlayStation || membershipType == MembershipXbox
+}
+
 // Destiny item-location enumeration used by the public inventory API.
 const (
 	ItemLocationUnknown    = 0

@@ -170,3 +170,69 @@ func TestWellKnownOAuthAuthorizationServerMetadata(t *testing.T) {
 		t.Fatalf("incomplete OAuth discovery capabilities: %+v", meta)
 	}
 }
+
+func TestImportsStatusProxiesConsumerPayload(t *testing.T) {
+	s, ts := testService(t)
+	s.Config.BungieAPIKey = "test-key"
+	client, _ := registerBrowser(t, ts, "importstatus")
+	consumer := s.Config.Consumers[0]
+
+	var gotAuth, gotMethod, gotPath string
+	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotAuth = r.Header.Get("Authorization")
+		gotMethod = r.Method
+		gotPath = r.URL.Path
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"ErrorCode": 1,
+			"Response": map[string]any{
+				"imports": []map[string]any{
+					{"membershipId": "12345", "characterId": "67890", "imported": true},
+				},
+			},
+		})
+	}))
+	defer game.Close()
+	s.Config.Consumers[0].APIURL = game.URL
+
+	// Unauthenticated request returns 401 Unauthorized rather than proxying.
+	anonClient := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	anonResp, err := anonClient.Get(ts.URL + "/imports/status?environment=" + url.QueryEscape(consumer.ID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	anonResp.Body.Close()
+	if anonResp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated GET /imports/status = %d, want 401", anonResp.StatusCode)
+	}
+
+	// Authenticated request proxies to the environment's /AdAstra/Import/ with a Bearer token.
+	resp, err := client.Get(ts.URL + "/imports/status?environment=" + url.QueryEscape(consumer.ID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(resp.Body)
+		t.Fatalf("GET /imports/status = %d: %s", resp.StatusCode, b)
+	}
+	if gotMethod != http.MethodGet || gotPath != "/AdAstra/Import/" || !strings.HasPrefix(gotAuth, "Bearer ") {
+		t.Fatalf("proxied request = %s %s auth=%q", gotMethod, gotPath, gotAuth)
+	}
+	var payload struct {
+		ErrorCode int `json:"ErrorCode"`
+		Response  struct {
+			Imports []struct {
+				MembershipID string `json:"membershipId"`
+				CharacterID  string `json:"characterId"`
+				Imported     bool   `json:"imported"`
+			} `json:"imports"`
+		} `json:"Response"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+		t.Fatalf("decode /imports/status response: %v", err)
+	}
+	if payload.ErrorCode != 1 || len(payload.Response.Imports) != 1 || !payload.Response.Imports[0].Imported || payload.Response.Imports[0].CharacterID != "67890" {
+		t.Fatalf("unexpected /imports/status payload: %+v", payload)
+	}
+}

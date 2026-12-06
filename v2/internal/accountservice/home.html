@@ -35,6 +35,12 @@
 {{if .SignedIn}}{{template "nav" .}}{{else}}<header><h1>Ad Astra</h1></header>{{end}}
 <main>
 {{if .Notice}}<div role="status" class="notice">{{.Notice}}</div>{{end}}
+{{if .ImportWarnings}}
+<section class="import-warnings" role="status" aria-labelledby="import-warnings-title">
+  <h2 id="import-warnings-title">Import warnings</h2>
+  <ul>{{range .ImportWarnings}}<li>{{.}}</li>{{end}}</ul>
+</section>
+{{end}}
 {{if not .SignedIn}}
   <section class="card">
     <h2>Sign in or create an account</h2>
@@ -59,6 +65,46 @@
     </form>
     {{else}}<p>Account linking is unavailable.</p>{{end}}
   </section>
+  {{if .CanImport}}
+  <section class="card">
+    <h2>Link Bungie.net</h2>
+    {{if .BungieLinked}}
+      <p>✓ Bungie connected</p>
+    {{else}}
+      <p>Authorize access to your Destiny characters.</p>
+      <form method="post" action="/links/bungie">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button>Connect Bungie.net</button>
+      </form>
+    {{end}}
+  </section>
+  <section class="card">
+    <h2>Import a Guardian</h2>
+    <p>Select a PlayStation 4 or Xbox One Destiny 1 character to import into your linked shadNet account.</p>
+    {{if .BungieError}}<p role="status">{{.BungieError}} Please try again.</p>{{end}}
+    {{if or .BungieNeedsAuthorization (and .BungieError (not .Characters))}}
+      <form method="post" action="/links/bungie">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button>Authorize character import</button>
+      </form>
+    {{else if and .Characters .ShadNet}}
+      <form method="post" action="/imports" id="import-form">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label>Character<select name="character" disabled>{{range .Characters}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
+        <label>shadNet account<select name="shadnet">{{range .ShadNet}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
+        <label>Environment<select name="environment">{{range .Consumers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+        <p id="import-availability" role="status">Checking import availability…</p>
+        <button id="import-submit" disabled>Import character</button>
+        <button type="button" id="import-refresh" class="secondary">Refresh</button>
+        <noscript><p>Enable JavaScript to check available characters and import slots.</p></noscript>
+      </form>
+    {{else if and .BungieLinked .ShadNet}}
+      <p><small>No Destiny 1 characters found on your linked Bungie account.</small></p>
+    {{else}}
+      <p><small>Connect both accounts to choose a character.</small></p>
+    {{end}}
+  </section>
+  {{end}}
   <section class="card">
     <h2>API access</h2>
     <p>Create an API token to use the private server API</p>
@@ -75,5 +121,6 @@
   </section>
 {{end}}
 </main>
+{{if .CanImport}}<script type="module" src="/assets/import.js"></script>{{end}}
 </body>
 </html>

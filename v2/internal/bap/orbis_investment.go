@@ -100,6 +100,21 @@ func orbisInventoryRows(ctx context.Context, store *db.Store, key uint64, state 
 		w.WriteUint(k, 64)
 	}
 	w.WriteUint(0, 2) // Selection and network state belong to the activity session.
+	var profile struct {
+		CreatedBy           string   `json:"created_by"`
+		WrathCompleted      bool     `json:"orbis_wrath_normal_completed"`
+		ImportedCompletions []uint32 `json:"orbis_import_completed_activities"`
+	}
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &profile); err != nil {
+		return nil, err
+	}
+	var imported map[uint32][3]int32
+	if profile.CreatedBy == "bungie-import" {
+		imported, err = store.ImportedProgressionCounters(ctx, character.ID)
+		if err != nil {
+			return nil, err
+		}
+	}
 	progressions := investment.OrbisProgressions()
 	w.WriteBit(true)
 	w.WriteUint(uint64(len(progressions)), 7)
@@ -107,6 +122,8 @@ func orbisInventoryRows(ctx context.Context, store *db.Store, key uint64, state 
 		var entry CharacterProgression
 		if known, ok := investment.ProgressionByHash(native.PublicHash); ok && known.Slot < len(state.Progressions) {
 			entry = state.Progressions[known.Slot]
+		} else {
+			entry.Values = imported[native.PublicHash]
 		}
 		entry.DefinitionIndex = native.Index
 		entry.writeTo(&w)
@@ -117,13 +134,15 @@ func orbisInventoryRows(ctx context.Context, store *db.Store, key uint64, state 
 	if err != nil {
 		return nil, err
 	}
-	var raid struct {
-		Completed bool `json:"orbis_wrath_normal_completed"`
+	for _, activity := range profile.ImportedCompletions {
+		public, ok := investment.OrbisActivityCompletionFlag(activity)
+		if !ok {
+			continue
+		}
+		slot, _ := investment.OrbisCharacterHistoryIndex(public)
+		history[slot] = investment.HistoryTrue
 	}
-	if err := json.Unmarshal([]byte(character.ProgressionJSON), &raid); err != nil {
-		return nil, err
-	}
-	if raid.Completed {
+	if profile.WrathCompleted {
 		slot, known := investment.OrbisCharacterHistoryIndex(investment.ROIRaidNormalCompletionFlag)
 		if !known || slot < 0 || int(slot) >= len(history) {
 			return nil, fmt.Errorf("normal Wrath completion flag lacks its native character source")

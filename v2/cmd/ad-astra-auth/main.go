@@ -33,6 +33,7 @@ func run() error {
 	origin := flag.String("origin", "http://127.0.0.1:8090", "public HTTPS origin")
 	dbpath := flag.String("db", os.Getenv("AD_ASTRA_DATABASE_URL"), "SQLite path or PostgreSQL URL; defaults to AD_ASTRA_DATABASE_URL")
 	consumers := flag.String("consumers", "", "private JSON file containing registered environment consumers")
+	bungieID := flag.String("bungie-client-id", "54896", "registered public Bungie OAuth client ID")
 	webAPI := flag.String("shadnet-webapi", "", "trusted shadNet WebAPI origin for account linking")
 	proxies := flag.String("trusted-proxies", "", "comma-separated proxy CIDRs permitted to set X-Real-IP")
 	flag.Parse()
@@ -74,7 +75,7 @@ func run() error {
 	}
 	defer store.SQL.Close()
 	metrics := observability.New("auth", store.SQL.DB)
-	handler, e := accountservice.New(store, accountservice.Config{Metrics: metrics, TrustedProxies: trusted, Origin: *origin, Consumers: clients, ShadNet: verifier})
+	handler, e := accountservice.New(store, accountservice.Config{Metrics: metrics, TrustedProxies: trusted, Origin: *origin, Consumers: clients, BungieClientID: *bungieID, BungieAPIKey: os.Getenv("BUNGIE_API_KEY"), ShadNet: verifier})
 	if e != nil {
 		return e
 	}

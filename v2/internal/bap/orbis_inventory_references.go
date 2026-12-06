@@ -12,7 +12,7 @@ import (
 const orbisResultsRewardBucket uint32 = 1626737477
 
 func orbisStoredReferenceEntries(items []db.Item, references []db.SelectedItemReference, tracked map[string]bool, awards []db.ActivityAward) ([]SelectedReferenceEntry, error) {
-	canonical, err := storedReferenceEntries(items, references, tracked)
+	canonical, err := storedReferenceEntries(items, references, tracked, investment.StoredCharacterReferenceCapacity)
 	if err != nil {
 		return nil, err
 	}

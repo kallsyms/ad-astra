@@ -18,7 +18,14 @@ func CharacterGrimoireScore(c Character) int {
 // CharacterCustomization translates current native selections back to public
 // asset hashes.
 func CharacterCustomization(c Character) map[string]any {
-	out := map[string]any{}
+	var profile struct {
+		Customization map[string]any `json:"customization"`
+	}
+	_ = json.Unmarshal([]byte(c.AppearanceJSON), &profile)
+	out := profile.Customization
+	if out == nil {
+		out = map[string]any{}
+	}
 	body, err := CharacterAppearance(c.AppearanceJSON)
 	if err != nil || body == nil {
 		return out

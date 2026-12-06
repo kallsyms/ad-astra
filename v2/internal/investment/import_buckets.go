@@ -29,7 +29,25 @@ var loadImportBuckets = sync.OnceValue(func() map[uint32]InventoryBucketLayout {
 	return out
 })
 
+const (
+	OrbisOrnamentBucket         uint32 = 3313201758
+	OrbisRecordBookBucket       uint32 = 2987185182
+	OrbisLegacyRecordBookBucket uint32 = 549485690
+)
+
+// Reserve an additional canonical range for ornaments. Existing character
+// slots retain their stable persisted offsets, including historical fixtures.
+const StoredCharacterReferenceCapacity = SelectedReferenceCapacity + 12
+
 func InventoryLayout(hash uint32) (InventoryBucketLayout, bool) {
+	switch hash {
+	case OrbisOrnamentBucket:
+		bucket, ok := OrbisInventoryLayout(hash)
+		bucket.Start = SelectedReferenceCapacity
+		return bucket, ok
+	case OrbisRecordBookBucket, OrbisLegacyRecordBookBucket:
+		return OrbisInventoryLayout(hash)
+	}
 	d, ok := loadImportBuckets()[hash]
 	return d, ok
 }
@@ -52,6 +70,10 @@ var VaultBuckets = [...]VaultBucket{
 
 func VaultBucketHash(bucket string) uint32 {
 	switch bucket {
+	case "record_book":
+		return OrbisRecordBookBucket
+	case "legacy_record_book":
+		return OrbisLegacyRecordBookBucket
 	case "primary", "special", "heavy":
 		return VaultBuckets[0].Hash
 	case "helmet", "gauntlets", "chest", "legs", "class_item", "artifact":

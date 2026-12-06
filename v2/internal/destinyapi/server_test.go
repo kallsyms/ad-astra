@@ -413,6 +413,7 @@ func TestDeclarativeRoutingPrefixesTrailingSlashesAndEnvelopes(t *testing.T) {
 		{http.MethodPost, "/D1/Platform/Destiny/2/Account/" + memberID + "/"},
 		{http.MethodGet, "/D1/Platform/Destiny/EquipItem/"},
 		{http.MethodPost, "/Platform/User/GetMembershipsForCurrentUser/"},
+		{http.MethodDelete, "/AdAstra/Import/"},
 		{http.MethodPost, "/AdAstra/Authorize/"},
 	}
 	for _, tc := range methodErrors {

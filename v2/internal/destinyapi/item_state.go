@@ -58,8 +58,12 @@ func storedItemView(ctx context.Context, store *db.Store, item db.Item, def inve
 	view.Progression = nil
 	view.TalentGridHash = def.TalentGridHash
 	view.ItemLevel, view.QualityLevel, view.EquipRequiredLevel = 0, 0, 0
-	view.Dyes = publicDyes(item.Dyes)
-	view.UseCustomDyes = len(item.Dyes) > 0
+	if item.Dyes != nil {
+		view.Dyes = publicDyes(item.Dyes)
+		view.UseCustomDyes = len(view.Dyes) != 0
+	} else if view.Dyes == nil {
+		view.Dyes = []dyeDTO{}
+	}
 	if view.Objectives == nil {
 		view.Objectives = []objectiveDTO{}
 	}

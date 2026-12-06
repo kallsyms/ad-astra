@@ -84,3 +84,21 @@ func TestSandboxReloadScriptsRouteLabel(t *testing.T) {
 		t.Fatalf("got (%q, %q), want (\"sandbox\", \"/reload_scripts\")", surface, route)
 	}
 }
+
+func TestBungieImportRoutesHaveBoundedLabels(t *testing.T) {
+	for _, path := range []string{"/links/bungie", "/oauth/bungie/callback", "/imports", "/imports/status", "/internal/import"} {
+		_, label := observability.AuthRoute(httptest.NewRequest("GET", path+"?code=private", nil))
+		if label != path {
+			t.Errorf("auth path %s labelled %s", path, label)
+		}
+	}
+	for _, tc := range []struct{ path, label string }{
+		{"/AdAstra/Import/", "/AdAstra/Import"},
+		{"/AdAstra/Import/some-private-id", "unmatched"},
+	} {
+		surface, label := observability.GameRoute(httptest.NewRequest("POST", tc.path, nil))
+		if surface != "api" || label != tc.label {
+			t.Errorf("game path %s labelled %s/%s", tc.path, surface, label)
+		}
+	}
+}

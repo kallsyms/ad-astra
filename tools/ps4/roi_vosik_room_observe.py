@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read only the four original Splicer's Den locks, lights and owned protection."""
+"""Read the original Splicer's Den devices and the current Guardian's protection."""
 
 import argparse
 from contextlib import closing
@@ -24,12 +24,16 @@ LOCK_DAMAGE = 0x817A474C
 LIGHT_DEVICE = 0x80CEAB70
 INVINCIBILITY = 0x80AAA3A5
 GUARDIAN_DAMAGE = 0x80A6A128
+DISPENSER_DEVICE = 0x817EB3F9
+DISPENSER_GRAPH = 0x817EB400
 ASSETS = {
     LOCK_DEVICE: (2120, 0x808025E3),
     LOCK_DAMAGE: (2208, 0x80AAC4E7),
     LIGHT_DEVICE: (2120, 0x808025E3),
     INVINCIBILITY: (600, 0x80802698),
     GUARDIAN_DAMAGE: (2600, 0x80AAC4E7),
+    DISPENSER_DEVICE: (2120, 0x808025E3),
+    DISPENSER_GRAPH: (5560, 0x80800610),
 }
 ROOMS = (
     (0xD14B246FB3B36423, 0x299B9F6CF050D33A, 218),
@@ -60,7 +64,7 @@ def check_device_image(memory):
             raise ValueError(f'room observer fingerprint differs at {start:08x}')
 
 
-def selected_components(memory, guardian):
+def selected_components(memory, guardian, identities=ROOM_IDENTITIES):
     pool = memory.pointer(ACCESSORS + 8)
     if memory.u32(ACCESSORS + 0x10) != 0x20:
         raise ValueError('component pool stride changed')
@@ -92,7 +96,7 @@ def selected_components(memory, guardian):
             if memory.u32(row + 4) & 1:
                 continue
             identity = guardian if personal else memory.pointer(row + 0xA0)
-            if not personal and identity not in ROOM_IDENTITIES:
+            if not personal and identity not in identities:
                 continue
             if object_row(memory, owner) != row:
                 raise ValueError('live object changed during scan')
@@ -162,6 +166,29 @@ def damage_values(damage):
     return {key: damage[key] for key in ('at_unix', 'component', 'native_dead_bit', 'base_vitality', 'meters')}
 
 
+def dispenser_sample(memory, components, row):
+    identity = int(row['identity'], 16)
+    devices = components.get((identity, DISPENSER_DEVICE), [])
+    graphs = components.get((identity, DISPENSER_GRAPH), [])
+    result = dict(f22=row['index'], placement=row['identity'], device_count=len(devices),
+                  graph_count=len(graphs), same_entity=False)
+    if len(devices) == 1:
+        try:
+            result['device'] = device_values(memory, devices[0])
+        except (ValueError, OSError, struct.error):
+            result['device_status'] = 'transient'
+    if len(graphs) == 1:
+        address, handle, owner = graphs[0]
+        try:
+            if (memory.resolve(handle) == address and memory.u32(address + 0x2C) == owner and
+                    memory.pointer(object_row(memory, owner) + 0xA0) == identity):
+                result['graph_component'] = f'{handle:08x}'
+                result['same_entity'] = 'device' in result and devices[0][2] == owner
+        except (ValueError, OSError, struct.error):
+            result['graph_status'] = 'transient'
+    return result
+
+
 def guardian_sample(memory, contract, components, player):
     guardian = player['owner']
     effects = components.get((guardian, INVINCIBILITY), [])
@@ -195,6 +222,13 @@ def run(args, memory, trace, contract):
     scene, player = trace.observe(), memory.player()
     if scene['current_slice'] != CURRENT_SLICE:
         raise ValueError('expected native Splicer’s Den Current 192')
+    dispenser_rows = []
+    if args.dispenser_contract:
+        data = json.loads(args.dispenser_contract.read_text())
+        dispenser_rows = data['controllers']
+        if data['build'] != 56578 or [row['index'] for row in dispenser_rows] != list(range(37, 46)):
+            raise ValueError('expected the nine build 56578 Nest dispenser placements')
+    identities = ROOM_IDENTITIES.union(int(row['identity'], 16) for row in dispenser_rows)
     with args.output.open('x') as output:
         deadline = time.monotonic() + args.seconds
         sequence = 0
@@ -205,8 +239,9 @@ def run(args, memory, trace, contract):
             frame_before = trace.order
             guard_socket(memory.proc, trace.endpoints)
             memory.guard_player(player)
-            components, coherent = selected_components(memory, player['owner'])
+            components, coherent = selected_components(memory, player['owner'], identities)
             rooms = [room_sample(memory, contract, components, room) for room in range(4)]
+            dispensers = [dispenser_sample(memory, components, row) for row in dispenser_rows]
             protection = guardian_sample(memory, contract, components, player)
             position = memory.guard_player(player)['position']
             if trace.observe() != scene:
@@ -216,7 +251,8 @@ def run(args, memory, trace, contract):
                                   frame_before=frame_before, frame_after=trace.order, read_only=True,
                                   scene=scene, pid=memory.pid, start_ticks=memory.start_ticks,
                                   guardian=f"{player['owner']:08x}", body=f"{player['body']:08x}",
-                                  position=position, coherent=coherent, rooms=rooms, protection=protection)),
+                                  position=position, coherent=coherent, rooms=rooms, protection=protection,
+                                  dispensers=dispensers)),
                   file=output, flush=True)
             time.sleep(args.interval_ms / 1000)
 
@@ -229,6 +265,8 @@ def main():
     parser.add_argument('--seconds', type=int, default=18)
     parser.add_argument('--interval-ms', type=int, default=125)
     parser.add_argument('--damage-contract', type=Path, default=DEFAULT_CONTRACT)
+    parser.add_argument('--dispenser-contract', type=Path,
+                        help='include the nine physical devices from roi-raid-vosik-dispenser-activation.json')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if not 1 <= args.seconds <= 30 or not 75 <= args.interval_ms <= 1000:

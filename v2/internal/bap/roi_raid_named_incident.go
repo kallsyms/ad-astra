@@ -12,6 +12,7 @@ const (
 	ROIRaidNativeSocketB       uint16 = 3574
 	ROIRaidNativeSocketC       uint16 = 3575
 	ROIRaidNativeSocketA       uint16 = 3576
+	ROIRaidNativeChargeThrown  uint16 = 1920
 )
 
 // ROIRaidNamedPlayerIncident is native80800854: a header and player, without a
@@ -27,7 +28,7 @@ type ROIRaidNamedPlayerIncident struct {
 func DecodeROIRaidNamedPlayerIncident(in StoryIncident, nativeEvent uint16) (ROIRaidNamedPlayerIncident, error) {
 	var result ROIRaidNamedPlayerIncident
 	switch nativeEvent {
-	case ROIRaidNativeStationUsed, ROIRaidNativeChargeHeldCallback, ROIRaidNativeSocketUsed, ROIRaidNativeSocketA, ROIRaidNativeSocketB, ROIRaidNativeSocketC, ROIRaidNativeAksisBackUsed:
+	case ROIRaidNativeStationUsed, ROIRaidNativeChargeHeldCallback, ROIRaidNativeChargeThrown, ROIRaidNativeSocketUsed, ROIRaidNativeSocketA, ROIRaidNativeSocketB, ROIRaidNativeSocketC, ROIRaidNativeAksisBackUsed:
 	default:
 		return result, fmt.Errorf("unsupported raid named player incident")
 	}

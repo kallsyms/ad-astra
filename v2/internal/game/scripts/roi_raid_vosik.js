@@ -7,6 +7,11 @@
             !Number.isInteger(event.sequence) || event.sequence <= 0 ||
             !Number.isSafeInteger(event.atUnixMilli) || event.atUnixMilli <= 0) return;
         value.nativeFightStarted = true;
+        // The opening projection can precede player admission on checkpoint
+        // entry. Re-publish the shield now that the live roster is known so
+        // solo sessions receive their one-player adaptation and fireteams keep
+        // the retail two-layer shield before the first charge batch starts.
+        ctx.emit("encounter.activate", {id:"vosik-rearm"});
     });
     ctx.on("roi.vosik.room.excluded", function(event) {
         var value = ctx.state.vosik;

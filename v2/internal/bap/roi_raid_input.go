@@ -118,6 +118,9 @@ func (activity *activityInstance) roiRaidInput(ctx context.Context, session *Ses
 		if err := activity.roiRaidFoundrySivaReceiptInput(ctx, session, incident, activity.game.Snapshot().State, phase); err != nil {
 			return err
 		}
+		if err := activity.roiRaidChargeInput(ctx, session, incident, activity.game.Snapshot().State, phase); err != nil {
+			return err
+		}
 		state = activity.game.Snapshot().State
 		trigger, err := DecodeTriggerIncident(incident)
 		if err == nil {

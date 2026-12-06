@@ -30,8 +30,10 @@ func TestROIRaidVosikNativeOpeningAndNormalMonitorProjection(t *testing.T) {
 			if err != nil || !sensorResourceScopeAllows(definition, SelectedAccountPrimaryStream) {
 				t.Fatal("Vosik command has no admitted installed controller", command.Name, err)
 			}
-			if _, err := command.State.record(false); err != nil {
-				t.Fatal(command.Name, err)
+			if command.State != nil {
+				if _, err := command.State.record(false); err != nil {
+					t.Fatal(command.Name, err)
+				}
 			}
 			switch value := command.State.(type) {
 			case ActorSensorState:

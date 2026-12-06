@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
-	"net"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -127,6 +126,10 @@ func (activity *activityInstance) roiRaidFoundryRequestInput(ctx context.Context
 	return activity.reconcileROIRaidFoundryRequest(ctx, session)
 }
 
+func (proof *roiRaidFoundryRequest) sourceCurrentMatches(core *selectedAccountCore, wire *towerBubbleState) bool {
+	return wire.matchesCurrentOrReleased(proof.current, core.PhaseScenes.current)
+}
+
 // Session.mu is held. The optional load receipt guard is also checked by the
 // shared writer before retry and commit. A Current excursion cannot loan its
 // pending load or completion proof to a later return to either map.
@@ -148,7 +151,7 @@ func (proof *roiRaidFoundryRequest) validateStoryPublication(session *Session, c
 		if wire.current.Index < 0 && wire.sensorEpoch == proof.source.sensorEpoch {
 			return nil // Ordinary withdrawal before the adjacent Current arrives.
 		}
-		if *wire.current == proof.current && wire.sensorEpoch == proof.source.sensorEpoch &&
+		if proof.sourceCurrentMatches(core, wire) && wire.sensorEpoch == proof.source.sensorEpoch &&
 			wire.requested != nil && wire.requested.Index == proof.target.Index && wire.requested.Hash == proof.target.Hash {
 			return nil
 		}
@@ -212,28 +215,43 @@ func (activity *activityInstance) reconcileROIRaidFoundryRequest(ctx context.Con
 	// Goal acknowledgements commit through the ordinary membership writer.
 	// Settle that existing pending receipt before inspecting idle so a one-shot
 	// destination Started need not be resent after the final goal report.
-	session.mu.Lock()
-	loadPending := session.selectedCore == core && core.Publication.loadPending()
-	session.mu.Unlock()
-	if loadPending {
+	for {
+		session.mu.Lock()
+		valid := session.selectedCore == core && proof.validateStoryPublication(session, core) == nil
+		loadPending := valid && core.Publication.loadPending()
+		session.mu.Unlock()
+		if !valid || !loadPending {
+			break
+		}
 		queued, err := session.queueSelectedAccountPublication(ctx, core, nil)
 		if err != nil {
 			return err
 		}
+		var prepared *selectedAccountPreparedPublication
 		if queued != nil {
-			// The public flush additionally resumes startup under activity.mu.
-			// This adapter already holds that lock; await only the same writer's
-			// membership receipt and leave startup to its normal continuation.
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-session.connectionDone():
-				return net.ErrClosed
-			case err := <-queued.done:
-				if err != nil {
-					return err
-				}
+			prepared = queued.prepared
+		} else {
+			session.mu.Lock()
+			if session.selectedCore == core && core.Publication.prepared != nil && core.Publication.prepared.enqueued {
+				prepared = core.Publication.prepared
 			}
+			session.mu.Unlock()
+		}
+		if prepared == nil {
+			session.mu.Lock()
+			stillPending := session.selectedCore == core && core.Publication.loadPending()
+			session.mu.Unlock()
+			if !stillPending {
+				continue // The earlier writer committed while queue was checked.
+			}
+			return nil // Another scene publisher still owns preparation.
+		}
+		// A timer may already own this exact write. Its broadcast receipt
+		// remains usable without consuming that caller's queued.done channel.
+		// The public flush would also resume startup under activity.mu, which
+		// this adapter already holds. Await only the ordinary whole write here.
+		if err := session.awaitSelectedAccountPublication(ctx, core, prepared); err != nil {
+			return err
 		}
 	}
 	session.mu.Lock()

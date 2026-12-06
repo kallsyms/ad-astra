@@ -329,3 +329,54 @@ final Nest implementation in this private source; its raid-script difference
 is only the previously approved earned-retreat test-continuation hook. A fresh
 Director admission for the next native check again restored `[4,4,4]`, one
 kill and thirteen deaths before ordinary movement.
+
+## 2026-12-03 UTC: source withdrawal, asynchronous publication, and native Nest admission
+
+The next native retry reached Requested 192 at frame 3736, actual Current 192
+at 3771, and native F12 Ready/Started at 3778. The reducer still remained in
+Foundry. The retained C20 at frame 3741 explained an additional ordering case:
+membership withdrawal cleared the source wire ordinal before the later C15
+Current=-1. The source's native Current tuple and occurrence were still exact.
+The narrow request proof now accepts this released membership only with its
+whole-written receipt, exact source tuple, unchanged actual scene, withdrawn
+membership, and a nonempty claimed mask. A separate asynchronous test recovered
+a publication race: a queued final Goal-idle write must be awaited through its
+existing completion receipt before committing the phase exit. Neither fix
+creates a destination request or credits an unwritten response.
+
+The isolated R3 candidate has binary SHA-256
+`7cbcb17506a18184f87f9343282ed7ff8d925a182f665aecd5b5069cf41f8bdc`.
+Its final tagged cohort ran 1,146 selected cases, with 1,145 passes and one
+opt-in fixture skip; that fixture separately passed against a disposable clone.
+The ordinary-build cohort passed 493 cases, the focused race cohort passed 299,
+and pinned staticcheck v0.8.1 passed. The existing shared-source lab travel
+corrections were ported into this private candidate without adopting unrelated
+observation-storage changes. The original database, provider and catalog were
+preserved during the owned-server replacement; the previous server remains
+stopped for review.
+
+A fresh normal Director admission restored only the earned Foundry retreat.
+The approved coordinate-travel assist then temporarily changed the six eligible
+`04eb550b` spawn positions, performed an ordinary same-map reload, and restored
+the exact source table. The native landing was
+(537.955872, -271.874542, 35.447693), one centimetre above the target previously
+occupied during ordinary traversal. The private journal records prepared,
+accepted, landed and restored in order. The new body, same instance, fresh
+occurrence, settled Goal-idle/readiness and restored eligible offers were
+independently checked. This is assisted travel, not another ordinary ascent.
+
+Subsequent ordinary guarded walking crossed the real pipe doorway. The client
+sent Requested 192 at frame 725 and actual Current 192/hash `7892b07e` at 762.
+Native readiness completed and the same runtime persisted revision 10,
+phase `nest`, scene epoch 5 and `started=true`. The original one kill,
+thirteen deaths and empty pending awards were unchanged. No upper-approach,
+arena or combat gate was credited by this admission. The actual Nest body
+settled at (616.431152, -329.855011, 101.779785).
+
+The immutable private admitted-state backup has SHA-256
+`4b5a28555951b0ca8962191e8d4f1bba6a76c5303dcc3d1d07d0fe84e9688e7d`;
+the persisted runtime JSON has SHA-256
+`231c3d1df35f462a238849d7cee140a54fd7c7d8eff7bbccb57bb412323af491`.
+Bulk trace, coordinate-write journal and SQLite remain private on the approved
+host. This closes the native Foundry-to-Nest loading boundary; the independent
+Nest upper approach, arena and encounter remain subsequent gameplay gates.

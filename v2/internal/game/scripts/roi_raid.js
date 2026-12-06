@@ -43,6 +43,14 @@
             return ctx.state.players[id].connected;
         }).length < 6;
     }
+    function soloRoster() {
+        return Object.keys(ctx.state.players).filter(function(id) {
+            return ctx.state.players[id].connected;
+        }).length === 1;
+    }
+    function vosikChargeLayout(batch) {
+        return soloRoster() ? 0 : (batch-1)%3;
+    }
     function actor(event, kind) {
         var value = identity(event.actor) && ctx.state.actors[key(event.actor)];
         return value && value.generation === event.actorGeneration && (!kind || value.kind === kind) ? value : null;
@@ -213,6 +221,34 @@
         item.consumed = true;
         item.owner = null;
         delete ctx.state.players[key(event.player)].held;
+    }
+    function applyPendingVosikImpacts(event,value,boss,previous) {
+        if (!event.nativeShield || !value.batchImpacts || !index(event.shieldCode,16)) return;
+        var priorCode = previous && sameNativeBossShieldSource(previous,event) &&
+            previous.round === value.round && index(previous.code,16) ? previous.code : 15;
+        var budget = priorCode - event.shieldCode;
+        if (budget <= 0) return;
+        Object.keys(ctx.state.pickups).map(function(id) {
+            return {id:id,item:ctx.state.pickups[id]};
+        }).filter(function(entry) {
+            var item = entry.item, pending = item && item.pendingImpact;
+            var owner = pending && ctx.state.players[key(pending.player)];
+            return item.kind === "charge" && !item.consumed && item.owner === pending.player &&
+                pending.nativeThrow === true && pending.batch === value.batch &&
+                index(pending.lane,3) && !value.batchImpacts[key(pending.lane)] &&
+                positive(pending.at) && pending.at <= event.atUnixMilli &&
+                event.atUnixMilli-pending.at <= 4000 && owner && owner.connected && owner.alive &&
+                owner.life === pending.playerLife && owner.held === entry.id.slice(3);
+        }).sort(function(a,b) {
+            return a.item.pendingImpact.at-b.item.pendingImpact.at ||
+                a.item.pendingImpact.sequence-b.item.pendingImpact.sequence;
+        }).slice(0,budget).forEach(function(entry) {
+            var pending = entry.item.pendingImpact;
+            value.batchImpacts[key(pending.lane)] = event.atUnixMilli;
+            value.impacts++;
+            consume({player:pending.player},entry.item);
+            delete entry.item.pendingImpact;
+        });
     }
     function initializePhase() {
         ctx.state.observations = {};
@@ -523,7 +559,8 @@
             producer.partsCreated[key(event.part)] = true;
         } else if (producer) producer.pickupCreated = true;
         ctx.state.pickups[key(event.pickup)] = {generation:event.pickupGeneration, kind:event.kind,
-            element:event.element, part:event.part, producer:event.actor || event.source, owner:null, consumed:false};
+            element:event.element, part:event.part, batch:event.batch, lane:event.lane, round:event.round,
+            producer:event.actor || event.source, owner:null, consumed:false};
         if (ctx.state.phase === "guard") ctx.state.pickups[key(event.pickup)].containmentRound = ctx.state.containment.round;
     });
     ctx.on("roi.pickup.taken", function(event) {
@@ -561,6 +598,13 @@
         item.awaitingRelease = false;
         delete item.carryDeadline;
         emit("raid-native-release");
+    });
+    ctx.on("roi.charge.thrown", function(event) {
+        var item = held(event,"charge");
+        if (!item || event.nativeThrow !== true || !index(event.lane,3) ||
+            event.batch !== item.batch || event.lane !== item.lane || !fresh(event,"charge-thrown")) return;
+        item.pendingImpact = {at:event.atUnixMilli, sequence:event.sequence, player:event.player,
+            playerLife:event.playerLife, batch:event.batch, lane:event.lane, nativeThrow:true};
     });
     ctx.on("roi.phase.exited", function(event) {
         if (!ctx.state.phaseCleared || event.phase !== ctx.state.phase || !fresh(event,"phase-exited")) return;
@@ -965,7 +1009,7 @@
             event.batch !== value.batch + 1) return;
         if (event.nativePlan === true && (event.round !== value.round || value.chargePlan ||
             !positive(event.deadline) || event.deadline <= event.atUnixMilli ||
-            event.layout !== (event.batch-1)%3)) return;
+            event.layout !== vosikChargeLayout(event.batch))) return;
         if (!fresh(event,"vosik-charges")) return;
         value.batch = event.batch;
         value.batchImpacts = {};
@@ -983,8 +1027,11 @@
             event.batch !== plan.batch || event.layout !== plan.layout || !fresh(event,"vosik-dispenser-active")) return;
         plan.activatedAt = event.atUnixMilli;
         // The native dispenser owns its authored three-second spawn action.
-        // The ordinary collection window for a solo throw sequence is policy.
-        value.dispenserDeadline = event.atUnixMilli + 23000;
+        // Retail's short collection cadence assumes several simultaneous
+        // carriers. Preserve that cadence for a fireteam, but give the same
+        // explicit one-player compatibility path as the detached outer shield
+        // enough time to collect and throw a real charge.
+        value.dispenserDeadline = event.atUnixMilli + (soloRoster() ? 45000 : 23000);
     });
     ctx.on("roi.vosik.monitor", function(event) {
         var value = ctx.state.vosik;
@@ -1017,16 +1064,20 @@
                 event.retired !== false || event.selectiveOnlyPublished !== true ||
                 !index(event.shieldCode,16) || event.depleted !== (event.shieldCode === 0) ||
                 !fresh(event,scope)) return;
+            var previous = boss.vosikShieldPositive;
             if (event.shieldCode > 0 && event.shieldCode < 15) {
+                applyPendingVosikImpacts(event,value,boss,previous);
                 boss.vosikShieldPositive = {epoch:event.epoch, source:event.source,
                     generation:event.generation, sourceAdmission:event.sourceAdmission, sourceJoin:event.sourceJoin,
-                    loadEpoch:event.loadEpoch, sequence:event.sequence, at:event.atUnixMilli, round:value.round};
+                    loadEpoch:event.loadEpoch, sequence:event.sequence, at:event.atUnixMilli, round:value.round,
+                    code:event.shieldCode};
                 boss.boundWitness = true;
                 boss.retired = false;
                 return;
             }
-            if (!event.depleted || !sameNativeBossShieldSource(boss.vosikShieldPositive,event) ||
-                boss.vosikShieldPositive.round !== value.round) return;
+            if (!event.depleted || !sameNativeBossShieldSource(previous,event) ||
+                previous.round !== value.round) return;
+            applyPendingVosikImpacts(event,value,boss,previous);
             // The installed shield's aggregate has physically depleted. An
             // individual projectile count still requires an attributed hit.
             delete boss.vosikShieldPositive;
@@ -1405,9 +1456,13 @@
             if (ctx.state.phaseCleared) return;
             if (vosik.stage === "charges" && vosik.dispenserDeadline && event.atUnixMilli >= vosik.dispenserDeadline) {
                 // One ordinary monitor per actual active dispenser batch.
-                // The index rotation and eight-second deadline are policy.
+                // Keep retail's eight-second panel for a fireteam. A solo
+                // player has to finish the charge carry before turning and
+                // damaging the panel, so the compatibility path gets a
+                // bounded twenty-second window; the native panel must still
+                // be destroyed with ordinary damage.
                 vosik.monitor = (vosik.batch - 1) % 15;
-                vosik.monitorDeadline = vosik.dispenserDeadline + 8000;
+                vosik.monitorDeadline = vosik.dispenserDeadline + (soloRoster() ? 20000 : 8000);
                 delete vosik.dispenserDeadline;
                 emit("vosik-monitor-" + vosik.monitor);
             }

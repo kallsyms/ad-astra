@@ -25,6 +25,18 @@ func roiRaidVosikDispenserDeliveryID(epoch, round, batch int64) string {
 	return fmt.Sprintf("encounter.activate/vosik-charges/roi/vosik/batch/%d/%d/%d/0", epoch, round, batch)
 }
 
+// Retail rotates all three dispenser placements so a fireteam must split
+// across the arena. The explicit one-player compatibility path cannot carry
+// more than one charge at a time, so keep location zero active: that layout
+// includes the supported center-lane charge used for the real pickup, throw,
+// shield and monitor cadence. Fireteams retain the retail rotation.
+func roiRaidVosikDispenserLayout(state map[string]any, batch int64) int {
+	if roiRaidVosikSoloRoster(state) {
+		return 0
+	}
+	return int(batch % 3)
+}
+
 // The restored normal Nest creates the first three drops only after the
 // original opening, published guards and its actual map simulator are ready.
 // Layout rotation is server policy. The device still owns each real drop.
@@ -83,7 +95,8 @@ func (activity *activityInstance) roiRaidVosikDispenserPostDelivery(ctx context.
 		if ready && batch >= 3 {
 			// A reused configuration must have actually settled below its
 			// source activation range in this simulator's current admission.
-			ready = member.roiRaidVosikDispenserSettled(guard.source, guard.core, int(batch%3), 0)
+			ready = member.roiRaidVosikDispenserSettled(guard.source, guard.core,
+				roiRaidVosikDispenserLayout(state, batch), 0)
 		}
 		guard.source.mu.Unlock()
 		if ready {
@@ -94,11 +107,12 @@ func (activity *activityInstance) roiRaidVosikDispenserPostDelivery(ctx context.
 		return nil
 	}
 	now := time.Now()
+	layout := roiRaidVosikDispenserLayout(state, batch)
 	event := game.Event{ID: fmt.Sprintf("roi/vosik/batch/%d/%d/%d", epoch, round, batch+1),
 		Type: "roi.vosik.charges", Data: map[string]any{
 			"epoch": epoch, "round": round, "source": "vosik-dispenser", "generation": epoch, "sequence": batch + 1,
 			"atUnixMilli": now.UnixMilli(), "nativePlan": true,
-			"batch": batch + 1, "layout": batch % 3, "deadline": now.Add(roiRaidVosikDispenserPreparation).UnixMilli(),
+			"batch": batch + 1, "layout": layout, "deadline": now.Add(roiRaidVosikDispenserPreparation).UnixMilli(),
 		}}
 	if err := activity.game.Dispatch(ctx, event); err != nil {
 		return err
@@ -125,7 +139,7 @@ func roiRaidVosikDispenserCommands(command game.Command, state map[string]any) (
 	if err != nil || state["started"] != true || state["interrupted"] == true || state["completed"] == true ||
 		state["phaseCleared"] == true || state["phase"] != "nest-boss" || vosik["stage"] != "charges" ||
 		plan.Epoch <= 0 || float64(plan.Epoch) != epoch || plan.Batch <= 0 || float64(plan.Batch) != batch ||
-		plan.Layout == nil || *plan.Layout != int((plan.Batch-1)%3) || plan.Deadline != command.DeadlineUnixMilli ||
+		plan.Layout == nil || *plan.Layout != roiRaidVosikDispenserLayout(state, plan.Batch-1) || plan.Deadline != command.DeadlineUnixMilli ||
 		plan.Deadline <= time.Now().UnixMilli() {
 		return nil, true, nil // A superseded unprojected batch has no device authority.
 	}

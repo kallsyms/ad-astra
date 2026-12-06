@@ -18,8 +18,12 @@ type roiRaidFoundryNativeLoadRow struct {
 }
 
 func roiRaidFoundryNativeLoadRows(t *testing.T) []roiRaidFoundryNativeLoadRow {
+	return roiRaidFoundryNativeLoadRowsFromFile(t, "roi-raid-foundry-native-nest-load.json")
+}
+
+func roiRaidFoundryNativeLoadRowsFromFile(t *testing.T, name string) []roiRaidFoundryNativeLoadRow {
 	t.Helper()
-	raw, err := os.ReadFile("../../../progress_logs/ps4-port/roi-raid-foundry-native-nest-load.json")
+	raw, err := os.ReadFile("../../../progress_logs/ps4-port/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,6 +49,25 @@ func roiRaidFoundryNativeLoadRows(t *testing.T) []roiRaidFoundryNativeLoadRow {
 		}
 	}
 	return fixture.Rows
+}
+
+func TestROIRaidFoundryNativeSparseLoadOrder(t *testing.T) {
+	rows := roiRaidFoundryNativeLoadRowsFromFile(t, "roi-raid-foundry-native-nest-load-sparse.json")
+	trial := roiRaidFoundryRequestTrial(t, nil)
+	session := trial.sessions[1]
+	for _, row := range rows {
+		body, _ := hex.DecodeString(row.BodyHex)
+		roiRaidFoundryRequestIngress(t, session,
+			NewSelectedAccountRequest(session.serviceToken, SelectedAccountKind(row.Kind), body, row.Header))
+		want := "foundry"
+		if row.Frame >= 3782 {
+			want = "nest" // The final Goal-idle packet follows actual target F12.
+		}
+		state := trial.activity.game.Snapshot().State
+		if state["phase"] != want || state["completed"] == true {
+			t.Fatalf("sparse native frame %d phase %v, want %s", row.Frame, state["phase"], want)
+		}
+	}
 }
 
 // These are the real C15/C06 bodies and their original order. Only the test's

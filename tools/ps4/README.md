@@ -798,6 +798,12 @@ live-object identities, records device position and revisions, lock meters,
 the Guardian's authored protection attachment, and original BAP frame
 brackets. The [room shot recipe](../../progress_logs/ps4-port/roi-raid-vosik-native-handoff.md#bounded-read-only-shot-observation)
 describes the operator journal and the before/after controls.
+To check a SIVA drop, add `--dispenser-contract
+progress_logs/ps4-port/roi-raid-vosik-dispenser-activation.json`. Start the
+observation before crossing into the fight. Each row reports which placed
+devices and event graphs are present on the same live entity. Compare device
+motion and applied revisions with the timestamps of actual charge allocations
+from `roi_siva_carry_observe.py`.
 
 `roi_siege_observe.py PID CONNECTION_TRACE --start-ticks TICKS --body BODY
 --seconds 22 --output NEW_FILE.jsonl` samples the native Siege Engine in one

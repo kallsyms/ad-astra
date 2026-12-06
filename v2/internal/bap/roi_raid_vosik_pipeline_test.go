@@ -1,8 +1,6 @@
 package bap
 
 import (
-	"errors"
-	"io"
 	"math"
 	"reflect"
 	"testing"
@@ -32,7 +30,6 @@ func roiRaidVosikPipelineFixture(t *testing.T) (*activityInstance, *Session) {
 
 func TestROIRaidVosikPipelinePublishesFirstRealDispenserAfterOpening(t *testing.T) {
 	activity, session := roiRaidVosikPipelineFixture(t)
-	connection := session.conn.(*storyPartialWriteConn)
 	if err := activity.roiRaidVosikDispenserPostDelivery(t.Context()); err != nil ||
 		activity.game.Snapshot().State["vosik"].(map[string]any)["chargePlan"] != nil {
 		t.Fatal("the upper Nest approach started drops before the arena observation", err)
@@ -62,32 +59,21 @@ func TestROIRaidVosikPipelinePublishesFirstRealDispenserAfterOpening(t *testing.
 		}
 	}
 	admitROIRaidVosikFight(t, activity, session)
-	connection.fail = true
-	if err := activity.roiRaidVosikDispenserPostDelivery(t.Context()); !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal("native admitted opening did not reach the charge writer", err)
-	}
 	snapshot := activity.game.Snapshot()
 	value := snapshot.State["vosik"].(map[string]any)
 	plan := value["chargePlan"].(map[string]any)
-	if value["batch"] != float64(1) || plan["layout"] != float64(0) || len(snapshot.Pending) != 1 || plan["activatedAt"] != nil {
-		t.Fatal("failed write lost the first decision or invented active motion", value, snapshot.Pending)
+	if value["batch"] != float64(1) || plan["layout"] != float64(0) || len(snapshot.Pending) != 0 || plan["activatedAt"] != nil {
+		t.Fatal("admitted fight did not publish exactly one inactive first batch", value, snapshot.Pending)
 	}
 	id := roiRaidVosikDispenserDeliveryID(1, 0, 1)
-	if activity.storyApplied[id] || activity.storyPending[id] == nil {
-		t.Fatal("failed command never reached the ordinary frozen writer", id)
-	}
-	connection.fail = false
-	if err := activity.drain(t.Context()); err != nil {
-		t.Fatal(err)
+	if !activity.storyApplied[id] || activity.storyPending[id] != nil {
+		t.Fatal("first command did not finish through the ordinary writer", id)
 	}
 	for index := 37; index <= 45; index++ {
 		motion := session.selectedCore.MissionAuthority[StorySensorKey{roiRaidVosikRegistry, 22, index}].(DeviceControllerState).Channels[0]
 		if (motion.Target == 1) != ((index-37)%3 == 0) || motion.Revision <= 0 {
 			t.Fatal("published motion differed from the three original lane placements", index, motion)
 		}
-	}
-	if !activity.storyApplied[id] || len(activity.game.Snapshot().Pending) != 0 {
-		t.Fatal("first batch did not finish publication")
 	}
 	var endpoints, acknowledgements []StorySenseRecord
 	for lane := range 3 {
@@ -126,7 +112,7 @@ func TestROIRaidVosikPipelinePublishesFirstRealDispenserAfterOpening(t *testing.
 		t.Fatal(err)
 	}
 	value = activity.game.Snapshot().State["vosik"].(map[string]any)
-	if value["monitor"] != float64(0) || value["monitorDeadline"] != deadline+8000 {
+	if value["monitor"] != float64(0) || value["monitorDeadline"] != deadline+20000 {
 		t.Fatal("actual dispenser observation did not select the scheduled monitor", value)
 	}
 	if err := activity.drain(t.Context()); err != nil {
@@ -288,6 +274,9 @@ func admitROIRaidVosikFight(t *testing.T, activity *activityInstance, session *S
 	}
 	if activity.game.Snapshot().State["vosik"].(map[string]any)["nativeFightStarted"] != true {
 		t.Fatal("current committed native start-fight monitor did not start the fight")
+	}
+	if err := activity.drain(t.Context()); err != nil {
+		t.Fatal("current roster shield rearm did not publish", err)
 	}
 }
 

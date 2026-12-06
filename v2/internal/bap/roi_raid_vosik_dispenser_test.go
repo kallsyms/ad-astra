@@ -81,6 +81,27 @@ func TestROIRaidVosikDispenserUsesActualSourceEndpoint(t *testing.T) {
 	}
 }
 
+func TestROIRaidVosikSoloDispenserKeepsCenterLaneLayout(t *testing.T) {
+	command, state := vosikDispenserCommand(2)
+	state["players"] = map[string]any{
+		"solo": map[string]any{"connected": true},
+	}
+	state["vosik"].(map[string]any)["chargePlan"].(map[string]any)["layout"] = 0
+	commands, handled, err := roiRaidVosikDispenserCommands(command, state)
+	if err != nil || !handled || len(commands) != 9 {
+		t.Fatal("solo dispenser plan did not project", err)
+	}
+	for offset, sensor := range commands {
+		want := float32(0)
+		if offset%3 == 0 {
+			want = 1
+		}
+		if len(sensor.DeviceTargets) != 1 || sensor.DeviceTargets[0].Target != want {
+			t.Fatalf("solo layout rotated away from location zero at %d: %+v", offset, sensor)
+		}
+	}
+}
+
 func TestROIRaidVosikDispenserRejectsStalePolicyPlans(t *testing.T) {
 	for _, reason := range []string{"scene", "stage", "epoch", "newer-batch", "layout", "missing-first-layout", "deadline", "expired", "interrupted", "cleared", "legacy"} {
 		t.Run(reason, func(t *testing.T) {

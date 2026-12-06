@@ -34,6 +34,17 @@ func roiRaidVosikMonitorEffect(name string) (int, bool) {
 	return index, true
 }
 
+func roiRaidVosikDispenserResetCommands() []storySensorCommand {
+	commands := make([]storySensorCommand, 0, 9)
+	for _, lane := range []string{"right", "center", "left"} {
+		for location := range 3 {
+			commands = append(commands, deviceControllerMotion(roiRaidVosikRegistry,
+				fmt.Sprintf("d_nest_grenade_%s[%d]", lane, location), false))
+		}
+	}
+	return commands
+}
+
 // These finite opening populations use installed candidates and policy rows.
 // The quantities and route selection are reconstruction; the three candidate
 // difficulty alternatives do not determine desired member counts.
@@ -81,7 +92,7 @@ func roiRaidVosikCommands(command game.Command, state map[string]any) ([]storySe
 		return nil, true, nil // initializePhase already issued its fresh opening.
 	}
 	if command.Objective == "vosik-rearm" {
-		return roiRaidVosikShieldCommands(true, false), true, nil
+		return roiRaidVosikShieldCommandsForState(state, true, false), true, nil
 	}
 	if command.Objective == "vosik-density-offer" || command.Objective == "vosik-density-withdraw" {
 		commands, err := roiRaidVosikRoomOfferCommands(command, state)
@@ -103,7 +114,8 @@ func roiRaidVosikCommands(command game.Command, state map[string]any) ([]storySe
 		if err != nil {
 			return nil, true, err
 		}
-		commands = append(commands, roiRaidVosikShieldCommands(!retire, false)...)
+		commands = append(commands, roiRaidVosikShieldCommandsForState(state, !retire, false)...)
+		commands = append(commands, roiRaidVosikDispenserResetCommands()...)
 		var revision int32
 		if !retire {
 			epoch, valid := roiRaidAksisScheduleInteger(state["sceneEpoch"], 1, 0x7fffffff)
@@ -116,10 +128,10 @@ func roiRaidVosikCommands(command game.Command, state map[string]any) ([]storySe
 			PlayerMonitorState{Filter: nullSensorReference(), Unknown08: revision}))
 	}
 	if command.Objective == "vosik-damage" {
-		commands = append(commands, roiRaidVosikShieldCommands(false, false)...)
+		commands = append(commands, roiRaidVosikShieldCommandsForState(state, false, false)...)
 	}
 	if command.Objective == "vosik-await-density" {
-		commands = append(commands, roiRaidVosikShieldCommands(false, true)...)
+		commands = append(commands, roiRaidVosikShieldCommandsForState(state, false, true)...)
 	}
 	if retire {
 		if vosik, _ := state["vosik"].(map[string]any); vosik["nativeDensityOffer"] != nil {

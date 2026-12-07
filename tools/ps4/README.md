@@ -1,8 +1,8 @@
 # Orbis 01.33 lab tools
 
 Use a private Linux machine for the CUSA00219 installation, package extraction, Go
-build and shadPS4 build. The source checkout stays on the private development
-branch. The generated files below belong outside Git.
+build and shadPS4 build. Use the `ps4` branch for these tools. The generated
+files below belong outside Git.
 
 `cooperative_access.py --tags TAG_DIR --image EBOOT --output CONTRACT.json`
 exports the exact native CheckPlus result → reported paid-tier key → account

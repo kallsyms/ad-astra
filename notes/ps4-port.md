@@ -1,6 +1,6 @@
 # Destiny 1 PS4 port
 
-The local `ps4` branch targets North American digital CUSA00219, application 01.33, binary build `56578.17.04.12.1251.evil`. The checkout has a pre-push hook that rejects this branch and commits descended from its private anchor. Keep game files, emulator profiles, account credentials, keys and raw authenticated traffic outside Git.
+The `ps4` branch targets North American digital CUSA00219, application 01.33, binary build `56578.17.04.12.1251.evil`. Keep game files, emulator profiles, account credentials, keys and raw authenticated traffic outside Git.
 
 ## What the client has demonstrated
 

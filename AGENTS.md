@@ -1,6 +1,6 @@
-# Agent guide for the private PS4 branch
+# Agent guide for the PS4 branch
 
-This branch serves Destiny 1 CUSA00219, application 01.33, build `56578.17.04.12.1251.evil`. Use a fresh game database dedicated to this build. Keep changes and images private and respect the checkout’s pre-push guard.
+This branch serves Destiny 1 CUSA00219, application 01.33, build `56578.17.04.12.1251.evil`. Use a fresh game database dedicated to this build. Keep locally built images private.
 
 ## Start here
 

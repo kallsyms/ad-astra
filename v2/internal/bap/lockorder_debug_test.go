@@ -7,6 +7,15 @@ import (
 	"testing"
 )
 
+func TestStoryPublicationLocksDistinctGroupsInBothGuardOrders(t *testing.T) {
+	first := roiRaidFoundryStationGuard{Group: &missionGroup{}}
+	second := roiRaidFoundryStationGuard{Group: &missionGroup{}}
+	for _, pair := range [][2]storyPublicationGuard{{first, second}, {second, first}} {
+		unlock := lockStoryPublicationGroups(pair[:], []storyPublicationGuard{pair[0]})
+		unlock()
+	}
+}
+
 func assertLockOrderPanics(t *testing.T, wantSubstr string, fn func()) {
 	t.Helper()
 	defer func() {

@@ -30,10 +30,6 @@ func roiRaidVosikShieldLayerCommands(innerShielded, outerShielded, invulnerable 
 	return commands
 }
 
-func roiRaidVosikShieldCommands(shielded, invulnerable bool) []storySensorCommand {
-	return roiRaidVosikShieldLayerCommands(shielded, shielded, invulnerable)
-}
-
 func roiRaidVosikSoloRoster(state map[string]any) bool {
 	players, _ := state["players"].(map[string]any)
 	connected := 0

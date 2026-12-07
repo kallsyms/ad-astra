@@ -7,6 +7,7 @@ import (
 	"maps"
 	"net"
 	"reflect"
+	"slices"
 	"sync/atomic"
 )
 
@@ -55,14 +56,7 @@ func lockStoryPublicationGroups(guardSets ...[]storyPublicationGuard) func() {
 			if g == nil {
 				continue
 			}
-			seen := false
-			for _, existing := range groups {
-				if existing == g {
-					seen = true
-					break
-				}
-			}
-			if !seen {
+			if !slices.Contains(groups, g) {
 				groups = append(groups, g)
 			}
 		}
@@ -70,12 +64,23 @@ func lockStoryPublicationGroups(guardSets ...[]storyPublicationGuard) func() {
 	if len(groups) == 0 {
 		return func() {}
 	}
-	for _, g := range groups {
-		g.mu.Lock()
+	if len(groups) == 1 {
+		groups[0].mu.Lock()
+		return groups[0].mu.Unlock
+	}
+	// Receipts may enumerate the same live groups in opposite orders. Each
+	// group's address identifies it for the entire lifetime of the receipt.
+	byKey := make(map[string]*missionGroup, len(groups))
+	for _, group := range groups {
+		byKey[fmt.Sprintf("%p", group)] = group
+	}
+	keys := slices.Sorted(maps.Keys(byKey))
+	for _, key := range keys {
+		byKey[key].mu.LockOrdered(key)
 	}
 	return func() {
-		for i := len(groups) - 1; i >= 0; i-- {
-			groups[i].mu.Unlock()
+		for _, key := range slices.Backward(keys) {
+			byKey[key].mu.Unlock()
 		}
 	}
 }

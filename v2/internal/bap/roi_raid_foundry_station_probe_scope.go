@@ -73,6 +73,20 @@ type roiRaidFoundryStationGuard struct {
 
 func (guard roiRaidFoundryStationGuard) storyPublicationGroup() *missionGroup { return guard.Group }
 
+// The group captured with the probe must still own the source when validated.
+func (guard roiRaidFoundryStationGuard) lockSource(source *Session) func() {
+	if guard.Group != nil {
+		guard.Group.mu.Lock()
+	}
+	source.mu.Lock()
+	return func() {
+		source.mu.Unlock()
+		if guard.Group != nil {
+			guard.Group.mu.Unlock()
+		}
+	}
+}
+
 func (guard roiRaidFoundryStationGuard) validateStoryPublication(source *Session, core *selectedAccountCore) error {
 	if guard.Group != nil {
 		guard.Group.mu.Lock()
@@ -337,12 +351,12 @@ func (activity *activityInstance) roiRaidFoundryStationLeaseCurrent(source *Sess
 	if source == nil {
 		return false
 	}
-	source.mu.Lock()
-	defer source.mu.Unlock()
+	unlock := probe.Guard.lockSource(source)
+	defer unlock()
 	core := source.selectedCore
 	guard := probe.Guard
 	guard.SourceOnly = true
-	if guard.validateStoryPublication(source, core) != nil {
+	if guard.validateStoryPublicationGroupLocked(source, core) != nil {
 		return false
 	}
 	for station := range 3 {
